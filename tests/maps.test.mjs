@@ -31,9 +31,9 @@ broken('height と行数が違う', (m) => { m['silver-deer-1f'].height += 1; },
 broken('凡例に無い文字', (m) => { const r = m['norn-plaza'].collision; r[10] = '#' + '?' + r[10].slice(2); }, /凡例に無い文字/);
 broken('凡例の種類が衝突表に無い', (m) => { m['norn-plaza'].legend['#'] = 'lava'; }, /衝突表に無い/);
 broken('到着位置が壁', (m) => { m['norn-inn-street'].exits[0].to.arrive = { x: 0, y: 0, dir: 'up' }; }, /到着位置.*通れない/);
-broken('到着位置が相手の出入口の上（往復ループ）', (m) => { m['norn-inn-street'].exits[0].to.arrive = { x: 10, y: 13, dir: 'up' }; }, /出入口の上/);
+broken('到着位置が相手の出入口の上（往復ループ）', (m) => { m['norn-inn-street'].exits[0].to.arrive = { x: 13, y: 15, dir: 'up' }; }, /出入口の上/);
 broken('到着位置がマップの外', (m) => { m['silver-deer-1f'].exits[0].to.arrive = { x: 999, y: 12, dir: 'down' }; }, /到着位置.*通れない/);
-broken('到着位置が家具（机）の上', (m) => { m['norn-inn-street'].exits[0].to.arrive = { x: 4, y: 6, dir: 'up' }; }, /到着位置.*通れない/);
+broken('到着位置が家具（机）の上', (m) => { m['norn-inn-street'].exits[0].to.arrive = { x: 7, y: 8, dir: 'up' }; }, /到着位置.*通れない/);
 broken('双方向でない', (m) => { m['silver-deer-1f'].exits[0].to.exit = 'nowhere'; }, /双方向でない/);
 broken('行き先のマップが無い', (m) => { m['norn-inn-street'].exits[0].to.map = 'unknown-map'; }, /行き先.*無い/);
 broken('出入口が扉の上に無い', (m) => { m['norn-inn-street'].exits[0].x = 12; m['norn-inn-street'].exits[0].y = 11; }, /扉\(door\)の上に無い/);
@@ -42,7 +42,7 @@ broken('to.exit の欠落', (m) => { delete m['norn-inn-street'].exits[0].to.exi
 broken('出現位置が壁', (m) => { m['norn-plaza'].spawns.default = { x: 0, y: 0, dir: 'up' }; }, /spawn default が通れない/);
 broken('舞台の板がマップ外', (m) => { m['norn-plaza'].stage.layers[1].items[0].x = 300; }, /がマップ外/);
 broken('台帳に無い素材ID', (m) => { m['norn-plaza'].stage.layers[1].items[0].asset = 'art.unknown'; }, /台帳に無い/);
-broken('素材の領域名が無い', (m) => { m['silver-deer-1f'].stage.layers[2].items[0].region = 'no-such-region'; }, /領域が無い/);
+broken('素材の領域名が無い', (m) => { m['silver-deer-1f'].stage.layers[2].items.find((i) => i.region).region = 'no-such-region'; }, /領域が無い/);
 broken('最後のページに条件', (m) => { m['silver-deer-1f'].events[0].pages.at(-1).when = { flags: { x: true } }; }, /最後のページ/);
 broken('format 違い', (m) => { m['norn-plaza'].format = 'other'; }, /format/);
 broken('キャラ絵の noFlip 欠落', (_m, l) => { delete l.assets.find((a) => a.id === 'chara.nacht.walk').noFlip; }, /noFlip/);

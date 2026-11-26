@@ -58,15 +58,16 @@ test('家具（植えこみ・机・カウンター）で止まる', () => {
   tap(a.field, a.input, 'left', 7); // (12,11)→(5,11)
   tap(a.field, a.input, 'down', 5); // 植えこみのすぐ後ろ(5,13)(5,14)は歩ける。(5,15)が植えこみ
   assert.deepEqual(pos(a.field), { x: 5, y: 14, dir: 'down' });
-  const b = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (10,11)
-  tap(b.field, b.input, 'up', 12); // 奥の列(y=1)は吹き抜けの2階の通路（高さ5）なので、1階からは y=2 で止まる（2026-11-22）
-  assert.deepEqual(pos(b.field), { x: 10, y: 2, dir: 'up' });
-  tap(b.field, b.input, 'left', 2); // (8,2) はカウンター
-  assert.deepEqual(pos(b.field), { x: 9, y: 2, dir: 'left' });
+  const b = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (13,13)
+  tap(b.field, b.input, 'up', 14); // 奥の列(y=1)は吹き抜けの2階の通路（高さ5）なので、1階からは y=2 で止まる（2026-11-22）
+  assert.deepEqual(pos(b.field), { x: 13, y: 2, dir: 'up' });
+  const b2 = makeField({ map: 'silver-deer-1f', spawn: 'default' });
+  tap(b2.field, b2.input, 'up', 8); tap(b2.field, b2.input, 'left', 3); // (13,5)→(11,5)、(10,5) はカウンター
+  assert.deepEqual(pos(b2.field), { x: 11, y: 5, dir: 'left' });
   const c = makeField({ map: 'silver-deer-1f', spawn: 'default' });
-  tap(c.field, c.input, 'down', 1); tap(c.field, c.input, 'left', 9); // (10,12)→(1,12)
-  tap(c.field, c.input, 'up', 1); tap(c.field, c.input, 'right', 3); // (1,11)→(2,11) で机(3,11)に当たる
-  assert.deepEqual(pos(c.field), { x: 2, y: 11, dir: 'right' });
+  tap(c.field, c.input, 'down', 1); tap(c.field, c.input, 'left', 9); // (13,14)→(4,14)
+  tap(c.field, c.input, 'up', 2); // (4,13) で窓際の二人卓(3〜4,12)に当たる
+  assert.deepEqual(pos(c.field), { x: 4, y: 13, dir: 'up' });
 });
 
 test('先行入力：70ms 間隔で4回押すと4歩（旧版は3歩）', () => {
@@ -121,7 +122,7 @@ test('並び直し：広場に下向きで着くと、後ろ(5,5)は扉なので
   const q = mapQuery(d.maps['norn-plaza'], d.collision);
   assert.deepEqual(placeFollower(q, { x: 5, y: 6, dir: 'down' }), { x: 6, y: 6 });
   const q2 = mapQuery(d.maps['silver-deer-1f'], d.collision);
-  assert.deepEqual(placeFollower(q2, { x: 10, y: 12, dir: 'up' }), { x: 9, y: 12 });
+  assert.deepEqual(placeFollower(q2, { x: 13, y: 14, dir: 'up' }), { x: 12, y: 14 });
   // 後ろも横も通れないときは重ねる
   const tiny = { width: 3, height: 3, legend: { '.': 'floor', '#': 'wall' }, collision: ['###', '#.#', '###'], exits: [] };
   assert.deepEqual(placeFollower(mapQuery(tiny, d.collision), { x: 1, y: 1, dir: 'up' }), { x: 1, y: 1 });
@@ -131,8 +132,8 @@ test('銀鹿亭前の通り → 銀鹿亭一階：宿の入口で転送、上向
   const { field, input } = makeField();
   walk(field, input, STREET_TO_DOOR);
   assert.equal(field.state.mapId, 'silver-deer-1f');
-  assert.deepEqual(pos(field), { x: 10, y: 11, dir: 'up' });
-  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y, field.state.actors[1].dir], [10, 12, 'up']);
+  assert.deepEqual(pos(field), { x: 13, y: 13, dir: 'up' });
+  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y, field.state.actors[1].dir], [13, 14, 'up']);
   assert.equal(field.state.transfers, 1);
 });
 
@@ -315,43 +316,43 @@ test('ノルン導入の一連のあいだ（2026-11-25 サニー「ほかのイ
 });
 
 test('銀鹿亭：右の階段で吹き抜けの2階の通路へ上がり、奥の扉から客室へ入って戻る（2026-11-22）', () => {
-  const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (10,11)
-  tap(field, input, 'up', 6); tap(field, input, 'right', 8); // (10,5) → 階段のいちばん下の段(18,5)（高さ1：1階から1段は上がれる）
-  assert.deepEqual(pos(field), { x: 18, y: 5, dir: 'right' });
-  tap(field, input, 'up', 4); // 階段(18,4〜2) → 2階の通路(18,1)
-  assert.deepEqual(pos(field), { x: 18, y: 1, dir: 'up' });
-  tap(field, input, 'left', 6); // 通路を(12,1)へ
-  assert.deepEqual(pos(field), { x: 12, y: 1, dir: 'left' });
+  const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (13,13)
+  tap(field, input, 'up', 8); tap(field, input, 'right', 11); // (13,5) → 階段のいちばん下の段(24,5)（高さ1：1階から1段は上がれる）
+  assert.deepEqual(pos(field), { x: 24, y: 5, dir: 'right' });
+  tap(field, input, 'up', 4); // 階段(24,4〜2) → 2階の通路(24,1)
+  assert.deepEqual(pos(field), { x: 24, y: 1, dir: 'up' });
+  tap(field, input, 'left', 5); // 通路を(19,1)へ
+  assert.deepEqual(pos(field), { x: 19, y: 1, dir: 'left' });
   tap(field, input, 'down', 1); // 通路から1階へは飛び降りられない（高さ5→0）
-  assert.deepEqual(pos(field), { x: 12, y: 1, dir: 'down' });
-  tap(field, input, 'up', 1); // 奥の扉(12,0) → 客室B
+  assert.deepEqual(pos(field), { x: 19, y: 1, dir: 'down' });
+  tap(field, input, 'up', 1); // 奥の扉(19,0) → 客室B
   assert.equal(field.state.mapId, 'silver-deer-room-b');
   assert.deepEqual(pos(field), { x: 4, y: 5, dir: 'up' });
-  tap(field, input, 'down', 1); // 客室の出口(4,6) → 通路の扉の前(12,1)
+  tap(field, input, 'down', 1); // 客室の出口(4,6) → 通路の扉の前(19,1)
   assert.equal(field.state.mapId, 'silver-deer-1f');
-  assert.deepEqual(pos(field), { x: 12, y: 1, dir: 'down' });
+  assert.deepEqual(pos(field), { x: 19, y: 1, dir: 'down' });
   // 1階から通路へ、横からは上がれない
   const b = makeField({ map: 'silver-deer-1f', spawn: 'default' });
-  tap(b.field, b.input, 'up', 7); tap(b.field, b.input, 'right', 7); // (10,4) → (17,4)
-  tap(b.field, b.input, 'right', 1); // 階段(18,4)は高さ2：1階(0)から横には上がれない
-  assert.deepEqual(pos(b.field), { x: 17, y: 4, dir: 'right' });
+  tap(b.field, b.input, 'up', 9); tap(b.field, b.input, 'right', 10); // (13,4) → (23,4)
+  tap(b.field, b.input, 'right', 1); // 階段(24,4)は高さ2：1階(0)から横には上がれない
+  assert.deepEqual(pos(b.field), { x: 23, y: 4, dir: 'right' });
 });
 
 test('銀鹿亭：2階の通路は左の壁ぞいに曲がってのびる（L字の回廊）。下の1階からは上がれない', () => {
-  const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (10,11)
-  tap(field, input, 'up', 6); tap(field, input, 'right', 8); tap(field, input, 'up', 4); // 階段で通路(18,1)へ
-  tap(field, input, 'left', 17); // 通路を左の端(1,1)まで
+  const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' }); // (13,13)
+  tap(field, input, 'up', 8); tap(field, input, 'right', 11); tap(field, input, 'up', 4); // 階段で通路(24,1)へ
+  tap(field, input, 'left', 23); // 通路を左の端(1,1)まで
   assert.deepEqual(pos(field), { x: 1, y: 1, dir: 'left' });
   tap(field, input, 'down', 10); // 左の壁ぞいの回廊を手前へ。端(1,9)で止まる（(1,10)は1階の床で高さがちがう）
   assert.deepEqual(pos(field), { x: 1, y: 9, dir: 'down' });
   const b = makeField({ map: 'silver-deer-1f', spawn: 'default' });
-  tap(b.field, b.input, 'down', 1); tap(b.field, b.input, 'left', 9); tap(b.field, b.input, 'up', 3); // (1,12)→(1,10)、回廊(1,9)へは上がれない
+  tap(b.field, b.input, 'down', 1); tap(b.field, b.input, 'left', 12); tap(b.field, b.input, 'up', 5); // (1,14)→(1,10)、回廊(1,9)へは上がれない
   assert.deepEqual(pos(b.field), { x: 1, y: 10, dir: 'up' });
 });
 
 test('銀鹿亭：左の壁ぞいの回廊の扉から客室C・Dへ入って戻る（2026-11-22）', () => {
   const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' });
-  tap(field, input, 'up', 6); tap(field, input, 'right', 8); tap(field, input, 'up', 4); tap(field, input, 'left', 17); // 通路の左端(1,1)
+  tap(field, input, 'up', 8); tap(field, input, 'right', 11); tap(field, input, 'up', 4); tap(field, input, 'left', 23); // 通路の左端(1,1)
   tap(field, input, 'down', 3); // 回廊(1,4)
   tap(field, input, 'left', 1); // 扉(0,4) → 客室C
   assert.equal(field.state.mapId, 'silver-deer-room-c');
@@ -538,7 +539,7 @@ test('立ち絵の会話：銀鹿亭の受付は一度だけ立ち絵の会話�
     const record = createRecord();
     const field = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'silver-deer-1f', spawn: 'default' } }, party, record });
     const input = new InputState({ buffer: d.world.inputBuffer });
-    walkTo(field, input, d, 5, 4); tap(field, input, 'up'); // 受付 (5,3) に向かう
+    walkTo(field, input, d, 7, 6); tap(field, input, 'up'); // 受付（カウンター (7,5)）に向かう
     assert.equal(pos(field).dir, 'up');
     return { field, input, record };
   };

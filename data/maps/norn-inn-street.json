@@ -32,8 +32,8 @@
         "map": "silver-deer-1f",
         "exit": "front-door",
         "arrive": {
-          "x": 10,
-          "y": 11,
+          "x": 13,
+          "y": 13,
           "dir": "up"
         }
       }

@@ -41,7 +41,7 @@
         "map": "silver-deer-1f",
         "exit": "room-a-door",
         "arrive": {
-          "x": 5,
+          "x": 6,
           "y": 1,
           "dir": "down"
         }
