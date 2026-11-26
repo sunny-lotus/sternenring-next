@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-ea-05",
-  "title": "ノルン・荷物と運送の店（仮・無人）",
+  "title": "ノルン・荷物と運送の店（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -60,6 +60,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-anselm",
+      "sprite": "mob06",
+      "tone": "#4a4a4a",
+      "x": 10,
+      "y": 3,
+      "dir": "down",
+      "status": "provisional",
+      "wantSprite": "keeper-anselm",
+      "note": "アンゼルム（荷物と運送の店の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.anselm"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

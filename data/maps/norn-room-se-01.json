@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-se-01",
-  "title": "ノルン・服と布の店（仮・無人）",
+  "title": "ノルン・服と布の店（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -60,6 +60,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-dorothea",
+      "sprite": "mob08",
+      "tone": "#4a5a7a",
+      "x": 10,
+      "y": 3,
+      "dir": "down",
+      "status": "provisional",
+      "wantSprite": "keeper-dorothea",
+      "note": "ドロテア（服と布の店の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.dorothea"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

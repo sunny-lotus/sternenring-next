@@ -8126,6 +8126,96 @@
       "status": "provisional",
       "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
     },
+    "life.keeper.matilda": {
+      "lines": [
+        {
+          "who": "マティルダ",
+          "text": "まだ熱いから、包みの下を持ってね"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.edda": {
+      "lines": [
+        {
+          "who": "エッダ",
+          "text": "話は食べながらでいいよ。温かいうちにどうぞ"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.grete": {
+      "lines": [
+        {
+          "who": "グレーテ",
+          "text": "その棚の下だよ。そうそう、私もこの前そこを探してね"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.berta": {
+      "lines": [
+        {
+          "who": "ベルタ",
+          "text": "慌てなくていいわ。何を探しているか、順番に聞かせて"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.anselm": {
+      "lines": [
+        {
+          "who": "アンゼルム",
+          "text": "置くのはこっちだ。ひもがほどけてるから、先に結ぼう"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.klaus": {
+      "lines": [
+        {
+          "who": "クラウス",
+          "text": "持つなら、背負ってみな。棚で見るのとは違うからな"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.hartmut": {
+      "lines": [
+        {
+          "who": "ハルトムート",
+          "text": "壊れたとこ、見せてみな。どう使ってた？"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.dorothea": {
+      "lines": [
+        {
+          "who": "ドロテア",
+          "text": "腕を上げてみて。立っているときだけ合ってても困るでしょう"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
+    "life.keeper.felix": {
+      "lines": [
+        {
+          "who": "フェリクス",
+          "text": "荷物は先に下ろしてどうぞ。お話は、それからでも"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/町の人の名簿_店主追加案_v01.md"
+    },
     "life.nighttown.square-01.normal-1": {
       "lines": [
         {

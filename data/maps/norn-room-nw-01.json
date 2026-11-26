@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-nw-01",
-  "title": "ノルン・修理の店（仮・無人）",
+  "title": "ノルン・修理の店（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -60,6 +60,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-hartmut",
+      "sprite": "mob01",
+      "tone": "#5a3a2a",
+      "x": 10,
+      "y": 5,
+      "dir": "up",
+      "status": "provisional",
+      "wantSprite": "keeper-hartmut",
+      "note": "ハルトムート（修理の店の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.hartmut"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

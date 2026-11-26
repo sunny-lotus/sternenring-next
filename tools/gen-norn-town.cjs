@@ -445,6 +445,19 @@ function district(id, title, seed, opt) {
   const ROOM_OF = { 'norn-east-street': 'shop', 'norn-ne': 'store', 'norn-nw': 'work', 'erde-village': 'village' };
   const SHORT = { 'norn-square': 'sq', 'norn-east-street': 'ea', 'norn-west-street': 'we', 'norn-south-street': 'so', 'norn-north-gate': 'no', 'norn-ne': 'ne', 'norn-nw': 'nw', 'norn-se': 'se', 'erde-village': 'vi', 'norn-inn-street': 'sw' }; // 南西（銀鹿亭前の通り）：銀鹿亭は自分の入口のまま。ほかの家の1軒目を小さな宿（2026-11-26 シナリオ室「店と住まいの内装対応_v01.md」：銀鹿亭とは別の小宿、名前・店主・宿賃なし、空室）
   const made = [];
+  const SHOPNAME0 = { travel: '旅支度の店', transport: '荷物と運送の店', bakery: 'パン屋', eatery: '食堂', general: '雑貨屋', herbal: '薬草の店', repair: '修理の店', cloth: '服と布の店' };
+  const KEEPERS = { // 型 → [id, 名前, 借りる絵, 色, 言葉]
+    bakery: ['matilda', 'マティルダ', 'mob02', '#8a6a4a', 'まだ熱いから、包みの下を持ってね'],
+    eatery: ['edda', 'エッダ', 'mob08', '#7a4a3a', '話は食べながらでいいよ。温かいうちにどうぞ'],
+    inn: ['felix', 'フェリクス', 'mob05', '#5a5a5a', '荷物は先に下ろしてどうぞ。お話は、それからでも'],
+    travel: ['klaus', 'クラウス', 'mob07', '#4a5a6a', '持つなら、背負ってみな。棚で見るのとは違うからな'],
+    transport: ['anselm', 'アンゼルム', 'mob06', '#4a4a4a', '置くのはこっちだ。ひもがほどけてるから、先に結ぼう'],
+    general: ['grete', 'グレーテ', 'mob05', '#7a3a3a', 'その棚の下だよ。そうそう、私もこの前そこを探してね'],
+    herbal: ['berta', 'ベルタ', 'mob02', '#6a5a7a', '慌てなくていいわ。何を探しているか、順番に聞かせて'],
+    repair: ['hartmut', 'ハルトムート', 'mob01', '#5a3a2a', '壊れたとこ、見せてみな。どう使ってた？'],
+    cloth: ['dorothea', 'ドロテア', 'mob08', '#4a5a7a', '腕を上げてみて。立っているときだけ合ってても困るでしょう'],
+  };
+  const keeperLines = {}, keeperPlaced = new Set();
   // 店と宿の間取り（2026-11-26 夜 シナリオ室の配置案をサニーが貼った）。main＝入口の部屋の家具 [絵, x, y, 幅, {hang, rug}]、subs＝別室（扉でつなぐ）。heights＝2階の回廊と階段（銀鹿亭と同じ作り）
   const PLANS = {
     shop_bakery: { W: 12, H: 9, note: '平屋・2部屋。正面奥に売り台、左右にパン棚。右奥の扉から製パン室へ（窯・こね台・粉袋）。銀鹿亭の共用階の半分ほど',
@@ -592,15 +605,26 @@ function district(id, title, seed, opt) {
       }
       for (let y = 1; y < H - 1; y++) C[y][dx] = C[y][dx] === '#' && y >= H - 2 ? '.' : C[y][dx]; // 扉の前は通れる
       C[H - 2][dx] = '.';
+      const KP = kind === 'inn' ? KEEPERS.inn : it.shop ? KEEPERS[it.shop] : null, keeperNpcs = [];
+      if (KP && !keeperPlaced.has(KP[0])) { // 同じ店主を二つの部屋に出さない（シナリオ室：複数の部屋へ同じ人を複製しない）
+        const ctr = mid.find((m) => m.asset === 'placeholder:furn-counter_plain'), cx = ctr ? ctr.x + Math.floor(ctr.w / 2) : dx + 2;
+        const tries = ctr ? [[cx, ctr.y - 1], [cx - 1, ctr.y - 1], [cx + 1, ctr.y - 1], [cx, ctr.y + 1]] : [[dx + 2, 5], [dx - 2, 5], [dx + 3, 6]];
+        const at = tries.find(([x, y]) => C[y]?.[x] === '.' && !(x === dx));
+        if (at) {
+          const key = 'life.keeper.' + KP[0];
+          keeperNpcs.push({ id: 'life-keeper-' + KP[0], sprite: KP[2], tone: KP[3], x: at[0], y: at[1], dir: ctr ? 'down' : 'up', status: 'provisional', wantSprite: 'keeper-' + KP[0], note: KP[1] + '（' + (SHOPNAME0[it.shop] || '小さな宿') + 'の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる', pages: [{ dialogue: key }] });
+          keeperPlaced.add(KP[0]); keeperLines[key] = { lines: [{ who: KP[1], text: KP[4] }], status: 'provisional', source: 'production/claude/scenario/町の人の名簿_店主追加案_v01.md' };
+        }
+      }
       const SHOPNAME = { travel: '旅支度の店', transport: '荷物と運送の店', bakery: 'パン屋', eatery: '食堂', general: '雑貨屋', herbal: '薬草の店', repair: '修理の店', cloth: '服と布の店' };
       const TITLE = { inn: '南西の小さな宿（仮・無人）', shop: '商店通りの店（仮・無人）', store: '北東の倉庫（仮）', work: '北西の小工房（仮）', herb: '北西の薬草の仕分け場（仮）', village: '村の住まい（仮）', home: '家の中（仮）' };
       write({
-        format: 'sternenring-next-map', version: 1, id, title: 'ノルン・' + (it.shop ? SHOPNAME[it.shop] + '（仮・無人）' : TITLE[kind]), kind: 'interior', footsteps: 'wood', status: 'provisional',
+        format: 'sternenring-next-map', version: 1, id, title: 'ノルン・' + (it.shop ? SHOPNAME[it.shop] + (keeperNpcs.length ? '（仮）' : '（仮・無人）') : kind === 'inn' && keeperNpcs.length ? '南西の小さな宿（仮）' : TITLE[kind]), kind: 'interior', footsteps: 'wood', status: 'provisional',
         provenance: `2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（${outId} の ${it.art} の家、型：${kind}。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。`,
         width: W, height: H, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' }, collision: C.map((r) => r.join('')),
         ground: { tileset: 'tiles.pipoya-town', fill: 'floor', wall: 'wall', rows: null },
         exits: [{ id: 'door', x: dx, y: H - 1, dir: 'down', effect: 'nook-out', to: { map: outId, exit: exitId, arrive: { x: col, y: row + 1, dir: 'down' } } }, ...extraExits],
-        spawns: { default: { x: dx, y: H - 2, dir: 'up' } }, events: [], ...(PLAN && PLAN.heights ? { heights: PLAN.heights(W, H), heightsNote: '2階の短い廊下と階段（シナリオ室の間取り案 2026-11-26 夜。銀鹿亭と同じ作り：5＝2階、4〜1＝階段）' } : {}),
+        spawns: { default: { x: dx, y: H - 2, dir: 'up' } }, events: [], ...(keeperNpcs.length ? { npcs: keeperNpcs } : {}), ...(PLAN && PLAN.heights ? { heights: PLAN.heights(W, H), heightsNote: '2階の短い廊下と階段（シナリオ室の間取り案 2026-11-26 夜。銀鹿亭と同じ作り：5＝2階、4〜1＝階段）' } : {}),
         stage: { look: 'home', camera: homeRoom.stage.camera, ...(BIG ? { ceiling: 6.5 } : {}), textures: { ...roomTex, ...WINVIEW(/village/.test(outId) ? 'village' : /^erde/.test(outId) ? 'forest' : 'town') }, windowView: {}, backWindows: false, orbs: homeRoom.stage.orbs,
           layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
       });
@@ -615,6 +639,7 @@ function district(id, title, seed, opt) {
   const ap = path.join(__dirname, '..', 'data', 'audio.json'), au = JSON.parse(fs.readFileSync(ap, 'utf8'));
   for (const k of Object.keys(au.bgmByMap)) if (k.startsWith('norn-room-')) delete au.bgmByMap[k];
   for (const id of made) au.bgmByMap[id] = au.bgmByMap['norn-plaza']; fs.writeFileSync(ap, JSON.stringify(au, null, 2) + '\n');
+  { const dp = path.join(__dirname, '..', 'data', 'dialogue.json'), D = JSON.parse(fs.readFileSync(dp, 'utf8')); for (const k of Object.keys(D.lines)) if (k.startsWith('life.keeper.')) delete D.lines[k]; Object.assign(D.lines, keeperLines); fs.writeFileSync(dp, JSON.stringify(D, null, 2) + '\n'); } // 店主の言葉
   console.log('入れる家の部屋', made.length);
 }
 // ---------- 新しい町の人（2026-11-26 STORY-NIGHT-TOWN-LIFE-20261126：世界観・シナリオ室「新しい町の人の言葉_v01.md」7マップ16枠48本、provisional） ----------

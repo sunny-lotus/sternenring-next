@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-ea-02",
-  "title": "ノルン・食堂（仮・無人）",
+  "title": "ノルン・食堂（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -76,6 +76,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-edda",
+      "sprite": "mob08",
+      "tone": "#7a4a3a",
+      "x": 11,
+      "y": 1,
+      "dir": "down",
+      "status": "provisional",
+      "wantSprite": "keeper-edda",
+      "note": "エッダ（食堂の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.edda"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

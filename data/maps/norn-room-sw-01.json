@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-sw-01",
-  "title": "ノルン・南西の小さな宿（仮・無人）",
+  "title": "ノルン・南西の小さな宿（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -108,6 +108,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-felix",
+      "sprite": "mob05",
+      "tone": "#5a5a5a",
+      "x": 13,
+      "y": 6,
+      "dir": "down",
+      "status": "provisional",
+      "wantSprite": "keeper-felix",
+      "note": "フェリクス（小さな宿の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.felix"
+        }
+      ]
+    }
+  ],
   "heights": [
     "0005005000000000",
     "0555555500000000",

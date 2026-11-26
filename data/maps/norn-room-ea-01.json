@@ -2,7 +2,7 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "norn-room-ea-01",
-  "title": "ノルン・パン屋（仮・無人）",
+  "title": "ノルン・パン屋（仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
@@ -74,6 +74,24 @@
     }
   },
   "events": [],
+  "npcs": [
+    {
+      "id": "life-keeper-matilda",
+      "sprite": "mob02",
+      "tone": "#8a6a4a",
+      "x": 5,
+      "y": 2,
+      "dir": "down",
+      "status": "provisional",
+      "wantSprite": "keeper-matilda",
+      "note": "マティルダ（パン屋の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
+      "pages": [
+        {
+          "dialogue": "life.keeper.matilda"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {
