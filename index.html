@@ -117,7 +117,7 @@
   #pageturn .under { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 70%, #4a3624, #2a1c10); }
   /* めくれた紙の裏（角が指に来る）。折り目の近くは丸まって明るく、かげを落とす */
   #pageturn.back .under { display: none; }
-  #battle-overlay.status.curlopen, #battle-overlay.status.curlopen iframe { animation: none !important; opacity: 1 !important; transform: none !important; } /* めくって開くときは、本をひらく動きをしない（めくった所から見えている） */ /* 閉じる途中：めくれた所にはメニューそのものが見える */
+  #battle-overlay.status.curlopen, #battle-overlay.status.curlopen iframe { animation: none !important; transform: none !important; } /* 中身が読めるまでは見せない（白い画面がちらついた。2026-11-26 夜 サニー「めくりはじめメニューがチカチカする」） */ /* めくって開くときは、本をひらく動きをしない（めくった所から見えている） */ /* 閉じる途中：めくれた所にはメニューそのものが見える */
   #pageturn .flapwrap { position: absolute; inset: 0; filter: drop-shadow(-6px 6px 10px rgba(20,12,6,.45)); }
   #pageturn .flap { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(135deg, #e6d6b2 0%, #f4ead2 45%, #fbf5e6 75%, #efe2c4 100%); }
   /* メニューは本をひらくように出る（2026-11-26 夜 サニー「メニューは本を開く感じで出てくる」） */

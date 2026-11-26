@@ -257,7 +257,7 @@ async function boot() {
     // めくれた所：画面のうち、折り目より角がわ（下のページが見える）
     const under = clipHalf([[0, 0], [W, 0], [W, H], [0, H]], (p) => -((p[0] - fx) * dx + (p[1] - fy) * dy - L));
     const underClip = under.length ? 'polygon(' + under.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
-    underEl.style.clipPath = underClip; if (curlBox) curlBox.style.clipPath = underClip; // 閉じる途中：メニューはめくれた所だけ
+    underEl.style.clipPath = underClip; if (curlBox) { curlBox.style.clipPath = underClip; pageEl.classList.toggle('back', curlBox.classList.contains('ready')); } // メニューはめくれた所だけ。中身が読めるまでは、下のページの色を見せる（ちらつかないように）
     // めくれた紙の裏：角を F に、紙のふちは折り目で折り返した向き
     const ang = Math.atan2(dy, dx) + Math.PI / 2, c2 = Math.cos(2 * ang), s2 = Math.sin(2 * ang);
     const refl = (/** @type {number} */ vx, /** @type {number} */ vy) => [c2 * vx + s2 * vy, s2 * vx - c2 * vy];
