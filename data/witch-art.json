@@ -1,0 +1,92 @@
+{
+ "garden_flower_bush_rose": {
+  "size": [
+   501,
+   512
+  ]
+ },
+ "garden_flower_tall": {
+  "size": [
+   512,
+   341
+  ]
+ },
+ "garden_flower_lavender": {
+  "size": [
+   512,
+   472
+  ]
+ },
+ "garden_flower_pots_color": {
+  "size": [
+   512,
+   324
+  ]
+ },
+ "garden_flower_border": {
+  "size": [
+   512,
+   116
+  ]
+ },
+ "garden_climbing_flowers": {
+  "size": [
+   512,
+   168
+  ]
+ },
+ "garden_wildflowers_patch": {
+  "size": [
+   512,
+   240
+  ]
+ },
+ "witch_cauldron_hearth": {
+  "size": [
+   512,
+   504
+  ]
+ },
+ "witch_potion_shelf": {
+  "size": [
+   292,
+   512
+  ]
+ },
+ "witch_jars_table": {
+  "size": [
+   512,
+   349
+  ]
+ },
+ "witch_books_candles": {
+  "size": [
+   512,
+   391
+  ]
+ },
+ "witch_broom_corner": {
+  "size": [
+   302,
+   512
+  ]
+ },
+ "witch_dried_flowers_window": {
+  "size": [
+   512,
+   286
+  ]
+ },
+ "witch_herb_bundles_ceiling": {
+  "size": [
+   512,
+   236
+  ]
+ },
+ "witch_rug_round": {
+  "size": [
+   503,
+   512
+  ]
+ }
+}

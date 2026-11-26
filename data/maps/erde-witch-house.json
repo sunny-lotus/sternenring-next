@@ -18,11 +18,11 @@
   "collision": [
     "###########",
     "###########",
-    "#......####",
+    "#.........#",
     "#.........#",
     "###.##..#.#",
     "#.........#",
-    "#......#..#",
+    "###....#.##",
     "#####D#####"
   ],
   "ground": {
@@ -72,7 +72,7 @@
     {
       "id": "witch-pot",
       "x": 8,
-      "y": 2,
+      "y": 1,
       "trigger": "examine",
       "status": "provisional",
       "pages": [
@@ -93,9 +93,9 @@
     "textures": {
       "note": "民家（仮）：床・壁・天井・敷物・寝台・食卓・食器棚・干した香草・鍋は内装_民家_v01。ほかは銀鹿亭の絵",
       "base": "assets/interiors/",
-      "floor": "district/mat_floor_warm.webp",
-      "wall": "district/mat_wall_plaster.webp",
-      "ceiling": "district/mat_ceiling_warm.webp",
+      "floor": "witch/mat_floor_witch.webp",
+      "wall": "witch/mat_wall_witch.webp",
+      "ceiling": "witch/mat_ceiling_witch.webp",
       "brick": "silver-deer/brick.webp",
       "window": "silver-deer/window.webp",
       "tabletop": "silver-deer/tabletop.webp",
@@ -105,7 +105,7 @@
       "wood": "silver-deer/wood_side.webp",
       "wainscot": "silver-deer/wainscot.webp",
       "linen": "silver-deer/linen.webp",
-      "rug": "district/shared_rug.webp",
+      "rug": "witch/witch_rug_round.webp",
       "barrels": "silver-deer/barrels.webp",
       "bottles": "silver-deer/bottles.webp",
       "mugs": "silver-deer/mugs.webp",
@@ -126,11 +126,11 @@
           [
             0,
             0,
-            511,
-            261
+            502,
+            511
           ],
-          512,
-          262
+          503,
+          512
         ],
         "bedHome": [
           [
@@ -202,7 +202,7 @@
           665,
           295
         ],
-        "herb_bottle_shelf": [
+        "witch_potion_shelf": [
           [
             0,
             0,
@@ -222,7 +222,7 @@
           294,
           512
         ],
-        "shared_herbs": [
+        "witch_herb_bundles_ceiling": [
           [
             0,
             0,
@@ -252,15 +252,15 @@
           512,
           141
         ],
-        "shared_hearth_pot": [
+        "witch_cauldron_hearth": [
           [
             0,
             0,
-            202,
-            511
+            511,
+            503
           ],
-          203,
-          512
+          512,
+          504
         ],
         "tea_table": [
           [
@@ -292,15 +292,35 @@
           512,
           274
         ],
-        "herb_sort_table": [
+        "witch_jars_table": [
           [
             0,
             0,
             511,
-            411
+            348
           ],
           512,
-          412
+          349
+        ],
+        "witch_books_candles": [
+          [
+            0,
+            0,
+            511,
+            390
+          ],
+          512,
+          391
+        ],
+        "witch_broom_corner": [
+          [
+            0,
+            0,
+            301,
+            511
+          ],
+          302,
+          512
         ],
         "rocking_chair": [
           [
@@ -313,16 +333,18 @@
           512
         ]
       },
-      "herb_bottle_shelf": "district/herb_bottle_shelf.webp",
+      "witch_potion_shelf": "witch/witch_potion_shelf.webp",
       "closed_bookcase": "district/closed_bookcase.webp",
-      "shared_herbs": "district/shared_herbs.webp",
+      "witch_herb_bundles_ceiling": "witch/witch_herb_bundles_ceiling.webp",
       "shared_bed": "district/shared_bed.webp",
       "shared_chest": "district/shared_chest.webp",
-      "shared_hearth_pot": "district/shared_hearth_pot.webp",
+      "witch_cauldron_hearth": "witch/witch_cauldron_hearth.webp",
       "tea_table": "district/tea_table.webp",
       "shared_logbasket": "district/shared_logbasket.webp",
       "pots_basket_rack": "district/pots_basket_rack.webp",
-      "herb_sort_table": "district/herb_sort_table.webp",
+      "witch_jars_table": "witch/witch_jars_table.webp",
+      "witch_books_candles": "witch/witch_books_candles.webp",
+      "witch_broom_corner": "witch/witch_broom_corner.webp",
       "rocking_chair": "district/rocking_chair.webp",
       "winDay": "district/window_forest_day.webp",
       "winNight": "district/window_forest_night.webp"
@@ -349,58 +371,31 @@
         "band": "back",
         "items": [
           {
-            "asset": "placeholder:furn-shared_herbs",
+            "asset": "placeholder:furn-witch_herb_bundles_ceiling",
             "x": 1,
             "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 0.96,
-            "hangY": 2.3
+            "standH": 0.84,
+            "hangY": 2.6
           },
           {
-            "asset": "tiles.pipoya-town",
-            "region": "hearth",
-            "x": 7,
-            "y": 1,
-            "w": 3,
-            "h": 2,
-            "zOffset": 0.1
-          },
-          {
-            "asset": "placeholder:furn-shared_hearth_pot",
-            "x": 8,
-            "y": 2,
-            "w": 1,
-            "h": 1,
-            "standH": 1.44,
-            "hangY": 1.4
-          },
-          {
-            "asset": "placeholder:furn-shared_herbs",
+            "asset": "placeholder:furn-witch_herb_bundles_ceiling",
             "x": 3,
             "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 0.96,
+            "standH": 0.84,
             "hangY": 3.4
           },
           {
-            "asset": "placeholder:furn-shared_herbs",
+            "asset": "placeholder:furn-witch_herb_bundles_ceiling",
             "x": 5,
             "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 0.96,
+            "standH": 0.84,
             "hangY": 3.6
-          },
-          {
-            "asset": "placeholder:furn-shared_herbs",
-            "x": 7,
-            "y": 1,
-            "w": 2,
-            "h": 1,
-            "standH": 0.96,
-            "hangY": 3.4
           },
           {
             "asset": "placeholder:furn-pots_basket_rack",
@@ -415,7 +410,7 @@
             "asset": "placeholder:rug",
             "x": 3,
             "y": 3,
-            "w": 5,
+            "w": 4,
             "h": 3,
             "standH": 0.05
           }
@@ -425,12 +420,12 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:furn-herb_bottle_shelf",
+            "asset": "placeholder:furn-witch_potion_shelf",
             "x": 1,
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 2.64
+            "standH": 2.76
           },
           {
             "asset": "placeholder:furn-closed_bookcase",
@@ -457,6 +452,14 @@
             "standH": 0.72
           },
           {
+            "asset": "placeholder:furn-witch_cauldron_hearth",
+            "x": 7,
+            "y": 1,
+            "w": 3,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
             "asset": "placeholder:furn-tea_table",
             "x": 4,
             "y": 4,
@@ -473,12 +476,28 @@
             "standH": 0.72
           },
           {
-            "asset": "placeholder:furn-herb_sort_table",
+            "asset": "placeholder:furn-witch_jars_table",
             "x": 1,
             "y": 4,
             "w": 2,
             "h": 1,
             "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-witch_books_candles",
+            "x": 1,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-witch_broom_corner",
+            "x": 9,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.92
           },
           {
             "asset": "placeholder:furn-rocking_chair",
