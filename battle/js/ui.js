@@ -2126,7 +2126,7 @@
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
       var sw = null;
-      document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch' || e.clientX > Math.max(90, innerWidth * 0.25)) { sw = null; return; } sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; }, true);
+      document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch' || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（2026-11-26 夜 サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; }, true);
       document.addEventListener('pointerup', function (e) { if (!sw || e.pointerId !== sw.id) return; var dx = e.clientX - sw.x, dy = Math.abs(e.clientY - sw.y); sw = null; if (dx > 90 && dx > dy * 1.3) { try { parent.postMessage({ type: 'sr-menu-swipe-close' }, location.origin); } catch (er) {} } }, true);
     })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
