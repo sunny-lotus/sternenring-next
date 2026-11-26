@@ -2017,6 +2017,7 @@ export function createThreeStage(canvasEl, assets) {
       if (interior && layer.band !== 'backdrop' && !it.encounter) { // 見えている敵は、建物・ダンジョンの中でも立った板（敵の絵。倒すと消える。2026-11-25 ダンジョンの番人）
         const solid = solidMesh(name, art, rc, b, it);
         const hinge = new THREE.Group(); hinge.position.set(b.x + b.w / 2, 0, it.y + it.h); hinge.add(solid); root.add(hinge);
+        solid.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) mt.transparent = true; }); // はじめから透かせる作りに（あとで透かすとき、作り直しで1秒ほど止まっていた。2026-11-26 夜 サニー「暖炉の後ろ通るとおもい」）
         boards.push({ hinge, mesh: solid, z: b.z, h: b.h, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, solid: true, it });
         continue;
       }
@@ -2501,7 +2502,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
-          if ((b.alpha ?? 1) !== alpha) { b.alpha = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { mt.transparent = true; mt.opacity = alpha; mt.depthWrite = alpha >= 1; } o.castShadow = alpha >= 1; }); }
+          if ((b.alpha ?? 1) !== alpha) { b.alpha = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { mt.opacity = alpha; mt.depthWrite = alpha >= 1; } }); } // 影の有無は変えない（変えると影の作り直しで止まる）
           continue;
         }
         const m = b.mesh.material; if (m.opacity !== alpha) { const was = m.opacity >= 1; m.opacity = alpha; if (was !== (alpha >= 1)) { m.depthWrite = alpha >= 1; m.alphaTest = alpha >= 1 ? 0.35 : 0.05; m.needsUpdate = true; b.mesh.castShadow = alpha >= 1; } } // 作り直しは「不透明⇔薄い」が変わるときだけ
