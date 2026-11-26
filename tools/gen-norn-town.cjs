@@ -195,7 +195,7 @@ function kingsroad(id, title, wallStyle, withExits) {
   if (wallStyle === 'A') { // 案A：壁の絵を前後に重ねて縦に並べる（いままで）
     for (let y = 5; y < 30; y += 2) if (!door(y) && !door(y + 1)) M.put('back', 'town-wall', 1, y, 5, 2, 4.6, 0.04);
   } else if (wallStyle === 'B') { // 案B：低い壁を1マスずつつなげ、うしろに木（段々を目立たせない）
-    for (let y = 5; y < 30; y++) if (!door(y)) { M.put('back', 'town-wall', 1, y, 5, 1, 2.2, 0.04); if (y % 3 === 0) M.put('back', 'tree', 2, y, 1, 1, 6, 0.02, false); }
+    for (let y = 5; y < 30; y++) if (!door(y)) { M.put('back', 'town-wall', 1, y, 5, 1, 2.5, 0.04); if (y % 3 === 0) M.put('back', 'tree', 2, y, 1, 1, 6, 0.02, false); } // 壁の高さ 2.5：キャラ（2.4）より少し高くして、手前に重なったとき主人公のまわりが透けるように（2.2 だと手前の段がキャラを隠した 2026-11-26）
   } else { // 案C：壁は見せず、木の列で隠して、東門の塔だけ立てる
     for (let y = 5; y < 30; y += 2) if (!door(y)) M.put('back', 'tree', 2 + (y % 4 === 1 ? 1 : 0), y, 1, 1, 6.5, 0.04, true, { showH: 6.5 });
     M.wall(1, 5, 1, 25); for (let y = 13; y <= 19; y++) M.open(1, y, 1, 1);
