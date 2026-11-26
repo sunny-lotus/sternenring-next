@@ -120,7 +120,7 @@
   #pageturn.back .under { display: none; }
   #battle-overlay.status.curlopen, #battle-overlay.status.curlopen iframe { animation: none !important; transform: none !important; } /* 中身が読めるまでは見せない（白い画面がちらついた。2026-11-26 夜 サニー「めくりはじめメニューがチカチカする」） */ /* めくって開くときは、本をひらく動きをしない（めくった所から見えている） */ /* 閉じる途中：めくれた所にはメニューそのものが見える */
   #pageturn .flapwrap { position: absolute; inset: 0; filter: drop-shadow(-6px 6px 10px rgba(20,12,6,.45)); }
-  #pageturn .flap { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(135deg, #e6d6b2 0%, #f4ead2 45%, #fbf5e6 75%, #efe2c4 100%); }
+  #pageturn .flap { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(135deg, rgba(120,90,50,.28) 0%, rgba(255,250,235,0) 40%, rgba(255,252,240,.25) 75%, rgba(150,120,70,.18) 100%), url(assets/ui/menu/paper.webp) 0 0 / 384px 384px, #efe2c4; } /* めくれた紙の裏：美術・演出室の紙の絵（メニュー_v01 menu_paper_bg）に、丸まりの明暗を重ねる（2026-11-27 夜） */
   /* メニューは本をひらくように出る（2026-11-26 夜 サニー「メニューは本を開く感じで出てくる」） */
   #battle-overlay.status { animation: book-open .45s cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
   @keyframes book-open { from { transform: perspective(1600px) rotateY(-70deg) scaleX(.9); opacity: .2; } to { transform: perspective(1600px) rotateY(0) scaleX(1); opacity: 1; } }
