@@ -2167,6 +2167,26 @@ export function createThreeStage(canvasEl, assets) {
       const onEdge = e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1;
       if (onEdge && !interior) { // ページのはしの出入口：はしに沿って光る帯（はしがいちばん明るく、内へ薄れる。作者「はしのほうに沿って光があるように」）
         decal(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true);
+        // 奥へ続く道（2026-11-26 夜 サニー「続く感じにしたいんだよね」：森の道が奥の背景の前で行き止まりに見えた）：
+        // 奥のはしの出入口に、小道の絵で「遠くへ細くなっていく道」を描いた板を、背景のすぐ手前に立てる（低いカメラから見ると地面の続きに見える）
+        const pathIm = e.dir === 'up' && TOWN_IMG?.[TOWN_CFG?.ground?.path];
+        if (pathIm) {
+          const vw = n + 4, vh = 3.4, CW = 384, CH = Math.round(CW * vh / vw);
+          const vc = canvas(CW, CH, (g, W, H) => {
+            const road = canvas(W, H, (d) => { const p = d.createPattern(pathIm, 'repeat'); if (p) { p.setTransform(new DOMMatrix().scale(W / vw * 4 / pathIm.naturalWidth)); d.fillStyle = p; d.fillRect(0, 0, W, H); } });
+            const mask = canvas(W, H, (d) => { // 下は出入口の幅いっぱい、上へいくほど細く、少し曲がって遠くへ
+              const b0 = W * (2 / vw), b1 = W * (1 - 2 / vw), topY = H * 0.12, cx = W * 0.5 + W * 0.04;
+              d.filter = `blur(${Math.round(W * 0.025)}px)`; d.fillStyle = '#fff'; d.beginPath(); d.moveTo(b0 - W * 0.06, H); d.bezierCurveTo(b0 + W * 0.05, H * 0.55, cx - W * 0.05, H * 0.3, cx - W * 0.015, topY);
+              d.lineTo(cx + W * 0.015, topY); d.bezierCurveTo(cx + W * 0.06, H * 0.3, b1 - W * 0.05, H * 0.55, b1 + W * 0.06, H); d.closePath(); d.fill();
+            });
+            const fadeUp = canvas(W, H, (d) => { const gr = d.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(0, 0, W, H); });
+            g.drawImage(road, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); g.drawImage(fadeUp, 0, 0);
+            g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, 'rgba(200,210,200,.45)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
+          });
+          const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false }));
+          vm.renderOrder = 1; const vx = ex + 0.5, vz = 1.04, vy = vh / 2 - 0.02;
+          if (pages) { (vx < map.width / 2 ? pages.left : pages.right).add(vm); vm.position.set(vx - map.width / 2, vy, vz - map.height / 2); } else { vm.position.set(vx, vy, vz); root.add(vm); }
+        }
         continue;
       }
       if (interior && e.dir === 'down') continue; // ブックヌックの手前（開いた側）には壁が無い

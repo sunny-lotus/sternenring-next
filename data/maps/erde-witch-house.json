@@ -20,7 +20,7 @@
     "###########",
     "#......####",
     "#.........#",
-    "#...##....#",
+    "###.##..#.#",
     "#.........#",
     "#......#..#",
     "#####D#####"
@@ -281,6 +281,36 @@
           ],
           392,
           476
+        ],
+        "pots_basket_rack": [
+          [
+            0,
+            0,
+            511,
+            273
+          ],
+          512,
+          274
+        ],
+        "herb_sort_table": [
+          [
+            0,
+            0,
+            511,
+            411
+          ],
+          512,
+          412
+        ],
+        "rocking_chair": [
+          [
+            0,
+            0,
+            323,
+            511
+          ],
+          324,
+          512
         ]
       },
       "herb_bottle_shelf": "district/herb_bottle_shelf.webp",
@@ -291,6 +321,9 @@
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "tea_table": "district/tea_table.webp",
       "shared_logbasket": "district/shared_logbasket.webp",
+      "pots_basket_rack": "district/pots_basket_rack.webp",
+      "herb_sort_table": "district/herb_sort_table.webp",
+      "rocking_chair": "district/rocking_chair.webp",
       "winDay": "district/window_forest_day.webp",
       "winNight": "district/window_forest_night.webp"
     },
@@ -341,6 +374,42 @@
             "h": 1,
             "standH": 1.44,
             "hangY": 1.4
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 3,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 3.4
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 3.6
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 7,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 3.4
+          },
+          {
+            "asset": "placeholder:furn-pots_basket_rack",
+            "x": 9,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2,
+            "hangY": 3
           },
           {
             "asset": "placeholder:rug",
@@ -402,6 +471,22 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-herb_sort_table",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-rocking_chair",
+            "x": 8,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 1.56
           }
         ]
       },
