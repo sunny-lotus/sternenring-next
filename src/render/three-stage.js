@@ -1531,10 +1531,12 @@ export function createThreeStage(canvasEl, assets) {
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
         } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
         const frM = new THREE.MeshStandardMaterial({ map: artT('wood', 0.4, 0.4) ?? rep(woodCanvas(), 1, 1, 1), roughness: WOOD_ROUGH, color: WOOD_TINT });
-        for (const dz of [-ww / 2 - 0.1, ww / 2 + 0.1]) solid(0.2, wh + 0.4, 0.35, wy, dz, frM);
-        for (const dy of [-wh / 2 - 0.1, wh / 2 + 0.1]) solid(ww + 0.4, 0.2, 0.35, wy + dy, 0, frM);
-        solid(ww + 0.7, 0.16, 0.6, wy - wh / 2 - 0.25, 0, frM); // 窓の下の台
-        if (viewT) { solid(0.1, wh, 0.24, wy, 0, frM); solid(ww, 0.1, 0.24, wy + wh * 0.12, 0, frM); } // 外の景色のときは十字の桟（ガラスの絵に桟が無いので）
+        // 外の景色の窓（民家）は、枠を細く・薄く・くすんだ色に（2026-11-26 夜 サニー「右の窓枠がくっきり見えすぎる感じ」：太く張り出した明るい赤茶の枠が目立った）
+        const fw = viewT ? 0.1 : 0.2, fd = viewT ? 0.14 : 0.35; if (viewT) frM.color.set(0x8a7a68);
+        for (const dz of [-ww / 2 - fw / 2, ww / 2 + fw / 2]) solid(fw, wh + fw * 2, fd, wy, dz, frM);
+        for (const dy of [-wh / 2 - fw / 2, wh / 2 + fw / 2]) solid(ww + fw * 2, fw, fd, wy + dy, 0, frM);
+        solid(ww + (viewT ? 0.3 : 0.7), viewT ? 0.08 : 0.16, viewT ? 0.26 : 0.6, wy - wh / 2 - (viewT ? 0.12 : 0.25), 0, frM); // 窓の下の台
+        if (viewT) { solid(0.06, wh, 0.1, wy, 0, frM); solid(ww, 0.06, 0.1, wy + wh * 0.12, 0, frM); } // 外の景色のときは十字の桟（ガラスの絵に桟が無いので）
         }
       }
       if (home) { const D = new THREE.PointLight(0xe8eeff, 16, 7, 1.4); D.position.set(out(0.8), HT * 0.5, z); root.add(D); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
