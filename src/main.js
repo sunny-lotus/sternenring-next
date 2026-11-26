@@ -246,7 +246,7 @@ async function boot() {
   // 紙の角めくり（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じがいい」）：右下の角 C を指 F まで持ち上げる。折り目は C と F のまん中を通り、CF に直角。
   // めくれた所（折り目より角がわ）は下のページ（メニューの色）が見え、めくれた紙の裏は折り目で折り返して F に角が来る
   const flapEl = /** @type {HTMLElement} */ (pageEl.querySelector('.flap')), underEl = /** @type {HTMLElement} */ (pageEl.querySelector('.under'));
-  let curlAt = { x: 0, y: 0 }, curlAnim = 0, curlBox = /** @type {HTMLElement|null} */ (null); // curlBox：閉じる途中のメニューの箱
+  let curlAt = { x: 0, y: 0 }, curlAnim = 0, curlStartX = 0, curlBackP = 0, curlBox = /** @type {HTMLElement|null} */ (null); // curlBox：閉じる途中のメニューの箱
   const clipHalf = (/** @type {number[][]} */ poly, /** @type {(p:number[])=>number} */ f) => { // f(p) < 0 の側を残す（凸多角形）
     const out = []; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], fa = f(a), fb = f(b); if (fa < 0) out.push(a); if ((fa < 0) !== (fb < 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out;
   };
@@ -582,11 +582,13 @@ async function boot() {
     if (ev.origin !== location.origin) return;
     if (ev.data?.type === 'sr-menu-curl') { // メニューを右へなでて閉じる：めくった紙が指についてもどってくる（下のゲームがだんだん見える）
       if (!statusUi) return; cancelAnimationFrame(curlAnim);
-      if (!curlBox) { curlBox = statusUi; pageEl.classList.add('back'); }
-      curl(Math.max(ev.data.x, -window.innerWidth * 0.9), Math.max(ev.data.y, window.innerHeight * 0.55)); return;
+      if (!curlBox) { curlBox = statusUi; pageEl.classList.add('back'); curlStartX = ev.data.x; }
+      // 角は指の位置でなくてよい（2026-11-26 夜 サニー「戻る時は指と同じ位置が角でなくてもいい」）：右へなでた長さの分だけ、めくった紙が左から少しずつもどる
+      const W = window.innerWidth, H = window.innerHeight; curlBackP = Math.max(0, Math.min(1, (ev.data.x - curlStartX) / (W * 0.7)));
+      curl(-W * 0.9 + (W * 1.9) * curlBackP, H * 0.85 + H * 0.15 * curlBackP); return;
     }
     if (ev.data?.type === 'sr-menu-curl-end') { // 半分くらいまでもどしたら閉じる（左へ流れる閉じ方はしない）。足りなければ、めくった所へもどす
-      if (!curlBox) return; const W = window.innerWidth, H = window.innerHeight, close = !ev.data.cancel && (curlAt.x > W * 0.62 || ev.data.vx > 1.1); // 閉じるには、もう少しもどす（サニー「反応が良すぎる」）
+      if (!curlBox) return; const W = window.innerWidth, H = window.innerHeight, close = !ev.data.cancel && curlBackP > 0.5; // 半分までもどさずに離したら、めくった所へもどる（サニー「半分くらいまでではなすとめくれない感じ」）
       const from = { ...curlAt }, to = close ? { x: W, y: H } : { x: -W * 0.9, y: H * 0.85 }, t0 = performance.now(), dur = 240;
       const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
         if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
