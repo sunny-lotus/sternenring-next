@@ -2955,6 +2955,13 @@ export function createThreeStage(canvasEl, assets) {
     cameraPose: () => ({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, aspect: camera.aspect }),
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
     setCapturePose(pose) { capturePose = pose || null; },
+    /** マス (x,y) の上 up の高さが、画面（ページ）のどこに見えるか（吹き出し用。2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」） */
+    screenAt(x, y, up = 2.9) {
+      if (!root || !map) return null;
+      const v = new THREE.Vector3(x + 0.5, heightOf(map, Math.round(x), Math.round(y)) * HU + up, y + 0.6); root.localToWorld(v); v.project(camera);
+      if (v.z > 1 || v.z < -1) return null;
+      const b = renderer.domElement.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height };
+    },
     setPixelRoom(on) { PIXROOM = !!on; },
     /** 奥へ・手前へ移る演出の見せ方（読み直し不要） @param {string} s */
     setDeepStyle(s) { DEEP = ['riffle', 'curtain', 'map', 'layers', 'light'].includes(s) ? s : 'riffle'; },

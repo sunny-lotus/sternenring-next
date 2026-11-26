@@ -241,6 +241,27 @@ async function boot() {
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
+  // 吹き出し（2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」）：町の人・座っている人・歩いている人に話しかけたふだんの会話。物語の場面（scene.・story.）と調べた物の言葉は下の箱のまま
+  const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null);
+  const isChat = (/** @type {any} */ m, /** @type {string} */ key) => {
+    const ev = m.event || '', who = ev.startsWith('npc:') || ev.startsWith('seat:') || field.view().npcs.some((/** @type {any} */ n) => n.id === ev);
+    return who && !/^(scene\.|story\.(?!norn\.mob))/.test(key) && !!renderers.paper?.screenAt && mode === 'paper';
+  };
+  const chatTarget = (/** @type {any} */ l) => { // 話す人：仲間の合いの手はその仲間、ほかは話しかけた相手
+    const ev = field.state.message?.event || '';
+    if (l?.member) return { actor: l.member };
+    if (ev.startsWith('seat:')) { const [x, y] = ev.slice(5).split(',').map(Number); return { x, y, up: 2.2 }; }
+    return { npc: ev.startsWith('npc:') ? ev.slice(4) : ev };
+  };
+  const placeBubble = () => {
+    if (!chatOn || !chatSpk) return;
+    const v = field.view(), t = chatSpk;
+    const p = t.actor ? v.actors.find((/** @type {any} */ a) => a.id === t.actor) : t.npc ? v.npcs.find((/** @type {any} */ n) => n.id === t.npc) : t;
+    const s = p && renderers.paper?.screenAt?.(p.x, p.y, t.up ?? 2.9);
+    if (!s) { bubbleEl.style.opacity = '0'; return; }
+    bubbleEl.style.opacity = '1'; bubbleEl.style.left = Math.round(Math.min(window.innerWidth - 60, Math.max(60, s.x))) + 'px'; bubbleEl.style.top = Math.round(Math.max(70, s.y)) + 'px';
+  };
+  bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
   // 会話（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：dialogue.lines の値は1行の文か、行の並び（文字列か {who:話す人, text}）。
   // 押すたびに次の行へ。最後の行で、手に入れたもののお知らせ（金の字）も出す
   const msgActed = new Set(); // この会話で演出をすませた行
@@ -291,6 +312,7 @@ async function boot() {
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     { const ev = field.state.message?.event || '', spk = l?.member || l?.actor || (l?.who && ev.startsWith('npc:') ? ev.slice(4) : null); if (spk) field.sceneAct([{ look: spk }]); } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ
     if (sceneOn) drawNovel(l);
+    if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).textContent = l?.text || ''; chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${esc(l.text)}</p>` : '') + (last ? msgNotes.map((n) => `<p class="note">${n}</p>`).join('') : '');
     msgShownAt = performance.now();
   };
@@ -300,15 +322,17 @@ async function boot() {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
       msgActed.clear(); msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
-      msgAt = 0; msgNotes = m.notes; sceneOn = isScene(msgLines); if (sceneOn) openNovel(); else closeNovel(); drawMsg(); msgBox.hidden = false;
+      msgAt = 0; msgNotes = m.notes; sceneOn = isScene(msgLines); if (sceneOn) openNovel(); else closeNovel();
+      chatOn = !sceneOn && !m.notes.length && isChat(m, m.dialogue || ''); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
+      drawMsg(); msgBox.hidden = false;
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
-    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); }
+    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
   };
   const closeMsg = () => {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
-    field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel(); return true;
+    field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true;
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
   msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
@@ -386,6 +410,7 @@ async function boot() {
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     r.draw(field.view(), { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
+    placeBubble(); // 吹き出しは話す人の頭の上についていく
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
     const now = performance.now();
     perf.drawMs = now - t0; perf.frames++; perf.worstMs = Math.max(perf.worstMs, now - perf.last); perf.last = now;
