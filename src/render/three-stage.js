@@ -1485,7 +1485,11 @@ export function createThreeStage(canvasEl, assets) {
     plane(W, HT, mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6)), [W / 2, HT / 2, 0], [0, 0, 0]);
     { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon) cm.color.set(WOOD_TINT); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
-    const winM = new THREE.MeshBasicMaterial({ map: artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
+    // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家（stage.windowView）は、右の壁のいつもの木の窓のガラスに外の景色を（夜 サニー「右の窓に統一して」）。
+    // 景色はまん中を寄せて、ほんの少しぼかす（遠くに見えるように。夜 サニー「中の絵はほんの少しぼかしたら」）。昼と夜で絵を変える
+    const viewIm = home && map.stage.windowView ? ((DAY ? ART2?.winDay : ART2?.winNight) ?? ART2?.winDay)?.image : null;
+    const viewT = viewIm ? texOf(canvas(220, 300, (g, cw, ch) => { const iw = viewIm.width, ih = viewIm.height, sh = ih * 0.8, sw = sh * cw / ch, sx = (iw - sw) / 2, sy = ih * 0.1; g.filter = 'blur(1.4px)'; g.drawImage(viewIm, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); g.filter = 'none'; if (!DAY) { g.fillStyle = 'rgba(20,24,48,.25)'; g.fillRect(0, 0, cw, ch); } })) : null;
+    const winM = new THREE.MeshBasicMaterial({ map: viewT ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
     const alcoveM = new THREE.MeshStandardMaterial({ map: PIXROOM ? pixTex(alcoveCanvas(), 1.1 * S, 1.6 * S) : texOf(alcoveCanvas()), transparent: true, alphaTest: 0.3, roughness: 1 });
     let side = 1;
     for (let z = H - 2.5; z > 1.5; z -= 4.5, side = -side) {
@@ -1521,6 +1525,7 @@ export function createThreeStage(canvasEl, assets) {
         for (const dz of [-ww / 2 - 0.1, ww / 2 + 0.1]) solid(0.2, wh + 0.4, 0.35, wy, dz, frM);
         for (const dy of [-wh / 2 - 0.1, wh / 2 + 0.1]) solid(ww + 0.4, 0.2, 0.35, wy + dy, 0, frM);
         solid(ww + 0.7, 0.16, 0.6, wy - wh / 2 - 0.25, 0, frM); // 窓の下の台
+        if (viewT) { solid(0.1, wh, 0.24, wy, 0, frM); solid(ww, 0.1, 0.24, wy + wh * 0.12, 0, frM); } // 外の景色のときは十字の桟（ガラスの絵に桟が無いので）
         }
       }
       if (home) { const D = new THREE.PointLight(0xe8eeff, 16, 7, 1.4); D.position.set(out(0.8), HT * 0.5, z); root.add(D); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
@@ -1541,31 +1546,6 @@ export function createThreeStage(canvasEl, assets) {
       lights.push({ L, base: L.intensity, ph: z * 3 + side, z, glow: g });
     }
     const hasBackdrop = (map.stage.layers || []).some((l) => l.band === 'backdrop' && l.items.length);
-    // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家の奥の壁のまん中、家具より上に、木の枠と十字の桟の窓。昼と夜で絵を変える（時間を変えるとマップを読み直す）
-    { const vt = home && map.stage.windowView ? (DAY ? artT('winDay') : artT('winNight')) ?? artT('winDay') : null;
-      const vim = vt?.image;
-      if (vim) {
-        // 左の横の壁に（2026-11-26 夜 サニー「左において中の絵はほんの少しぼかしたらいいかな」：奥の壁だと額の絵のように見えた）。景色はまん中を寄せて、ほんの少しぼかす（遠くに見えるように）
-        const wv = map.stage.windowView, ww = Math.min(2.4, H * 0.32), wh = ww * 0.95, cy = wv.y ?? HT * 0.6, zc = wv.z ?? H * 0.3;
-        const iw = vim.width, ih = vim.height, sx = iw * 0.19, sy = ih * 0.1, sw = iw * 0.62, sh = ih * 0.78;
-        const vc = canvas(256, Math.round(256 * wh / ww), (g, cw, ch) => { g.filter = 'blur(1.6px)'; g.drawImage(vim, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); g.filter = 'none'; });
-        const win = new THREE.Group(); win.position.set(0.03, cy, zc); win.rotation.y = Math.PI / 2; root.add(win); // 中では x＝0（左の壁）から部屋のほうを向く
-        const vp = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: texOf(vc), color: DAY ? 0xffffff : 0xb8bccc })); win.add(vp);
-        const wood = new THREE.MeshStandardMaterial({ color: 0x5a3c24, roughness: 0.85 }), fr = 0.12, dp = 0.1;
-        const bar = (w, h, x, y, d = dp, z = dp / 2) => { const m = new THREE.Mesh(roundBox(w, h, d), wood); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; win.add(m); };
-        // 厚みのある窓（2026-11-26 夜 サニー「絵が張り付いている感があるから、銀鹿亭みたいに、奥にテクスチャがあるように」）：
-        // 壁と同じしっくいの厚い枠を部屋の側へ張り出し、景色はそのいちばん奥（壁の面）に。木の枠と桟は枠の中ほどに
-        const D = 0.5, t = 0.32, ring = new THREE.Shape(); ring.moveTo(-ww / 2 - t, -wh / 2 - t); ring.lineTo(ww / 2 + t, -wh / 2 - t); ring.lineTo(ww / 2 + t, wh / 2 + t); ring.lineTo(-ww / 2 - t, wh / 2 + t); ring.lineTo(-ww / 2 - t, -wh / 2 - t);
-        const hole = new THREE.Path(); hole.moveTo(-ww / 2, -wh / 2); hole.lineTo(-ww / 2, wh / 2); hole.lineTo(ww / 2, wh / 2); hole.lineTo(ww / 2, -wh / 2); hole.lineTo(-ww / 2, -wh / 2); ring.holes.push(hole);
-        const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: D, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ map: artT('wall', 0.25, 0.25) ?? null, roughness: 0.95 }));
-        rm.castShadow = true; rm.receiveShadow = true; win.add(rm);
-        const zf = D * 0.45; // 木の枠は厚みの中ほど
-        bar(ww, fr, 0, wh / 2 - fr / 2, dp, zf); bar(ww, fr, 0, -wh / 2 + fr / 2, dp, zf); bar(fr, wh, -ww / 2 + fr / 2, 0, dp, zf); bar(fr, wh, ww / 2 - fr / 2, 0, dp, zf); // 枠
-        bar(fr * 0.7, wh, 0, 0, dp, zf); bar(ww, fr * 0.7, 0, wh * 0.1, dp, zf); // 十字の桟
-        bar(ww + t * 2 + 0.2, fr * 0.9, 0, -wh / 2 - t - 0.02, D + 0.16, (D + 0.16) / 2); // 窓台（壁から張り出す）
-        if (DAY) { const Lt = new THREE.PointLight(0xeef2ff, 10, 6, 1.5); Lt.position.set(0.8, cy, zc); root.add(Lt); } // 昼は窓から光
-      }
-    }
     if (!dungeon && !hasBackdrop && map.stage.backWindows !== false) { plane(1.0 * S, 1.4 * S, winM, [W * 0.35, HT * 0.45, 0.04], [0, 0, 0]); plane(1.0 * S, 1.4 * S, winM, [W * 0.68, HT * 0.6, 0.04], [0, 0, 0]); }
     // 天井の吊りランプ（2026-11-22 作者「天井のランプが一個もない」）：建物の中は、部屋全体に等間隔で鎖とランタンを下げる。ダンジョンは奥へ並ぶ鎖の灯り（間をあけて）
     {
