@@ -2121,6 +2121,7 @@
     };
     window.addEventListener('resize', fitFieldMenu);
     // メニューの中のページ送り：前のページの写しを1枚かぶせ、右下の角から紙がめくれて、裏の羊皮紙と影が走る（2026-11-27 昼の案1・provisional。前は rotateY で回すだけ）。戻るときは左下から
+    document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.target.closest && e.target.closest('.rcmd, .mbody .btn, .mhead .btn') && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} } }, true);   // 札を押すと、ごく短くふるえる（Android だけ。iPhone のブラウザはふるえない。昼の案11）
     var leafPaper = new Image(); leafPaper.src = '../assets/ui/menu/paper.webp';
     var leafStop = null;
     var leafTurn = function (oldId, newId, back) {

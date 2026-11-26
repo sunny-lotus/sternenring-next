@@ -1709,6 +1709,10 @@ body.field-page #title .mbody .btn.choice b{color:#3a2412}
 body.field-page #pg-settings .mbody span:not(.small){color:var(--paper-sub)}
 body.field-page #title .mbody input{background:#fbf3e0;color:#3a2412;border:1px solid #a8865a}
 body.field-page #title .mbody ul.rules b{color:#7a4c14}
+/* 押した札・ボタンが紙に押しつけたように少し沈む（昼の案11・provisional） */
+body.field-page .rcmd{transition:transform .12s,filter .12s}
+body.field-page .rcmd:active{transform:translateX(-4px) translateY(1px) scale(.97);filter:drop-shadow(0 1px 1px rgba(90,60,20,.35)) brightness(.96)}
+body.field-page #title .mbody .btn:active,body.field-page #title .mhead .btn:active{transform:translateY(1px) scale(.97);filter:brightness(.95)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
