@@ -576,7 +576,7 @@ async function boot() {
     if (statusUi || battleUi || field.state.battle || intro.blocking) return;
     sound.unlock('menu'); if (!silent) sound.play('sfx.book.open');
     if (!startPage && spareMenu?.dataset.loaded) { // 読んでおいたメニューを出す
-      const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); document.body.appendChild(box); statusUi = box;
+      const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); statusUi = box; /* 置き場所は動かさない：iframe を動かすと読みなおしになり、めくった所が一瞬からっぽ→あとからメニューが出た（2026-11-26 夜 録画で確認） */
       /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
       try { const w = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow; w?.focus(); w?.postMessage({ type: 'sr-menu-show' }, location.origin); } catch { /* そのまま */ }
       return;
