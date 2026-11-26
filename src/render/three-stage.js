@@ -1022,7 +1022,7 @@ export function createThreeStage(canvasEl, assets) {
   PIXROOM = new URLSearchParams(location.search).get('pixelroom') === '1';
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, stencil: true, powerPreference: 'low-power' }); // stencil：くりぬいた戸口の奥を、穴からだけ見せる
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = window.matchMedia?.('(pointer: coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; /* スマホは軽い影 */ renderer.autoClear = false;
   canvasEl.style.imageRendering = 'auto';
   const scene = new THREE.Scene(); const NIGHT = 0x0b0d22; scene.background = new THREE.Color(NIGHT);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
@@ -2350,6 +2350,7 @@ export function createThreeStage(canvasEl, assets) {
       key.position.set(W / 2 - 14, 26, H / 2 + 16); key.target.position.set(W / 2, 0, H / 2);
       const tavern = interior && map.stage?.look !== 'dungeon' && map.stage?.look !== 'home', homeLook = interior && map.stage?.look === 'home'; // 建物の中は、部屋全体を照らす光を弱めて、灯りのまわりだけ暖かく（暗がりを作る。2026-11-23 作者「銀鹿亭なんだかまだチープ」）
       key.intensity = tavern ? 0.2 : interior ? 0.5 : DAY ? 2.6 : 1.6;
+      key.castShadow = !(TOUCH && interior); // スマホの建物の中は、上からの弱い光の影を描かない（影のために絵をもう一度描くぶんが重かった。2026-11-26 夜 サニー「スマホで」重い）
       key.color.set(DAY && !interior ? 0xfff8ec : 0xfff0d8);
       hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : 0.9; hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
       lastWarm = await warmUp(); if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
