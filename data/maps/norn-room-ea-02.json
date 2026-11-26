@@ -16,15 +16,15 @@
     "D": "door"
   },
   "collision": [
-    "################",
-    "####.##.....####",
+    "##############D#",
+    "###.##.........#",
+    "#.........####.#",
+    "#.###..........#",
     "#..............#",
-    "####......###..#",
-    "#.............##",
-    "######.........#",
-    "#.........###.##",
+    "#..........###.#",
     "#..............#",
-    "#..###.....###.#",
+    "#.###..........#",
+    "#..........###.#",
     "#..............#",
     "########D#######"
   ],
@@ -48,6 +48,22 @@
           "x": 7,
           "y": 5,
           "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "kitchen",
+      "x": 14,
+      "y": 0,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-ea-02-kitchen",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 5,
+          "dir": "up"
         }
       }
     }
@@ -181,65 +197,15 @@
           665,
           295
         ],
-        "baking_oven": [
-          [
-            0,
-            0,
-            428,
-            511
-          ],
-          429,
-          512
-        ],
-        "shared_hearth_pot": [
-          [
-            0,
-            0,
-            202,
-            511
-          ],
-          203,
-          512
-        ],
-        "shared_cupboard": [
-          [
-            0,
-            0,
-            289,
-            511
-          ],
-          290,
-          512
-        ],
-        "pots_basket_rack": [
+        "shared_table_chairs": [
           [
             0,
             0,
             511,
-            273
+            224
           ],
           512,
-          274
-        ],
-        "shared_barrels": [
-          [
-            0,
-            0,
-            433,
-            511
-          ],
-          434,
-          512
-        ],
-        "cutting_table": [
-          [
-            0,
-            0,
-            511,
-            326
-          ],
-          512,
-          327
+          225
         ],
         "counter_plain": [
           [
@@ -261,37 +227,87 @@
           512,
           119
         ],
-        "shared_table_chairs": [
+        "shared_barrels": [
           [
             0,
             0,
-            511,
-            224
+            433,
+            511
           ],
-          512,
-          225
+          434,
+          512
         ],
-        "shared_crates": [
+        "shared_cupboard": [
+          [
+            0,
+            0,
+            289,
+            511
+          ],
+          290,
+          512
+        ],
+        "baking_oven": [
+          [
+            0,
+            0,
+            428,
+            511
+          ],
+          429,
+          512
+        ],
+        "shared_hearth_pot": [
+          [
+            0,
+            0,
+            202,
+            511
+          ],
+          203,
+          512
+        ],
+        "pots_basket_rack": [
           [
             0,
             0,
             511,
-            279
+            273
           ],
           512,
-          280
+          274
+        ],
+        "cutting_table": [
+          [
+            0,
+            0,
+            511,
+            326
+          ],
+          512,
+          327
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
         ]
       },
-      "baking_oven": "district/baking_oven.webp",
-      "shared_hearth_pot": "district/shared_hearth_pot.webp",
-      "shared_cupboard": "district/shared_cupboard.webp",
-      "pots_basket_rack": "district/pots_basket_rack.webp",
-      "shared_barrels": "district/shared_barrels.webp",
-      "cutting_table": "district/cutting_table.webp",
+      "shared_table_chairs": "district/shared_table_chairs.webp",
       "counter_plain": "district/counter_plain.webp",
       "shared_pottery": "district/shared_pottery.webp",
-      "shared_table_chairs": "district/shared_table_chairs.webp",
-      "shared_crates": "district/shared_crates.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_cupboard": "district/shared_cupboard.webp",
+      "baking_oven": "district/baking_oven.webp",
+      "shared_hearth_pot": "district/shared_hearth_pot.webp",
+      "pots_basket_rack": "district/pots_basket_rack.webp",
+      "cutting_table": "district/cutting_table.webp",
+      "shared_sacks": "district/shared_sacks.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp"
     },
@@ -315,97 +331,14 @@
       },
       {
         "band": "back",
-        "items": [
-          {
-            "asset": "placeholder:furn-shared_hearth_pot",
-            "x": 4,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 1.44,
-            "hangY": 1.6
-          },
-          {
-            "asset": "placeholder:furn-pots_basket_rack",
-            "x": 9,
-            "y": 1,
-            "w": 2,
-            "h": 1,
-            "standH": 1.32,
-            "hangY": 3.2
-          }
-        ]
+        "items": []
       },
       {
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:furn-baking_oven",
-            "x": 1,
-            "y": 1,
-            "w": 3,
-            "h": 1,
-            "standH": 2.88
-          },
-          {
-            "asset": "placeholder:furn-shared_cupboard",
-            "x": 5,
-            "y": 1,
-            "w": 2,
-            "h": 1,
-            "standH": 2.64
-          },
-          {
-            "asset": "placeholder:furn-shared_barrels",
-            "x": 12,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
-            "asset": "placeholder:furn-shared_barrels",
-            "x": 13,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
-            "asset": "placeholder:furn-shared_barrels",
-            "x": 14,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
-            "asset": "placeholder:furn-cutting_table",
-            "x": 1,
-            "y": 3,
-            "w": 3,
-            "h": 1,
-            "standH": 1.32
-          },
-          {
-            "asset": "placeholder:furn-counter_plain",
-            "x": 1,
-            "y": 5,
-            "w": 4,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
-            "asset": "placeholder:furn-shared_pottery",
-            "x": 5,
-            "y": 5,
-            "w": 1,
-            "h": 1,
-            "standH": 0.48
-          },
-          {
             "asset": "placeholder:furn-shared_table_chairs",
-            "x": 10,
+            "x": 2,
             "y": 3,
             "w": 3,
             "h": 1,
@@ -413,16 +346,16 @@
           },
           {
             "asset": "placeholder:furn-shared_table_chairs",
-            "x": 10,
-            "y": 6,
+            "x": 2,
+            "y": 7,
             "w": 3,
             "h": 1,
             "standH": 1.44
           },
           {
             "asset": "placeholder:furn-shared_table_chairs",
-            "x": 3,
-            "y": 8,
+            "x": 11,
+            "y": 5,
             "w": 3,
             "h": 1,
             "standH": 1.44
@@ -436,20 +369,44 @@
             "standH": 1.44
           },
           {
+            "asset": "placeholder:furn-counter_plain",
+            "x": 10,
+            "y": 2,
+            "w": 3,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_pottery",
+            "x": 13,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48
+          },
+          {
             "asset": "placeholder:furn-shared_barrels",
-            "x": 14,
-            "y": 4,
+            "x": 1,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 1.2
           },
           {
-            "asset": "placeholder:furn-shared_crates",
-            "x": 14,
-            "y": 6,
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 2,
+            "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 1.08
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_cupboard",
+            "x": 4,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
           }
         ]
       },

@@ -443,6 +443,27 @@ function district(id, title, seed, opt) {
   const ROOM_OF = { 'norn-east-street': 'shop', 'norn-ne': 'store', 'norn-nw': 'work', 'erde-village': 'village' };
   const SHORT = { 'norn-square': 'sq', 'norn-east-street': 'ea', 'norn-west-street': 'we', 'norn-south-street': 'so', 'norn-north-gate': 'no', 'norn-ne': 'ne', 'norn-nw': 'nw', 'norn-se': 'se', 'erde-village': 'vi', 'norn-inn-street': 'sw' }; // 南西（銀鹿亭前の通り）：銀鹿亭は自分の入口のまま。ほかの家の1軒目を小さな宿（2026-11-26 シナリオ室「店と住まいの内装対応_v01.md」：銀鹿亭とは別の小宿、名前・店主・宿賃なし、空室）
   const made = [];
+  // 店と宿の間取り（2026-11-26 夜 シナリオ室の配置案をサニーが貼った）。main＝入口の部屋の家具 [絵, x, y, 幅, {hang, rug}]、subs＝別室（扉でつなぐ）。heights＝2階の回廊と階段（銀鹿亭と同じ作り）
+  const PLANS = {
+    shop_bakery: { W: 12, H: 9, note: '平屋・2部屋。正面奥に売り台、左右にパン棚。右奥の扉から製パン室へ（窯・こね台・粉袋）。銀鹿亭の共用階の半分ほど',
+      main: [['counter_plain', 4, 3, 4], ['bread_shelf', 1, 2, 1], ['bread_shelf', 1, 4, 1], ['bread_shelf', 1, 6, 1], ['bread_shelf', 10, 4, 1], ['bread_shelf', 10, 6, 1], ['shared_breadbasket', 4, 1, 1], ['shared_breadbasket', 7, 1, 1], ['shared_breadbasket', 2, 7, 1], ['shared_breadbasket', 9, 7, 1], ['pots_basket_rack', 5, 1, 2, { hang: 3.0 }]],
+      subs: [{ key: 'bake', title: '製パン室', W: 9, H: 7, mainDoor: { x: 11, y: 2, dir: 'right' }, subDoor: { x: 0, y: 2, dir: 'left' },
+        list: [['baking_oven', 1, 1, 3], ['shared_sacks', 5, 1, 2], ['shared_barrels', 7, 1, 1], ['kneading_table', 3, 3, 3], ['shared_sacks', 7, 4, 1], ['shared_breadbasket', 1, 5, 1]] }] },
+    shop_eatery: { W: 16, H: 11, note: '平屋・2部屋（客席と台所）。入口は手前中央、左右に卓4つ・中央は通路、奥右に小さなカウンター、その脇の扉から奥の台所。銀鹿亭の共用階の3分の2ほど',
+      main: [['shared_table_chairs', 2, 3, 3], ['shared_table_chairs', 2, 7, 3], ['shared_table_chairs', 11, 5, 3], ['shared_table_chairs', 11, 8, 3], ['counter_plain', 10, 2, 3], ['shared_pottery', 13, 2, 1], ['shared_barrels', 1, 1, 1], ['shared_barrels', 2, 1, 1], ['shared_cupboard', 4, 1, 2]],
+      subs: [{ key: 'kitchen', title: '食堂の台所', W: 12, H: 7, mainDoor: { x: 14, y: 0, dir: 'up' }, subDoor: { x: 6, y: 6, dir: 'down' },
+        list: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['pots_basket_rack', 7, 1, 2, { hang: 3.0 }], ['shared_barrels', 9, 1, 1], ['shared_barrels', 10, 1, 1], ['cutting_table', 2, 3, 3], ['shared_sacks', 9, 4, 2], ['shared_pottery', 1, 4, 1]] }] },
+    sw_small_inn: { W: 16, H: 11, note: '2階建て・4部屋。入って右に受付、左に小さな食卓。奥右に別室の台所、奥左に階段。2階は短い廊下と客室2つ。1階は銀鹿亭の半分〜3分の2ほど',
+      main: [['counter_plain', 11, 7, 4], ['ledger_desk', 12, 5, 2], ['shared_key_rack', 13, 1, 2, { hang: 2.4 }], ['shared_table_chairs', 3, 7, 3], ['shared_bench', 9, 1, 2], ['shared_barrels', 14, 3, 1], ['shared_rug', 5, 4, 6, { rug: 4 }]],
+      heights: (W, H) => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y === 0 && (x === 3 || x === 6) ? '5' : y === 1 && x >= 1 && x <= 7 ? '5' : x === 1 && y >= 2 && y <= 5 ? String(6 - y) : '0')).join('')),
+      walls: [[2, 2, 6, 4]], // 階段の下と回廊の下（2〜7列・2〜5行）は入れない
+      subs: [{ key: 'kitchen', title: '宿の台所', W: 9, H: 6, mainDoor: { x: 13, y: 0, dir: 'up' }, subDoor: { x: 4, y: 5, dir: 'down' },
+          list: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['shared_barrels', 7, 1, 1], ['cutting_table', 2, 3, 3]] },
+        { key: 'guest-a', title: '宿の客室（2階）', W: 8, H: 6, mainDoor: { x: 3, y: 0, dir: 'up' }, subDoor: { x: 4, y: 5, dir: 'down' },
+          list: [['shared_bed', 1, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['shared_rug', 2, 3, 4, { rug: 2 }]] },
+        { key: 'guest-b', title: '宿の客室（2階）', W: 8, H: 6, mainDoor: { x: 6, y: 0, dir: 'up' }, subDoor: { x: 4, y: 5, dir: 'down' },
+          list: [['shared_bed', 4, 1, 3], ['shared_chest', 1, 1, 1], ['shared_travel_gear', 2, 1, 1], ['shared_rug', 2, 3, 4, { rug: 2 }]] }] },
+  };
   for (const [outId, short] of Object.entries(SHORT)) {
     const out = read(outId), doors = out.stage.townArt?.doors || {}, rows = out.collision.map((r) => [...r]);
     out.exits = out.exits.filter((e) => !String(e.id).startsWith('room-'));
@@ -463,13 +484,14 @@ function district(id, title, seed, opt) {
       const nn = String(n).padStart(2, '0'), id = `norn-room-${short}-${nn}`, exitId = `room-${nn}`;
       const kind = it.shop ? 'shop' : outId === 'norn-inn-street' ? (n === 1 ? 'inn' : 'home') : ROOM_OF[outId] === 'store' ? (n % 2 ? 'store' : 'home') : ROOM_OF[outId] === 'work' ? (n % 2 ? 'work' : 'herb') : ROOM_OF[outId] || 'home';
       const BIG = kind === 'shop' || kind === 'inn'; // 店と宿は広く、民家も少し広く（2026-11-26 夜 サニー「どれも狭い、もっと銀鹿亭を見習ってほしい」。銀鹿亭の1階は 20×14）
-      const W = BIG ? 16 : 12, H = BIG ? 11 : 9, dx = Math.floor(W / 2);
+      const SETID0 = it.shop ? 'shop_' + it.shop : { inn: 'sw_small_inn' }[kind], PLAN = SETID0 && IA ? PLANS[IA.sets.aliases[SETID0] || SETID0] : null;
+      const W = PLAN ? PLAN.W : BIG ? 16 : 12, H = PLAN ? PLAN.H : BIG ? 11 : 9, dx = Math.floor(W / 2);
       out.exits.push({ id: exitId, x: col, y: row, dir: 'up', effect: 'nook-in', to: { map: id, exit: 'door', arrive: { x: dx, y: H - 2, dir: 'up' } } });
       it.doorExit = exitId;
       const C = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y === 0 || x === 0 || x === W - 1 || y === H - 1 ? '#' : '.')));
       C[H - 1][dx] = 'D';
       const block = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) C[j][i] = '#'; };
-      const back = [], mid = [];
+      const back = [], mid = [], extraExits = [];
       const put = (asset, x, y, w, h, standH, extra = {}) => { if (C[y]?.[x] !== '.') return; mid.push({ asset, x, y, w, h, ...(standH ? { standH } : {}), ...extra }); block(x, y, w, h); };
       back.push({ asset: 'placeholder:rug', x: 2, y: 3, w: W - 4, h: 2, standH: 0.05 });
       if (kind === 'shop') { // 店：手前に売り台（卓）、奥の壁に棚、品の樽
@@ -514,7 +536,7 @@ function district(id, title, seed, opt) {
           sw_small_inn: [['shared_key_rack', 2, 1, 2, { hang: 2.4 }], ['ledger_desk', 1, 1, 2], ['shared_chest', 3, 1, 1], ['clothes_rail', 11, 1, 2], ['shared_barrels', 14, 1, 1],
             ['counter_plain', 1, 4, 4], ['shared_bench', 11, 4, 3], ['shared_travel_gear', 14, 4, 1], ['shared_bench', 2, 8, 3], ['shared_chest', 13, 8, 1], ['shared_barrels', 14, 8, 1], ['shared_rug', 5, 3, 6, { rug: 5 }]],
         };
-        const LAY = LAYOUT[SET.id];
+        const LAY = PLAN ? PLAN.main : LAYOUT[SET.id];
         if (LAY) for (const [f, x, y, w, o = {}] of LAY) {
           const a = IA.art[f]; if (!a) continue;
           tex[f] = 'district/' + f + '.webp'; if (a.size) tex.cuts[f] = [[0, 0, a.size[0] - 1, a.size[1] - 1], a.size[0], a.size[1]];
@@ -535,6 +557,36 @@ function district(id, title, seed, opt) {
           while (si < side.length) { const [x, y] = side[si++]; if (C[y][x] === '.' && Math.abs(x - dx) > 1) { mid.push({ asset: 'placeholder:furn-' + f, x, y, w: 1, h: 1, standH: Math.min(heightOf(f), 1.6) }); C[y][x] = '#'; break; } }
         }
         roomTex = tex;
+        if (PLAN) { // 別室と2階（間取りの表）
+          for (const [x, y, w, h] of PLAN.walls || []) block(x, y, w, h);
+          for (const sb of PLAN.subs) {
+            const sid = id + '-' + sb.key, sW = sb.W, sH = sb.H, SC = Array.from({ length: sH }, (_, y) => Array.from({ length: sW }, (_, x) => (y === 0 || x === 0 || x === sW - 1 || y === sH - 1 ? '#' : '.')));
+            const md = sb.mainDoor, sd = sb.subDoor, V = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }; // 扉から部屋の中への1歩
+            C[md.y][md.x] = 'D'; SC[sd.y][sd.x] = 'D';
+            const inMain = { x: md.x + V[md.dir][0], y: md.y + V[md.dir][1] }, inSub = { x: sd.x + V[sd.dir][0], y: sd.y + V[sd.dir][1] };
+            const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+            extraExits.push({ id: sb.key, x: md.x, y: md.y, dir: md.dir, effect: 'nook-in', to: { map: sid, exit: 'door', arrive: { ...inSub, dir: OPP[sd.dir] } } });
+            const sback = [], smid = [];
+            for (const [f, x, y, w, o = {}] of sb.list) {
+              const a = IA.art[f]; if (!a) continue;
+              tex[f] = 'district/' + f + '.webp'; if (a.size) tex.cuts[f] = [[0, 0, a.size[0] - 1, a.size[1] - 1], a.size[0], a.size[1]];
+              if (o.rug) { sback.push({ asset: 'placeholder:rug', x, y, w, h: o.rug, standH: 0.05 }); tex.rug = tex[f]; tex.cuts.rug = tex.cuts[f]; continue; }
+              if (o.hang || a.kind === 'hanging') { sback.push({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH: heightOf(f), hangY: o.hang ?? 2.3 }); continue; }
+              smid.push({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH: heightOf(f) }); for (let i = 0; i < w; i++) SC[y][x + i] = '#';
+            }
+            SC[inSub.y][inSub.x] = '.';
+            write({ format: 'sternenring-next-map', version: 1, id: sid, title: 'ノルン・' + sb.title + '（仮・無人）', kind: 'interior', footsteps: 'wood', status: 'provisional',
+              provenance: '2026-11-26 夜 シナリオ室の間取り案（' + PLAN.note + '）で tools/gen-norn-town.cjs が作った別室。店主・住人は置かない',
+              width: sW, height: sH, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' }, collision: SC.map((r) => r.join('')),
+              ground: { tileset: 'tiles.pipoya-town', fill: 'floor', wall: 'wall', rows: null },
+              exits: [{ id: 'door', x: sd.x, y: sd.y, dir: sd.dir, effect: 'nook-out', to: { map: id, exit: sb.key, arrive: { ...inMain, dir: OPP[md.dir] } } }],
+              spawns: { default: { ...inSub, dir: OPP[sd.dir] } }, events: [],
+              stage: { look: 'home', camera: homeRoom.stage.camera, textures: { ...tex, ...WINVIEW(/village/.test(outId) ? 'village' : 'town') }, windowView: {}, backWindows: false, orbs: homeRoom.stage.orbs,
+                layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: sback }, { band: 'mid', items: smid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } });
+            made.push(sid);
+            C[inMain.y][inMain.x] = '.';
+          }
+        }
       }
       for (let y = 1; y < H - 1; y++) C[y][dx] = C[y][dx] === '#' && y >= H - 2 ? '.' : C[y][dx]; // 扉の前は通れる
       C[H - 2][dx] = '.';
@@ -545,8 +597,8 @@ function district(id, title, seed, opt) {
         provenance: `2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（${outId} の ${it.art} の家、型：${kind}。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。`,
         width: W, height: H, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' }, collision: C.map((r) => r.join('')),
         ground: { tileset: 'tiles.pipoya-town', fill: 'floor', wall: 'wall', rows: null },
-        exits: [{ id: 'door', x: dx, y: H - 1, dir: 'down', effect: 'nook-out', to: { map: outId, exit: exitId, arrive: { x: col, y: row + 1, dir: 'down' } } }],
-        spawns: { default: { x: dx, y: H - 2, dir: 'up' } }, events: [],
+        exits: [{ id: 'door', x: dx, y: H - 1, dir: 'down', effect: 'nook-out', to: { map: outId, exit: exitId, arrive: { x: col, y: row + 1, dir: 'down' } } }, ...extraExits],
+        spawns: { default: { x: dx, y: H - 2, dir: 'up' } }, events: [], ...(PLAN && PLAN.heights ? { heights: PLAN.heights(W, H), heightsNote: '2階の短い廊下と階段（シナリオ室の間取り案 2026-11-26 夜。銀鹿亭と同じ作り：5＝2階、4〜1＝階段）' } : {}),
         stage: { look: 'home', camera: homeRoom.stage.camera, ...(BIG ? { ceiling: 6.5 } : {}), textures: { ...roomTex, ...WINVIEW(/village/.test(outId) ? 'village' : /^erde/.test(outId) ? 'forest' : 'town') }, windowView: {}, backWindows: false, orbs: homeRoom.stage.orbs,
           layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
       });

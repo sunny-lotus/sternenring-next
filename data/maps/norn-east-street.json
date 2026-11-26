@@ -99,8 +99,8 @@
         "map": "norn-room-ea-01",
         "exit": "door",
         "arrive": {
-          "x": 8,
-          "y": 9,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
