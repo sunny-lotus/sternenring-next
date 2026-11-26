@@ -2058,7 +2058,7 @@
       var WARPS = [['norn-inn-street', '銀鹿亭前'], ['norn-plaza', '広場'], ['silver-deer-1f', '銀鹿亭の中'], ['test-forest', '森'], ['test-dungeon', 'ダンジョン']];
       var FIGHTS = Object.keys(SR.encounters).filter(function (k) { return k !== 'random'; });
       var noRandom = false, showPos = false;
-      function sget() { var s = null; try { s = JSON.parse(SRS.getItem('sr-settings-v1')); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', walk: '1', nookin: 'blur', chara: 'pixel', party: 'story' }, s || {}); }
+      function sget() { var s = null; try { s = JSON.parse(SRS.getItem('sr-settings-v1')); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', walk: '1', nookin: 'blur', chara: 'art', party: 'story' }, s || {}); }
       function sput(s) { try { SRS.setItem('sr-settings-v1', JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       function sseg(key, opts) { var s = sget(); return '<div class="seg">' + opts.map(function (o) { return btn('data-dset="' + key + '" data-v="' + o[0] + '"', o[1], String(s[key]) === String(o[0])); }).join('') + '</div>'; }
       function btn(attrs, label, on) { return '<button class="btn mini' + (on ? ' on' : '') + '" data-nav ' + attrs + '>' + label + '</button>'; }

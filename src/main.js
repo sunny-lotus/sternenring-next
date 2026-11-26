@@ -24,7 +24,7 @@ async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
   const dialogueP = getJson('data/dialogue.json').catch(() => ({ lines: {} })); // 調べたときの言葉も、はじめに並べて読む
-  let day = false, charaArt = false; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara === 'art'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む
+  let day = false, charaArt = true; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara !== 'pixel'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む // キャラの絵柄は、はじめは元の絵（2026-11-26 夜 サニー「元の絵がデフォルトにしたい、ドットではなく」）
   // キャラの絵柄（2026-11-25 サニー「つけなくても開発の設定でできるように」）：開発者の窓の「キャラの絵柄」が元の絵なら、?chara=art と同じ
   if (params.get('chara') === 'art') charaArt = true; else if (params.get('chara') === 'pixel') charaArt = false;
   const d = await loadGameData({ day, charaArt });
@@ -155,7 +155,7 @@ async function boot() {
     const tm = s.time === 'day' ? 'day' : 'night'; if (r?.setTime && r.time() !== tm) { r.setTime(tm); shown = ''; } // 時間（昼・夜）。変えたらマップを読み直す
     syncRoomUi();
     // キャラの絵柄を変えたら、いまの場所のまま読み直す（絵は起動のときに読むため）
-    if (!params.get('chara') && (s.chara === 'art') !== charaArt) { saver.now(); const v = field.view(), a = v.actors[0], q = new URLSearchParams(location.search); q.set('warp', `${v.mapId}:${a.tileX},${a.tileY},${a.dir}`); location.search = q.toString(); return; }
+    if (!params.get('chara') && (s.chara !== 'pixel') !== charaArt) { saver.now(); const v = field.view(), a = v.actors[0], q = new URLSearchParams(location.search); q.set('warp', `${v.mapId}:${a.tileX},${a.tileY},${a.dir}`); location.search = q.toString(); return; }
     if (partyMode !== s.party) { partyMode = s.party; onPartyMode?.(); } // 仲間（物語どおり・5人）を変えたとき（onPartyMode は隊列の仕組みができてから入る）
   };
   let partyMode = readSettings().party, /** @type {null|(() => void)} */ onPartyMode = null;
