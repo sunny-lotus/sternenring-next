@@ -2132,7 +2132,7 @@
       var send = function (m) { try { parent.postMessage(m, location.origin); } catch (er) {} };
       document.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length !== 1 || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: t.clientX, y: t.clientY, on: false, lx: t.clientX, lt: e.timeStamp, vx: 0 }; }, { capture: true, passive: true });
       document.addEventListener('touchmove', function (e) { if (!sw) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = Math.abs(t.clientY - sw.y);
-        if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 18 && dx > dy * 1.2) sw.on = true; else return; }
+        if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 44 && dx > dy * 1.6) sw.on = true; else return; } /* 動き出しを少しにぶく（2026-11-26 夜 サニー「もどるとき反応が良すぎる」） */
         sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp; send({ type: 'sr-menu-curl', x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
       document.addEventListener('touchend', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); sw = null; }, { capture: true, passive: true });
       document.addEventListener('touchcancel', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); sw = null; }, { capture: true, passive: true });
