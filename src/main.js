@@ -565,7 +565,7 @@ async function boot() {
   let spareMenu = /** @type {HTMLElement|null} */ (null);
   const makeSpare = () => {
     if (spareMenu || statusUi || battleUi || field.state.battle) return;
-    const box = document.createElement('div'); box.id = 'menu-spare'; box.className = 'status'; box.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1';
+    const box = document.createElement('div'); box.id = 'menu-spare'; box.className = 'status'; box.style.cssText = 'position:fixed;inset:0;opacity:0.004;pointer-events:none;z-index:1'; /* 見えないくらい薄く。visibility:hidden だとスマホのブラウザが描くのを後回しにし、めくったときに遅れて出た（2026-11-26 夜 サニー「ゆっくりめくってみるとわかるけど、まだあとから出る」） */
     box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
     document.body.appendChild(box); spareMenu = box;
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
