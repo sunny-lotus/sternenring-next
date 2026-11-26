@@ -347,7 +347,8 @@
       "witch_broom_corner": "witch/witch_broom_corner.webp",
       "rocking_chair": "district/rocking_chair.webp",
       "winDay": "district/window_forest_day.webp",
-      "winNight": "district/window_forest_night.webp"
+      "winNight": "district/window_forest_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "windowView": {},
     "backWindows": false,

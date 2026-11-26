@@ -1532,9 +1532,10 @@ export function createThreeStage(canvasEl, assets) {
           const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
         } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
-        const frM = new THREE.MeshStandardMaterial({ map: artT('wood', 0.4, 0.4) ?? rep(woodCanvas(), 1, 1, 1), roughness: WOOD_ROUGH, color: WOOD_TINT });
+        const winWood = viewT ? artT('winWood', 0.25, 0.6) : null; // 民家の窓枠の木の絵（美術・演出室 内装_追加_v02。灰みのある明るい茶、木目は縦）
+        const frM = new THREE.MeshStandardMaterial({ map: winWood ?? artT('wood', 0.4, 0.4) ?? rep(woodCanvas(), 1, 1, 1), roughness: WOOD_ROUGH, color: winWood ? 0xa89480 : WOOD_TINT }); /* 部屋の明かりで白く飛ぶので少し沈める */
         // 外の景色の窓（民家）は、枠を細く・薄く・くすんだ色に（2026-11-26 夜 サニー「右の窓枠がくっきり見えすぎる感じ」：太く張り出した明るい赤茶の枠が目立った）
-        const fw = viewT ? 0.1 : 0.2, fd = viewT ? 0.14 : 0.35; if (viewT) frM.color.set(0x8a7a68);
+        const fw = viewT ? 0.1 : 0.2, fd = viewT ? 0.14 : 0.35; if (viewT && !winWood) frM.color.set(0x8a7a68);
         for (const dz of [-ww / 2 - fw / 2, ww / 2 + fw / 2]) solid(fw, wh + fw * 2, fd, wy, dz, frM);
         for (const dy of [-wh / 2 - fw / 2, wh / 2 + fw / 2]) solid(ww + fw * 2, fw, fd, wy + dy, 0, frM);
         solid(ww + (viewT ? 0.3 : 0.7), viewT ? 0.08 : 0.16, viewT ? 0.26 : 0.6, wy - wh / 2 - (viewT ? 0.12 : 0.25), 0, frM); // 窓の下の台

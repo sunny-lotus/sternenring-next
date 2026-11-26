@@ -246,7 +246,8 @@
       "baking_oven": "district/baking_oven.webp",
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "winDay": "district/window_town_day.webp",
-      "winNight": "district/window_town_night.webp"
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "windowView": {},
     "backWindows": false,

@@ -266,7 +266,8 @@
       "shared_barrels": "district/shared_barrels.webp",
       "kneading_table": "district/kneading_table.webp",
       "winDay": "district/window_town_day.webp",
-      "winNight": "district/window_town_night.webp"
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "windowView": {},
     "backWindows": false,

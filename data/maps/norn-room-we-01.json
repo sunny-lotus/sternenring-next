@@ -267,7 +267,8 @@
       "clothes_rail": "district/clothes_rail.webp",
       "shared_workbench": "district/shared_workbench.webp",
       "winDay": "district/window_town_day.webp",
-      "winNight": "district/window_town_night.webp"
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "windowView": {},
     "backWindows": false,

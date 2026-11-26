@@ -16,7 +16,7 @@
 // 銀鹿亭前の通り（ノルン導入の7場面・storyLock）はそのまま使い、東の出入口だけ新しい広場へつなぎかえる。前の広場（norn-plaza）は見比べ用に残す（開発の窓・ワープで行ける）。
 // 使い方：<node> tools/gen-norn-town.cjs（ほかの町の道具・gen-norn-story.cjs のあとに流す。何度流しても同じ結果）
 const fs = require('fs'), path = require('path');
-const WINVIEW = (place) => ({ winDay: 'district/window_' + place + '_day.webp', winNight: 'district/window_' + place + '_night.webp' }); // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01、tools/copy-window-views.py）。base は assets/interiors/
+const WINVIEW = (place) => ({ winDay: 'district/window_' + place + '_day.webp', winNight: 'district/window_' + place + '_night.webp', winWood: 'district/mat_wood_window_frame.webp' }); // winWood：民家の窓枠の木（2026-11-27 夜 美術・演出室 内装_追加_v02 mat_wood_window_frame、provisional） // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01、tools/copy-window-views.py）。base は assets/interiors/
 const HOUSE = require('./norn-house-art.cjs');
 const dir = path.join(__dirname, '..', 'data', 'maps');
 const read = (id) => JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
