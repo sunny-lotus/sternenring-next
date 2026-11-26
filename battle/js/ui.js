@@ -2084,6 +2084,8 @@
           '<span>見えている敵</span><div class="seg">' + btn('data-dv="revive"', '倒した敵を元に戻す') + '</div>' +
           '<span>お金</span><div class="seg">' + btn('data-dv="gold" data-v="1000"', '+1000') + btn('data-dv="gold" data-v="10000"', '+10000') + '</div>' +
           '<span>試しの出来事</span><div class="seg">' + btn('data-dv="retry"', '森の3か所をもう一度') + '</div>' +
+          // 物語の時（2026-11-26 夜 サニー「違うタイミングでテストさせてよ」「（物語を最初に戻すボタンを）作って」）：ノルン導入の旗をその時までそろえる。押すと、いまの場所のまま読み直す
+          '<span>物語の時</span><div class="seg">' + [['before', 'はじめ（物語の前）'], ['meal', '食事のあと'], ['alarm', '騒ぎ'], ['saved', '助けたあと'], ['asked', '話を聞く'], ['witness', '目撃を聞いた'], ['cloth', '布を見つけた'], ['chase', '追いかける'], ['ended', '終わったあと']].map(function (s) { return btn('data-dv="story" data-v="' + s[0] + '"', s[1]); }).join('') + '</div>' +
           '<span>座標</span><div class="seg">' + btn('data-dv="pos" data-v="on"', '出す', showPos) + btn('data-dv="pos" data-v="off"', '出さない', !showPos) + '</div>' +
           '<span>戦闘の数字</span><div class="seg">' + btn('data-page="dev"', 'レベル・スキルの経験値・親密度を調整する') + '</div>' +
           '<span>記録</span><div class="seg">' + btn('data-dv="reset"', '冒険の記録をはじめからにする') + '</div>';

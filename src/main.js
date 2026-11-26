@@ -47,6 +47,14 @@ async function boot() {
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
   window.addEventListener('pagehide', () => saver.now());
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule() });
+  // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
+  const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
+  const setStoryAt = (/** @type {string} */ at) => {
+    const k = at === 'before' ? -1 : STORY_STEPS.indexOf(at); if (k < -1 || (k === -1 && at !== 'before')) return false;
+    STORY_STEPS.forEach((s, i) => { if (i <= k) record.flags['story.norn.' + s] = true; else delete record.flags['story.norn.' + s]; });
+    return true;
+  };
+  if (params.get('story') && setStoryAt(/** @type {string} */ (params.get('story')))) saver.schedule();
   { // 確かめ用：?warp=test-forest:58,4（,up）で、その場所から始める（開発のときだけ使う URL。カメラの ?cam=1 と同じあつかい）
     const w = (params.get('warp') || '').match(/^([\w-]+):(\d+),(\d+)(?:,(up|down|left|right))?$/);
     if (w) field.warp(w[1], Number(w[2]), Number(w[3]), w[4] || 'up');
@@ -452,6 +460,7 @@ async function boot() {
     else if (m.action === 'revive') field.dev.reviveFoes();
     else if (m.action === 'retry') { for (const k of ['tryHerbs', 'tryCamp', 'tryStone']) delete record.flags[k]; saver.schedule(); }
     else if (m.action === 'pos') { showPos = !!m.on; posEl.hidden = !showPos; }
+    else if (m.action === 'story') { setStoryAt(m.value); saver.now(); location.reload(); } // 物語の時（開発者メニュー）
     else if (m.action === 'reset') { for (const k of Object.keys(record.store)) delete record.store[k]; for (const k of Object.keys(record.flags)) delete record.flags[k]; record.store['sr-dev-fresh'] = '1'; saver.now(); location.reload(); }
   };
   // 仲間に入っている人（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」：物語の序盤はナハトとヴォルトの2人。フレア・セレナ・リヒトは旗 join.<id> が立つと仲間に入る）。
