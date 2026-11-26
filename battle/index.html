@@ -1639,6 +1639,20 @@ body.field-page .mbtn small,body.field-page .msub{color:#d8c6a4}
 body.field-page .rpm{background:linear-gradient(100deg,rgba(96,66,40,.82),rgba(44,30,18,.9) 60%,rgba(30,20,12,.7))}
 body.field-page .rcmd{background:linear-gradient(90deg,rgba(110,76,44,.85),rgba(46,30,16,.92))}
 body.field-page .rcmd:hover,body.field-page .rcmd.focus{background:linear-gradient(90deg,rgba(170,124,60,.9),rgba(70,46,20,.95))}
+/* メニューの項目を美術・演出室の札の絵に（メニュー_v01・provisional。2026-11-27 夜）：札は384×112の比のまま、選んだ札は明るい版。アイコンは絵、文字は濃い墨色 */
+body.field-page .rcmd{width:100%;aspect-ratio:384/112;padding:0 0 0 calc(100% * 118 / 384);background:center/100% 100% no-repeat;border:0;clip-path:none;color:#3a2a1c;gap:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+body.field-page .rcmd svg{display:none}
+body.field-page .rcmd::before{content:'';position:absolute;left:calc(100% * 22 / 384);top:50%;width:calc(100% * 56 / 384);aspect-ratio:1;transform:translateY(-50%);background:center/contain no-repeat}
+body.field-page .rcmd b{font-size:clamp(13px,1.9vw,18px);letter-spacing:.14em;text-shadow:0 1px 0 rgba(255,250,235,.6)}
+body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:translateX(-4px);color:#20140a}
+body.field-page .rpg-cmd{gap:3px}
+body.field-page .rcmd[data-page="status"]{background-image:url(../assets/ui/menu/tab_status_normal.webp)}body.field-page .rcmd[data-page="status"]:hover,body.field-page .rcmd[data-page="status"].focus{background-image:url(../assets/ui/menu/tab_status_selected.webp)}body.field-page .rcmd[data-page="status"]::before{background-image:url(../assets/ui/menu/icon_status.webp)}
+body.field-page .rcmd[data-page="formation"]{background-image:url(../assets/ui/menu/tab_party_normal.webp)}body.field-page .rcmd[data-page="formation"]:hover,body.field-page .rcmd[data-page="formation"].focus{background-image:url(../assets/ui/menu/tab_party_selected.webp)}body.field-page .rcmd[data-page="formation"]::before{background-image:url(../assets/ui/menu/icon_party.webp)}
+body.field-page .rcmd[data-page="items"]{background-image:url(../assets/ui/menu/tab_items_normal.webp)}body.field-page .rcmd[data-page="items"]:hover,body.field-page .rcmd[data-page="items"].focus{background-image:url(../assets/ui/menu/tab_items_selected.webp)}body.field-page .rcmd[data-page="items"]::before{background-image:url(../assets/ui/menu/icon_items.webp)}
+body.field-page .rcmd[data-page="book"]{background-image:url(../assets/ui/menu/tab_skillbook_normal.webp)}body.field-page .rcmd[data-page="book"]:hover,body.field-page .rcmd[data-page="book"].focus{background-image:url(../assets/ui/menu/tab_skillbook_selected.webp)}body.field-page .rcmd[data-page="book"]::before{background-image:url(../assets/ui/menu/icon_skillbook.webp)}
+body.field-page .rcmd[data-page="settings"]{background-image:url(../assets/ui/menu/tab_settings_normal.webp)}body.field-page .rcmd[data-page="settings"]:hover,body.field-page .rcmd[data-page="settings"].focus{background-image:url(../assets/ui/menu/tab_settings_selected.webp)}body.field-page .rcmd[data-page="settings"]::before{background-image:url(../assets/ui/menu/icon_settings.webp)}
+body.field-page .rcmd[data-page="help"]{background-image:url(../assets/ui/menu/tab_help_normal.webp)}body.field-page .rcmd[data-page="help"]:hover,body.field-page .rcmd[data-page="help"].focus{background-image:url(../assets/ui/menu/tab_help_selected.webp)}body.field-page .rcmd[data-page="help"]::before{background-image:url(../assets/ui/menu/icon_help.webp)}
+
 body.field-page .rpg-info{background:rgba(30,20,12,.65)}
 body.field-page .rpn span,body.field-page .rpl em,body.field-page .rps,body.field-page .rpg-info span,body.field-page .rpx small{color:#d8c6a4}
 body.field-page .rps b{color:#f8eed8}body.field-page .rpm.res{border-left-color:#9a8060}body.field-page .rpm.res .rpf{border-color:#9a8060}
