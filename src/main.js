@@ -279,7 +279,7 @@ async function boot() {
     const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
       if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
       const box = curlBox; curlBox = null; pageEl.classList.remove('back'); pageEl.hidden = true;
-      if (box) { box.style.clipPath = ''; if (!open) closeStatus(true); } /* curlopen は外さない：外すと本をひらく動きがもう一度流れた（2026-11-26 夜 サニー「めくったときに、前のモーションが残ってる」） */ else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
+      if (box) { box.style.clipPath = ''; if (open) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); else { const c = statusUi; if (c) { statusUi = null; c.remove(); setTimeout(makeSpare, 600); } } } /* めくりきったら紙の音。もどしたら音を出さずに消す */ /* curlopen は外さない：外すと本をひらく動きがもう一度流れた（2026-11-26 夜 サニー「めくったときに、前のモーションが残ってる」） */ else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
     curlAnim = requestAnimationFrame(step);
   };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
@@ -288,7 +288,7 @@ async function boot() {
     onTap: () => { if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
     onPage: (x, y) => { // めくり始めたら、下にもうメニューを開いておき、めくれた所だけ見せる（2026-11-26 夜 サニー「めくったらもうメニューが見えるように」）
-      if (!curlBox && !statusUi && !field.state.message) { openStatus(); if (statusUi) { curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back'); } }
+      if (!curlBox && !statusUi && !field.state.message) { openStatus(undefined, true); if (statusUi) { curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back'); } }
       curl(x, y); },
     onPageEnd: (open) => curlEnd(open) }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
@@ -559,12 +559,28 @@ async function boot() {
   let statusUi = null;
   // 本のページをめくるように開く・閉じる（2026-11-22 作者「本をめくるみたいな演出を入れてほしい、メニューでも」）
   // 音（2026-11-22 作者「メニューも開く音、めくる音3種類、閉じる音使ってよ」）：開く＝本がひらく音、ページを移る＝めくる音3つを順に、閉じる＝本を閉じる音
-  const closeStatus = (/** @type {boolean} */ instant = false) => { if (!statusUi) return; const box = statusUi; statusUi = null; sound.play('sfx.book.close'); if (instant) { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); return; } box.classList.add('closing'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); }; // instant：紙をめくりもどして閉じたとき（左へ流れる閉じ方はしない。2026-11-26 夜 サニー「左側に閉じるモーションは消さないと」）
+  const closeStatus = (/** @type {boolean} */ instant = false) => { if (!statusUi) return; const box = statusUi; statusUi = null; sound.play('sfx.book.close'); setTimeout(makeSpare, 1200); if (instant) { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); return; } box.classList.add('closing'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); }; // instant：紙をめくりもどして閉じたとき（左へ流れる閉じ方はしない。2026-11-26 夜 サニー「左側に閉じるモーションは消さないと」）
   /** @param {string} [startPage] 開いてすぐ出すページ（'fdev'＝開発者） */
-  const openStatus = (startPage) => {
+  // 先に読んでおくメニュー（2026-11-26 夜 サニー「めくりはじめ…メニューがあとからでる」）：見えない所に1つ読んでおき、開くときはそれをすぐ出す。閉じたら、また次の1つを読んでおく
+  let spareMenu = /** @type {HTMLElement|null} */ (null);
+  const makeSpare = () => {
+    if (spareMenu || statusUi || battleUi || field.state.battle) return;
+    const box = document.createElement('div'); box.id = 'menu-spare'; box.className = 'status'; box.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1';
+    box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
+    document.body.appendChild(box); spareMenu = box;
+    const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
+  };
+  setTimeout(makeSpare, 5000); // 起動して落ち着いてから
+  const openStatus = (startPage, silent = false) => {
     if (statusUi && startPage) { if (!statusUi.classList.contains('devwin')) goMenuPage(startPage); return; } // もう開いていれば、そのページへ
     if (statusUi || battleUi || field.state.battle || intro.blocking) return;
-    sound.unlock('menu'); sound.play('sfx.book.open');
+    sound.unlock('menu'); if (!silent) sound.play('sfx.book.open');
+    if (!startPage && spareMenu?.dataset.loaded) { // 読んでおいたメニューを出す
+      const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); document.body.appendChild(box); statusUi = box;
+      /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
+      try { const w = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow; w?.focus(); w?.postMessage({ type: 'sr-menu-show' }, location.origin); } catch { /* そのまま */ }
+      return;
+    }
     const box = document.createElement('div'); box.id = 'battle-overlay'; box.className = 'status';
     const win = startPage === 'fdev'; // 開発者は、うしろの画面が見える半透明の窓
     if (win) box.classList.add('devwin');

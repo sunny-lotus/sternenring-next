@@ -2124,6 +2124,7 @@
     var lastPg = fpage;
     new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu'; lastPg = p; var el = document.getElementById('pg-' + p); if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
+    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof goPage === 'function') goPage('menu'); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき、メニューのページを最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
       var sw = null;
       // 本物のスマホでは、横になでるとブラウザがスクロールとして指を取り上げ、pointerup が来なかった（2026-11-26 夜 サニー「なんか反応しない感じする」）。
