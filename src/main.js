@@ -570,7 +570,7 @@ async function boot() {
     document.body.appendChild(box); spareMenu = box;
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
   };
-  setTimeout(makeSpare, 5000); // 起動して落ち着いてから
+  setTimeout(makeSpare, 2500); // 起動して少ししたら（表紙のあいだに読んでおく）
   const openStatus = (startPage, silent = false) => {
     if (statusUi && startPage) { if (!statusUi.classList.contains('devwin')) goMenuPage(startPage); return; } // もう開いていれば、そのページへ
     if (statusUi || battleUi || field.state.battle || intro.blocking) return;
