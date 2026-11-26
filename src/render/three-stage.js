@@ -1486,9 +1486,9 @@ export function createThreeStage(canvasEl, assets) {
     { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon) cm.color.set(WOOD_TINT); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
     // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家（stage.windowView）は、右の壁のいつもの木の窓のガラスに外の景色を（夜 サニー「右の窓に統一して」）。
-    // 景色はまん中を寄せて、ほんの少しぼかす（遠くに見えるように。夜 サニー「中の絵はほんの少しぼかしたら」）。昼と夜で絵を変える
+    // 景色はまん中を寄せる（ぼかしは、夜 サニー「ぼかしなし」でやめた）。昼と夜で絵を変える
     const viewIm = home && map.stage.windowView ? ((DAY ? ART2?.winDay : ART2?.winNight) ?? ART2?.winDay)?.image : null;
-    const viewT = viewIm ? texOf(canvas(220, 300, (g, cw, ch) => { const iw = viewIm.width, ih = viewIm.height, sh = ih * 0.8, sw = sh * cw / ch, sx = (iw - sw) / 2, sy = ih * 0.1; g.filter = 'blur(1.4px)'; g.drawImage(viewIm, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); g.filter = 'none'; if (!DAY) { g.fillStyle = 'rgba(20,24,48,.25)'; g.fillRect(0, 0, cw, ch); } })) : null;
+    const viewT = viewIm ? texOf(canvas(220, 300, (g, cw, ch) => { const iw = viewIm.width, ih = viewIm.height, sh = ih * 0.8, sw = sh * cw / ch, sx = (iw - sw) / 2, sy = ih * 0.1; g.drawImage(viewIm, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); if (!DAY) { g.fillStyle = 'rgba(20,24,48,.25)'; g.fillRect(0, 0, cw, ch); } })) : null;
     const winM = new THREE.MeshBasicMaterial({ map: viewT ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
     const alcoveM = new THREE.MeshStandardMaterial({ map: PIXROOM ? pixTex(alcoveCanvas(), 1.1 * S, 1.6 * S) : texOf(alcoveCanvas()), transparent: true, alphaTest: 0.3, roughness: 1 });
     let side = 1;
