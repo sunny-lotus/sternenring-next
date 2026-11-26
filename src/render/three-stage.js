@@ -1481,7 +1481,7 @@ export function createThreeStage(canvasEl, assets) {
     { const fm = mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
     plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6)), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
-    plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
+    const rightWall = plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
     plane(W, HT, mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6)), [W / 2, HT / 2, 0], [0, 0, 0]);
     { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon) cm.color.set(WOOD_TINT); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
@@ -1520,7 +1520,16 @@ export function createThreeStage(canvasEl, assets) {
           const sill = new THREE.Mesh(roundBox(aw + 0.35, 0.14, 0.42), new THREE.MeshStandardMaterial({ map: artT('wall', (aw + 0.35) / 4, 0.1) ?? null, roughness: 0.95 })); sill.position.set(0, -ah / 2 - 0.02, 0.21); sill.castShadow = true; sill.receiveShadow = true; holder.add(sill);
           const fb = cutPlane('flowerBox', 0.55); if (fb) { fb.position.set(0, -ah / 2 - 0.36, 0.38); holder.add(fb); } // 窓台の前に花箱
         } else {
-        plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
+        if (viewT && side > 0) { // 窓の奥に景色（2026-11-26 夜 サニー「銀鹿亭の窓から内装が見えるように、奥に背景を置く」）：
+          // 窓の形を stencil に書き、右の壁はその形の所だけ描かない（＝壁に穴）。景色の板は壁の外 1.8 マス奥に大きく立て、穴からだけ見える（動くと奥行きが見える）
+          const mk = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+          mk.position.set(W - 0.005, wy, z); mk.rotation.y = ry; mk.renderOrder = -10; root.add(mk);
+          Object.assign(rightWall.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
+          const far = 1.8, vw = ww * 3.2, vh = vw * 300 / 220 * 0.75;
+          const vp = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: viewT, fog: false })); vp.position.set(W + far, wy + 0.2, z); vp.rotation.y = ry; root.add(vp);
+          const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
+          for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
+        } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
         const frM = new THREE.MeshStandardMaterial({ map: artT('wood', 0.4, 0.4) ?? rep(woodCanvas(), 1, 1, 1), roughness: WOOD_ROUGH, color: WOOD_TINT });
         for (const dz of [-ww / 2 - 0.1, ww / 2 + 0.1]) solid(0.2, wh + 0.4, 0.35, wy, dz, frM);
         for (const dy of [-wh / 2 - 0.1, wh / 2 + 0.1]) solid(ww + 0.4, 0.2, 0.35, wy + dy, 0, frM);
