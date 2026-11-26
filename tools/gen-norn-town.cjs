@@ -462,7 +462,8 @@ function district(id, title, seed, opt) {
       n++; rows[row][col] = 'D';
       const nn = String(n).padStart(2, '0'), id = `norn-room-${short}-${nn}`, exitId = `room-${nn}`;
       const kind = it.shop ? 'shop' : outId === 'norn-inn-street' ? (n === 1 ? 'inn' : 'home') : ROOM_OF[outId] === 'store' ? (n % 2 ? 'store' : 'home') : ROOM_OF[outId] === 'work' ? (n % 2 ? 'work' : 'herb') : ROOM_OF[outId] || 'home';
-      const W = Math.max(8, Math.min(11, it.w + 1)), H = 7, dx = Math.floor(W / 2);
+      const BIG = kind === 'shop' || kind === 'inn'; // 店と宿は広く、民家も少し広く（2026-11-26 夜 サニー「どれも狭い、もっと銀鹿亭を見習ってほしい」。銀鹿亭の1階は 20×14）
+      const W = BIG ? 16 : 12, H = BIG ? 11 : 9, dx = Math.floor(W / 2);
       out.exits.push({ id: exitId, x: col, y: row, dir: 'up', effect: 'nook-in', to: { map: id, exit: 'door', arrive: { x: dx, y: H - 2, dir: 'up' } } });
       it.doorExit = exitId;
       const C = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y === 0 || x === 0 || x === W - 1 || y === H - 1 ? '#' : '.')));
@@ -503,14 +504,32 @@ function district(id, title, seed, opt) {
           if (IA.art[f].kind === 'hanging') { back.push({ asset: 'placeholder:furn-' + f, x: bx, y: 1, w, h: 1, standH: heightOf(f), hangY: 2.3 }); bx += w; return true; }
           mid.push({ asset: 'placeholder:furn-' + f, x: bx, y: 1, w, h: 1, standH: heightOf(f) }); for (let i = 0; i < w; i++) C[1][bx + i] = '#'; bx += w; return true;
         };
-        const side = [[1, 3], [W - 2, 3], [1, 4], [W - 2, 4]]; let si = 0;
-        for (const f of SET.furniture) {
+        // 店と宿は一つずつ置く（2026-11-26 夜 サニー「パンの陳列とか、食堂はキッチンや卓がたくさん、樽などもある」「宿も受付があるように」）。[絵, x, y, 幅, {hang: 高さ}]。まん中の列（扉から奥）はあける
+        const LAYOUT = {
+          shop_bakery: [['bread_shelf', 1, 1, 2], ['bread_shelf', 3, 1, 2], ['bread_shelf', 5, 1, 2], ['pots_basket_rack', 9, 1, 2, { hang: 3.2 }], ['baking_oven', 10, 1, 3], ['shared_sacks', 13, 1, 2], ['kneading_table', 10, 4, 3], ['shared_sacks', 14, 4, 1],
+            ['counter_plain', 3, 5, 4], ['counter_plain', 10, 6, 3], ['shared_breadbasket', 1, 7, 1], ['shared_breadbasket', 2, 7, 1], ['shared_breadbasket', 4, 8, 1], ['shared_breadbasket', 11, 8, 1], ['shared_breadbasket', 13, 8, 1], ['shared_barrels', 14, 7, 1]],
+          shop_eatery: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['pots_basket_rack', 9, 1, 2, { hang: 3.2 }], ['shared_barrels', 12, 1, 1], ['shared_barrels', 13, 1, 1], ['shared_barrels', 14, 1, 1],
+            ['cutting_table', 1, 3, 3], ['counter_plain', 1, 5, 4], ['shared_pottery', 5, 5, 1],
+            ['shared_table_chairs', 10, 3, 3], ['shared_table_chairs', 10, 6, 3], ['shared_table_chairs', 3, 8, 3], ['shared_table_chairs', 11, 8, 3], ['shared_barrels', 14, 4, 1], ['shared_crates', 14, 6, 1]],
+          sw_small_inn: [['shared_key_rack', 2, 1, 2, { hang: 2.4 }], ['ledger_desk', 1, 1, 2], ['shared_chest', 3, 1, 1], ['clothes_rail', 11, 1, 2], ['shared_barrels', 14, 1, 1],
+            ['counter_plain', 1, 4, 4], ['shared_bench', 11, 4, 3], ['shared_travel_gear', 14, 4, 1], ['shared_bench', 2, 8, 3], ['shared_chest', 13, 8, 1], ['shared_barrels', 14, 8, 1], ['shared_rug', 5, 3, 6, { rug: 5 }]],
+        };
+        const LAY = LAYOUT[SET.id];
+        if (LAY) for (const [f, x, y, w, o = {}] of LAY) {
+          const a = IA.art[f]; if (!a) continue;
+          tex[f] = 'district/' + f + '.webp'; if (a.size) tex.cuts[f] = [[0, 0, a.size[0] - 1, a.size[1] - 1], a.size[0], a.size[1]];
+          if (o.rug) { back.push({ asset: 'placeholder:rug', x, y, w, h: o.rug, standH: 0.05 }); tex.rug = tex[f]; tex.cuts.rug = tex.cuts[f]; continue; }
+          if (o.hang || a.kind === 'hanging') { back.push({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH: heightOf(f), hangY: o.hang ?? 2.3 }); continue; }
+          mid.push({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH: heightOf(f) }); for (let i = 0; i < w; i++) C[y][x + i] = '#';
+        }
+        const side = [[1, 3], [W - 2, 3], [1, 5], [W - 2, 5], [1, 6], [W - 2, 6]]; let si = 0;
+        for (const f of LAY ? [] : SET.furniture) {
           const a = IA.art[f]; if (!a) continue;
           tex[f] = 'district/' + f + '.webp'; if (a.size) tex.cuts[f] = [[0, 0, a.size[0] - 1, a.size[1] - 1], a.size[0], a.size[1]];
           if (a.kind === 'top') { back.push({ asset: 'placeholder:rug', x: 2, y: 3, w: W - 4, h: 2, standH: 0.05 }); tex.rug = tex[f]; tex.cuts.rug = tex.cuts[f]; continue; }
           if (f === 'counter_plain' || f === 'shared_table_chairs' || f === 'kneading_table' || f === 'cutting_table' || f === 'herb_sort_table' || f === 'tea_table') { // 卓・台は部屋の手前のまん中（入口から見える所）
-            const w = Math.max(2, Math.min(3, Math.round(widthOf(f)))), x0 = Math.max(1, Math.min(W - 1 - w, dx - Math.floor(w / 2)));
-            if (C[3].slice(x0, x0 + w).every((c) => c === '.') && !mid.some((m) => m.y === 3)) { mid.push({ asset: 'placeholder:furn-' + f, x: x0, y: 3, w, h: 1, standH: heightOf(f) }); for (let i = 0; i < w; i++) C[3][x0 + i] = '#'; continue; }
+            const w = Math.max(2, Math.min(3, Math.round(widthOf(f)))), x0 = Math.max(1, Math.min(W - 1 - w, dx + 1)), ty = 4; // 卓は扉の列の右どなり（まん中の通り道をあける）
+            if (C[ty].slice(x0, x0 + w).every((c) => c === '.') && !mid.some((m) => m.y === ty)) { mid.push({ asset: 'placeholder:furn-' + f, x: x0, y: ty, w, h: 1, standH: heightOf(f) }); for (let i = 0; i < w; i++) C[ty][x0 + i] = '#'; continue; }
           }
           if (placeBack(f)) continue;
           while (si < side.length) { const [x, y] = side[si++]; if (C[y][x] === '.' && Math.abs(x - dx) > 1) { mid.push({ asset: 'placeholder:furn-' + f, x, y, w: 1, h: 1, standH: Math.min(heightOf(f), 1.6) }); C[y][x] = '#'; break; } }
@@ -528,7 +547,7 @@ function district(id, title, seed, opt) {
         ground: { tileset: 'tiles.pipoya-town', fill: 'floor', wall: 'wall', rows: null },
         exits: [{ id: 'door', x: dx, y: H - 1, dir: 'down', effect: 'nook-out', to: { map: outId, exit: exitId, arrive: { x: col, y: row + 1, dir: 'down' } } }],
         spawns: { default: { x: dx, y: H - 2, dir: 'up' } }, events: [],
-        stage: { look: 'home', camera: homeRoom.stage.camera, textures: { ...roomTex, ...WINVIEW(/village/.test(outId) ? 'village' : /^erde/.test(outId) ? 'forest' : 'town') }, windowView: {}, backWindows: false, orbs: homeRoom.stage.orbs,
+        stage: { look: 'home', camera: homeRoom.stage.camera, ...(BIG ? { ceiling: 6.5 } : {}), textures: { ...roomTex, ...WINVIEW(/village/.test(outId) ? 'village' : /^erde/.test(outId) ? 'forest' : 'town') }, windowView: {}, backWindows: false, orbs: homeRoom.stage.orbs,
           layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
       });
       made.push(id);

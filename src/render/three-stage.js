@@ -1520,6 +1520,7 @@ export function createThreeStage(canvasEl, assets) {
           const sill = new THREE.Mesh(roundBox(aw + 0.35, 0.14, 0.42), new THREE.MeshStandardMaterial({ map: artT('wall', (aw + 0.35) / 4, 0.1) ?? null, roughness: 0.95 })); sill.position.set(0, -ah / 2 - 0.02, 0.21); sill.castShadow = true; sill.receiveShadow = true; holder.add(sill);
           const fb = cutPlane('flowerBox', 0.55); if (fb) { fb.position.set(0, -ah / 2 - 0.36, 0.38); holder.add(fb); } // 窓台の前に花箱
         } else {
+        if (viewT && side < 0) { /* 外の景色の部屋は、左の壁には窓を付けない（2026-11-26 夜 サニー「右の窓に統一して」） */ } else {
         if (viewT && side > 0) { // 窓の奥に景色（2026-11-26 夜 サニー「銀鹿亭の窓から内装が見えるように、奥に背景を置く」）：
           // 窓の形を stencil に書き、右の壁はその形の所だけ描かない（＝壁に穴）。景色の板は壁の外 1.8 マス奥に大きく立て、穴からだけ見える（動くと奥行きが見える）
           const mk = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
@@ -1537,6 +1538,7 @@ export function createThreeStage(canvasEl, assets) {
         for (const dy of [-wh / 2 - fw / 2, wh / 2 + fw / 2]) solid(ww + fw * 2, fw, fd, wy + dy, 0, frM);
         solid(ww + (viewT ? 0.3 : 0.7), viewT ? 0.08 : 0.16, viewT ? 0.26 : 0.6, wy - wh / 2 - (viewT ? 0.12 : 0.25), 0, frM); // 窓の下の台
         if (viewT) { solid(0.06, wh, 0.1, wy, 0, frM); solid(ww, 0.06, 0.1, wy + wh * 0.12, 0, frM); } // 外の景色のときは十字の桟（ガラスの絵に桟が無いので）
+        }
         }
       }
       if (home) { const D = new THREE.PointLight(0xe8eeff, 16, 7, 1.4); D.position.set(out(0.8), HT * 0.5, z); root.add(D); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光

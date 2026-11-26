@@ -7,8 +7,8 @@
   "footsteps": "wood",
   "status": "provisional",
   "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（norn-inn-street の house_f_corner.webp の家、型：inn。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 9,
-  "height": 7,
+  "width": 16,
+  "height": 11,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -16,13 +16,17 @@
     "D": "door"
   },
   "collision": [
-    "#########",
-    "#.#######",
-    "#.......#",
-    "##.##...#",
-    "#.......#",
-    "#.......#",
-    "####D####"
+    "################",
+    "####.......##.##",
+    "#..............#",
+    "#..............#",
+    "#####......#####",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.###........###",
+    "#..............#",
+    "########D#######"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -33,8 +37,8 @@
   "exits": [
     {
       "id": "door",
-      "x": 4,
-      "y": 6,
+      "x": 8,
+      "y": 10,
       "dir": "down",
       "effect": "nook-out",
       "to": {
@@ -50,8 +54,8 @@
   ],
   "spawns": {
     "default": {
-      "x": 4,
-      "y": 5,
+      "x": 8,
+      "y": 9,
       "dir": "up"
     }
   },
@@ -64,6 +68,7 @@
       "distance": 3,
       "follow": "center-if-fits"
     },
+    "ceiling": 6.5,
     "textures": {
       "note": "部屋セット sw_small_inn（南西・小さな宿）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
@@ -176,16 +181,6 @@
           665,
           295
         ],
-        "counter_plain": [
-          [
-            0,
-            0,
-            511,
-            289
-          ],
-          512,
-          290
-        ],
         "shared_key_rack": [
           [
             0,
@@ -196,25 +191,25 @@
           476,
           425
         ],
-        "shared_bench": [
+        "ledger_desk": [
           [
             0,
             0,
             511,
-            249
+            432
           ],
           512,
-          250
+          433
         ],
-        "shared_bed": [
+        "shared_chest": [
           [
             0,
             0,
             511,
-            201
+            140
           ],
           512,
-          202
+          141
         ],
         "clothes_rail": [
           [
@@ -226,15 +221,45 @@
           415,
           512
         ],
-        "shared_chest": [
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
+        ],
+        "counter_plain": [
           [
             0,
             0,
             511,
-            140
+            289
           ],
           512,
-          141
+          290
+        ],
+        "shared_bench": [
+          [
+            0,
+            0,
+            511,
+            249
+          ],
+          512,
+          250
+        ],
+        "shared_travel_gear": [
+          [
+            0,
+            0,
+            434,
+            511
+          ],
+          435,
+          512
         ],
         "shared_rug": [
           [
@@ -247,12 +272,14 @@
           262
         ]
       },
-      "counter_plain": "district/counter_plain.webp",
       "shared_key_rack": "district/shared_key_rack.webp",
-      "shared_bench": "district/shared_bench.webp",
-      "shared_bed": "district/shared_bed.webp",
-      "clothes_rail": "district/clothes_rail.webp",
+      "ledger_desk": "district/ledger_desk.webp",
       "shared_chest": "district/shared_chest.webp",
+      "clothes_rail": "district/clothes_rail.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "counter_plain": "district/counter_plain.webp",
+      "shared_bench": "district/shared_bench.webp",
+      "shared_travel_gear": "district/shared_travel_gear.webp",
       "shared_rug": "district/shared_rug.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp"
@@ -280,19 +307,19 @@
         "items": [
           {
             "asset": "placeholder:furn-shared_key_rack",
-            "x": 1,
+            "x": 2,
             "y": 1,
-            "w": 1,
+            "w": 2,
             "h": 1,
             "standH": 0.72,
-            "hangY": 2.3
+            "hangY": 2.4
           },
           {
             "asset": "placeholder:rug",
-            "x": 2,
+            "x": 5,
             "y": 3,
-            "w": 5,
-            "h": 2,
+            "w": 6,
+            "h": 5,
             "standH": 0.05
           }
         ]
@@ -301,44 +328,84 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:furn-counter_plain",
-            "x": 3,
-            "y": 3,
+            "asset": "placeholder:furn-ledger_desk",
+            "x": 1,
+            "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 1.2
+            "standH": 1.32
           },
           {
-            "asset": "placeholder:furn-shared_bench",
-            "x": 2,
+            "asset": "placeholder:furn-shared_chest",
+            "x": 3,
             "y": 1,
             "w": 1,
             "h": 1,
             "standH": 0.72
           },
           {
-            "asset": "placeholder:furn-shared_bed",
-            "x": 3,
-            "y": 1,
-            "w": 3,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
             "asset": "placeholder:furn-clothes_rail",
-            "x": 6,
+            "x": 11,
             "y": 1,
             "w": 2,
             "h": 1,
             "standH": 2.64
           },
           {
-            "asset": "placeholder:furn-shared_chest",
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 14,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-counter_plain",
             "x": 1,
-            "y": 3,
+            "y": 4,
+            "w": 4,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_bench",
+            "x": 11,
+            "y": 4,
+            "w": 3,
+            "h": 1,
+            "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 14,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-shared_bench",
+            "x": 2,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 13,
+            "y": 8,
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 14,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
           }
         ]
       },

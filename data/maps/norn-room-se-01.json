@@ -7,8 +7,8 @@
   "footsteps": "wood",
   "status": "provisional",
   "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（norn-se の shop_cloth.webp の家、型：shop。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 8,
-  "height": 7,
+  "width": 16,
+  "height": 11,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -16,13 +16,17 @@
     "D": "door"
   },
   "collision": [
-    "########",
-    "########",
-    "#......#",
-    "##.##..#",
-    "#......#",
-    "#......#",
-    "####D###"
+    "################",
+    "########.......#",
+    "#..............#",
+    "#..............#",
+    "#........##....#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "########D#######"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -33,8 +37,8 @@
   "exits": [
     {
       "id": "door",
-      "x": 4,
-      "y": 6,
+      "x": 8,
+      "y": 10,
       "dir": "down",
       "effect": "nook-out",
       "to": {
@@ -50,8 +54,8 @@
   ],
   "spawns": {
     "default": {
-      "x": 4,
-      "y": 5,
+      "x": 8,
+      "y": 9,
       "dir": "up"
     }
   },
@@ -64,6 +68,7 @@
       "distance": 3,
       "follow": "center-if-fits"
     },
+    "ceiling": 6.5,
     "textures": {
       "note": "部屋セット shop_cloth（服・布の店）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
@@ -262,8 +267,8 @@
         "items": [
           {
             "asset": "placeholder:furn-counter_plain",
-            "x": 3,
-            "y": 3,
+            "x": 9,
+            "y": 4,
             "w": 2,
             "h": 1,
             "standH": 1.2
@@ -294,8 +299,8 @@
           },
           {
             "asset": "placeholder:furn-stool",
-            "x": 1,
-            "y": 3,
+            "x": 7,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 0.672

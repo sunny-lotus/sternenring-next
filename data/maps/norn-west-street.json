@@ -98,8 +98,8 @@
         "map": "norn-room-we-01",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 8,
+          "y": 9,
           "dir": "up"
         }
       }
@@ -114,8 +114,8 @@
         "map": "norn-room-we-02",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -130,8 +130,8 @@
         "map": "norn-room-we-03",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -146,8 +146,8 @@
         "map": "norn-room-we-04",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }

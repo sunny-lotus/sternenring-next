@@ -116,8 +116,8 @@
         "map": "norn-room-sq-01",
         "exit": "door",
         "arrive": {
-          "x": 5,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -132,8 +132,8 @@
         "map": "norn-room-sq-02",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -148,8 +148,8 @@
         "map": "norn-room-sq-03",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -164,8 +164,8 @@
         "map": "norn-room-sq-04",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -180,8 +180,8 @@
         "map": "norn-room-sq-05",
         "exit": "door",
         "arrive": {
-          "x": 5,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -196,8 +196,8 @@
         "map": "norn-room-sq-06",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -212,8 +212,8 @@
         "map": "norn-room-sq-07",
         "exit": "door",
         "arrive": {
-          "x": 5,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }
@@ -228,8 +228,8 @@
         "map": "norn-room-sq-08",
         "exit": "door",
         "arrive": {
-          "x": 4,
-          "y": 5,
+          "x": 6,
+          "y": 7,
           "dir": "up"
         }
       }

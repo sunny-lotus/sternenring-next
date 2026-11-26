@@ -7,8 +7,8 @@
   "footsteps": "wood",
   "status": "provisional",
   "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（norn-east-street の shop_bakery.webp の家、型：shop。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 8,
-  "height": 7,
+  "width": 16,
+  "height": 11,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -16,13 +16,17 @@
     "D": "door"
   },
   "collision": [
-    "########",
-    "######.#",
-    "#......#",
-    "##.##..#",
-    "#......#",
-    "#......#",
-    "####D###"
+    "################",
+    "#######...######",
+    "#..............#",
+    "#..............#",
+    "#.........###.##",
+    "#..####........#",
+    "#.........###..#",
+    "###...........##",
+    "#...#......#.#.#",
+    "#..............#",
+    "########D#######"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -33,8 +37,8 @@
   "exits": [
     {
       "id": "door",
-      "x": 4,
-      "y": 6,
+      "x": 8,
+      "y": 10,
       "dir": "down",
       "effect": "nook-out",
       "to": {
@@ -50,8 +54,8 @@
   ],
   "spawns": {
     "default": {
-      "x": 4,
-      "y": 5,
+      "x": 8,
+      "y": 9,
       "dir": "up"
     }
   },
@@ -64,6 +68,7 @@
       "distance": 3,
       "follow": "center-if-fits"
     },
+    "ceiling": 6.5,
     "textures": {
       "note": "部屋セット shop_bakery（パン屋）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
@@ -186,15 +191,15 @@
           324,
           512
         ],
-        "counter_plain": [
+        "pots_basket_rack": [
           [
             0,
             0,
             511,
-            289
+            273
           ],
           512,
-          290
+          274
         ],
         "baking_oven": [
           [
@@ -206,6 +211,16 @@
           429,
           512
         ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
+        ],
         "kneading_table": [
           [
             0,
@@ -216,6 +231,16 @@
           512,
           284
         ],
+        "counter_plain": [
+          [
+            0,
+            0,
+            511,
+            289
+          ],
+          512,
+          290
+        ],
         "shared_breadbasket": [
           [
             0,
@@ -225,13 +250,26 @@
           ],
           476,
           283
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
         ]
       },
       "bread_shelf": "district/bread_shelf.webp",
-      "counter_plain": "district/counter_plain.webp",
+      "pots_basket_rack": "district/pots_basket_rack.webp",
       "baking_oven": "district/baking_oven.webp",
+      "shared_sacks": "district/shared_sacks.webp",
       "kneading_table": "district/kneading_table.webp",
+      "counter_plain": "district/counter_plain.webp",
       "shared_breadbasket": "district/shared_breadbasket.webp",
+      "shared_barrels": "district/shared_barrels.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp"
     },
@@ -255,7 +293,17 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:furn-pots_basket_rack",
+            "x": 9,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "hangY": 3.2
+          }
+        ]
       },
       {
         "band": "mid",
@@ -269,36 +317,116 @@
             "standH": 2.64
           },
           {
-            "asset": "placeholder:furn-counter_plain",
-            "x": 3,
-            "y": 3,
-            "w": 2,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
-            "asset": "placeholder:furn-baking_oven",
+            "asset": "placeholder:furn-bread_shelf",
             "x": 3,
             "y": 1,
             "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-bread_shelf",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-baking_oven",
+            "x": 10,
+            "y": 1,
+            "w": 3,
             "h": 1,
             "standH": 2.88
           },
           {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 13,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
             "asset": "placeholder:furn-kneading_table",
-            "x": 1,
-            "y": 3,
-            "w": 1,
+            "x": 10,
+            "y": 4,
+            "w": 3,
             "h": 1,
             "standH": 1.44
           },
           {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 14,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-counter_plain",
+            "x": 3,
+            "y": 5,
+            "w": 4,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-counter_plain",
+            "x": 10,
+            "y": 6,
+            "w": 3,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
             "asset": "placeholder:furn-shared_breadbasket",
-            "x": 5,
-            "y": 1,
+            "x": 1,
+            "y": 7,
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 2,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 4,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 11,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 13,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 14,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
           }
         ]
       },
