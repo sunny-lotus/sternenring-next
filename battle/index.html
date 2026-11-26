@@ -1656,6 +1656,59 @@ body.field-page .rcmd[data-page="help"]{background-image:url(../assets/ui/menu/t
 body.field-page .rpg-info{background:rgba(30,20,12,.65)}
 body.field-page .rpn span,body.field-page .rpl em,body.field-page .rps,body.field-page .rpg-info span,body.field-page .rpx small{color:#d8c6a4}
 body.field-page .rps b{color:#f8eed8}body.field-page .rpm.res{border-left-color:#9a8060}body.field-page .rpm.res .rpf{border-color:#9a8060}
+
+/* ===== メニューの中のページを明るい羊皮紙に（2026-11-27 朝 サニー「明るい紙にする」。美術・演出室の見本＝明るい羊皮紙の本。紙・角飾りはメニュー_v01・provisional）：まわりは革の表紙のまま、中のページは生成りの紙・墨の文字・こげ茶の線 ===== */
+body.field-page{--panel:#f1e2c0;--panel2:#e8d4ac;--line:#a8865a;--ink:#3a2a1c;--sub:#6e5638;--res:#c9b48e;--paper-ink:#3a2a1c;--paper-sub:#6e5638;--paper-line:rgba(110,80,44,.45)}
+body.field-page #title .mpage .mbody{color:var(--paper-ink);
+  background:url(../assets/ui/menu/ornament_corner.webp) left 4px top 4px/58px no-repeat,url(../assets/ui/menu/ornament_corner_tr.webp) right 4px top 4px/58px no-repeat,url(../assets/ui/menu/ornament_corner_br.webp) right 4px bottom 4px/58px no-repeat,url(../assets/ui/menu/ornament_corner_bl.webp) left 4px bottom 4px/58px no-repeat,
+  radial-gradient(ellipse at 50% 45%,rgba(255,250,235,0) 55%,rgba(150,104,52,.28) 100%),#f3e3c2 url(../assets/ui/menu/paper.webp);background-size:58px,58px,58px,58px,auto,384px;
+  border:1px solid #8a6a3e;box-shadow:0 0 0 3px rgba(32,20,10,.95),0 0 0 4px rgba(217,178,94,.45),inset 0 0 18px rgba(120,80,30,.25),0 10px 28px rgba(0,0,0,.65)}
+body.field-page #title .mpage h3{color:#5a3e1e}
+/* 仲間の行：紙に少し濃い紙を重ね、こげ茶の線 */
+body.field-page .rpm{background:linear-gradient(100deg,rgba(255,248,230,.75),rgba(232,212,172,.55) 60%,rgba(232,212,172,.15));border:1px solid var(--paper-line);border-left:3px solid #9a6e30;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 2px 6px rgba(90,60,20,.18)}
+body.field-page .rpm.res{border-left-color:#a8957a}body.field-page .rpm.res .rpf{border-color:#a8957a}
+body.field-page .rpf{border-color:#9a6e30}
+body.field-page .rpn b{color:#3a2412}
+body.field-page .rpn span,body.field-page .rpl em,body.field-page .rps,body.field-page .rpx small,body.field-page .sxp small,body.field-page .stc .slv em{color:var(--paper-sub)}
+body.field-page .rpl b,body.field-page .stc .slv b{color:#7a4c14;text-shadow:none}
+body.field-page .rps b{color:#2a1c10}
+body.field-page .rps .hp{color:#3c7a2c}body.field-page .rps .k{color:#1f6a86}body.field-page .rps .m{color:#6a3ea0}
+body.field-page .lvb{background:rgba(90,60,30,.22);box-shadow:inset 0 0 0 1px rgba(90,60,30,.35)}
+body.field-page .lvb i{background:linear-gradient(90deg,#9a6a1c,#e0b04a);box-shadow:none}
+body.field-page .rpg-info{background:rgba(255,248,230,.6);border:1px solid var(--paper-line)}
+body.field-page .rpg-info span{color:var(--paper-sub)}body.field-page .rpg-info b{color:#7a4c14}
+body.field-page .rcmd{filter:drop-shadow(0 2px 2px rgba(90,60,20,.35))}
+body.field-page .fmnote{color:var(--paper-sub)}
+/* ステータスの右の札：紺 → 少し濃い紙。文字は墨、能力の色は紙の上で読める濃さに */
+body.field-page .stc.stinfo{background:linear-gradient(165deg,rgba(255,248,232,.92),rgba(234,214,174,.94) 62%);border-color:#9a7444;box-shadow:0 3px 10px rgba(90,60,20,.3)}
+body.field-page .stinfo .sn,body.field-page .stinfo .sp b{color:#3a2412}
+body.field-page .stinfo .sw,body.field-page .stinfo .sp,body.field-page .stinfo dt{color:var(--paper-sub)}
+body.field-page .stinfo .sk2{color:#8a5a14}
+body.field-page .stinfo dd{color:#2a1c10}
+body.field-page .stinfo dt.hp{color:#3c7a2c}body.field-page .stinfo dt.k{color:#1f6a86}body.field-page .stinfo dt.m{color:#6a3ea0}
+/* 小さい説明文・見出しの金文字を墨に（技の書の3Dの窓の中は夜空のまま） */
+body.field-page #title .mbody .small,body.field-page #title .mbody .dvnote{color:var(--paper-sub)}
+body.field-page #title .mbody .cbox .small{color:#cdbb95}
+body.field-page #pg-items .mbody>*>b,body.field-page #pg-items .mbody b:not(.cu){color:#3a2412}
+body.field-page #title .mbody .cu{color:#9a4e14}
+/* アイテムの札・素材の札：紺 → 紙の札 */
+body.field-page .itcard{background:linear-gradient(170deg,rgba(255,249,234,.9),rgba(236,218,182,.92));border:1px solid #a8865a;box-shadow:0 2px 6px rgba(90,60,20,.22);color:var(--paper-ink)}
+body.field-page .itcard b{color:#3a2412}
+body.field-page .itn{color:#1f5a86}
+body.field-page .itmat,body.field-page .itcard .no,body.field-page .itcard span.no{background:rgba(120,86,46,.14);border-color:rgba(120,86,46,.4);color:#8a3a1a}
+body.field-page .itmat span{color:#8a5a14}
+body.field-page .itmat{color:var(--paper-ink)}
+/* 技の書の右の札 */
+body.field-page .bk-side{background:linear-gradient(170deg,rgba(255,249,234,.92),rgba(236,218,182,.94));border:1px solid #a8865a;color:var(--paper-ink)}
+body.field-page .bk-side .lk-note{background:rgba(154,110,48,.12);color:#5a3e1e;border-color:rgba(154,110,48,.4)}
+body.field-page #pg-book .btn small{color:#1f5a86}
+/* 設定・遊び方の札（紺）も紙に。選んでいる札は金の縁 */
+body.field-page #title .mbody .btn.choice,body.field-page #title .mbody .devi,body.field-page #title .mbody ul.rules{background:linear-gradient(170deg,rgba(255,249,234,.9),rgba(236,218,182,.92));border:1px solid #a8865a;color:var(--paper-ink);box-shadow:0 2px 6px rgba(90,60,20,.2)}
+body.field-page #title .mbody .btn.choice.sel{border-color:#9a6a1c;box-shadow:0 0 0 2px rgba(200,150,60,.55),0 2px 6px rgba(90,60,20,.25)}
+body.field-page #title .mbody .btn.choice b{color:#3a2412}
+body.field-page #pg-settings .mbody span:not(.small){color:var(--paper-sub)}
+body.field-page #title .mbody input{background:#fbf3e0;color:#3a2412;border:1px solid #a8865a}
+body.field-page #title .mbody ul.rules b{color:#7a4c14}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
