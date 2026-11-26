@@ -13,6 +13,10 @@ const ART = {
   'house_e_archway.webp': { size: [512, 463], h: 0.281, x: 0.49, cut: { x0: 0.432, x1: 0.553, y0: 0.659, y1: 0.942, arch: 0.054, hinge: 'right' } },
   'house_f_corner.webp': { size: [464, 512], h: 0.283, x: 0.33 },
   'house_home_2f.webp': { size: [512, 511], h: 0.274, x: 0.28 },
+  // 村の家（2026-11-26 美術・演出室 村_v01。扉は生成一覧の door_rect_initial を切り出し後の割合に、tools/copy-witch-village-art.py）
+  'village_house_a.webp': { size: [512, 306], h: 0.457, x: 0.502 },
+  'village_house_b.webp': { size: [512, 316], h: 0.432, x: 0.703 },
+  'village_house_c.webp': { size: [512, 359], h: 0.424, x: 0.355 },
   'house_merchant_3f.webp': { size: [383, 512], h: 0.234, x: 0.42 },
   // 商店通りの店の正面8種（2026-11-26 美術・演出室 ART-SHOP-FRONTS-RETURN）。扉の値は Claude が格子を重ねた画面で測った（扉の矩形の数値は資料に無い）。1階の閉じた木戸が入口
   'shop_travel.webp': { size: [440, 512], h: 0.37, x: 0.24 }, 'shop_transport.webp': { size: [450, 512], h: 0.38, x: 0.77 },

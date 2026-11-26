@@ -191,6 +191,18 @@
           "h": 0.274,
           "x": 0.28
         },
+        "village_house_a.webp": {
+          "h": 0.457,
+          "x": 0.502
+        },
+        "village_house_b.webp": {
+          "h": 0.432,
+          "x": 0.703
+        },
+        "village_house_c.webp": {
+          "h": 0.424,
+          "x": 0.355
+        },
         "house_merchant_3f.webp": {
           "h": 0.234,
           "x": 0.42
@@ -350,6 +362,12 @@
         "kardia-great-gate": "kardia_great_gate.webp",
         "gastel-great-gate": "gastel_great_gate.webp",
         "norn-east-gate": "norn_east_gate.webp",
+        "village-fence": "village_fence_low.webp",
+        "village-houses": [
+          "village_house_a.webp",
+          "village_house_b.webp",
+          "village_house_c.webp"
+        ],
         "town-wall": "town_wall.webp",
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",

@@ -40,7 +40,7 @@
     },
     {
       "id": "room-01",
-      "x": 8,
+      "x": 10,
       "y": 5,
       "dir": "up",
       "effect": "nook-in",
@@ -56,7 +56,7 @@
     },
     {
       "id": "room-02",
-      "x": 25,
+      "x": 26,
       "y": 5,
       "dir": "up",
       "effect": "nook-in",
@@ -82,10 +82,10 @@
   "collision": [
     "##########################################",
     "#........................................#",
-    "#...#########.........##########.........#",
-    "#.#.#########.........##########......#..#",
-    "#...#########....###..##########.........#",
-    "#...####D####....###..###D######.........#",
+    "#...#########.........#########..........#",
+    "#.#.#########.........#########.......#..#",
+    "#...#########....###..#########..........#",
+    "#...######D##....###..####D####..........#",
     "#..................................###...#",
     "#........................................#",
     "#........................................D",
@@ -151,6 +151,18 @@
         "house_home_2f.webp": {
           "h": 0.274,
           "x": 0.28
+        },
+        "village_house_a.webp": {
+          "h": 0.457,
+          "x": 0.502
+        },
+        "village_house_b.webp": {
+          "h": 0.432,
+          "x": 0.703
+        },
+        "village_house_c.webp": {
+          "h": 0.424,
+          "x": 0.355
         },
         "house_merchant_3f.webp": {
           "h": 0.234,
@@ -311,6 +323,12 @@
         "kardia-great-gate": "kardia_great_gate.webp",
         "gastel-great-gate": "gastel_great_gate.webp",
         "norn-east-gate": "norn_east_gate.webp",
+        "village-fence": "village_fence_low.webp",
+        "village-houses": [
+          "village_house_a.webp",
+          "village_house_b.webp",
+          "village_house_c.webp"
+        ],
         "town-wall": "town_wall.webp",
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
@@ -357,20 +375,20 @@
             "y": 2,
             "w": 9,
             "h": 4,
-            "standH": 8.1,
+            "standH": 5.8,
             "zOffset": 0.09,
-            "art": "house_d_workshop.webp",
+            "art": "village_house_b.webp",
             "doorExit": "room-01"
           },
           {
             "asset": "placeholder:house-front",
             "x": 22,
             "y": 2,
-            "w": 10,
+            "w": 9,
             "h": 4,
-            "standH": 8.8,
+            "standH": 5.5,
             "zOffset": 0.05,
-            "art": "house_b_sideroof.webp",
+            "art": "village_house_a.webp",
             "doorExit": "room-02"
           }
         ]
@@ -397,40 +415,44 @@
             "zOffset": 0.03
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:village-fence",
             "x": 4,
             "y": 13,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:village-fence",
             "x": 12,
             "y": 13,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:village-fence",
             "x": 20,
             "y": 13,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:village-fence",
             "x": 28,
             "y": 13,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
             "asset": "placeholder:flowerbed",

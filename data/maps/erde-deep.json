@@ -2055,26 +2055,26 @@
     "#......##..........##............#",
     "#.......#..........##............#",
     "#.....##...........##............#",
-    "#....#..#..........###...........#",
+    "#.......#..........###...........#",
     "#..................###.#.#.......#",
     "#.....#.#..........##..#......#..#",
     "#.....#.#..........#.#...#.......#",
     "#....#.............#..##.####....#",
     "#....#.##...........####.#.##....#",
     "#..##..........................#.#",
-    "#.#.#........#########........#.##",
-    "#..#.........#########........#..#",
-    "#.###..#.....#########.....#..##.#",
-    "#.#.......##.####D#######........#",
+    "#.#.#.......##########........#.##",
+    "#..#........##########........#..#",
+    "#.###..#....##########.....#..##.#",
+    "#.#.......#######D#######........#",
     "#...#........##.....##.........###",
-    "#.###....###...........###.....###",
-    "###.#.##...................##..###",
-    "####...........................###",
-    "#..#.....###...........###.....###",
+    "#..##....###...........###.....###",
+    "###.#.#....................##..###",
+    "####..........#......#.........###",
+    "#..#....####...........####....###",
     "#..#...........................#.#",
-    "#.#.........##..........###....###",
-    "#..#....................###......#",
-    "#...######...............#######.#",
+    "#.#.....................###....###",
+    "#..#.......###..........###......#",
+    "#...######...............######..#",
     "#.............................#..#",
     "##################################"
   ],
@@ -2105,7 +2105,16 @@
         ],
         "rock": "rock.webp",
         "bush": "bush.webp",
-        "witch-house": "witch_house.webp",
+        "garden_herb_pots": "garden_herb_pots.webp",
+        "garden_vegetable_patch": "garden_vegetable_patch.webp",
+        "garden_arch_fence": "garden_arch_fence.webp",
+        "garden_birdhouse": "garden_birdhouse.webp",
+        "garden_flowerbed": "garden_flowerbed.webp",
+        "garden_well": "garden_well.webp",
+        "garden_bench": "garden_bench.webp",
+        "garden_lantern": "garden_lantern.webp",
+        "village-fence": "../town/norn/village_fence_low.webp",
+        "witch-house": "witch_house_fairytale.webp",
         "signpost": "signpost_forest.webp",
         "herbs": "herbs_forest.webp",
         "firewood": "firewood_forest.webp",
@@ -2183,9 +2192,9 @@
         "items": [
           {
             "asset": "placeholder:witch-house",
-            "x": 13,
+            "x": 12,
             "y": 15,
-            "w": 9,
+            "w": 10,
             "h": 4,
             "standH": 9,
             "zOffset": 0.08,
@@ -3061,16 +3070,6 @@
             "standH": 5.4,
             "zOffset": 0,
             "showH": 5.4
-          },
-          {
-            "asset": "placeholder:pine",
-            "x": 5,
-            "y": 8,
-            "w": 1,
-            "h": 1,
-            "standH": 4.4,
-            "zOffset": 0,
-            "showH": 4.4
           }
         ]
       },
@@ -3078,85 +3077,114 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:garden_flowerbed",
             "x": 9,
             "y": 20,
             "w": 3,
             "h": 1,
-            "standH": 0.9,
-            "zOffset": 0.03
+            "standH": 0.6,
+            "zOffset": 0.03,
+            "showH": 0.6
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:garden_flowerbed",
             "x": 23,
             "y": 20,
             "w": 3,
             "h": 1,
-            "standH": 0.9,
-            "zOffset": 0.03
+            "standH": 0.6,
+            "zOffset": 0.03,
+            "showH": 0.6
           },
           {
-            "asset": "placeholder:flowerbed",
-            "x": 9,
+            "asset": "placeholder:garden_vegetable_patch",
+            "x": 8,
             "y": 23,
-            "w": 3,
+            "w": 4,
             "h": 1,
-            "standH": 0.9,
-            "zOffset": 0.03
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:garden_vegetable_patch",
             "x": 23,
             "y": 23,
-            "w": 3,
+            "w": 4,
             "h": 1,
-            "standH": 0.9,
-            "zOffset": 0.03
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8
           },
           {
-            "asset": "placeholder:door-pots",
+            "asset": "placeholder:garden_herb_pots",
             "x": 13,
             "y": 19,
             "w": 2,
             "h": 1,
-            "standH": 1.1,
-            "zOffset": 0.03
+            "standH": 1,
+            "zOffset": 0.03,
+            "showH": 1
           },
           {
-            "asset": "placeholder:door-pots",
+            "asset": "placeholder:garden_herb_pots",
             "x": 20,
             "y": 19,
             "w": 2,
             "h": 1,
-            "standH": 1.1,
-            "zOffset": 0.03
+            "standH": 1,
+            "zOffset": 0.03,
+            "showH": 1
           },
           {
-            "asset": "placeholder:bench",
-            "x": 12,
-            "y": 25,
-            "w": 2,
+            "asset": "placeholder:garden_lantern",
+            "x": 14,
+            "y": 22,
+            "w": 1,
             "h": 1,
-            "standH": 1.2,
-            "zOffset": 0.03
+            "standH": 3.2,
+            "zOffset": 0.03,
+            "showH": 3.2
           },
           {
-            "asset": "placeholder:well",
+            "asset": "placeholder:garden_lantern",
+            "x": 21,
+            "y": 22,
+            "w": 1,
+            "h": 1,
+            "standH": 3.2,
+            "zOffset": 0.03,
+            "showH": 3.2
+          },
+          {
+            "asset": "placeholder:garden_bench",
+            "x": 11,
+            "y": 26,
+            "w": 3,
+            "h": 1,
+            "standH": 1.3,
+            "zOffset": 0.03,
+            "showH": 1.3
+          },
+          {
+            "asset": "placeholder:garden_well",
             "x": 24,
             "y": 25,
             "w": 3,
             "h": 2,
             "standH": 3.6,
-            "zOffset": 0.03
+            "zOffset": 0.03,
+            "showH": 3.6
           },
           {
-            "asset": "placeholder:planter",
+            "asset": "placeholder:garden_birdhouse",
             "x": 6,
             "y": 21,
-            "w": 2,
+            "w": 1,
             "h": 1,
-            "standH": 1.2,
-            "zOffset": 0.03
+            "standH": 3,
+            "zOffset": 0.03,
+            "showH": 3
           },
           {
             "asset": "placeholder:planter",
@@ -3168,22 +3196,34 @@
             "zOffset": 0.03
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:garden_arch_fence",
+            "x": 15,
+            "y": 21,
+            "w": 5,
+            "h": 1,
+            "standH": 3.6,
+            "zOffset": 0.03,
+            "showH": 3.6
+          },
+          {
+            "asset": "placeholder:village-fence",
             "x": 5,
             "y": 27,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
-            "asset": "placeholder:fence",
+            "asset": "placeholder:village-fence",
             "x": 25,
             "y": 27,
             "w": 5,
             "h": 1,
-            "standH": 1.5,
-            "zOffset": 0.03
+            "standH": 1.4,
+            "zOffset": 0.03,
+            "showH": 1.4
           },
           {
             "asset": "placeholder:tree-small",
@@ -3547,26 +3587,6 @@
             "asset": "placeholder:bush",
             "x": 1,
             "y": 22,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
-            "x": 31,
-            "y": 27,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
-            "x": 2,
-            "y": 20,
             "w": 1,
             "h": 1,
             "standH": 1,

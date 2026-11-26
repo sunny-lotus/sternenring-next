@@ -21,7 +21,7 @@ const HOUSE = require('./norn-house-art.cjs');
 const dir = path.join(__dirname, '..', 'data', 'maps');
 const read = (id) => JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
 const write = (m) => fs.writeFileSync(path.join(dir, m.id + '.json'), JSON.stringify(m, null, 2) + '\n');
-const HOUSE_FILES = Object.keys(HOUSE.ART).filter((f) => !['house_merchant_3f.webp', 'inn_silver_deer.webp'].includes(f));
+const HOUSE_FILES = Object.keys(HOUSE.ART).filter((f) => !['house_merchant_3f.webp', 'inn_silver_deer.webp'].includes(f) && !f.startsWith('village_')); // 村の家は村だけ
 function rnd(seed) { let x = seed >>> 0 || 1; return () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; }
 const SRC = 'production/claude/scenario/Claude引渡し_ノルンとエルデ森林の地図制作_v01.md（STORY-NORN-MAP-20261125 revision 2）';
 const inn = read('norn-inn-street');
@@ -29,8 +29,10 @@ const TOWN_ART = JSON.parse(JSON.stringify(inn.stage.townArt)); TOWN_ART.doors =
 Object.assign(TOWN_ART.boards, { 'kardia-great-gate': 'kardia_great_gate.webp', 'gastel-great-gate': 'gastel_great_gate.webp', 'norn-east-gate': 'norn_east_gate.webp' }); // 店の正面・大門・東門（2026-11-26 美術・演出室） TOWN_ART.ground.square = 'tex_cobble_square.webp'; // 広場の扇形の石畳（2026-11-26 サニー「広場は雰囲気ちがう石畳でもいいね」）
 const FOREST_ART = JSON.parse(JSON.stringify(read('test-forest').stage.townArt)); delete FOREST_ART.doors; FOREST_ART.boards = { pine: FOREST_ART.boards.pine, rock: FOREST_ART.boards.rock, bush: FOREST_ART.boards.bush };
 // 骨格の絵（2026-11-26 美術・演出室 ART-NIGHT-NORN-20261126、pixel/元絵/ノルン_骨格_v01 を tools/copy-norn-structure-art.py で写した。provisional）。壁は横にくり返して張る
+Object.assign(TOWN_ART.boards, { 'village-fence': 'village_fence_low.webp', 'village-houses': ['village_house_a.webp', 'village_house_b.webp', 'village_house_c.webp'] }); // 村の低い柵と家（家は it.art で選ぶ。ここは絵を読みこませるため）（2026-11-26 美術・演出室 村_v01）
 Object.assign(TOWN_ART.boards, { 'town-wall': 'town_wall.webp', 'third-wall': 'third_wall.webp', 'gate-tower': 'gate_tower.webp', 'kardia-gate': 'kardia_gate.webp', 'clock-tower': 'clock_tower.webp' });
-Object.assign(FOREST_ART.boards, { 'witch-house': 'witch_house.webp', signpost: 'signpost_forest.webp', herbs: 'herbs_forest.webp', firewood: 'firewood_forest.webp' });
+Object.assign(FOREST_ART.boards, Object.fromEntries(['herb_pots', 'vegetable_patch', 'arch_fence', 'birdhouse', 'flowerbed', 'well', 'bench', 'lantern'].map((n) => ['garden_' + n, 'garden_' + n + '.webp'])), { 'village-fence': '../town/norn/village_fence_low.webp' }); // 魔女の家の庭（2026-11-26 美術・演出室 魔女の家_v01、tools/copy-witch-village-art.py）
+Object.assign(FOREST_ART.boards, { 'witch-house': 'witch_house_fairytale.webp', signpost: 'signpost_forest.webp', herbs: 'herbs_forest.webp', firewood: 'firewood_forest.webp' });
 // 森の奥の家の庭の小物（2026-11-26 サニー「魔女の家はもっとおとぎ話に出てくるような大きく庭も素敵な感じに」）：町の絵を借りる（森の絵の置き場所から ../town/norn/ を読む）。庭の絵は美術室に依頼
 Object.assign(FOREST_ART.boards, { flowerbed: '../town/norn/flowerbed.webp', planter: '../town/norn/planter.webp', fence: '../town/norn/fence.webp', bench: '../town/norn/bench.webp', 'door-pots': '../town/norn/door_pots.webp', 'tree-small': '../town/norn/tree_small.webp', well: '../town/norn/well.webp' });
 const TOWN_BACK = inn.stage.layers.find((l) => l.band === 'backdrop').items[0];
@@ -301,9 +303,9 @@ const onRoad = (M, x, y, pad = 1) => M.roads.some((r) => x >= r.x - pad && x < r
   const M = base('erde-deep', 'エルデ森林・森の奥', 34, 30, 'forest', 909);
   forestRoad(M, [[16, 0], [16, 6], [11, 11], [11, 17], [17, 22], [17, 25]], 3);
   for (let y = 15; y < 29; y++) for (let x = 5; x < 30; x++) if (Math.hypot(x - 17.5, (y - 22) * 1.1) < 12) M.roads.push({ x, y, w: 1, h: 1 }); // 家のまわりの広い空き地（庭）
-  M.put('back', 'witch-house', 13, 15, 9, 4, 9, 0.08, true, { showH: 9 }); // 魔女の家（おとぎ話のように大きく。絵は仮）
+  M.put('back', 'witch-house', 12, 15, 10, 4, 9, 0.08, true, { showH: 9 }); // 魔女の家（おとぎ話の外観 witch_house_fairytale、美術・演出室 2026-11-26。provisional。フレアの家の正式な外観ではない）
   // 庭：家の前の小道（16〜18列）はあけて、両側に花壇・植木鉢、ベンチ、井戸、柵、小さな木
-  for (const [a, x, y, w, h, s] of [['flowerbed', 9, 20, 3, 1, 0.9], ['flowerbed', 23, 20, 3, 1, 0.9], ['flowerbed', 9, 23, 3, 1, 0.9], ['flowerbed', 23, 23, 3, 1, 0.9], ['door-pots', 13, 19, 2, 1, 1.1], ['door-pots', 20, 19, 2, 1, 1.1], ['bench', 12, 25, 2, 1, 1.2], ['well', 24, 25, 3, 2, 3.6], ['planter', 6, 21, 2, 1, 1.2], ['planter', 27, 21, 2, 1, 1.2], ['fence', 5, 27, 5, 1, 1.5], ['fence', 25, 27, 5, 1, 1.5], ['tree-small', 7, 17, 1, 1, 2.8], ['tree-small', 27, 17, 1, 1, 2.8]]) M.put('mid', a, x, y, w, h, s, 0.03);
+  for (const [a, x, y, w, h, sh, solid = true] of [['garden_flowerbed', 9, 20, 3, 1, 0.6], ['garden_flowerbed', 23, 20, 3, 1, 0.6], ['garden_vegetable_patch', 8, 23, 4, 1, 0.8], ['garden_vegetable_patch', 23, 23, 4, 1, 0.8], ['garden_herb_pots', 13, 19, 2, 1, 1.0], ['garden_herb_pots', 20, 19, 2, 1, 1.0], ['garden_lantern', 14, 22, 1, 1, 3.2], ['garden_lantern', 21, 22, 1, 1, 3.2], ['garden_bench', 11, 26, 3, 1, 1.3], ['garden_well', 24, 25, 3, 2, 3.6], ['garden_birdhouse', 6, 21, 1, 1, 3.0], ['planter', 27, 21, 2, 1, 1.2], ['garden_arch_fence', 15, 21, 5, 1, 3.6, false], ['village-fence', 5, 27, 5, 1, 1.4], ['village-fence', 25, 27, 5, 1, 1.4], ['tree-small', 7, 17, 1, 1, 2.8], ['tree-small', 27, 17, 1, 1, 2.8]]) M.put('mid', a, x, y, w, h, sh, 0.03, solid, /^garden_|village-/.test(a) ? { showH: sh } : {}); // 庭の絵（2026-11-26 美術・演出室）。家の前の小道（16〜19列）はあけ、入口にアーチ（くぐれる）
   M.exit('witch-door', 17, 18, 1, 'up', 'nook-in', { map: 'erde-witch-house', exit: 'door', arrive: { x: 5, y: 6, dir: 'up' } }); M.items.back.find((it) => it.asset === 'placeholder:witch-house').doorExit = 'witch-door'; // 扉から入れる（2026-11-26 サニー「いいよ作って試しに」）
   M.put('mid', 'herbs', 22, 18, 3, 1, 1.6, 0.03, true, { showH: 1.6 }); M.put('mid', 'firewood', 10, 18, 2, 1, 0.8, 0.03, true, { showH: 0.8 }); // 干した薬草・薪（美術・演出室 2026-11-26）
   treasures(M, [[27, 8, 'fo-sw'], [5, 25, 'fo-ne']]);
@@ -345,10 +347,10 @@ const onRoad = (M, x, y, pad = 1) => M.roads.some((r) => x >= r.x - pad && x < r
   const M = base('erde-village', '森を抜けた小さな村', 42, 20, 'town', 1010);
   // 村の道は石畳にしない（草の地面のまま）。土の道の絵は美術・演出室に依頼
   // 村らしく（2026-11-26 サニーと画面で確認：町の高い家と町の背景で、村に見えなかった）：背景は森、家は低い絵だけ。村の家の絵は美術・演出室に依頼
-  M.forestBack = true; const LOW = ['house_b_sideroof.webp', 'house_d_workshop.webp', 'house_home_2f.webp'];
+  M.forestBack = true; const LOW = ['village_house_a.webp', 'village_house_b.webp', 'village_house_c.webp']; // 村の家3種（2026-11-26 美術・演出室 村_v01）
   M.houses(4, 14, 2, 'back', { gap: 0.6, files: LOW }); M.houses(22, 34, 2, 'back', { gap: 0.6, files: LOW });
   M.put('mid', 'well', 17, 4, 3, 2, 3.6, 0.05); M.put('mid', 'trough', 35, 6, 3, 1, 1, 0.03);
-  for (const [x, y] of [[4, 13], [12, 13], [20, 13], [28, 13]]) M.put('mid', 'fence', x, y, 5, 1, 1.5, 0.03);
+  for (const [x, y] of [[4, 13], [12, 13], [20, 13], [28, 13]]) M.put('mid', 'village-fence', x, y, 5, 1, 1.4, 0.03, true, { showH: 1.4 }); // 低い割木の柵（村_v01）
   for (const [x, y] of [[6, 15], [14, 15], [22, 15], [30, 15]]) M.put('mid', 'flowerbed', x, y, 3, 1, 0.9, 0.02);
   for (const [x, y] of [[2, 3], [38, 3], [2, 16], [38, 16], [36, 13]]) M.put('mid', 'tree', x, y, 1, 1, 6, 0.05);
   M.exit('east', 41, 8, 3, 'right', 'page', { map: 'erde-forest-fork', exit: 'west', arrive: { x: 1, y: 8, dir: 'right' } });

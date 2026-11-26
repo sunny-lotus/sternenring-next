@@ -6,8 +6,8 @@
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
-  "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（erde-village の house_b_sideroof.webp の家、型：village。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 11,
+  "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（erde-village の village_house_a.webp の家、型：village。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
+  "width": 10,
   "height": 7,
   "tileSize": 32,
   "legend": {
@@ -16,13 +16,13 @@
     "D": "door"
   },
   "collision": [
-    "###########",
-    "###.#######",
-    "#.........#",
-    "##..###...#",
-    "#.........#",
-    "#.........#",
-    "#####D#####"
+    "##########",
+    "###.####.#",
+    "#........#",
+    "##..###.##",
+    "#........#",
+    "#........#",
+    "#####D####"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -41,7 +41,7 @@
         "map": "erde-village",
         "exit": "room-02",
         "arrive": {
-          "x": 25,
+          "x": 26,
           "y": 6,
           "dir": "down"
         }
@@ -326,15 +326,15 @@
           },
           {
             "asset": "placeholder:furn-shared_wash_tub",
-            "x": 8,
-            "y": 1,
-            "w": 2,
+            "x": 1,
+            "y": 3,
+            "w": 1,
             "h": 1,
             "standH": 0.72
           },
           {
             "asset": "placeholder:furn-shared_chest",
-            "x": 1,
+            "x": 8,
             "y": 3,
             "w": 1,
             "h": 1,
