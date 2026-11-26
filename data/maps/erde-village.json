@@ -243,7 +243,8 @@
       "base": "assets/town/norn/",
       "ground": {
         "paved": "tex_cobble_street.webp",
-        "grass": "tex_grass.webp"
+        "grass": "tex_grass.webp",
+        "dirt": "tex_dirt_path.webp"
       },
       "boards": {
         "house-*": [
@@ -544,6 +545,26 @@
       {
         "band": "front",
         "items": []
+      }
+    ],
+    "dirtRoads": [
+      {
+        "x": 3,
+        "y": 8,
+        "w": 39,
+        "h": 3
+      },
+      {
+        "x": 9,
+        "y": 6,
+        "w": 3,
+        "h": 3
+      },
+      {
+        "x": 25,
+        "y": 6,
+        "w": 3,
+        "h": 3
       }
     ]
   },

@@ -356,6 +356,10 @@ const onRoad = (M, x, y, pad = 1) => M.roads.some((r) => x >= r.x - pad && x < r
   M.exit('east', 41, 8, 3, 'right', 'page', { map: 'erde-forest-fork', exit: 'west', arrive: { x: 1, y: 8, dir: 'right' } });
   finish(M, { x: 30, y: 9, dir: 'left' });
 }
+{ // 村の土の道（2026-11-26 美術・演出室 村_v01 tex_dirt_path、tools/copy-witch-village-art.py）：東の出口から村の中ほどへ、家の扉の前へ
+  const m = read('erde-village'); m.stage.townArt.ground.dirt = 'tex_dirt_path.webp';
+  m.stage.dirtRoads = [{ x: 3, y: 8, w: 39, h: 3 }, { x: 9, y: 6, w: 3, h: 3 }, { x: 25, y: 6, w: 3, h: 3 }]; write(m);
+}
 // ---------- 四地区（2026-11-26 作者採用：北東＝交易と荷、北西＝職人と森の恵み、南東＝住まいと日用品、南西＝宿と旅支度＝銀鹿亭前の通り）。
 // サニー「ノルンの街中はすべて道でつながっているようにしたい。南東・北東・北西・南西にも地図が欲しい」「各地区で特色がわかる見た目にしたい」。
 // 3×3 のつながり：北西─北門前─北東／西の通り─中央広場─商店通り／銀鹿亭前（南西）─南の通り─南東。地区らしい小物は今ある絵で置き、地区ごとの絵は美術室に依頼中 ----------

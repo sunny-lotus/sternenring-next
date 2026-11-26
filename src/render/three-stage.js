@@ -494,6 +494,15 @@ function townYardFloor(g, map, T, W, H, paved) {
       }
     });
     g.save(); g.filter = 'blur(6px)'; g.drawImage(dirt, 0, 0); g.restore();
+    // 村の土の道（2026-11-26 美術・演出室 村_v01 tex_dirt_path）：マップの stage.dirtRoads の四角に、ふちをぼかして重ねる
+    const roads = map.stage?.dirtRoads;
+    if (roads?.length && TOWN_CFG?.ground?.dirt) {
+      const dc = canvas(W, H, (d) => {
+        d.filter = 'blur(10px)'; d.fillStyle = '#fff'; for (const q of roads) d.fillRect(q.x * T, q.y * T, q.w * T, q.h * T); d.filter = 'none';
+        const pd = townPattern(d, 'dirt', T, 4); if (pd) { d.globalCompositeOperation = 'source-in'; d.fillStyle = pd; d.fillRect(0, 0, W, H); }
+      });
+      g.drawImage(dc, 0, 0);
+    }
     for (let k = 0; k < (W * H) / 1400; k++) { g.fillStyle = 'rgba(140,130,118,.7)'; g.beginPath(); g.ellipse(R() * W, R() * H, 1.5 + R() * 1.5, 1 + R(), R() * 3, 0, 7); g.fill(); } // 小石
     return;
   }
