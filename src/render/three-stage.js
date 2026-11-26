@@ -1553,9 +1553,16 @@ export function createThreeStage(canvasEl, assets) {
         const vp = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: texOf(vc), color: DAY ? 0xffffff : 0xb8bccc })); win.add(vp);
         const wood = new THREE.MeshStandardMaterial({ color: 0x5a3c24, roughness: 0.85 }), fr = 0.12, dp = 0.1;
         const bar = (w, h, x, y, d = dp, z = dp / 2) => { const m = new THREE.Mesh(roundBox(w, h, d), wood); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; win.add(m); };
-        bar(ww + fr * 2, fr, 0, wh / 2 + fr / 2); bar(ww + fr * 2, fr, 0, -wh / 2 - fr / 2); bar(fr, wh, -ww / 2 - fr / 2, 0); bar(fr, wh, ww / 2 + fr / 2, 0); // 枠
-        bar(fr * 0.7, wh, 0, 0); bar(ww, fr * 0.7, 0, wh * 0.1); // 十字の桟
-        bar(ww + fr * 3, fr * 0.8, 0, -wh / 2 - fr, 0.28, 0.14); // 窓台
+        // 厚みのある窓（2026-11-26 夜 サニー「絵が張り付いている感があるから、銀鹿亭みたいに、奥にテクスチャがあるように」）：
+        // 壁と同じしっくいの厚い枠を部屋の側へ張り出し、景色はそのいちばん奥（壁の面）に。木の枠と桟は枠の中ほどに
+        const D = 0.5, t = 0.32, ring = new THREE.Shape(); ring.moveTo(-ww / 2 - t, -wh / 2 - t); ring.lineTo(ww / 2 + t, -wh / 2 - t); ring.lineTo(ww / 2 + t, wh / 2 + t); ring.lineTo(-ww / 2 - t, wh / 2 + t); ring.lineTo(-ww / 2 - t, -wh / 2 - t);
+        const hole = new THREE.Path(); hole.moveTo(-ww / 2, -wh / 2); hole.lineTo(-ww / 2, wh / 2); hole.lineTo(ww / 2, wh / 2); hole.lineTo(ww / 2, -wh / 2); hole.lineTo(-ww / 2, -wh / 2); ring.holes.push(hole);
+        const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: D, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ map: artT('wall', 0.25, 0.25) ?? null, roughness: 0.95 }));
+        rm.castShadow = true; rm.receiveShadow = true; win.add(rm);
+        const zf = D * 0.45; // 木の枠は厚みの中ほど
+        bar(ww, fr, 0, wh / 2 - fr / 2, dp, zf); bar(ww, fr, 0, -wh / 2 + fr / 2, dp, zf); bar(fr, wh, -ww / 2 + fr / 2, 0, dp, zf); bar(fr, wh, ww / 2 - fr / 2, 0, dp, zf); // 枠
+        bar(fr * 0.7, wh, 0, 0, dp, zf); bar(ww, fr * 0.7, 0, wh * 0.1, dp, zf); // 十字の桟
+        bar(ww + t * 2 + 0.2, fr * 0.9, 0, -wh / 2 - t - 0.02, D + 0.16, (D + 0.16) / 2); // 窓台（壁から張り出す）
         if (DAY) { const Lt = new THREE.PointLight(0xeef2ff, 10, 6, 1.5); Lt.position.set(0.8, cy, zc); root.add(Lt); } // 昼は窓から光
       }
     }
