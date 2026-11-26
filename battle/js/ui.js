@@ -2120,9 +2120,77 @@
       g.style.zoom = String(z); g.style.maxWidth = Math.floor(body.clientWidth / z) + 'px';   // 広げたあとで横もちょうど画面いっぱいになる幅
     };
     window.addEventListener('resize', fitFieldMenu);
+    // メニューの中のページ送り：前のページの写しを1枚かぶせ、右下の角から紙がめくれて、裏の羊皮紙と影が走る（2026-11-27 昼の案1・provisional。前は rotateY で回すだけ）。戻るときは左下から
+    var leafPaper = new Image(); leafPaper.src = '../assets/ui/menu/paper.webp';
+    var leafStop = null;
+    var leafTurn = function (oldId, newId, back) {
+      if (leafStop) leafStop();
+      var T = $('title'), oldPg = document.getElementById(oldId), newPg = document.getElementById(newId);
+      if (!T || !oldPg || !newPg) return false;
+      var nb = newPg.querySelector('.mbody'), ob = oldPg.querySelector('.mbody');
+      if (!nb || !ob) return false;
+      var tr = T.getBoundingClientRect(), br = nb.getBoundingClientRect();
+      if (!br.width || !br.height) return false;
+      var clone = oldPg.cloneNode(true);   // id はそのまま（ページごとの見た目の指定が効くように）。後ろに足すので getElementById は元を返す
+      clone.classList.remove('pg-turn', 'pg-turn-back'); clone.classList.add('pg-leaf'); clone.setAttribute('aria-hidden', 'true');
+      clone.style.cssText = 'display:flex;position:absolute;inset:0;z-index:40;pointer-events:none';
+      var oc = oldPg.querySelectorAll('canvas'), cc = clone.querySelectorAll('canvas');
+      for (var i = 0; i < cc.length; i++) { try { cc[i].getContext('2d').drawImage(oc[i], 0, 0); } catch (e) {} }   // 2Dの絵は写す（3Dの窓は写らないこともある）
+      T.appendChild(clone);
+      var head = clone.querySelector('.mhead'); if (head) head.style.visibility = 'hidden';   // 見出しの帯は新しいページのものを見せる
+      var dpr = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas');
+      cv.className = 'pg-leaf-fx'; cv.width = Math.round(tr.width * dpr); cv.height = Math.round(tr.height * dpr);
+      cv.style.cssText = 'position:absolute;left:0;top:0;width:' + tr.width + 'px;height:' + tr.height + 'px;z-index:41;pointer-events:none';
+      T.appendChild(cv);
+      var g = cv.getContext('2d'); g.scale(dpr, dpr);
+      var x0 = br.left - tr.left, y0 = br.top - tr.top, w = br.width, h = br.height, s = Math.min(h * 0.32, w * 0.28);
+      var X = function (x) { return back ? 2 * x0 + w - x : x; };   // 戻るときは左右を入れかえて同じ計算
+      var clipHalf = function (poly, a, b, keepLeft) {   // 線 a→b の片側だけ残す（凸の多角形）
+        var out = [], side = function (p) { var v = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); return keepLeft ? v >= 0 : v <= 0; };
+        for (var k = 0; k < poly.length; k++) { var P = poly[k], Q = poly[(k + 1) % poly.length], sp = side(P), sq = side(Q);
+          if (sp) out.push(P);
+          if (sp !== sq) { var d1 = (b[0] - a[0]) * (P[1] - a[1]) - (b[1] - a[1]) * (P[0] - a[0]), d2 = (b[0] - a[0]) * (Q[1] - a[1]) - (b[1] - a[1]) * (Q[0] - a[0]), u = d1 / (d1 - d2); out.push([P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u]); } }
+        return out;
+      };
+      var reflect = function (p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, u = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L, fx = a[0] + dx * u, fy = a[1] + dy * u; return [2 * fx - p[0], 2 * fy - p[1]]; };
+      var path = function (poly) { g.beginPath(); poly.forEach(function (p, k) { var x = X(p[0]); if (k) g.lineTo(x, p[1]); else g.moveTo(x, p[1]); }); g.closePath(); };
+      var rect = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
+      var dur = window.SR_LEAF_DUR || 620, t0 = performance.now(), raf = 0, done = false;
+      var stop = function () { if (done) return; done = true; cancelAnimationFrame(raf); clone.remove(); cv.remove(); if (leafStop === stop) leafStop = null; };
+      leafStop = stop;
+      var frame = function (now) {
+        var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;   // ゆっくり持ち上がって、さっと送り、ゆっくり置く
+        var xt = x0 + w + s - (w + 2.2 * s) * e, xb = xt - s;   // 折り目：下が先に進む（右下の角から持ち上がる）
+        var A = [xt, y0], B = [xb, y0 + h];
+        var leaf = clipHalf(rect, A, B, true), rest = clipHalf(rect, A, B, false);   // 左＝まだめくれていない紙、右＝めくれた所（新しいページが見える）
+        var flap = rest.map(function (p) { return reflect(p, A, B); });
+        // 前のページの写しは、まだめくれていない所だけ見せる
+        clone.style.clipPath = leaf.length > 2 ? 'polygon(' + leaf.map(function (p) { return X(p[0]) + 'px ' + p[1] + 'px'; }).join(',') + ')' : 'polygon(0 0,0 0,0 0)';
+        g.clearRect(0, 0, tr.width, tr.height);
+        var nx = (B[1] - A[1]), ny = (A[0] - B[0]), nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;   // 折り目から右（新しいページ）向き
+        var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, fade = t > .85 ? (1 - t) / .15 : 1;
+        // 新しいページに落ちる、めくれた紙の影
+        if (rest.length > 2) { g.save(); path(rest); g.clip();
+          var sg = g.createLinearGradient(X(mx), my, X(mx + nx * 46), my + ny * 46); sg.addColorStop(0, 'rgba(60,36,10,' + (.42 * fade) + ')'); sg.addColorStop(1, 'rgba(60,36,10,0)');
+          g.fillStyle = sg; g.fillRect(0, 0, tr.width, tr.height); g.restore(); }
+        // めくれた紙の裏：羊皮紙＋丸みのかげ＋前のページへ落ちる影
+        if (flap.length > 2) { g.save(); g.beginPath(); g.rect(0, y0 - 2, tr.width, h + 4); g.clip(); g.globalAlpha = fade;
+          g.shadowColor = 'rgba(50,30,8,.45)'; g.shadowBlur = 18; g.shadowOffsetX = back ? 6 : -6; g.shadowOffsetY = 4;
+          path(flap); g.fillStyle = '#ead6ae'; g.fill(); g.shadowColor = 'transparent';
+          g.clip(); if (leafPaper.complete && leafPaper.naturalWidth) { g.globalAlpha = .55 * fade; g.drawImage(leafPaper, 0, 0, tr.width, tr.height); g.globalAlpha = fade; }
+          var span = Math.max(40, w + s - (xt - x0));
+          var fg = g.createLinearGradient(X(mx), my, X(mx - nx * span), my - ny * span);
+          fg.addColorStop(0, 'rgba(255,250,236,.55)'); fg.addColorStop(.12, 'rgba(255,250,236,.15)'); fg.addColorStop(.45, 'rgba(120,84,40,.10)'); fg.addColorStop(1, 'rgba(90,60,24,.32)');
+          g.fillStyle = fg; g.fillRect(0, 0, tr.width, tr.height);
+          g.strokeStyle = 'rgba(110,78,36,.55)'; g.lineWidth = 1; path(flap); g.stroke(); g.restore(); }
+        if (t < 1) raf = requestAnimationFrame(frame); else stop();
+      };
+      raf = requestAnimationFrame(frame);
+      return true;
+    };
     // ページを移るたびに、本のページをめくるように出す（2026-11-22 作者「本をめくるみたいな演出を、メニューでも」）
     var lastPg = fpage;
-    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu'; lastPg = p; var el = document.getElementById('pg-' + p); if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
+    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
     window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
