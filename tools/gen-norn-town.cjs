@@ -37,6 +37,7 @@ Object.assign(FOREST_ART.boards, { 'witch-house': 'witch_house_fairytale.webp', 
 // 森の奥の家の庭の小物（2026-11-26 サニー「魔女の家はもっとおとぎ話に出てくるような大きく庭も素敵な感じに」）：町の絵を借りる（森の絵の置き場所から ../town/norn/ を読む）。庭の絵は美術室に依頼
 Object.assign(FOREST_ART.boards, { flowerbed: '../town/norn/flowerbed.webp', planter: '../town/norn/planter.webp', fence: '../town/norn/fence.webp', bench: '../town/norn/bench.webp', 'door-pots': '../town/norn/door_pots.webp', 'tree-small': '../town/norn/tree_small.webp', well: '../town/norn/well.webp' });
 const TOWN_BACK = inn.stage.layers.find((l) => l.band === 'backdrop').items[0];
+const KINGS_BACK = { asset: 'placeholder:night-sky-ring', sink: -3.5, /* 第三城壁の上に町並みが見えるよう持ち上げる */ image: 'assets/backdrops/kingsroad_night_v01.jpg', imageDay: 'assets/backdrops/kingsroad_day_v01.jpg', imageNote: '王道の奥の景色：左にカルディア、右にガステル、遠くにかすむレグナス城（美術・演出室 2026-11-26 ART-KINGSROAD-BACKDROP、provisional。2026-11-26 夜 サニー「カルディアと、ガステル、そして、レグナス城が遠くに見える壮大な景色に」）', x: 0, y: 0, h: 1, standH: 24 };
 const FOREST_BACK = { asset: 'placeholder:night-sky-ring', sink: 1, image: 'assets/backdrops/erde_night_v01.jpg', imageDay: 'assets/backdrops/erde_day_v01.jpg', imageNote: 'エルデ森林の奥の背景（美術・演出室 2026-11-26 ART-NIGHT-NORN、provisional）', x: 0, y: 0, h: 1, standH: 26 };
 const CAM = { pitchDeg: 10, fovDeg: 75, distance: 6.5, follow: 'player', deadzone: [2, 1.5] };
 const ORB_TOWN = { count: 10, alpha: 0.5, color: [1, 0.86, 0.62], size: 0.7, note: '町：暖かいほこりの粒（仮）' };
@@ -103,7 +104,7 @@ function finish(M, spawn, extra = {}) {
       ...(town ? { paved: M.paved } : { paths: M.paths }),
       orbs: town ? ORB_TOWN : { count: 26, alpha: 0.75, color: [0.8, 1, 0.7], size: 1, note: '森：木もれ日のような光の粒（仮）' },
       layers: [
-        { band: 'backdrop', items: [{ ...(town && !M.forestBack ? TOWN_BACK : FOREST_BACK), x: 0, y: 0, w: M.W }] },
+        { band: 'backdrop', items: [{ ...(M.backImg || (town && !M.forestBack ? TOWN_BACK : FOREST_BACK)), x: 0, y: 0, w: M.W }] },
         { band: 'back', items: M.items.back }, { band: 'mid', items: M.items.mid }, { band: 'actors', items: [] }, { band: 'front', items: M.items.front },
       ],
     },
@@ -180,7 +181,7 @@ const GATE_NOTE = 'map.norn.gate-permit', SOUTH_NOTE = 'map.norn.gate-south', RO
 // 正本：南の王道はカルディア（西）とガステル（東）の区画の境目。王道の北のはし、第三城壁の西側にカルディア行き、東側にガステル行きの大門（位置・名前・通行の決まりの細部は未定）。
 // 西はノルンの東の壁と東門。壁の見せ方は作者が見比べられるよう、案A（このマップ）・B・C（見比べ用のマップ norn-kingsroad-wall-b／-c、ワープで行く）を作る ----------
 function kingsroad(id, title, wallStyle, withExits) {
-  const M = base(id, title, 40, 32, 'town', 303);
+  const M = base(id, title, 40, 32, 'town', 303); M.backImg = KINGS_BACK;
   M.paved.push({ x: 13, y: 0, w: 13, h: 32 }, { x: 1, y: 4, w: 38, h: 6 }, { x: 0, y: 14, w: 14, h: 5 });
   // 北：第三城壁（端から端まで1枚）と、二つの大門
   M.put('back', 'third-wall', 1, 1, 38, 3, 8, 0.02);
