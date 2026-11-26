@@ -176,6 +176,11 @@ async function boot() {
   const fsSync = () => { fsBtn.hidden = !fsCan || fsApp; fsBtn.textContent = fsOn() ? '全画面をやめる' : '全画面'; fsTurn(fsOn()); };
   fsBtn.addEventListener('click', () => { /** @type {HTMLElement} */ (fsBtn).blur(); if (fsOn()) fsExit(); else fsEnter(); });
   document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync); fsSync();
+  { // 縦に持っているときの「横にしてね」（2026-11-26 夜 サニー「タップすると勝手に横にするとかできない？」）：全画面にできる端末（Android）は、さわると全画面にして横に固定する。iPhone のブラウザは向きを変えられないので、持ちかえてもらう
+    const rot = $('rotate'), tx = rot.querySelector('p');
+    if (fsCan && !fsApp && tx) tx.textContent = 'さわると横になります';
+    rot.addEventListener('click', () => { if (fsCan && !fsApp && !fsOn()) fsEnter(); else fsTurn(true); });
+  }
   // プロローグ（2026-11-25 サニー「オープニングを作成してほしい」「演出のあるテキストプロローグ」）：はじめての冒険で、表紙を押したあと、本がひらく前に流す。
   // 文は data/prologue.json。一度見たら旗 prologue.seen で次から出ない（?prologue=1 でもう一度、?prologue=0 で出さない。?warp のときも出さない）
   let prologueOn = false, prologueDone = false;
