@@ -164,13 +164,15 @@ const GATE_NOTE = 'map.norn.gate-permit', SOUTH_NOTE = 'map.norn.gate-south', RO
   for (const x of [8, 22, 36]) M.put('mid', 'lamp', x, 11, 1, 1, 3.8, 0.05);
   // 東門：町の東の壁（家並みの東）と門の塔。東の出入口は門の口
   // 東門（2026-11-26 サニー：東門が門に見えない）：通りの奥（北）に町の壁と門の塔を2本立て、そのあいだの口（42〜43列）を奥へ抜けて王道へ
-  M.put('back', 'norn-east-gate', 40, 1, 6, 4, 6.2, 0.12, false, { showH: 6.2 }); M.wall(39, 1, 3, 4); M.wall(44, 1, 3, 4); // ノルンの東門（美術・演出室 2026-11-26。開いたアーチの口を 42〜43列に合わせる）
-  M.paved.push({ x: 42, y: 0, w: 2, h: 5 }); M.wall(39, 12, 8, 3);
-  for (const x of [40, 45]) M.put('mid', 'lamp', x, 11, 1, 1, 3.8, 0.05);
+  // 2026-11-26 夜 サニー「（東門は）右がわにおこうよ」「門を通りの右はしへ」：西門と同じ作りで、通りの右はし（東）に町の壁と門の塔を道の上と下に立て、そのあいだを右へ抜けて王道へ（王道の側も左はしの門から入る）
+  M.put('back', 'town-wall', 41, 1, 6, 4, 4.6, 0.05, true);
+  M.put('back', 'gate-tower', 43, 4, 3, 1, 12, 0.12, true, { showH: 12 }); M.put('mid', 'gate-tower', 43, 12, 3, 2, 12, 0.06, true, { showH: 12 });
+  M.put('mid', 'town-wall', 41, 13, 2, 2, 3.4, 0.03, true); M.put('mid', 'town-wall', 46, 13, 1, 2, 3.4, 0.03, true);
+  M.put('mid', 'lamp', 40, 11, 1, 1, 3.8, 0.05);
   M.exit('west', 0, 6, 3, 'left', 'page', { map: 'norn-square', exit: 'east', arrive: { x: 40, y: 13, dir: 'left' } });
   M.exit('north', 20, 0, 3, 'up', 'dive', { map: 'norn-ne', exit: 'south', arrive: { x: 20, y: 14, dir: 'up' } });
   M.exit('south', 21, 15, 3, 'down', 'emerge', { map: 'norn-se', exit: 'north', arrive: { x: 20, y: 1, dir: 'down' } });
-  M.exit('east-gate', 42, 0, 2, 'up', 'dive', { map: 'norn-kingsroad', exit: 'east-gate', arrive: { x: 1, y: 15, dir: 'right' } }); // 東門の口を奥へ抜けて、王道へ
+  M.exit('east-gate', 47, 7, 3, 'right', 'page', { map: 'norn-kingsroad', exit: 'east-gate', arrive: { x: 1, y: 15, dir: 'right' } }); // 東門の塔のあいだを右へ抜けて、王道へ
   M.walkers.push({ id: 'es-a', sprite: 'mob02', path: [[7, 8], [34, 8]], speed: 1 }, { id: 'es-b', sprite: 'mob03', path: [[30, 10], [9, 10]], speed: 0.8, wait: 1600 });
   finish(M, { x: 24, y: 8, dir: 'right' });
 }
@@ -203,7 +205,7 @@ function kingsroad(id, title, wallStyle, withExits) {
   }
   M.put('back', 'gate-tower', 1, 13, 4, 1, 12, 0.1, true, { showH: 12 }); M.put('mid', 'gate-tower', 1, 19, 4, 1, 12, 0.06, true, { showH: 12 });
   M.note('kingsroad-south', 19, 30, ROAD_NOTE);
-  if (withExits) M.exit('east-gate', 0, 15, 3, 'left', 'page', { map: 'norn-east-street', exit: 'east-gate', arrive: { x: 42, y: 1, dir: 'down' } });
+  if (withExits) M.exit('east-gate', 0, 15, 3, 'left', 'page', { map: 'norn-east-street', exit: 'east-gate', arrive: { x: 46, y: 8, dir: 'left' } });
   M.walkers.push({ id: 'kr-a', sprite: 'mob04', path: [[16, 11], [16, 27]], speed: 0.7, wait: 2200 }, { id: 'kr-b', sprite: 'mob01', path: [[22, 27], [22, 11]], speed: 0.9 }, { id: 'kr-c', sprite: 'mob02', path: [[18, 12], [18, 24]], speed: 0.6, wait: 3000 });
   finish(M, { x: 19, y: 14, dir: 'up' }, withExits ? {} : { compareNote: '2026-11-26 作者が東の壁の見せ方を見比べるためのマップ（出入口なし。ワープで来る）' });
 }
