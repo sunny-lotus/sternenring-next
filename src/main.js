@@ -242,10 +242,14 @@ async function boot() {
   syncIntroUi();
 
   bindKeyboard(input); bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
+  const pageEl = $('pageturn'); // めくる紙
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
   if (TOUCH_UI) document.body.classList.add('touch-ui');
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
-    onTap: () => { if (!closeMsg()) input.pressAction(); }, onDoubleTap: () => { if (!field.state.message) openStatus(); }, onSwipeDown: () => { if (fsOn()) fsExit(); }, onSwipeLeft: () => { if (!field.state.message) openStatus(); } }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
+    onTap: () => { if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
+    // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
+    onPage: (p) => { pageEl.hidden = false; pageEl.classList.remove('settle'); pageEl.style.setProperty('--p', String(p)); },
+    onPageEnd: (open) => { pageEl.classList.add('settle'); pageEl.style.setProperty('--p', open ? '1' : '0'); setTimeout(() => { if (open && !field.state.message) openStatus(); setTimeout(() => { pageEl.hidden = true; pageEl.classList.remove('settle'); pageEl.style.setProperty('--p', '0'); }, open ? 350 : 0); }, 260); } }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
