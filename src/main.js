@@ -277,7 +277,9 @@ async function boot() {
     const W = window.innerWidth, H = window.innerHeight, from = { ...curlAt }, to = open ? { x: -W * 0.9, y: H * 0.85 } : { x: W, y: H }, t0 = performance.now(), dur = open ? 320 : 220;
     cancelAnimationFrame(curlAnim);
     const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
-      if (k < 1) curlAnim = requestAnimationFrame(step); else { if (open && !field.state.message) openStatus(); setTimeout(() => { pageEl.hidden = true; }, open ? 380 : 0); } };
+      if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
+      const box = curlBox; curlBox = null; pageEl.classList.remove('back'); pageEl.hidden = true;
+      if (box) { box.style.clipPath = ''; box.classList.remove('curlopen'); if (!open) closeStatus(true); } else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
     curlAnim = requestAnimationFrame(step);
   };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
@@ -285,7 +287,9 @@ async function boot() {
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
     onTap: () => { if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
-    onPage: (x, y) => curl(x, y),
+    onPage: (x, y) => { // めくり始めたら、下にもうメニューを開いておき、めくれた所だけ見せる（2026-11-26 夜 サニー「めくったらもうメニューが見えるように」）
+      if (!curlBox && !statusUi && !field.state.message) { openStatus(); if (statusUi) { curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back'); } }
+      curl(x, y); },
     onPageEnd: (open) => curlEnd(open) }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
