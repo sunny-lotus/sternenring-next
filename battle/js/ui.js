@@ -2124,6 +2124,11 @@
     var lastPg = fpage;
     new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu'; lastPg = p; var el = document.getElementById('pg-' + p); if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
+    (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
+      var sw = null;
+      document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch' || e.clientX > Math.max(90, innerWidth * 0.25)) { sw = null; return; } sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; }, true);
+      document.addEventListener('pointerup', function (e) { if (!sw || e.pointerId !== sw.id) return; var dx = e.clientX - sw.x, dy = Math.abs(e.clientY - sw.y); sw = null; if (dx > 90 && dx > dy * 1.3) { try { parent.postMessage({ type: 'sr-menu-swipe-close' }, location.origin); } catch (er) {} } }, true);
+    })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
   }
   else if (FIELD) { var fe = FP.get('enc'); if (fe && SR.encounters[fe]) pick.enc = fe; start(); }

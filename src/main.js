@@ -266,6 +266,12 @@ async function boot() {
     const flap = clipHalf([[0, 0], [W, 0], [W, H], [0, H]], (p) => p[0] * dx + p[1] * dy - L); // 紙のうち、折り目まで
     flapEl.style.clipPath = flap.length ? 'polygon(' + flap.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
   };
+  const curlBack = () => { // めくりきった紙を右下の角へもどす（メニューを閉じるとき）
+    const W = window.innerWidth, H = window.innerHeight, from = { x: -W * 0.9, y: H * 0.85 }, t0 = performance.now(), dur = 380;
+    cancelAnimationFrame(curlAnim);
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = k * k * (3 - 2 * k); curl(from.x + (W - from.x) * e, from.y + (H - from.y) * e); if (k < 1) curlAnim = requestAnimationFrame(step); else pageEl.hidden = true; };
+    curlAnim = requestAnimationFrame(step);
+  };
   const curlEnd = (/** @type {boolean} */ open) => { // 離したら、めくりきる（開く）か、角をもどす
     const W = window.innerWidth, H = window.innerHeight, from = { ...curlAt }, to = open ? { x: -W * 0.9, y: H * 0.85 } : { x: W, y: H }, t0 = performance.now(), dur = open ? 320 : 220;
     cancelAnimationFrame(curlAnim);
@@ -573,6 +579,7 @@ async function boot() {
   $('dev-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('dev-toggle')).blur(); openStatus('fdev'); });
   window.addEventListener('message', (ev) => {
     if (ev.origin !== location.origin) return;
+    if (ev.data?.type === 'sr-menu-swipe-close') { if (statusUi) { closeStatus(); curlBack(); } return; } // メニューを左から右へなでて閉じる：紙をめくりもどす
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
