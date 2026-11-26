@@ -126,7 +126,7 @@ export function bindTouchGestures(areas, input, cb) {
     if (e.pointerType === 'mouse' || cur || cb.blocked()) return;
     e.preventDefault();
     const now = performance.now(), left = e.clientX < window.innerWidth / 2;
-    const page = !!cb.onPage && e.clientX > window.innerWidth - EDGE && !cb.inMessage(); // 右のはし：紙をめくる
+    const page = !!cb.onPage && e.clientX > window.innerWidth - Math.max(EDGE, window.innerWidth * 0.2) && !cb.inMessage(); // 右のはし（右5分の1）：紙をめくる。広く（2026-11-26 夜 サニー「反応が結構右じゃないとダメ、もう少し広げて」）。さわっただけならタップ
     cur = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, left, run: left && lastTap.left && now - lastTap.t < RUN_MS, dir: null, moved: false, page, p: 0, lastX: e.clientX, lastT: now, vx: 0 };
     try { /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); } catch { /* pointerup で離す */ }
   };
@@ -136,7 +136,7 @@ export function bindTouchGestures(areas, input, cb) {
     if (len > TAP_MOVE) cur.moved = true;
     if (cur.page) { // 紙は指についてくる：右のはしからの距離＝めくれた量
       const now = performance.now(); cur.vx = (e.clientX - cur.lastX) / Math.max(1, now - cur.lastT); cur.lastX = e.clientX; cur.lastT = now;
-      cur.p = Math.max(0, Math.min(1, (window.innerWidth - e.clientX) / window.innerWidth)); cb.onPage?.(cur.p); return;
+      if (!cur.moved) return; cur.p = Math.max(0, Math.min(1, (window.innerWidth - e.clientX) / window.innerWidth)); cb.onPage?.(cur.p); return;
     }
     if (!cur.left || cb.inMessage() || cur.y < 48) return; // 右半分のドラッグ・会話中・上のはしからのなでは歩かない
     input.run = cur.run;
