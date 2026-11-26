@@ -111,16 +111,13 @@
   /* スマホはボタンを出さない（2026-11-26 夜 サニー「UIを基本なしにしたい、動かしている間は何もなし」）：1回タップ＝調べる、2回タップ＝メニュー、左半分のドラッグ＝歩く。?ui=1 で出す */
   body.touch-ui #act-btn, body.touch-ui #menu-btn, body.touch-ui #hud, body.touch-ui #pad, body.touch-ui #topright > :not(#dev-toggle) { display: none !important; }
   /* めくる紙（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：右のはしを軸に、指の動きにあわせて紙が左へ回って画面をおおう。--p＝めくれた量 0〜1 */
-  #pageturn { position: fixed; inset: 0; z-index: 90; pointer-events: none; --p: 0; }
+  #pageturn { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
   #pageturn[hidden] { display: none; }
-  /* 紙の下の画面にさす影（めくれた紙のはしの左） */
-  #pageturn::before { content: ""; position: absolute; top: 0; bottom: 0; right: calc(100% * var(--p)); width: 90px; background: linear-gradient(90deg, rgba(20,12,6,0), rgba(20,12,6,calc(.5 * min(1, var(--p) * 4)))); }
-  /* めくれてきた紙の裏：右のはしから指のところまで。指のところのはしは丸まって（明るい帯と、その奥の影） */
-  #pageturn .leaf { position: absolute; top: -2%; bottom: -2%; right: 0; width: calc(100% * var(--p)); transform: skewY(calc(-2deg * (1 - var(--p)))); transform-origin: right center;
-    background: linear-gradient(90deg, #d9c69e 0px, #fbf4e4 16px, #f3e8d0 40px, #ece0c4 60%, #e2d2ae 100%); border-radius: 18px 0 0 18px / 50% 0 0 50%;
-    box-shadow: inset 10px 0 18px rgba(255,255,245,.7), inset -30px 0 50px rgba(120,90,50,.18); }
-  #pageturn .leaf::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(150,120,80,.05) 0 2px, transparent 2px 5px); border-radius: inherit; } /* 紙の手ざわり */
-  #pageturn.settle .leaf, #pageturn.settle::before { transition: width .28s ease-out, right .28s ease-out, transform .28s ease-out; }
+  /* めくれた所：下のページ（メニューの革と紙の色） */
+  #pageturn .under { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 70%, #4a3624, #2a1c10); }
+  /* めくれた紙の裏（角が指に来る）。折り目の近くは丸まって明るく、かげを落とす */
+  #pageturn .flapwrap { position: absolute; inset: 0; filter: drop-shadow(-6px 6px 10px rgba(20,12,6,.45)); }
+  #pageturn .flap { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(135deg, #e6d6b2 0%, #f4ead2 45%, #fbf5e6 75%, #efe2c4 100%); }
   /* メニューは本をひらくように出る（2026-11-26 夜 サニー「メニューは本を開く感じで出てくる」） */
   #battle-overlay.status { animation: book-open .45s cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
   @keyframes book-open { from { transform: perspective(1600px) rotateY(-70deg) scaleX(.9); opacity: .2; } to { transform: perspective(1600px) rotateY(0) scaleX(1); opacity: 1; } }
@@ -249,7 +246,7 @@ window.SR_PRE = (() => {
 <div id="novel" hidden aria-hidden="true"><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>
-<div id="pageturn" hidden aria-hidden="true"><div class="leaf"></div></div>
+<div id="pageturn" hidden aria-hidden="true"><div class="under"></div><div class="flapwrap"><div class="flap"></div></div></div>
 <div id="rotate" aria-live="polite"><div class="phone"></div><p>スマホを横にしてね</p></div>
 <button type="button" id="menu-btn" aria-label="メニュー">メニュー</button>
 <button type="button" id="act-btn" aria-label="調べる" aria-keyshortcuts="Enter Space Z">調べる</button>

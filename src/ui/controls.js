@@ -104,13 +104,13 @@ export function bindFloatStick(areas, pad, ring, input, blocked = () => false) {
 /**
  * スマホの指の操作（2026-11-26 夜 サニー「UIを基本なしにしたい、動かしている間は何もなし」「一回タップで調べる決定」「左2回タップしてドラッグで走る」「2回タップはなしで」「右からスライドしたらその指に沿って紙をめくる感じ」）。
  * - 1回タップ：調べる・決定（会話中は次へ）。すぐ出る
- * - 画面の右のはしから左へなでる：指に沿って紙がめくれ、半分くらいまでめくって離すとメニュー（途中でもどすと閉じる）
+ * - 画面の右下のすみから指を動かす：紙の角が指についてめくれ、半分くらいまでめくって離すとメニュー（途中でもどすと閉じる）
  * - 画面の左半分をドラッグ：さわった所がまん中の見えないスティックで歩く
  * - 左半分を1回タップして、すぐもう一度さわってドラッグ：走る
  * - 画面の上のはしから下へなでる：全画面をやめる
  * @param {HTMLElement[]} areas
  * @param {import('../core/input.js').InputState} input
- * @param {{ onTap: () => void, onSwipeDown?: () => void, onPage?: (p: number) => void, onPageEnd?: (open: boolean) => void, inMessage: () => boolean, blocked: () => boolean, pad?: HTMLElement|null }} cb
+ * @param {{ onTap: () => void, onSwipeDown?: () => void, onPage?: (x: number, y: number) => void, onPageEnd?: (open: boolean) => void, inMessage: () => boolean, blocked: () => boolean, pad?: HTMLElement|null }} cb
  */
 export function bindTouchGestures(areas, input, cb) {
   const DEAD = 14, TAP_MS = 280, TAP_MOVE = 10, RUN_MS = 320, EDGE = 44;
@@ -126,7 +126,7 @@ export function bindTouchGestures(areas, input, cb) {
     if (e.pointerType === 'mouse' || cur || cb.blocked()) return;
     e.preventDefault();
     const now = performance.now(), left = e.clientX < window.innerWidth / 2;
-    const page = !!cb.onPage && e.clientX > window.innerWidth - Math.max(EDGE, window.innerWidth * 0.2) && !cb.inMessage(); // 右のはし（右5分の1）：紙をめくる。広く（2026-11-26 夜 サニー「反応が結構右じゃないとダメ、もう少し広げて」）。さわっただけならタップ
+    const page = !!cb.onPage && e.clientX > window.innerWidth - Math.max(90, window.innerWidth * 0.25) && e.clientY > window.innerHeight - Math.max(90, window.innerHeight * 0.4) && !cb.inMessage(); // 右下のすみ：紙の角をめくる（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じ」）。さわっただけならタップ
     cur = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, left, run: left && lastTap.left && now - lastTap.t < RUN_MS, dir: null, moved: false, page, p: 0, lastX: e.clientX, lastT: now, vx: 0 };
     try { /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); } catch { /* pointerup で離す */ }
   };
@@ -136,7 +136,7 @@ export function bindTouchGestures(areas, input, cb) {
     if (len > TAP_MOVE) cur.moved = true;
     if (cur.page) { // 紙は指についてくる：右のはしからの距離＝めくれた量
       const now = performance.now(); cur.vx = (e.clientX - cur.lastX) / Math.max(1, now - cur.lastT); cur.lastX = e.clientX; cur.lastT = now;
-      if (!cur.moved) return; cur.p = Math.max(0, Math.min(1, (window.innerWidth - e.clientX) / window.innerWidth)); cb.onPage?.(cur.p); return;
+      if (!cur.moved) return; cur.p = Math.max(0, Math.min(1, (window.innerWidth - e.clientX) / window.innerWidth)); cb.onPage?.(e.clientX, e.clientY); return;
     }
     if (!cur.left || cb.inMessage() || cur.y < 48) return; // 右半分のドラッグ・会話中・上のはしからのなでは歩かない
     input.run = cur.run;

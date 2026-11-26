@@ -243,13 +243,43 @@ async function boot() {
 
   bindKeyboard(input); bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
   const pageEl = $('pageturn'); // めくる紙
+  // 紙の角めくり（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じがいい」）：右下の角 C を指 F まで持ち上げる。折り目は C と F のまん中を通り、CF に直角。
+  // めくれた所（折り目より角がわ）は下のページ（メニューの色）が見え、めくれた紙の裏は折り目で折り返して F に角が来る
+  const flapEl = /** @type {HTMLElement} */ (pageEl.querySelector('.flap')), underEl = /** @type {HTMLElement} */ (pageEl.querySelector('.under'));
+  let curlAt = { x: 0, y: 0 }, curlAnim = 0;
+  const clipHalf = (/** @type {number[][]} */ poly, /** @type {(p:number[])=>number} */ f) => { // f(p) < 0 の側を残す（凸多角形）
+    const out = []; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], fa = f(a), fb = f(b); if (fa < 0) out.push(a); if ((fa < 0) !== (fb < 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out;
+  };
+  const curl = (/** @type {number} */ fx, /** @type {number} */ fy) => {
+    const W = window.innerWidth, H = window.innerHeight; curlAt = { x: fx, y: fy };
+    const dx = W - fx, dy = H - fy, L = (dx * dx + dy * dy) / 2; if (dx * dx + dy * dy < 4) { pageEl.hidden = true; return; }
+    pageEl.hidden = false;
+    // めくれた所：画面のうち、折り目より角がわ（下のページが見える）
+    const under = clipHalf([[0, 0], [W, 0], [W, H], [0, H]], (p) => -((p[0] - fx) * dx + (p[1] - fy) * dy - L));
+    underEl.style.clipPath = under.length ? 'polygon(' + under.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
+    // めくれた紙の裏：角を F に、紙のふちは折り目で折り返した向き
+    const ang = Math.atan2(dy, dx) + Math.PI / 2, c2 = Math.cos(2 * ang), s2 = Math.sin(2 * ang);
+    const refl = (/** @type {number} */ vx, /** @type {number} */ vy) => [c2 * vx + s2 * vy, s2 * vx - c2 * vy];
+    const a = refl(-1, 0), b = refl(0, -1); // 紙の「左へ」「上へ」が、折り返してどちらを向くか
+    flapEl.style.width = W + 'px'; flapEl.style.height = H + 'px';
+    flapEl.style.transform = `matrix(${a[0]},${a[1]},${b[0]},${b[1]},${fx},${fy})`;
+    const flap = clipHalf([[0, 0], [W, 0], [W, H], [0, H]], (p) => p[0] * dx + p[1] * dy - L); // 紙のうち、折り目まで
+    flapEl.style.clipPath = flap.length ? 'polygon(' + flap.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
+  };
+  const curlEnd = (/** @type {boolean} */ open) => { // 離したら、めくりきる（開く）か、角をもどす
+    const W = window.innerWidth, H = window.innerHeight, from = { ...curlAt }, to = open ? { x: -W * 0.9, y: H * 0.85 } : { x: W, y: H }, t0 = performance.now(), dur = open ? 320 : 220;
+    cancelAnimationFrame(curlAnim);
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+      if (k < 1) curlAnim = requestAnimationFrame(step); else { if (open && !field.state.message) openStatus(); setTimeout(() => { pageEl.hidden = true; }, open ? 380 : 0); } };
+    curlAnim = requestAnimationFrame(step);
+  };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
   if (TOUCH_UI) document.body.classList.add('touch-ui');
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
     onTap: () => { if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
-    onPage: (p) => { pageEl.hidden = false; pageEl.classList.remove('settle'); pageEl.style.setProperty('--p', String(p)); },
-    onPageEnd: (open) => { pageEl.classList.add('settle'); pageEl.style.setProperty('--p', open ? '1' : '0'); setTimeout(() => { if (open && !field.state.message) openStatus(); setTimeout(() => { pageEl.hidden = true; pageEl.classList.remove('settle'); pageEl.style.setProperty('--p', '0'); }, open ? 350 : 0); }, 260); } }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
+    onPage: (x, y) => curl(x, y),
+    onPageEnd: (open) => curlEnd(open) }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
