@@ -1543,22 +1543,20 @@ export function createThreeStage(canvasEl, assets) {
     const hasBackdrop = (map.stage.layers || []).some((l) => l.band === 'backdrop' && l.items.length);
     // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家の奥の壁のまん中、家具より上に、木の枠と十字の桟の窓。昼と夜で絵を変える（時間を変えるとマップを読み直す）
     { const vt = home && map.stage.windowView ? (DAY ? artT('winDay') : artT('winNight')) ?? artT('winDay') : null;
-      if (vt) {
-        // 奥の壁ぞいの家具（棚・かまど）と重ならない所をさがす：いちばん低い所の横に置き、窓の下を家具の上より高く。足りなければ窓を小さく
-        const backTop = (a, b) => { let t = 0; for (const L of map.stage.layers || []) for (const it of L.items) { if (it.y > 2 || it.x + it.w <= a || it.x >= b || (it.standH ?? 1) <= 0.1) continue; t = Math.max(t, it.hangY ? it.hangY + (it.standH ?? 1) / 2 : (it.standH ?? 1)); } return t; };
-        let ww = Math.min(2.4, W * 0.27), cx = map.stage.windowView.x ?? W / 2, top = 0;
-        if (map.stage.windowView.x == null) { let best = Infinity; for (let x = 1 + ww / 2 + 0.2; x <= W - 1 - ww / 2 - 0.2; x += 0.25) { const t = backTop(x - ww / 2 - 0.15, x + ww / 2 + 0.15) + Math.abs(x - W / 2) * 0.05; if (t < best - 1e-6) { best = t; cx = x; } } }
-        top = backTop(cx - ww / 2 - 0.15, cx + ww / 2 + 0.15);
-        const ceil = HT - 0.3; let wh = ww * 0.95, cy = map.stage.windowView.y ?? Math.max(HT * 0.66, top + 0.3 + wh / 2);
-        if (cy + wh / 2 > ceil) { wh = Math.max(0.9, Math.min(wh, ceil - top - 0.3)); ww = wh / 0.95; cy = Math.min(ceil - wh / 2, Math.max(HT * 0.66, top + 0.3 + wh / 2)); }
-        const z0 = 0.03;
-        vt.repeat.set(0.62, 0.78); vt.offset.set(0.19, 0.12); plane(ww, wh, new THREE.MeshBasicMaterial({ map: vt, color: DAY ? 0xffffff : 0xb8bccc }), [cx, cy, z0], [0, 0, 0]);
+      const vim = vt?.image;
+      if (vim) {
+        // 左の横の壁に（2026-11-26 夜 サニー「左において中の絵はほんの少しぼかしたらいいかな」：奥の壁だと額の絵のように見えた）。景色はまん中を寄せて、ほんの少しぼかす（遠くに見えるように）
+        const wv = map.stage.windowView, ww = Math.min(2.4, H * 0.32), wh = ww * 0.95, cy = wv.y ?? HT * 0.6, zc = wv.z ?? H * 0.3;
+        const iw = vim.width, ih = vim.height, sx = iw * 0.19, sy = ih * 0.1, sw = iw * 0.62, sh = ih * 0.78;
+        const vc = canvas(256, Math.round(256 * wh / ww), (g, cw, ch) => { g.filter = 'blur(1.6px)'; g.drawImage(vim, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); g.filter = 'none'; });
+        const win = new THREE.Group(); win.position.set(0.03, cy, zc); win.rotation.y = Math.PI / 2; root.add(win); // 中では x＝0（左の壁）から部屋のほうを向く
+        const vp = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: texOf(vc), color: DAY ? 0xffffff : 0xb8bccc })); win.add(vp);
         const wood = new THREE.MeshStandardMaterial({ color: 0x5a3c24, roughness: 0.85 }), fr = 0.12, dp = 0.1;
-        const bar = (w, h, x, y) => { const m = new THREE.Mesh(roundBox(w, h, dp), wood); m.position.set(x, y, z0 + dp / 2); m.castShadow = true; m.receiveShadow = true; root.add(m); };
-        bar(ww + fr * 2, fr, cx, cy + wh / 2 + fr / 2); bar(ww + fr * 2, fr, cx, cy - wh / 2 - fr / 2); bar(fr, wh, cx - ww / 2 - fr / 2, cy); bar(fr, wh, cx + ww / 2 + fr / 2, cy); // 枠
-        bar(fr * 0.7, wh, cx, cy); bar(ww, fr * 0.7, cx, cy + wh * 0.1); // 十字の桟
-        { const m = new THREE.Mesh(roundBox(ww + fr * 3, fr * 0.8, 0.28), wood); m.position.set(cx, cy - wh / 2 - fr, z0 + 0.14); m.receiveShadow = true; root.add(m); } // 窓台
-        if (DAY) { const L = new THREE.PointLight(0xeef2ff, 10, 6, 1.5); L.position.set(cx, cy, 0.8); root.add(L); } // 昼は窓から光
+        const bar = (w, h, x, y, d = dp, z = dp / 2) => { const m = new THREE.Mesh(roundBox(w, h, d), wood); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; win.add(m); };
+        bar(ww + fr * 2, fr, 0, wh / 2 + fr / 2); bar(ww + fr * 2, fr, 0, -wh / 2 - fr / 2); bar(fr, wh, -ww / 2 - fr / 2, 0); bar(fr, wh, ww / 2 + fr / 2, 0); // 枠
+        bar(fr * 0.7, wh, 0, 0); bar(ww, fr * 0.7, 0, wh * 0.1); // 十字の桟
+        bar(ww + fr * 3, fr * 0.8, 0, -wh / 2 - fr, 0.28, 0.14); // 窓台
+        if (DAY) { const Lt = new THREE.PointLight(0xeef2ff, 10, 6, 1.5); Lt.position.set(0.8, cy, zc); root.add(Lt); } // 昼は窓から光
       }
     }
     if (!dungeon && !hasBackdrop && map.stage.backWindows !== false) { plane(1.0 * S, 1.4 * S, winM, [W * 0.35, HT * 0.45, 0.04], [0, 0, 0]); plane(1.0 * S, 1.4 * S, winM, [W * 0.68, HT * 0.6, 0.04], [0, 0, 0]); }
