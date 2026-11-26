@@ -2128,11 +2128,14 @@
       var sw = null;
       // 本物のスマホでは、横になでるとブラウザがスクロールとして指を取り上げ、pointerup が来なかった（2026-11-26 夜 サニー「なんか反応しない感じする」）。
       // touchstart / touchmove / touchend は取り上げられても届くので、こちらで見る。いちばん遠くまで動いた所で決める
-      var done = function () { try { parent.postMessage({ type: 'sr-menu-swipe-close' }, location.origin); } catch (er) {} };
-      document.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length !== 1 || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: t.clientX, y: t.clientY, mx: 0, my: 0, fired: false }; }, { capture: true, passive: true });
-      document.addEventListener('touchmove', function (e) { if (!sw || sw.fired) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = Math.abs(t.clientY - sw.y); sw.mx = Math.max(sw.mx, dx); sw.my = Math.max(sw.my, dy); if (dx > 70 && dx > dy * 1.2) { sw.fired = true; done(); } }, { capture: true, passive: true });
-      document.addEventListener('touchend', function () { sw = null; }, { capture: true, passive: true });
-      document.addEventListener('touchcancel', function () { sw = null; }, { capture: true, passive: true });
+      // 閉じるときも指を追う（2026-11-26 夜 サニー「開く時と同じように、指を追うようにしてほしい」）：横へ動き出したら、指の位置を親へ送る。離したら、閉じるかもどすかを親が決める
+      var send = function (m) { try { parent.postMessage(m, location.origin); } catch (er) {} };
+      document.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length !== 1 || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: t.clientX, y: t.clientY, on: false, lx: t.clientX, lt: e.timeStamp, vx: 0 }; }, { capture: true, passive: true });
+      document.addEventListener('touchmove', function (e) { if (!sw) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = Math.abs(t.clientY - sw.y);
+        if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 18 && dx > dy * 1.2) sw.on = true; else return; }
+        sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp; send({ type: 'sr-menu-curl', x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
+      document.addEventListener('touchend', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); sw = null; }, { capture: true, passive: true });
+      document.addEventListener('touchcancel', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); sw = null; }, { capture: true, passive: true });
     })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
   }

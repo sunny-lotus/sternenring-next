@@ -246,7 +246,7 @@ async function boot() {
   // 紙の角めくり（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じがいい」）：右下の角 C を指 F まで持ち上げる。折り目は C と F のまん中を通り、CF に直角。
   // めくれた所（折り目より角がわ）は下のページ（メニューの色）が見え、めくれた紙の裏は折り目で折り返して F に角が来る
   const flapEl = /** @type {HTMLElement} */ (pageEl.querySelector('.flap')), underEl = /** @type {HTMLElement} */ (pageEl.querySelector('.under'));
-  let curlAt = { x: 0, y: 0 }, curlAnim = 0;
+  let curlAt = { x: 0, y: 0 }, curlAnim = 0, curlBox = /** @type {HTMLElement|null} */ (null); // curlBox：閉じる途中のメニューの箱
   const clipHalf = (/** @type {number[][]} */ poly, /** @type {(p:number[])=>number} */ f) => { // f(p) < 0 の側を残す（凸多角形）
     const out = []; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], fa = f(a), fb = f(b); if (fa < 0) out.push(a); if ((fa < 0) !== (fb < 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out;
   };
@@ -256,7 +256,8 @@ async function boot() {
     pageEl.hidden = false;
     // めくれた所：画面のうち、折り目より角がわ（下のページが見える）
     const under = clipHalf([[0, 0], [W, 0], [W, H], [0, H]], (p) => -((p[0] - fx) * dx + (p[1] - fy) * dy - L));
-    underEl.style.clipPath = under.length ? 'polygon(' + under.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
+    const underClip = under.length ? 'polygon(' + under.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0)';
+    underEl.style.clipPath = underClip; if (curlBox) curlBox.style.clipPath = underClip; // 閉じる途中：メニューはめくれた所だけ
     // めくれた紙の裏：角を F に、紙のふちは折り目で折り返した向き
     const ang = Math.atan2(dy, dx) + Math.PI / 2, c2 = Math.cos(2 * ang), s2 = Math.sin(2 * ang);
     const refl = (/** @type {number} */ vx, /** @type {number} */ vy) => [c2 * vx + s2 * vy, s2 * vx - c2 * vy];
@@ -554,7 +555,7 @@ async function boot() {
   let statusUi = null;
   // 本のページをめくるように開く・閉じる（2026-11-22 作者「本をめくるみたいな演出を入れてほしい、メニューでも」）
   // 音（2026-11-22 作者「メニューも開く音、めくる音3種類、閉じる音使ってよ」）：開く＝本がひらく音、ページを移る＝めくる音3つを順に、閉じる＝本を閉じる音
-  const closeStatus = () => { if (!statusUi) return; const box = statusUi; statusUi = null; box.classList.add('closing'); sound.play('sfx.book.close'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); };
+  const closeStatus = (/** @type {boolean} */ instant = false) => { if (!statusUi) return; const box = statusUi; statusUi = null; sound.play('sfx.book.close'); if (instant) { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); return; } box.classList.add('closing'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); }; // instant：紙をめくりもどして閉じたとき（左へ流れる閉じ方はしない。2026-11-26 夜 サニー「左側に閉じるモーションは消さないと」）
   /** @param {string} [startPage] 開いてすぐ出すページ（'fdev'＝開発者） */
   const openStatus = (startPage) => {
     if (statusUi && startPage) { if (!statusUi.classList.contains('devwin')) goMenuPage(startPage); return; } // もう開いていれば、そのページへ
@@ -579,7 +580,20 @@ async function boot() {
   $('dev-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('dev-toggle')).blur(); openStatus('fdev'); });
   window.addEventListener('message', (ev) => {
     if (ev.origin !== location.origin) return;
-    if (ev.data?.type === 'sr-menu-swipe-close') { if (statusUi) { closeStatus(); curlBack(); } return; } // メニューを左から右へなでて閉じる：紙をめくりもどす
+    if (ev.data?.type === 'sr-menu-curl') { // メニューを右へなでて閉じる：めくった紙が指についてもどってくる（下のゲームがだんだん見える）
+      if (!statusUi) return; cancelAnimationFrame(curlAnim);
+      if (!curlBox) { curlBox = statusUi; pageEl.classList.add('back'); }
+      curl(Math.max(ev.data.x, -window.innerWidth * 0.9), Math.max(ev.data.y, window.innerHeight * 0.55)); return;
+    }
+    if (ev.data?.type === 'sr-menu-curl-end') { // 半分くらいまでもどしたら閉じる（左へ流れる閉じ方はしない）。足りなければ、めくった所へもどす
+      if (!curlBox) return; const W = window.innerWidth, H = window.innerHeight, close = !ev.data.cancel && (curlAt.x > W * 0.5 || ev.data.vx > 0.6);
+      const from = { ...curlAt }, to = close ? { x: W, y: H } : { x: -W * 0.9, y: H * 0.85 }, t0 = performance.now(), dur = 240;
+      const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+        if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
+        const box = curlBox; curlBox = null; pageEl.classList.remove('back'); pageEl.hidden = true;
+        if (box) box.style.clipPath = ''; if (close) closeStatus(true); };
+      curlAnim = requestAnimationFrame(step); return;
+    }
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
