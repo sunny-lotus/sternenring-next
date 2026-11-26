@@ -940,24 +940,6 @@
             "zOffset": 0.25
           },
           {
-            "asset": "placeholder:sign-shoe",
-            "x": 31,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 5,
-            "zOffset": 0.25
-          },
-          {
-            "asset": "placeholder:sign-cup",
-            "x": 34,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 5,
-            "zOffset": 0.25
-          },
-          {
             "asset": "placeholder:bunting",
             "x": 3,
             "y": 4,

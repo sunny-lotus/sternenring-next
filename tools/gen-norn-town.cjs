@@ -697,6 +697,7 @@ function district(id, title, seed, opt) {
   Object.assign(m.stage.townArt.boards, { sw_boot_sign_landmark: 'sw_boot_sign_landmark.webp', sw_bench: 'sw_bench.webp', sw_table_chairs: 'sw_table_chairs.webp', sw_travel_gear: 'sw_travel_gear.webp' });
   for (const it of mid.items.filter((i) => i.sw)) for (let i = 0; i < it.w; i++) C[it.y][it.x + i] = '.'; // 前に置いた物のぶつかる所を戻す
   mid.items = mid.items.filter((it) => !it.sw); backL.items = backL.items.filter((it) => !it.sw);
+  backL.items = backL.items.filter((it) => !['placeholder:sign-shoe', 'placeholder:sign-cup'].includes(it.asset)); // 小さい靴と杯の看板は消す（2026-11-26 夜 サニー：目印の大きい靴の看板だけに。何の店か迷わせないように）
   const busy = new Set([...(m.npcs || []).map((n) => n.x + ',' + n.y), ...(m.events || []).map((e) => e.x + ',' + e.y)]);
   for (let y = 1; y < C.length; y++) for (let x = 0; x < C[y].length; x++) if (C[y - 1][x] === 'D') busy.add(x + ',' + y); // 扉の前（出てきて着くマス）はあける
   const free = (x, y, w) => { for (let i = 0; i < w; i++) if (C[y]?.[x + i] !== '.' || busy.has((x + i) + ',' + y) || busy.has((x + i) + ',' + (y + 1))) return false; return true; };
