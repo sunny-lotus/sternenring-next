@@ -211,7 +211,7 @@ function kingsroad(id, title, wallStyle, withExits) {
   M.walkers.push({ id: 'kr-a', sprite: 'mob04', path: [[16, 11], [16, 27]], speed: 0.7, wait: 2200 }, { id: 'kr-b', sprite: 'mob01', path: [[22, 27], [22, 11]], speed: 0.9 }, { id: 'kr-c', sprite: 'mob02', path: [[18, 12], [18, 24]], speed: 0.6, wait: 3000 });
   finish(M, { x: 19, y: 14, dir: 'up' }, withExits ? {} : { compareNote: '2026-11-26 作者が東の壁の見せ方を見比べるためのマップ（出入口なし。ワープで来る）' });
 }
-kingsroad('norn-kingsroad', '東門の外・王道', 'A', true);
+kingsroad('norn-kingsroad', '東門の外・王道', 'D', true); // 東の壁は案D（横向きの壁、たたむ・ひらく）。2026-11-26 夜 サニー「いいけれどたたむひらく演出を」
 kingsroad('norn-kingsroad-wall-b', '王道（東の壁 案B：低い壁と木）', 'B', false);
 kingsroad('norn-kingsroad-wall-c', '王道（東の壁 案C：木の列）', 'C', false);
 kingsroad('norn-kingsroad-wall-d', '王道（東の壁 案D：横向きの壁）', 'D', false);

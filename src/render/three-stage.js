@@ -1983,10 +1983,12 @@ export function createThreeStage(canvasEl, assets) {
         if (im) {
           const len = it.h, H = it.standH ?? 4.6, ar = im.naturalHeight / im.naturalWidth;
           const c = canvas(Math.round(len * PX), Math.round(H * PX), (g, W, Hh) => { const tw = Hh / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), Hh); });
-          const grp = new THREE.Group(); grp.add(boardMesh(texOf(c), len, H)); grp.rotation.y = Math.PI / 2;
-          const fx = it.x + it.w, fz = it.y + it.h / 2, parent = pages ? (fx < map.width / 2 ? pages.left : pages.right) : root;
-          if (pages) grp.position.set(fx - map.width / 2, 0.01, fz - map.height / 2); else grp.position.set(fx, 0.01, fz);
-          parent.add(grp);
+          const mesh = boardMesh(texOf(c), len, H), grp = new THREE.Group(); grp.add(mesh); grp.rotation.y = Math.PI / 2;
+          const fx = it.x + it.w, fz = it.y + it.h / 2, parent = pages ? (fx < map.width / 2 ? pages.left : pages.right) : root, hinge = new THREE.Group(); hinge.add(grp);
+          if (pages) hinge.position.set(fx - map.width / 2, 0.01, fz - map.height / 2); else hinge.position.set(fx, 0.01, fz);
+          parent.add(hinge);
+          // たたむ・ひらく（2026-11-26 夜 サニー「いいけれどたたむひらく演出を」）：ほかの板と同じ時に、道と反対がわ（外）へ倒れて寝て、起き上がる
+          boards.push({ hinge, mesh, z: it.y + it.h, h: H, band: layer.band, side: true, x0: fx, x1: fx, it });
         }
         continue;
       }
@@ -2464,6 +2466,7 @@ export function createThreeStage(canvasEl, assets) {
         const keepBack = b.band === 'backdrop' && ((deep === 'light' && (diveL || emA)) || deep === 'curtain');
         const k = deep === 'layers' || keepBack ? 1 : kOf(b.z, false); // 背景に入りこむ・出てくるとき、背景の絵は倒さない（幕・紙の層は倒さない）
         b.hinge.rotation.x = -Math.PI / 2 * (1 - k);
+        if (b.side) { b.hinge.rotation.x = 0; b.hinge.rotation.z = Math.PI / 2 * (1 - k); } // 横向きの壁は外へ倒れる
         { // 奥へ・手前への演出で板を動かす（もとの位置を覚えておき、毎回もどしてから足す）
           const hp = b.hinge.position; if (b.y0 === undefined) { b.y0 = hp.y; b.z0 = hp.z; }
           let dy = 0, dz = 0;
