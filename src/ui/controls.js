@@ -100,3 +100,59 @@ export function bindFloatStick(areas, pad, ring, input, blocked = () => false) {
   // 会話が始まったら止める（押しっぱなしにしない）
   return () => { if (cur) { setDir(null); cur = null; ring.hidden = true; } };
 }
+
+/**
+ * スマホの指の操作（2026-11-26 夜 サニー「UIを基本なしにしたい、動かしている間は何もなし」「一回タップで調べる決定」「2回でメニュー」「左2回タップしてドラッグで走る」）。
+ * - 1回タップ：調べる・決定（会話中は次へ）。2回目を待つので、少しだけ遅れて出る
+ * - 2回タップ：メニュー
+ * - 画面の左半分をドラッグ：さわった所がまん中の見えないスティックで歩く
+ * - 左半分を1回タップして、すぐもう一度さわってドラッグ：走る
+ * @param {HTMLElement[]} areas
+ * @param {import('../core/input.js').InputState} input
+ * @param {{ onTap: () => void, onDoubleTap: () => void, onSwipeDown?: () => void, onSwipeLeft?: () => void, inMessage: () => boolean, blocked: () => boolean, pad?: HTMLElement|null }} cb
+ */
+export function bindTouchGestures(areas, input, cb) {
+  const DEAD = 14, TAP_MS = 280, TAP_MOVE = 10, DOUBLE_MS = 300;
+  /** @type {{id:number, x:number, y:number, t:number, left:boolean, run:boolean, dir:string|null, moved:boolean}|null} */
+  let cur = null, pending = /** @type {any} */ (null), lastTap = { t: -1e9, left: false };
+  const light = (/** @type {string|null} */ d, /** @type {boolean} */ on) => { if (d && cb.pad) cb.pad.querySelector(`[data-dir="${d}"]`)?.classList.toggle('on', on); };
+  const setDir = (/** @type {string|null} */ dir) => {
+    if (!cur || cur.dir === dir) return;
+    if (cur.dir) { input.release(cur.dir); light(cur.dir, false); }
+    cur.dir = dir; if (dir) { input.press(dir); light(dir, true); }
+  };
+  const down = (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType === 'mouse' || cur || cb.blocked()) return;
+    e.preventDefault();
+    const now = performance.now(), left = e.clientX < window.innerWidth / 2;
+    cur = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, left, run: left && lastTap.left && now - lastTap.t < DOUBLE_MS, dir: null, moved: false };
+    try { /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); } catch { /* pointerup で離す */ }
+  };
+  const move = (/** @type {PointerEvent} */ e) => {
+    if (!cur || e.pointerId !== cur.id) return;
+    const dx = e.clientX - cur.x, dy = e.clientY - cur.y, len = Math.hypot(dx, dy);
+    if (len > TAP_MOVE) cur.moved = true;
+    if (!cur.left || cb.inMessage() || cur.y < 48) return; // 右半分のドラッグ・会話中・上のはしからのなでは歩かない
+    if (cur.moved && pending) { clearTimeout(pending); pending = null; } // 1回目のタップの「調べる」はやめて、走る
+    input.run = cur.run;
+    setDir(len < DEAD ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  };
+  const up = (/** @type {PointerEvent} */ e) => {
+    if (!cur || e.pointerId !== cur.id) return;
+    const tap = !cur.moved && performance.now() - cur.t < TAP_MS, left = cur.left;
+    if (cur.x > window.innerWidth - 48 && cur.x - e.clientX > 90 && cb.onSwipeLeft) { setDir(null); input.run = false; cur = null; cb.onSwipeLeft(); return; } // 右のはしから左へなでた：メニュー（2026-11-26 夜 サニー「右を右からスライドでメニュー」）
+    if (cur.y < 48 && e.clientY - cur.y > 90 && cb.onSwipeDown) { setDir(null); input.run = false; cur = null; cb.onSwipeDown(); return; } // 画面の上のはしから下へなでた：全画面をやめる（2026-11-26 夜 サニー「上からスライドで全画面終了」）
+    setDir(null); input.run = false; cur = null;
+    if (!tap) return;
+    if (cb.inMessage()) { cb.onTap(); lastTap = { t: -1e9, left: false }; return; } // 会話中は、すぐ次へ
+    const now = performance.now();
+    if (pending) { clearTimeout(pending); pending = null; lastTap = { t: -1e9, left: false }; cb.onDoubleTap(); return; } // 2回タップ：メニュー
+    lastTap = { t: now, left };
+    pending = setTimeout(() => { pending = null; cb.onTap(); }, DOUBLE_MS); // 2回目が来なければ「調べる」
+  };
+  const cancel = (/** @type {PointerEvent} */ e) => { if (!cur || e.pointerId !== cur.id) return; setDir(null); input.run = false; cur = null; };
+  for (const a of areas) {
+    a.addEventListener('pointerdown', down); a.addEventListener('pointermove', move);
+    a.addEventListener('pointerup', up); a.addEventListener('pointercancel', cancel); a.addEventListener('lostpointercapture', cancel);
+  }
+}

@@ -9,7 +9,7 @@ import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
 import { createPaperStage } from './render/paper-stage.js';
 import { createThreeStage, RIFFLE } from './render/three-stage.js';
-import { bindKeyboard, bindTouchpad, bindFloatStick } from './ui/controls.js';
+import { bindKeyboard, bindTouchpad, bindTouchGestures } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
@@ -242,7 +242,10 @@ async function boot() {
   syncIntroUi();
 
   bindKeyboard(input); bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
-  bindFloatStick([paperCanvas, $('stage')], $('pad'), $('stick'), input, () => !msgBox.hidden || document.body.classList.contains('cover')); // 浮くスティック（左半分のどこでも歩ける）
+  const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
+  if (TOUCH_UI) document.body.classList.add('touch-ui');
+  bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
+    onTap: () => { if (!closeMsg()) input.pressAction(); }, onDoubleTap: () => { if (!field.state.message) openStatus(); }, onSwipeDown: () => { if (fsOn()) fsExit(); }, onSwipeLeft: () => { if (!field.state.message) openStatus(); } }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;

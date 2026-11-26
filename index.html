@@ -108,6 +108,9 @@
     background: radial-gradient(ellipse at 50% 40%, #fbf5ea 0%, #f2e8d8 62%, #e6d9cf 100%); color: #3a3340; border: 1.5px solid rgba(160,140,170,.55); border-radius: 22px / 18px;
     box-shadow: 0 2px 6px rgba(40,30,50,.25), inset 0 0 10px rgba(170,150,190,.25); font: 15px/1.6 "Shippori Mincho B1", serif; letter-spacing: .03em; transition: opacity .15s; }
   #bubble[hidden] { display: none; }
+  /* スマホはボタンを出さない（2026-11-26 夜 サニー「UIを基本なしにしたい、動かしている間は何もなし」）：1回タップ＝調べる、2回タップ＝メニュー、左半分のドラッグ＝歩く。?ui=1 で出す */
+  body.touch-ui #act-btn, body.touch-ui #menu-btn, body.touch-ui #hud, body.touch-ui #pad, body.touch-ui #topright > :not(#dev-toggle) { display: none !important; }
+  body.touch-ui #dev-toggle { opacity: .28; font-size: 10px; padding: 2px 6px; } /* 開発だけ小さく薄く（2026-11-26 夜 サニー「開発ボタンだけ、小さく、薄く」） */
   /* 横向きで遊ぶ（2026-11-26 夜 サニー「基本横にしたい画面をスマホでも」）：指で触る画面を縦に持っているときは「横にしてね」。Android は全画面のとき横に固定している */
   #rotate { display: none; position: fixed; inset: 0; z-index: 200; background: #1b1a22; color: #efe7d4; flex-direction: column; align-items: center; justify-content: center; gap: 22px; font: 18px/1.6 "Shippori Mincho B1", serif; letter-spacing: .1em; }
   #rotate .phone { width: 54px; height: 92px; border: 3px solid #c9a25e; border-radius: 10px; position: relative; animation: rot-turn 2.4s ease-in-out infinite; }
