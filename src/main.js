@@ -279,7 +279,7 @@ async function boot() {
     const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
       if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
       const box = curlBox; curlBox = null; pageEl.classList.remove('back'); pageEl.hidden = true;
-      if (box) { box.style.clipPath = ''; box.classList.remove('curlopen'); if (!open) closeStatus(true); } else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
+      if (box) { box.style.clipPath = ''; if (!open) closeStatus(true); } /* curlopen は外さない：外すと本をひらく動きがもう一度流れた（2026-11-26 夜 サニー「めくったときに、前のモーションが残ってる」） */ else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
     curlAnim = requestAnimationFrame(step);
   };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
