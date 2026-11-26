@@ -199,6 +199,8 @@ function kingsroad(id, title, wallStyle, withExits) {
     for (let y = 5; y < 30; y += 2) if (!door(y) && !door(y + 1)) M.put('back', 'town-wall', 1, y, 5, 2, 4.6, 0.04);
   } else if (wallStyle === 'B') { // 案B：低い壁を1マスずつつなげ、うしろに木（段々を目立たせない）
     for (let y = 5; y < 30; y++) if (!door(y)) { M.put('back', 'town-wall', 1, y, 5, 1, 2.5, 0.04); if (y % 3 === 0) M.put('back', 'tree', 2, y, 1, 1, 6, 0.02, false); } // 壁の高さ 2.5：キャラ（2.4）より少し高くして、手前に重なったとき主人公のまわりが透けるように（2.2 だと手前の段がキャラを隠した 2026-11-26）
+  } else if (wallStyle === 'D') { // 案D：例外として、壁の絵を横向きに立てて奥へ続く1枚の壁に（2026-11-26 夜 サニー「例外的に壁の絵を縦に並べるのは？」）。東門の口（13〜19行）はあける
+    for (const [y0, y1] of [[5, 13], [20, 30]]) { M.items.back.push({ asset: 'placeholder:town-wall', x: 1, y: y0, w: 1, h: y1 - y0, standH: 4.6, zOffset: 0.02, side: true }); M.wall(1, y0, 1, y1 - y0); }
   } else { // 案C：壁は見せず、木の列で隠して、東門の塔だけ立てる
     for (let y = 5; y < 30; y += 2) if (!door(y)) M.put('back', 'tree', 2 + (y % 4 === 1 ? 1 : 0), y, 1, 1, 6.5, 0.04, true, { showH: 6.5 });
     M.wall(1, 5, 1, 25); for (let y = 13; y <= 19; y++) M.open(1, y, 1, 1);
@@ -212,6 +214,7 @@ function kingsroad(id, title, wallStyle, withExits) {
 kingsroad('norn-kingsroad', '東門の外・王道', 'A', true);
 kingsroad('norn-kingsroad-wall-b', '王道（東の壁 案B：低い壁と木）', 'B', false);
 kingsroad('norn-kingsroad-wall-c', '王道（東の壁 案C：木の列）', 'C', false);
+kingsroad('norn-kingsroad-wall-d', '王道（東の壁 案D：横向きの壁）', 'D', false);
 // ---------- 北門前（倉庫・荷置き場・入門を待つ所。北の壁は第三城壁そのもの） ----------
 {
   const M = base('norn-north-gate', 'ノルン・北門前', 38, 16, 'town', 404);
@@ -750,7 +753,7 @@ function district(id, title, seed, opt) {
   }
 }
 // ---------- 一覧・曲・言葉 ----------
-const NEW = ['erde-witch-house', 'norn-kingsroad-wall-b', 'norn-kingsroad-wall-c', 'norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se'];
+const NEW = ['erde-witch-house', 'norn-kingsroad-wall-b', 'norn-kingsroad-wall-c', 'norn-kingsroad-wall-d', 'norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se'];
 {
   const f = path.join(__dirname, '..', 'data', 'world.json'), w = JSON.parse(fs.readFileSync(f, 'utf8'));
   for (const id of NEW) if (!w.maps.includes(id)) w.maps.push(id);

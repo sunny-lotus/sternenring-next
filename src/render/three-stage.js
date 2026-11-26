@@ -1978,6 +1978,18 @@ export function createThreeStage(canvasEl, assets) {
   function buildBoards() {
     boards = [];
     for (const layer of map.stage.layers) for (const it of layer.items) {
+      if (it.side && !interior) { // 横向きの壁（2026-11-26 夜 サニー「例外的に壁の絵を縦に並べるのは？」）：壁の絵を横にくり返した1枚を、道のほう（右）へ向けて、奥へ続くように立てる。起き上がる動きはしない
+        const file = TOWN_CFG?.boards?.[it.asset.replace('placeholder:', '')], im = typeof file === 'string' ? TOWN_IMG?.[file] : null;
+        if (im) {
+          const len = it.h, H = it.standH ?? 4.6, ar = im.naturalHeight / im.naturalWidth;
+          const c = canvas(Math.round(len * PX), Math.round(H * PX), (g, W, Hh) => { const tw = Hh / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), Hh); });
+          const grp = new THREE.Group(); grp.add(boardMesh(texOf(c), len, H)); grp.rotation.y = Math.PI / 2;
+          const fx = it.x + it.w, fz = it.y + it.h / 2, parent = pages ? (fx < map.width / 2 ? pages.left : pages.right) : root;
+          if (pages) grp.position.set(fx - map.width / 2, 0.01, fz - map.height / 2); else grp.position.set(fx, 0.01, fz);
+          parent.add(grp);
+        }
+        continue;
+      }
       const rc = it.region ? regionCanvas(it) : null;
       const T = map.tileSize || 32, b = placeBoard(it, layer.band, T, rc ? [rc.width, rc.height] : null);
       const name = it.asset.replace('placeholder:', '');
