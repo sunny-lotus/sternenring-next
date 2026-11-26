@@ -236,7 +236,7 @@ async function boot() {
   $('render-toggle').addEventListener('click', () => skipIntro('toggle'));
   syncIntroUi();
 
-  bindKeyboard(input); bindTouchpad($('pad'), input);
+  bindKeyboard(input); bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
   bindFloatStick([paperCanvas, $('stage')], $('pad'), $('stick'), input, () => !msgBox.hidden || document.body.classList.contains('cover')); // 浮くスティック（左半分のどこでも歩ける）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
