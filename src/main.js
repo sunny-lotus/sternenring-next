@@ -588,7 +588,7 @@ async function boot() {
       curl(-W * 0.9 + (W * 1.9) * curlBackP, H * 0.85 + H * 0.15 * curlBackP); return;
     }
     if (ev.data?.type === 'sr-menu-curl-end') { // 半分くらいまでもどしたら閉じる（左へ流れる閉じ方はしない）。足りなければ、めくった所へもどす
-      if (!curlBox) return; const W = window.innerWidth, H = window.innerHeight, close = !ev.data.cancel && curlBackP > 0.5; // 半分までもどさずに離したら、めくった所へもどる（サニー「半分くらいまでではなすとめくれない感じ」）
+      if (!curlBox) return; const W = window.innerWidth, H = window.innerHeight, close = !ev.data.cancel && curlBackP > 0.25; // 4分の1までもどさずに離したら、めくった所へもどる（2026-11-26 夜 サニー「4分の1くらいでめくれないにしようかな」）
       const from = { ...curlAt }, to = close ? { x: W, y: H } : { x: -W * 0.9, y: H * 0.85 }, t0 = performance.now(), dur = 240;
       const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) * (1 - k); curl(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
         if (k < 1) { curlAnim = requestAnimationFrame(step); return; }
