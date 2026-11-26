@@ -1067,7 +1067,8 @@ export function createThreeStage(canvasEl, assets) {
   const ROOM_NIGHT = 0x150e09, ROOM_DAY = 0x6e5c48; // 書斎の部屋の色（本のまわり。夜は暗く、昼は窓の光が入ったような明るい茶）
   // カメラから主人公へのスポットライト（やわらかいふち。主人公とまわりの床を少し明るく）
   const charSpot = new THREE.SpotLight(0xfff1dc, 2.2, 0, 0.2, 0.75, 0); scene.add(charSpot, charSpot.target);
-  const key = new THREE.DirectionalLight(0xfff0d8, 1.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; scene.add(key, key.target);
+  const TOUCH = !!window.matchMedia?.('(pointer: coarse)').matches; // スマホ・タブレット：影の絵と描く細かさを軽く
+  const key = new THREE.DirectionalLight(0xfff0d8, 1.6); key.castShadow = true; key.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); key.shadow.bias = -0.0005; scene.add(key, key.target);
 
   // オーブ
   const hexTex = texOf(hexCanvas()); const orbGroup = new THREE.Group(); scene.add(orbGroup);
@@ -1581,7 +1582,8 @@ export function createThreeStage(canvasEl, assets) {
         }
         const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(lh ? 1.1 : 1.6, lh ? 1.1 : 1.6, 1); gl.position.set(x, y, z + 0.05); root.add(gl);
         // 光源の数が多いとスマホで重くなるので、実際に部屋を照らす光は建物の中の1つおきだけ（ほかは、にじみの光だけ）
-        const L = !dungeon && (i + j) % 2 === 0 ? new THREE.PointLight(0xffc878, 26, 9, 1.6) : null;
+        const every = nx * nz > 9 || TOUCH ? 3 : 2; // 広い部屋（広げた銀鹿亭）とスマホは、照らす光を3つに1つに（光の数が多いほど1コマが重い）
+        const L = !dungeon && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
         if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl }); }
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
       }
@@ -2356,7 +2358,7 @@ export function createThreeStage(canvasEl, assets) {
     resize(w, h, dpr) {
       cssW = Math.max(1, w); cssH = Math.max(1, h);
       // 描く大きさは 420万画素まで（2026-11-24 作者の画面は 3820×1816＝約700万画素で、扉の出入りのぼかしなどが重かった）。ドット絵なので見た目はほとんど変わらない
-      const pr = Math.min(2, dpr || 1, Math.sqrt(4.2e6 / (cssW * cssH)));
+      const pr = Math.min(TOUCH ? 1.5 : 2, dpr || 1, Math.sqrt((TOUCH ? 2.2e6 : 4.2e6) / (cssW * cssH))); // スマホは描く細かさを少し落とす（2026-11-26 夜 サニー「今重い気がする」）
       renderer.setPixelRatio(Math.max(0.5, pr)); renderer.setSize(cssW, cssH, false); camera.aspect = cssW / cssH; camera.updateProjectionMatrix();
       // ぼかし用の絵の置き場は、大きさが変わったときに作っておく（前は扉に入った最初のコマで作って、その分止まっていた）
       const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), bw = Math.max(2, sz.x >> 1), bh = Math.max(2, sz.y >> 1);
