@@ -1740,8 +1740,9 @@ body.field-page .rcmd::after{content:'';position:absolute;right:-10px;top:34%;wi
 body.field-page .rcmd:hover::after,body.field-page .rcmd.focus::after{width:28px;right:-22px}
 body.calm-motion .rcmd,body.calm-motion #title .mbody .btn{transition:none!important}
 /* 技の書の右の説明を、本の余白の手書きのメモに（昼の案8・provisional）：教科書体の字・罫線・左の朱の線。技の名前はインクの波線、覚えた技は朱の判子、まだの理由は鉛筆の色 */
-body.field-page .bk-side .sbody{font-family:"Klee One","Shippori Mincho B1",serif;font-weight:600;line-height:1.75;padding-left:12px;position:relative;
-  background:linear-gradient(90deg,transparent 4px,rgba(176,72,40,.35) 4px,rgba(176,72,40,.35) 5px,transparent 5px),repeating-linear-gradient(180deg,transparent 0,transparent calc(1.75em - 1px),rgba(110,80,44,.16) calc(1.75em - 1px),rgba(110,80,44,.16) 1.75em);background-attachment:local}
+body.field-page .bk-side .sbody{--lh:1.75em;font-family:"Klee One","Shippori Mincho B1",serif;font-weight:600;line-height:var(--lh);padding-left:12px;position:relative;overflow-y:auto;
+  background:linear-gradient(90deg,transparent 4px,rgba(176,72,40,.35) 4px,rgba(176,72,40,.35) 5px,transparent 5px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--lh) - 1px),rgba(110,80,44,.16) calc(var(--lh) - 1px),rgba(110,80,44,.16) var(--lh));background-attachment:local}
+@media (max-height:520px){body.field-page .bk-side .sbody{--lh:1.5em}}   /* スマホの横では行を少しつめる（1.75だと説明が下で切れた） */
 body.field-page .bk-side .cdet{position:relative;padding-right:56px}
 body.field-page .bk-side .cdet>b{font-size:1.25em;color:#2a1a0c;text-decoration:underline wavy rgba(154,106,28,.7);text-decoration-thickness:1px;text-underline-offset:4px}
 body.field-page .bk-side .cdet .d{color:#3a2a1c}
