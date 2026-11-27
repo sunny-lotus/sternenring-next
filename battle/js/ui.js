@@ -2153,7 +2153,7 @@
       for (var i = 0; i < cc.length; i++) { try { cc[i].getContext('2d').drawImage(oc[i], 0, 0); } catch (e) {} }   // 2Dの絵は写す（3Dの窓は写らないこともある）
       T.appendChild(clone);
       var head = clone.querySelector('.mhead'); if (head) head.style.visibility = 'hidden';   // 見出しの帯は新しいページのものを見せる
-      var dpr = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas');
+      var dpr = 1, cv = document.createElement('canvas');   // めくれた紙の裏と影はやわらかい絵なので、細かさは1倍で足りる（スマホの2〜3倍で描くと、影のぼかしが重い）
       cv.className = 'pg-leaf-fx'; cv.width = Math.round(tr.width * dpr); cv.height = Math.round(tr.height * dpr);
       cv.style.cssText = 'position:absolute;left:0;top:0;width:' + tr.width + 'px;height:' + tr.height + 'px;z-index:41;pointer-events:none';
       T.appendChild(cv);
