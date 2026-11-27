@@ -2008,7 +2008,7 @@
     // 値は冒険の記録の sr-settings-v1 に書き、親（フィールド）へ知らせる（sr-settings）。カメラは親が開く（sr-open-camera）
     (function () {
       var SKEY = 'sr-settings-v1';
-      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night' }, s || {}); }
+      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal' }, s || {}); }
       function put(s) { try { SRS.setItem(SKEY, JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       var LV = [['off', 'なし'], ['low', '小'], ['mid', '中'], ['high', '大']];
       var sec = document.querySelector('#pg-settings [data-snd="bgm"]'); sec = sec && sec.closest('.row');
@@ -2021,15 +2021,19 @@
       function seg(key, opts) { var s = get(); return '<div class="seg">' + opts.map(function (o) { return '<button class="btn mini' + (String(s[key]) === String(o[0]) ? ' on' : '') + '" data-nav data-fset="' + key + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
       function draw() {
         box.innerHTML = '<span>曲の大きさ</span>' + seg('bgm', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +
+          '<span>メニューの動き</span>' + seg('motion', [['normal', 'ふつう'], ['calm', '少なく']]) +
           '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div>';
         if (nav && nav.refresh) nav.refresh();
       }
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-fset]');
-        if (b) { var s = get(), k = b.getAttribute('data-fset'), v = b.getAttribute('data-v'); s[k] = k === 'pixelRoom' ? v === 'true' : v; put(s); draw(); SR.sound.se('tick'); return; }
+        if (b) { var s = get(), k = b.getAttribute('data-fset'), v = b.getAttribute('data-v'); s[k] = k === 'pixelRoom' ? v === 'true' : v; put(s); draw(); motion(); SR.sound.se('tick'); return; }
         if (ev.target.closest('[data-fcam]')) { try { parent.postMessage({ type: 'sr-open-camera' }, location.origin); } catch (e) {} }
         if (ev.target.closest('[data-ffs]')) { try { parent.postMessage({ type: 'sr-fullscreen' }, location.origin); } catch (e) {} }   // 全画面はゲーム全体（親）で
       });
+      // メニューの動きを少なく（昼の案16・provisional）：めくり・見出しのインク・飾りの光・技のインクの線を止めて、すぐ切りかえる。酔いやすい人と、重いスマホのため
+      function motion() { document.body.classList.toggle('calm-motion', get().motion === 'calm'); }
+      motion();
       new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'settings') draw(); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
       draw();
     })();
@@ -2191,7 +2195,7 @@
     };
     // ページを移るたびに、本のページをめくるように出す（2026-11-22 作者「本をめくるみたいな演出を、メニューでも」）
     var lastPg = fpage;
-    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (el) { document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
+    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('calm-motion'); document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); if (el && !reduce) { void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
     window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）

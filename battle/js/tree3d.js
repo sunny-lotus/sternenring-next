@@ -15,7 +15,7 @@ SR.tree3d = (function () {
     var all = {}; try { all = JSON.parse(localStorage.getItem('sr-tree-seen-v1') || '{}') || {}; } catch (e) {}
     var got = m.nodes.filter(function (n) { return n.state === 'got'; }).map(function (n) { return n.id; });
     var before = all[m.key], now = Date.now();
-    if (before) got.forEach(function (id, i) { if (before.indexOf(id) < 0 && !ink[m.key + '|' + id]) ink[m.key + '|' + id] = now + INK_WAIT + i * 220; });   // はじめて見る木は、全部をいっぺんに光らせない
+    if (before && !document.body.classList.contains('calm-motion')) got.forEach(function (id, i) { if (before.indexOf(id) < 0 && !ink[m.key + '|' + id]) ink[m.key + '|' + id] = now + INK_WAIT + i * 220; });   // はじめて見る木は、全部をいっぺんに光らせない
     all[m.key] = got; try { localStorage.setItem('sr-tree-seen-v1', JSON.stringify(all)); } catch (e) {}
   }
   function inkP(id) { var s = model && model.key ? ink[model.key + '|' + id] : 0; if (!s) return 2; var p = (Date.now() - s) / (window.SR_INK_MS || INK_MS); if (p > 2.2) { delete ink[model.key + '|' + id]; return 2; } return p; }   // 0〜1：線を引いている、1〜2：星が灯って輪が広がる
