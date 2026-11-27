@@ -21,6 +21,8 @@
   /* 右上：効果音の大きさ（DEV-BOOK-001 rev2）・曲の大きさ（rev3）と表示切替を横に並べる */
   #topright { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 6px; }
   #render-toggle, #sound-toggle, #bgm-toggle, #room-toggle, #cam-toggle, #status-toggle, #dev-toggle, #fs-toggle { background: rgba(27,26,34,.72); color: var(--ink); border: 1px solid var(--edge); border-radius: 3px; padding: 5px 10px; font: 13px sans-serif; white-space: nowrap; }
+  /* パソコン（マウスのある画面）だけ、メニューのボタンに Tab の小さなキーの札（2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」） */
+  @media (hover: hover) and (pointer: fine) { #status-toggle::after { content: 'Tab'; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: .72em; opacity: .7; vertical-align: 1px; } }
   @media (max-width: 420px) { #topright { gap: 4px; right: max(8px, env(safe-area-inset-right)); } #render-toggle, #sound-toggle, #bgm-toggle, #room-toggle, #cam-toggle, #status-toggle, #dev-toggle, #fs-toggle { padding: 5px 6px; } }
   /* 右上のボタンが3つになったので（rev3）、幅460px以下では地名の下に「仮」を置き、ボタンと重ねない */
   @media (max-width: 460px) { body #hud { flex-direction: column; align-items: flex-start; gap: 4px; } }
@@ -243,7 +245,7 @@ window.SR_PRE = (() => {
 <button type="button" id="intro-cover" hidden aria-keyshortcuts="Enter Space"><span id="cover-label">クリックしてはじめる</span></button>
 <div id="prologue" hidden><div class="bg"></div><div class="vig"></div><div class="motes"></div><div class="lines"></div><div class="hint">タップ・クリックで進む</div><button type="button" class="skip">とばす</button></div>
 <div id="hud"><span id="map-title"></span><span id="map-badge" hidden>仮配置</span></div>
-<div id="topright"><button type="button" id="sound-toggle">音：中</button><button type="button" id="bgm-toggle">曲：中</button><button type="button" id="room-toggle" hidden>内装：絵</button><button type="button" id="fs-toggle" hidden>全画面</button><button type="button" id="dev-toggle" aria-keyshortcuts="F2" title="開発者メニュー（F2）">開発</button><button type="button" id="status-toggle" aria-keyshortcuts="M">メニュー</button><button type="button" id="cam-toggle">カメラ</button><button type="button" id="render-toggle">表示：紙の舞台</button></div>
+<div id="topright"><button type="button" id="sound-toggle">音：中</button><button type="button" id="bgm-toggle">曲：中</button><button type="button" id="room-toggle" hidden>内装：絵</button><button type="button" id="fs-toggle" hidden>全画面</button><button type="button" id="dev-toggle" aria-keyshortcuts="F2" title="開発者メニュー（F2）">開発</button><button type="button" id="status-toggle" aria-keyshortcuts="Tab M" title="メニュー（Tab・M）">メニュー</button><button type="button" id="cam-toggle">カメラ</button><button type="button" id="render-toggle">表示：紙の舞台</button></div>
 <div id="perf" hidden></div>
 <div id="dev-pos" hidden></div>
 <div id="novel" hidden aria-hidden="true"><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
