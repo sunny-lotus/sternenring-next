@@ -375,7 +375,7 @@
     }
   }
   // 遊び方：項目を、画面に入る分ずつのページに分ける
-  var helpPage = 0;
+  var helpPage = 0, helpToc = false;   // helpToc：目次を開いている（昼の案15・provisional）
   // 遊び方：アイコンの説明一覧（現象・状態・しるし）。絵は戦闘と同じもの
   function buildIconHelp(box) {   // box：戦闘中の説明の窓（ページに分けない）
     var ul = box || document.querySelector('#pg-help .rules'); if (!ul || ul.querySelector('.ichelp')) return;
@@ -410,15 +410,25 @@
     var items = Array.prototype.slice.call(ul.children), pager = document.getElementById('hpager');
     if (!pager) { pager = document.createElement('div'); pager.id = 'hpager'; pager.className = 'hpager'; ul.parentNode.insertBefore(pager, ul.nextSibling); }
     items.forEach(function (li) { li.style.display = ''; });
+    var toc0 = document.getElementById('htoc'); if (toc0) toc0.style.display = 'none'; ul.style.visibility = ''; ul.style.position = '';   // 測る前に、目次を閉じた形にもどす（開いたままだと高さがちがって1ページになった）
     if (!pager.innerHTML) pager.innerHTML = '<button class="btn mini">前へ</button><span class="small">1 / 1</span><button class="btn mini">次へ</button>';   // 高さを先に決める
     var room = ul.clientHeight - 12, pages = [[]], hsum = 0;
     var top0 = items.length ? items[0].offsetTop : 0;
     items.forEach(function (li) { var bottom = li.offsetTop + li.offsetHeight - top0; if (pages[pages.length - 1].length && bottom > room) { pages.push([]); top0 = li.offsetTop; } pages[pages.length - 1].push(li); });
     helpPage = Math.max(0, Math.min(helpPage, pages.length - 1));
     items.forEach(function (li) { li.style.display = pages[helpPage].indexOf(li) >= 0 ? '' : 'none'; });
-    pager.innerHTML = '<button class="btn mini" data-nav data-help="-1"' + (helpPage ? '' : ' disabled') + '>前へ</button><span class="small">' + (helpPage + 1) + ' / ' + pages.length + '</span><button class="btn mini" data-nav data-help="1"' + (helpPage < pages.length - 1 ? '' : ' disabled') + '>次へ</button>';
+    // 目次：ページごとに、そのページの項目の名前（各項目の最初の太字）を並べ、押すとそのページへ
+    var toc = document.getElementById('htoc');
+    if (!toc) { toc = document.createElement('ol'); toc.id = 'htoc'; toc.className = 'htoc'; ul.parentNode.insertBefore(toc, ul); }
+    var name = function (li) { var b = li.querySelector('b'); var t = (b ? b.textContent : li.textContent).replace(/\s+/g, '').replace(/（[^）0-9][^）]*）/g, ''); return t.length > 13 ? t.slice(0, 12) + '…' : t; };
+    toc.innerHTML = pages.map(function (p, i) { var ns = p.map(name).filter(function (t, k, a) { return t && a.indexOf(t) === k; }); return '<li><button class="hto' + (i === helpPage ? ' cur' : '') + '" data-nav data-htoc="' + i + '"><span>' + (i + 1) + '</span>' + ns.slice(0, 3).join('・') + (ns.length > 3 ? '…' : '') + '</button></li>'; }).join('');
+    toc.style.display = helpToc ? '' : 'none'; ul.style.visibility = helpToc ? 'hidden' : ''; ul.style.position = helpToc ? 'absolute' : '';
+    pager.innerHTML = '<button class="btn mini" data-nav data-help="-1"' + (helpPage && !helpToc ? '' : ' disabled') + '>前へ</button><button class="btn mini' + (helpToc ? ' on' : '') + '" data-nav data-htocbtn>目次</button><span class="small">' + (helpPage + 1) + ' / ' + pages.length + '</span><button class="btn mini" data-nav data-help="1"' + (helpPage < pages.length - 1 && !helpToc ? '' : ' disabled') + '>次へ</button>';
   }
-  $('title').addEventListener('click', function (ev) { var b = ev.target.closest('[data-help]'); if (!b || b.disabled) return; helpPage += +b.getAttribute('data-help'); paginateHelp(); nav.refresh(); });
+  $('title').addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-htoc]'); if (t) { helpPage = +t.getAttribute('data-htoc'); helpToc = false; paginateHelp(); nav.refresh(); return; }
+    if (ev.target.closest('[data-htocbtn]')) { helpToc = !helpToc; paginateHelp(); nav.refresh(); return; }
+    var b = ev.target.closest('[data-help]'); if (!b || b.disabled) return; helpPage += +b.getAttribute('data-help'); paginateHelp(); nav.refresh(); });
   window.addEventListener('resize', function () { if (!$('title').classList.contains('hidden')) fitPage(); });
   // ---- メニュー画面：ページの切り替え ----
   // ---- 開発者設定：レベル・お金・スキルの経験値・親密度 ----
