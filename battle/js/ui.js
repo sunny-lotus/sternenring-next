@@ -241,14 +241,14 @@
       function bh(c) { if (!G2.linkEv(c)) return 0; var v = G2.bond(c); return v >= SR.bondLv[2] ? 3 : v >= SR.bondLv[1] ? 2 + (v - SR.bondLv[1]) / (SR.bondLv[2] - SR.bondLv[1]) : 1 + v / SR.bondLv[1]; }
       var lcnt = {}, lcap = {}, lfil = {}, LBL = {};
       MATES.forEach(function (c) { var ns = lk.filter(function (s) { return SR.skills[s].with.length === 1 && SR.skills[s].with[0] === c; }); lcnt[c] = ns.filter(function (s) { return G2.hasLink(s); }).length + '/' + ns.length; lcap[c] = G2.linkEv(c) && G2.linkOpen() ? 3 : 0; lfil[c] = G2.linkOpen() ? bh(c) : 0; LBL[c] = SR.names[c]; });
-      SR.tree3d.mount(c3, { era: G2.era(), pillars: MATES, label: LBL, colors: { V: [255, 225, 74], F: [255, 122, 58], S: [127, 208, 255], L: [255, 243, 196] }, count: lcnt, cap: lcap, fill: lfil, sel: lo.sel, nodes: lk.map(function (s) {
+      SR.tree3d.mount(c3, { key: 'link', era: G2.era(), pillars: MATES, label: LBL, colors: { V: [255, 225, 74], F: [255, 122, 58], S: [127, 208, 255], L: [255, 243, 196] }, count: lcnt, cap: lcap, fill: lfil, sel: lo.sel, nodes: lk.map(function (s) {
         var a = SR.skills[s], mx = Math.max.apply(null, a.with.map(function (c) { return a.need[c]; }));
         return { id: s, label: SR.skillName(s), sys: a.with[0], tier: mx, h: mx - 0.15, req: [], combo: a.with.length > 1 ? a.with : null, stat: false, state: G2.hasLink(s) ? 'got' : 'lock' }; }) },
         function (id) { lo.sel = id; lo.lside = 'detail'; SR.sound.se('tick'); drawLoadout(); });
     } else     if (c3 && lo.who !== 'N') {
       var cnt = {}; SR.baseSystems.forEach(function (s) { var ns = SR.ctree.filter(function (n) { return n.sys === s; }); cnt[s] = ns.filter(function (n) { return SR.growth.has(lo.who, n.id); }).length + '/' + ns.length; });
       var cap = {}, fil = {}; SR.baseSystems.forEach(function (s) { cap[s] = SR.growth.books(s); fil[s] = SR.growth.fill(lo.who, s); });
-      SR.tree3d.mount(c3, { era: SR.growth.era(), fav: SR.tree.start[lo.who], count: cnt, cap: cap, fill: fil, sel: lo.sel, nodes: SR.ctree.map(function (n) {
+      SR.tree3d.mount(c3, { key: 'c:' + lo.who, era: SR.growth.era(), fav: SR.tree.start[lo.who], count: cnt, cap: cap, fill: fil, sel: lo.sel, nodes: SR.ctree.map(function (n) {
         return { id: n.id, label: SR.skillName(n.id), sys: n.sys, tier: n.tier, h: n.h, req: n.req, combo: n.combo, stat: !!n.stat, state: SR.growth.has(lo.who, n.id) ? 'got' : SR.growth.why(lo.who, n.id) ? 'lock' : 'can' }; }) },
         function (id) { lo.sel = id; lo.side = 'detail'; SR.sound.se('tick'); var pg = $('pg-book'), y = pg ? pg.scrollTop : 0; drawLoadout(); if (pg) pg.scrollTop = y; });
     }

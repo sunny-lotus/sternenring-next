@@ -8,6 +8,17 @@ var SR = window.SR || (window.SR = {});
 SR.tree3d = (function () {
   var yaw = -0.6, pitch = 0.3, zoom = 1, camX = 0, camZ = 0, camY = 1.9, focusSys = null, aim = null;
   var lastTap = { t: 0, x: 0, y: 0 }, cv = null, ctx = null, model = null, raf = 0, idleUntil = 0, drag = null, onPick = null, W = 0, H = 0, dpr = 1, pts = {}, pinch = null;
+  // 前に見たときから新しく覚えた技は、インクの線が引かれてから星に金が灯る（2026-11-27 昼の案6・provisional）。見たことのある技はこの端末に覚えておく
+  var INK_MS = 750, INK_WAIT = 450, ink = {};
+  function inkSeen(m) {
+    if (!m.key) return;
+    var all = {}; try { all = JSON.parse(localStorage.getItem('sr-tree-seen-v1') || '{}') || {}; } catch (e) {}
+    var got = m.nodes.filter(function (n) { return n.state === 'got'; }).map(function (n) { return n.id; });
+    var before = all[m.key], now = Date.now();
+    if (before) got.forEach(function (id, i) { if (before.indexOf(id) < 0 && !ink[m.key + '|' + id]) ink[m.key + '|' + id] = now + INK_WAIT + i * 220; });   // はじめて見る木は、全部をいっぺんに光らせない
+    all[m.key] = got; try { localStorage.setItem('sr-tree-seen-v1', JSON.stringify(all)); } catch (e) {}
+  }
+  function inkP(id) { var s = model && model.key ? ink[model.key + '|' + id] : 0; if (!s) return 2; var p = (Date.now() - s) / (window.SR_INK_MS || INK_MS); if (p > 2.2) { delete ink[model.key + '|' + id]; return 2; } return p; }   // 0〜1：線を引いている、1〜2：星が灯って輪が広がる
   var D = 2.3, PW = 0.3, U = 1.05, TOP = 3 * U + 0.15;   // U：一段（初級・中級・上級）の高さ
   // 柱の位置（正方形の四隅）。となりどうし：構築-循環-観測-干渉-構築
   var PIL = { 構築: [-D, -D], 循環: [D, -D], 観測: [D, D], 干渉: [-D, D] };
@@ -112,8 +123,16 @@ SR.tree3d = (function () {
       froms.forEach(function (fr) {
         if (!fr.p) return;
         var qa = proj(fr.p[0], fr.p[1], fr.p[2]), qb = proj(b[0], b[1], b[2]), lit = fr.lit;
+        var ip = lit ? inkP(n.id) : 2;
         items.push({ z: (qa.z + qb.z) / 2 + 0.05, fn: function () {
           ctx.strokeStyle = lit ? 'rgba(242,212,138,.95)' : fr.beam ? 'rgba(143,224,208,.35)' : 'rgba(120,126,170,.45)'; ctx.lineWidth = lit ? 2.2 : 1.2;
+          if (ip < 1) {   // インクの線：まだの点線の上に、先から少しずつ金の線をのばす。先にしずくの光
+            ctx.strokeStyle = 'rgba(120,126,170,.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
+            if (ip > 0) { var e = 1 - Math.pow(1 - ip, 2), ex = qa.x + (qb.x - qa.x) * e, ey = qa.y + (qb.y - qa.y) * e;
+              ctx.strokeStyle = 'rgba(242,212,138,.95)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(ex, ey); ctx.stroke();
+              ctx.save(); ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 12; ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+            return;
+          }
           ctx.setLineDash(lit ? [] : [3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
         } });
       });
@@ -124,7 +143,9 @@ SR.tree3d = (function () {
       var p = pos[n.id], q = proj(p[0], p[1], p[2]);
       model.hits.push({ id: n.id, x: q.x, y: q.y, z: q.z, r: Math.max(14, q.s * 0.16) });
       items.push({ z: q.z - 0.1, fn: function () {
-        var r = q.s * (n.stat ? 0.07 : 0.12), front = q.z < 0.2 || model.sel === n.id, got = n.state === 'got', can = n.state === 'can';
+        var ip = n.state === 'got' ? inkP(n.id) : 2;
+        var r = q.s * (n.stat ? 0.07 : 0.12), front = q.z < 0.2 || model.sel === n.id, got = n.state === 'got' && ip >= 1, can = n.state === 'can' || (n.state === 'got' && ip < 1);
+        if (ip >= 1 && ip < 2) { var k2 = ip - 1; ctx.save(); ctx.strokeStyle = 'rgba(255,233,168,' + (1 - k2) + ')'; ctx.lineWidth = 2.5 * (1 - k2) + 0.5; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k2 * 4), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // 灯った瞬間に、金の輪が広がって消える
         var tw = can ? 0.5 + 0.5 * Math.sin(Date.now() / 260) : 0;
         ctx.save();
         ctx.globalAlpha = n.state === 'lock' ? 0.5 : 1;
@@ -201,6 +222,7 @@ SR.tree3d = (function () {
     cv = el; ctx = cv.getContext('2d'); model = m; onPick = pickFn; pts = {}; pinch = null;
     model.pos = layout(m);
     model.state = {}; m.nodes.forEach(function (n) { model.state[n.id] = n.state; });
+    inkSeen(m);
     size();
     cv.addEventListener('pointerdown', function (e) {
       pts[e.pointerId] = [e.clientX, e.clientY];
