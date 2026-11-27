@@ -592,7 +592,12 @@ async function boot() {
   };
   $('status-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('status-toggle')).blur(); openStatus(); });
   $('menu-btn').addEventListener('click', () => { /** @type {HTMLElement} */ ($('menu-btn')).blur(); openStatus(); }); // 親指の届く所のメニュー（スマホ）
-  window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !e.repeat) openStatus(); });
+  // パソコンは Tab でもメニューを開く・閉じる（2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」）。M でも開く。メニューの中で押した Tab・M は、メニューの側から閉じる合図が来る
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else if (!battleUi && !field.state.message) openStatus(); return; }
+    if (e.key === 'm' || e.key === 'M') openStatus();
+  });
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」
   /** メニューの中のページへ移る（メニューのボタンを押したのと同じ） @param {string} page */
   const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };

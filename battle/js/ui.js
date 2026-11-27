@@ -2121,7 +2121,11 @@
         tell({ action: a, value: v });   // warp・fight・revive・retry はフィールドで
       });
       new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'fdev') draw(); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
-      document.addEventListener('keydown', function (e) { if (e.key === 'F2' && !e.repeat) { e.preventDefault(); goPage('fdev'); } }, true);   // メニューの中でも F2 で開発者へ
+      document.addEventListener('keydown', function (e) { if (e.key === 'F2' && !e.repeat) { e.preventDefault(); goPage('fdev'); } }, true);
+      document.addEventListener('keydown', function (e) {   // メニューの中で Tab・M を押すと閉じる（親の Tab と同じキーで開け閉め。2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」）
+        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.key === 'Tab' || ((e.key === 'm' || e.key === 'M') && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))) { e.preventDefault(); e.stopImmediatePropagation(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (er) {} }
+      }, true);   // メニューの中でも F2 で開発者へ
       draw();
     })();
     var fitFieldMenu = function () {
