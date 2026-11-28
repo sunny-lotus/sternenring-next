@@ -1,6 +1,6 @@
 // 技の書の3Dツリー（2026-11-21 手元の試作）。
-// 四つの角柱＝四つの体系（構築・循環・観測・干渉）。高さ＝初級・中級・上級。
-// 透明な部分＝本で上がった上限、色＝たまった経験値。色が星の高さを超えると覚える。
+// 四本の光の柱＝四つの体系（構築・循環・観測・干渉）。高さ＝初級・中級・上級。（はじめは角柱。2026-11-28 サニー「角柱じゃなくてもいい」で光の柱に）
+// 淡いガラスの筒と金の輪＝本で上がった上限、光＝たまった経験値。光が星の高さを超えると覚える。
 // 柱のあいだ・まん中に浮かぶ星は、関わる柱すべての色がその高さを超えると覚える（2〜4つの体系の組み合わせ）。
 // ドラッグで回す・2本指やホイールでズーム・柱を押すとその柱に寄る。外部ライブラリは使わず、canvasで描く。
 var SR = window.SR || (window.SR = {});
@@ -130,32 +130,56 @@ SR.tree3d = (function () {
     });
     // 柱
     SL().forEach(function (s) {
+      // 柱＝星の光の柱（サニー「柱も別に、角柱じゃなくてもいい」2026-11-28・provisional）
+      // 足もとに小さな渦の星雲、たまった経験値＝光の柱（中を星の粒がのぼる）、本で上がった上限＝細い輪と淡い筒、その上＝点の線
       var p = P(s), c = C(s);
-      var corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (k) { return [p[0] + k[0] * PW, p[1] + k[1] * PW]; });
       var capH = Y(model.cap[s] || 0), fillH = Y(model.fill[s] || 0), hot = focusSys === s;
-      function face(a, b, y0, y1, kind) {
-        var q = [proj(a[0], y0, a[1]), proj(b[0], y0, b[1]), proj(b[0], y1, b[1]), proj(a[0], y1, a[1])];
-        var z = (q[0].z + q[1].z + q[2].z + q[3].z) / 4;
-        items.push({ z: z + 0.6, fn: function () {
-          ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for (var i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
-          if (kind === 'fill') {
-            var gr = ctx.createLinearGradient(q[0].x, q[0].y, q[3].x, q[3].y);
-            gr.addColorStop(0, rgba(c, .75)); gr.addColorStop(1, rgba(c, .45));
-            ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = rgba(c, .9); ctx.lineWidth = 1; ctx.stroke();
-          } else if (kind === 'glass') {
-            ctx.fillStyle = 'rgba(210,225,255,' + (hot ? .1 : .06) + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(210,225,255,' + (hot ? .7 : .45) + ')'; ctx.lineWidth = 1; ctx.stroke();
-          } else { ctx.setLineDash([3, 5]); ctx.strokeStyle = rgba(c, .25); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
-        } });
+      var mid = proj(p[0], Math.max(fillH, capH) / 2, p[1]);
+      function ring(y, rr) { var out = []; for (var i = 0; i <= 28; i++) { var a = i / 28 * Math.PI * 2; out.push(proj(p[0] + Math.cos(a) * rr, y, p[1] + Math.sin(a) * rr)); } return out; }
+      function path(pts) { ctx.beginPath(); pts.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); }
+      function band(y0, y1, w, fill) {   // 縦の光の帯：まん中が明るく、ふちへ消える
+        var a = proj(p[0], y0, p[1]), b = proj(p[0], y1, p[1]), ww = PW * w * (a.s + b.s) / 2;
+        var g = ctx.createLinearGradient(a.x - ww, 0, a.x + ww, 0);
+        fill.forEach(function (st) { g.addColorStop(st[0], st[1]); });
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a.x - PW * w * a.s, a.y); ctx.lineTo(b.x - PW * w * b.s, b.y); ctx.lineTo(b.x + PW * w * b.s, b.y); ctx.lineTo(a.x + PW * w * a.s, a.y); ctx.closePath(); ctx.fill();
       }
-      for (var f = 0; f < 4; f++) {
-        var a = corners[f], b = corners[(f + 1) % 4];
-        if (fillH > 0) face(a, b, 0, fillH, 'fill');
-        if (capH > fillH) face(a, b, fillH, capH, 'glass');
-        if (TOP > capH) face(a, b, capH, TOP, 'ghost');
-      }
-      // 本の上限の線
-      var capq = corners.concat([corners[0]]).map(function (k) { return proj(k[0], capH, k[1]); });
-      items.push({ z: capq[0].z + 0.5, fn: function () { ctx.strokeStyle = '#f2d48a'; ctx.lineWidth = 1.5; ctx.beginPath(); capq.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); } });
+      // 足もとの渦（柱や星より奥に描く）
+      var foot = proj(p[0], 0, p[1]);
+      items.push({ z: foot.z + 1.2, fn: function () {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        [2.6, 1.8, 1.1].forEach(function (k, i) { path(ring(0, PW * k)); ctx.fillStyle = rgba(c, 0.05 + i * 0.04); ctx.fill(); });
+        var t = Date.now() / 1000;
+        for (var i = 0; i < 3; i++) {   // ゆっくり回る、渦の腕
+          ctx.beginPath();
+          for (var j = 0; j <= 20; j++) { var u = j / 20, a = t * 0.4 + i * 2.09 + u * 2.4, rr = PW * (0.5 + u * 2), q = proj(p[0] + Math.cos(a) * rr, 0, p[1] + Math.sin(a) * rr); j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+          ctx.strokeStyle = rgba(c, 0.28); ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
+      } });
+      items.push({ z: mid.z + 0.6, fn: function () {
+        ctx.save();
+        // 上限より上：まだ本で開いていない高さ。点の線だけ
+        if (TOP > capH) { var g0 = proj(p[0], capH, p[1]), g1 = proj(p[0], TOP, p[1]); ctx.setLineDash([2, 5]); ctx.strokeStyle = rgba(c, .3); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); }
+        // 本で開いた高さ：淡いガラスの筒
+        if (capH > fillH) { band(fillH, capH, 0.9, [[0, 'rgba(210,225,255,0)'], [0.5, 'rgba(210,225,255,' + (hot ? .16 : .09) + ')'], [1, 'rgba(210,225,255,0)']]);
+          [-1, 1].forEach(function (sd) { var a = proj(p[0], fillH, p[1]), b = proj(p[0], capH, p[1]); ctx.strokeStyle = 'rgba(210,225,255,' + (hot ? .55 : .3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x + sd * PW * .9 * a.s, a.y); ctx.lineTo(b.x + sd * PW * .9 * b.s, b.y); ctx.stroke(); }); }
+        // たまった経験値：光の柱
+        if (fillH > 0) {
+          ctx.globalCompositeOperation = 'lighter';
+          band(0, fillH, 1.6, [[0, rgba(c, 0)], [0.5, rgba(c, .22)], [1, rgba(c, 0)]]);   // 外の光
+          band(0, fillH, 0.75, [[0, rgba(c, 0)], [0.3, rgba(c, .55)], [0.5, 'rgba(255,250,235,.6)'], [0.7, rgba(c, .55)], [1, rgba(c, 0)]]);   // 芯
+          var t = Date.now() / 1000;
+          for (var i = 0; i < 10; i++) {   // のぼる星の粒
+            var u = ((t * 0.18 + i * 0.137) % 1), a = i * 2.4 + t * 0.7, rr = PW * 0.55, q = proj(p[0] + Math.cos(a) * rr, fillH * u, p[1] + Math.sin(a) * rr);
+            ctx.fillStyle = 'rgba(255,250,230,' + (0.9 * Math.sin(u * Math.PI)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0.8, q.s * 0.012), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalCompositeOperation = 'source-over';
+          path(ring(fillH, PW * 0.75)); ctx.strokeStyle = rgba(c, .95); ctx.lineWidth = 1.4; ctx.stroke();   // 光の面
+        }
+        // 本の上限の輪（金）
+        path(ring(capH, PW * 0.95)); ctx.strokeStyle = '#f2d48a'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      } });
       // 台座の名前
       var base = proj(p[0] * 1.25, -0.05, p[1] * 1.25);
       items.push({ z: base.z - 5, fn: function () {
