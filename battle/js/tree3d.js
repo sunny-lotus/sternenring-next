@@ -37,17 +37,6 @@ SR.tree3d = (function () {
   }
   function Y(h) { return (SR.visH ? SR.visH(h) : h / 3) * 3 * U; }   // 高さ（段）→ 見た目の高さ。段の長さは経験値に比例
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
-  function deep(c, k) { return [Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k)]; }   // 紙の上では、柱の色を濃い絵の具にする
-  // 色の組。夜空（戦闘の画面）と、羊皮紙の星図（フィールドのメニューの紙のページ。2026-11-28 案5・provisional）
-  var NIGHT = { paper: false, bg0: '#1f2558', bg1: '#080a1a', guide: 'rgba(232,195,114,.25)', tier: 'rgba(232,195,114,.18)', glassF: 'rgba(210,225,255,', glassS: 'rgba(210,225,255,', cap: '#f2d48a', count: '#b9bfe0',
-    lit: 'rgba(242,212,138,.95)', beam: 'rgba(143,224,208,.35)', dim: 'rgba(120,126,170,.45)', tip: '#fff6dc', glow: '#ffe9a8', ring: '255,233,168',
-    gotF: '#f2d48a', gotS: '#fff6dc', canF: '#3a4a8a', canS: '255,255,255', lockF: '#2b2f55', lockS: '#6b6f90', gotGlow: '#f2d48a', canGlow: '#ffd27a', combo: 'rgba(143,224,208,.85)', sel: '#8fb4ff',
-    halo: 'rgba(8,10,26,.85)', tGot: '#f6e2a8', tCan: '#ffffff', tLock: '#a9aed0', focus: '#f6e2a8', label: function (c) { return rgba(c, .95); } };
-  var PAPER = { paper: true, bg0: '#f6ecd2', bg1: '#dcc79c', guide: 'rgba(110,74,36,.35)', tier: 'rgba(110,74,36,.28)', glassF: 'rgba(150,110,60,', glassS: 'rgba(110,74,36,', cap: '#9a6a1c', count: '#6b5a42',
-    lit: 'rgba(168,116,30,.95)', beam: 'rgba(52,120,110,.45)', dim: 'rgba(96,84,70,.5)', tip: '#d9a441', glow: 'rgba(217,164,65,.8)', ring: '176,126,46',
-    gotF: '#d9a441', gotS: '#6e4a12', canF: '#f6ecd2', canS: '122,84,24', lockF: 'rgba(246,236,210,.6)', lockS: '#9a8a74', gotGlow: 'rgba(217,164,65,.7)', canGlow: 'rgba(176,126,46,.6)', combo: 'rgba(52,120,110,.85)', sel: '#b03a2e',
-    halo: 'rgba(248,240,220,.92)', tGot: '#6e4a12', tCan: '#3b2a1a', tLock: '#8a7a64', focus: '#6e4a12', label: function (c) { return rgba(deep(c, .62), .95); } };
-  var T = NIGHT;
 
   // 星の3D位置
   function layout(m) {
@@ -72,38 +61,71 @@ SR.tree3d = (function () {
     return pos;
   }
 
-  // 金の箔：明るいところと暗いところのある、金の星
-  function leaf(x, y, r) { var g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#f3d27a'); g.addColorStop(0.5, '#c8902e'); g.addColorStop(1, '#e8bb55'); return g; }
-  // 天文書の挿絵の地：画面に固定の、うすい同心円と方位の線（3Dでは回らない。紙に刷られた図）
-  function chart() {
-    var cx = W / 2, cy = H * 0.46, R0 = Math.max(W, H) * 0.62;
-    ctx.save(); ctx.strokeStyle = 'rgba(110,74,36,.12)'; ctx.lineWidth = 1;
-    for (var k = 1; k <= 5; k++) { ctx.beginPath(); ctx.arc(cx, cy, R0 * k / 5, 0, Math.PI * 2); ctx.stroke(); }
-    for (var i = 0; i < 24; i++) { var a = i / 24 * Math.PI * 2, r1 = i % 6 ? R0 * 0.2 : 0; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(110,74,36,.2)'; ctx.beginPath(); ctx.arc(cx, cy, R0 * 0.2, 0, Math.PI * 2); ctx.stroke();
-    var v = ctx.createRadialGradient(cx, cy, Math.min(W, H) * 0.3, cx, cy, Math.max(W, H) * 0.75);
-    v.addColorStop(0, 'rgba(120,80,30,0)'); v.addColorStop(1, 'rgba(120,80,30,.22)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-    ctx.restore();
+  // 本の中の宇宙（フィールドのメニューの紙のページ。サニー「技の書は本の中に宇宙が有るイメージ」2026-11-28・provisional）
+  // 星雲と天の川は絵にして持っておき（大きさが変わったときだけ描き直す）、手前の星くずだけ回すと少しずれて奥行きが出る
+  var sky = null, skyKey = '', dust = null;
+  function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function buildSky() {
+    var key = W + 'x' + H + '@' + dpr; if (sky && skyKey === key) return; skyKey = key;
+    sky = document.createElement('canvas'); sky.width = Math.max(1, Math.round(W * dpr)); sky.height = Math.max(1, Math.round(H * dpr));
+    var c = sky.getContext('2d'), R = rnd(7331); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var g = c.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+    g.addColorStop(0, '#16194a'); g.addColorStop(0.55, '#0a0c26'); g.addColorStop(1, '#030410');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 星雲：四つの体系の色が、遠くでうすくにじむ
+    var neb = [[0.2, 0.3, [232, 195, 114]], [0.8, 0.25, [110, 210, 200]], [0.78, 0.78, [150, 160, 255]], [0.18, 0.75, [235, 120, 120]], [0.5, 0.5, [150, 110, 210]]];
+    c.globalCompositeOperation = 'lighter';
+    neb.forEach(function (n) {
+      for (var k = 0; k < 4; k++) {
+        var x = W * (n[0] + (R() - 0.5) * 0.2), y = H * (n[1] + (R() - 0.5) * 0.2), r = Math.max(W, H) * (0.12 + R() * 0.16);
+        var ng = c.createRadialGradient(x, y, 0, x, y, r); ng.addColorStop(0, rgba(n[2], 0.075)); ng.addColorStop(1, rgba(n[2], 0));
+        c.fillStyle = ng; c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    });
+    // 天の川：ななめの帯に、細かい星がたくさん
+    c.save(); c.translate(W / 2, H / 2); c.rotate(-0.42);
+    var L = Math.hypot(W, H), bw = Math.min(W, H) * 0.22;
+    var bg = c.createLinearGradient(0, -bw, 0, bw); bg.addColorStop(0, 'rgba(190,200,255,0)'); bg.addColorStop(0.5, 'rgba(190,200,255,.07)'); bg.addColorStop(1, 'rgba(190,200,255,0)');
+    c.fillStyle = bg; c.fillRect(-L / 2, -bw, L, bw * 2);
+    for (var i = 0; i < 520; i++) { var u = (R() - 0.5) * L, v = (R() + R() + R() - 1.5) * bw * 0.8, a = 0.15 + R() * 0.45; c.fillStyle = 'rgba(225,230,255,' + a.toFixed(2) + ')'; c.fillRect(u, v, R() < 0.9 ? 0.7 : 1.3, R() < 0.9 ? 0.7 : 1.3); }
+    c.restore();
+    c.globalCompositeOperation = 'source-over';
+    // 遠い星（動かない）
+    for (i = 0; i < 160; i++) { c.fillStyle = 'rgba(220,225,255,' + (0.2 + R() * 0.5).toFixed(2) + ')'; c.fillRect(R() * W, R() * H, 0.8, 0.8); }
+    // 手前の星くず（回すとずれる）。z が大きいほど近い
+    R = rnd(901); dust = [];
+    for (i = 0; i < 70; i++) dust.push({ x: R(), y: R(), z: 0.3 + R() * 0.7, r: 0.6 + R() * 1.1, ph: R() * 6.28, warm: R() < 0.25 });
+  }
+  function cosmos() {
+    buildSky(); ctx.drawImage(sky, 0, 0, W, H);
+    var t = Date.now() / 1000, sh = -yaw * W * 0.06, sv = (pitch - 0.3) * H * 0.12;
+    dust.forEach(function (d) {
+      var x = ((d.x * W + sh * d.z) % W + W) % W, y = ((d.y * H + sv * d.z) % H + H) % H, a = 0.45 + 0.35 * Math.sin(t * (0.6 + d.z) + d.ph);
+      ctx.fillStyle = d.warm ? 'rgba(255,226,170,' + a.toFixed(2) + ')' : 'rgba(230,236,255,' + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(x, y, d.r * d.z, 0, Math.PI * 2); ctx.fill();
+      if (d.r > 1.4 && d.z > 0.8) { ctx.fillStyle = 'rgba(230,236,255,' + (a * 0.35).toFixed(2) + ')'; ctx.fillRect(x - 3, y - 0.3, 6, 0.6); ctx.fillRect(x - 0.3, y - 3, 0.6, 6); }   // 明るい星には小さな十字の光
+    });
   }
 
   function draw() {
     if (!cv || !model) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    T = document.body.classList.contains('field-page') ? PAPER : NIGHT;
-    var g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.5, Math.max(W, H) * 0.7);
-    g.addColorStop(0, T.bg0); g.addColorStop(1, T.bg1);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (T.paper) chart();
+    if (document.body.classList.contains('field-page')) cosmos();
+    else {
+      var g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.5, Math.max(W, H) * 0.7);
+      g.addColorStop(0, '#1f2558'); g.addColorStop(1, '#080a1a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
     var pos = model.pos, items = [];
     // 台座の円
-    ctx.strokeStyle = T.guide; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(232,195,114,.25)'; ctx.lineWidth = 1; ctx.beginPath();
     for (var i = 0; i <= 48; i++) { var a = i / 48 * Math.PI * 2, q = proj(Math.cos(a) * 3.8, 0, Math.sin(a) * 3.8); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
     ctx.stroke();
     // 段の高さの目印
     [1, 2, 3].forEach(function (t) {
       var pp = SL().concat([SL()[0]]).map(function (s) { var p = P(s); return proj(p[0] * 1.32, Y(t), p[1] * 1.32); });
-      ctx.strokeStyle = T.tier; ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(232,195,114,.18)'; ctx.setLineDash([4, 5]);
       ctx.beginPath(); pp.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.setLineDash([]);
     });
     // 柱
@@ -118,11 +140,11 @@ SR.tree3d = (function () {
           ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for (var i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
           if (kind === 'fill') {
             var gr = ctx.createLinearGradient(q[0].x, q[0].y, q[3].x, q[3].y);
-            var cc = T.paper ? deep(c, .85) : c; gr.addColorStop(0, rgba(cc, T.paper ? .62 : .75)); gr.addColorStop(1, rgba(cc, T.paper ? .32 : .45));
-            ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = rgba(T.paper ? deep(c, .55) : c, .9); ctx.lineWidth = 1; ctx.stroke();
+            gr.addColorStop(0, rgba(c, .75)); gr.addColorStop(1, rgba(c, .45));
+            ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = rgba(c, .9); ctx.lineWidth = 1; ctx.stroke();
           } else if (kind === 'glass') {
-            ctx.fillStyle = T.glassF + (hot ? .1 : .06) + ')'; ctx.fill(); ctx.strokeStyle = T.glassS + (hot ? .7 : .45) + ')'; ctx.lineWidth = 1; ctx.stroke();
-          } else { ctx.setLineDash([3, 5]); ctx.strokeStyle = rgba(T.paper ? deep(c, .55) : c, T.paper ? .3 : .25); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+            ctx.fillStyle = 'rgba(210,225,255,' + (hot ? .1 : .06) + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(210,225,255,' + (hot ? .7 : .45) + ')'; ctx.lineWidth = 1; ctx.stroke();
+          } else { ctx.setLineDash([3, 5]); ctx.strokeStyle = rgba(c, .25); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
         } });
       }
       for (var f = 0; f < 4; f++) {
@@ -133,13 +155,13 @@ SR.tree3d = (function () {
       }
       // 本の上限の線
       var capq = corners.concat([corners[0]]).map(function (k) { return proj(k[0], capH, k[1]); });
-      items.push({ z: capq[0].z + 0.5, fn: function () { ctx.strokeStyle = T.cap; ctx.lineWidth = 1.5; ctx.beginPath(); capq.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); } });
+      items.push({ z: capq[0].z + 0.5, fn: function () { ctx.strokeStyle = '#f2d48a'; ctx.lineWidth = 1.5; ctx.beginPath(); capq.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); } });
       // 台座の名前
       var base = proj(p[0] * 1.25, -0.05, p[1] * 1.25);
       items.push({ z: base.z - 5, fn: function () {
         ctx.font = '700 ' + Math.max(12, Math.min(26, base.s * 0.17)) + 'px "Shippori Mincho B1", serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = T.label(c); ctx.fillText((model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), base.x, base.y + 14);
-        ctx.font = Math.max(10, Math.min(18, base.s * 0.12)) + 'px sans-serif'; ctx.fillStyle = T.count; ctx.fillText(model.count[s], base.x, base.y + 28);
+        ctx.fillStyle = rgba(c, .95); ctx.fillText((model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), base.x, base.y + 14);
+        ctx.font = Math.max(10, Math.min(18, base.s * 0.12)) + 'px sans-serif'; ctx.fillStyle = '#b9bfe0'; ctx.fillText(model.count[s], base.x, base.y + 28);
       } });
     });
     // 線：前の技→次の技、組み合わせの星へは柱から光の線
@@ -152,12 +174,12 @@ SR.tree3d = (function () {
         var qa = proj(fr.p[0], fr.p[1], fr.p[2]), qb = proj(b[0], b[1], b[2]), lit = fr.lit;
         var ip = lit ? inkP(n.id) : 2;
         items.push({ z: (qa.z + qb.z) / 2 + 0.05, fn: function () {
-          ctx.strokeStyle = lit ? T.lit : fr.beam ? T.beam : T.dim; ctx.lineWidth = lit ? 2.2 : 1.2;
+          ctx.strokeStyle = lit ? 'rgba(242,212,138,.95)' : fr.beam ? 'rgba(143,224,208,.35)' : 'rgba(120,126,170,.45)'; ctx.lineWidth = lit ? 2.2 : 1.2;
           if (ip < 1) {   // インクの線：まだの点線の上に、先から少しずつ金の線をのばす。先にしずくの光
-            ctx.strokeStyle = T.dim; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
+            ctx.strokeStyle = 'rgba(120,126,170,.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
             if (ip > 0) { var e = 1 - Math.pow(1 - ip, 2), ex = qa.x + (qb.x - qa.x) * e, ey = qa.y + (qb.y - qa.y) * e;
-              ctx.strokeStyle = T.lit; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(ex, ey); ctx.stroke();
-              ctx.save(); ctx.shadowColor = T.glow; ctx.shadowBlur = 12; ctx.fillStyle = T.tip; ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+              ctx.strokeStyle = 'rgba(242,212,138,.95)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(ex, ey); ctx.stroke();
+              ctx.save(); ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 12; ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
             return;
           }
           ctx.setLineDash(lit ? [] : [3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
@@ -172,35 +194,34 @@ SR.tree3d = (function () {
       items.push({ z: q.z - 0.1, fn: function () {
         var ip = n.state === 'got' ? inkP(n.id) : 2;
         var r = q.s * (n.stat ? 0.07 : 0.12), front = q.z < 0.2 || model.sel === n.id, got = n.state === 'got' && ip >= 1, can = n.state === 'can' || (n.state === 'got' && ip < 1);
-        if (ip >= 1 && ip < 2) { var k2 = ip - 1; ctx.save(); ctx.strokeStyle = 'rgba(' + T.ring + ',' + (1 - k2) + ')'; ctx.lineWidth = 2.5 * (1 - k2) + 0.5; ctx.shadowColor = T.glow; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k2 * 4), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // 灯った瞬間に、金の輪が広がって消える
+        if (ip >= 1 && ip < 2) { var k2 = ip - 1; ctx.save(); ctx.strokeStyle = 'rgba(255,233,168,' + (1 - k2) + ')'; ctx.lineWidth = 2.5 * (1 - k2) + 0.5; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k2 * 4), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // 灯った瞬間に、金の輪が広がって消える
         var tw = can ? 0.5 + 0.5 * Math.sin(Date.now() / 260) : 0;
         ctx.save();
-        ctx.globalAlpha = n.state === 'lock' ? (T.paper ? 0.75 : 0.5) : 1;
-        if (got || can) { ctx.shadowColor = got ? T.gotGlow : T.canGlow; ctx.shadowBlur = (got ? 14 : 6 + tw * 10) * (T.paper ? 0.5 : 1); }
-        ctx.fillStyle = got ? (T.paper ? leaf(q.x, q.y, r) : T.gotF) : can ? T.canF : T.lockF;
-        ctx.strokeStyle = got ? T.gotS : can ? 'rgba(' + T.canS + ',' + (0.7 + tw * 0.3) + ')' : T.lockS; ctx.lineWidth = 1.5;
-        if (T.paper && !got && !can) ctx.setLineDash([2, 2]);   // まだの技は、鉛筆の下書きの点線
+        ctx.globalAlpha = n.state === 'lock' ? 0.5 : 1;
+        if (got || can) { ctx.shadowColor = got ? '#f2d48a' : '#ffd27a'; ctx.shadowBlur = got ? 14 : 6 + tw * 10; }
+        ctx.fillStyle = got ? '#f2d48a' : can ? '#3a4a8a' : '#2b2f55';
+        ctx.strokeStyle = got ? '#fff6dc' : can ? 'rgba(255,255,255,' + (0.7 + tw * 0.3) + ')' : '#6b6f90'; ctx.lineWidth = 1.5;
         ctx.beginPath();
         if (n.stat) ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         else { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * 0.3 : r; ctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } ctx.closePath(); }
-        ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.setLineDash([]);
+        ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
         if (n.combo) {   // 輪の数＝関わる体系の数-1
-          ctx.strokeStyle = got ? (T.paper ? T.cap : T.gotF) : T.combo; ctx.lineWidth = 1.2;
+          ctx.strokeStyle = got ? '#f2d48a' : 'rgba(143,224,208,.85)'; ctx.lineWidth = 1.2;
           for (var k = 1; k < n.combo.length; k++) { ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k * 0.3), 0, Math.PI * 2); ctx.stroke(); }
         }
-        if (model.sel === n.id) { ctx.strokeStyle = T.sel; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+        if (model.sel === n.id) { ctx.strokeStyle = '#8fb4ff'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
         ctx.globalAlpha *= front ? 1 : (got || can ? 0.6 : 0.18);
         var fs = Math.max(11, Math.min(20, q.s * 0.12)), ty = q.y + r + fs + 1;
         ctx.font = (got ? '700 ' : '') + fs + 'px sans-serif'; ctx.textAlign = 'center';
-        ctx.lineWidth = 3; ctx.strokeStyle = T.halo; ctx.strokeText(n.label || n.id, q.x, ty);
-        ctx.fillStyle = got ? T.tGot : can ? T.tCan : T.tLock; ctx.fillText(n.label || n.id, q.x, ty);
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,26,.85)'; ctx.strokeText(n.label || n.id, q.x, ty);
+        ctx.fillStyle = got ? '#f6e2a8' : can ? '#ffffff' : '#a9aed0'; ctx.fillText(n.label || n.id, q.x, ty);
         ctx.restore();
       } });
     });
     items.sort(function (a, b) { return b.z - a.z; });
     items.forEach(function (it) { it.fn(); });
     if (focusSys) {
-      ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.textAlign = 'left'; ctx.fillStyle = T.focus;
+      ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#f6e2a8';
       ctx.fillText(focusSys + 'の柱（ダブルクリックで戻る）', 10, 20);
     }
   }
