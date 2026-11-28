@@ -1694,6 +1694,9 @@ body.field-page .stinfo dt.hp{color:#3c7a2c}body.field-page .stinfo dt.k{color:#
 /* 小さい説明文・見出しの金文字を墨に（技の書の3Dの窓の中は夜空のまま） */
 body.field-page #title .mbody .small,body.field-page #title .mbody .dvnote{color:var(--paper-sub)}
 body.field-page #title .mbody .cbox .small{color:#cdbb95}
+/* 技の書の3Dの窓：夜空 → 羊皮紙の星図（2026-11-28 案5・provisional。中の絵は tree3d.js の PAPER） */
+body.field-page .cbox.t3{background:#ecdcb6;border:1px solid #a8865a;box-shadow:inset 0 0 0 3px rgba(246,236,210,.7),inset 0 0 0 4px rgba(154,110,48,.45),0 2px 6px rgba(90,60,20,.22)}
+body.field-page #title .mbody .cbox.t3 .small{color:var(--paper-sub)}
 body.field-page #pg-items .mbody>*>b,body.field-page #pg-items .mbody b:not(.cu){color:#3a2412}
 body.field-page #title .mbody .cu{color:#9a4e14}
 /* アイテムの札・素材の札：紺 → 紙の札 */
@@ -1924,7 +1927,7 @@ body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:
 <script src="js/loadout.js?v=4455121"></script>
 <script src="js/sound.js?v=4455121"></script>
 <script src="js/fx.js?v=4455121"></script>
-<script src="js/tree3d.js?v=4455121"></script>
+<script src="js/tree3d.js?v=s5a"></script>
 <script src="js/tex.js?v=4455121"></script>
 <script src="js/ui.js?v=4455121"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
