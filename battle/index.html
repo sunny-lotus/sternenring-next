@@ -1697,6 +1697,34 @@ body.field-page #title .mbody .cbox .small{color:#cdbb95}
 /* 技の書の3Dの窓：夜空 → 羊皮紙の星図（2026-11-28 案5・provisional。中の絵は tree3d.js の PAPER） */
 body.field-page .cbox.t3{background:#ecdcb6;border:1px solid #a8865a;box-shadow:inset 0 0 0 3px rgba(246,236,210,.7),inset 0 0 0 4px rgba(154,110,48,.45),0 2px 6px rgba(90,60,20,.22)}
 body.field-page #title .mbody .cbox.t3 .small{color:var(--paper-sub)}
+/* 技の札の「最初から」「覚えた」：うすい緑は紙の上で読めなかった → 緑の墨の小さな判子（2026-11-28） */
+body.field-page .node .st{color:#2f6b3a;font-weight:700;align-self:flex-start;border:1.5px solid rgba(47,107,58,.75);border-radius:3px;padding:0 6px;transform:rotate(-3deg);background:rgba(255,255,255,.25)}
+body.field-page .node .why,body.field-page .crow span{color:#9a4e14}
+body.field-page .crow.got span{color:#2f6b3a;font-weight:700}
+body.field-page .node.got{border-color:#5f9a68;background:rgba(80,150,90,.14)}
+/* 平面で見る技の書も羊皮紙の星図に（2026-11-28 案5 の続き・provisional）：茶のインクの線、金の箔の星、まだの技は鉛筆の点線 */
+body.field-page .cbox.flat{background:radial-gradient(ellipse at 50% 40%,#f6ecd2,#dcc79c);border:1px solid #a8865a;box-shadow:0 2px 6px rgba(90,60,20,.22)}
+body.field-page .cbox.flat .cst .band{fill:rgba(255,250,235,.18);stroke:rgba(110,74,36,.28)}
+body.field-page .cbox.flat .cst .bt{fill:#7a5418}
+body.field-page .cbox.flat .cst .glass{fill:rgba(150,110,60,.06);stroke:rgba(110,74,36,.4)}
+body.field-page .cbox.flat .cst .capl{stroke:#9a6a1c}
+body.field-page .cbox.flat .cst .root path{stroke:#9a6a1c}
+body.field-page .cbox.flat .cst .root .rn{fill:#5a3a12}
+body.field-page .cbox.flat .cst .root.fav .rn{fill:#9a4e14}
+body.field-page .cbox.flat .cst .root .rc{fill:#6b5a42}
+body.field-page .cbox.flat .cst .cl{stroke:rgba(96,84,70,.5)}
+body.field-page .cbox.flat .cst .cl.lit{stroke:#a8741e;filter:none}
+body.field-page .cbox.flat .cst .cl.beam{stroke:rgba(52,120,110,.45)}
+body.field-page .cbox.flat .cst .cl.beam.lit{stroke:#a8741e}
+body.field-page .cbox.flat .cn text{fill:#3b2a1a;paint-order:stroke;stroke:rgba(248,240,220,.9);stroke-width:3px}
+body.field-page .cbox.flat .cn path,body.field-page .cbox.flat .cn circle:not(.hit):not(.ring){fill:rgba(246,236,210,.6);stroke:#9a8a74;stroke-dasharray:2 2}
+body.field-page .cbox.flat .cn.got path,body.field-page .cbox.flat .cn.got circle:not(.hit):not(.ring){fill:#d9a441;stroke:#6e4a12;stroke-dasharray:none;filter:drop-shadow(0 0 2px rgba(217,164,65,.7))}
+body.field-page .cbox.flat .cn.got text{fill:#6e4a12;font-weight:700}
+body.field-page .cbox.flat .cn.can path,body.field-page .cbox.flat .cn.can circle:not(.hit):not(.ring){fill:#f6ecd2;stroke:#7a5418;stroke-dasharray:none}
+body.field-page .cbox.flat .cn.lock{opacity:.75}
+body.field-page .cbox.flat .cn .ring{stroke:#b03a2e}
+body.field-page .cbox.flat .cn .cring{stroke:#34786e}
+body.field-page .cbox.flat .cn.got .cring{stroke:#9a6a1c}
 body.field-page #pg-items .mbody>*>b,body.field-page #pg-items .mbody b:not(.cu){color:#3a2412}
 body.field-page #title .mbody .cu{color:#9a4e14}
 /* アイテムの札・素材の札：紺 → 紙の札 */
