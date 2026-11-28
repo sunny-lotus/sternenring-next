@@ -126,6 +126,26 @@
   /* メニューは本をひらくように出る（2026-11-26 夜 サニー「メニューは本を開く感じで出てくる」） */
   #battle-overlay.status { animation: book-open .45s cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
   @keyframes book-open { from { transform: perspective(1600px) rotateY(-70deg) scaleX(.9); opacity: .2; } to { transform: perspective(1600px) rotateY(0) scaleX(1); opacity: 1; } }
+  /* 革の表紙が開く・閉じる（2026-11-28 案3・provisional）：ボタン・Tab・M で開くときだけ。めくって開くとき（curlopen）は使わない。
+     表紙は左のはしを軸に、手前へ回って左へ去る。閉じるときは逆に戻ってきて、ぱたんと閉じる */
+  #battle-overlay.status.covered { animation: none; }
+  #battle-overlay.status.covered iframe { animation: none; }
+  #battle-overlay.status.covered.closing { animation: cover-fade .12s linear .42s forwards; }
+  #battle-overlay.status.covered.closing iframe { animation: none; }
+  @keyframes cover-fade { to { opacity: 0; } }
+  #battle-overlay .bcover { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: 0 50%; transform-style: preserve-3d; animation: cover-open .72s cubic-bezier(.5,.05,.3,1) .06s both; }
+  #battle-overlay .bcover.shut { animation: cover-shut .42s cubic-bezier(.55,0,.7,.4) both; }
+  #battle-overlay .bcover > i { position: absolute; inset: 0; backface-visibility: hidden; }
+  #battle-overlay .bcover .face { border-radius: 0 12px 12px 0;
+    background: linear-gradient(90deg, rgba(0,0,0,.45) 0, rgba(0,0,0,0) 28px, rgba(255,220,170,.06) 34px, rgba(0,0,0,0) 46px),
+      radial-gradient(ellipse at 42% 36%, #6e4226 0%, #4a2a16 55%, #2a170b 100%); }
+  #battle-overlay .bcover .face::before { content: ''; position: absolute; inset: 22px 22px 22px 52px; border: 2px solid #b8893a; border-radius: 6px; box-shadow: inset 0 0 0 5px rgba(0,0,0,0), inset 0 0 0 6px rgba(184,137,58,.55), 0 0 0 1px rgba(0,0,0,.35); }
+  #battle-overlay .bcover .face::after { content: 'STERNENRING'; position: absolute; left: calc(50% + 15px); top: 50%; transform: translate(-50%, -50%); width: min(46vh, 300px); aspect-ratio: 1; border-radius: 50%;
+    border: 3px double #c99a45; display: grid; place-items: center; color: #d8ad5a; font: 600 clamp(11px, 2.6vh, 20px)/1 "Shippori Mincho B1", serif; letter-spacing: .2em; text-indent: .2em; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+  #battle-overlay .bcover .inside { transform: rotateY(180deg); border-radius: 12px 0 0 12px; background: linear-gradient(270deg, rgba(60,30,10,.35), rgba(60,30,10,0) 40px), url(assets/ui/menu/paper.webp) 0 0 / 384px 384px, #e9dab8; }
+  @keyframes cover-open { 0% { transform: rotateY(0); filter: brightness(1); } 55% { filter: brightness(1.15); } 100% { transform: rotateY(-178deg); filter: brightness(.6); } }
+  @keyframes cover-shut { 0% { transform: rotateY(-178deg); filter: brightness(.6); } 100% { transform: rotateY(0); filter: brightness(1); } }
+  @media (prefers-reduced-motion: reduce) { #battle-overlay .bcover { display: none; } }
   body.touch-ui #dev-toggle { opacity: .28; font-size: 10px; padding: 2px 6px; } /* 開発だけ小さく薄く（2026-11-26 夜 サニー「開発ボタンだけ、小さく、薄く」） */
   /* 横向きで遊ぶ（2026-11-26 夜 サニー「基本横にしたい画面をスマホでも」）：指で触る画面を縦に持っているときは「横にしてね」。Android は全画面のとき横に固定している */
   #rotate { display: none; position: fixed; inset: 0; z-index: 200; background: #1b1a22; color: #efe7d4; flex-direction: column; align-items: center; justify-content: center; gap: 22px; font: 18px/1.6 "Shippori Mincho B1", serif; letter-spacing: .1em; }
