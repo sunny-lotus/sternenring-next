@@ -107,6 +107,13 @@ SR.tree3d = (function () {
     });
   }
 
+  // 点線を、星くずの粒の列に（サニー「点線 技の書 おしゃれにしたい」2026-11-28・provisional）
+  // 丸い粒（長さ0の破線＋丸い端）。flow>0 なら粒が線にそって流れる（次に覚えられる技へ、光が向かう）
+  function dots(pts, col, w, gap, flow) {
+    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([0, gap]); ctx.lineWidth = w; ctx.strokeStyle = col;
+    if (flow) ctx.lineDashOffset = -(Date.now() / 1000 * flow) % gap;
+    ctx.beginPath(); pts.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.restore();
+  }
   function draw() {
     if (!cv || !model) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -123,10 +130,11 @@ SR.tree3d = (function () {
     for (var i = 0; i <= 48; i++) { var a = i / 48 * Math.PI * 2, q = proj(Math.cos(a) * 3.8, 0, Math.sin(a) * 3.8); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
     ctx.stroke();
     // 段の高さの目印
+    // 段の高さ：星の粒の、ゆっくり回る軌道の輪（初級・中級・上級）
     [1, 2, 3].forEach(function (t) {
-      var pp = SL().concat([SL()[0]]).map(function (s) { var p = P(s); return proj(p[0] * 1.32, Y(t), p[1] * 1.32); });
-      ctx.strokeStyle = 'rgba(232,195,114,.18)'; ctx.setLineDash([4, 5]);
-      ctx.beginPath(); pp.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.setLineDash([]);
+      var R = D * 1.32 * Math.SQRT2, rot = Date.now() / 1000 * 0.05 * (t % 2 ? 1 : -1), pp = [];
+      for (var i = 0; i <= 72; i++) { var a = rot + i / 72 * Math.PI * 2; pp.push(proj(Math.cos(a) * R, Y(t), Math.sin(a) * R)); }
+      dots(pp, 'rgba(232,195,114,' + (0.16 + t * 0.06) + ')', 1.6, 7, 0);
     });
     // 柱
     SL().forEach(function (s) {
@@ -159,7 +167,7 @@ SR.tree3d = (function () {
       items.push({ z: mid.z + 0.6, fn: function () {
         ctx.save();
         // 上限より上：まだ本で開いていない高さ。点の線だけ
-        if (TOP > capH) { var g0 = proj(p[0], capH, p[1]), g1 = proj(p[0], TOP, p[1]); ctx.setLineDash([2, 5]); ctx.strokeStyle = rgba(c, .3); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); }
+        if (TOP > capH) { var g0 = proj(p[0], capH, p[1]), g1 = proj(p[0], TOP, p[1]); dots([g0, g1], rgba(c, .4), 1.8, 6, 3); }
         // 本で開いた高さ：淡いガラスの筒
         if (capH > fillH) { band(fillH, capH, 0.9, [[0, 'rgba(210,225,255,0)'], [0.5, 'rgba(210,225,255,' + (hot ? .16 : .09) + ')'], [1, 'rgba(210,225,255,0)']]);
           [-1, 1].forEach(function (sd) { var a = proj(p[0], fillH, p[1]), b = proj(p[0], capH, p[1]); ctx.strokeStyle = 'rgba(210,225,255,' + (hot ? .55 : .3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x + sd * PW * .9 * a.s, a.y); ctx.lineTo(b.x + sd * PW * .9 * b.s, b.y); ctx.stroke(); }); }
@@ -200,13 +208,17 @@ SR.tree3d = (function () {
         items.push({ z: (qa.z + qb.z) / 2 + 0.05, fn: function () {
           ctx.strokeStyle = lit ? 'rgba(242,212,138,.95)' : fr.beam ? 'rgba(143,224,208,.35)' : 'rgba(120,126,170,.45)'; ctx.lineWidth = lit ? 2.2 : 1.2;
           if (ip < 1) {   // インクの線：まだの点線の上に、先から少しずつ金の線をのばす。先にしずくの光
-            ctx.strokeStyle = 'rgba(120,126,170,.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
+            dots([qa, qb], 'rgba(170,178,230,.5)', 1.8, 6, 0);
             if (ip > 0) { var e = 1 - Math.pow(1 - ip, 2), ex = qa.x + (qb.x - qa.x) * e, ey = qa.y + (qb.y - qa.y) * e;
               ctx.strokeStyle = 'rgba(242,212,138,.95)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(ex, ey); ctx.stroke();
               ctx.save(); ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 12; ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(ex, ey, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
             return;
           }
-          ctx.setLineDash(lit ? [] : [3, 4]); ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); ctx.setLineDash([]);
+          if (lit) { ctx.beginPath(); ctx.moveTo(qa.x, qa.y); ctx.lineTo(qb.x, qb.y); ctx.stroke(); return; }
+          // まだの線：星くずの粒。次に覚えられる技へは、明るい粒が流れていく
+          var nx = n.state === 'can';
+          if (nx) { ctx.save(); ctx.shadowColor = fr.beam ? '#8fe0d0' : '#ffe9a8'; ctx.shadowBlur = 6; dots([qa, qb], fr.beam ? 'rgba(160,236,222,.9)' : 'rgba(255,236,190,.9)', 2.4, 9, 10); ctx.restore(); }
+          else dots([qa, qb], fr.beam ? 'rgba(143,224,208,.38)' : 'rgba(170,178,230,.42)', 1.7, 6, 0);
         } });
       });
     });
@@ -233,7 +245,9 @@ SR.tree3d = (function () {
           ctx.strokeStyle = got ? '#f2d48a' : 'rgba(143,224,208,.85)'; ctx.lineWidth = 1.2;
           for (var k = 1; k < n.combo.length; k++) { ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k * 0.3), 0, Math.PI * 2); ctx.stroke(); }
         }
-        if (model.sel === n.id) { ctx.strokeStyle = '#8fb4ff'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+        if (model.sel === n.id) {   // 選んだ星：回る粒の輪と、外の細い輪
+          var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = Date.now() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
+          dots(pr, '#bcd2ff', 2.2, 5, 0); ctx.strokeStyle = 'rgba(188,210,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q.x, q.y, ra + 4, 0, Math.PI * 2); ctx.stroke(); }
         ctx.globalAlpha *= front ? 1 : (got || can ? 0.6 : 0.18);
         var fs = Math.max(11, Math.min(20, q.s * 0.12)), ty = q.y + r + fs + 1;
         ctx.font = (got ? '700 ' : '') + fs + 'px sans-serif'; ctx.textAlign = 'center';

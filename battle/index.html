@@ -220,7 +220,7 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .cst .bt{fill:#e8c372;font-size:14px;letter-spacing:.1em}.cst .bt.off{fill:#6b6f90}
 .cst .root path{fill:none;stroke:#8a6a2a;stroke-width:2}
 .cst .glass{fill:rgba(200,220,255,.06);stroke:rgba(200,220,255,.3);stroke-width:1}
-.cst .capl{stroke:#f2d48a;stroke-width:1.5;stroke-dasharray:4 3}
+.cst .capl{stroke:#f2d48a;stroke-width:2;stroke-dasharray:0 5;stroke-linecap:round}
 .cst .cl.beam{stroke:rgba(143,224,208,.4)}
 .cst .cl.beam.lit{stroke:#f2d48a}
 #devBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px;margin-top:6px}
@@ -238,7 +238,7 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .cst .root .rn{fill:#f6e2a8;font-size:17px;text-anchor:middle;letter-spacing:.15em;font-family:"Shippori Mincho B1",serif}
 .cst .root.fav .rn{fill:#ffd27a}
 .cst .root .rc{fill:#b9bfe0;font-size:11px;text-anchor:middle}
-.cst .cl{stroke:#5d6390;stroke-width:1.5;stroke-dasharray:4 4}
+.cst .cl{stroke:#8f96c8;stroke-width:2;stroke-dasharray:0 6;stroke-linecap:round;opacity:.8}
 .cst .cl.lit{stroke:#f2d48a;stroke-width:2.2;stroke-dasharray:none;filter:drop-shadow(0 0 3px #f2d48a)}
 .cn{cursor:pointer}
 .cn .hit{fill:transparent}
@@ -249,7 +249,7 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .cn.can path,.cn.can circle:not(.hit):not(.ring){fill:#3a4a8a;stroke:#fff;animation:twinkle 1.6s ease-in-out infinite}
 .cn.can text{fill:#fff}
 .cn.lock{opacity:.55}
-.cn .ring{fill:none;stroke:#8fb4ff;stroke-width:1.5;stroke-dasharray:3 3}
+.cn .ring{fill:none;stroke:#bcd2ff;stroke-width:2.2;stroke-dasharray:0 5;stroke-linecap:round;animation:ringspin 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes ringspin{to{transform:rotate(360deg)}}
 .cn .cring{fill:none;stroke:#8fe0d0;stroke-width:1.2;opacity:.8}
 .cn.got .cring{stroke:#f2d48a}
 @keyframes twinkle{50%{stroke:#ffd27a;filter:drop-shadow(0 0 6px #ffd27a)}}
@@ -1948,7 +1948,7 @@ body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:
 <script src="js/loadout.js?v=4455121"></script>
 <script src="js/sound.js?v=4455121"></script>
 <script src="js/fx.js?v=4455121"></script>
-<script src="js/tree3d.js?v=c2a"></script>
+<script src="js/tree3d.js?v=d1a"></script>
 <script src="js/tex.js?v=4455121"></script>
 <script src="js/ui.js?v=4455121"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
