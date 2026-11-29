@@ -25,6 +25,32 @@ book = {
   'ending': {'who': '鍵番', 'text': ob['ending'].split('『', 1)[1].rstrip('』')},
   'skill': ob['skill'],
 }
-out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book]}
+book['draw'] = 'keys'; book['shelf'] = '鍵棚（さわると拡大）'; book['author'] = '本室の作例（BOOK-PUZZLE-EXAMPLES book_observe）'
+
+# Claude が作った二冊目（2026-11-30。作例の「探し絵＋人物の証言」の型を手本に、別の内容で。本の中の練習問題で、正本の世界・人物・技にはつながない）
+sorting = {
+  'id': 'sorting', 'status': 'provisional', 'author': 'Claude（BOOK-PUZZLE-PRODUCTION の許可の範囲で自作）',
+  'title': '郵便係の仕分け帳', 'type': '探し絵＋人物の証言', 'draw': 'letters', 'shelf': '仕分け台（さわると拡大）',
+  'opening': {'who': '郵便係', 'text': '宛名がにじんで読めない手紙がある。見ていた三人の話から、一通だけ選んでほしい。'},
+  'witnesses': [{'id': 'w1', 'who': '配達の子', 'text': '封に押してあったのは、星の形だったよ。', 'clue': 'star'},
+                {'id': 'w2', 'who': '窓口の人', 'text': '角が一つ、折れていたね。', 'clue': 'fold'},
+                {'id': 'w3', 'who': '待っていた客', 'text': 'ひもで十字に結んであったはずです。', 'clue': 'tie'}],
+  'traits': {'star': {'field': 'seal', 'value': 'star', 'label': '封が星の形'},
+             'fold': {'field': 'fold', 'value': True, 'label': '角が一つ折れている'},
+             'tie': {'field': 'tie', 'value': True, 'label': 'ひもで十字に結んである'}},
+  'objects': [{'id': 'l1', 'label': '手紙1', 'seal': 'star', 'fold': True, 'tie': False},
+              {'id': 'l2', 'label': '手紙2', 'seal': 'circle', 'fold': True, 'tie': True},
+              {'id': 'l3', 'label': '手紙3', 'seal': 'star', 'fold': False, 'tie': True},
+              {'id': 'l4', 'label': '手紙4', 'seal': 'circle', 'fold': False, 'tie': False},
+              {'id': 'l5', 'label': '手紙5', 'seal': 'star', 'fold': True, 'tie': True},
+              {'id': 'l6', 'label': '手紙6', 'seal': 'circle', 'fold': True, 'tie': False}],
+  'answer': {'target': 'l5', 'requiredClues': ['star', 'fold', 'tie']},
+  'wrong': '話に合う所はあるけれど、ぜんぶではない。三人の話を一つずつ当てはめてみよう。',
+  'needMore': 'まだ聞いていない話がある。三人の話をそろえてから選ぼう。',
+  'hints': ['封、角、ひも。話と一つずつ比べよう。', '星の封の手紙は三通ある。角とひもも見よう。', '星の封・折れた角・十字のひも。三つとも合う一通を探そう。'],
+  'ending': {'who': '郵便係', 'text': '合っている。宛名が消えても、手がかりは残っているものだね。'},
+  'skill': {'id': 'preview_sorting', 'name': '仕分けの心得（仮）', 'learning': 'いくつかの手がかりを重ねて、一つにしぼる。'},
+}
+out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))

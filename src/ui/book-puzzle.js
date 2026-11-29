@@ -25,17 +25,27 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     if (k.cloth) g.push(`<path d="M-4,-12 L-16,-24 L-9,-26 L-2,-15 L5,-27 L12,-24 L3,-12 Z" fill="#fbfaf4" stroke="${ink}" stroke-width="1.2"/>`);
     return `<g transform="translate(${x},${y}) scale(${s})">${g.join('')}</g>`;
   }
+  /** 手紙の絵（封の形・折れた角・十字のひもを、形で描き分ける。二冊目「郵便係の仕分け帳」） @param {any} l @param {number} x @param {number} y @param {number} s */
+  function letterSvg(l, x, y, s) {
+    const g = [], ink = '#3a2c1e';
+    g.push(l.fold ? '<path d="M-20,-28 L12,-28 L20,-20 L20,28 L-20,28 Z" fill="#fbf6e8" stroke="' + ink + '" stroke-width="1.4"/><path d="M12,-28 L12,-20 L20,-20 Z" fill="#d9c7a4" stroke="' + ink + '" stroke-width="1.2"/>' : '<rect x="-20" y="-28" width="40" height="56" fill="#fbf6e8" stroke="' + ink + '" stroke-width="1.4"/>');
+    if (l.tie) g.push('<line x1="0" y1="-28" x2="0" y2="28" stroke="#8a6a3a" stroke-width="2.4"/><line x1="-20" y1="0" x2="20" y2="0" stroke="#8a6a3a" stroke-width="2.4"/>');
+    if (l.seal === 'star') g.push('<path d="M0,-9 L2.6,-3 L9,-2.8 L4,1.4 L5.6,8 L0,4.4 L-5.6,8 L-4,1.4 L-9,-2.8 L-2.6,-3 Z" fill="#9a3a2a" stroke="' + ink + '" stroke-width="1"/>');
+    else g.push('<circle cx="0" cy="0" r="7.5" fill="#9a3a2a" stroke="' + ink + '" stroke-width="1"/>');
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' + g.join('') + '</g>';
+  }
+  const objSvg = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ sc) => (cur.draw === 'letters' ? letterSvg(o, x, y + 18, sc) : keySvg(o, x, y, sc));
   /** 人の仮の絵（頭と体と名札） @param {string} id @param {string} name @param {number} x @param {number} y @param {string} col @param {boolean} done */
   const person = (id, name, x, y, col, done, tw = ((name.length + (done ? 2 : 0)) * 9.8 + 10)) => `<g class="hit" data-who="${esc(id)}" transform="translate(${x},${y})"><rect x="-26" y="-34" width="52" height="92" fill="transparent"/>` +
     `<circle cx="0" cy="-18" r="12" fill="#e9d6bd" stroke="#3a2c1e" stroke-width="1.5"/><path d="M-17,40 L-12,-4 Q0,-9 12,-4 L17,40 Z" fill="${col}" stroke="#3a2c1e" stroke-width="1.5"/>` +
     `<rect x="${-tw / 2}" y="44" width="${tw}" height="15" rx="3" fill="#fffaf0" stroke="#7a5a36" stroke-width="1"/><text x="0" y="55" font-size="9.5" text-anchor="middle" fill="#3a2c1e">${esc(name)}${done ? '・済' : ''}</text></g>`;
   function scene() {
     const s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
-    const keys = cur.objects.map((k, i) => { const x = 62 + i * 55, y = 200; return `<g class="hit${sel === k.id ? ' sel' : ''}" data-key="${esc(k.id)}"><rect x="${x - 24}" y="${y - 34}" width="48" height="96" rx="4" fill="${sel === k.id ? 'rgba(201,162,94,.35)' : 'transparent'}"/>${keySvg(k, x, y, 0.9)}<text x="${x}" y="${y + 64}" font-size="10" text-anchor="middle" fill="#3a2c1e">${esc(k.label)}</text></g>`; }).join('');
-    const ppl = [person('keeper', '鍵番', 205, 70, '#6a7a8a', false), ...cur.witnesses.map((w, i) => person(w.id, w.who, [60, 290, 350][i], [74, 64, 98][i], ['#8a6a4a', '#5a6a4a', '#7a5a6a'][i], heard.has(w.id)))].join('');
+    const keys = cur.objects.map((k, i) => { const x = 62 + i * 55, y = 200; return `<g class="hit${sel === k.id ? ' sel' : ''}" data-key="${esc(k.id)}"><rect x="${x - 24}" y="${y - 34}" width="48" height="96" rx="4" fill="${sel === k.id ? 'rgba(201,162,94,.35)' : 'transparent'}"/>${objSvg(k, x, y, 0.9)}<text x="${x}" y="${y + 64}" font-size="10" text-anchor="middle" fill="#3a2c1e">${esc(k.label)}</text></g>`; }).join('');
+    const ppl = [person('keeper', cur.opening.who, 205, 70, '#6a7a8a', false), ...cur.witnesses.map((w, i) => person(w.id, w.who, [60, 290, 350][i], [74, 64, 98][i], ['#8a6a4a', '#5a6a4a', '#7a5a6a'][i], heard.has(w.id)))].join('');
     return `<svg viewBox="0 0 400 300" class="bp-scene" aria-label="場面の絵（仮）"><rect width="400" height="300" fill="#efe3c8"/>` +
       `<rect x="20" y="150" width="360" height="120" rx="6" fill="#c9a77a" stroke="#7a5a36" stroke-width="2"/><rect x="28" y="158" width="344" height="104" rx="4" fill="#b8956a" opacity=".5"/>` +
-      `<text x="200" y="146" font-size="10" text-anchor="middle" fill="#7a5a36">鍵棚（さわると拡大）</text>${ppl}${keys}</svg>`;
+      `<text x="200" y="146" font-size="10" text-anchor="middle" fill="#7a5a36">${esc(cur.shelf || '')}</text>${ppl}${keys}</svg>`;
   }
   function side() {
     const s = bookState(cur, F());
@@ -47,8 +57,8 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     }
     const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (s.heard.length ? `<h3>聞いた話</h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${esc(w.text)}」</li>`).join('')}</ul>` : '<p class="bp-rest">絵の中の人にさわると、話が聞ける。</p>');
     const k = sel && cur.objects.find((/** @type {any} */ o) => o.id === sel);
-    const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom"><svg viewBox="-40 -40 80 120">${keySvg(k, 0, 0, 1)}</svg><ul class="bp-list">` +
-      Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : '<p class="bp-rest">鍵にさわると、大きく見られる。</p>';
+    const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom"><svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg><ul class="bp-list">` +
+      Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.draw === 'letters' ? '手紙' : '鍵'}にさわると、大きく見られる。</p>`;
     return talk + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
       '<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button></div>';
   }

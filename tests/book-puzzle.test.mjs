@@ -30,3 +30,11 @@ test('観察帳：話を聞くまでは正しい鍵でも解けない。まち�
   assert.ok(!('skill.preview_observation' in (choose(b, flags, 'k1').set || {})), '技は一度だけ');
   assert.ok(fits(b, b.objects[0], 'round') && !fits(b, b.objects[2], 'round'));
 });
+
+test('仕分け帳（Claude の自作）：三人の話をそろえて手紙5で解け、ほかの手紙はまちがい', () => {
+  const b = B.books.find((x) => x.id === 'sorting'), flags = {};
+  for (const w of b.witnesses) flags['book.sorting.heard.' + w.id] = true;
+  for (const o of b.objects) if (o.id !== 'l5') assert.equal(choose(b, flags, o.id).say, b.wrong, o.id);
+  const r = choose(b, flags, 'l5'); assert.ok(r.ok); assert.ok(r.set['skill.preview_sorting']);
+  for (const c of Object.keys(b.traits)) assert.ok(b.objects.filter((o) => fits(b, o, c)).length >= 2, c + ' だけでは決まらない（重ねる意味がある）');
+});
