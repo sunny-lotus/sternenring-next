@@ -311,6 +311,15 @@ async function boot() {
       if (box) { box.style.clipPath = ''; if (open) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); else { const c = statusUi; if (c) { statusUi = null; c.remove(); setTimeout(makeSpare, 600); } } } /* めくりきったら紙の音。もどしたら音を出さずに消す */ /* curlopen は外さない：外すと本をひらく動きがもう一度流れた（2026-11-26 夜 サニー「めくったときに、前のモーションが残ってる」） */ else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
     curlAnim = requestAnimationFrame(step);
   };
+  const curlOpen = () => { // 右下の角から紙をめくってメニューを開く（指でめくるのと同じ見え方。コントローラーの Start 用）
+    if (curlBox || statusUi || field.state.message || battleUi || intro.blocking) return;
+    openStatus(undefined, true); if (!statusUi) return;
+    curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back');
+    const W = window.innerWidth, H = window.innerHeight, t0 = performance.now(), dur = 240, to = { x: W * 0.45, y: H * 0.72 };
+    cancelAnimationFrame(curlAnim); curl(W - 3, H - 3);
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / dur), e = k * k; curl(W + (to.x - W) * e, H + (to.y - H) * e); if (k < 1) curlAnim = requestAnimationFrame(step); else curlEnd(true); };
+    curlAnim = requestAnimationFrame(step);
+  };
   // タップした所に小さな光の輪（押せたことが分かるように。2026-11-29）
   const tapRing = (/** @type {number} */ x, /** @type {number} */ y) => { const r = document.createElement('i'); r.className = 'tap-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 500); };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
@@ -648,7 +657,7 @@ async function boot() {
   // パソコンは Tab でもメニューを開く・閉じる（2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」）。M でも開く。メニューの中で押した Tab・M は、メニューの側から閉じる合図が来る
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else if (!battleUi && !field.state.message) openStatus(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else if (!battleUi && !field.state.message) { if (/** @type {any} */ (e).srPad) curlOpen(); else openStatus(); } return; } // コントローラーの Start は、指でめくるのと同じ紙めくりで開く（2026-11-30 サニー「コントローラーでメニューを開くと見え方が違う、めくるようにして欲しい」）
     if (e.key === 'm' || e.key === 'M') openStatus();
   });
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」

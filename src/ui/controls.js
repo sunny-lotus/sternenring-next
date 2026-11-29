@@ -196,7 +196,7 @@ export function padPressed(gp, dead = 0.5) {
 /** @param {{ getPads?: () => any[], send?: (type: string, k: {key:string,code:string}, repeat: boolean) => void, inner?: () => boolean }} [o] */
 export function bindGamepad(o = {}) {
   const getPads = o.getPads ?? (() => (navigator.getGamepads ? [...navigator.getGamepads()] : []));
-  const send = o.send ?? ((type, k, repeat) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(type, { key: k.key, code: k.code, repeat, bubbles: true, cancelable: true })));
+  const send = o.send ?? ((type, k, repeat) => { const ev = new KeyboardEvent(type, { key: k.key, code: k.code, repeat, bubbles: true, cancelable: true }); /** @type {any} */ (ev).srPad = true; (document.activeElement || document.body).dispatchEvent(ev); }); // srPad：パッドから来たキー（メニューを紙をめくって開くため。2026-11-30）
   const inner = o.inner ?? (() => typeof document !== "undefined" && (!!document.querySelector("#battle-overlay") || document.activeElement?.tagName === "IFRAME"));
   /** @type {Map<number, number>} 押しているボタン → 次にくり返す時刻 */ const held = new Map();
   let raf = 0;

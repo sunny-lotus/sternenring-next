@@ -1759,6 +1759,10 @@ body.field-page #title .mpage .mbody{box-shadow:1px 1px 0 #efe0bf,2px 2px 0 #b89
 /* しおりの札：さわると、本からしおりを引き出すように左へすっと出て、少し戻る（ばねの動き。昼の案4の軽い版・provisional）。札の後ろに、本へつながるリボンの根元 */
 body.field-page .rcmd{transition:transform .32s cubic-bezier(.34,1.56,.64,1),filter .12s}
 body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:translateX(-12px)}
+/* 2026-11-30 サニー「メニューにカーソルを合わせた時の見え方変」：水色の四角い枠（戦闘の試作のキー操作の印）と、左へ12ずれる動きをやめ、札は動かさず、明るい札の絵＋金色の光で選んだことを見せる。メニューの中のほかの選べる物も、水色ではなく金の細い線に */
+body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:none;outline:none;background-size:100% 100%;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(255,214,120,.95)) drop-shadow(0 0 8px rgba(230,170,60,.6))}
+body.field-page.kbd [data-nav].focus:not(.rcmd){outline:2px solid #c99a3a;outline-offset:2px}
+body.field-page .rcmd:focus-visible{outline:none}
 body.field-page .rcmd::after{content:'';position:absolute;right:-10px;top:34%;width:16px;height:32%;background:linear-gradient(90deg,#8a2a22,#6a1c16);box-shadow:inset 0 1px 0 rgba(255,200,180,.35),0 1px 2px rgba(60,20,10,.4);z-index:-1;transition:width .32s cubic-bezier(.34,1.56,.64,1),right .32s cubic-bezier(.34,1.56,.64,1)}
 body.field-page .rcmd:hover::after,body.field-page .rcmd.focus::after{width:28px;right:-22px}
 body.calm-motion .rcmd,body.calm-motion #title .mbody .btn{transition:none!important}
@@ -2028,7 +2032,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3c"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p1s"></script>
+<script src="js/ui.js?v=p1u"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>
