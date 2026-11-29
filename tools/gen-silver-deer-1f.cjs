@@ -9,7 +9,7 @@ const write = (m) => fs.writeFileSync(path.join(dir, m.id + '.json'), JSON.strin
 const m = read('silver-deer-1f');
 const W = 26, H = 16, DX = 13; // 入口は手前の中央
 const C = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y === 0 || x === 0 || x === W - 1 || y === H - 1 ? '#' : '.')));
-const ROOM = { 'room-a-door': [6, 0], 'room-b-door': [19, 0], 'room-c-door': [0, 4], 'room-d-door': [0, 7], 'front-door': [DX, H - 1] };
+const ROOM = { 'room-a-door': [6, 0], 'room-b-door': [19, 0], 'room-c-door': [0, 4], 'room-d-door': [0, 7], 'front-door': [DX, H - 1], 'kitchen-door': [W - 1, 7] }; // 台所の扉：奥の右の壁（階段の下の先。カウンターの奥は2階の回廊なので扉を付けられない）
 for (const [x, y] of Object.values(ROOM)) C[y][x] = 'D';
 // 高さ：5＝2階の回廊（奥の列と左の列）、右はしに階段（4〜1）。客室A・Bの扉は奥の壁、C・Dは左の壁（回廊から入る）
 const HT = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => {
@@ -38,6 +38,9 @@ front.push(like('placeholder:pillar', '', { x: 0, y: 14, w: 1, h: 2 }), like('pl
 m.width = W; m.height = H; m.collision = C.map((r) => r.join('')); m.heights = HT;
 m.heightsNote = '2026-11-26 夜 tools/gen-silver-deer-1f.cjs：5＝吹き抜けの2階の回廊（奥の列と左の列）、右はしの階段（4〜1）。客室A〜Dは回廊から';
 m.spawns = { default: { x: DX, y: H - 3, dir: 'up' } };
+// 奥の台所を別の部屋に（2026-11-29、シナリオ室 店と小さな宿の間取り_v01「奥のカウンターとその向こうの台所」・全内装_制作指定：銀鹿亭の別台所への接続が無かった）
+const KW = 10, KH = 7, KD = [0, 3];
+if (!m.exits.some((e) => e.id === 'kitchen-door')) m.exits.push({ id: 'kitchen-door', x: 0, y: 0, dir: 'right', effect: 'nook-in', to: { map: 'silver-deer-kitchen', exit: 'door', arrive: { x: KD[0] + 1, y: KD[1], dir: 'right' } } });
 for (const e of m.exits) { const p = ROOM[e.id]; if (p) { e.x = p[0]; e.y = p[1]; } }
 for (const L of m.stage.layers) L.items = { back, mid, front }[L.band] ?? L.items;
 // 出来事：暖炉・カウンター（物語の最初の場面 scene.day01）・光る所
@@ -64,5 +67,27 @@ for (const [r, ex] of [['a', 'room-a-door'], ['b', 'room-b-door'], ['c', 'room-c
   const p = path.join(__dirname, 'gen-town-life.cjs'); let t = fs.readFileSync(p, 'utf8');
   for (let i = 0; i < 6; i++) t = t.replace(new RegExp(`(id: 'life-inn-guest${i + 1}', x: )\\d+(, y: )\\d+`), `$1${GUEST[i][0]}$2${GUEST[i][1]}`);
   fs.writeFileSync(p, t);
+}
+// 台所の部屋（かまど・鍋・食器棚・作業台・樽・粉袋。絵は美術室 内装_地区_v01、食堂の台所と同じ）
+{
+  const tpl = read('norn-room-ea-02-kitchen');
+  const KC = Array.from({ length: KH }, (_, y) => Array.from({ length: KW }, (_, x) => (y === 0 || x === 0 || x === KW - 1 || y === KH - 1 ? '#' : '.')));
+  KC[KD[1]][KD[0]] = 'D';
+  const F = (f, x, y, w, standH, hangY) => ({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH, ...(hangY ? { hangY } : {}) });
+  const kmid = [F('baking_oven', 1, 1, 3, 2.88), F('shared_cupboard', 5, 1, 2, 2.64), F('shared_barrels', 7, 1, 1, 1.2), F('shared_barrels', 8, 1, 1, 1.2), F('cutting_table', 4, 3, 3, 1.32), F('shared_sacks', 7, 4, 2, 0.96), F('shared_pottery', 1, 5, 1, 0.48)];
+  const kback = [F('shared_hearth_pot', 4, 1, 1, 1.44, 1.6), F('pots_basket_rack', 5, 1, 2, 1.32, 3)];
+  for (const it of kmid) for (let i = 0; i < it.w; i++) KC[it.y][it.x + i] = '#';
+  KC[KD[1]][KD[0] + 1] = '.';
+  write({ format: 'sternenring-next-map', version: 1, id: 'silver-deer-kitchen', title: '銀鹿亭・台所（仮・無人）', kind: 'interior', footsteps: 'wood', status: 'provisional',
+    provenance: '2026-11-29 tools/gen-silver-deer-1f.cjs：シナリオ室 店と小さな宿の間取り_v01 の「奥の台所」。一階の奥の右の扉からつなぐ。家具の絵は食堂の台所と同じ（美術室 内装_地区_v01）。人は置かない',
+    width: KW, height: KH, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' }, collision: KC.map((r) => r.join('')),
+    ground: { tileset: 'tiles.pipoya-town', fill: 'floor', wall: 'wall', rows: null },
+    exits: [{ id: 'door', x: KD[0], y: KD[1], dir: 'left', effect: 'nook-out', to: { map: 'silver-deer-1f', exit: 'kitchen-door', arrive: { x: ROOM['kitchen-door'][0] - 1, y: ROOM['kitchen-door'][1], dir: 'left' } } }],
+    spawns: { default: { x: KD[0] + 1, y: KD[1], dir: 'right' } }, events: [],
+    stage: { ...tpl.stage, layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: kback }, { band: 'mid', items: kmid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } });
+  const wp = path.join(__dirname, '..', 'data', 'world.json'), wd = JSON.parse(fs.readFileSync(wp, 'utf8'));
+  if (!wd.maps.includes('silver-deer-kitchen')) { wd.maps.splice(wd.maps.indexOf('silver-deer-1f') + 1, 0, 'silver-deer-kitchen'); fs.writeFileSync(wp, JSON.stringify(wd, null, 2) + '\n'); }
+  const ap = path.join(__dirname, '..', 'data', 'audio.json'), ad = JSON.parse(fs.readFileSync(ap, 'utf8')), am = Object.values(ad).find((v) => v && typeof v === 'object' && 'silver-deer-1f' in v);
+  if (am && !am['silver-deer-kitchen']) { am['silver-deer-kitchen'] = am['silver-deer-1f']; fs.writeFileSync(ap, JSON.stringify(ad, null, 2) + '\n'); }
 }
 console.log('silver-deer-1f', W + 'x' + H);
