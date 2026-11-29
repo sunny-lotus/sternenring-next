@@ -169,7 +169,9 @@ export function createField(data) {
     }
     if (!page) return false;
     if (npc && npc.pages && npc.turn !== false) state.npcFace[npc.id] = OPP[p.dir]; // 話すと、こちらを向く
+    const fresh = Object.entries(page.set?.flags || {}).filter(([k, v]) => !!rec.flags[k] !== !!v).map(([k, v]) => [k, v]); // この調べで初めて変わる旗（お知らせに使う）
     const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
+    for (const [k, v] of fresh) { const n = data.flagNote?.(k, v); if (n) notes.push(n); } // 旗にそえるお知らせ（推理の手帳に書きこんだ、など。2026-11-29）
     state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}) };
     data.onRecordChange?.();
     return true;

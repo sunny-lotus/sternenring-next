@@ -26,14 +26,15 @@ test('事件の定義：手掛かり・人物・答え・言葉がそろって�
 
 test('試しの事件：相談を聞くと始まり、調べると手掛かりが増える。まちがえても何も消えず、正しい組み合わせで解ける', () => {
   const c = M.cases.find((x) => x.id === 'demo'), record = createRecord();
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record, flagNote: (k, v) => (v && k.startsWith('mys.demo.clue.') ? 'note:' + k : null) });
   const input = new InputState({ buffer: d.world.inputBuffer });
   const look = (x, y, dir) => { field.warp('test-mystery', x, y, dir); input.pressAction(); run(field, input, 20); const k = field.state.message?.dialogue; field.closeMessage(); return k; };
   assert.equal(look(5, 2, 'up'), 'mystery.demo.before', '相談を聞く前は、手掛かりにならない'); // 樽（5,1）
   assert.equal(activeCases(M.cases, record.flags).length, 0);
   assert.equal(look(2, 4, 'left'), 'mystery.demo.client'); // 相談に来た人（1,4）
   assert.equal(activeCases(M.cases, record.flags).length, 1);
-  assert.equal(look(5, 2, 'up'), 'mystery.demo.clue-a'); // 樽（5,1）
+  field.warp('test-mystery', 5, 2, 'up'); input.pressAction(); run(field, input, 20); assert.equal(field.state.message?.dialogue, 'mystery.demo.clue-a'); assert.deepEqual(field.state.message?.notes, ['note:mys.demo.clue.a'], '初めて見つけたときだけ、お知らせ'); field.closeMessage(); // 樽（5,1）
+  field.warp('test-mystery', 5, 2, 'up'); input.pressAction(); run(field, input, 20); assert.deepEqual(field.state.message?.notes, [], '二度目はお知らせなし'); field.closeMessage();
   assert.ok(caseState(c, record.flags).found.length >= 1);
   look(4, 5, 'up'); look(4, 2, 'up'); // 食卓（4,4）・戸棚（4,1）
   assert.equal(caseState(c, record.flags).found.length, 3);
