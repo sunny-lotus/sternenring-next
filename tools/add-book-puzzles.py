@@ -26,6 +26,21 @@ book = {
   'skill': ob['skill'],
 }
 book['draw'] = 'keys'; book['shelf'] = '鍵棚（さわると拡大）'; book['author'] = '本室の作例（BOOK-PUZZLE-EXAMPLES book_observe）'
+# 場面の本物の絵（2026-11-30 美術・演出室 本の謎_観察帳_v01、ART-BOOK-OBSERVE、provisional）：場面.png 1200×900 と 位置表.json の触れる範囲、鍵1〜6.png（拡大）
+ART = os.path.join(os.environ.get('USERPROFILE', 'C:/Users/takhy'), 'OneDrive', 'ドキュメント', 'ChatGPT', '物語', 'production', 'claude', 'pixel', '元絵', '本の謎_観察帳_v01')
+if os.path.exists(os.path.join(ART, '位置表.json')):
+    from PIL import Image
+    T = json.load(open(os.path.join(ART, '位置表.json'), encoding='utf-8'))
+    out_dir = os.path.join(ROOT, 'assets', 'books', 'observe'); os.makedirs(out_dir, exist_ok=True)
+    Image.open(os.path.join(ART, T['scene'])).convert('RGB').save(os.path.join(out_dir, 'scene.webp'), quality=86, method=6)
+    keys = {}
+    for k in T['keys']:
+        assert k['feature']['handle'] == next(o for o in book['objects'] if o['id'] == k['id'])['handle'], '絵と問題の鍵がちがう ' + k['id']
+        if k.get('detailFile') and os.path.exists(os.path.join(ART, k['detailFile'])):
+            Image.open(os.path.join(ART, k['detailFile'])).convert('RGBA').save(os.path.join(out_dir, k['id'] + '.webp'), quality=88, method=6, exact=True)
+        keys[k['id']] = {'rect': k['touchRect'], 'detail': 'assets/books/observe/%s.webp' % k['id']}
+    book['scene'] = {'image': 'assets/books/observe/scene.webp', 'w': T['width'], 'h': T['height'], 'source': 'pixel/元絵/本の謎_観察帳_v01（位置表.json）',
+                     'people': {p['id']: p['touchRect'] for p in T['persons']}, 'objects': keys}
 
 # Claude が作った二冊目（2026-11-30。作例の「探し絵＋人物の証言」の型を手本に、別の内容で。本の中の練習問題で、正本の世界・人物・技にはつながない）
 sorting = {

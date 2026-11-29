@@ -121,7 +121,95 @@
       },
       "draw": "keys",
       "shelf": "鍵棚（さわると拡大）",
-      "author": "本室の作例（BOOK-PUZZLE-EXAMPLES book_observe）"
+      "author": "本室の作例（BOOK-PUZZLE-EXAMPLES book_observe）",
+      "scene": {
+        "image": "assets/books/observe/scene.webp",
+        "w": 1200,
+        "h": 900,
+        "source": "pixel/元絵/本の謎_観察帳_v01（位置表.json）",
+        "people": {
+          "w1": [
+            40,
+            120,
+            225,
+            335
+          ],
+          "keeper": [
+            280,
+            55,
+            320,
+            400
+          ],
+          "w2": [
+            615,
+            70,
+            265,
+            385
+          ],
+          "w3": [
+            890,
+            60,
+            290,
+            395
+          ]
+        },
+        "objects": {
+          "k1": {
+            "rect": [
+              20,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k1.webp"
+          },
+          "k2": {
+            "rect": [
+              212,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k2.webp"
+          },
+          "k3": {
+            "rect": [
+              404,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k3.webp"
+          },
+          "k4": {
+            "rect": [
+              596,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k4.webp"
+          },
+          "k5": {
+            "rect": [
+              788,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k5.webp"
+          },
+          "k6": {
+            "rect": [
+              980,
+              510,
+              192,
+              320
+            ],
+            "detail": "assets/books/observe/k6.webp"
+          }
+        }
+      }
     },
     {
       "id": "sorting",
