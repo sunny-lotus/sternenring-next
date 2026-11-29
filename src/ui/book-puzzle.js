@@ -63,7 +63,7 @@ export function createBookPuzzle({ books, record, field, onChange }) {
       const k = cur.objects.find((/** @type {any} */ o) => o.id === cur.answer.target);
       const why = cur.answer.requiredClues.map((/** @type {string} */ c) => { const w = cur.witnesses.find((/** @type {any} */ x) => x.clue === c); return `<li>${esc(cur.traits[c].label)}　✓　<small>（${esc(w?.who)}「${esc(w?.text)}」）</small></li>`; }).join('');
       return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>ふりかえり：${esc(k?.label)}</h3><ul class="bp-list">${why}</ul>` +
-        `<div class="bp-skill"><b>${esc(cur.skill.name)}</b>を覚えた<br><small>${esc(cur.skill.learning)}（この本の中だけの試作）</small></div><div class="bp-foot"><button type="button" class="go" data-bp="close">本を閉じる</button></div>`;
+        `<div class="bp-skill"><b>${esc(cur.skill.name)}</b>を覚えた<br><small>${esc(cur.skill.learning)}（この本の中だけの試作）</small></div><div class="bp-foot"><button type="button" data-bp="again">はじめから読む</button><button type="button" class="go" data-bp="close">本を閉じる</button></div>`;
     }
     const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (s.heard.length ? `<h3>聞いた話</h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${esc(w.text)}」</li>`).join('')}</ul>` : '<p class="bp-rest">絵の中の人にさわると、話が聞ける。</p>');
     const k = sel && cur.objects.find((/** @type {any} */ o) => o.id === sel);
@@ -85,6 +85,7 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     else if (key) { sel = key; say = ''; draw(); }
     else if (bp === 'hint') { hint++; draw(); }
     else if (bp === 'close') close();
+    else if (bp === 'again') { applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
     else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: r.set }); onChange(); say = ''; } else say = r.say || ''; draw(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
