@@ -38,3 +38,22 @@ test('家族の部屋：寝室のある家の共用室に寝台が残ってい�
   assert.ok(homes.length > 0);
   for (const m of homes) for (const L of m.stage.layers) assert.ok(!L.items.some((it) => /^placeholder:(bed|furn-shared_bed)$/.test(it.asset)), `${m.id} の共用室に寝台`);
 });
+
+// 入る向きを押したままでも、すぐ外へ戻されない（2026-11-29 ChatGPT キュー案2「住居の出入りで迷わない戻り方」）：
+// 着く所は通った扉のとなりのマスで、向きは入った向きのまま（＝扉に背を向ける）。押しつづけても部屋の奥へ歩くだけ。戻ると元の扉の前に、扉に背を向けて立つ
+test('別室の出入り：着いた所は通った扉のとなりで、扉に背を向けている（押しっぱなしでも行ったり来たりしない）', () => {
+  const FWD = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  let n = 0;
+  for (const m of Object.values(d.maps)) {
+    if (m.kind !== 'interior') continue;
+    for (const e of (m.exits || []).filter((x) => /^fam-|^(sort|store|forge|cut|bake|kitchen|kitchen-door)$/.test(x.id) && x.effect === 'nook-in')) {
+      const to = d.maps[e.to.map], back = to.exits.find((x) => x.id === e.to.exit);
+      for (const [via, a, door] of [[e, e.to.arrive, back], [back, back.to.arrive, e]]) {
+        assert.equal(Math.abs(door.x - a.x) + Math.abs(door.y - a.y), 1, `${via.id}→ 着く所が扉のとなりでない`);
+        const f = FWD[a.dir]; assert.ok(!(a.x + f[0] === door.x && a.y + f[1] === door.y), `${via.id}→ 着いたとき扉の方を向いている`);
+      }
+      n++;
+    }
+  }
+  assert.ok(n >= 52, `別室の扉 ${n}`);
+});
