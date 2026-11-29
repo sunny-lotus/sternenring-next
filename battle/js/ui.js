@@ -2223,6 +2223,7 @@
     document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.target.closest && e.target.closest('.rcmd, .mbody .btn, .mhead .btn') && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} } }, true);   // 札を押すと、ごく短くふるえる（Android だけ。iPhone のブラウザはふるえない。昼の案11）
     var leafPaper = new Image(); leafPaper.src = '../assets/ui/menu/paper.webp';
     var leafStop = null;
+    var leafManual = false, leafCtl = null, leafQuiet = false;   // leafManual：次のめくりは指で動かす。leafQuiet：ページを黙って戻す（めくりも音も無し）
     var leafTurn = function (oldId, newId, back) {
       if (leafStop) leafStop();
       var T = $('title'), oldPg = document.getElementById(oldId), newPg = document.getElementById(newId);
@@ -2258,8 +2259,7 @@
       var dur = window.SR_LEAF_DUR || 620, t0 = performance.now(), raf = 0, done = false;
       var stop = function () { if (done) return; done = true; cancelAnimationFrame(raf); clone.remove(); cv.remove(); if (leafStop === stop) leafStop = null; };
       leafStop = stop;
-      var frame = function (now) {
-        var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;   // ゆっくり持ち上がって、さっと送り、ゆっくり置く
+      var draw = function (e, t) {
         var xt = x0 + w + s - (w + 2.2 * s) * e, xb = xt - s;   // 折り目：下が先に進む（右下の角から持ち上がる）
         var A = [xt, y0], B = [xb, y0 + h];
         var leaf = clipHalf(rect, A, B, true), rest = clipHalf(rect, A, B, false);   // 左＝まだめくれていない紙、右＝めくれた所（新しいページが見える）
@@ -2283,14 +2283,27 @@
           fg.addColorStop(0, 'rgba(255,250,236,.55)'); fg.addColorStop(.12, 'rgba(255,250,236,.15)'); fg.addColorStop(.45, 'rgba(120,84,40,.10)'); fg.addColorStop(1, 'rgba(90,60,24,.32)');
           g.fillStyle = fg; g.fillRect(0, 0, tr.width, tr.height);
           g.strokeStyle = 'rgba(110,78,36,.55)'; g.lineWidth = 1; path(flap); g.stroke(); g.restore(); }
-        if (t < 1) raf = requestAnimationFrame(frame); else stop();
       };
+      var ease = function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };   // ゆっくり持ち上がって、さっと送り、ゆっくり置く
+      var frame = function (now) { var t = Math.min(1, (now - t0) / dur); draw(ease(t), t); if (t < 1) raf = requestAnimationFrame(frame); else stop(); };
+      if (leafManual) { leafManual = false;   // 指でめくる（2026-11-29 サニー「メニューページ戻り方へん」）：めくれ具合を指が決める。離したら、残りをめくりきるか、もとへ戻す
+        var cur = 0; draw(0, 0);
+        leafCtl = {
+          set: function (p) { cur = Math.max(0, Math.min(1, p)); draw(cur, cur * 0.8); },
+          end: function (go, after) {
+            var from = cur, to = go ? 1 : 0, d = Math.max(140, Math.abs(to - from) * dur * 0.8), ts = performance.now();
+            var step = function (now) { var k = Math.min(1, (now - ts) / d), q = 1 - Math.pow(1 - k, 2), e = from + (to - from) * q; draw(e, go ? Math.max(e, 0.86 + 0.14 * k) : e * 0.8); if (k < 1) raf = requestAnimationFrame(step); else { stop(); if (after) after(); } };
+            raf = requestAnimationFrame(step); leafCtl = null;
+          }
+        };
+        return true;
+      }
       raf = requestAnimationFrame(frame);
       return true;
     };
     // ページを移るたびに、本のページをめくるように出す（2026-11-22 作者「本をめくるみたいな演出を、メニューでも」）
     var lastPg = fpage;
-    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('calm-motion'); document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); if (el && !reduce) { void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
+    new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg && leafQuiet) { lastPg = p; setTimeout(fitFieldMenu, 0); return; } if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('calm-motion'); document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); if (el && !reduce) { void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
     window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
@@ -2307,14 +2320,18 @@
       document.addEventListener('touchmove', function (e) { if (!sw) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = Math.abs(t.clientY - sw.y);
         if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 44 && dx > dy * 1.6) sw.on = true; else return; } /* 動き出しを少しにぶく（2026-11-26 夜 サニー「もどるとき反応が良すぎる」） */
         sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp;
-        if (sw.back) { var pe = pgEl(); if (pe) { pe.style.transition = 'none'; pe.style.transform = 'translateX(' + Math.max(0, dx - 44) * 0.45 + 'px)'; } return; }   // ひとつ戻る：ページが指について少しずれる
+        if (sw.back) {   // ひとつ戻る：動き出したら、すぐ前のページへ切りかえ、いまのページを左上から指でめくりもどす（めくれ具合＝指の動いた量）
+          if (!sw.started) { sw.started = true; sw.from = curPg(); var pe = pgEl(), b = pe && pe.querySelector('[data-back]'); leafManual = true; if (b) b.click(); setTimeout(function () { leafManual = false; }, 0); }
+          if (leafCtl) leafCtl.set((dx - 44) / Math.max(200, window.innerWidth * 0.7));
+          return;
+        }
         send({ type: 'sr-menu-curl', x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
-      var backEnd = function (go) {
-        var pe = pgEl(); if (pe) { pe.style.transition = 'transform .18s ease-out'; pe.style.transform = ''; setTimeout(function () { pe.style.transition = ''; }, 200); }
-        if (!go) return; var b = pe && pe.querySelector('[data-back]'); if (b) b.click();   // 戻るボタンと同じ（めくりもどしの動きと音もつく）
+      var backEnd = function (go, from) {   // 離した：めくりきる。少しだけなら、もとのページへ黙って戻す
+        if (!leafCtl) return;
+        leafCtl.end(go, go ? null : function () { leafQuiet = true; goPage(from); setTimeout(function () { leafQuiet = false; }, 0); });
       };
-      document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.back) backEnd(sw.lx - sw.x > 110 || sw.vx > 0.45); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
-      document.addEventListener('touchcancel', function () { if (sw && sw.on) { if (sw.back) backEnd(false); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; }, { capture: true, passive: true });
+      document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.back) backEnd(sw.lx - sw.x > 110 + 44 || sw.vx > 0.45, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
+      document.addEventListener('touchcancel', function () { if (sw && sw.on) { if (sw.back) backEnd(false, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; }, { capture: true, passive: true });
     })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
   }
