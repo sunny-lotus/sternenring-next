@@ -6843,6 +6843,186 @@
       "npc50": true,
       "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
       "art": "assets/characters/night-town-village-01/art-sit.webp"
+    },
+    {
+      "id": "chara.mys-lantern-old.art.walk",
+      "path": "assets/characters/mys-lantern-old/art-walk.webp",
+      "art": "assets/characters/mys-lantern-old/art-walk.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/年配の男性.png",
+      "sha256": "f917a83ae734a8322d14c457117046dc5c6c1cc55b5fe23e5e5b59b261d7eaf0",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
+    },
+    {
+      "id": "chara.mys-lantern-old.art.idle",
+      "path": "assets/characters/mys-lantern-old/art-idle.webp",
+      "art": "assets/characters/mys-lantern-old/art-idle.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/年配の男性.png",
+      "sha256": "acfb2082507f59120b6a281a5207dff3a4e6c695a063149f0222df4ec25e933a",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
+    },
+    {
+      "id": "chara.mys-lantern-woman.art.walk",
+      "path": "assets/characters/mys-lantern-woman/art-walk.webp",
+      "art": "assets/characters/mys-lantern-woman/art-walk.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/仕立て仕事の女性.png",
+      "sha256": "63579675f4b468edb2d89148c0cbc5c8beea03bc891258ea315b3264e97de7a3",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
+    },
+    {
+      "id": "chara.mys-lantern-woman.art.idle",
+      "path": "assets/characters/mys-lantern-woman/art-idle.webp",
+      "art": "assets/characters/mys-lantern-woman/art-idle.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/仕立て仕事の女性.png",
+      "sha256": "6d2d6b84a264370bbe3cbdf514aacffe0300ca64ff0eb381382e963cf00a7db5",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
+    },
+    {
+      "id": "chara.mys-lantern-young.art.walk",
+      "path": "assets/characters/mys-lantern-young/art-walk.webp",
+      "art": "assets/characters/mys-lantern-young/art-walk.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/旅支度の若者.png",
+      "sha256": "d79628f99a4d90d6438e76222b4b418f0e1bcb159d6ed87ed697a9d5bf72de6d",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
+    },
+    {
+      "id": "chara.mys-lantern-young.art.idle",
+      "path": "assets/characters/mys-lantern-young/art-idle.webp",
+      "art": "assets/characters/mys-lantern-young/art-idle.webp",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "mysteryArt": true,
+      "sourceArt": "推理_返し忘れた灯り_v01/旅支度の若者.png",
+      "sha256": "b233a372989dad9b6d33997ee55b1d616cbe27b358039f5ff0dee195690cbd69",
+      "source": "美術・演出室の正面全身の元絵（四つの向きとも正面）。tools/make-art-mystery3.py"
     }
   ],
   "party": [
@@ -7485,6 +7665,42 @@
       "npc50": true,
       "fallback": "mob03",
       "note": "名前のある町の人（フーベルト）。固有のちび絵 provisional。元絵 EM01"
+    },
+    {
+      "id": "mys-lantern-old",
+      "name": "年配の男性",
+      "walk": "chara.mys-lantern-old.art.walk",
+      "idle": "chara.mys-lantern-old.art.idle",
+      "mob": true,
+      "npc50": true,
+      "artOnly": true,
+      "mysteryArt": true,
+      "fallback": "mob04",
+      "note": "推理短編の店の人（正本の名簿の人ではない）。元の絵のときだけ固有の絵"
+    },
+    {
+      "id": "mys-lantern-woman",
+      "name": "仕立て仕事の女性",
+      "walk": "chara.mys-lantern-woman.art.walk",
+      "idle": "chara.mys-lantern-woman.art.idle",
+      "mob": true,
+      "npc50": true,
+      "artOnly": true,
+      "mysteryArt": true,
+      "fallback": "mob02",
+      "note": "推理短編の店の人（正本の名簿の人ではない）。元の絵のときだけ固有の絵"
+    },
+    {
+      "id": "mys-lantern-young",
+      "name": "旅支度の若者",
+      "walk": "chara.mys-lantern-young.art.walk",
+      "idle": "chara.mys-lantern-young.art.idle",
+      "mob": true,
+      "npc50": true,
+      "artOnly": true,
+      "mysteryArt": true,
+      "fallback": "mob01",
+      "note": "推理短編の店の人（正本の名簿の人ではない）。元の絵のときだけ固有の絵"
     }
   ]
 }
