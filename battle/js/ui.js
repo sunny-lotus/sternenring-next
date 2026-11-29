@@ -601,7 +601,7 @@
     var P; try { P = partyNow(); } catch (e) { box.innerHTML = ''; return; }
     box.innerHTML = P.list.map(function (u) {
       var front = u.pos < 3;
-      return '<div class="rpm' + (front ? '' : ' res') + '"><div class="rpf"><img src="img/' + SR.img[u.id] + '_face.jpg?v=6" alt=""></div>' +
+      return '<div class="rpm' + (front ? '' : ' res') + '"' + (FIELD ? ' data-nav data-member="' + u.id + '" role="button" tabindex="0" aria-label="' + u.name + 'のステータス"' : '') + '><div class="rpf"><img src="img/' + SR.img[u.id] + '_face.jpg?v=6" alt=""></div>' +
         '<div class="rpn"><b>' + u.name + '</b><span>' + SR.uniqueName(u.id) + (front ? '' : '・控え') + '</span></div>' +
         '<div class="rpl"><em>Lv</em><b>' + (u.lv || 1) + '</b></div>' +
         '<div class="rpx">' + lvBar(u.id) + '</div>' +
@@ -668,8 +668,9 @@
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var tag = { todo: 'まだ', doing: '進行中', done: 'すんだ' };
     // 羽根ペンの印（2026-11-30 サニー「クエストのアイコン 羽根ペン、メインとサブで分けて」）：メイン＝朱色の羽根に金のペン先、サブ＝藍色の羽根に銀のペン先（仮の印。絵は美術・演出室へ依頼中）
-    var quill = function (kind) { var f = kind === 'main' ? ['#b8322a', '#e2574c', '#c99a3a'] : ['#2f4a7a', '#5a7fb8', '#9aa3ad'];
-      return '<svg class="qq" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 3 C17 4 10 10 8 21 L11 20 C13 16 16 13 19 12 C17 14 15 17 14 20 L17 19 C21 15 26 10 27 3 Z" fill="' + f[0] + '"/><path d="M27 3 C19 7 13 13 9 22" stroke="' + f[1] + '" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M9.5 20.5 L5 28.5 L7.2 28 L11 21.5 Z" fill="' + f[2] + '"/><circle cx="4.6" cy="29.2" r="1.1" fill="#2a2018"/></svg>'; };
+    /* 色（2026-11-30 サニー「金の羽根ペンがメインクエスト、白がサブクエスト」。フィールドのしるしと同じ） */
+    var quill = function (kind) { var f = kind === 'main' ? ['#e0a52e', '#fff1c4', '#b07818', '#5a3a10'] : ['#ffffff', '#aab6cc', '#8a94a8', '#4a5670'];
+      return '<svg class="qq" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 3 C17 4 10 10 8 21 L11 20 C13 16 16 13 19 12 C17 14 15 17 14 20 L17 19 C21 15 26 10 27 3 Z" fill="' + f[0] + '" stroke="' + f[3] + '" stroke-width="1.1" stroke-linejoin="round"/><path d="M27 3 C19 7 13 13 9 22" stroke="' + f[1] + '" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M9.5 20.5 L5 28.5 L7.2 28 L11 21.5 Z" fill="' + f[2] + '"/><circle cx="4.6" cy="29.2" r="1.1" fill="#2a2018"/></svg>'; };
     var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4>' + quill(q.kind) + '<i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
     var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
     sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
@@ -692,6 +693,8 @@
     var s = ev.target.closest('[data-stsel]');
     if (s) { try { sessionStorage.setItem('sr-status-sel', s.getAttribute('data-stsel')); } catch (e) {} SR.sound.se('ok'); drawStatus(); nav.refresh(); return; }
   });
+  /* メニューの左の仲間を押すと、その人のステータスへ（2026-11-30 サニー「ステータスと隊列は左をタップしたら確認したり変えられるように」）。隊列はステータスの上の「隊列を変える」から */
+  $('title').addEventListener('click', function (ev) { var m = ev.target.closest('#menuParty [data-member]'); if (!m) return; try { sessionStorage.setItem('sr-status-sel', m.getAttribute('data-member')); } catch (e) {} SR.sound.se('ok'); goPage('status'); });
   $('title').addEventListener('click', function (ev) { var b = ev.target.closest('[data-lvup]'); if (!b) return; SR.level.up(b.getAttribute('data-lvup')); SR.sound.se('ok'); drawStatus(); nav.refresh(); });
   $('title').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-page]'); if (b && b.tagName === 'BUTTON') { SR.sound.se(b.hasAttribute('data-back') ? 'back' : 'ok'); goPage(b.getAttribute('data-page')); return; }
@@ -2116,6 +2119,12 @@
       var pg = document.createElement('div'); pg.className = 'mpage'; pg.id = 'pg-formation';
       pg.innerHTML = '<div class="mhead"><button class="btn mback" data-nav data-back data-page="menu">戻る</button><h2>隊列</h2></div><div class="mbody"><p class="fmnote">フィールドを歩くときの並び順。1人を押してから、入れかえたい人を押す</p><div class="fmrow" id="fmRow"></div></div>';
       var anchor = document.getElementById('pg-status'); anchor.parentNode.insertBefore(pg, anchor);
+      /* ステータスの上に「隊列を変える」、隊列の「戻る」はステータスへ（右の札からは外した。2026-11-30 サニー） */
+      var sh = anchor.querySelector('.mhead'); if (sh && !sh.querySelector('[data-page="formation"]')) { var fb = document.createElement('button'); fb.className = 'btn fm-go'; fb.setAttribute('data-nav', ''); fb.setAttribute('data-page', 'formation'); fb.textContent = '隊列を変える'; sh.appendChild(fb); }
+      var fbk = pg.querySelector('[data-back]'); if (fbk) fbk.setAttribute('data-page', 'status');
+      /* 遊び方は設定の中へ */
+      var sb = document.querySelector('#pg-settings .mbody'); if (sb && !document.getElementById('helpGo')) { var hr = document.createElement('div'); hr.className = 'row'; hr.id = 'helpGo'; hr.innerHTML = '<button class="btn" data-nav data-page="help">遊び方を読む</button>'; sb.insertBefore(hr, sb.firstChild); }
+      var hb = document.querySelector('#pg-help [data-back]'); if (hb) hb.setAttribute('data-page', 'settings');
       var st = document.createElement('style');
       st.textContent = '#title[data-page="formation"] #pg-formation{display:flex}' +
         '.fmnote{text-align:center;color:#e8dcb8;margin:10px 0 4px;letter-spacing:.08em}' +

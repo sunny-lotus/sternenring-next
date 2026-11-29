@@ -1643,7 +1643,6 @@ body.calm-motion .strune i,body.calm-motion .stmotes i,body.calm-motion .stfig::
 body.field-page{--bg:#1e150e;--panel:#3a2a1c;--panel2:#4a3624;--line:#7a5a36;--ink:#f5ead6;--sub:#d8c6a4;--res:#5a4630}
 body.field-page .mbtn{background:linear-gradient(180deg,rgba(98,68,42,.96),rgba(58,38,22,.96));box-shadow:inset 0 0 0 3px rgba(30,20,12,.9),inset 0 0 0 4px rgba(232,195,114,.4),0 4px 14px rgba(0,0,0,.55)}
 body.field-page .mbtn small,body.field-page .msub{color:#d8c6a4}
-body.field-page .rpm{background:linear-gradient(100deg,rgba(96,66,40,.82),rgba(44,30,18,.9) 60%,rgba(30,20,12,.7))}
 /* メニューの項目を美術・演出室の札の絵に（メニュー_v01・provisional。2026-11-27 夜）：札は384×112の比のまま、選んだ札は明るい版。アイコンは絵、文字は濃い墨色 */
 body.field-page .rcmd{width:100%;aspect-ratio:384/112;padding:0 0 0 calc(100% * 118 / 384);background:center/100% 100% no-repeat;border:0;clip-path:none;color:#3a2a1c;gap:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 body.field-page .rcmd svg{display:none}
@@ -1658,14 +1657,18 @@ body.field-page .rcmd[data-page="book"]{background-image:url(../assets/ui/menu/t
 body.field-page .rcmd[data-page="settings"]{background-image:url(../assets/ui/menu/tab_settings_normal.webp)}body.field-page .rcmd[data-page="settings"]:hover,body.field-page .rcmd[data-page="settings"].focus{background-image:url(../assets/ui/menu/tab_settings_selected.webp)}body.field-page .rcmd[data-page="settings"]::before{background-image:url(../assets/ui/menu/icon_settings.webp)}
 body.field-page .rcmd[data-page="help"]{background-image:url(../assets/ui/menu/tab_help_normal.webp)}body.field-page .rcmd[data-page="help"]:hover,body.field-page .rcmd[data-page="help"].focus{background-image:url(../assets/ui/menu/tab_help_selected.webp)}body.field-page .rcmd[data-page="help"]::before{background-image:url(../assets/ui/menu/icon_help.webp)}
 /* 手記（クエストの手記。2026-11-30 サニー）：札の絵が届くまで、アイテムの札の絵と羽ペンの仮の印（美術・演出室へ依頼） */
-body.field-page .rcmd[data-page="quest"]{background-image:url(../assets/ui/menu/tab_items_normal.webp)}body.field-page .rcmd[data-page="quest"]:hover,body.field-page .rcmd[data-page="quest"].focus{background-image:url(../assets/ui/menu/tab_items_selected.webp)}body.field-page .rcmd[data-page="quest"]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M27%203%20C17%204%2010%2010%208%2021%20L11%2020%20C13%2016%2016%2013%2019%2012%20C17%2014%2015%2017%2014%2020%20L17%2019%20C21%2015%2026%2010%2027%203%20Z%27%20fill%3D%27%23b8322a%27%2F%3E%3Cpath%20d%3D%27M27%203%20C19%207%2013%2013%209%2022%27%20stroke%3D%27%23e2574c%27%20stroke-width%3D%271.2%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M9.5%2020.5%20L5%2028.5%20L7.2%2028%20L11%2021.5%20Z%27%20fill%3D%27%23c99a3a%27%2F%3E%3Ccircle%20cx%3D%274.6%27%20cy%3D%2729.2%27%20r%3D%271.1%27%20fill%3D%27%232a2018%27%2F%3E%3C%2Fsvg%3E")}
+body.field-page .rcmd[data-page="quest"]{background-image:url(../assets/ui/menu/tab_items_normal.webp)}body.field-page .rcmd[data-page="quest"]:hover,body.field-page .rcmd[data-page="quest"].focus{background-image:url(../assets/ui/menu/tab_items_selected.webp)}body.field-page .rcmd[data-page="quest"]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M27%203%20C17%204%2010%2010%208%2021%20L11%2020%20C13%2016%2016%2013%2019%2012%20C17%2014%2015%2017%2014%2020%20L17%2019%20C21%2015%2026%2010%2027%203%20Z%27%20fill%3D%27%23e0a52e%27%20stroke%3D%27%235a3a10%27%20stroke-width%3D%271.1%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M27%203%20C19%207%2013%2013%209%2022%27%20stroke%3D%27%23fff1c4%27%20stroke-width%3D%271.2%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M9.5%2020.5%20L5%2028.5%20L7.2%2028%20L11%2021.5%20Z%27%20fill%3D%27%23b07818%27%2F%3E%3Ccircle%20cx%3D%274.6%27%20cy%3D%2729.2%27%20r%3D%271.1%27%20fill%3D%27%232a2018%27%2F%3E%3C%2Fsvg%3E")}
 body:not(.field-page) .rcmd[data-page="quest"]{display:none}
-body.field-page .rcmd{aspect-ratio:384/98}body.field-page .rpg-cmd{gap:2px} /* 札が7枚になったので、少しだけ低く・すき間を詰めて、お金と本棚の段まで画面に収める（2026-11-30） */
-#questBox .qk{margin:6px 0 6px;font-size:15px;letter-spacing:.2em;color:#7a5a36;border-bottom:1px solid rgba(110,80,44,.45);display:flex;align-items:center;gap:6px}#questBox .qk.main{color:#a8322a;border-bottom-color:rgba(168,50,42,.5)}#questBox .qk.sub{color:#2f4a7a;border-bottom-color:rgba(47,74,122,.45);margin-top:14px}#questBox .qq{width:20px;height:20px;flex:none}#questBox .qk .qq{width:24px;height:24px}#questBox .qe.sub{border-left-color:#2f4a7a} /* 羽根ペンの印：メインは朱、サブは藍（2026-11-30 サニー） */
+/* 右の札は4枚に（2026-11-30 サニー「右のメニューに余裕を持たせたい」）：ステータスと隊列は左の仲間を押して開く、遊び方は設定の中。札の高さは元の絵の比（384/112）に戻した */
+body.field-page .rcmd[data-page="status"],body.field-page .rcmd[data-page="formation"],body.field-page .rcmd[data-page="help"]{display:none}
+body.field-page .rpg-cmd{gap:8px}
+body.field-page #menuParty .rpm{cursor:pointer;transition:box-shadow .12s,transform .12s}body.field-page #menuParty .rpm:hover,body.field-page #menuParty .rpm.focus{box-shadow:0 0 0 2px #d9a441,0 2px 8px rgba(90,60,20,.3);outline:none}
+body.field-page .mhead .fm-go{margin-left:auto}
+#questBox .qk{margin:6px 0 6px;font-size:15px;letter-spacing:.2em;color:#7a5a36;border-bottom:1px solid rgba(110,80,44,.45);display:flex;align-items:center;gap:6px}#questBox .qk.main{color:#8a5e0c;border-bottom-color:rgba(201,154,58,.7)}#questBox .qk.sub{color:#4a5670;border-bottom-color:rgba(138,148,168,.6);margin-top:14px}#questBox .qq{width:20px;height:20px;flex:none}#questBox .qk .qq{width:24px;height:24px}#questBox .qe.sub{border-left-color:#aab6cc}#questBox .qe.main{border-left-color:#d9a441} /* 羽根ペンの印：メインは金、サブは白（2026-11-30 サニー） */
 #questBox .qe{margin:0 0 10px;padding:8px 12px;border:1px solid rgba(110,80,44,.45);border-left:4px solid #b3743a;border-radius:4px;background:rgba(255,250,236,.7)}
-#questBox .qe.main{border-left-color:#a8322a;background:rgba(255,246,228,.85)}#questBox .qe.done{opacity:.62;border-left-color:#8a8a6a}
+#questBox .qe.main{background:rgba(255,246,228,.85)}#questBox .qe.done{opacity:.62;border-left-color:#8a8a6a}
 #questBox .qe h4{margin:0 0 2px;font:700 15px/1.4 "Shippori Mincho B1",serif;color:#3a2a1c;display:flex;gap:8px;align-items:center}
-#questBox .qe h4 i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px;background:#e8d4ac;color:#5a3e1e;letter-spacing:.1em}#questBox .qe.main h4 i{background:#a8322a;color:#fff6e8}#questBox .qe.done h4 i{background:#c9c4a8}
+#questBox .qe h4 i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px;background:#e8d4ac;color:#5a3e1e;letter-spacing:.1em}#questBox .qe.main h4 i{background:#c99a3a;color:#2a1c08}#questBox .qe.done h4 i{background:#c9c4a8}
 #questBox .qg{margin:2px 0;color:#3a2a1c}#questBox .qg b{color:#a8322a;margin-right:4px}
 #questBox .qd{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:#6e5638}#questBox .qd li::before{content:"\2713  ";color:#7a8a4a}
 
@@ -2049,7 +2052,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p21"></script>
+<script src="js/ui.js?v=p23"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

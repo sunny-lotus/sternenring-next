@@ -353,7 +353,7 @@ export function createField(data) {
     const rec = data.record, m = data.maps[state.mapId]; if (!rec) return [];
     const has = (/** @type {any} */ pg) => sceneOk(pg) && (!pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id)));
     const out = [], lock = storyLockNow();
-    for (const e of [...(m.events || []), ...(m.npcs || []).filter(npcShown)]) { if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter(has)); if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ id: e.id, x: e.x, y: e.y, npc: !!e.sprite }); } // 物語のあいだは、物語のしるしだけ
+    for (const e of [...(m.events || []), ...(m.npcs || []).filter(npcShown)]) { if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter(has)); if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ id: e.id, x: e.x, y: e.y, npc: !!e.sprite, main: String(pg.dialogue || '').startsWith('story.') }); /* main：物語（メインクエスト）のしるし＝金の羽根ペン、ほかはサブ＝白い羽根ペン（2026-11-30 サニー） */ } // 物語のあいだは、物語のしるしだけ
     return out;
   }
   /** 描画用の読み取り専用の見え方（補間した位置） */
