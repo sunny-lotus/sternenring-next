@@ -9,7 +9,7 @@ import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
 import { createPaperStage } from './render/paper-stage.js';
 import { createThreeStage, RIFFLE } from './render/three-stage.js';
-import { bindKeyboard, bindTouchpad, bindTouchGestures } from './ui/controls.js';
+import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
@@ -265,7 +265,8 @@ async function boot() {
   $('render-toggle').addEventListener('click', () => skipIntro('toggle'));
   syncIntroUi();
 
-  bindKeyboard(input); bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
+  bindKeyboard(input); bindGamepad(); // ゲームパッドはキーとして流す（2026-11-30）
+  bindTouchpad($('pad'), input); if (params.get('pad') === '1') document.body.classList.add('show-pad'); // 十字ボタンは ?pad=1 のときだけ（ふだんは見えないスティック）
   const pageEl = $('pageturn'); // めくる紙
   // 紙の角めくり（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じがいい」）：右下の角 C を指 F まで持ち上げる。折り目は C と F のまん中を通り、CF に直角。
   // めくれた所（折り目より角がわ）は下のページ（メニューの色）が見え、めくれた紙の裏は折り目で折り返して F に角が来る

@@ -160,3 +160,52 @@ export function bindTouchGestures(areas, input, cb) {
     a.addEventListener('pointerup', up); a.addEventListener('pointercancel', cancel); a.addEventListener('lostpointercapture', cancel);
   }
 }
+
+// ゲームパッド（2026-11-30 自動改善）：ブラウザの Gamepad API（標準の並び mapping "standard"）を毎フレーム読み、キーボードのキーとして流す。
+// キーとして流すので、フィールド・手帳・本・本棚・メニューは、それぞれのキー操作のまま動く（同じ決まりを二か所に書かない）。
+// 並び：A=Enter（調べる・決める）、B=Esc（閉じる）、X=Shift（押している間 走る）、Y=N（手帳）、
+// 　　　Back/Select=B（本棚）、Start=Tab（メニュー）、十字・左スティック=矢印（押しっぱなしで くり返し）。
+// 戦闘は別のページ（iframe）なので、まだ届かない。
+export const PAD_KEYS = /** @type {Record<number,{key:string,code:string}>} */ ({
+  0: { key: 'Enter', code: 'Enter' }, 1: { key: 'Escape', code: 'Escape' }, 2: { key: 'Shift', code: 'ShiftLeft' }, 3: { key: 'n', code: 'KeyN' },
+  8: { key: 'b', code: 'KeyB' }, 9: { key: 'Tab', code: 'Tab' },
+  12: { key: 'ArrowUp', code: 'ArrowUp' }, 13: { key: 'ArrowDown', code: 'ArrowDown' }, 14: { key: 'ArrowLeft', code: 'ArrowLeft' }, 15: { key: 'ArrowRight', code: 'ArrowRight' },
+});
+const STICK = /** @type {Record<string,number>} */ ({ ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15 });
+
+/**
+ * 一つのパッドの今の押し具合から、押されている「ボタン番号」の集まりを出す（左スティックは十字と同じ番号に）。
+ * @param {{ buttons: ArrayLike<{pressed:boolean}>, axes: ArrayLike<number> }} gp
+ */
+export function padPressed(gp, dead = 0.5) {
+  const on = new Set();
+  for (const n of Object.keys(PAD_KEYS).map(Number)) if (gp.buttons[n]?.pressed) on.add(n);
+  const x = gp.axes[0] ?? 0, y = gp.axes[1] ?? 0;
+  if (Math.max(Math.abs(x), Math.abs(y)) >= dead) { // 斜めは強い方だけ（歩くのは四方向）
+    if (Math.abs(x) > Math.abs(y)) on.add(x > 0 ? STICK.ArrowRight : STICK.ArrowLeft); else on.add(y > 0 ? STICK.ArrowDown : STICK.ArrowUp);
+  }
+  return on;
+}
+
+/** @param {{ getPads?: () => any[], send?: (type: string, k: {key:string,code:string}, repeat: boolean) => void }} [o] */
+export function bindGamepad(o = {}) {
+  const getPads = o.getPads ?? (() => (navigator.getGamepads ? [...navigator.getGamepads()] : []));
+  const send = o.send ?? ((type, k, repeat) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(type, { key: k.key, code: k.code, repeat, bubbles: true, cancelable: true })));
+  /** @type {Map<number, number>} 押しているボタン → 次にくり返す時刻 */ const held = new Map();
+  let raf = 0;
+  const step = (/** @type {number} */ t) => {
+    const on = new Set(); let any = false;
+    for (const gp of getPads()) if (gp && gp.connected !== false) { any = true; for (const n of padPressed(gp)) on.add(n); }
+    for (const n of on) {
+      const k = PAD_KEYS[n];
+      if (!held.has(n)) { send('keydown', k, false); held.set(n, t + 400); }
+      else if (n >= 12 && t >= /** @type {number} */ (held.get(n))) { send('keydown', k, true); held.set(n, t + 120); } // 矢印だけ くり返す（メニューの上下）
+    }
+    for (const n of [...held.keys()]) if (!on.has(n)) { send('keyup', PAD_KEYS[n], false); held.delete(n); }
+    raf = any || held.size ? requestAnimationFrame(step) : 0;
+  };
+  const start = () => { if (!raf) raf = requestAnimationFrame(step); };
+  window.addEventListener('gamepadconnected', start);
+  if (getPads().some(Boolean)) start();
+  return { step, start };
+}
