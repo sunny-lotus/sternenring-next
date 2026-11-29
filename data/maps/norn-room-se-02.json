@@ -446,7 +446,8 @@
       "pages": [
         {
           "scene": "HH-F09",
-          "dialogue": "household.HH-F09"
+          "dialogue": "household.HH-F09",
+          "mark": true
         }
       ],
       "note": "ペーター（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 31,12 の地図のまま）"

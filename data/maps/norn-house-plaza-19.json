@@ -325,7 +325,8 @@
       "pages": [
         {
           "scene": "HH-S02",
-          "dialogue": "household.HH-S02"
+          "dialogue": "household.HH-S02",
+          "mark": true
         },
         {
           "when": {

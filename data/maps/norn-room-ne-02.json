@@ -406,7 +406,8 @@
       "pages": [
         {
           "scene": "HH-F04",
-          "dialogue": "household.HH-F04"
+          "dialogue": "household.HH-F04",
+          "mark": true
         }
       ],
       "note": "アデーレ（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 4,12 の地図のまま）"

@@ -427,7 +427,8 @@
       "pages": [
         {
           "scene": "HH-F13",
-          "dialogue": "household.HH-F13"
+          "dialogue": "household.HH-F13",
+          "mark": true
         }
       ],
       "note": "ピア（HH-F13「花を見る高さ」のあいだだけ、この家に来ている。元の立ち位置は 9,14 の地図のまま）"

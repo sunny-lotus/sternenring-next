@@ -374,7 +374,8 @@
       "pages": [
         {
           "scene": "HH-F05",
-          "dialogue": "household.HH-F05"
+          "dialogue": "household.HH-F05",
+          "mark": true
         }
       ],
       "note": "グレーテ（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 10,3 の地図のまま）"

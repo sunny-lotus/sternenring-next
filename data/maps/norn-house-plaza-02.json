@@ -370,7 +370,8 @@
       "pages": [
         {
           "scene": "HH-F06",
-          "dialogue": "household.HH-F06"
+          "dialogue": "household.HH-F06",
+          "mark": true
         }
       ],
       "note": "ヘルガ（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 22,13 の地図のまま）"

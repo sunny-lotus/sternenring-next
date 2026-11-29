@@ -392,7 +392,8 @@
       "pages": [
         {
           "scene": "HH-F02",
-          "dialogue": "household.HH-F02"
+          "dialogue": "household.HH-F02",
+          "mark": true
         }
       ],
       "note": "エッダ（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"

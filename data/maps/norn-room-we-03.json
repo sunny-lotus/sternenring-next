@@ -388,7 +388,8 @@
       "pages": [
         {
           "scene": "HH-F14",
-          "dialogue": "household.HH-F14"
+          "dialogue": "household.HH-F14",
+          "mark": true
         }
       ],
       "note": "ウルズラ（HH-F14「仕事の袋は入口まで」のあいだだけ、この家に来ている。元の立ち位置は 19,10 の地図のまま）"

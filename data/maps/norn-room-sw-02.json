@@ -413,7 +413,8 @@
       "pages": [
         {
           "scene": "HH-F03",
-          "dialogue": "household.HH-F03"
+          "dialogue": "household.HH-F03",
+          "mark": true
         }
       ],
       "note": "フェリクス（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 13,6 の地図のまま）"

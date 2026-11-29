@@ -78,11 +78,13 @@ for (const [sid, p] of Object.entries(PLAN)) {
   dlg.lines[key] = { lines: sc.lines.map(([who, , text]) => (PARTY_NAME[who] ? { member: PARTY_NAME[who], text } : { who, text, npc: idOf[who] })) /* npc：吹き出しを、その行を話す人から出す。仲間の行は member */, status: 'provisional', source: 'production/claude/scenario/家族とご近所の会話_v01.json ' + sid + '「' + sc.title + '」' };
   const page = { scene: sid, dialogue: key };
   m.homeScenes = [...(m.homeScenes || []), { id: sid, title: sc.title, ...(p.when ? { when: p.when } : {}), ...(party.length ? { party } : {}), notDuring: BUSY }];
-  if (host) host.pages = [page, ...(host.pages || [])];
+  // しるし（2026-11-29）：まだ読んでいない話があると、家の人（いなければ最初の一人）の上に、イベントのしるしを1つだけ出す。読み終えると消える（押しつけず、気づけるように）
+  const marked = { ...page, mark: true };
+  if (host) host.pages = [marked, ...(host.pages || [])];
   for (const q of placed) {
     const id = idOf[q.name], o = original(id); if (!o) throw new Error(q.name + ' の元の立ち位置が無い');
     m.npcs = m.npcs || [];
-    m.npcs.push({ id, sprite: o.sprite, ...(o.tone ? { tone: o.tone } : {}), ...(o.wantSprite ? { wantSprite: o.wantSprite } : {}), x: q.x, y: q.y, dir: q.dir, scene: sid, pages: [page], note: `${q.name}（${sid}「${sc.title}」のあいだだけ、この家に来ている。元の立ち位置は ${o.x},${o.y} の地図のまま）` });
+    m.npcs.push({ id, sprite: o.sprite, ...(o.tone ? { tone: o.tone } : {}), ...(o.wantSprite ? { wantSprite: o.wantSprite } : {}), x: q.x, y: q.y, dir: q.dir, scene: sid, pages: [!host && q === placed[0] ? marked : page], note: `${q.name}（${sid}「${sc.title}」のあいだだけ、この家に来ている。元の立ち位置は ${o.x},${o.y} の地図のまま）` });
   }
   if (!allReachable(m, (m.npcs || []).filter((n) => !n.scene || n.scene === sid))) throw new Error(sid + '：そろうと道がふさがる');
   touched.add(m.id); report.push(`${sid} ${m.id}：${sc.lines.length}行・${placed.length + (host ? 1 : 0)}人${party.length ? '＋仲間 ' + party.join('・') : ''}`);

@@ -359,7 +359,8 @@
       "pages": [
         {
           "scene": "HH-F10",
-          "dialogue": "household.HH-F10"
+          "dialogue": "household.HH-F10",
+          "mark": true
         },
         {
           "when": {

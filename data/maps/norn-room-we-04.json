@@ -390,7 +390,8 @@
       "pages": [
         {
           "scene": "HH-F15",
-          "dialogue": "household.HH-F15"
+          "dialogue": "household.HH-F15",
+          "mark": true
         }
       ],
       "note": "コンラート（HH-F15「確かめる順番」のあいだだけ、この家に来ている。元の立ち位置は 8,9 の地図のまま）"

@@ -40,12 +40,16 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   record.flags['story.norn.meal'] = false;
   field.warp('norn-house-plaza-01', 3, 5, 'up'); assert.equal(field.state.homeScene, 'HH-F01');
   for (const id of ['life-house04-resident', 'life-keeper-matilda', 'life-st-child', 'life-keeper-edda']) assert.ok(ids().includes(id), id + ' がいない');
+  const marks = () => field.view().marks.map((k) => k.id);
+  assert.ok(marks().includes('life-house04-resident'), 'まだ読んでいない話のしるしが、家の人の上に出る');
+  assert.equal(marks().filter((k) => /life-keeper-|life-st-child/.test(k)).length, 0, 'しるしは一つだけ');
   // 出入りするだけでは始まらない。家の人（フリッツ 1,4）に話しかけると始まる
   assert.equal(field.state.message, null);
   field.warp('norn-house-plaza-01', 2, 4, 'left'); tap(field, input, 'left'); input.pressAction(); run(field, input, 20);
   assert.equal(field.state.message?.dialogue, 'household.HH-F01');
   assert.ok(!record.flags['seen.HH-F01'], '読み終える前に既読にしない');
   field.closeMessage(); assert.equal(record.flags['seen.HH-F01'], true);
+  assert.ok(!marks().includes('life-house04-resident'), '読み終えると、しるしは消える');
   assert.ok(ids().includes('life-keeper-matilda'), '読み終えても、家を出るまでそろったまま');
   input.pressAction(); run(field, input, 20); assert.notEqual(field.state.message?.dialogue, 'household.HH-F01'); field.closeMessage(); // 2回目はいつもの言葉
   // 家を出ると、元の場所（店）の人にもどる。もう一度入っても、読んだ話は出ない

@@ -357,7 +357,8 @@
       "pages": [
         {
           "scene": "HH-S03",
-          "dialogue": "household.HH-S03"
+          "dialogue": "household.HH-S03",
+          "mark": true
         }
       ],
       "note": "オットー（HH-S03「家では焼き場を離れて」のあいだだけ、この家に来ている。元の立ち位置は 9,11 の地図のまま）"
