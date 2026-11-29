@@ -152,6 +152,7 @@ async function boot() {
     if (r?.setDeepStyle) r.setDeepStyle(s.deep);
     if (r?.setNookStyle) r.setNookStyle(s.nookin); // 建物に入るときの演出（開発者の窓で見くらべる。2026-11-23 作者「全部試したい」）
     field.setStepScale(Number(s.walk) || 1); // 歩く速さ（開発者の窓だけ。2026-11-23 作者「移動速度の調整も開発のみできるように」） // 奥へ・手前へ移る演出（開発者の窓で見くらべる。2026-11-23）
+    document.body.classList.toggle('text-large', s.text === 'large'); // 会話の文字を大きく（設定「会話の文字」。2026-11-29）
     const tm = s.time === 'day' ? 'day' : 'night'; if (r?.setTime && r.time() !== tm) { r.setTime(tm); shown = ''; } // 時間（昼・夜）。変えたらマップを読み直す
     syncRoomUi();
     // キャラの絵柄を変えたら、いまの場所のまま読み直す（絵は起動のときに読むため）

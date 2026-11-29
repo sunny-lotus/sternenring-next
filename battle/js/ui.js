@@ -2101,7 +2101,7 @@
     // 値は冒険の記録の sr-settings-v1 に書き、親（フィールド）へ知らせる（sr-settings）。カメラは親が開く（sr-open-camera）
     (function () {
       var SKEY = 'sr-settings-v1';
-      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', press: 'off' }, s || {}); }
+      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', press: 'off', text: 'normal' }, s || {}); }
       function put(s) { try { SRS.setItem(SKEY, JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       var LV = [['off', 'なし'], ['low', '小'], ['mid', '中'], ['high', '大']];
       var sec = document.querySelector('#pg-settings [data-snd="bgm"]'); sec = sec && sec.closest('.row');
@@ -2115,6 +2115,7 @@
       function draw() {
         box.innerHTML = '<span>曲の大きさ</span>' + seg('bgm', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +
           '<span>メニューの動き</span>' + seg('motion', [['normal', 'ふつう'], ['calm', '少なく']]) +
+          '<span>会話の文字</span>' + seg('text', [['normal', 'ふつう'], ['large', '大きく']]) +   /* 2026-11-29 自動改善：スマホで読みやすく（フィールドの吹き出し・会話の箱） */
           '<span>押した音（試し）</span>' + seg('press', [['off', 'なし'], ['A', 'A'], ['B', 'B']]) +
           '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div>';
         if (nav && nav.refresh) nav.refresh();

@@ -162,6 +162,10 @@
   #bubble .who { margin: 0 0 2px; font-size: 12px; color: #7a6a80; letter-spacing: .08em; }
   #bubble .who:empty { display: none; }
   #bubble .tx { margin: 0; }
+  /* 会話の文字を大きく（設定「会話の文字」。2026-11-29）：吹き出し・会話の箱・立ち絵の会話の字を2割ほど大きく。吹き出しの幅も少し広げる */
+  body.text-large #bubble { font-size: 118%; max-width: min(400px, 88vw); } body.text-large #bubble .who { font-size: 14px; }
+  body.text-large #msg { font-size: 118%; } body.text-large #msg p.who { font-size: 15px; }
+  body.text-large #novel { font-size: 118%; }
   #pad { transition: opacity .2s; }
   /* 浮くスティック：さわった所がまん中（左半分） */
   #stick { position: fixed; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; border: 2px solid rgba(232,223,202,.5); background: rgba(27,26,34,.22); pointer-events: none; z-index: 5; }
