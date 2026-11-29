@@ -1,0 +1,34 @@
+// @ts-check
+// 本棚（2026-11-30）：メニューの「本棚」から開く、短編と本の謎の一覧。いまどこまで読んだか（まだ・途中・読み終えた）と、本の謎で覚えた心得を見せる。
+// 押すと、その短編へ入る／その本を開く。ゲームの画面の上に重ねて開く（別のページへ移らない）。開いているあいだはキーと指をゲームに渡さない
+import { caseState } from '../core/mystery.js';
+import { bookState } from '../core/book-puzzle.js';
+
+/**
+ * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void }} o
+ */
+export function createShelf({ cases, books, record, field, enterStory, openBook }) {
+  const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
+  document.body.append(box);
+  const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
+  function draw() {
+    const F = record.flags;
+    const story = cases.map((c) => { const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li><button type="button" data-story="${esc(c.id)}"><b>${esc(c.title)}</b><small>短編・${esc(st)}</small></button></li>`; }).join('');
+    const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; return `<li><button type="button" data-book="${esc(b.id)}"><b>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></button></li>`; }).join('');
+    const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
+    box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
+      `<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}</div>`;
+  }
+  function open() { if (field.state.message) return; box.hidden = false; draw(); }
+  function close() { box.hidden = true; }
+  box.addEventListener('click', (e) => {
+    if (e.target === box) { close(); return; }
+    const t = /** @type {Element} */ (e.target).closest('button'); if (!t) return;
+    if (t.getAttribute('data-sh') === 'close') close();
+    else if (t.hasAttribute('data-story')) { close(); enterStory(/** @type {string} */ (t.getAttribute('data-story'))); }
+    else if (t.hasAttribute('data-book')) { close(); openBook(/** @type {string} */ (t.getAttribute('data-book'))); }
+  });
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
+  window.addEventListener('keydown', (e) => { if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); } e.stopPropagation(); }, true);
+  return { open, close };
+}

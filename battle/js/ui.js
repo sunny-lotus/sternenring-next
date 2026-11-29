@@ -2047,15 +2047,9 @@
     document.body.classList.add('field-page'); if (fpage !== 'fdev') goPage(fpage);
     (function () { // 短編（推理短編「返し忘れた灯り」。2026-11-29 MYSTERY-LANTERN）：メニューの札の下に小さく。押すと、いまの場所を覚えて短編の舞台へ（フィールドが行う）
       var side = document.querySelector('#pg-menu .rpg-side'); if (!side || document.getElementById('storyBtn')) return;
-      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.textContent = '短編：返し忘れた灯り';
-      b.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-story', id: 'lantern' }, location.origin); } catch (e) {} });
+      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.textContent = '本棚（短編・本の謎）';   // 2026-11-30：短編と本の謎の一覧（どこまで読んだか・覚えた心得）。フィールドが本棚を開く
+      b.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-shelf' }, location.origin); } catch (e) {} });
       side.appendChild(b);
-      var bk = document.createElement('button'); bk.id = 'bookBtn'; bk.type = 'button'; bk.className = 'btn mini story-btn'; bk.textContent = '本の謎：見習い鍵番の観察帳';   // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
-      bk.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-book', id: 'observe' }, location.origin); } catch (e) {} });
-      side.appendChild(bk);
-      var bk2 = document.createElement('button'); bk2.id = 'bookBtn2'; bk2.type = 'button'; bk2.className = 'btn mini story-btn'; bk2.textContent = '本の謎：郵便係の仕分け帳';   // Claude が作った二冊目（2026-11-30）
-      bk2.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-book', id: 'sorting' }, location.origin); } catch (e) {} });
-      side.appendChild(bk2);
     })();
     // 開発者の窓（2026-11-22 作者「開発者メニューは画面の様子を見ながら確認したいから半透明のウィンドウで」）：うしろのフィールドが見えるよう、ページの地を半透明に
     if (fpage === 'fdev') { document.body.classList.add('fdev-win'); var fw = document.createElement('style'); fw.textContent = 'html,body{background:transparent!important}body.fdev-win #title,body.fdev-win #title::before,body.fdev-win #title::after{background:transparent!important}body.fdev-win .mpage{background:rgba(16,12,10,.72)!important;border-radius:10px}body.fdev-win .mpage::before{inset:4px}body.fdev-win .mpage .mbody,body.fdev-win .mpage .mhead{background:none!important}body.fdev-win #pg-fdev .mback{display:none}'; document.head.appendChild(fw); setTimeout(function () { goPage('fdev'); try { parent.postMessage({ type: 'sr-field-ready' }, location.origin); } catch (e) {} }, 0); }
