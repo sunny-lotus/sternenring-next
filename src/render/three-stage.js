@@ -1428,7 +1428,7 @@ export function createThreeStage(canvasEl, assets) {
     { // 立体の机のランプ（2026-11-23 作者「置いてある机のランプはリアルにしたい、3Dで」）：元絵 v02 desk_lamp と同じ形を、ろくろで回した形（LatheGeometry）で作る。
       // 丸い台・細い柱と節・波打つふちのだいだい色のガラスの笠（真鍮の骨とふち）・鋲のついた笠の頭・てっぺんの飾り。高さは前の絵と同じ約14
       const g = new THREE.Group(); g.position.set(lx, -0.52, lz); root.add(g);
-      const [bCol, bRough] = brassCanvases(), bMap = bookArt.lamp_brass ? bookArt.lamp_brass.clone() : texOf(bCol), bRM = texOf(bRough); bMap.needsUpdate = true; // 届いた真鍮の絵（2026-11-24 美術・演出室 lamp_brass） for (const t of [bMap, bRM]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); t.anisotropy = 8; } bRM.colorSpace = THREE.NoColorSpace;
+      const [bCol, bRough] = brassCanvases(), bMap = bookArt.lamp_brass ? bookArt.lamp_brass.clone() : texOf(bCol), bRM = texOf(bRough); bMap.needsUpdate = true; /* 届いた真鍮の絵（2026-11-24 美術・演出室 lamp_brass） */ for (const t of [bMap, bRM]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); t.anisotropy = 8; } bRM.colorSpace = THREE.NoColorSpace;
       const brassM = new THREE.MeshStandardMaterial({ map: bMap, roughnessMap: bRM, color: bookArt.lamp_brass ? 0xffe6c0 : 0xc4a070, roughness: 0.9, metalness: 0.85, envMap: getStudyEnv(), envMapIntensity: 0.8, side: THREE.DoubleSide }); /* 質感の絵を貼る（2026-11-24 作者「テクスチャ張るとかできないか」） */ /* 2026-11-24 作者「ランプだけやっぱり浮いている」：つるつるの金色→少し古びた、落ち着いたつやに */ // 真鍮：書斎を映す（裏からも見えるように：柱のてっぺんが穴に見えた）
       const softEdge = (/** @type {any} */ m, /** @type {number} */ w) => { m.transparent = true; m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float ef = abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.a *= smoothstep(0.0, ' + w.toFixed(2) + ', ef); }'); }; m.customProgramCacheKey = () => 'softEdge' + w; return m; };
       softEdge(brassM, 0.22); // 輪郭のところだけ少し透けて、まわりになじむ（2026-11-24 作者「輪郭柔らかく見えるような気がするんだよね、現実だったらもっと」）
@@ -1440,7 +1440,7 @@ export function createThreeStage(canvasEl, assets) {
       const shadeG = new THREE.LatheGeometry(shadePts, 64), sp = shadeG.attributes.position;
       for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), z = sp.getZ(i), y = sp.getY(i), ang = Math.atan2(z, x), low = Math.max(0, 1 - (y - 9.42) / 0.5); sp.setY(i, y - low * 0.16 * (1 - Math.abs(Math.cos(ang * 6)))); } // 10か所でふちが少し下がる（波）
       shadeG.computeVertexNormals();
-      const gT = bookArt.lamp_glass ? bookArt.lamp_glass.clone() : texOf(glassCanvas()); gT.needsUpdate = true; gT.wrapS = THREE.RepeatWrapping; gT.repeat.set(bookArt.lamp_glass ? 1 : 2, 1); // 届いた色ガラスの絵（2026-11-24 美術・演出室 lamp_glass） gT.anisotropy = 8; /* 笠に色ガラスの質感（作者「おねがい」） */
+      const gT = bookArt.lamp_glass ? bookArt.lamp_glass.clone() : texOf(glassCanvas()); gT.needsUpdate = true; gT.wrapS = THREE.RepeatWrapping; gT.repeat.set(bookArt.lamp_glass ? 1 : 2, 1); /* 届いた色ガラスの絵（2026-11-24 美術・演出室 lamp_glass） */ gT.anisotropy = 8; /* 笠に色ガラスの質感（作者「おねがい」） */
       const glassM = new THREE.MeshPhysicalMaterial({ map: gT, emissiveMap: gT, color: bookArt.lamp_glass ? 0xffc890 : 0xe08038, emissive: bookArt.lamp_glass ? 0xffb070 : 0xf08a38, emissiveIntensity: 0.5, roughness: 0.45, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: getStudyEnv(), envMapIntensity: 0.5, transparent: true, opacity: 0.95, side: THREE.DoubleSide }); // ガラスの表のつや // 光りすぎると白っぽくなるので、だいだい色を濃く、自分の光はひかえめに
       softEdge(glassM, 0.3); const shade = new THREE.Mesh(shadeG, glassM); shade.castShadow = true; g.add(shade);
       // 笠の骨（真鍮の細い線）とふち
@@ -1556,7 +1556,7 @@ export function createThreeStage(canvasEl, assets) {
         const arm = new THREE.Mesh(roundBox(0.75, 0.1, 0.1), iron); arm.position.set(out(0.37), ly - 0.35, z); root.add(arm);
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.22, 8), iron); cup.position.set(lx, ly - 0.25, z); root.add(cup);
       }
-      const L = new THREE.PointLight(dungeon ? 0xffb45a : 0xffc46e, dungeon ? 26 : 30, 9 * S / 2, 1.6); L.position.set(fx, fy + 0.1, z + 0.1); // 蜂蜜色（2026-11-23 作者の内装の方針） root.add(L);
+      const L = new THREE.PointLight(dungeon ? 0xffb45a : 0xffc46e, dungeon ? 26 : 30, 9 * S / 2, 1.6); L.position.set(fx, fy + 0.1, z + 0.1); /* 蜂蜜色（2026-11-23 作者の内装の方針） */ root.add(L);
       const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
       g.scale.set(wl ? 0.7 : 1.5 * S / 1.6, wl ? 0.7 : 1.5 * S / 1.6, 1); g.position.set(fx, fy, z + 0.05); root.add(g);
       lights.push({ L, base: L.intensity, ph: z * 3 + side, z, glow: g });
