@@ -36,12 +36,12 @@ export function createBookPuzzle({ books, record, field, onChange }) {
   }
   const objSvg = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ sc) => (cur.draw === 'letters' ? letterSvg(o, x, y + 18, sc) : keySvg(o, x, y, sc));
   /** 人の仮の絵（頭と体と名札） @param {string} id @param {string} name @param {number} x @param {number} y @param {string} col @param {boolean} done */
-  const person = (id, name, x, y, col, done, tw = ((name.length + (done ? 2 : 0)) * 9.8 + 10)) => `<g class="hit" data-who="${esc(id)}" transform="translate(${x},${y})"><rect x="-26" y="-34" width="52" height="92" fill="transparent"/>` +
+  const person = (id, name, x, y, col, done, tw = ((name.length + (done ? 2 : 0)) * 11.2 + 10)) => `<g class="hit" data-who="${esc(id)}" transform="translate(${x},${y})"><rect x="-26" y="-34" width="52" height="92" fill="transparent"/>` +
     `<circle cx="0" cy="-18" r="12" fill="#e9d6bd" stroke="#3a2c1e" stroke-width="1.5"/><path d="M-17,40 L-12,-4 Q0,-9 12,-4 L17,40 Z" fill="${col}" stroke="#3a2c1e" stroke-width="1.5"/>` +
-    `<rect x="${-tw / 2}" y="44" width="${tw}" height="15" rx="3" fill="#fffaf0" stroke="#7a5a36" stroke-width="1"/><text x="0" y="55" font-size="9.5" text-anchor="middle" fill="#3a2c1e">${esc(name)}${done ? '・済' : ''}</text></g>`;
+    `<rect x="${-tw / 2}" y="44" width="${tw}" height="17" rx="3" fill="#fffaf0" stroke="#7a5a36" stroke-width="1"/><text x="0" y="56" font-size="11" text-anchor="middle" fill="#3a2c1e">${esc(name)}${done ? '・済' : ''}</text></g>`;
   function scene() {
     const s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
-    const keys = cur.objects.map((k, i) => { const x = 62 + i * 55, y = 200; return `<g class="hit${sel === k.id ? ' sel' : ''}" data-key="${esc(k.id)}"><rect x="${x - 24}" y="${y - 34}" width="48" height="96" rx="4" fill="${sel === k.id ? 'rgba(201,162,94,.35)' : 'transparent'}"/>${objSvg(k, x, y, 0.9)}<text x="${x}" y="${y + 64}" font-size="10" text-anchor="middle" fill="#3a2c1e">${esc(k.label)}</text></g>`; }).join('');
+    const keys = cur.objects.map((k, i) => { const x = 62 + i * 55, y = 200; return `<g class="hit${sel === k.id ? ' sel' : ''}" data-key="${esc(k.id)}"><rect x="${x - 24}" y="${y - 34}" width="48" height="96" rx="4" fill="${sel === k.id ? 'rgba(201,162,94,.35)' : 'transparent'}"/>${objSvg(k, x, y, 0.9)}<text x="${x}" y="${y + 64}" font-size="11.5" text-anchor="middle" fill="#3a2c1e">${esc(k.label)}</text></g>`; }).join('');
     const ppl = [person('keeper', cur.opening.who, 205, 70, '#6a7a8a', false), ...cur.witnesses.map((w, i) => person(w.id, w.who, [60, 290, 350][i], [74, 64, 98][i], ['#8a6a4a', '#5a6a4a', '#7a5a6a'][i], heard.has(w.id)))].join('');
     return `<svg viewBox="0 0 400 300" class="bp-scene" aria-label="場面の絵（仮）"><rect width="400" height="300" fill="#efe3c8"/>` +
       `<rect x="20" y="150" width="360" height="120" rx="6" fill="#c9a77a" stroke="#7a5a36" stroke-width="2"/><rect x="28" y="158" width="344" height="104" rx="4" fill="#b8956a" opacity=".5"/>` +
