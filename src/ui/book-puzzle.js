@@ -70,7 +70,7 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.draw === 'letters' ? '手紙' : '鍵'}にさわると、大きく見られる。</p>`;
     return talk + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      '<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button></div>';
+      '<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
   }
   function draw() { if (!cur) return; box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2>${scene()}</div><div class="bp-page bp-right">${side()}</div></div>`; }
   /** @param {string} id */
@@ -89,6 +89,16 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: r.set }); onChange(); say = ''; } else say = r.say || ''; draw(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
-  window.addEventListener('keydown', (e) => { if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); } e.stopPropagation(); }, true);
+  // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
+  const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  window.addEventListener('keydown', (e) => {
+    if (box.hidden) return; e.stopPropagation(); if (!cur || e.repeat) return;
+    const solved = bookState(cur, F()).solved, ids = cur.objects.map((/** @type {any} */ o) => o.id);
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (e.key === 'ArrowRight' ? -1 : 0) : k) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : 'choose'); }
+    else if ((e.key === 'h' || e.key === 'H') && !solved) { e.preventDefault(); press('hint'); }
+    else if (/^[1-9]$/.test(e.key) && !solved) { const w = cur.witnesses[Number(e.key) - 1]; if (w) { e.preventDefault(); box.querySelector(`[data-who="${w.id}"] rect`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }
+  }, true);
   return { open, close, isOpen: () => !box.hidden };
 }
