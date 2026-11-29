@@ -2186,6 +2186,13 @@ export function createThreeStage(canvasEl, assets) {
       if (pages) { const parent = x < map.width / 2 ? pages.left : pages.right; m.position.set(x - map.width / 2, y + 0.01, z - map.height / 2); parent.add(m); }
       else { m.position.set(x, y, z); root.add(m); }
     };
+    // 地面に寝かせて敷く絵（2026-11-29 魔女の庭の飛び石。地図の stage.groundDecals：{board, x, z, w, d, rot}。絵は townArt.boards の名前で読む）。
+    // 前は地面の絵に描きこむ形で試して、出たり出なかったりした。ここでは出口の光と同じく、地面の少し上に薄い板を寝かせる
+    for (const g of map.stage?.groundDecals || []) {
+      const im = TOWN_IMG?.[map.stage.townArt?.boards?.[g.board]]; if (!im) continue;
+      const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+      decal(t, g.w, g.d, g.x, g.z, g.rot || 0);
+    }
     for (const e of map.exits || []) {
       const v = V[e.dir]; if (!v) continue;
       // 広い出入口（span）：明るい丸は入口の幅いっぱいにのばす（2026-11-22 作者「ひろくしたら光もひろく」）

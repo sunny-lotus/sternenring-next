@@ -2146,7 +2146,8 @@
         "bench": "../town/norn/bench.webp",
         "door-pots": "../town/norn/door_pots.webp",
         "tree-small": "../town/norn/tree_small.webp",
-        "well": "../town/norn/well.webp"
+        "well": "../town/norn/well.webp",
+        "garden_stepping_stones": "garden_stepping_stones.webp"
       }
     },
     "paths": [
@@ -3634,6 +3635,16 @@
       {
         "band": "front",
         "items": []
+      }
+    ],
+    "groundDecals": [
+      {
+        "board": "garden_stepping_stones",
+        "x": 17.5,
+        "z": 21.2,
+        "w": 2.6,
+        "d": 4.6,
+        "rot": 0
       }
     ]
   },
