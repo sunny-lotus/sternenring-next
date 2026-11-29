@@ -300,6 +300,7 @@ async function boot() {
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
   // 吹き出し（2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」）：町の人・座っている人・歩いている人に話しかけたふだんの会話。物語の場面（scene.・story.）と調べた物の言葉は下の箱のまま
+  let actFacing = /** @type {string|null|undefined} */ (undefined); // 「調べる」ボタンの見た目（向いている先に人・物があるか）
   const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null);
   const isChat = (/** @type {any} */ m, /** @type {string} */ key) => {
     const ev = m.event || '', who = ev.startsWith('npc:') || ev.startsWith('seat:') || field.view().npcs.some((/** @type {any} */ n) => n.id === ev);
@@ -470,7 +471,8 @@ async function boot() {
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
-    r.draw(field.view(), { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
+    const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
+    if (fv.facing !== actFacing) { actFacing = fv.facing; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : '調べる'; ab.classList.toggle('ready', !!actFacing); } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
     const now = performance.now();

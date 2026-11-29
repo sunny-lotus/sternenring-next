@@ -174,6 +174,14 @@ export function createField(data) {
     data.onRecordChange?.();
     return true;
   }
+  /** 向いている先に、話せる人（talk）か調べる物（look）があるか。無ければ null（画面の「調べる」ボタンの見た目に使う。2026-11-29） */
+  function facing() {
+    if (state.message || state.leaving || state.battle) return null;
+    const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
+    if (npcAt(fx, fy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
+    const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
+    return list.some((/** @type {any} */ e) => (e.x === fx && e.y === fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
+  }
   /** 言葉を閉じる（画面の係が呼ぶ） */
   function closeMessage() { const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; } // 会話が終わったら、演出で出した人や敵も消す
   /**
@@ -368,6 +376,7 @@ export function createField(data) {
         const at = a ? { x: a.from ? a.from.x + (a.x - a.from.x) * Math.min(1, a.t / curStep) : a.x, y: a.from ? a.from.y + (a.y - a.from.y) * Math.min(1, a.t / curStep) : a.y } : c ? { x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, h: c.h } : n ? { x: n.x, y: n.y } : null;
         return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
+      facing: facing(), // 向いている先に話せる人・調べる物があるか（talk・look・null）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down' })),
         ...walkersNow(),
