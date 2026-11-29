@@ -63,7 +63,7 @@ async function boot() {
   }
   // 調べたときの言葉（仮の文。data/dialogue.json）
   const dialogue = await dialogueP;
-  const assets = { ledger: d.ledger, images: d.images, regions: d.regions, style: d.style };
+  const assets = { ledger: d.ledger, images: d.images, regions: d.regions, style: d.style, ensureCast: d.ensureCast };
   // カメラ角度の調整パネル（右上の「カメラ」ボタンで開け閉め。?cam=1 なら開いて始まる）。いまのマップの値から始まる
   const camUi = createCamPanel(params, () => d.maps[field.state.mapId]?.stage?.camera);
   const camBtn = $('cam-toggle');

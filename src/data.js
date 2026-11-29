@@ -76,12 +76,20 @@ export async function loadGameData(opt = {}) {
   const artable = (/** @type {any} */ a) => a.style === 'chibi' && /\/chibi-(walk|idle|sit)\.png$/.test(a.path || '');
   await Promise.all(ledger.assets.filter((/** @type {any} */ a) => a.path && /\.png$/.test(a.path) && !isLater(a)).map(async (/** @type {any} */ a) => { if (artMode && artable(a) && a.art && await useArt(a)) return; images[a.id] = await loadImage(a.path); }));
   if (artMode) await Promise.all(ledger.assets.filter((/** @type {any} */ a) => artable(a) && !a.art && !isLater(a)).map(useArt));
-  // あとから読む分（50人のちび絵）：ひとりずつ、歩き・立ち・座りをそろえてから入れる
-  setTimeout(async () => {
-    for (const c of (ledger.cast || []).filter((/** @type {any} */ x) => x.npc50 && !startIds.has(x.id))) {
-      const as = [c.walk, c.idle, c.sit].map((/** @type {string} */ id) => ledger.assets.find((/** @type {any} */ a) => a.id === id)).filter(Boolean);
-      try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } } catch { /* 読めなければ借りた絵のまま */ }
-    }
-  }, 1500);
-  return { errors, world, collision, ledger, maps, regions, images, style };
+  // あとから読む分（50人のちび絵）：ひとりずつ、歩き・立ち・座りをそろえてから入れる。地図に入るときは、その地図の人を先に（ensureCast）
+  /** @type {Record<string, Promise<void>>} */
+  const castLoads = {};
+  const loadCast = (/** @type {string} */ cid) => castLoads[cid] || (castLoads[cid] = (async () => {
+    const c = (ledger.cast || []).find((/** @type {any} */ x) => x.id === cid); if (!c) return;
+    const as = [c.walk, c.idle, c.sit].map((/** @type {string} */ id) => ledger.assets.find((/** @type {any} */ a) => a.id === id)).filter((/** @type {any} */ a) => a && !images[a.id]);
+    try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } } catch { /* 読めなければ借りた絵のまま */ }
+  })());
+  /** その地図の人の絵を読み終えるまで待つ（遅くても waitMs まで） @param {any} m @param {number} [waitMs] */
+  const ensureCast = (m, waitMs = 1500) => {
+    const ids = [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite).map((/** @type {any} */ n) => n.sprite))];
+    if (!ids.length) return Promise.resolve();
+    return Promise.race([Promise.all(ids.map(loadCast)), new Promise((r) => setTimeout(r, waitMs))]);
+  };
+  setTimeout(async () => { for (const c of (ledger.cast || []).filter((/** @type {any} */ x) => x.npc50 && !startIds.has(x.id))) await loadCast(c.id); }, 1500);
+  return { errors, world, collision, ledger, maps, regions, images, style, ensureCast };
 }

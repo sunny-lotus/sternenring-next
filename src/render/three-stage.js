@@ -2343,7 +2343,7 @@ export function createThreeStage(canvasEl, assets) {
       interior = map.kind === 'interior'; nook = null;
       // ?perf=1：マップを開くときの各段の時間をコンソールに出す（2026-11-22 作者「町が出るまで時間がかかる理由」を調べるため）
       const PF = /[?&]perf=1/.test(location.search), pt = [performance.now()], mark = () => pt.push(performance.now());
-      await loadArt(map); mark(); await loadTown(map); mark(); await loadSymbols(map); mark();
+      await Promise.all([loadArt(map), assets.ensureCast?.(map)]); mark(); await loadTown(map); mark(); await loadSymbols(map); mark(); // 町の人の固有の絵も、組み立てる前に（座っている人は、あとから作り直さないため）
       const nextFrame = () => new Promise((res) => requestAnimationFrame(() => res(undefined))); // 組み立ての合間に1コマ描く
       await nextFrame();
       if (interior) buildInterior(); else buildExterior(); mark();
