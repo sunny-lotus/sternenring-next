@@ -17,7 +17,7 @@
   },
   "collision": [
     "############",
-    "###...##...D",
+    "#####.##...D",
     "#..........#",
     "##.........#",
     "#......###.#",
@@ -263,6 +263,16 @@
           ],
           512,
           141
+        ],
+        "shared_household_shelf": [
+          [
+            0,
+            0,
+            335,
+            511
+          ],
+          336,
+          512
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -274,7 +284,8 @@
       "shared_chest": "district/shared_chest.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_household_shelf": "district/shared_household_shelf.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -350,6 +361,15 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_household_shelf",
+            "x": 3,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64,
+            "bedGap": true
           }
         ]
       },
