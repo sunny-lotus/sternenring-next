@@ -564,13 +564,15 @@ async function boot() {
   // 本のページをめくるように開く・閉じる（2026-11-22 作者「本をめくるみたいな演出を入れてほしい、メニューでも」）
   // 音（2026-11-22 作者「メニューも開く音、めくる音3種類、閉じる音使ってよ」）：開く＝本がひらく音、ページを移る＝めくる音3つを順に、閉じる＝本を閉じる音
   // 革の表紙（2026-11-28 案3・provisional）：ボタン・Tab・M で開くときは表紙が開き、閉じるときは表紙が戻ってくる。めくって開いたとき・動きを減らす設定の端末では出さない
+  // 表紙を出さない：端末の「視差効果を減らす」か、メニューの設定「メニューの動き：少なく」（2026-11-29 ChatGPT キュー案6）
+  const calmMenu = () => reducedMotion || readSettings().motion === 'calm';
   const putCover = (/** @type {HTMLElement} */ box, shut = false) => {
     box.querySelector('.bcover')?.remove();
     const c = document.createElement('div'); c.className = shut ? 'bcover shut' : 'bcover'; c.innerHTML = '<i class="face"></i><i class="inside"></i>';
     if (!shut) c.addEventListener('animationend', () => c.remove());
     box.classList.add('covered'); box.appendChild(c);
   };
-  const closeStatus = (/** @type {boolean} */ instant = false) => { if (!statusUi) return; const box = statusUi; statusUi = null; sound.play('sfx.book.close'); setTimeout(makeSpare, 1200); if (!instant && box.classList.contains('covered') && !reducedMotion) putCover(box, true); if (instant) { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); return; } box.classList.add('closing'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); }; // instant：紙をめくりもどして閉じたとき（左へ流れる閉じ方はしない。2026-11-26 夜 サニー「左側に閉じるモーションは消さないと」）
+  const closeStatus = (/** @type {boolean} */ instant = false) => { if (!statusUi) return; const box = statusUi; statusUi = null; sound.play('sfx.book.close'); setTimeout(makeSpare, 1200); if (!instant && box.classList.contains('covered') && !calmMenu()) putCover(box, true); if (instant) { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); return; } box.classList.add('closing'); setTimeout(() => { box.remove(); input.releaseAll?.(); input.clearQueue(); window.focus(); }, 520); }; // instant：紙をめくりもどして閉じたとき（左へ流れる閉じ方はしない。2026-11-26 夜 サニー「左側に閉じるモーションは消さないと」）
   /** @param {string} [startPage] 開いてすぐ出すページ（'fdev'＝開発者） */
   // 先に読んでおくメニュー（2026-11-26 夜 サニー「めくりはじめ…メニューがあとからでる」）：見えない所に1つ読んでおき、開くときはそれをすぐ出す。閉じたら、また次の1つを読んでおく
   let spareMenu = /** @type {HTMLElement|null} */ (null);
@@ -587,7 +589,7 @@ async function boot() {
     if (statusUi || battleUi || field.state.battle || intro.blocking) return;
     sound.unlock('menu'); if (!silent) sound.play('sfx.book.open');
     if (!startPage && spareMenu?.dataset.loaded) { // 読んでおいたメニューを出す
-      const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); statusUi = box; if (!silent && !reducedMotion) putCover(box); /* 置き場所は動かさない：iframe を動かすと読みなおしになり、めくった所が一瞬からっぽ→あとからメニューが出た（2026-11-26 夜 録画で確認） */
+      const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); statusUi = box; if (!silent && !calmMenu()) putCover(box); /* 置き場所は動かさない：iframe を動かすと読みなおしになり、めくった所が一瞬からっぽ→あとからメニューが出た（2026-11-26 夜 録画で確認） */
       /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
       try { const w = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow; w?.focus(); w?.postMessage({ type: 'sr-menu-show' }, location.origin); } catch { /* そのまま */ }
       return;
@@ -597,7 +599,7 @@ async function boot() {
     if (win) box.classList.add('devwin');
     box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`;
     if (startPage && !win) box.dataset.start = startPage;
-    document.body.appendChild(box); statusUi = box; if (!silent && !win && !reducedMotion) putCover(box);
+    document.body.appendChild(box); statusUi = box; if (!silent && !win && !calmMenu()) putCover(box);
     /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.classList.add('ready'); fr.contentWindow?.focus(); });
   };

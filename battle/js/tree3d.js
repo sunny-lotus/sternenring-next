@@ -66,6 +66,9 @@ SR.tree3d = (function () {
 
   // 本の中の宇宙（フィールドのメニューの紙のページ。サニー「技の書は本の中に宇宙が有るイメージ」2026-11-28・provisional）
   // 星雲と天の川は絵にして持っておき（大きさが変わったときだけ描き直す）、手前の星くずだけ回すと少しずれて奥行きが出る
+  // 「メニューの動き：少なく」（設定）か、端末の「視差効果を減らす」：ひとりでに回る・星くずのまたたき・光の柱のゆらぎ・選んだ星の輪をとめる（時計を止めて、止まった絵で描く。選んだ／覚えていないなどの見分けは止まっていても読める）。指で回す・つまむのは、そのまま（2026-11-29 ChatGPT キュー案6）
+  function calm() { return document.body.classList.contains('calm-motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function clock() { return calm() ? 0 : Date.now(); }
   var sky = null, skyKey = '', dust = null;
   // 美術室の水彩の宇宙（ART-SKILLBOOK-COSMOS-20261129-BG-v01・provisional）。横はつながる絵なので、回すと横へゆっくり流す。届くまで・読めないときはプログラムの星雲
   var ART = { img: null, ok: false };
@@ -114,7 +117,7 @@ SR.tree3d = (function () {
       for (var x0 = -off; x0 < W; x0 += tw) ctx.drawImage(ART.img, x0, 0, tw, th);
     }
     ctx.drawImage(sky, 0, 0, W, H);
-    var t = Date.now() / 1000, sh = -yaw * W * 0.06, sv = (pitch - 0.3) * H * 0.12;
+    var t = clock() / 1000, sh = -yaw * W * 0.06, sv = (pitch - 0.3) * H * 0.12;
     dust.forEach(function (d) {
       var x = ((d.x * W + sh * d.z) % W + W) % W, y = ((d.y * H + sv * d.z) % H + H) % H, a = 0.45 + 0.35 * Math.sin(t * (0.6 + d.z) + d.ph);
       ctx.fillStyle = d.warm ? 'rgba(255,226,170,' + a.toFixed(2) + ')' : 'rgba(230,236,255,' + a.toFixed(2) + ')';
@@ -127,7 +130,7 @@ SR.tree3d = (function () {
   // 丸い粒（長さ0の破線＋丸い端）。flow>0 なら粒が線にそって流れる（次に覚えられる技へ、光が向かう）
   function dots(pts, col, w, gap, flow) {
     ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([0, gap]); ctx.lineWidth = w; ctx.strokeStyle = col;
-    if (flow) ctx.lineDashOffset = -(Date.now() / 1000 * flow) % gap;
+    if (flow) ctx.lineDashOffset = -(clock() / 1000 * flow) % gap;
     ctx.beginPath(); pts.forEach(function (q, i) { i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.restore();
   }
   function draw() {
@@ -143,7 +146,7 @@ SR.tree3d = (function () {
     // 段の高さの目印
     // 段の高さ：星の粒の、ゆっくり回る軌道の輪（初級・中級・上級）
     [1, 2, 3].forEach(function (t) {
-      var R = D * 1.32 * Math.SQRT2, rot = Date.now() / 1000 * 0.05 * (t % 2 ? 1 : -1), pp = [];
+      var R = D * 1.32 * Math.SQRT2, rot = clock() / 1000 * 0.05 * (t % 2 ? 1 : -1), pp = [];
       for (var i = 0; i <= 72; i++) { var a = rot + i / 72 * Math.PI * 2; pp.push(proj(Math.cos(a) * R, Y(t), Math.sin(a) * R)); }
       dots(pp, 'rgba(232,195,114,' + (0.16 + t * 0.06) + ')', 1.6, 7, 0);
     });
@@ -167,7 +170,7 @@ SR.tree3d = (function () {
       items.push({ z: foot.z + 1.2, fn: function () {
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         [2.6, 1.8, 1.1].forEach(function (k, i) { path(ring(0, PW * k)); ctx.fillStyle = rgba(c, 0.05 + i * 0.04); ctx.fill(); });
-        var t = Date.now() / 1000;
+        var t = clock() / 1000;
         for (var i = 0; i < 3; i++) {   // ゆっくり回る、渦の腕
           ctx.beginPath();
           for (var j = 0; j <= 20; j++) { var u = j / 20, a = t * 0.4 + i * 2.09 + u * 2.4, rr = PW * (0.5 + u * 2), q = proj(p[0] + Math.cos(a) * rr, 0, p[1] + Math.sin(a) * rr); j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
@@ -187,7 +190,7 @@ SR.tree3d = (function () {
           ctx.globalCompositeOperation = 'lighter';
           band(0, fillH, 1.6, [[0, rgba(c, 0)], [0.5, rgba(c, .22)], [1, rgba(c, 0)]]);   // 外の光
           band(0, fillH, 0.75, [[0, rgba(c, 0)], [0.3, rgba(c, .55)], [0.5, 'rgba(255,250,235,.6)'], [0.7, rgba(c, .55)], [1, rgba(c, 0)]]);   // 芯
-          var t = Date.now() / 1000;
+          var t = clock() / 1000;
           for (var i = 0; i < 10; i++) {   // のぼる星の粒
             var u = ((t * 0.18 + i * 0.137) % 1), a = i * 2.4 + t * 0.7, rr = PW * 0.55, q = proj(p[0] + Math.cos(a) * rr, fillH * u, p[1] + Math.sin(a) * rr);
             ctx.fillStyle = 'rgba(255,250,230,' + (0.9 * Math.sin(u * Math.PI)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0.8, q.s * 0.012), 0, Math.PI * 2); ctx.fill();
@@ -242,12 +245,12 @@ SR.tree3d = (function () {
         var ip = n.state === 'got' ? inkP(n.id) : 2;
         var r = q.s * (n.stat ? 0.07 : 0.12), front = q.z < 0.2 || model.sel === n.id, got = n.state === 'got' && ip >= 1, can = n.state === 'can' || (n.state === 'got' && ip < 1);
         if (ip >= 1 && ip < 2) { var k2 = ip - 1; ctx.save(); ctx.strokeStyle = 'rgba(255,233,168,' + (1 - k2) + ')'; ctx.lineWidth = 2.5 * (1 - k2) + 0.5; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k2 * 4), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // 灯った瞬間に、金の輪が広がって消える
-        var tw = can ? 0.5 + 0.5 * Math.sin(Date.now() / 260) : 0;
+        var tw = can ? 0.5 + 0.5 * Math.sin(clock() / 260) : 0;
         ctx.save();
         // 星の形（2026-11-29 自動改善・provisional）：覚えた＝金の光の星（やわらかな光の暈・ゆっくり回る十字の光芒・白い芯）、
         // 覚えられる＝息をするように明るくなる白い星（中は空、外に光の輪）、まだ＝遠くの小さな星（細い線だけ）。組み合わせの星の輪は、小さな星が回る軌道
         var ph = 0; for (var hc = 0; hc < n.id.length; hc++) ph += n.id.charCodeAt(hc) * (hc + 1);
-        var now = Date.now() / 1000, star = function (rr, inner) { ctx.beginPath(); if (n.stat) ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); else { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, r1 = i % 2 ? rr * inner : rr; ctx.lineTo(q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1); } ctx.closePath(); } };
+        var now = clock() / 1000, star = function (rr, inner) { ctx.beginPath(); if (n.stat) ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); else { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, r1 = i % 2 ? rr * inner : rr; ctx.lineTo(q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1); } ctx.closePath(); } };
         ctx.globalAlpha = 1;
         if (got) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -289,7 +292,7 @@ SR.tree3d = (function () {
         }
         if (hoverId === n.id && model.sel !== n.id) { ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,240,200,.85)'; ctx.lineWidth = 1.2; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(q.x, q.y, r * 1.9, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // カーソルの下の星
         if (model.sel === n.id) {   // 選んだ星：回る粒の輪と、外の細い輪
-          var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = Date.now() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
+          var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = clock() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
           dots(pr, '#bcd2ff', 2.2, 5, 0); ctx.strokeStyle = 'rgba(188,210,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q.x, q.y, ra + 4, 0, Math.PI * 2); ctx.stroke(); }
         ctx.globalAlpha *= front ? 1 : (got || can ? 0.6 : 0.18);
         var fs = Math.max(11, Math.min(20, q.s * 0.12)), ty = q.y + r + fs + 1;
@@ -315,7 +318,7 @@ SR.tree3d = (function () {
       yaw += dy * k; zoom += (aim.zoom - zoom) * k; camX += (aim.x - camX) * k; camZ += (aim.z - camZ) * k; camY += (aim.y - camY) * k;
       if (!aim.keepPan) { panX += (0 - panX) * k; panY += (0 - panY) * k; }
       if (Math.abs(dy) < 0.002 && Math.abs(aim.zoom - zoom) < 0.01 && Math.abs(aim.x - camX) < 0.01) aim = null;
-    } else if (!drag && !focusSys && zoom < 1.15 && Date.now() > idleUntil) yaw += 0.0035 * (hoverOn ? 0.12 : 1);   // マウスが木の上にあるあいだは、ほとんど止める（星を押しやすく。2026-11-29 自動改善）
+    } else if (!drag && !focusSys && zoom < 1.15 && Date.now() > idleUntil && !calm()) yaw += 0.0035 * (hoverOn ? 0.12 : 1);   // マウスが木の上にあるあいだは、ほとんど止める（星を押しやすく。2026-11-29 自動改善）
     draw();
     raf = requestAnimationFrame(loop);
   }
