@@ -1495,6 +1495,7 @@ export function createThreeStage(canvasEl, assets) {
     let side = 1;
     for (let z = H - 2.5; z > 1.5; z -= 4.5, side = -side) {
       const x = side < 0 ? 0.03 : W - 0.03, ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      if (!dungeon && (map.exits || []).some((e) => e.x === (side < 0 ? 0 : W - 1) && Math.abs(e.y + 0.5 - z) < 1.7)) continue; // その壁の近くに扉がある所には窓を付けない（2026-11-29 家族の部屋・台所の扉に窓が重なった）
       // 壁の飾りも立体：くぼみ・窓のまわりに、張り出した石や木の枠（横から見ても厚みがある）
       const out = (dx) => (side < 0 ? dx : W - dx); // 壁から部屋の内側へ dx マス
       const solid = (bw, bh, bd, y, dz, m) => { const bx = new THREE.Mesh(roundBox(bd, bh, bw), m); bx.position.set(out(bd / 2), y, z + dz); bx.castShadow = true; bx.receiveShadow = true; root.add(bx); };
