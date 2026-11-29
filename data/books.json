@@ -1,0 +1,124 @@
+{
+  "format": "sternenring-next-books",
+  "version": 1,
+  "note": "本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）",
+  "books": [
+    {
+      "id": "observe",
+      "source": "orders/BOOK-PUZZLE-EXAMPLES-20261130.json book_observe",
+      "status": "provisional",
+      "title": "見習い鍵番の観察帳",
+      "type": "探し絵＋人物の証言",
+      "opening": {
+        "who": "鍵番",
+        "text": "引き出しの鍵を、棚に戻し間違えた。話を聞いて、一本だけ選んでほしい。"
+      },
+      "witnesses": [
+        {
+          "id": "w1",
+          "who": "掃除番の子",
+          "text": "持ち手は丸い輪だった。",
+          "clue": "round"
+        },
+        {
+          "id": "w2",
+          "who": "帳場の人",
+          "text": "歯は三つあった。",
+          "clue": "three"
+        },
+        {
+          "id": "w3",
+          "who": "となりの見習い",
+          "text": "持ち手に白い布を結んであった。",
+          "clue": "cloth"
+        }
+      ],
+      "traits": {
+        "round": {
+          "field": "handle",
+          "value": "round",
+          "label": "持ち手が丸い輪"
+        },
+        "three": {
+          "field": "teeth",
+          "value": 3,
+          "label": "歯が三つ"
+        },
+        "cloth": {
+          "field": "cloth",
+          "value": true,
+          "label": "持ち手に白い布"
+        }
+      },
+      "objects": [
+        {
+          "id": "k1",
+          "handle": "round",
+          "teeth": 3,
+          "cloth": true,
+          "label": "鍵1"
+        },
+        {
+          "id": "k2",
+          "handle": "round",
+          "teeth": 2,
+          "cloth": true,
+          "label": "鍵2"
+        },
+        {
+          "id": "k3",
+          "handle": "square",
+          "teeth": 3,
+          "cloth": true,
+          "label": "鍵3"
+        },
+        {
+          "id": "k4",
+          "handle": "round",
+          "teeth": 3,
+          "cloth": false,
+          "label": "鍵4"
+        },
+        {
+          "id": "k5",
+          "handle": "square",
+          "teeth": 2,
+          "cloth": false,
+          "label": "鍵5"
+        },
+        {
+          "id": "k6",
+          "handle": "square",
+          "teeth": 3,
+          "cloth": false,
+          "label": "鍵6"
+        }
+      ],
+      "answer": {
+        "target": "k1",
+        "requiredClues": [
+          "round",
+          "three",
+          "cloth"
+        ]
+      },
+      "wrong": "丸い輪の鍵はほかにもある。聞いた特徴を、もう一つ重ねてみよう。",
+      "needMore": "まだ聞いていない話がある。三人の話をそろえてから選ぼう。",
+      "hints": [
+        "鍵の形を、話と一つずつ比べよう。",
+        "歯の数だけでなく、持ち手も見よう。",
+        "丸い輪・三つの歯・結んだ布。三つとも合う一本を探そう。"
+      ],
+      "ending": {
+        "who": "鍵番",
+        "text": "合っている。よく見れば、似たものもそれぞれ違うんだね。"
+      },
+      "skill": {
+        "id": "preview_observation",
+        "name": "観察の心得（仮）",
+        "learning": "似た物を複数の特徴で見分ける。",
+        "previewEffect": "試作本内の『観察』欄に習得表示。既存戦闘/探索性能の恒久変更は対応確認後。"
+      }
+    }
+  ]
+}

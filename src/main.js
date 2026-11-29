@@ -12,6 +12,7 @@ import { createThreeStage, RIFFLE } from './render/three-stage.js';
 import { bindKeyboard, bindTouchpad, bindTouchGestures } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
+import { createBookPuzzle } from './ui/book-puzzle.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm } from './audio/bgm.js';
@@ -24,6 +25,7 @@ const params = new URLSearchParams(location.search);
 async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
+  const booksP = getJson('data/books.json').catch(() => ({ books: [] })); // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
   const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
   const dialogueP = getJson('data/dialogue.json').catch(() => ({ lines: {} })); // 調べたときの言葉も、はじめに並べて読む
   let day = false, charaArt = true; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara !== 'pixel'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む // キャラの絵柄は、はじめは元の絵（2026-11-26 夜 サニー「元の絵がデフォルトにしたい、ドットではなく」）
@@ -54,6 +56,7 @@ async function boot() {
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule(), flagNote });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
+  const bookPuzzle = createBookPuzzle({ books: (await booksP).books || [], record, field, onChange: () => saver.schedule() }); // 本の謎（ゲームの上に本を開く）
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
   const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
   const setStoryAt = (/** @type {string} */ at) => {
@@ -653,6 +656,7 @@ async function boot() {
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
+    if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く
     if (ev.data?.type === 'sr-story') { // メニューの「短編」：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）
       const c = mysteryCases.find((x) => x.id === ev.data.id); if (!c || !d.maps[c.map]) return;
       const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });

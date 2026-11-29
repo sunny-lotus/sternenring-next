@@ -1,0 +1,46 @@
+// @ts-check
+// 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）：本を開いて、ページの場面の人物・物に触れて解く。描画にも DOM にも依存しない（Node のテストで動く）。
+// 進み具合は冒険の記録の旗：book.<本>.heard.<証言>（話を聞いた）・book.<本>.solved（解けた）・skill.<技>（試作の本の中の習得。一度だけ）
+// 正しい物を選んでも、必要な話がそろっていなければ解けない（作例の決まり）。まちがえても旗は変わらない（減点なし）。
+
+/** @typedef {{ field: string, value: any, label: string }} Trait */
+/** @typedef {{ id: string, who: string, text: string, clue: string }} Witness */
+/** @typedef {{ id: string, title: string, witnesses: Witness[], traits: Record<string, Trait>, objects: any[], answer: { target: string, requiredClues: string[] }, wrong: string, needMore: string, hints: string[], skill: { id: string, name: string, learning: string } }} Book */
+
+/**
+ * @param {Book} b
+ * @param {Record<string, boolean>} flags
+ */
+export function bookState(b, flags) {
+  const heard = b.witnesses.filter((w) => flags['book.' + b.id + '.heard.' + w.id]);
+  return { heard, clues: heard.map((w) => w.clue), solved: !!flags['book.' + b.id + '.solved'], learned: !!flags['skill.' + b.skill.id] };
+}
+
+/**
+ * その物が、手掛かり（特徴）に合うか
+ * @param {Book} b @param {any} obj @param {string} clue
+ */
+export function fits(b, obj, clue) { const t = b.traits[clue]; return !!t && obj[t.field] === t.value; }
+
+/**
+ * 物を選んで答える
+ * @param {Book} b
+ * @param {Record<string, boolean>} flags
+ * @param {string} objectId
+ * @returns {{ ok: boolean, say?: string, set?: Record<string, boolean> }}
+ */
+export function choose(b, flags, objectId) {
+  const s = bookState(b, flags);
+  if (objectId !== b.answer.target) return { ok: false, say: b.wrong };
+  if (!b.answer.requiredClues.every((c) => s.clues.includes(c))) return { ok: false, say: b.needMore };
+  return { ok: true, set: { ['book.' + b.id + '.solved']: true, ...(s.learned ? {} : { ['skill.' + b.skill.id]: true }) } }; // 技は一度だけ
+}
+
+/**
+ * 正解がひとつに決まっているか（作例の決まり「正解が一意」をデータで確かめる）
+ * @param {Book} b
+ */
+export function uniqueAnswer(b) {
+  const ok = b.objects.filter((o) => b.answer.requiredClues.every((c) => fits(b, o, c)));
+  return ok.length === 1 && ok[0].id === b.answer.target;
+}
