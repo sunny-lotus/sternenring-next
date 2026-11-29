@@ -506,9 +506,11 @@
     pager.innerHTML = '<button class="btn mini" data-nav data-help="-1"' + (helpPage && !helpToc ? '' : ' disabled') + '>前へ</button><button class="btn mini' + (helpToc ? ' on' : '') + '" data-nav data-htocbtn>目次</button><span class="small">' + (helpPage + 1) + ' / ' + pages.length + '</span><button class="btn mini" data-nav data-help="1"' + (helpPage < pages.length - 1 && !helpToc ? '' : ' disabled') + '>次へ</button>';
   }
   $('title').addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-htoc]'); if (t) { helpPage = +t.getAttribute('data-htoc'); helpToc = false; paginateHelp(); nav.refresh(); return; }
+    // 遊び方の本のページ送りも、メニューのページと同じ紙のめくりで（昼の案15の残り。2026-11-29）：いまのページを写してから中身を替え、写しをめくる。動きを少なくの設定では、すぐ替える
+    var helpLeaf = function (back) { var calm = document.body.classList.contains('calm-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!calm && SR.leafTurn) SR.leafTurn('pg-help', 'pg-help', back); };
+    var t = ev.target.closest('[data-htoc]'); if (t) { var to = +t.getAttribute('data-htoc'); helpLeaf(false); helpPage = to; helpToc = false; paginateHelp(); nav.refresh(); return; }
     if (ev.target.closest('[data-htocbtn]')) { helpToc = !helpToc; paginateHelp(); nav.refresh(); return; }
-    var b = ev.target.closest('[data-help]'); if (!b || b.disabled) return; helpPage += +b.getAttribute('data-help'); paginateHelp(); nav.refresh(); });
+    var b = ev.target.closest('[data-help]'); if (!b || b.disabled) return; var dv = +b.getAttribute('data-help'); helpLeaf(dv < 0); helpPage += dv; paginateHelp(); nav.refresh(); });
   window.addEventListener('resize', function () { if (!$('title').classList.contains('hidden')) fitPage(); });
   // ---- メニュー画面：ページの切り替え ----
   // ---- 開発者設定：レベル・お金・スキルの経験値・親密度 ----
@@ -2234,7 +2236,7 @@
     var leafPaper = new Image(); leafPaper.src = '../assets/ui/menu/paper.webp';
     var leafStop = null;
     var leafManual = false, leafCtl = null, leafQuiet = false;   // leafManual：次のめくりは指で動かす。leafQuiet：ページを黙って戻す（めくりも音も無し）
-    var leafTurn = function (oldId, newId, back) {
+    var leafTurn = SR.leafTurn = function (oldId, newId, back) {   // SR.leafTurn：遊び方の本のページ送りからも使う
       if (leafStop) leafStop();
       var T = $('title'), oldPg = document.getElementById(oldId), newPg = document.getElementById(newId);
       if (!T || !oldPg || !newPg) return false;
