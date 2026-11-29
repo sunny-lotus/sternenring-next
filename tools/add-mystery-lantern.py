@@ -64,6 +64,16 @@ m['events'] = [
     {'dialogue': 'mystery.lantern.look', 'set': {'flags': {'mys.lantern.clue.' + o['id']: True for o in O['observations']}}}]},
   {'id': 'mys-lantern-ledger', 'x': 4, 'y': 1, 'trigger': 'examine', 'note': '貸出帳', 'pages': [{'dialogue': 'mystery.lantern.ledger', 'set': {'flags': {'mys.lantern.clue.ledger': True}}}]},
   {'id': 'mys-exit', 'x': 3, 'y': 6, 'trigger': 'examine', 'note': '店の出口。調べると、短編に入る前の場所へもどる（src/main.js）', 'pages': [{'dialogue': 'mystery.exit'}]}]
+# 貸道具店らしく（2026-11-30）：今ある家具で。壁の干し草→道具掛け、樽→ロープの束、洗い桶→材料箱（返却台の食卓・貸出帳の戸棚・敷物はそのまま）。家具の絵と切り抜きの範囲も部屋の一覧に足す
+SWAP = {'placeholder:home-herbs': {'asset': 'placeholder:furn-tool_rack', 'w': 2, 'h': 1, 'standH': 1.32, 'hangY': 2.6},
+        'placeholder:barrels': {'asset': 'placeholder:furn-rope_bundle', 'w': 1, 'h': 1, 'standH': 0.432},
+        'placeholder:home-washtub': {'asset': 'placeholder:furn-materials_box', 'w': 1, 'h': 1, 'standH': 0.6}}
+for Ly in m['stage']['layers']:
+    for it in Ly['items']:
+        if it.get('asset') in SWAP: it.update(SWAP[it['asset']]); it.pop('region', None)
+CUTS = {'tool_rack': ['district/tool_rack.webp', [[0, 0, 511, 185], 512, 186]], 'rope_bundle': ['district/rope_bundle.webp', [[0, 0, 511, 285], 512, 286]], 'materials_box': ['district/materials_box.webp', [[0, 0, 511, 377], 512, 378]]}
+tx = m['stage']['textures']
+for k, (f, c) in CUTS.items(): tx[k] = f; tx.setdefault('cuts', {})[k] = c
 m['provenance'] = m['provenance'].replace('開発者の窓のワープからだけ来る', 'メニューの「短編：返し忘れた灯り」（と開発者の窓のワープ）から来る。手前の扉を調べると、入る前の場所へもどる')
 W('data/maps/test-mystery.json', m)
 print('clues', len(clues), 'questions', len(questions), 'ending lines', len(L['mystery.lantern.ending']['lines']))
