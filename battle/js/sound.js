@@ -54,8 +54,10 @@ SR.sound = (function () {
     if (!on.bgm) return;
     stopBgm(true);
     var tr = TRACKS[kind], c = ac(), my = ++bgmToken;
-    if (!c || !window.fetch) {   // 古い端末：ふつうの再生（全体を繰り返すだけ）
-      bgmEl = new Audio(tr.first); bgmEl.loop = true; bgmEl.volume = Math.min(1, BGM_VOL * volBgm); bgmEl.play().catch(function () {}); return;
+    if (!c || !window.fetch) {   // 古い端末：ふつうの再生。反復用がある曲（臨界の刃）は、初回の全体を1回流し終えたら反復用に切りかえて、それを繰り返す（2026-11-29 ChatGPT キュー案7・音楽室の点検：前は初回の遅い主題まで毎周くり返していた）。つなぎ目は Web Audio ほどぴったりではない
+      var el = new Audio(tr.first); el.loop = !tr.repeat; el.volume = Math.min(1, BGM_VOL * volBgm); bgmEl = el;
+      if (tr.repeat) { var rep = new Audio(tr.repeat); rep.preload = 'auto'; rep.loop = true; el.addEventListener('ended', function () { if (my !== bgmToken || bgmEl !== el) return; rep.volume = el.volume; bgmEl = rep; rep.play().catch(function () {}); }); }
+      el.play().catch(function () {}); return;
     }
     bgmGain = c.createGain(); bgmGain.gain.value = BGM_VOL * volBgm; bgmGain.connect(c.destination);
     var g = bgmGain, pRep = tr.repeat ? loadBuf(tr.repeat) : null;
@@ -86,7 +88,10 @@ SR.sound = (function () {
       pRep.then(function (b2) {
         if (my !== bgmToken) return;
         var s2 = c.createBufferSource(); s2.buffer = b2; s2.loop = true; s2.connect(g);
-        s2.start(Math.max(tEnd, c.currentTime + 0.02)); bgmSrcs.push(s2);
+        s2.start(Math.max(tEnd, c.currentTime + 0.02)); bgmSrcs.push(s2);   // 初回は120秒あるので、ふつうはそれより前に読み終わる（遅れたときだけ、読めたそばから始める）
+      }, function () {   // 反復用が読めなかった：初回が終わったあと無音にならないよう、初回の全体を繰り返す
+        if (my !== bgmToken) return;
+        var s3 = c.createBufferSource(); s3.buffer = b1; s3.loop = true; s3.connect(g); s3.start(Math.max(tEnd, c.currentTime + 0.02)); bgmSrcs.push(s3);
       });
     }).catch(function () {});
   }
