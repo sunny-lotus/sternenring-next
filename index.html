@@ -235,7 +235,7 @@ window.SR_PRE = (() => {
   const imgs = [];
   soft(get('data/assets.json').then((l) => l.assets.forEach((a) => {
     if (a.regionsPath) soft(get(a.regionsPath));
-    if (a.path && /\.png$/.test(a.path)) { const im = new Image(); im.src = a.path; imgs.push(im); } // キャラの絵も先に
+    if (a.path && /\.png$/.test(a.path) && !a.lazy) { const im = new Image(); im.src = a.path; imgs.push(im); } // キャラの絵も先に（lazy の50人のちび絵は、src/data.js があとから読む）
   })));
   return { take(p) { const pr = got[p]; delete got[p]; return pr; } };
 })();

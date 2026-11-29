@@ -44,6 +44,9 @@ export async function loadGameData(opt = {}) {
   const [world, collision, ledger, styleRaw] = await Promise.all(['data/world.json', 'data/collision.json', 'data/assets.json', 'data/stage-style.json'].map(getJson));
   const { style, errors: styleErrors } = readStyle(styleRaw);
   const maps = Object.fromEntries(await Promise.all(world.maps.map(async (/** @type {string} */ id) => [id, await getJson(`data/maps/${id}.json`)])));
+  // 名前のある町の人は、その人の固有の絵で（2026-11-29 50人のちび絵。tools/add-npc50-sprites.py）：台帳の cast に町の人の id と同じ id があれば、地図の借りた絵（mob01〜04）の代わりにそれを使う
+  const own = new Set((ledger.cast || []).filter((/** @type {any} */ c) => c.npc50).map((/** @type {any} */ c) => c.id));
+  for (const m of Object.values(maps)) for (const n of [...(m.npcs || []), ...(m.walkers || []), ...(m.stage?.npcs || [])]) if (n && own.has(n.id) && n.sprite !== n.id) { n.borrowed = n.sprite; n.sprite = n.id; n.ownSprite = true; if (n.tone) { n.borrowedTone = n.tone; delete n.tone; } } // 借りた絵の色かえ（tone）は、固有の絵には使わない
   /** @type {Record<string, Record<string, number[]>>} */
   const regions = {};
   await Promise.all(ledger.assets.filter((/** @type {any} */ a) => a.regionsPath).map(async (/** @type {any} */ a) => { regions[a.id] = (await getJson(a.regionsPath)).layout; })); // 1つずつ待たずに並べて読む
@@ -58,14 +61,27 @@ export async function loadGameData(opt = {}) {
   if (errors.length) return { errors };
   /** @type {Record<string, HTMLImageElement>} */
   const images = {};
-  await Promise.all(ledger.assets.filter((/** @type {any} */ a) => a.path && /\.png$/.test(a.path)).map(async (/** @type {any} */ a) => { images[a.id] = await loadImage(a.path); }));
-  // ?chara=art：キャラを元の絵（水彩の歩きの元絵を、ドット絵と同じ並びにしたもの。tools/make-art-walk.py）で歩かせる試し（2026-11-25 サニー「元の絵だったらどうなるか試したい」）。
-  // 絵は大きさが artScale 倍なので、コマの大きさと足の位置も同じ倍にする（画面での背の高さは変わらない）
-  if (opt.charaArt || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chara') === 'art')) {
-    await Promise.all(ledger.assets.filter((/** @type {any} */ a) => a.style === 'chibi' && /\/chibi-(walk|idle|sit)\.png$/.test(a.path || '')).map(async (/** @type {any} */ a) => {
-      const im = await loadImage(a.path.replace('/chibi-', '/art-')).catch(() => null); if (!im) return;
-      const k = im.height / (a.frame[1] * 4); images[a.id] = im; a.artScale = k; a.frame = a.frame.map((/** @type {number} */ v) => v * k); a.anchor = a.anchor.map((/** @type {number} */ v) => v * k); if (a.seat) a.seat = a.seat.map((/** @type {number} */ v) => v * k); // 座り姿の座面も同じ倍（2026-11-25 座りも元の絵）
-    }));
-  }
+  // lazy の絵（50人のちび絵）は、始まりの地図にいる人の分だけ先に読み、ほかはあとから少しずつ（スマホの起動を重くしない）。読めるまでは借りた絵で描く（three-stage の actorMesh）
+  const sm = maps[world.start?.map], startIds = new Set(sm ? [...(sm.npcs || []), ...(sm.walkers || []), ...(sm.stage?.npcs || [])].map((/** @type {any} */ n) => n.sprite) : []);
+  const castOf = (/** @type {string} */ aid) => (ledger.cast || []).find((/** @type {any} */ c) => c.walk === aid || c.idle === aid || c.sit === aid);
+  const isLater = (/** @type {any} */ a) => a.lazy && !startIds.has(castOf(a.id)?.id);
+  const artMode = !!(opt.charaArt || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chara') === 'art'));
+  // ?chara=art（ふつうの設定も元の絵）：キャラを元の絵（水彩の歩きの元絵を、ドット絵と同じ並びにしたもの。tools/make-art-walk.py・make-art-npc50.py）で（2026-11-25 サニー「元の絵だったらどうなるか試したい」）。
+  // 絵は大きさが artScale 倍なので、コマの大きさと足の位置も同じ倍にする（画面での背の高さは変わらない）。台帳に art があればそのパス（50人は軽い WebP）
+  const useArt = async (/** @type {any} */ a) => {
+    const im = await loadImage(a.art || a.path.replace('/chibi-', '/art-')).catch(() => null); if (!im) return false;
+    const k = im.height / (a.frame[1] * 4); a.artScale = k; a.frame = a.frame.map((/** @type {number} */ v) => v * k); a.anchor = a.anchor.map((/** @type {number} */ v) => v * k); if (a.seat) a.seat = a.seat.map((/** @type {number} */ v) => v * k); // 座り姿の座面も同じ倍（2026-11-25 座りも元の絵）
+    images[a.id] = im; return true;   // 絵は最後に入れる（入ったら、その大きさで描かれる）
+  };
+  const artable = (/** @type {any} */ a) => a.style === 'chibi' && /\/chibi-(walk|idle|sit)\.png$/.test(a.path || '');
+  await Promise.all(ledger.assets.filter((/** @type {any} */ a) => a.path && /\.png$/.test(a.path) && !isLater(a)).map(async (/** @type {any} */ a) => { if (artMode && artable(a) && a.art && await useArt(a)) return; images[a.id] = await loadImage(a.path); }));
+  if (artMode) await Promise.all(ledger.assets.filter((/** @type {any} */ a) => artable(a) && !a.art && !isLater(a)).map(useArt));
+  // あとから読む分（50人のちび絵）：ひとりずつ、歩き・立ち・座りをそろえてから入れる
+  setTimeout(async () => {
+    for (const c of (ledger.cast || []).filter((/** @type {any} */ x) => x.npc50 && !startIds.has(x.id))) {
+      const as = [c.walk, c.idle, c.sit].map((/** @type {string} */ id) => ledger.assets.find((/** @type {any} */ a) => a.id === id)).filter(Boolean);
+      try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } } catch { /* 読めなければ借りた絵のまま */ }
+    }
+  }, 1500);
   return { errors, world, collision, ledger, maps, regions, images, style };
 }

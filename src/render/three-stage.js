@@ -2128,7 +2128,13 @@ export function createThreeStage(canvasEl, assets) {
     lights.filter((l) => l.street).sort((a, c) => c.z - a.z).forEach((l, i) => { l.street.delay = 0.25 + i * 0.28; }); // 手前（z が大きい）から順に
   }
 
+  // 50人のちび絵は、あとから読む（src/data.js）。まだ読めていなければ借りていた絵で作り、読めたら作り直す（waitOwn）
+  const ownReady = (/** @type {string} */ id) => { const c = (assets.ledger.cast || []).find((p) => p.id === id); return !c?.fallback || !!(assets.images[c.walk] && assets.images[c.idle] && (!c.sit || assets.images[c.sit])); };
   function actorMesh(id) {
+    if (ownReady(id)) return actorMesh0(id);
+    const am = actorMesh0((assets.ledger.cast || []).find((p) => p.id === id).fallback); if (am) am.waitOwn = id; return am;
+  }
+  function actorMesh0(id) {
     // デフォルメの歩きのドット絵（台帳の style: chibi）があれば、4方向×4コマのシートで歩かせる（2026-11-22 ナハトから）
     const pe = [...(assets.ledger.party || []), ...(assets.ledger.cast || [])].find((p) => p.id === id), byId = (x) => assets.ledger.assets.find((a) => a.id === x);
     const we = pe && byId(pe.walk), ie = pe && byId(pe.idle);
@@ -2668,6 +2674,7 @@ export function createThreeStage(canvasEl, assets) {
       // 町の人（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：仲間と同じ形で描く。立ったまま、向きだけ変わる（話すとこちらを向く）
       for (const n of view.npcs || []) {
         const key = 'npc:' + n.id; seen.add(key);
+        if (actors[key]?.waitOwn && ownReady(actors[key].waitOwn)) { root.remove(actors[key].hinge); delete actors[key]; } // 固有の絵が読めたので作り直す
         if (!actors[key]) {
           let am = n.img ? null : actorMesh(n.sprite);
           if (n.img) { // 演出の敵など（戦闘の敵のドット絵を1枚、立てた板で。2026-11-25 会話の演出）

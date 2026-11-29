@@ -51,7 +51,7 @@ export function createField(data) {
   // 歩いている人・座っている人（2026-11-26 サニー「あるいている、座っている人にもぶつかり判定、話もできるように」）：
   // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、座っている人（stage.npcs の pose: sit）は座っているマスを通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
   const walkerNear = (/** @type {number} */ x, /** @type {number} */ y) => walkersNow().find((w) => w.pages && Math.abs(w.x - x) < 0.75 && Math.abs(w.y - y) < 0.75) || null;
-  const seatedAt = (/** @type {number} */ x, /** @type {number} */ y) => (data.maps[state.mapId].stage?.npcs || []).find((/** @type {any} */ n) => n.pose === 'sit' && n.pages && /^mob/.test(n.sprite || '') && Math.floor(n.x) === x && Math.floor(n.y ?? n.z) === y) || null;
+  const seatedAt = (/** @type {number} */ x, /** @type {number} */ y) => (data.maps[state.mapId].stage?.npcs || []).find((/** @type {any} */ n) => n.pose === 'sit' && n.pages && (/^mob/.test(n.sprite || '') || n.ownSprite) && Math.floor(n.x) === x && Math.floor(n.y ?? n.z) === y) || null;
   const npcAt = (x, y) => (data.maps[state.mapId].npcs || []).find((/** @type {any} */ n) => n.x === x && n.y === y && npcShown(n)) || null;
   const OPP = /** @type {Record<string,string>} */ ({ up: 'down', down: 'up', left: 'right', right: 'left' });
   /**

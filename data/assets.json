@@ -1993,6 +1993,4856 @@
       "origin": "バトル試作/_作業/新立ち絵/licht_stand_pencil_v01_transparent.png",
       "equipmentSide": "マントの内に背負った鞘",
       "sha256": "8ff7b4aedfeb564a953b43e9697b625e0645110bac34bc44a6226cbe6ad3c952"
+    },
+    {
+      "id": "chara.story-otto.chibi.walk",
+      "path": "assets/characters/story-otto/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
+      "sha256": "68ecff3c8a3d0d549beb8fd92351344143f5a9a283b1c844bcf5dd3fb7ba95ea",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-otto/art-walk.webp"
+    },
+    {
+      "id": "chara.story-otto.chibi.idle",
+      "path": "assets/characters/story-otto/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
+      "sha256": "c2ea5296c837d570872098d353c03189e94214d27c5aef3a324e601bb357853a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-otto/art-idle.webp"
+    },
+    {
+      "id": "chara.story-otto.chibi.sit",
+      "path": "assets/characters/story-otto/chibi-sit.png",
+      "frame": [
+        74,
+        92
+      ],
+      "anchor": [
+        37,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/story-otto_chibi_sit4.png",
+      "sha256": "78242a43e48906c1033ba751a9e153e4dca920bff21bd4a529e7f80fdb8fd3d1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-otto/art-sit.webp"
+    },
+    {
+      "id": "chara.story-helper.chibi.walk",
+      "path": "assets/characters/story-helper/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/story-helper_chibi_walk12.png",
+      "sha256": "624fa83828238ad01adecf943784b216c9b493b18b10895809fc11e14f966df3",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-walk.webp"
+    },
+    {
+      "id": "chara.story-helper.chibi.idle",
+      "path": "assets/characters/story-helper/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/story-helper_chibi_walk12.png",
+      "sha256": "b03b9d1d6640599fb21b934c313e7a51a6525dcc0a79597730d6899cb8d69d2c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-idle.webp"
+    },
+    {
+      "id": "chara.story-helper.chibi.sit",
+      "path": "assets/characters/story-helper/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/story-helper_chibi_sit4.png",
+      "sha256": "74e1dc4834cdaaa4c7f872008659faf4dbfb2389df956e118ba4161070eb8e44",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-matilda.chibi.walk",
+      "path": "assets/characters/life-keeper-matilda/chibi-walk.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK01_chibi_walk12.png",
+      "sha256": "3d7e23e66020bcc416064510ffdff2c73030036a9d4da34fe3efecd476a6bf7f",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-matilda.chibi.idle",
+      "path": "assets/characters/life-keeper-matilda/chibi-idle.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK01_chibi_walk12.png",
+      "sha256": "d3d4966652e80dfcbc6845df88ee0092333ca25bb4b610c2139098a210515272",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-matilda.chibi.sit",
+      "path": "assets/characters/life-keeper-matilda/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK01_chibi_sit4.png",
+      "sha256": "60f834669ba22c0450cd91814f86b7ce597f4d28a13e89cd6c863e9edc9a57fb",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-edda.chibi.walk",
+      "path": "assets/characters/life-keeper-edda/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK02_chibi_walk12.png",
+      "sha256": "b9187e5b4a4e9c9fa0c29035df77b0a7f323e5d7300933cd5e0f623cc36147e8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-edda.chibi.idle",
+      "path": "assets/characters/life-keeper-edda/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK02_chibi_walk12.png",
+      "sha256": "ac6a0271fee04c7b1489059d075a8936500ca2f1948a152180a27325e8d1bdff",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-edda.chibi.sit",
+      "path": "assets/characters/life-keeper-edda/chibi-sit.png",
+      "frame": [
+        74,
+        92
+      ],
+      "anchor": [
+        37,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK02_chibi_sit4.png",
+      "sha256": "888a1adf80f593c36cda97b9e2737e53736852064b1e4614672f2caae4599229",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-felix.chibi.walk",
+      "path": "assets/characters/life-keeper-felix/chibi-walk.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK03_chibi_walk12.png",
+      "sha256": "9930c994ad6e93218f72052391b80969d4391ca445ea91287709e93d34e439ac",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-felix.chibi.idle",
+      "path": "assets/characters/life-keeper-felix/chibi-idle.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK03_chibi_walk12.png",
+      "sha256": "dd8355dad1ece1c3d539615fe348ab47aabd7abc798fb12bfe8bf84f65229bc4",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-felix.chibi.sit",
+      "path": "assets/characters/life-keeper-felix/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK03_chibi_sit4.png",
+      "sha256": "c58b66166da5a0abae82e41c3f15f5b17b831ef6e642a90d9a4890e0834aed4e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-klaus.chibi.walk",
+      "path": "assets/characters/life-keeper-klaus/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
+      "sha256": "ef4e113b7158dcd9da84f430688fc7a9f56648d05502d957b740deb0f79b50c8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-klaus/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-klaus.chibi.idle",
+      "path": "assets/characters/life-keeper-klaus/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
+      "sha256": "a9cb1e4d691002b5b72969a1dc74a70cc4ccaebce788b9a2b8f97e9685ef5698",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-klaus/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-klaus.chibi.sit",
+      "path": "assets/characters/life-keeper-klaus/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK04_chibi_sit4.png",
+      "sha256": "8ededd1a4d02761cdadc0d78138409718b0eacf7b4da31ac0e4c319e2124a707",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-klaus/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-anselm.chibi.walk",
+      "path": "assets/characters/life-keeper-anselm/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK05_chibi_walk12.png",
+      "sha256": "0716271fc7d02a62eb836b1838ef32a0f97d7da7a095c7d6dc692887b480a5f8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-anselm.chibi.idle",
+      "path": "assets/characters/life-keeper-anselm/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK05_chibi_walk12.png",
+      "sha256": "0b913e2de72423cdca43f46c1ae5c9a6405328595da35a3663f523c9af2515af",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-anselm.chibi.sit",
+      "path": "assets/characters/life-keeper-anselm/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK05_chibi_sit4.png",
+      "sha256": "856fbbdbe1f09541c756d0bc64294c0efb1b0e85821e0523588795c237541b4e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-grete.chibi.walk",
+      "path": "assets/characters/life-keeper-grete/chibi-walk.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
+      "sha256": "cd8fb08561c00e2774c68053a9d40915b2216ec519ca0a9a1e8cb2978bd1a4a3",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-grete/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-grete.chibi.idle",
+      "path": "assets/characters/life-keeper-grete/chibi-idle.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
+      "sha256": "1ff79a1e56061028ccf10933da8db2157257dbcc9f639e8069c15aee7176ee6c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-grete/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-grete.chibi.sit",
+      "path": "assets/characters/life-keeper-grete/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK06_chibi_sit4.png",
+      "sha256": "9231b82426a7352ad9c3feedb87e763b0b5f1a241829a2b62605b8e4a4cd23f8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-grete/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-berta.chibi.walk",
+      "path": "assets/characters/life-keeper-berta/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK07_chibi_walk12.png",
+      "sha256": "f006da4e6463569225e2e11c2fe50746d8ab5f8eaa96a2faf98962e9a4d029d9",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-berta.chibi.idle",
+      "path": "assets/characters/life-keeper-berta/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK07_chibi_walk12.png",
+      "sha256": "3678de7af38b9ecc37a1dbc3023cd7d135b09e0e513b8429a27b7c58685df507",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-berta.chibi.sit",
+      "path": "assets/characters/life-keeper-berta/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK07_chibi_sit4.png",
+      "sha256": "ab9ebf2dfa58985e7285085ae2e94fb3332dbaa03ec0b040c57f0bdb1e5c3a44",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-hartmut.chibi.walk",
+      "path": "assets/characters/life-keeper-hartmut/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
+      "sha256": "2eb4a980e589346caa5e73a47db2814195a99fcd6530c0d35b4bed1f06e0066c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-hartmut/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-hartmut.chibi.idle",
+      "path": "assets/characters/life-keeper-hartmut/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
+      "sha256": "3397fbd5bdd9af1f503691dcc28e01bdd5f6ad8c1add2eb4fd0b9d9f89a6ad7b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-hartmut/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-hartmut.chibi.sit",
+      "path": "assets/characters/life-keeper-hartmut/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK08_chibi_sit4.png",
+      "sha256": "19492d499a76514a1986d55c9efa5955066ec7556e83f0641965a1c0878b2d35",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-hartmut/art-sit.webp"
+    },
+    {
+      "id": "chara.life-keeper-dorothea.chibi.walk",
+      "path": "assets/characters/life-keeper-dorothea/chibi-walk.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v03_店主/SK09_chibi_walk12.png",
+      "sha256": "057e3e24bc84f319f14c1a145436d1f1ab55a7ece13811500df0ce9859e7f404",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-walk.webp"
+    },
+    {
+      "id": "chara.life-keeper-dorothea.chibi.idle",
+      "path": "assets/characters/life-keeper-dorothea/chibi-idle.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v03_店主/SK09_chibi_walk12.png",
+      "sha256": "4536fe8c2d066191cc548620abcbd1efb063773954adf775d798200aad862cce",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-idle.webp"
+    },
+    {
+      "id": "chara.life-keeper-dorothea.chibi.sit",
+      "path": "assets/characters/life-keeper-dorothea/chibi-sit.png",
+      "frame": [
+        76,
+        92
+      ],
+      "anchor": [
+        38,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v03_店主/SK09_chibi_sit4.png",
+      "sha256": "74c850dc1127c19fc8b2dbc600f83022ae855154ae7780ddf9b90de906a83f41",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-child.chibi.walk",
+      "path": "assets/characters/life-st-child/chibi-walk.png",
+      "frame": [
+        58,
+        79
+      ],
+      "anchor": [
+        29,
+        77
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-st-child_chibi_walk12.png",
+      "sha256": "a53dd5473d4afbbe23dea107579dcfdbbddcc4d744ca089fcb5b67a593c1100d",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-child.chibi.idle",
+      "path": "assets/characters/life-st-child/chibi-idle.png",
+      "frame": [
+        58,
+        79
+      ],
+      "anchor": [
+        29,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-st-child_chibi_walk12.png",
+      "sha256": "e1f751f4a74f578f958cddb09845d8b297722089cd19fc3ee4b45a8c4806c491",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-child.chibi.sit",
+      "path": "assets/characters/life-st-child/chibi-sit.png",
+      "frame": [
+        64,
+        79
+      ],
+      "anchor": [
+        32,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-st-child_chibi_sit4.png",
+      "sha256": "f1a5df9e063bcd3cdf9d0d24dd56f453a104cec50dde271b2c6e6877a205cfa5",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-child1.chibi.walk",
+      "path": "assets/characters/life-pl-child1/chibi-walk.png",
+      "frame": [
+        52,
+        79
+      ],
+      "anchor": [
+        26,
+        77
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-pl-child1_chibi_walk12.png",
+      "sha256": "41524670673c1a6506a63e6ca236cdbca85c492fe223b5118d47c49d737862fa",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-child1.chibi.idle",
+      "path": "assets/characters/life-pl-child1/chibi-idle.png",
+      "frame": [
+        52,
+        79
+      ],
+      "anchor": [
+        26,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-pl-child1_chibi_walk12.png",
+      "sha256": "3c2c140c74f5c08ce558492a813c762561611547b7b4c098849b12deed580a74",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-child1.chibi.sit",
+      "path": "assets/characters/life-pl-child1/chibi-sit.png",
+      "frame": [
+        64,
+        79
+      ],
+      "anchor": [
+        32,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.6,
+        11.6,
+        11.6,
+        11.6
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-pl-child1_chibi_sit4.png",
+      "sha256": "7e647e22a2f4d3f6763b7d7ed4efad1204d9b8e8c0fc4dc22acad2f67876f087",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-waiter.chibi.walk",
+      "path": "assets/characters/life-pl-waiter/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-pl-waiter_chibi_walk12.png",
+      "sha256": "db1ecac213bb4c08bc4ef6690072b33a1d46f96c2cc3bef09215b4205da111ae",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-waiter.chibi.idle",
+      "path": "assets/characters/life-pl-waiter/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-pl-waiter_chibi_walk12.png",
+      "sha256": "8d77bb02c4e6abb6cae8624da21df9688d0ea516b0cec4c5b269d1ba33bf760d",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-waiter.chibi.sit",
+      "path": "assets/characters/life-pl-waiter/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-pl-waiter_chibi_sit4.png",
+      "sha256": "012e6d5b04e8828182d6fb542950276d4215698c50256cbee92cf0ce27d994fb",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-waiter.chibi.walk",
+      "path": "assets/characters/life-st-waiter/chibi-walk.png",
+      "frame": [
+        54,
+        92
+      ],
+      "anchor": [
+        27,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-st-waiter_chibi_walk12.png",
+      "sha256": "cda4dc2a8113d5249748ad003b8fbd0f01c41ec881c202056e4528a55faf93af",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-waiter.chibi.idle",
+      "path": "assets/characters/life-st-waiter/chibi-idle.png",
+      "frame": [
+        54,
+        92
+      ],
+      "anchor": [
+        27,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-st-waiter_chibi_walk12.png",
+      "sha256": "8ecb2b9683d5d78203b1230a34a37c8997e4a32161a2028b06a82e61eb583892",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-waiter.chibi.sit",
+      "path": "assets/characters/life-st-waiter/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-st-waiter_chibi_sit4.png",
+      "sha256": "b575263343300b4d6ddb3afcefb9153d588eff54cfadd8a6038dbd2a194c28dc",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house10-resident.chibi.walk",
+      "path": "assets/characters/life-house10-resident/chibi-walk.png",
+      "frame": [
+        54,
+        79
+      ],
+      "anchor": [
+        27,
+        77
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-house10-resident_chibi_walk12.png",
+      "sha256": "e2abe49cb86de019269bda34f0b308af399d341ef578926ca93132aefa9241d4",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house10-resident.chibi.idle",
+      "path": "assets/characters/life-house10-resident/chibi-idle.png",
+      "frame": [
+        54,
+        79
+      ],
+      "anchor": [
+        27,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-house10-resident_chibi_walk12.png",
+      "sha256": "772e38ce92d13f6aeb6a47f7036c995b4f212f51d09e8a60cdf70146b3dee58e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house10-resident.chibi.sit",
+      "path": "assets/characters/life-house10-resident/chibi-sit.png",
+      "frame": [
+        64,
+        79
+      ],
+      "anchor": [
+        32,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.6,
+        11.6,
+        11.6,
+        11.6
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-house10-resident_chibi_sit4.png",
+      "sha256": "9e99eb8d8cdab27d4588c4b8963a42bb3d20e47348ce3c0135965dcbf7b84a67",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-village-02.chibi.walk",
+      "path": "assets/characters/night-town-village-02/chibi-walk.png",
+      "frame": [
+        54,
+        79
+      ],
+      "anchor": [
+        27,
+        77
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/night-town-village-02_chibi_walk12.png",
+      "sha256": "4de4973b51eda8672edaa70f8ff3411603399c9e01bbe8bbb4692762ea6fb46b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-village-02.chibi.idle",
+      "path": "assets/characters/night-town-village-02/chibi-idle.png",
+      "frame": [
+        54,
+        79
+      ],
+      "anchor": [
+        27,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/night-town-village-02_chibi_walk12.png",
+      "sha256": "10b373e5812267408b29ad35b25fc09370ab2c9bfa020a41f3a1430c8ab198c7",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-village-02.chibi.sit",
+      "path": "assets/characters/night-town-village-02/chibi-sit.png",
+      "frame": [
+        64,
+        79
+      ],
+      "anchor": [
+        32,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.6,
+        11.6,
+        11.6,
+        11.6
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/night-town-village-02_chibi_sit4.png",
+      "sha256": "56dec036c74bf2baf2534afe295996e5314394e40490297328e9e6ed14695b56",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-girl.chibi.walk",
+      "path": "assets/characters/life-pl-girl/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-pl-girl_chibi_walk12.png",
+      "sha256": "3c6d3a337b648b41d81c2082c2ffab0419d349a847ea1a8f614eef8d07c10784",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-girl.chibi.idle",
+      "path": "assets/characters/life-pl-girl/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-pl-girl_chibi_walk12.png",
+      "sha256": "f53c3e7eca8d2ed4ceeb2db75188951c845f46e704ca4b292a52a98cecfca3e2",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-girl.chibi.sit",
+      "path": "assets/characters/life-pl-girl/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-pl-girl_chibi_sit4.png",
+      "sha256": "a286e636e57582efcdf8949cd4221ade17bb782c86ef06f3228b30b957648450",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-craftsman.chibi.walk",
+      "path": "assets/characters/life-pl-craftsman/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-pl-craftsman_chibi_walk12.png",
+      "sha256": "a5621c0e7287282f229c95433b530125f3d68ca1bacc8c209a11e516b8f09f31",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-craftsman.chibi.idle",
+      "path": "assets/characters/life-pl-craftsman/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-pl-craftsman_chibi_walk12.png",
+      "sha256": "376eb263881831483dcb9db78da1168f47fe43d21c4f8854554c87ed823d645a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-craftsman.chibi.sit",
+      "path": "assets/characters/life-pl-craftsman/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-pl-craftsman_chibi_sit4.png",
+      "sha256": "fc1d58bdb53d095b3b10905fc75f11b30bee52ca50384da25c6b0ce9b6d0e6aa",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-woman.chibi.walk",
+      "path": "assets/characters/life-st-woman/chibi-walk.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-st-woman_chibi_walk12.png",
+      "sha256": "56044fb5b2f2eac4e3440ad0e691bdc49129b4d58ff6bf55ec7f0085a2e744d8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-woman.chibi.idle",
+      "path": "assets/characters/life-st-woman/chibi-idle.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-st-woman_chibi_walk12.png",
+      "sha256": "9e429c290493785396dbc060119462699cf0b121de8c098a72525e3f0215a33c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-woman.chibi.sit",
+      "path": "assets/characters/life-st-woman/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-st-woman_chibi_sit4.png",
+      "sha256": "19744ca97db42a4910d4af128857b67e2996b977d0664e141665e04ec661956f",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-square-02.chibi.walk",
+      "path": "assets/characters/night-town-square-02/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/night-town-square-02_chibi_walk12.png",
+      "sha256": "5646f5d07de5cbecf9befe2147769d55681098783bc2f366af9d67948f8a4c5c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-square-02.chibi.idle",
+      "path": "assets/characters/night-town-square-02/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/night-town-square-02_chibi_walk12.png",
+      "sha256": "0b5c1a511ac35bf1644c94225d01a301e1cdef179245ac268d9cf85d7b2d7e27",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-square-02.chibi.sit",
+      "path": "assets/characters/night-town-square-02/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/night-town-square-02_chibi_sit4.png",
+      "sha256": "1fffa91672a8b02936a810d3b8183f885f451486e304b148d7553229ba10dea1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-elder.chibi.walk",
+      "path": "assets/characters/life-st-elder/chibi-walk.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-st-elder_chibi_walk12.png",
+      "sha256": "3cdba95df813c193052df79b353bda4bfe6f0e9ab36cf353b2900bbd19dea8f6",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-elder/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-elder.chibi.idle",
+      "path": "assets/characters/life-st-elder/chibi-idle.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-st-elder_chibi_walk12.png",
+      "sha256": "90ae5cc538714a6ee464520b2d27f4cd671ba8a80ff45ff4efedc22895e58813",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-elder/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-elder.chibi.sit",
+      "path": "assets/characters/life-st-elder/chibi-sit.png",
+      "frame": [
+        74,
+        92
+      ],
+      "anchor": [
+        37,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-st-elder_chibi_sit4.png",
+      "sha256": "0ebcdb4516507d6767ee8b90caa92346b4bd37f778c54718c9ae17ab3ea1ab3f",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-elder/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house01-resident.chibi.walk",
+      "path": "assets/characters/life-house01-resident/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-house01-resident_chibi_walk12.png",
+      "sha256": "9c53e77e85467c93b40eb074c7315628ef133a7115400b2a586da85ac2bef90a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house01-resident.chibi.idle",
+      "path": "assets/characters/life-house01-resident/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-house01-resident_chibi_walk12.png",
+      "sha256": "5be70aff4d248541de5160fa924343d0b1db13259bb07a1f7441da3e84e49613",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house01-resident.chibi.sit",
+      "path": "assets/characters/life-house01-resident/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-house01-resident_chibi_sit4.png",
+      "sha256": "2cb8ea3c920618ed1a311f94aaa9024093c786b9767ab6879a9aafece3f5f0b8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-merchant.chibi.walk",
+      "path": "assets/characters/life-st-merchant/chibi-walk.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
+      "sha256": "50cfbcd803be8b066a7fb1a632805f58516d3c46b779a93e6c4cdf364b90bacb",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-merchant/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-merchant.chibi.idle",
+      "path": "assets/characters/life-st-merchant/chibi-idle.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
+      "sha256": "d90c487753e6ab7ee604371ca8f21ff1caae1a770d436e9ebf49dc637cbb7831",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-merchant/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-merchant.chibi.sit",
+      "path": "assets/characters/life-st-merchant/chibi-sit.png",
+      "frame": [
+        74,
+        92
+      ],
+      "anchor": [
+        37,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-st-merchant_chibi_sit4.png",
+      "sha256": "2f813909fa5beb7d462e09eb07cdd66059cd9bb158cf12281513578097fc4ecd",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-merchant/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-traveler.chibi.walk",
+      "path": "assets/characters/life-pl-traveler/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v02/life-pl-traveler_chibi_walk12.png",
+      "sha256": "4599f043242ec3e9057460d134aaf47282bbb2f3351d0e9718e2d289138123b1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-traveler.chibi.idle",
+      "path": "assets/characters/life-pl-traveler/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v02/life-pl-traveler_chibi_walk12.png",
+      "sha256": "ff9dded871b00e065da9d164052e3a718a8a5b1803145ae867727497e375b8bf",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-traveler.chibi.sit",
+      "path": "assets/characters/life-pl-traveler/chibi-sit.png",
+      "frame": [
+        76,
+        92
+      ],
+      "anchor": [
+        38,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v02/life-pl-traveler_chibi_sit4.png",
+      "sha256": "837418e40b73ded5fcceb1abdc64ade12172e23a1a58a2c635357a0a56b47b8e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-child2.chibi.walk",
+      "path": "assets/characters/life-pl-child2/chibi-walk.png",
+      "frame": [
+        52,
+        79
+      ],
+      "anchor": [
+        26,
+        77
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-pl-child2_chibi_walk12.png",
+      "sha256": "35fceec15638375d1dcf9a8caf46ea11b087a563ebe3b62b574709774d9c1878",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-child2.chibi.idle",
+      "path": "assets/characters/life-pl-child2/chibi-idle.png",
+      "frame": [
+        52,
+        79
+      ],
+      "anchor": [
+        26,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-pl-child2_chibi_walk12.png",
+      "sha256": "b89032d2da9bb35b892698babd0736585c71b9576d115aa7d92b2a8c47649059",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-child2.chibi.sit",
+      "path": "assets/characters/life-pl-child2/chibi-sit.png",
+      "frame": [
+        60,
+        79
+      ],
+      "anchor": [
+        30,
+        77
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.6,
+        11.6,
+        11.6,
+        11.6
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-pl-child2_chibi_sit4.png",
+      "sha256": "5322a1a03a0a104aba2dc0510cdc77fc342906e88ff2c88b57ba8ccaaff3d76a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-merchant.chibi.walk",
+      "path": "assets/characters/life-pl-merchant/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-pl-merchant_chibi_walk12.png",
+      "sha256": "3b44042a1a1d09305f5c76d14f78aadef4696ceeb54f0c22a095032e5badeb4a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-merchant.chibi.idle",
+      "path": "assets/characters/life-pl-merchant/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-pl-merchant_chibi_walk12.png",
+      "sha256": "0c3367e30f7ce870d8e193ed3e1db00f1599889bd88675692b1a5ea4bf7d6002",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-merchant.chibi.sit",
+      "path": "assets/characters/life-pl-merchant/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-pl-merchant_chibi_sit4.png",
+      "sha256": "92fa97f4ec009a1c994f2d9a6732d7354c911c9dbca78c156f2c29279dcf710c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-woman.chibi.walk",
+      "path": "assets/characters/life-pl-woman/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-pl-woman_chibi_walk12.png",
+      "sha256": "1ddd213c22409de031c55aed525430f8672bbe5cef38e35ff661517725b5e28b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-woman.chibi.idle",
+      "path": "assets/characters/life-pl-woman/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-pl-woman_chibi_walk12.png",
+      "sha256": "50ba2cd798fc7a63a8f5d827f15095a1ab5d39bd9a2f5d2bb0225c4f16c25f00",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-woman.chibi.sit",
+      "path": "assets/characters/life-pl-woman/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.8,
+        11.8,
+        11.8,
+        11.8
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-pl-woman_chibi_sit4.png",
+      "sha256": "6a627b8738deafa29d199b485873aba083090ea21692e302fe182c88f812fac0",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-sit.webp"
+    },
+    {
+      "id": "chara.life-pl-elder.chibi.walk",
+      "path": "assets/characters/life-pl-elder/chibi-walk.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-pl-elder_chibi_walk12.png",
+      "sha256": "ebb37d49707a2cd4ea185743b32ded262b8836785228bc7d47ec9b80c06ef17f",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-walk.webp"
+    },
+    {
+      "id": "chara.life-pl-elder.chibi.idle",
+      "path": "assets/characters/life-pl-elder/chibi-idle.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-pl-elder_chibi_walk12.png",
+      "sha256": "f501b57615b8ff347b25da676cad86674a12cb46c9acefe1d3576b92fde4c811",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-idle.webp"
+    },
+    {
+      "id": "chara.life-pl-elder.chibi.sit",
+      "path": "assets/characters/life-pl-elder/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-pl-elder_chibi_sit4.png",
+      "sha256": "0bc45d3795ea1058dee27c0a55a3ac756ec98171d7f61b166d228f4207cff852",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-sit.webp"
+    },
+    {
+      "id": "chara.life-st-traveler.chibi.walk",
+      "path": "assets/characters/life-st-traveler/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-st-traveler_chibi_walk12.png",
+      "sha256": "f893750debe3d68dc9bc956ad08896530dc6addbd6b7b5a84f38fd0f9aea04a7",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-walk.webp"
+    },
+    {
+      "id": "chara.life-st-traveler.chibi.idle",
+      "path": "assets/characters/life-st-traveler/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-st-traveler_chibi_walk12.png",
+      "sha256": "d7984b90dfbcbc093c8ff6fb357129f1c6bf94a03ce56ea8f36f6af848f6032a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-idle.webp"
+    },
+    {
+      "id": "chara.life-st-traveler.chibi.sit",
+      "path": "assets/characters/life-st-traveler/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-st-traveler_chibi_sit4.png",
+      "sha256": "13f216b436b527babc45882ed7827760a3c8c32bab0357d16b11454ba3511ccd",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house04-resident.chibi.walk",
+      "path": "assets/characters/life-house04-resident/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house04-resident_chibi_walk12.png",
+      "sha256": "30d8e47702f70067a345f436844404b66c3d235dbb855b8e3a8e5366d80d2e78",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house04-resident.chibi.idle",
+      "path": "assets/characters/life-house04-resident/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house04-resident_chibi_walk12.png",
+      "sha256": "a3b6c8a4a53a73f8cc029ed2169e055607df783a9026f11941da3c34f9ecb0ff",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house04-resident.chibi.sit",
+      "path": "assets/characters/life-house04-resident/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house04-resident_chibi_sit4.png",
+      "sha256": "ada16329cee381f0128947699e061f06e9b6ef58eddb86375431259bc969643e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house07-resident.chibi.walk",
+      "path": "assets/characters/life-house07-resident/chibi-walk.png",
+      "frame": [
+        76,
+        92
+      ],
+      "anchor": [
+        38,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house07-resident_chibi_walk12.png",
+      "sha256": "068693d7ecac68a3d77fda099c8eccf61aaedbef9d665a996c6000c6d64db300",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house07-resident.chibi.idle",
+      "path": "assets/characters/life-house07-resident/chibi-idle.png",
+      "frame": [
+        76,
+        92
+      ],
+      "anchor": [
+        38,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house07-resident_chibi_walk12.png",
+      "sha256": "66bfa5d8d9a5ddc71572dd130a618d813273ef4404908a22a24163d0d23108d9",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house07-resident.chibi.sit",
+      "path": "assets/characters/life-house07-resident/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house07-resident_chibi_sit4.png",
+      "sha256": "1cd50845f8e356ff6cc9bca1356d096f6d9fe7da6b92560227f7a66473351944",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house13-resident.chibi.walk",
+      "path": "assets/characters/life-house13-resident/chibi-walk.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house13-resident_chibi_walk12.png",
+      "sha256": "17ba71acd90abe76febae7c92d679f393f310f4999bde029f3c117da7cc81efd",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house13-resident.chibi.idle",
+      "path": "assets/characters/life-house13-resident/chibi-idle.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house13-resident_chibi_walk12.png",
+      "sha256": "be06c3a055ee0776e7312979bdd0ce6be15230b2be87ae970435d1e3829f1d9b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house13-resident.chibi.sit",
+      "path": "assets/characters/life-house13-resident/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house13-resident_chibi_sit4.png",
+      "sha256": "c684a57be3de6a8710db2b6f0c0385054f508896b0f131f04c212458a9fd52d1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house16-resident.chibi.walk",
+      "path": "assets/characters/life-house16-resident/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house16-resident_chibi_walk12.png",
+      "sha256": "93d0f835e8305b61256cd2c17c79ba8f9e6428a7086e5cee30208ec608008b73",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house16-resident.chibi.idle",
+      "path": "assets/characters/life-house16-resident/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house16-resident_chibi_walk12.png",
+      "sha256": "c5a465d5281093d124d39bac88b57a4b01f92f4ae27c2c77b801c0197368470b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house16-resident.chibi.sit",
+      "path": "assets/characters/life-house16-resident/chibi-sit.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house16-resident_chibi_sit4.png",
+      "sha256": "a80ff35e9c5673098815eabb0747b545b149628dd388a97a441ae1b0f38d6c93",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house19-resident.chibi.walk",
+      "path": "assets/characters/life-house19-resident/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house19-resident_chibi_walk12.png",
+      "sha256": "3a10e83932ec8dec7dad9a74b5b41758f66d53ca2e8ead219f64198695723c88",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house19-resident.chibi.idle",
+      "path": "assets/characters/life-house19-resident/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house19-resident_chibi_walk12.png",
+      "sha256": "dfa54981b9834274e0a461615a80553d7e2f38261f830bef5bafc0c55129d174",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house19-resident.chibi.sit",
+      "path": "assets/characters/life-house19-resident/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house19-resident_chibi_sit4.png",
+      "sha256": "8edd52e764d997fca9941527479762a2a23f4ab50f11a67389971fce6fbac4c3",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.life-house22-resident.chibi.walk",
+      "path": "assets/characters/life-house22-resident/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/life-house22-resident_chibi_walk12.png",
+      "sha256": "399d0cd4effac902158e2abb24d4fac0201175a4c32d955a65a58381a00ad4f8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-walk.webp"
+    },
+    {
+      "id": "chara.life-house22-resident.chibi.idle",
+      "path": "assets/characters/life-house22-resident/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/life-house22-resident_chibi_walk12.png",
+      "sha256": "ccada6751ec774ae4817e42d32457e9269e41ced5474429095952d9597b40c37",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-idle.webp"
+    },
+    {
+      "id": "chara.life-house22-resident.chibi.sit",
+      "path": "assets/characters/life-house22-resident/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/life-house22-resident_chibi_sit4.png",
+      "sha256": "ce1f382130a621fb12444a005e1fc63e075b2e50a7ccdeeab2574c75c0026bd6",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-square-01.chibi.walk",
+      "path": "assets/characters/night-town-square-01/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-square-01_chibi_walk12.png",
+      "sha256": "90179f3e1e387a931b4f97fe29481522ebca24cfaf2785dfd32264a3cdc190a2",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-square-01.chibi.idle",
+      "path": "assets/characters/night-town-square-01/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-square-01_chibi_walk12.png",
+      "sha256": "06559bc3a473d484955b1a71d44e26edae3215d7da8d95da0d42dbfd36816b94",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-square-01.chibi.sit",
+      "path": "assets/characters/night-town-square-01/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-square-01_chibi_sit4.png",
+      "sha256": "a05e6cc17fcf06a8e8baa5fe63061e0e7fb1f9feb19eb9893cac7427887a46ff",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-square-03.chibi.walk",
+      "path": "assets/characters/night-town-square-03/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-square-03_chibi_walk12.png",
+      "sha256": "deebc6638e68813c9437ae9baf91dc5c327ac9d9710a6c438a2181d7d027f66e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-square-03.chibi.idle",
+      "path": "assets/characters/night-town-square-03/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-square-03_chibi_walk12.png",
+      "sha256": "bf59b9a349c6cdc09d4832110bb72f5b6e51f48058dfe866b850c3e0473e04a8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-square-03.chibi.sit",
+      "path": "assets/characters/night-town-square-03/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-square-03_chibi_sit4.png",
+      "sha256": "49758d406dc4f650c4e6d0e928bf97b4ec93b20c80d6cd1e442c5f9fd9e22a21",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-east-01.chibi.walk",
+      "path": "assets/characters/night-town-east-01/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-east-01_chibi_walk12.png",
+      "sha256": "d035e326754f9542b0b1b0ef4b5f20c02e453de3ff1b8f5bf8f62f382c0929f1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-east-01.chibi.idle",
+      "path": "assets/characters/night-town-east-01/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-east-01_chibi_walk12.png",
+      "sha256": "e392449c6ad6eadfb0f907d939901a71bd143dc260658cf0dd2380cc64935332",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-east-01.chibi.sit",
+      "path": "assets/characters/night-town-east-01/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-east-01_chibi_sit4.png",
+      "sha256": "255564c6f66a4e689a764d40e5d002b78437d6674b83cbc579314b1e1e988669",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-east-02.chibi.walk",
+      "path": "assets/characters/night-town-east-02/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-east-02_chibi_walk12.png",
+      "sha256": "24b79d2201cebd001d8a41cf2397ac2afa5b9dfed05135a603270e69d2730ed0",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-east-02.chibi.idle",
+      "path": "assets/characters/night-town-east-02/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-east-02_chibi_walk12.png",
+      "sha256": "820fdb40782bce55d919cf0e65fd85a8cea8c93f34df1e8ae81bd702279b65fe",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-east-02.chibi.sit",
+      "path": "assets/characters/night-town-east-02/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-east-02_chibi_sit4.png",
+      "sha256": "7538eea4854888554d2d7a01e0831af2199fcddd30c8e3872a317b1eccdc3c2e",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-east-03.chibi.walk",
+      "path": "assets/characters/night-town-east-03/chibi-walk.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-east-03_chibi_walk12.png",
+      "sha256": "2400ccba1760dfa3f54d546bc8ee5bf55b45a9c0ce88bc52a7821539d1243800",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-east-03.chibi.idle",
+      "path": "assets/characters/night-town-east-03/chibi-idle.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-east-03_chibi_walk12.png",
+      "sha256": "68f706df712bff8e75b92510f1195926d783141172cb82101c19a7f0aba6cd94",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-east-03.chibi.sit",
+      "path": "assets/characters/night-town-east-03/chibi-sit.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-east-03_chibi_sit4.png",
+      "sha256": "dec614ba946fd1915eae7dee01da33642ebc37e84c4bc8a0a8a5eac73a0d26b0",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-road-01.chibi.walk",
+      "path": "assets/characters/night-town-road-01/chibi-walk.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-road-01_chibi_walk12.png",
+      "sha256": "344d50565f9b327de3bae499bbd22ab03db217169f4a856b1de10131bbc29e6d",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-road-01.chibi.idle",
+      "path": "assets/characters/night-town-road-01/chibi-idle.png",
+      "frame": [
+        60,
+        92
+      ],
+      "anchor": [
+        30,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-road-01_chibi_walk12.png",
+      "sha256": "4b267a0b503c2f14f065a92fb395779d2b97f1146b39e00e6fc422b60c24b635",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-road-01.chibi.sit",
+      "path": "assets/characters/night-town-road-01/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-road-01_chibi_sit4.png",
+      "sha256": "0dadf2eb7e8dc334c3cdbc188faa7fe4e93116977c7939b0716840f5c17178db",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-road-02.chibi.walk",
+      "path": "assets/characters/night-town-road-02/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-road-02_chibi_walk12.png",
+      "sha256": "4c13ee8a52beccc9e4843398dbcb0da2c41cd64fb5502de2aa8a45947e9ae33a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-road-02.chibi.idle",
+      "path": "assets/characters/night-town-road-02/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-road-02_chibi_walk12.png",
+      "sha256": "268bd910d5273d02627ba6bc3ea61feb87ac84c013cb2220ab4914ff1e665f7f",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-road-02.chibi.sit",
+      "path": "assets/characters/night-town-road-02/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-road-02_chibi_sit4.png",
+      "sha256": "1a9008d4f10ff71a3bdb6c118b7021e89d3d1132d3b1f9e4370e0aa3f1adfe6b",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-north-01.chibi.walk",
+      "path": "assets/characters/night-town-north-01/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-north-01_chibi_walk12.png",
+      "sha256": "556d9253fa8eb829367f3cd927119d3fcbb2e71a1c232f4f84dc35f24eb84ab8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-north-01.chibi.idle",
+      "path": "assets/characters/night-town-north-01/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-north-01_chibi_walk12.png",
+      "sha256": "eeaa20afa64f1710ba77a85e9a1e01898057f0f44bbbd9db1cddda6aff02dd98",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-north-01.chibi.sit",
+      "path": "assets/characters/night-town-north-01/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-north-01_chibi_sit4.png",
+      "sha256": "b464e978afeda830a6c00e5cbd3484712a9720dae548c9ae225c14897563e22a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-north-02.chibi.walk",
+      "path": "assets/characters/night-town-north-02/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-north-02_chibi_walk12.png",
+      "sha256": "6f444b10e059cab1676daf585285b1c8b2cbfe94b38091b8133199801a82e494",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-north-02.chibi.idle",
+      "path": "assets/characters/night-town-north-02/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-north-02_chibi_walk12.png",
+      "sha256": "5d8585ff99fe276ce215b7365233f6955d20fe75c3441abc75fc3e2938d623a0",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-north-02.chibi.sit",
+      "path": "assets/characters/night-town-north-02/chibi-sit.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-north-02_chibi_sit4.png",
+      "sha256": "948a4885347203d641cbdb866938e1d67d21e99466359cbf91efeb2dab84ca1a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-west-01.chibi.walk",
+      "path": "assets/characters/night-town-west-01/chibi-walk.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-west-01_chibi_walk12.png",
+      "sha256": "d1689a04de1a69f598c95a021e75ac075966e3aedb35a5f37d1d5e0dbff13243",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-west-01.chibi.idle",
+      "path": "assets/characters/night-town-west-01/chibi-idle.png",
+      "frame": [
+        58,
+        92
+      ],
+      "anchor": [
+        29,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-west-01_chibi_walk12.png",
+      "sha256": "0947474982576defcba731781c0c49ff36f5d77030d30811baf84d0596038cd8",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-west-01.chibi.sit",
+      "path": "assets/characters/night-town-west-01/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-west-01_chibi_sit4.png",
+      "sha256": "834461cc7093fd5671e8529bfbe2880b2354f3ae056ce209ca7dd486c48a62dc",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-west-02.chibi.walk",
+      "path": "assets/characters/night-town-west-02/chibi-walk.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-west-02_chibi_walk12.png",
+      "sha256": "94624fc42d3c37a4caf7d3c614cd55c5d2e1b43266c93778bd8027ebb18696a7",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-west-02.chibi.idle",
+      "path": "assets/characters/night-town-west-02/chibi-idle.png",
+      "frame": [
+        66,
+        92
+      ],
+      "anchor": [
+        33,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-west-02_chibi_walk12.png",
+      "sha256": "13d59e78175d11edbcb612ae1317a9779ba40af3147de310aa004b0a2eea0b42",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-west-02.chibi.sit",
+      "path": "assets/characters/night-town-west-02/chibi-sit.png",
+      "frame": [
+        76,
+        92
+      ],
+      "anchor": [
+        38,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-west-02_chibi_sit4.png",
+      "sha256": "b426d00df4d195201e9192fdb335631fab1ff4ae9ea24dd20363ad56bd9bf571",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-south-01.chibi.walk",
+      "path": "assets/characters/night-town-south-01/chibi-walk.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-south-01_chibi_walk12.png",
+      "sha256": "097d7041185b86197b1bba6ff7bb9f50e1f5e8c02b4d0c6e0ffbc0a9d9c25270",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-south-01.chibi.idle",
+      "path": "assets/characters/night-town-south-01/chibi-idle.png",
+      "frame": [
+        64,
+        92
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-south-01_chibi_walk12.png",
+      "sha256": "2f6b937655fa53262f4e92c2098160e7783bfe465f0928a1f3c7ae0ceb382efc",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-south-01.chibi.sit",
+      "path": "assets/characters/night-town-south-01/chibi-sit.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-south-01_chibi_sit4.png",
+      "sha256": "3f46f6516107c42336caa6eca1bfaf15de5d9435bbe5d0be4e80e56ed88451d2",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-south-02.chibi.walk",
+      "path": "assets/characters/night-town-south-02/chibi-walk.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-south-02_chibi_walk12.png",
+      "sha256": "df60a4ec50ceef770c10a4512533300b138bcfe7a65cb72ad0e4f6844060b4ad",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-south-02.chibi.idle",
+      "path": "assets/characters/night-town-south-02/chibi-idle.png",
+      "frame": [
+        62,
+        92
+      ],
+      "anchor": [
+        31,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-south-02_chibi_walk12.png",
+      "sha256": "a30eb12aa2ac5869a9a84e76623a8acb6173f99e8f9d37b6b2940cf880083230",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-south-02.chibi.sit",
+      "path": "assets/characters/night-town-south-02/chibi-sit.png",
+      "frame": [
+        72,
+        92
+      ],
+      "anchor": [
+        36,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-south-02_chibi_sit4.png",
+      "sha256": "6da1a3da60e27c8cf42107702ed43196f954b92a9bd9eaaab0d89193ccc17ae1",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-sit.webp"
+    },
+    {
+      "id": "chara.night-town-village-01.chibi.walk",
+      "path": "assets/characters/night-town-village-01/chibi-walk.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sourceArt": "モブ_v04_追加25/night-town-village-01_chibi_walk12.png",
+      "sha256": "14d0d8fabb2aaf5565b5b5ade42696062cfe8d69d38859e69002e6350d994e19",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-walk.webp"
+    },
+    {
+      "id": "chara.night-town-village-01.chibi.idle",
+      "path": "assets/characters/night-town-village-01/chibi-idle.png",
+      "frame": [
+        68,
+        92
+      ],
+      "anchor": [
+        34,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sourceArt": "モブ_v04_追加25/night-town-village-01_chibi_walk12.png",
+      "sha256": "22eb9b3a90e82c68434b22b198a5541b3e32093edcf7e460ee90541105d402a9",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-idle.webp"
+    },
+    {
+      "id": "chara.night-town-village-01.chibi.sit",
+      "path": "assets/characters/night-town-village-01/chibi-sit.png",
+      "frame": [
+        70,
+        92
+      ],
+      "anchor": [
+        35,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "seat": [
+        11.5,
+        11.5,
+        11.5,
+        11.5
+      ],
+      "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
+      "sourceArt": "モブ_v04_追加25/night-town-village-01_chibi_sit4.png",
+      "sha256": "ca098fd5828eca225b013862bbdaaded5adaaccee901b3ac81269237a2590c9c",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "npc50": true,
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-sit.webp"
     }
   ],
   "party": [
@@ -2085,6 +6935,556 @@
       "mob": true,
       "note": "名前・役目・設定の無い町の人（モブ）。2026-11-24 作者「モブはおっけー」",
       "sit": "chara.mob04.chibi.sit"
+    },
+    {
+      "id": "story-otto",
+      "name": "オットー",
+      "walk": "chara.story-otto.chibi.walk",
+      "idle": "chara.story-otto.chibi.idle",
+      "sit": "chara.story-otto.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（オットー）。固有のちび絵 provisional。元絵 MM01"
+    },
+    {
+      "id": "story-helper",
+      "name": "エルゼ",
+      "walk": "chara.story-helper.chibi.walk",
+      "idle": "chara.story-helper.chibi.idle",
+      "sit": "chara.story-helper.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（エルゼ）。固有のちび絵 provisional。元絵 YF02"
+    },
+    {
+      "id": "life-keeper-matilda",
+      "name": "マティルダ",
+      "walk": "chara.life-keeper-matilda.chibi.walk",
+      "idle": "chara.life-keeper-matilda.chibi.idle",
+      "sit": "chara.life-keeper-matilda.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（マティルダ）。固有のちび絵 provisional。元絵 OWNER01"
+    },
+    {
+      "id": "life-keeper-edda",
+      "name": "エッダ",
+      "walk": "chara.life-keeper-edda.chibi.walk",
+      "idle": "chara.life-keeper-edda.chibi.idle",
+      "sit": "chara.life-keeper-edda.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob08",
+      "note": "名前のある町の人（エッダ）。固有のちび絵 provisional。元絵 OWNER02"
+    },
+    {
+      "id": "life-keeper-felix",
+      "name": "フェリクス",
+      "walk": "chara.life-keeper-felix.chibi.walk",
+      "idle": "chara.life-keeper-felix.chibi.idle",
+      "sit": "chara.life-keeper-felix.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob05",
+      "note": "名前のある町の人（フェリクス）。固有のちび絵 provisional。元絵 OWNER03"
+    },
+    {
+      "id": "life-keeper-klaus",
+      "name": "クラウス",
+      "walk": "chara.life-keeper-klaus.chibi.walk",
+      "idle": "chara.life-keeper-klaus.chibi.idle",
+      "sit": "chara.life-keeper-klaus.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob07",
+      "note": "名前のある町の人（クラウス）。固有のちび絵 provisional。元絵 OWNER04"
+    },
+    {
+      "id": "life-keeper-anselm",
+      "name": "アンゼルム",
+      "walk": "chara.life-keeper-anselm.chibi.walk",
+      "idle": "chara.life-keeper-anselm.chibi.idle",
+      "sit": "chara.life-keeper-anselm.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob06",
+      "note": "名前のある町の人（アンゼルム）。固有のちび絵 provisional。元絵 OWNER05"
+    },
+    {
+      "id": "life-keeper-grete",
+      "name": "グレーテ",
+      "walk": "chara.life-keeper-grete.chibi.walk",
+      "idle": "chara.life-keeper-grete.chibi.idle",
+      "sit": "chara.life-keeper-grete.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob05",
+      "note": "名前のある町の人（グレーテ）。固有のちび絵 provisional。元絵 OWNER06"
+    },
+    {
+      "id": "life-keeper-berta",
+      "name": "ベルタ",
+      "walk": "chara.life-keeper-berta.chibi.walk",
+      "idle": "chara.life-keeper-berta.chibi.idle",
+      "sit": "chara.life-keeper-berta.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ベルタ）。固有のちび絵 provisional。元絵 OWNER07"
+    },
+    {
+      "id": "life-keeper-hartmut",
+      "name": "ハルトムート",
+      "walk": "chara.life-keeper-hartmut.chibi.walk",
+      "idle": "chara.life-keeper-hartmut.chibi.idle",
+      "sit": "chara.life-keeper-hartmut.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ハルトムート）。固有のちび絵 provisional。元絵 OWNER08"
+    },
+    {
+      "id": "life-keeper-dorothea",
+      "name": "ドロテア",
+      "walk": "chara.life-keeper-dorothea.chibi.walk",
+      "idle": "chara.life-keeper-dorothea.chibi.idle",
+      "sit": "chara.life-keeper-dorothea.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob08",
+      "note": "名前のある町の人（ドロテア）。固有のちび絵 provisional。元絵 OWNER09"
+    },
+    {
+      "id": "life-st-child",
+      "name": "ティム",
+      "walk": "chara.life-st-child.chibi.walk",
+      "idle": "chara.life-st-child.chibi.idle",
+      "sit": "chara.life-st-child.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ティム）。固有のちび絵 provisional。元絵 CM01"
+    },
+    {
+      "id": "life-pl-child1",
+      "name": "ロッテ",
+      "walk": "chara.life-pl-child1.chibi.walk",
+      "idle": "chara.life-pl-child1.chibi.idle",
+      "sit": "chara.life-pl-child1.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ロッテ）。固有のちび絵 provisional。元絵 CF01"
+    },
+    {
+      "id": "life-pl-waiter",
+      "name": "レミー",
+      "walk": "chara.life-pl-waiter.chibi.walk",
+      "idle": "chara.life-pl-waiter.chibi.idle",
+      "sit": "chara.life-pl-waiter.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（レミー）。固有のちび絵 provisional。元絵 YM01"
+    },
+    {
+      "id": "life-st-waiter",
+      "name": "カスパー",
+      "walk": "chara.life-st-waiter.chibi.walk",
+      "idle": "chara.life-st-waiter.chibi.idle",
+      "sit": "chara.life-st-waiter.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（カスパー）。固有のちび絵 provisional。元絵 YM02"
+    },
+    {
+      "id": "life-house10-resident",
+      "name": "ニコ",
+      "walk": "chara.life-house10-resident.chibi.walk",
+      "idle": "chara.life-house10-resident.chibi.idle",
+      "sit": "chara.life-house10-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ニコ）。固有のちび絵 provisional。元絵 CM02"
+    },
+    {
+      "id": "night-town-village-02",
+      "name": "ピア",
+      "walk": "chara.night-town-village-02.chibi.walk",
+      "idle": "chara.night-town-village-02.chibi.idle",
+      "sit": "chara.night-town-village-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（ピア）。固有のちび絵 provisional。元絵 CF02"
+    },
+    {
+      "id": "life-pl-girl",
+      "name": "ユッテ",
+      "walk": "chara.life-pl-girl.chibi.walk",
+      "idle": "chara.life-pl-girl.chibi.idle",
+      "sit": "chara.life-pl-girl.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ユッテ）。固有のちび絵 provisional。元絵 YF01"
+    },
+    {
+      "id": "life-pl-craftsman",
+      "name": "ブルーノ",
+      "walk": "chara.life-pl-craftsman.chibi.walk",
+      "idle": "chara.life-pl-craftsman.chibi.idle",
+      "sit": "chara.life-pl-craftsman.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（ブルーノ）。固有のちび絵 provisional。元絵 MM02"
+    },
+    {
+      "id": "life-st-woman",
+      "name": "ヘルガ",
+      "walk": "chara.life-st-woman.chibi.walk",
+      "idle": "chara.life-st-woman.chibi.idle",
+      "sit": "chara.life-st-woman.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ヘルガ）。固有のちび絵 provisional。元絵 MF01"
+    },
+    {
+      "id": "night-town-square-02",
+      "name": "マルタ",
+      "walk": "chara.night-town-square-02.chibi.walk",
+      "idle": "chara.night-town-square-02.chibi.idle",
+      "sit": "chara.night-town-square-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（マルタ）。固有のちび絵 provisional。元絵 MF02"
+    },
+    {
+      "id": "life-st-elder",
+      "name": "オスカー",
+      "walk": "chara.life-st-elder.chibi.walk",
+      "idle": "chara.life-st-elder.chibi.idle",
+      "sit": "chara.life-st-elder.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（オスカー）。固有のちび絵 provisional。元絵 EM01"
+    },
+    {
+      "id": "life-house01-resident",
+      "name": "アグネス",
+      "walk": "chara.life-house01-resident.chibi.walk",
+      "idle": "chara.life-house01-resident.chibi.idle",
+      "sit": "chara.life-house01-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（アグネス）。固有のちび絵 provisional。元絵 EF01"
+    },
+    {
+      "id": "life-st-merchant",
+      "name": "ルッツ",
+      "walk": "chara.life-st-merchant.chibi.walk",
+      "idle": "chara.life-st-merchant.chibi.idle",
+      "sit": "chara.life-st-merchant.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ルッツ）。固有のちび絵 provisional。元絵 TM01"
+    },
+    {
+      "id": "life-pl-traveler",
+      "name": "モーリッツ",
+      "walk": "chara.life-pl-traveler.chibi.walk",
+      "idle": "chara.life-pl-traveler.chibi.idle",
+      "sit": "chara.life-pl-traveler.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（モーリッツ）。固有のちび絵 provisional。元絵 TM02"
+    },
+    {
+      "id": "life-pl-child2",
+      "name": "ペーター",
+      "walk": "chara.life-pl-child2.chibi.walk",
+      "idle": "chara.life-pl-child2.chibi.idle",
+      "sit": "chara.life-pl-child2.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ペーター）。固有のちび絵 provisional。元絵 CM01"
+    },
+    {
+      "id": "life-pl-merchant",
+      "name": "ウルリク",
+      "walk": "chara.life-pl-merchant.chibi.walk",
+      "idle": "chara.life-pl-merchant.chibi.idle",
+      "sit": "chara.life-pl-merchant.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ウルリク）。固有のちび絵 provisional。元絵 TM01"
+    },
+    {
+      "id": "life-pl-woman",
+      "name": "ヘンリエッテ",
+      "walk": "chara.life-pl-woman.chibi.walk",
+      "idle": "chara.life-pl-woman.chibi.idle",
+      "sit": "chara.life-pl-woman.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ヘンリエッテ）。固有のちび絵 provisional。元絵 MF01"
+    },
+    {
+      "id": "life-pl-elder",
+      "name": "ベルト",
+      "walk": "chara.life-pl-elder.chibi.walk",
+      "idle": "chara.life-pl-elder.chibi.idle",
+      "sit": "chara.life-pl-elder.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ベルト）。固有のちび絵 provisional。元絵 EM01"
+    },
+    {
+      "id": "life-st-traveler",
+      "name": "ヴィクトル",
+      "walk": "chara.life-st-traveler.chibi.walk",
+      "idle": "chara.life-st-traveler.chibi.idle",
+      "sit": "chara.life-st-traveler.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ヴィクトル）。固有のちび絵 provisional。元絵 TM02"
+    },
+    {
+      "id": "life-house04-resident",
+      "name": "フリッツ",
+      "walk": "chara.life-house04-resident.chibi.walk",
+      "idle": "chara.life-house04-resident.chibi.idle",
+      "sit": "chara.life-house04-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（フリッツ）。固有のちび絵 provisional。元絵 MM02"
+    },
+    {
+      "id": "life-house07-resident",
+      "name": "ゲルノート",
+      "walk": "chara.life-house07-resident.chibi.walk",
+      "idle": "chara.life-house07-resident.chibi.idle",
+      "sit": "chara.life-house07-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ゲルノート）。固有のちび絵 provisional。元絵 EM01"
+    },
+    {
+      "id": "life-house13-resident",
+      "name": "ローゼマリー",
+      "walk": "chara.life-house13-resident.chibi.walk",
+      "idle": "chara.life-house13-resident.chibi.idle",
+      "sit": "chara.life-house13-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ローゼマリー）。固有のちび絵 provisional。元絵 MF02"
+    },
+    {
+      "id": "life-house16-resident",
+      "name": "トビアス",
+      "walk": "chara.life-house16-resident.chibi.walk",
+      "idle": "chara.life-house16-resident.chibi.idle",
+      "sit": "chara.life-house16-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（トビアス）。固有のちび絵 provisional。元絵 TM01"
+    },
+    {
+      "id": "life-house19-resident",
+      "name": "ハンネス",
+      "walk": "chara.life-house19-resident.chibi.walk",
+      "idle": "chara.life-house19-resident.chibi.idle",
+      "sit": "chara.life-house19-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ハンネス）。固有のちび絵 provisional。元絵 TM02"
+    },
+    {
+      "id": "life-house22-resident",
+      "name": "バスティアン",
+      "walk": "chara.life-house22-resident.chibi.walk",
+      "idle": "chara.life-house22-resident.chibi.idle",
+      "sit": "chara.life-house22-resident.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（バスティアン）。固有のちび絵 provisional。元絵 YM01"
+    },
+    {
+      "id": "night-town-square-01",
+      "name": "ロルフ",
+      "walk": "chara.night-town-square-01.chibi.walk",
+      "idle": "chara.night-town-square-01.chibi.idle",
+      "sit": "chara.night-town-square-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ロルフ）。固有のちび絵 provisional。元絵 YM01"
+    },
+    {
+      "id": "night-town-square-03",
+      "name": "ベアーテ",
+      "walk": "chara.night-town-square-03.chibi.walk",
+      "idle": "chara.night-town-square-03.chibi.idle",
+      "sit": "chara.night-town-square-03.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ベアーテ）。固有のちび絵 provisional。元絵 YF01"
+    },
+    {
+      "id": "night-town-east-01",
+      "name": "オルガ",
+      "walk": "chara.night-town-east-01.chibi.walk",
+      "idle": "chara.night-town-east-01.chibi.idle",
+      "sit": "chara.night-town-east-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（オルガ）。固有のちび絵 provisional。元絵 MF01"
+    },
+    {
+      "id": "night-town-east-02",
+      "name": "ディート",
+      "walk": "chara.night-town-east-02.chibi.walk",
+      "idle": "chara.night-town-east-02.chibi.idle",
+      "sit": "chara.night-town-east-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（ディート）。固有のちび絵 provisional。元絵 MM02"
+    },
+    {
+      "id": "night-town-east-03",
+      "name": "ブリッタ",
+      "walk": "chara.night-town-east-03.chibi.walk",
+      "idle": "chara.night-town-east-03.chibi.idle",
+      "sit": "chara.night-town-east-03.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ブリッタ）。固有のちび絵 provisional。元絵 YF01"
+    },
+    {
+      "id": "night-town-road-01",
+      "name": "ギュンター",
+      "walk": "chara.night-town-road-01.chibi.walk",
+      "idle": "chara.night-town-road-01.chibi.idle",
+      "sit": "chara.night-town-road-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（ギュンター）。固有のちび絵 provisional。元絵 TM01"
+    },
+    {
+      "id": "night-town-road-02",
+      "name": "ヤン",
+      "walk": "chara.night-town-road-02.chibi.walk",
+      "idle": "chara.night-town-road-02.chibi.idle",
+      "sit": "chara.night-town-road-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（ヤン）。固有のちび絵 provisional。元絵 TM02"
+    },
+    {
+      "id": "night-town-north-01",
+      "name": "エーダ",
+      "walk": "chara.night-town-north-01.chibi.walk",
+      "idle": "chara.night-town-north-01.chibi.idle",
+      "sit": "chara.night-town-north-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（エーダ）。固有のちび絵 provisional。元絵 EF01"
+    },
+    {
+      "id": "night-town-north-02",
+      "name": "アデーレ",
+      "walk": "chara.night-town-north-02.chibi.walk",
+      "idle": "chara.night-town-north-02.chibi.idle",
+      "sit": "chara.night-town-north-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（アデーレ）。固有のちび絵 provisional。元絵 YF02"
+    },
+    {
+      "id": "night-town-west-01",
+      "name": "コンラート",
+      "walk": "chara.night-town-west-01.chibi.walk",
+      "idle": "chara.night-town-west-01.chibi.idle",
+      "sit": "chara.night-town-west-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（コンラート）。固有のちび絵 provisional。元絵 TM02"
+    },
+    {
+      "id": "night-town-west-02",
+      "name": "ウルズラ",
+      "walk": "chara.night-town-west-02.chibi.walk",
+      "idle": "chara.night-town-west-02.chibi.idle",
+      "sit": "chara.night-town-west-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob04",
+      "note": "名前のある町の人（ウルズラ）。固有のちび絵 provisional。元絵 MF02"
+    },
+    {
+      "id": "night-town-south-01",
+      "name": "イーダ",
+      "walk": "chara.night-town-south-01.chibi.walk",
+      "idle": "chara.night-town-south-01.chibi.idle",
+      "sit": "chara.night-town-south-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob01",
+      "note": "名前のある町の人（イーダ）。固有のちび絵 provisional。元絵 MF01"
+    },
+    {
+      "id": "night-town-south-02",
+      "name": "ライナー",
+      "walk": "chara.night-town-south-02.chibi.walk",
+      "idle": "chara.night-town-south-02.chibi.idle",
+      "sit": "chara.night-town-south-02.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob02",
+      "note": "名前のある町の人（ライナー）。固有のちび絵 provisional。元絵 MM01"
+    },
+    {
+      "id": "night-town-village-01",
+      "name": "フーベルト",
+      "walk": "chara.night-town-village-01.chibi.walk",
+      "idle": "chara.night-town-village-01.chibi.idle",
+      "sit": "chara.night-town-village-01.chibi.sit",
+      "mob": true,
+      "npc50": true,
+      "fallback": "mob03",
+      "note": "名前のある町の人（フーベルト）。固有のちび絵 provisional。元絵 EM01"
     }
   ]
 }
