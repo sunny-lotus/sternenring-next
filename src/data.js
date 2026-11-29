@@ -85,11 +85,14 @@ export async function loadGameData(opt = {}) {
     try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } } catch { /* 読めなければ借りた絵のまま */ }
   })());
   /** その地図の人の絵を読み終えるまで待つ（遅くても waitMs まで） @param {any} m @param {number} [waitMs] */
-  const ensureCast = (m, waitMs = 1500) => {
-    const ids = [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite).map((/** @type {any} */ n) => n.sprite))];
+  const castIn = (/** @type {any} */ m) => [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite).map((/** @type {any} */ n) => n.sprite))];
+  // となりの地図（出入口の行き先）の人の絵を、あとから少しずつ読んでおく（2026-11-29：前は50人ぶん全部＝12MBほどを読んでいた。スマホの通信を少なく）
+  const prefetchNear = (/** @type {any} */ m) => setTimeout(async () => { for (const ex of m?.exits || []) for (const id of castIn(maps[ex.to?.map])) await loadCast(id); }, 1200);
+  const ensureCast = (/** @type {any} */ m, waitMs = 1500) => {
+    prefetchNear(m);
+    const ids = castIn(m);
     if (!ids.length) return Promise.resolve();
     return Promise.race([Promise.all(ids.map(loadCast)), new Promise((r) => setTimeout(r, waitMs))]);
   };
-  setTimeout(async () => { for (const c of (ledger.cast || []).filter((/** @type {any} */ x) => x.npc50 && !startIds.has(x.id))) await loadCast(c.id); }, 1500);
   return { errors, world, collision, ledger, maps, regions, images, style, ensureCast };
 }
