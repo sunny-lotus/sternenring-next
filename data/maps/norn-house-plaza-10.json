@@ -363,6 +363,11 @@
           "mark": true
         },
         {
+          "scene": "HH-F10",
+          "dialogue": "household.HH-F10",
+          "replay": true
+        },
+        {
           "when": {
             "flags": {
               "life.house13-resident": true

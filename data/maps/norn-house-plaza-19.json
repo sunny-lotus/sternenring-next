@@ -329,6 +329,11 @@
           "mark": true
         },
         {
+          "scene": "HH-S02",
+          "dialogue": "household.HH-S02",
+          "replay": true
+        },
+        {
           "when": {
             "flags": {
               "life.house22-resident": true

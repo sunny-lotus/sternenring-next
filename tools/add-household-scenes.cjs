@@ -80,7 +80,8 @@ for (const [sid, p] of Object.entries(PLAN)) {
   m.homeScenes = [...(m.homeScenes || []), { id: sid, title: sc.title, ...(p.when ? { when: p.when } : {}), ...(party.length ? { party } : {}), notDuring: BUSY }];
   // しるし（2026-11-29）：まだ読んでいない話があると、家の人（いなければ最初の一人）の上に、イベントのしるしを1つだけ出す。読み終えると消える（押しつけず、気づけるように）
   const marked = { ...page, mark: true };
-  if (host) host.pages = [marked, ...(host.pages || [])];
+  // 家の人も、読み終えたあと（そろっている家にいるあいだ）は同じ話をもう一度。いつもの言葉（ニコの「お母さんは買い物」など）に戻すと、そろっている人と話が合わない（2026-11-29 STORY-HOUSEHOLD-TALK rev6）
+  if (host) host.pages = [marked, { ...page, replay: true }, ...(host.pages || [])];
   for (const q of placed) {
     const id = idOf[q.name], o = original(id); if (!o) throw new Error(q.name + ' の元の立ち位置が無い');
     m.npcs = m.npcs || [];

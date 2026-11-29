@@ -52,7 +52,7 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   field.closeMessage(); assert.equal(record.flags['seen.HH-F01'], true);
   assert.ok(!marks().includes('life-house04-resident'), '読み終えると、しるしは消える');
   assert.ok(ids().includes('life-keeper-matilda'), '読み終えても、家を出るまでそろったまま');
-  input.pressAction(); run(field, input, 20); assert.notEqual(field.state.message?.dialogue, 'household.HH-F01'); field.closeMessage(); // 2回目はいつもの言葉
+  input.pressAction(); run(field, input, 20); assert.equal(field.state.message?.dialogue, 'household.HH-F01'); field.closeMessage(); // 家にいるあいだは、家の人も同じ話（いつもの言葉は、入り直してから）
   tap(field, input, 'up'); tap(field, input, 'left'); input.pressAction(); /* 歩いて（ワープは入り直しになる） */ run(field, input, 20); assert.equal(field.state.message?.dialogue, 'household.HH-F01', '読み終えたあとも、来た人（マティルダ）に話しかけると、家にいるあいだはもう一度読める'); field.closeMessage();
   assert.ok(!field.view().marks.some((k) => k.id === 'life-keeper-matilda'), 'もう一度読めるときは、しるしは出さない');
   // 家を出ると、元の場所（店）の人にもどる。もう一度入っても、読んだ話は出ない
@@ -61,6 +61,12 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   // るすばんの話を聞いたあとなら、ニコの家にそろう
   record.flags['life.house10-resident'] = true; field.warp('norn-house-plaza-07', 3, 5, 'up'); assert.equal(field.state.homeScene, 'HH-F08');
   for (const id of ['life-house10-resident', 'night-town-south-01', 'night-town-east-02', 'life-st-child']) assert.ok(ids().includes(id), id + ' がいない');
+  // F08 を読み終えたあと、母（イーダ）がいるあいだは、ニコに話しても「お母さんは買い物」などのいつもの言葉に戻らない（セレナがいても）。家を出て入り直すと、いつもの言葉
+  field.setParty(['nacht', 'volt', 'serena'].map((id) => [...d.ledger.party, ...d.ledger.cast].find((p) => p.id === id)));
+  field.warp('norn-house-plaza-07', 2, 4, 'left'); input.pressAction(); run(field, input, 20); assert.equal(field.state.message?.dialogue, 'household.HH-F08'); field.closeMessage(); assert.equal(record.flags['seen.HH-F08'], true);
+  input.pressAction(); run(field, input, 20); assert.equal(field.state.message?.dialogue, 'household.HH-F08', '読み終えても、母がいるあいだのニコは同じ話'); field.closeMessage();
+  field.warp('norn-house-plaza-07', 3, 5, 'up'); assert.equal(field.state.homeScene, null); field.warp('norn-house-plaza-07', 2, 4, 'left'); input.pressAction(); run(field, input, 20); assert.match(field.state.message?.dialogue || '', /^life.house10-resident/, '入り直すと、いつものニコ'); field.closeMessage();
+  assert.ok(!ids().includes('night-town-south-01'), '入り直すと、イーダはいつもの通りへ');
 });
 
 test('家族の会話20話：話す人はみなその家にそろう（仲間の行は member）。エルゼの回は異変のあと、ナハト・ヴォルトの回は二人がいないと出ない', () => {
