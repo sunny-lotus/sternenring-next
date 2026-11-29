@@ -3,17 +3,18 @@
 // 押すと、その短編へ入る／その本を開く。ゲームの画面の上に重ねて開く（別のページへ移らない）。開いているあいだはキーと指をゲームに渡さない
 import { caseState } from '../core/mystery.js';
 import { bookState } from '../core/book-puzzle.js';
+import { applyEffects } from '../core/record.js';
 
 /**
- * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void }} o
+ * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void }} o
  */
-export function createShelf({ cases, books, record, field, enterStory, openBook }) {
+export function createShelf({ cases, books, record, field, enterStory, openBook, onChange }) {
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
   document.body.append(box);
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   function draw() {
     const F = record.flags;
-    const story = cases.map((c) => { const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li><button type="button" data-story="${esc(c.id)}"><b>${esc(c.title)}</b><small>短編・${esc(st)}</small></button></li>`; }).join('');
+    const story = cases.map((c) => { const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li class="sh-row"><button type="button" data-story="${esc(c.id)}"><b>${esc(c.title)}</b><small>短編・${esc(st)}</small></button>${s.solved ? `<button type="button" class="sh-again" data-again="${esc(c.id)}">はじめから</button>` : ''}</li>`; }).join('');
     const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; return `<li><button type="button" data-book="${esc(b.id)}"><b>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></button></li>`; }).join('');
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
@@ -26,6 +27,10 @@ export function createShelf({ cases, books, record, field, enterStory, openBook 
     const t = /** @type {Element} */ (e.target).closest('button'); if (!t) return;
     if (t.getAttribute('data-sh') === 'close') close();
     else if (t.hasAttribute('data-story')) { close(); enterStory(/** @type {string} */ (t.getAttribute('data-story'))); }
+    else if (t.hasAttribute('data-again')) { // 短編をはじめから：その短編の旗（mys.<事件>.〜）をみな消して、入る（2026-11-30）
+      const id = /** @type {string} */ (t.getAttribute('data-again')), pre = 'mys.' + id + '.';
+      applyEffects(record, { flags: Object.fromEntries(Object.keys(record.flags).filter((k) => k.startsWith(pre)).map((k) => [k, false])) }); onChange(); close(); enterStory(id);
+    }
     else if (t.hasAttribute('data-book')) { close(); openBook(/** @type {string} */ (t.getAttribute('data-book'))); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());

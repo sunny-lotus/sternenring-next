@@ -65,7 +65,7 @@ async function boot() {
     const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });
     saver.schedule(); field.dev.warp(c.map);
   };
-  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id) }); // 本棚（短編と本の謎の一覧。2026-11-30）
+  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule() }); // 本棚（短編と本の謎の一覧。2026-11-30）
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
   const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
   const setStoryAt = (/** @type {string} */ at) => {
