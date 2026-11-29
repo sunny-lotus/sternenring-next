@@ -23,3 +23,12 @@ test('建物の中にいるときは、その建物のある外の区画が分�
   assert.equal(outsideOf(d.maps, 'silver-deer-1f'), 'norn-inn-street');
   assert.equal(outsideOf(d.maps, 'norn-square'), 'norn-square');
 });
+
+test('ミニマップの絵：いまいる区画は金、メインは金の点・サブは白い点', async () => {
+  const { minimapSvg } = await import('../src/ui/minimap.js');
+  const L = townLayout(d.maps, { center: 'norn-square', prefix: 'norn-' });
+  const svg = minimapSvg({ ...L, here: 'norn-inn-street', marks: { 'norn-inn-street': { main: 1, sub: 2 }, 'norn-ne': { main: 0, sub: 1 } } });
+  assert.equal((svg.match(/<rect /g) || []).length, L.cells.length);
+  assert.equal((svg.match(/fill="#f2c860"/g) || []).length, 1, 'いまここは一つ');
+  assert.equal((svg.match(/class="mm-main"/g) || []).length, 1); assert.equal((svg.match(/class="mm-sub"/g) || []).length, 2);
+});

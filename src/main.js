@@ -15,6 +15,7 @@ import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
 import { townLayout, outsideOf } from './core/town-map.js';
+import { createMinimap } from './ui/minimap.js';
 import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
@@ -180,7 +181,9 @@ async function boot() {
   syncBgmUi();
   // 設定の統一（2026-11-22 作者「設定を統一しよう」）：曲・効果音の大きさ、表示、内装は、メニューの「設定」（フィールドと戦闘で共通）で決め、
   // 冒険の記録の sr-settings-v1 に保存する。起動したとき・メニューで変えたとき（sr-settings）に、ここで当てる。右上はメニューだけにした
-  const readSettings = () => { let s = {}; try { s = JSON.parse(record.store['sr-settings-v1'] || '{}') || {}; } catch { s = {}; } return { se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', nookin: 'blur', ...s }; };
+  const readSettings = () => { let s = {}; try { s = JSON.parse(record.store['sr-settings-v1'] || '{}') || {}; } catch { s = {}; } return { se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', nookin: 'blur', minimap: 'off', ...s }; };
+  /* ミニマップ（設定「ミニマップ：あり」の人だけ。2026-11-30 サニー） */
+  const minimap = createMinimap({ town: () => /** @type {any} */ (window).SR_TOWN_MAP(), enabled: () => readSettings().minimap === 'on', hidden: () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !!field.state.message || !!document.querySelector('#battle-overlay, #notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #backlog:not([hidden])') });
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); syncSoundUi(); syncBgmUi(); }
@@ -699,7 +702,7 @@ async function boot() {
       curlAnim = requestAnimationFrame(step); return;
     }
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
-    if (ev.data?.type === 'sr-settings') { applySettings(); return; } // メニューの「設定」で変えた
+    if (ev.data?.type === 'sr-settings') { applySettings(); minimap.sync(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
     if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く
     if (ev.data?.type === 'sr-story') { closeStatus(); enterStory(ev.data.id); return; }
