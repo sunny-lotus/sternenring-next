@@ -661,6 +661,32 @@
     var ok = b.hasAttribute('data-itbuy') ? SR.bag.buy(b.getAttribute('data-itbuy')) : SR.bag.craft(b.getAttribute('data-itcraft'));
     SR.sound.se(ok ? 'ok' : 'back'); var keep = nav.idx; drawItems(); nav.idx = keep; nav.refresh();
   });
+  /* 町の地図（2026-11-30 サニー「地図を作成したい」→ 遊ぶ人が見る町の地図）：フィールド（親）が出入口のつながりから並べた区画を、紙の上の絵にする（parent.SR_TOWN_MAP）。
+     いまいる区画に金のふちと「いまここ」、始められる出来事のある区画に羽根ペン（金＝メイン、白＝サブ）。区画の並びは仮の地図のつながりを写しただけ */
+  function drawTownMap() {
+    var box = document.getElementById('mapBox'); if (!box) return;
+    var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP() : null; } catch (e) { T = null; }
+    if (!T || !T.cells || !T.cells.length) { box.innerHTML = '<p>地図は、まだ描かれていない。</p>'; return; }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var CW = 168, CH = 78, GX = 34, GY = 26, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
+    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys), PAD = 132;
+    var W = (x1 - x0 + 1) * (CW + GX) - GX + PAD * 2, H = (y1 - y0 + 1) * (CH + GY) - GY + 44;
+    var at = {}; T.cells.forEach(function (c) { at[c.id] = { x: PAD + (c.x - x0) * (CW + GX), y: 22 + (c.y - y0) * (CH + GY), c: c }; });
+    var quill = function (x, y, gold, n) { var f = gold ? ['#e0a52e', '#fff1c4', '#b07818', '#5a3a10'] : ['#ffffff', '#aab6cc', '#8a94a8', '#4a5670'];
+      return '<g transform="translate(' + x + ',' + y + ') scale(.72)"><path d="M27 3 C17 4 10 10 8 21 L11 20 C13 16 16 13 19 12 C17 14 15 17 14 20 L17 19 C21 15 26 10 27 3 Z" fill="' + f[0] + '" stroke="' + f[3] + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M27 3 C19 7 13 13 9 22" stroke="' + f[1] + '" stroke-width="1.2" fill="none"/><path d="M9.5 20.5 L5 28.5 L7.2 28 L11 21.5 Z" fill="' + f[2] + '"/></g>' + (n > 1 ? '<text x="' + (x + 23) + '" y="' + (y + 19) + '" font-size="11" fill="#5a3e1e" font-weight="700">' + n + '</text>' : ''); };
+    var roads = T.links.map(function (l) { var a = at[l[0]], b = at[l[1]]; if (!a || !b) return ''; return '<line x1="' + (a.x + CW / 2) + '" y1="' + (a.y + CH / 2) + '" x2="' + (b.x + CW / 2) + '" y2="' + (b.y + CH / 2) + '" stroke="#b89a6a" stroke-width="9" stroke-linecap="round"/><line x1="' + (a.x + CW / 2) + '" y1="' + (a.y + CH / 2) + '" x2="' + (b.x + CW / 2) + '" y2="' + (b.y + CH / 2) + '" stroke="#e8d8b4" stroke-width="5" stroke-linecap="round"/>'; }).join('');
+    var gates = (T.gates || []).map(function (g) { var a = at[g.from]; if (!a) return ''; var d = { W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] }[g.side], cx = a.x + CW / 2, cy = a.y + CH / 2, ex = cx + d[0] * (CW / 2 + 26), ey = cy + d[1] * (CH / 2 + 16);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex + '" y2="' + ey + '" stroke="#b89a6a" stroke-width="5" stroke-dasharray="3 6" stroke-linecap="round"/><text x="' + (ex + d[0] * 4) + '" y="' + (ey + (d[1] ? d[1] * 12 : -8)) + '" font-size="10.5" fill="#7a5a36" text-anchor="' + (d[0] < 0 ? 'end' : d[0] > 0 ? 'start' : 'middle') + '">' + esc(g.title) + 'へ</text>'; }).join('');
+    var cells = T.cells.map(function (c) { var p = at[c.id], here = T.here === c.id, m = (T.marks || {})[c.id] || { main: 0, sub: 0 }, out = !/^norn-/.test(c.id) || /kingsroad/.test(c.id);
+      var qx = p.x + CW - 26, icons = '';
+      if (m.main) { icons += quill(qx - (m.main > 1 ? 10 : 0), p.y + 4, true, m.main); qx -= (m.main > 1 ? 44 : 30); }
+      if (m.sub) icons += quill(qx - (m.sub > 1 ? 10 : 0), p.y + 4, false, m.sub);
+      return '<g class="tm-cell' + (here ? ' here' : '') + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
+        '<text x="' + (p.x + CW / 2) + '" y="' + (p.y + CH / 2 + (here ? 2 : 6)) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
+        (here ? '<text x="' + (p.x + CW / 2) + '" y="' + (p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="middle" fill="#b8322a">いまここ</text>' : '') + icons + '</g>'; }).join('');
+    box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
+      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。</p>';
+  }
   // クエストの手記（2026-11-30 サニー）：フィールド（親）の記録から作った一覧を読んで並べるだけ（parent.SR_QUESTS）
   function drawQuests() {
     var box = document.getElementById('questBox'); if (!box) return;
@@ -686,6 +712,7 @@
     if (p === 'menu') drawMenu();
     if (p === 'dev') drawDevMenu();
     if (p === 'quest') drawQuests();
+    if (p === 'map') drawTownMap();
     requestAnimationFrame(fitPage);
     lastMode = null; nav.refresh();
   }

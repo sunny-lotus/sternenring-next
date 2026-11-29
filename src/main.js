@@ -14,6 +14,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
+import { townLayout, outsideOf } from './core/town-map.js';
 import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
@@ -63,6 +64,14 @@ async function boot() {
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const bookList = (await booksP).books || [];
   const questData = await questsP;
+  /* 町の地図（メニューの「地図」のページが読む。2026-11-30 サニー「地図を作成したい」）：区画の並び・いまいる区画・区画ごとのしるしの数（金＝メイン、白＝サブ） */
+  let townCache = /** @type {any} */ (null);
+  /** @type {any} */ (window).SR_TOWN_MAP = () => {
+    townCache = townCache || townLayout(d.maps, { center: 'norn-square', prefix: 'norn-' });
+    const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
+    for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++; }
+    return { ...townCache, here, inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
+  };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
   // 短編へ入る（メニューの本棚から）：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）

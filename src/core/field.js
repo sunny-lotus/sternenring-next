@@ -356,6 +356,20 @@ export function createField(data) {
     for (const e of [...(m.events || []), ...(m.npcs || []).filter(npcShown)]) { if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter(has)); if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ id: e.id, x: e.x, y: e.y, npc: !!e.sprite, main: String(pg.dialogue || '').startsWith('story.') }); /* main：物語（メインクエスト）のしるし＝金の羽根ペン、ほかはサブ＝白い羽根ペン（2026-11-30 サニー） */ } // 物語のあいだは、物語のしるしだけ
     return out;
   }
+  /** 町の地図用（2026-11-30）：どの地図に、いま始められる出来事のしるしがあるか（main＝物語、ほかはサブ）。家の中の一場面（homeScenes）は、まだ読んでいなくて条件がそろう家に一つ */
+  function questMarks() {
+    const rec = data.record; if (!rec) return [];
+    const partyOk = (/** @type {any} */ x) => !x.party || x.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id));
+    const out = [], lock = storyLockNow();
+    for (const [mapId, m] of Object.entries(data.maps)) {
+      for (const e of [...(m.events || []), ...(m.npcs || []).filter((/** @type {any} */ n) => !n.scene && (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!rec.flags?.[k] === v)))]) {
+        if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter((/** @type {any} */ g) => !g.scene && partyOk(g)));
+        if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ map: mapId, main: String(pg.dialogue || '').startsWith('story.') });
+      }
+      if (!lock && (m.homeScenes || []).some((/** @type {any} */ h) => !rec.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk) && partyOk(h))) out.push({ map: mapId, main: false });
+    }
+    return out;
+  }
   /** 描画用の読み取り専用の見え方（補間した位置） */
   function view() {
     return {
@@ -428,7 +442,7 @@ export function createField(data) {
   };
 
   return {
-    state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs,
+    state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks,
     get stepMs() { return stepMs; },
     /** 歩く速さの倍率（1＝ふつう。開発用。2026-11-23 作者「急ぎたいように」） @param {number} k */
     /** 確かめ用のワープ（?warp=マップ:x,y[,向き]。2026-11-23 作者「テストの時ワープとか使ったら？」）。行けないマスなら何もしない @param {string} mapId @param {number} x @param {number} y @param {string} [dir] */
