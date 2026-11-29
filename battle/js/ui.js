@@ -668,7 +668,7 @@
     var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP() : null; } catch (e) { T = null; }
     if (!T || !T.cells || !T.cells.length) { box.innerHTML = '<p>地図は、まだ描かれていない。</p>'; return; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var CW = 168, CH = 78, GX = 34, GY = 26, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
+    var CW = 176, CH = 96, GX = 30, GY = 18, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
     var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys), PAD = 132;
     var W = (x1 - x0 + 1) * (CW + GX) - GX + PAD * 2, H = (y1 - y0 + 1) * (CH + GY) - GY + 44;
     var at = {}; T.cells.forEach(function (c) { at[c.id] = { x: PAD + (c.x - x0) * (CW + GX), y: 22 + (c.y - y0) * (CH + GY), c: c }; });
@@ -680,9 +680,17 @@
       var qx = p.x + CW - 26, icons = '';
       if (m.main) { icons += quill(qx - (m.main > 1 ? 10 : 0), p.y + 4, true, m.main); qx -= (m.main > 1 ? 44 : 30); }
       if (m.sub) icons += quill(qx - (m.sub > 1 ? 10 : 0), p.y + 4, false, m.sub);
-      return '<g class="tm-cell' + (here ? ' here' : '') + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
-        '<text x="' + (p.x + CW / 2) + '" y="' + (p.y + CH / 2 + (here ? 2 : 6)) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
-        (here ? '<text x="' + (p.x + CW / 2) + '" y="' + (p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="middle" fill="#b8322a">いまここ</text>' : '') + icons + '</g>'; }).join('');
+      /* 区画の絵（2026-11-30 サニーの案）：その場所のページを、建物をたたんで真上から撮ったもの（町の人は入れない）。絵が無い区画は紙の色の四角のまま */
+      var tile = (T.tiles || {})[c.id], LB = 22, pic = '';
+      if (tile) pic = '<clipPath id="tmc-' + c.id + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9"/></clipPath>' +
+        '<g clip-path="url(#tmc-' + c.id + ')"><image href="../' + tile.image + '" x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + (CH - LB) + '" preserveAspectRatio="xMidYMid slice"/>' +
+        '<rect x="' + p.x + '" y="' + (p.y + CH - LB) + '" width="' + CW + '" height="' + LB + '" fill="' + (here ? '#fbe9b0' : '#fbf3de') + '"/></g>';
+      var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6);
+      return '<g class="tm-cell' + (here ? ' here' : '') + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
+        '<rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
+        '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
+        (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
+        (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
       '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。</p>';
   }

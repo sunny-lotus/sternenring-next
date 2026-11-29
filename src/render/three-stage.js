@@ -3002,7 +3002,10 @@ export function createThreeStage(canvasEl, assets) {
         const bg = scene.background; scene.background = null; camera.layers.set(1); renderer.clearDepth(); renderer.render(scene, camera); scene.background = bg; camera.layers.set(0); camera.layers.enable(1);
         if (grabNow && carry) carry.heroCol = heroCol(); // 去る最後：前の灯りでの主人公の色
         if (arriveNow && carry?.heroCol && !carry.ratio) { const d = heroCol(); if (d) carry.ratio = d.map((x, i) => Math.min(10, Math.max(0.1, Math.pow((carry.heroCol[i] + 4) / (x + 4), 2.2))) /* 画面の色の比を、光の強さの比へ（2.2乗） */); } // 着いた最初：今の灯りでの色との比
-      } else { renderer.clear(); renderer.render(scene, camera); }
+      } else {
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        renderer.clear(); renderer.render(scene, camera);
+      }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
       if (grabNow) grabHold(); else if (!ef) holdOk = false; // 読みこみ中に見せる、キャラ込みの画面
       // 着いた直後に背景どうしを重ねる（上のぼかしの描画の中）：切りかわりの前後の色と形がそのままつながる（2026-11-23 作者「色の重ね方を合わせて」）
