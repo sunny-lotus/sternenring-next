@@ -202,3 +202,4 @@ OneDrive／ドキュメント／ChatGPT／物語／outputs／sr-battle-sandbox�
 
 - 技の書の宇宙の地（2026-11-29）：`img/skillbook_cosmos_bg_v01.webp`。美術室の水彩 ART-SKILLBOOK-COSMOS-20261129-BG-v01（原本 `production/claude/assets/技の書/skillbook_cosmos_bg_v01.png` 2048×1024、sha256 207FC601…）を WebP（品質82）にしたもの。status: provisional。横だけくり返す（左右の端がつながる）。フィールドのメニューの技の書だけで使う（3D は tree3d.js の cosmos、平面は CSS の背景）。
 - メニューの札を押した音（2026-11-29、試し）：`audio/menu-press/paper_press_A_v01.wav`・`paper_press_B_v01.wav`。音声室 AUDIO-MENU-PAPER-PRESS-20261127 の候補（サニーの録音からの切り出し、provisional）。設定の「押した音（試し）」で なし／A／B。はじめは なし（サニーが選ぶまで）。
+- メニュー部品（美術室 ART-MENU-PARTS-RETURN-20261126）の残り2点（2026-11-29）：見出しの飾り（menu_ornament_heading → assets/ui/menu/ornament_heading.webp）は、ページの中の見出しの下の金の罫に使った。枠（menu_frame_9slice）は使わない：紙のページにはもう金の角飾り・重なった紙のふち・濃い縁があり、革の枠を足すと枠が二重になって窮屈なため。小さな札や別の窓で要るときに使う。

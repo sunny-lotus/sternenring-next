@@ -1841,6 +1841,10 @@ body.field-page .bk-left .cbox{flex:1}
 .bk-main.wide .bk-side{display:none}
 .bk-main.wide.haspick .bk-side{display:flex;position:absolute;right:8px;top:8px;bottom:8px;width:min(40%,340px);z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .skc-x{margin-left:auto}
+/* 見出しの下の金の飾り罫（2026-11-29、美術室 menu_ornament_heading。届いていたのに使っていなかった）：ページの中の見出し（難しさ・音と画面・ルールなど）の下に、角飾りと同じ濃い金で */
+body.field-page #title .mbody h3{position:relative;padding-bottom:16px;margin-bottom:6px}
+body.field-page #title .mbody h3::after{content:'';position:absolute;left:-6px;bottom:-4px;width:min(100%,380px);height:36px;pointer-events:none;background:linear-gradient(90deg,#b07e2e,#7a5418 50%,#b07e2e);
+  -webkit-mask:url(../assets/ui/menu/ornament_heading.webp) left center/100% 100% no-repeat;mask:url(../assets/ui/menu/ornament_heading.webp) left center/100% 100% no-repeat}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
