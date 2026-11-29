@@ -205,7 +205,8 @@ async function boot() {
       };
       const next = () => { if (performance.now() - last > 600) show(); };
       const key = (/** @type {KeyboardEvent} */ e) => { e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') finish(); else if (!e.repeat) next(); };
-      box.onclick = next; /** @type {HTMLElement} */ (box.querySelector('.skip')).onclick = (e) => { e.stopPropagation(); finish(); };
+      const fsTap = () => { if (fsCan && !fsApp && !fsOn() && window.matchMedia?.('(pointer: coarse)').matches) fsEnter(); };   // はじめるで全画面にならなかった時も、プロローグをさわれば全画面に
+      box.onclick = () => { fsTap(); next(); }; /** @type {HTMLElement} */ (box.querySelector('.skip')).onclick = (e) => { e.stopPropagation(); fsTap(); finish(); };
       window.addEventListener('keydown', key, true);
       setTimeout(show, 900);
     });
@@ -215,12 +216,13 @@ async function boot() {
   const wantPrologue = () => params.get('prologue') === '1' || (params.get('prologue') !== '0' && !params.get('warp') && !record.flags['prologue.seen']);
   const startFromCover = (/** @type {string} */ why) => {
     if (prologueOn) return;
+    // スマホは、はじめる一押しで全画面に（ブラウザは、押したその場でしか全画面を許さない）。プロローグより先に：プロローグのあとでは「押したその場」でなくなり、断られていた（2026-11-29 サニー Android「はじめ」で全画面にならない）
+    if (why === 'cover-click' && fsCan && !fsApp && !fsOn() && window.matchMedia?.('(pointer: coarse)').matches) fsEnter();
     if (!prologueDone && wantPrologue()) { // まずプロローグ（音はここで有効にする：押した操作の中でないと鳴らせない）
       prologueDone = true; sound.unlock(why); bgm.unlock(why);
       playPrologue().then(() => startFromCover(why)); return;
     }
     prologueDone = true;
-    if (fsCan && !fsApp && !fsOn() && window.matchMedia?.('(pointer: coarse)').matches) fsEnter(); // スマホは、はじめる一押しで全画面に（ブラウザは、押したときだけ全画面を許す）
     if (!intro.press(why, performance.now())) return;
     input.clearQueue(); syncIntroUi();
     const sOk = sound.unlock(why); bgm.unlock(why);
