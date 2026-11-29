@@ -246,17 +246,48 @@ SR.tree3d = (function () {
         if (ip >= 1 && ip < 2) { var k2 = ip - 1; ctx.save(); ctx.strokeStyle = 'rgba(255,233,168,' + (1 - k2) + ')'; ctx.lineWidth = 2.5 * (1 - k2) + 0.5; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k2 * 4), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // 灯った瞬間に、金の輪が広がって消える
         var tw = can ? 0.5 + 0.5 * Math.sin(Date.now() / 260) : 0;
         ctx.save();
-        ctx.globalAlpha = n.state === 'lock' ? 0.5 : 1;
-        if (got || can) { ctx.shadowColor = got ? '#f2d48a' : '#ffd27a'; ctx.shadowBlur = got ? 14 : 6 + tw * 10; }
-        ctx.fillStyle = got ? '#f2d48a' : can ? '#3a4a8a' : '#2b2f55';
-        ctx.strokeStyle = got ? '#fff6dc' : can ? 'rgba(255,255,255,' + (0.7 + tw * 0.3) + ')' : '#6b6f90'; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        if (n.stat) ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-        else { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * 0.3 : r; ctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); } ctx.closePath(); }
-        ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-        if (n.combo) {   // 輪の数＝関わる体系の数-1
-          ctx.strokeStyle = got ? '#f2d48a' : 'rgba(143,224,208,.85)'; ctx.lineWidth = 1.2;
-          for (var k = 1; k < n.combo.length; k++) { ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.2 + k * 0.3), 0, Math.PI * 2); ctx.stroke(); }
+        // 星の形（2026-11-29 自動改善・provisional）：覚えた＝金の光の星（やわらかな光の暈・ゆっくり回る十字の光芒・白い芯）、
+        // 覚えられる＝息をするように明るくなる白い星（中は空、外に光の輪）、まだ＝遠くの小さな星（細い線だけ）。組み合わせの星の輪は、小さな星が回る軌道
+        var ph = 0; for (var hc = 0; hc < n.id.length; hc++) ph += n.id.charCodeAt(hc) * (hc + 1);
+        var now = Date.now() / 1000, star = function (rr, inner) { ctx.beginPath(); if (n.stat) ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); else { for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, r1 = i % 2 ? rr * inner : rr; ctx.lineTo(q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1); } ctx.closePath(); } };
+        ctx.globalAlpha = 1;
+        if (got) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          var halo = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.2); halo.addColorStop(0, 'rgba(255,226,150,.45)'); halo.addColorStop(0.35, 'rgba(242,190,90,.14)'); halo.addColorStop(1, 'rgba(242,190,90,0)');
+          ctx.fillStyle = halo; ctx.fillRect(q.x - r * 3.2, q.y - r * 3.2, r * 6.4, r * 6.4);
+          if (!n.stat) {   // 十字の光芒（長い十字と、45度の短い十字）。ゆっくり回って、ときどき強くまたたく
+            var rot = now * 0.25 + ph, fl = 0.75 + 0.25 * Math.sin(now * 1.7 + ph);
+            [[r * 3 * fl, 0], [r * 1.7 * fl, Math.PI / 4]].forEach(function (L) {
+              for (var k = 0; k < 4; k++) { var a = rot + L[1] + k * Math.PI / 2, ex = q.x + Math.cos(a) * L[0], ey = q.y + Math.sin(a) * L[0];
+                var lg = ctx.createLinearGradient(q.x, q.y, ex, ey); lg.addColorStop(0, 'rgba(255,240,200,.85)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
+                ctx.strokeStyle = lg; ctx.lineWidth = L[1] ? 0.8 : 1.2; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(ex, ey); ctx.stroke(); }
+            });
+          }
+          ctx.restore();
+          var gg = ctx.createRadialGradient(q.x - r * 0.25, q.y - r * 0.3, 0, q.x, q.y, r); gg.addColorStop(0, '#fffaf0'); gg.addColorStop(0.45, '#f6d78e'); gg.addColorStop(1, '#c9932e');
+          star(r, 0.34); ctx.fillStyle = gg; ctx.fill(); ctx.strokeStyle = 'rgba(255,246,220,.9)'; ctx.lineWidth = 1; ctx.stroke();
+        } else if (can) {
+          var br = 0.5 + 0.5 * Math.sin(now * 2.4 + ph);   // 息をするように
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          var hg = ctx.createRadialGradient(q.x, q.y, r * 0.3, q.x, q.y, r * (2 + br)); hg.addColorStop(0, 'rgba(200,220,255,' + (0.18 + br * 0.2) + ')'); hg.addColorStop(1, 'rgba(200,220,255,0)');
+          ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(q.x, q.y, r * (2 + br), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          star(r, 0.38); ctx.fillStyle = 'rgba(40,52,110,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 + br * 0.3) + ')'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.6 + br * 0.4) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1, r * 0.16), 0, Math.PI * 2); ctx.fill();   // まん中の小さな光
+          ctx.strokeStyle = 'rgba(220,232,255,' + (0.35 * (1 - br)) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, r * (1.3 + br * 0.6), 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.globalAlpha = 0.55 + 0.15 * Math.sin(now * 0.9 + ph);
+          star(r * 0.8, 0.3); ctx.fillStyle = 'rgba(30,34,70,.5)'; ctx.fill(); ctx.strokeStyle = 'rgba(150,156,200,.75)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = 'rgba(200,206,240,.8)'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0.8, r * 0.1), 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.5;
+        }
+        if (n.combo) {   // 輪の数＝関わる体系の数-1。輪は少しかたむいた軌道で、それぞれに小さな星が回る
+          for (var k = 1; k < n.combo.length; k++) {
+            var orx = r * (1.35 + k * 0.38), ory = orx * 0.42, tilt = -0.35 + k * 0.5, oa = now * (0.9 / k) + ph + k;
+            ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(tilt);
+            ctx.strokeStyle = got ? 'rgba(242,212,138,.8)' : 'rgba(143,224,208,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, orx, ory, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = got ? '#fff2c8' : '#c8fff2'; ctx.beginPath(); ctx.arc(Math.cos(oa) * orx, Math.sin(oa) * ory, Math.max(1.2, r * 0.13), 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
         }
         if (model.sel === n.id) {   // 選んだ星：回る粒の輪と、外の細い輪
           var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = Date.now() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
