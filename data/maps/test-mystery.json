@@ -187,11 +187,22 @@
           ],
           512,
           378
+        ],
+        "lantern_hand": [
+          [
+            25,
+            27,
+            357,
+            485
+          ],
+          384,
+          512
         ]
       },
       "tool_rack": "district/tool_rack.webp",
       "rope_bundle": "district/rope_bundle.webp",
-      "materials_box": "district/materials_box.webp"
+      "materials_box": "district/materials_box.webp",
+      "lantern_hand": "mystery/lantern_hand.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -266,6 +277,18 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-lantern_hand",
+            "x": 3,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.65,
+            "liftY": 1.0,
+            "nudgeZ": 0.35,
+            "status": "provisional",
+            "note": "返却台の手提げ灯（ART-MYSTERY-LANTERN-20261130）"
           }
         ]
       },

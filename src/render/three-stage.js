@@ -1687,7 +1687,7 @@ export function createThreeStage(canvasEl, assets) {
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1);
-      if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(0, (it.standH ?? 1) / 2, -d / 2); cp.receiveShadow = true; g.add(cp); return g; }
+      if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(0, (it.standH ?? 1) / 2 + (it.liftY || 0), -d / 2 + (it.nudgeZ || 0)); /* liftY：卓の上に置く小物（2026-11-30 返し忘れた灯り）。nudgeZ：同じマスの家具より手前へ */ cp.receiveShadow = true; g.add(cp); return g; }
     }
     if (map.stage?.look === 'home') {
       const HK = { bed: ['bedHome', 1.15], 'home-cupboard': ['cupboard', 2.4], 'home-herbs': ['herbs', 0.75], 'home-chest': ['chest', 0.6], 'home-washtub': ['washTub', 0.8], 'home-pot': ['pot', 1.6] }[name] ?? (it.region === 'table' ? ['tableHome', 1.3] : null);

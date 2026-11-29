@@ -8,7 +8,7 @@
 /** @typedef {{ id: string, name: string, text: string, kind?: string }} Clue */
 /** @typedef {{ id: string, label: string, ok?: boolean, wrong?: string }} Option */
 /** @typedef {{ id: string, prompt: string, options: Option[] }} Question */
-/** @typedef {{ id: string, title: string, question: string, clues: Clue[], questions: Question[], hints?: string[], ending: string, last?: { prompt: string, options: string[], closing: string } }} MysteryCase */
+/** @typedef {{ id: string, title: string, question: string, clues: Clue[], questions: Question[], hints?: string[], images?: Record<string, string>, ending: string, last?: { prompt: string, options: string[], closing: string } }} MysteryCase */
 
 /**
  * 事件のいまの様子

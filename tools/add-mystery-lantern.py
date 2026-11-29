@@ -31,6 +31,7 @@ questions = [
   {'id': 'why', 'prompt': q2, 'options': [{'id': 'leather', 'label': '持ち手の革巻きだけ', 'wrong': 'mystery.lantern.wrong-leather'}, {'id': 'ring', 'label': '留め金の銅の輪だけ', 'wrong': 'mystery.lantern.wrong-ring'}, {'id': 'both', 'label': '両方の修理記録が合う', 'ok': True}]}]
 case = {'id': 'lantern', 'title': O['title'], 'status': 'provisional', 'map': 'test-mystery', 'source': SRCNOTE['source'],
   'question': '返却台の灯りは、店に残る三人の誰が借りた品か。', 'clues': clues, 'questions': questions, 'hints': O['hints'],
+  'images': {'look': 'assets/interiors/mystery/lantern_hand_zoom.webp'},  # 手帳の「灯りを見て」に出す拡大の絵（美術・演出室 手提げ灯_拡大.png）
   'ending': 'mystery.lantern.ending', 'last': {'prompt': O['lastChoice']['prompt'], 'options': O['lastChoice']['options'], 'closing': 'mystery.lantern.closing'}}
 W('data/mysteries.json', {'format': 'sternenring-next-mysteries', 'version': 2, 'note': '推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。src/core/mystery.js の旗で進む。tools/add-mystery-lantern.py が orders/MYSTERY-LANTERN-20261129 から作る', 'cases': [case]})
 
@@ -73,6 +74,10 @@ for Ly in m['stage']['layers']:
         if it.get('asset') in SWAP: it.update(SWAP[it['asset']]); it.pop('region', None)
 CUTS = {'tool_rack': ['district/tool_rack.webp', [[0, 0, 511, 185], 512, 186]], 'rope_bundle': ['district/rope_bundle.webp', [[0, 0, 511, 285], 512, 286]], 'materials_box': ['district/materials_box.webp', [[0, 0, 511, 377], 512, 378]]}
 tx = m['stage']['textures']
+# 返却台の手提げ灯（2026-11-30 美術・演出室 推理_返し忘れた灯り_v01 手提げ灯.png 384×512、ART-MYSTERY-LANTERN、provisional）：卓の上（liftY）に立てる
+CUTS['lantern_hand'] = ['mystery/lantern_hand.webp', [[25, 27, 357, 485], 384, 512]]
+for Ly in m['stage']['layers']: Ly['items'] = [it for it in Ly['items'] if it.get('asset') != 'placeholder:furn-lantern_hand']
+next(Ly for Ly in m['stage']['layers'] if Ly['band'] == 'mid')['items'].append({'asset': 'placeholder:furn-lantern_hand', 'x': 3, 'y': 3, 'w': 1, 'h': 1, 'standH': 0.65, 'liftY': 1.0, 'nudgeZ': 0.35, 'status': 'provisional', 'note': '返却台の手提げ灯（ART-MYSTERY-LANTERN-20261130）'})
 for k, (f, c) in CUTS.items(): tx[k] = f; tx.setdefault('cuts', {})[k] = c
 m['provenance'] = m['provenance'].replace('開発者の窓のワープからだけ来る', 'メニューの「短編：返し忘れた灯り」（と開発者の窓のワープ）から来る。手前の扉を調べると、入る前の場所へもどる')
 W('data/maps/test-mystery.json', m)

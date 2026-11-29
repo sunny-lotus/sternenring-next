@@ -121,6 +121,9 @@
         "修理した場所を、一つずつ帳面と比べてみよう",
         "持ち手と留め金。両方の記録があるのは誰だろう"
       ],
+      "images": {
+        "look": "assets/interiors/mystery/lantern_hand_zoom.webp"
+      },
       "ending": "mystery.lantern.ending",
       "last": {
         "prompt": "返却帳の備考欄に記す",
