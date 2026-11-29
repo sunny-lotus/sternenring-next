@@ -64,11 +64,18 @@ SR.tree3d = (function () {
   // 本の中の宇宙（フィールドのメニューの紙のページ。サニー「技の書は本の中に宇宙が有るイメージ」2026-11-28・provisional）
   // 星雲と天の川は絵にして持っておき（大きさが変わったときだけ描き直す）、手前の星くずだけ回すと少しずれて奥行きが出る
   var sky = null, skyKey = '', dust = null;
+  // 美術室の水彩の宇宙（ART-SKILLBOOK-COSMOS-20261129-BG-v01・provisional）。横はつながる絵なので、回すと横へゆっくり流す。届くまで・読めないときはプログラムの星雲
+  var ART = { img: null, ok: false };
+  function art() {
+    if (!ART.img) { ART.img = new Image(); ART.img.onload = function () { ART.ok = true; skyKey = ''; }; ART.img.src = 'img/skillbook_cosmos_bg_v01.webp?v=1'; }
+    return ART.ok;
+  }
   function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function buildSky() {
-    var key = W + 'x' + H + '@' + dpr; if (sky && skyKey === key) return; skyKey = key;
+    var hasArt = art(), key = W + 'x' + H + '@' + dpr + (hasArt ? 'a' : ''); if (sky && skyKey === key) return; skyKey = key;
     sky = document.createElement('canvas'); sky.width = Math.max(1, Math.round(W * dpr)); sky.height = Math.max(1, Math.round(H * dpr));
-    var c = sky.getContext('2d'), R = rnd(7331); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var c = sky.getContext('2d'), R = rnd(7331), i; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!hasArt) {
     var g = c.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.5, Math.max(W, H) * 0.75);
     g.addColorStop(0, '#16194a'); g.addColorStop(0.55, '#0a0c26'); g.addColorStop(1, '#030410');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -87,9 +94,10 @@ SR.tree3d = (function () {
     var L = Math.hypot(W, H), bw = Math.min(W, H) * 0.22;
     var bg = c.createLinearGradient(0, -bw, 0, bw); bg.addColorStop(0, 'rgba(190,200,255,0)'); bg.addColorStop(0.5, 'rgba(190,200,255,.07)'); bg.addColorStop(1, 'rgba(190,200,255,0)');
     c.fillStyle = bg; c.fillRect(-L / 2, -bw, L, bw * 2);
-    for (var i = 0; i < 520; i++) { var u = (R() - 0.5) * L, v = (R() + R() + R() - 1.5) * bw * 0.8, a = 0.15 + R() * 0.45; c.fillStyle = 'rgba(225,230,255,' + a.toFixed(2) + ')'; c.fillRect(u, v, R() < 0.9 ? 0.7 : 1.3, R() < 0.9 ? 0.7 : 1.3); }
+    for (i = 0; i < 520; i++) { var u = (R() - 0.5) * L, v = (R() + R() + R() - 1.5) * bw * 0.8, a = 0.15 + R() * 0.45; c.fillStyle = 'rgba(225,230,255,' + a.toFixed(2) + ')'; c.fillRect(u, v, R() < 0.9 ? 0.7 : 1.3, R() < 0.9 ? 0.7 : 1.3); }
     c.restore();
     c.globalCompositeOperation = 'source-over';
+    }
     // 遠い星（動かない）
     for (i = 0; i < 160; i++) { c.fillStyle = 'rgba(220,225,255,' + (0.2 + R() * 0.5).toFixed(2) + ')'; c.fillRect(R() * W, R() * H, 0.8, 0.8); }
     // 手前の星くず（回すとずれる）。z が大きいほど近い
@@ -97,7 +105,12 @@ SR.tree3d = (function () {
     for (i = 0; i < 70; i++) dust.push({ x: R(), y: R(), z: 0.3 + R() * 0.7, r: 0.6 + R() * 1.1, ph: R() * 6.28, warm: R() < 0.25 });
   }
   function cosmos() {
-    buildSky(); ctx.drawImage(sky, 0, 0, W, H);
+    buildSky();
+    if (ART.ok) {   // 水彩の宇宙を、窓の高さに合わせて横に並べる。手前の星くずより遠いので、ずれはもっと小さく
+      var th = H, tw = th * ART.img.width / ART.img.height, off = ((-yaw * W * 0.025) % tw + tw) % tw;
+      for (var x0 = -off; x0 < W; x0 += tw) ctx.drawImage(ART.img, x0, 0, tw, th);
+    }
+    ctx.drawImage(sky, 0, 0, W, H);
     var t = Date.now() / 1000, sh = -yaw * W * 0.06, sv = (pitch - 0.3) * H * 0.12;
     dust.forEach(function (d) {
       var x = ((d.x * W + sh * d.z) % W + W) % W, y = ((d.y * H + sv * d.z) % H + H) % H, a = 0.45 + 0.35 * Math.sin(t * (0.6 + d.z) + d.ph);
