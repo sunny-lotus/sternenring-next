@@ -9569,6 +9569,150 @@
       ],
       "status": "provisional",
       "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S04「友人が座る席」"
+    },
+    "workroom.WR01": {
+      "lines": [
+        {
+          "text": "パンを焼くための窯が据えられている。そばには、生地を扱う台がある。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR01（焼き窯）"
+    },
+    "workroom.WR02": {
+      "lines": [
+        {
+          "text": "広い天板のこね台。粉袋も近くに置かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR02（こね台）"
+    },
+    "workroom.WR03": {
+      "lines": [
+        {
+          "text": "かまどに大きな鍋が置かれている。そばの棚には、盛り付けに使う器をしまえそうだ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR03（かまどの鍋）"
+    },
+    "workroom.WR04": {
+      "lines": [
+        {
+          "text": "食材を切るための作業台。鍋を置くかまどとは、場所が分かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR04（まな板の台）"
+    },
+    "workroom.WR05": {
+      "lines": [
+        {
+          "text": "干した薬草が、壁際に並んでいる。手前には仕分けに使う台が置かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR05（干した薬草）"
+    },
+    "workroom.WR06": {
+      "lines": [
+        {
+          "text": "小さな瓶が並ぶ棚。薬草を干す場所とは、分けて置かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR06（薬瓶の棚）"
+    },
+    "workroom.WR07": {
+      "lines": [
+        {
+          "text": "木箱が壁際にまとめられている。荷を置く場所と、通り道が分かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR07（積んだ木箱）"
+    },
+    "workroom.WR08": {
+      "lines": [
+        {
+          "text": "ロープが束ねて置かれている。木箱や袋のそばで、すぐ使えるようにしてある。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR08（ロープの束）"
+    },
+    "workroom.WR09": {
+      "lines": [
+        {
+          "text": "作業場の炉。そばに道具掛けと水桶が置かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR09（炉）"
+    },
+    "workroom.WR10": {
+      "lines": [
+        {
+          "text": "作業場に据えられた金床。炉や道具掛けが、同じ部屋にまとまっている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR10（金床）"
+    },
+    "workroom.WR11": {
+      "lines": [
+        {
+          "text": "布をまとめてしまう棚。裁ち台の上を空けておけるよう、場所が分けられている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR11（布の棚）"
+    },
+    "workroom.WR12": {
+      "lines": [
+        {
+          "text": "布を広げるための裁ち台。そばに腰掛けと、裁縫の道具を入れるかごがある。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR12（裁ち台）"
+    },
+    "workroom.WR13": {
+      "lines": [
+        {
+          "text": "宿の台所に、大きな鍋が置かれている。食事の場所とは、扉で隔てられている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR13（かまどの鍋）"
+    },
+    "workroom.WR14": {
+      "lines": [
+        {
+          "text": "鍋のかまどとは別に、焼き窯が据えられている。手前には作業台が置かれている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR14（焼き窯）"
+    },
+    "workroom.WR15": {
+      "lines": [
+        {
+          "text": "台所の鍋のそばに、器をしまう棚がある。広間へ運ぶ前の支度は、ここでできそうだ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR15（かまどの鍋）"
+    },
+    "workroom.WR16": {
+      "lines": [
+        {
+          "text": "広い天板の作業台。そばに器や袋が置かれ、料理の支度に使われている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/作業室の調べる文_v01.json WR16（まな板の台）"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

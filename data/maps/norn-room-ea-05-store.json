@@ -56,7 +56,34 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr07",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR07"
+        }
+      ],
+      "note": "積んだ木箱（WR07）"
+    },
+    {
+      "id": "wr-wr08",
+      "x": 4,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR08"
+        }
+      ],
+      "note": "ロープの束（WR08）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

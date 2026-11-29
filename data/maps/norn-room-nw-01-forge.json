@@ -56,7 +56,34 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr09",
+      "x": 4,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR09"
+        }
+      ],
+      "note": "炉（WR09）"
+    },
+    {
+      "id": "wr-wr10",
+      "x": 4,
+      "y": 4,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR10"
+        }
+      ],
+      "note": "金床（WR10）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

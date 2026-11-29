@@ -55,7 +55,34 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr01",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR01"
+        }
+      ],
+      "note": "焼き窯（WR01）"
+    },
+    {
+      "id": "wr-wr02",
+      "x": 3,
+      "y": 3,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR02"
+        }
+      ],
+      "note": "こね台（WR02）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

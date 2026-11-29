@@ -55,7 +55,34 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr05",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR05"
+        }
+      ],
+      "note": "干した薬草（WR05）"
+    },
+    {
+      "id": "wr-wr06",
+      "x": 6,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR06"
+        }
+      ],
+      "note": "薬瓶の棚（WR06）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

@@ -54,7 +54,34 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr13",
+      "x": 4,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR13"
+        }
+      ],
+      "note": "かまどの鍋（WR13）"
+    },
+    {
+      "id": "wr-wr14",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR14"
+        }
+      ],
+      "note": "焼き窯（WR14）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

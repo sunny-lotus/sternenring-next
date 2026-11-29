@@ -55,7 +55,34 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr11",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR11"
+        }
+      ],
+      "note": "布の棚（WR11）"
+    },
+    {
+      "id": "wr-wr12",
+      "x": 2,
+      "y": 3,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR12"
+        }
+      ],
+      "note": "裁ち台（WR12）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

@@ -55,7 +55,34 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "wr-wr03",
+      "x": 4,
+      "y": 1,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR03"
+        }
+      ],
+      "note": "かまどの鍋（WR03）"
+    },
+    {
+      "id": "wr-wr04",
+      "x": 2,
+      "y": 3,
+      "trigger": "examine",
+      "workroom": true,
+      "pages": [
+        {
+          "dialogue": "workroom.WR04"
+        }
+      ],
+      "note": "まな板の台（WR04）"
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {
