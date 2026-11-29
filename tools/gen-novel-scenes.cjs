@@ -3,7 +3,7 @@
 // 置き場所はClaudeの仮（台本の「前提」に近い、いまある調べる場所）：
 //   EVT-DAY-01 銀鹿亭で夕飯を頼む … 銀鹿亭一階の受付（counter）
 //   EVT-DAY-02 店先の灯り       … 広場の灯りのある露店（stall-lamp）
-//   EVT-DAY-03 働いた分の串焼き   … 銀鹿亭前の通りの木箱（life-st-crates）。オットーの店はまだ地図に無いので、荷の置き場で仮に
+//   EVT-DAY-03 働いた分の串焼き   … 銀鹿亭前の通りの木箱（life-st-crates）。通りの荷の木箱（6,5）。オットーの屋台は（6,11）。2026-11-29 古い「店はまだ無い」を直した
 // 一度見たら、もとの言葉に戻る（旗 scene.day01 など）。ナハトとヴォルトが隊列にいるときだけ。
 // 使い方：node tools/gen-novel-scenes.cjs（data/dialogue.json の scene.* と、3つの地図の出来事を書きかえる。何度流しても同じ結果）
 const fs = require('fs');
@@ -20,7 +20,7 @@ const L = (who, face, text) => (NAME[who] ? { who: NAME[who], actor: who, face, 
 const SRC = path.join(process.env.USERPROFILE || 'C:/Users/takhy', 'OneDrive/ドキュメント/ChatGPT/物語/production/claude/scenario/会話イベント台本_v01.md');
 const md = fs.readFileSync(SRC, 'utf8');
 const WHO = { ナハト: 'nacht', ヴォルト: 'volt' };
-const TITLE = { 'EVT-DAY-01': ['銀鹿亭で夕飯を頼む', '銀鹿亭一階、夕食時'], 'EVT-DAY-02': ['店先の灯り', 'ノルンの通り、昼'], 'EVT-DAY-03': ['働いた分の串焼き', 'オットーの串焼き屋（地図はまだ無い。仮に通りの荷の置き場）'] };
+const TITLE = { 'EVT-DAY-01': ['銀鹿亭で夕飯を頼む', '銀鹿亭一階、夕食時'], 'EVT-DAY-02': ['店先の灯り', 'ノルンの通り、昼'], 'EVT-DAY-03': ['働いた分の串焼き', 'オットーの串焼きの屋台がある、銀鹿亭前の通り（調べるのは通りの荷の木箱）'] };
 const SCENES = {};
 for (const [evt, [title, place]] of Object.entries(TITLE)) {
   const sec = md.split(/^## /m).find((x) => x.startsWith(evt)); if (!sec) throw new Error(evt + ' が台本に無い');

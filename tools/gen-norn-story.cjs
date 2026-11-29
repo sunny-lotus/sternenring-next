@@ -108,7 +108,7 @@ const m = read('data/maps/norn-inn-street.json');
 m.npcs = (m.npcs || []).filter((n) => !String(n.id).startsWith('story-'));
 m.npcs.push({
   id: 'story-otto', sprite: 'mob01', tone: '#7a4a2a', x: 9, y: 11, dir: 'left', status: 'provisional', wantSprite: 'otto',
-  note: 'オットー（串焼き屋）。絵はまだ無いので町の人①の絵を借りる。屋台（6,11）は仮にオットーの店',
+  note: 'オットー（串焼き屋）。絵は固有のちび絵（2026-11-29、地図では借りた絵の sprite のまま、読み込むときに固有の絵へ。tools/add-npc50-sprites.py）。屋台（6,11）がオットーの店',
   pages: [
     { when: flags({ chase: true }), dialogue: F + 'wait' },
     { when: flags({ cloth: true }), dialogue: F + '6c-7', set: flags({ chase: true }), mark: true },

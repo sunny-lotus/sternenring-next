@@ -2,7 +2,7 @@
 # ドット絵（walk12.ps1）と同じ並び・同じコマの形（頭の中心をコマの真ん中、足の裏を anchor に）で、S 倍の大きさの絵を作る。色はしぼらない・縁どりもしない。
 # 出力：assets/characters/<id>/art-walk.png（行＝down,left,right,up／列＝右足・立つ・左足・立つ）、art-idle.png（立つ1コマ）。
 # 画面では ?chara=art のときだけ使う（src/data.js）。元絵は変えない。
-# 使い方：<python> -I tools/make-art-walk.py
+# 使い方：<python> -I tools/make-art-walk.py（作り直す人を選ぶなら、あとに id を並べる）
 import os, json
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -10,7 +10,7 @@ SRC = os.path.join(os.environ.get('USERPROFILE', 'C:/Users/takhy'), 'OneDrive/�
 FILES = {
     'nacht': 'nacht_walk12_source_v01.png', 'volt': 'volt_walk12_source_v01.png', 'flare': 'flare_walk12_source_v02.png',
     'serena': 'serena_walk12_source_v03.png', 'licht': 'licht_walk12_source_v02.png',
-    'mob01': 'モブ_v01/mob01_walk12_source.png', 'mob02': 'モブ_v01/mob02_walk12_source.png', 'mob03': 'モブ_v01/mob03_walk12_source.png', 'mob04': 'モブ_v01/mob04_walk12_source.png',
+    'mob01': 'モブ_v01/mob01_walk12_source.png', 'mob02': 'モブ_腕修正_v01/mob02_walk12_source_left_arm_v01.png', 'mob03': 'モブ_v01/mob03_walk12_source.png', 'mob04': 'モブ_v01/mob04_walk12_source.png',
 }
 S = 5
 ledger = json.load(open(os.path.join(ROOT, 'data', 'assets.json'), encoding='utf-8'))
@@ -24,7 +24,10 @@ def ok(px, red_hair):
     if r > 150 and b > 140 and g < 110 and r - g > 70 and b - g > 60: return False  # 赤紫のにじみ
     return True
 
+import sys
+ONLY = set(sys.argv[1:])  # 引数があれば、その人だけ作り直す（例：mob02）
 for cid, fn in FILES.items():
+    if ONLY and cid not in ONLY: continue
     party = next(p for p in ledger['party'] + ledger.get('cast', []) if p['id'] == cid)
     we = next(a for a in ledger['assets'] if a['id'] == party['walk'])
     FW, FH = we['frame']; AY = we['anchor'][1]; H = FH - 2

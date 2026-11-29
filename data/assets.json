@@ -1018,12 +1018,12 @@
       "noFlip": true,
       "status": "provisional",
       "style": "chibi",
-      "source": "相談チャット（2026-11-24、pixel/mob02-chibi、道具 walk12.ps1 -H 90 -Colors 48）。元絵 pixel/元絵/モブ_v01/mob02_walk12_source.png（美術・演出室。作者が見本をOK）",
-      "sourceArt": "mob02_walk12_source",
+      "source": "相談チャット（2026-11-24、pixel/mob02-chibi、道具 walk12.ps1 -H 90 -Colors 48）。元絵 pixel/元絵/モブ_v01/mob02_walk12_source.png（美術・演出室。作者が見本をOK）。2026-11-29 腕の直し（美術室 ART-MOB02-ARM-REFERENCE-20261126、左向き・右足前の1コマ）を入れた元絵 pixel/元絵/モブ_腕修正_v01/mob02_walk12_source_left_arm_v01.png から同じ設定で作り直した（pixel/mob02-chibi-armfix）",
+      "sourceArt": "モブ_腕修正_v01/mob02_walk12_source_left_arm_v01.png",
       "equipmentSide": "買い物かごは本人の右手",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "d45895c9bd06aea6fd49edab26a9ce4d4b9151a023767eb5c1ffc529141de867"
+      "sha256": "67d841abab67e771c7d58db375de133e8909e8d3d278a0a181e084919a7621c4"
     },
     {
       "id": "chara.mob02.chibi.idle",
@@ -1046,12 +1046,12 @@
       "noFlip": true,
       "status": "provisional",
       "style": "chibi",
-      "source": "相談チャット（2026-11-24、pixel/mob02-chibi、道具 walk12.ps1 -H 90 -Colors 48）。元絵 pixel/元絵/モブ_v01/mob02_walk12_source.png（美術・演出室。作者が見本をOK）",
-      "sourceArt": "mob02_walk12_source",
+      "source": "相談チャット（2026-11-24、pixel/mob02-chibi、道具 walk12.ps1 -H 90 -Colors 48）。元絵 pixel/元絵/モブ_v01/mob02_walk12_source.png（美術・演出室。作者が見本をOK）。2026-11-29 腕の直し（美術室 ART-MOB02-ARM-REFERENCE-20261126、左向き・右足前の1コマ）を入れた元絵 pixel/元絵/モブ_腕修正_v01/mob02_walk12_source_left_arm_v01.png から同じ設定で作り直した（pixel/mob02-chibi-armfix）",
+      "sourceArt": "モブ_腕修正_v01/mob02_walk12_source_left_arm_v01.png",
       "equipmentSide": "買い物かごは本人の右手",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "577e75e2650fda00609ce898ed27d1951ba4d08dd965be2b74dafe280aff5d3c"
+      "sha256": "cfc690c66e3f0cc9667957ae86daf0e0c2699048e6b36221d20d6085c103d415"
     },
     {
       "id": "chara.mob03.chibi.walk",
