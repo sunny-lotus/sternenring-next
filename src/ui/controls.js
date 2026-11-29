@@ -164,11 +164,11 @@ export function bindTouchGestures(areas, input, cb) {
 // ゲームパッド（2026-11-30 自動改善）：ブラウザの Gamepad API（標準の並び mapping "standard"）を毎フレーム読み、キーボードのキーとして流す。
 // キーとして流すので、フィールド・手帳・本・本棚・メニューは、それぞれのキー操作のまま動く（同じ決まりを二か所に書かない）。
 // 並び：A=Enter（調べる・決める）、B=Esc（閉じる）、X=Shift（押している間 走る）、Y=N（手帳）、
-// 　　　Back/Select=B（本棚）、Start=Tab（メニュー）、十字・左スティック=矢印（押しっぱなしで くり返し）。
+// 　　　LB=L（会話の記録）、Back/Select=B（本棚）、Start=Tab（メニュー）、十字・左スティック=矢印（押しっぱなしで くり返し）。
 // メニューと戦闘は別のページ（iframe）で、そちらが自分でパッドを読む（battle/js/ui.js）。開いている間は、こちらは何も流さない（二重に効かせない。メニューの Start＝閉じるも向こうが受ける。2026-11-30）。
 export const PAD_KEYS = /** @type {Record<number,{key:string,code:string}>} */ ({
   0: { key: 'Enter', code: 'Enter' }, 1: { key: 'Escape', code: 'Escape' }, 2: { key: 'Shift', code: 'ShiftLeft' }, 3: { key: 'n', code: 'KeyN' },
-  8: { key: 'b', code: 'KeyB' }, 9: { key: 'Tab', code: 'Tab' },
+  4: { key: 'l', code: 'KeyL' }, 8: { key: 'b', code: 'KeyB' }, 9: { key: 'Tab', code: 'Tab' },
   12: { key: 'ArrowUp', code: 'ArrowUp' }, 13: { key: 'ArrowDown', code: 'ArrowDown' }, 14: { key: 'ArrowLeft', code: 'ArrowLeft' }, 15: { key: 'ArrowRight', code: 'ArrowRight' },
 });
 const STICK = /** @type {Record<string,number>} */ ({ ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15 });

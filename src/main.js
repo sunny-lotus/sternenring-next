@@ -13,6 +13,7 @@ import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble } fr
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
+import { createBacklog } from './ui/backlog.js';
 import { createShelf } from './ui/shelf.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
@@ -66,6 +67,7 @@ async function boot() {
     saver.schedule(); field.dev.warp(c.map);
   };
   const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule() }); // 本棚（短編と本の謎の一覧。2026-11-30）
+  const backlog = createBacklog({ blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
@@ -387,6 +389,7 @@ async function boot() {
     }
   };
   let sceneOn = false;
+  let msgSerial = 0; // 会話を開くたびに一つ進める（会話の記録で、同じ行の描き直しを見分ける）
   // 立ち絵は起動のあと少し待ってから先に読んでおく（会話を開いた瞬間に白く抜けないように）
   setTimeout(() => { for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { new Image().src = q.body; for (const f of Object.values(q.faces || {})) new Image().src = /** @type {any} */ (f).file; } }, 4000);
   const drawMsg = () => {
@@ -399,6 +402,7 @@ async function boot() {
     if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).textContent = l?.text || ''; chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${esc(l.text)}</p>` : '') + (last ? msgNotes.map((n) => `<p class="note">${n}</p>`).join('') : '');
     msgShownAt = performance.now();
+    backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
   };
   const syncMsg = () => {
     const m = field.state.message;
@@ -406,7 +410,7 @@ async function boot() {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
       msgActed.clear(); msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
-      msgAt = 0; msgNotes = m.notes; sceneOn = isScene(msgLines); if (sceneOn) openNovel(); else closeNovel();
+      msgAt = 0; msgSerial++; msgNotes = m.notes; sceneOn = isScene(msgLines); if (sceneOn) openNovel(); else closeNovel();
       chatOn = !sceneOn && !m.notes.length && isChat(m, m.dialogue || ''); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
       drawMsg(); msgBox.hidden = false;
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
@@ -671,6 +675,7 @@ async function boot() {
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
     if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く
     if (ev.data?.type === 'sr-story') { closeStatus(); enterStory(ev.data.id); return; }
+    if (ev.data?.type === 'sr-backlog') { closeStatus(); setTimeout(() => backlog.open(), 400); return; } // メニューの「会話の記録」（2026-11-30）
     if (ev.data?.type === 'sr-shelf') { closeStatus(); setTimeout(() => shelf.open(), 400); return; } // メニューの「本棚」
     if (ev.data?.type === 'sr-dev-open') { openStatus('fdev'); return; } // メニューの中で F2
     if (ev.data?.type === 'sr-open-camera') { if (!statusUi?.classList.contains('devwin')) closeStatus(); camUi.setOpen(true); syncCamBtn(); return; } // 設定の「カメラの角度を調整する」
