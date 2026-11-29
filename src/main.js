@@ -50,7 +50,7 @@ async function boot() {
   window.addEventListener('pagehide', () => saver.now());
   /** @type {any[]} */ let mysteryCases = []; // 推理短編の事件（下で読む）
   // 推理の手掛かりを見つけた・事件が始まったときのお知らせ（金の字。2026-11-29）
-  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl ? '手帳に書きこんだ：' + cl.name : null; };
+  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule(), flagNote });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）

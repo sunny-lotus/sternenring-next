@@ -9714,80 +9714,207 @@
       "status": "provisional",
       "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S04「友人が座る席」"
     },
-    "mystery.demo.client": {
+    "mystery.lantern.opening": {
       "lines": [
         {
-          "text": "（仮）相談に来た人：困ったことがあって……調べてもらえますか。"
+          "text": "閉店前、店番が棚整理から戻ると返却台に手提げ灯と『長いこと、ありがとうございました。』という無記名の紙。"
         },
         {
-          "text": "（仮）部屋の中の物を調べると、手帳に手掛かりが書きこまれます。"
+          "text": "店に残る三人の誰が借りた品か、返却帳に記すため確かめる。"
+        },
+        {
+          "text": "店の灯りは底板の番号で一本ずつ管理。今回だけ番号が擦れて読めない。"
+        },
+        {
+          "text": "修理記録は貸出帳に残る。"
+        },
+        {
+          "text": "返した人は店にいる三人の一人。貸出中に借り手は変わっていない。"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.client-again": {
+    "mystery.lantern.look": {
       "lines": [
         {
-          "text": "（仮）相談に来た人：わかったことがあれば、手帳から答えてください。"
+          "text": "持ち手に古い黒い革巻き。切れずに残っている。"
+        },
+        {
+          "text": "留め金に後から取り付けた小さな銅の輪。"
+        },
+        {
+          "text": "底板の番号は擦れて読めない。分解不要。"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.before": {
+    "mystery.lantern.ledger": {
       "lines": [
         {
-          "text": "（仮）まだ何もわからない。まず相談を聞こう。"
+          "text": "貸出帳（灯り）"
+        },
+        {
+          "text": "07番　仕立て仕事の女性　修理：黒い革巻き（留め金の交換なし）"
+        },
+        {
+          "text": "12番　旅支度の若者　修理：留め金の銅の輪（革巻きなし）"
+        },
+        {
+          "text": "18番　年配の男性　修理：黒い革巻き・翌年、留め金に銅の輪"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.clue-a": {
+    "mystery.lantern.talk-woman": {
       "lines": [
         {
-          "text": "（仮）手掛かり1を見つけた。手帳に書いた。"
+          "who": "仕立て仕事の女性",
+          "text": "私の灯り？　まだ作業台のそばよ。今日は針を借りに来たの",
+          "npc": "mys-lantern-woman"
+        },
+        {
+          "who": "仕立て仕事の女性",
+          "text": "持ち手に革を巻いてもらったのは覚えてる。金具は、そのままだったはず",
+          "npc": "mys-lantern-woman"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.clue-b": {
+    "mystery.lantern.talk-young": {
       "lines": [
         {
-          "text": "（仮）手掛かり2を見つけた。手帳に書いた。"
+          "who": "旅支度の若者",
+          "text": "僕のは、荷物と一緒に宿に置いてあるよ",
+          "npc": "mys-lantern-young"
+        },
+        {
+          "who": "旅支度の若者",
+          "text": "留め金を直してもらった。輪が小さく鳴るんだ。歩くたびにね",
+          "npc": "mys-lantern-young"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.clue-c": {
+    "mystery.lantern.talk-old": {
       "lines": [
         {
-          "text": "（仮）手掛かり3を見つけた。手帳に書いた。"
+          "who": "年配の男性",
+          "text": "今日は、返すものがあってね",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "who": "年配の男性",
+          "text": "もう少しだけ、ここにいてもいいかな。棚の並びが、昔とあまり変わっていなくて",
+          "npc": "mys-lantern-old"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.wrong": {
+    "mystery.lantern.wrong-person": {
       "lines": [
         {
-          "text": "（仮）……それでは、つじつまが合わないようだ。もう少し調べてみよう。"
+          "text": "話だけで決めずに、修理の記録も見比べてみよう"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
-    "mystery.demo.right": {
+    "mystery.lantern.wrong-leather": {
       "lines": [
         {
-          "text": "（仮）つじつまが合った。事件は解けた。"
+          "text": "革を巻いた灯りは、もう一本あった。もう一つ、確かめよう"
         }
       ],
       "status": "provisional",
-      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
+    "mystery.lantern.wrong-ring": {
+      "lines": [
+        {
+          "text": "銅の輪を付けた灯りは、二本ある。これだけでは決められない"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
+    "mystery.lantern.ending": {
+      "lines": [
+        {
+          "text": "18番の灯りですね。持ち手の革と、留め金の輪。帳面に、両方残っていました"
+        },
+        {
+          "who": "年配の男性",
+          "text": "そこまで、ちゃんと残っているんだね",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "text": "長い間、お使いだったんですね"
+        },
+        {
+          "who": "年配の男性",
+          "text": "娘が小さかった頃に借りたんだ。私が夜の仕事に出るとき、玄関まで持ってきてくれてね",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "who": "年配の男性",
+          "text": "暗いから、これを持っていって、って",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "text": "それで、ずっと？"
+        },
+        {
+          "who": "年配の男性",
+          "text": "仕事が変わってからは、娘が使った。夜に縫い物を覚えるようになって",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "who": "年配の男性",
+          "text": "今朝、その娘が、自分の道具箱と、新しい灯りを持って出ていったよ",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "text": "……独り立ちしたんですね"
+        },
+        {
+          "who": "年配の男性",
+          "text": "うん。だから、これは返さなくちゃと思って",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "who": "年配の男性",
+          "text": "ただ、台に置いてみたら、急に手が空いてしまってね",
+          "npc": "mys-lantern-old"
+        },
+        {
+          "text": "返却の記録を書きます。もう少し、座っていってください"
+        },
+        {
+          "who": "年配の男性",
+          "text": "ありがとう",
+          "npc": "mys-lantern-old"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
+    "mystery.lantern.closing": {
+      "lines": [
+        {
+          "text": "磨いた灯りを、貸出用の棚へ戻した。"
+        },
+        {
+          "text": "次に借りる人の名前は、まだ空欄だった。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

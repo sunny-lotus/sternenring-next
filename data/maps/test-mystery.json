@@ -2,11 +2,11 @@
   "format": "sternenring-next-map",
   "version": 1,
   "id": "test-mystery",
-  "title": "推理の試作（仮・作り話の事件はまだ無い）",
+  "title": "貸道具店（推理の試作・仮）",
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
-  "provenance": "2026-11-29 POLICY-MYSTERY-SAME-SCREEN：推理短編を同じ画面で遊ぶ仕組みの試し部屋。間取りは norn-house-plaza-01 の写し。事件・人物・言葉はすべて仮（シナリオ室の台本が届いたら差しかえ）。開発者の窓のワープからだけ来る",
+  "provenance": "2026-11-29 推理短編「返し忘れた灯り」（orders/MYSTERY-LANTERN-20261129）の試作の店。間取りは norn-house-plaza-01 の写し。ノルンの正本の施設ではない。開発者の窓のワープからだけ来る",
   "width": 7,
   "height": 7,
   "tileSize": 32,
@@ -247,27 +247,57 @@
   },
   "npcs": [
     {
-      "id": "mys-demo-client",
+      "id": "mys-lantern-woman",
+      "sprite": "mob02",
+      "tone": "#7a5a6a",
+      "x": 1,
+      "y": 2,
+      "dir": "right",
+      "status": "provisional",
+      "pages": [
+        {
+          "dialogue": "mystery.lantern.talk-woman",
+          "set": {
+            "flags": {
+              "mys.lantern.clue.t-woman": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mys-lantern-young",
       "sprite": "mob01",
-      "tone": "#6a5a7a",
+      "tone": "#5a6a7a",
+      "x": 5,
+      "y": 2,
+      "dir": "left",
+      "status": "provisional",
+      "pages": [
+        {
+          "dialogue": "mystery.lantern.talk-young",
+          "set": {
+            "flags": {
+              "mys.lantern.clue.t-young": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mys-lantern-old",
+      "sprite": "mob04",
+      "tone": "#6a6a5a",
       "x": 1,
       "y": 4,
       "dir": "right",
       "status": "provisional",
       "pages": [
         {
-          "when": {
-            "flags": {
-              "mys.demo.open": true
-            }
-          },
-          "dialogue": "mystery.demo.client-again"
-        },
-        {
-          "dialogue": "mystery.demo.client",
+          "dialogue": "mystery.lantern.talk-old",
           "set": {
             "flags": {
-              "mys.demo.open": true
+              "mys.lantern.clue.t-old": true
             }
           }
         }
@@ -276,72 +306,52 @@
   ],
   "events": [
     {
-      "id": "mys-demo-clue-a",
-      "x": 5,
-      "y": 1,
+      "id": "mys-lantern-lamp",
+      "x": 3,
+      "y": 3,
       "trigger": "examine",
+      "note": "返却台の手提げ灯",
       "pages": [
         {
           "when": {
             "flags": {
-              "mys.demo.open": false
+              "mys.lantern.open": false
             }
           },
-          "dialogue": "mystery.demo.before"
-        },
-        {
-          "dialogue": "mystery.demo.clue-a",
+          "dialogue": "mystery.lantern.opening",
           "set": {
             "flags": {
-              "mys.demo.clue.a": true
+              "mys.lantern.open": true,
+              "mys.lantern.clue.p1": true,
+              "mys.lantern.clue.p2": true,
+              "mys.lantern.clue.p3": true
+            }
+          }
+        },
+        {
+          "dialogue": "mystery.lantern.look",
+          "set": {
+            "flags": {
+              "mys.lantern.clue.handle": true,
+              "mys.lantern.clue.latch": true,
+              "mys.lantern.clue.bottom": true
             }
           }
         }
       ]
     },
     {
-      "id": "mys-demo-clue-b",
-      "x": 4,
-      "y": 4,
-      "trigger": "examine",
-      "pages": [
-        {
-          "when": {
-            "flags": {
-              "mys.demo.open": false
-            }
-          },
-          "dialogue": "mystery.demo.before"
-        },
-        {
-          "dialogue": "mystery.demo.clue-b",
-          "set": {
-            "flags": {
-              "mys.demo.clue.b": true
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "mys-demo-clue-c",
+      "id": "mys-lantern-ledger",
       "x": 4,
       "y": 1,
       "trigger": "examine",
+      "note": "貸出帳",
       "pages": [
         {
-          "when": {
-            "flags": {
-              "mys.demo.open": false
-            }
-          },
-          "dialogue": "mystery.demo.before"
-        },
-        {
-          "dialogue": "mystery.demo.clue-c",
+          "dialogue": "mystery.lantern.ledger",
           "set": {
             "flags": {
-              "mys.demo.clue.c": true
+              "mys.lantern.clue.ledger": true
             }
           }
         }

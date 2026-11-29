@@ -1,54 +1,136 @@
 {
   "format": "sternenring-next-mysteries",
-  "version": 1,
-  "note": "推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。手掛かりは旗 mys.<id>.clue.<手掛かり>、事件の始まりは mys.<id>.open、解けたら mys.<id>.solved。いまは仕組みを試す仮の事件だけ（作り話・台詞はシナリオ室の台本が届いたら差しかえ）",
+  "version": 2,
+  "note": "推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。src/core/mystery.js の旗で進む。tools/add-mystery-lantern.py が orders/MYSTERY-LANTERN-20261129 から作る",
   "cases": [
     {
-      "id": "demo",
-      "title": "（仮）試しの事件",
+      "id": "lantern",
+      "title": "返し忘れた灯り",
       "status": "provisional",
       "map": "test-mystery",
-      "question": "（仮）だれが、なにをしたのか。",
-      "people": [
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）",
+      "question": "返却台の灯りは、店に残る三人の誰が借りた品か。",
+      "clues": [
         {
           "id": "p1",
-          "name": "（仮）人物ア"
+          "name": "前提",
+          "text": "店の灯りは底板の番号で一本ずつ管理。今回だけ番号が擦れて読めない。",
+          "kind": "premise"
         },
         {
           "id": "p2",
-          "name": "（仮）人物イ"
+          "name": "前提",
+          "text": "修理記録は貸出帳に残る。",
+          "kind": "premise"
         },
         {
           "id": "p3",
-          "name": "（仮）人物ウ"
-        }
-      ],
-      "clues": [
-        {
-          "id": "a",
-          "name": "（仮）手掛かり1",
-          "text": "（仮）樽のそばで見つけたこと。"
+          "name": "前提",
+          "text": "返した人は店にいる三人の一人。貸出中に借り手は変わっていない。",
+          "kind": "premise"
         },
         {
-          "id": "b",
-          "name": "（仮）手掛かり2",
-          "text": "（仮）食卓で見つけたこと。"
+          "id": "handle",
+          "name": "灯りの持ち手",
+          "text": "持ち手に古い黒い革巻き。切れずに残っている。",
+          "kind": "look"
         },
         {
-          "id": "c",
-          "name": "（仮）手掛かり3",
-          "text": "（仮）戸棚で見つけたこと。"
+          "id": "latch",
+          "name": "灯りの留め金",
+          "text": "留め金に後から取り付けた小さな銅の輪。",
+          "kind": "look"
+        },
+        {
+          "id": "bottom",
+          "name": "灯りの底板",
+          "text": "底板の番号は擦れて読めない。分解不要。",
+          "kind": "look"
+        },
+        {
+          "id": "ledger",
+          "name": "貸出帳（灯り）",
+          "text": "07番　仕立て仕事の女性　修理：黒い革巻き（留め金の交換なし）\n12番　旅支度の若者　修理：留め金の銅の輪（革巻きなし）\n18番　年配の男性　修理：黒い革巻き・翌年、留め金に銅の輪",
+          "kind": "ledger"
+        },
+        {
+          "id": "t-woman",
+          "name": "仕立て仕事の女性の話",
+          "text": "「私の灯り？　まだ作業台のそばよ。今日は針を借りに来たの」\n「持ち手に革を巻いてもらったのは覚えてる。金具は、そのままだったはず」",
+          "kind": "talk"
+        },
+        {
+          "id": "t-young",
+          "name": "旅支度の若者の話",
+          "text": "「僕のは、荷物と一緒に宿に置いてあるよ」\n「留め金を直してもらった。輪が小さく鳴るんだ。歩くたびにね」",
+          "kind": "talk"
+        },
+        {
+          "id": "t-old",
+          "name": "年配の男性の話",
+          "text": "「今日は、返すものがあってね」\n「もう少しだけ、ここにいてもいいかな。棚の並びが、昔とあまり変わっていなくて」",
+          "kind": "talk"
         }
       ],
-      "answer": {
-        "person": "p2",
-        "clues": [
-          "a",
-          "c"
-        ]
-      },
-      "wrong": "mystery.demo.wrong",
-      "right": "mystery.demo.right"
+      "questions": [
+        {
+          "id": "who",
+          "prompt": "誰の灯り？",
+          "options": [
+            {
+              "id": "woman",
+              "label": "仕立て仕事の女性",
+              "wrong": "mystery.lantern.wrong-person"
+            },
+            {
+              "id": "young",
+              "label": "旅支度の若者",
+              "wrong": "mystery.lantern.wrong-person"
+            },
+            {
+              "id": "old",
+              "label": "年配の男性",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "prompt": "決め手は？",
+          "options": [
+            {
+              "id": "leather",
+              "label": "持ち手の革巻きだけ",
+              "wrong": "mystery.lantern.wrong-leather"
+            },
+            {
+              "id": "ring",
+              "label": "留め金の銅の輪だけ",
+              "wrong": "mystery.lantern.wrong-ring"
+            },
+            {
+              "id": "both",
+              "label": "両方の修理記録が合う",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "番号が読めなくても、この灯りに残っている特徴はある",
+        "修理した場所を、一つずつ帳面と比べてみよう",
+        "持ち手と留め金。両方の記録があるのは誰だろう"
+      ],
+      "ending": "mystery.lantern.ending",
+      "last": {
+        "prompt": "返却帳の備考欄に記す",
+        "options": [
+          "持ち手の革、異常なし",
+          "留め金の輪、異常なし",
+          "両方とも、まだ使える"
+        ],
+        "closing": "mystery.lantern.closing"
+      }
     }
   ]
 }
