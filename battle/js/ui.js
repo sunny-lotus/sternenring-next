@@ -170,7 +170,7 @@
         var sn = SR.ctreeNode(lo.sel);
         if (sn) {
           h += SR.skillCard(sn.id, id);   // 技の札（2026-11-29 エクスペディション33を参考に）
-        } else h += '<div class="small">ツリーの星を押すと、ここにくわしく出る。<br>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</div>';
+        } else h += '<div class="small bk-tip">星を押すと、ここにくわしく出る。<details><summary>見方と動かし方</summary>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</details></div>' /* 序盤は読む量を減らす（2026-11-30 サニー「序盤の時って情報量多いとやる気失せる」）：一行だけ見せ、残りは押したら開く */;
       } else if (side === 'focus') {
         h += '<div class="small">重点を一つ選ぶ。戦うたびに経験値が入る（通常戦' + SR.growthCfg.focusNormal + '・ボス' + SR.growthCfg.focusBoss + '）。行動でも少しずつたまる。</div><div class="fsel">' +
           SR.baseSystems.map(function (s) {
@@ -220,7 +220,7 @@
           var lg = G.hasLink(la.id);
           h += SR.skillCard(la.id, 'N').replace(/<\/div>$/, '') + '<div class="skc-l' + (lg ? ' got' : '') + '"><div class="lt">' + (lg ? '使える' : '使うには') + '</div><div class="lr"><span class="lk-f">' + faces(la) + '</span>' +
             la.with.map(function (c) { return SR.names[c] + 'との段' + la.need[c]; }).join('・') + '</div>' + (lg ? '' : '<div class="lr small">' + G.linkWhy(la.id) + '</div>') + '</div></div>';
-        } else h += '<div class="small">柱の星を押すと、ここにくわしく出る。<br>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</div>';
+        } else h += '<div class="small bk-tip">柱の星を押すと、ここにくわしく出る。<details><summary>見方と動かし方</summary>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</details></div>';
       } else if (lside === 'bond') {
         var MAXB = SR.bondLv[2] + 20;
         h += '<div class="lk-bonds">' + SR.LINK_MATES.map(function (c) {
