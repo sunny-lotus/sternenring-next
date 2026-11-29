@@ -39,6 +39,7 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   record.flags['story.norn.meal'] = true; field.warp('norn-house-plaza-01', 3, 5, 'up'); assert.equal(field.state.homeScene, null);
   record.flags['story.norn.meal'] = false;
   field.warp('norn-house-plaza-01', 3, 5, 'up'); assert.equal(field.state.homeScene, 'HH-F01');
+  run(field, input, 1600); assert.equal(Object.values(field.state.emotes).filter((e) => e.type === 'note').length, 1, '読む前は、そろった人の頭に♪が順に出る');
   for (const id of ['life-house04-resident', 'life-keeper-matilda', 'life-st-child', 'life-keeper-edda']) assert.ok(ids().includes(id), id + ' がいない');
   const marks = () => field.view().marks.map((k) => k.id);
   assert.ok(marks().includes('life-house04-resident'), 'まだ読んでいない話のしるしが、家の人の上に出る');

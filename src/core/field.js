@@ -91,7 +91,7 @@ export function createField(data) {
     state.actors = [lead, ...followers]; state.npcFace = {}; state.emotes = {}; // マップが変わると吹き出しも消す
     // 家に入ったときの一場面（家族の会話。プロデュース室 A）：まだ読んでいない話で、条件がそろい、物語の騒ぎのあいだでなければ、この家にいるあいだだけそろう人を出す
     const sc = data.record ? (data.maps[mapId].homeScenes || []).find((/** @type {any} */ h) => !data.record.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk) && (!h.party || h.party.every((/** @type {string} */ id) => state.actors.some((x) => x.id === id)))) : null; // party：ナハト・ヴォルトが話す回は、二人が隊列にいるときだけ
-    state.homeScene = sc ? sc.id : null;
+    state.homeScene = sc ? sc.id : null; state.sceneNote = 3500; // 入って1秒半ほどで最初の♪
     state.trail = followers.map((f) => ({ x: f.x, y: f.y }));
   }
 
@@ -279,6 +279,11 @@ export function createField(data) {
    */
   function update(dt, input) {
     for (const c of Object.values(state.cast)) if (c.t < 1) c.t = Math.min(1, c.t + dt / c.dur);
+    // 家族の会話がまだ読まれていない家では、そろった人が順に頭に♪を出す（にぎやかに話している気配。5秒ごとに一人。読み終えたら出さない。2026-11-29）
+    if (state.homeScene && !data.record?.flags?.['seen.' + state.homeScene] && !state.message) {
+      state.sceneNote = (state.sceneNote || 0) + dt;
+      if (state.sceneNote >= 5000) { state.sceneNote = 0; const who = (data.maps[state.mapId].npcs || []).filter((/** @type {any} */ n) => n.scene === state.homeScene || (!n.scene && (n.pages || []).some((/** @type {any} */ pg) => pg.scene === state.homeScene))); if (who.length) { const n = who[(state.sceneNoteK = ((state.sceneNoteK ?? -1) + 1)) % who.length]; state.emotes[n.id] = { type: 'note', t: 0, dur: 2400 }; } }
+    }
     for (const [k, e] of Object.entries(state.emotes)) { e.t += dt; if (e.t >= e.dur) delete state.emotes[k]; } // 吹き出しは時間で消える // 演出の人や敵は、会話の間も動く
     if (!state.message) state.clock += dt; // 歩き回る町の人（walkers）の時計。話しているあいだは止める（話し相手が歩き去らないように）
     if (state.battle) { input.clearQueue(); return; } // 戦闘中はフィールドを止める
@@ -361,7 +366,7 @@ export function createField(data) {
       emotes: Object.entries(state.emotes).map(([who, e]) => {
         const a = state.actors.find((x) => x.id === who), c = state.cast[who], n = (data.maps[state.mapId].npcs || []).find((x) => x.id === who);
         const at = a ? { x: a.from ? a.from.x + (a.x - a.from.x) * Math.min(1, a.t / curStep) : a.x, y: a.from ? a.from.y + (a.y - a.from.y) * Math.min(1, a.t / curStep) : a.y } : c ? { x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, h: c.h } : n ? { x: n.x, y: n.y } : null;
-        return at ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null;
+        return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down' })),
