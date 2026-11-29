@@ -411,6 +411,10 @@ SR.tree3d = (function () {
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     cv.addEventListener('wheel', function (e) { e.preventDefault(); var r = cv.getBoundingClientRect(); zoomAt(Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top); }, { passive: false });   // ホイール：カーソルの所を中心に
     cv.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; pinch = null; drag = null; });
+    // 指を置いたまま画面を切りかえた・ほかのアプリへ移った（pointerup も pointercancel も来ないことがある）：つまんだ・引いた途中を全部わすれる（2026-11-29 プロデュース室 案4）
+    var lose = function () { for (var k in pts) delete pts[k]; pinch = null; drag = null; };
+    cv.addEventListener('lostpointercapture', function (e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) { pinch = null; drag = null; } });
+    window.addEventListener('blur', lose); document.addEventListener('visibilitychange', function () { if (document.hidden) lose(); });
     if (!raf) raf = requestAnimationFrame(loop);
   }
   function turn(d) { yaw += d; idleUntil = Date.now() + 5000; aim = null; }

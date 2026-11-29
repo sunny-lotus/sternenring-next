@@ -2341,7 +2341,10 @@
         leafCtl.end(go, go ? null : function () { leafQuiet = true; goPage(from); setTimeout(function () { leafQuiet = false; }, 0); });
       };
       document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.back) backEnd(sw.lx - sw.x > 110 + 44 || sw.vx > 0.45, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
-      document.addEventListener('touchcancel', function () { if (sw && sw.on) { if (sw.back) backEnd(false, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; }, { capture: true, passive: true });
+      var swCancel = function () { if (sw && sw.on) { if (sw.back) backEnd(false, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; };
+      document.addEventListener('touchcancel', swCancel, { capture: true, passive: true });
+      // 指をのせたまま画面を切りかえた・ほかのアプリへ移った：touchend が来ないので、めくりかけの紙をもとへ戻す（2026-11-29 プロデュース室 案4「途中の指操作を確実に中断」）
+      window.addEventListener('blur', swCancel); window.addEventListener('pagehide', swCancel); document.addEventListener('visibilitychange', function () { if (document.hidden) swCancel(); });
     })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
   }
