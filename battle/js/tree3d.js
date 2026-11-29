@@ -134,12 +134,7 @@ SR.tree3d = (function () {
     if (!cv || !model) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    if (document.body.classList.contains('field-page')) cosmos();
-    else {
-      var g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.5, Math.max(W, H) * 0.7);
-      g.addColorStop(0, '#1f2558'); g.addColorStop(1, '#080a1a');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
+    cosmos();   // 戦闘の画面の技の書も、同じ本の中の宇宙に（2026-11-29 自動改善。前は紺のグラデーションだけ）
     var pos = model.pos, items = [];
     // 台座の円
     ctx.strokeStyle = 'rgba(232,195,114,.25)'; ctx.lineWidth = 1; ctx.beginPath();
