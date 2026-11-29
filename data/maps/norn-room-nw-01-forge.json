@@ -1,0 +1,382 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "norn-room-nw-01-forge",
+  "title": "ノルン・炉と金床の室（仮・無人）",
+  "kind": "interior",
+  "footsteps": "wood",
+  "status": "provisional",
+  "provenance": "2026-11-26 夜 シナリオ室の間取り案（平屋・2室。手前は修理台と依頼物を置く棚、奥の炉と金床の室は壁で分ける（扉へ荷を運べる幅をあける）。銀鹿亭の共用階の3分の2ほど）で tools/gen-norn-town.cjs が作った別室。店主・住人は置かない",
+  "width": 10,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "##########",
+    "#...###.##",
+    "D........#",
+    "#........#",
+    "#...##..##",
+    "##.......#",
+    "#........#",
+    "##########"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "door",
+      "x": 0,
+      "y": 2,
+      "dir": "left",
+      "effect": "nook-out",
+      "to": {
+        "map": "norn-room-nw-01",
+        "exit": "forge",
+        "arrive": {
+          "x": 12,
+          "y": 2,
+          "dir": "left"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 1,
+      "y": 2,
+      "dir": "right"
+    }
+  },
+  "events": [],
+  "stage": {
+    "look": "home",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "textures": {
+      "note": "部屋セット shop_repair（鍛冶・修理）。美術・演出室 内装_地区_v01（provisional）",
+      "base": "assets/interiors/",
+      "floor": "district/mat_floor_stone.webp",
+      "wall": "district/mat_wall_stone.webp",
+      "ceiling": "district/mat_ceiling_gray.webp",
+      "brick": "silver-deer/brick.webp",
+      "window": "silver-deer/window.webp",
+      "tabletop": "silver-deer/tabletop.webp",
+      "counter": "silver-deer/counter.webp",
+      "blanket": "silver-deer/blanket.webp",
+      "door": "silver-deer/door.webp",
+      "wood": "silver-deer/wood_side.webp",
+      "wainscot": "silver-deer/wainscot.webp",
+      "linen": "silver-deer/linen.webp",
+      "rug": "home/rug_home.webp",
+      "barrels": "silver-deer/barrels.webp",
+      "bottles": "silver-deer/bottles.webp",
+      "mugs": "silver-deer/mugs.webp",
+      "candle": "silver-deer/candle.webp",
+      "lampHanging": "silver-deer/lamp_hanging.webp",
+      "lampWall": "silver-deer/lamp_wall.webp",
+      "flame": "silver-deer/hearth_flame.webp",
+      "logs": "silver-deer/hearth_logs.webp",
+      "bedHome": "home/bed_home.webp",
+      "tableHome": "home/table_home.webp",
+      "cupboard": "home/cupboard.webp",
+      "herbs": "home/herbs_hanging.webp",
+      "pot": "home/hearth_pot.webp",
+      "chest": "home/chest.webp",
+      "washTub": "home/wash_tub.webp",
+      "cuts": {
+        "rug": [
+          [
+            0,
+            0,
+            767,
+            392
+          ],
+          768,
+          393
+        ],
+        "bedHome": [
+          [
+            0,
+            0,
+            767,
+            302
+          ],
+          768,
+          303
+        ],
+        "tableHome": [
+          [
+            0,
+            0,
+            767,
+            336
+          ],
+          768,
+          337
+        ],
+        "cupboard": [
+          [
+            0,
+            0,
+            433,
+            767
+          ],
+          434,
+          768
+        ],
+        "herbs": [
+          [
+            0,
+            0,
+            612,
+            281
+          ],
+          613,
+          282
+        ],
+        "pot": [
+          [
+            0,
+            0,
+            287,
+            724
+          ],
+          288,
+          725
+        ],
+        "chest": [
+          [
+            0,
+            0,
+            714,
+            196
+          ],
+          715,
+          197
+        ],
+        "washTub": [
+          [
+            0,
+            0,
+            664,
+            294
+          ],
+          665,
+          295
+        ],
+        "shared_household_shelf": [
+          [
+            0,
+            0,
+            335,
+            511
+          ],
+          336,
+          512
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
+        ],
+        "tool_rack": [
+          [
+            0,
+            0,
+            511,
+            185
+          ],
+          512,
+          186
+        ],
+        "shared_crates": [
+          [
+            0,
+            0,
+            511,
+            279
+          ],
+          512,
+          280
+        ],
+        "shared_workbench": [
+          [
+            0,
+            0,
+            511,
+            329
+          ],
+          512,
+          330
+        ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
+        ],
+        "forge_hearth": [
+          [
+            0,
+            0,
+            366,
+            511
+          ],
+          367,
+          512
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
+        ],
+        "anvil": [
+          [
+            0,
+            0,
+            459,
+            511
+          ],
+          460,
+          512
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
+        ]
+      },
+      "shared_household_shelf": "district/shared_household_shelf.webp",
+      "materials_box": "district/materials_box.webp",
+      "tool_rack": "district/tool_rack.webp",
+      "shared_crates": "district/shared_crates.webp",
+      "shared_workbench": "district/shared_workbench.webp",
+      "stool": "district/stool.webp",
+      "forge_hearth": "district/forge_hearth.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp",
+      "anvil": "district/anvil.webp",
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
+    },
+    "windowView": {},
+    "backWindows": false,
+    "orbs": {
+      "count": 8,
+      "alpha": 0.85,
+      "color": [
+        1,
+        0.92,
+        0.72
+      ],
+      "size": 0.95,
+      "note": "宿の中：暖炉の火の粉のような、暖かい粒（仮）。2026-11-23 作者「オーブの量を増やして」：暖かい壁に溶けて見えなかったので、濃く大きく少し白く"
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": [
+          {
+            "asset": "placeholder:furn-tool_rack",
+            "x": 1,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "hangY": 2.6
+          }
+        ]
+      },
+      {
+        "band": "mid",
+        "items": [
+          {
+            "asset": "placeholder:furn-forge_hearth",
+            "x": 4,
+            "y": 1,
+            "w": 3,
+            "h": 1,
+            "standH": 3.36
+          },
+          {
+            "asset": "placeholder:furn-shared_wash_tub",
+            "x": 8,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-anvil",
+            "x": 4,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 8,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 1,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.72
+          }
+        ]
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

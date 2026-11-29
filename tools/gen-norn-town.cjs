@@ -486,6 +486,24 @@ function district(id, title, seed, opt) {
           list: [['shared_bed', 1, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['shared_rug', 2, 3, 4, { rug: 2 }]] },
         { key: 'guest-b', title: '宿の客室（2階）', W: 8, H: 6, mainDoor: { x: 6, y: 0, dir: 'up' }, subDoor: { x: 4, y: 5, dir: 'down' },
           list: [['shared_bed', 4, 1, 3], ['shared_chest', 1, 1, 1], ['shared_travel_gear', 2, 1, 1], ['shared_rug', 2, 3, 4, { rug: 2 }]] }] },
+    // 残りの4店（2026-11-29、シナリオ室「店と小さな宿の間取り_v01.md」の表。届いていたのに作業室をつないでいなかった）。まん中の列（扉から奥）はあける
+    shop_herbal: { W: 12, H: 9, note: '平屋・2室。手前に瓶棚と小さな売り台、右奥の扉から仕分け・乾燥の作業室。銀鹿亭の共用階の半分ほど',
+      main: [['herb_bottle_shelf', 1, 1, 2], ['herb_bottle_shelf', 3, 1, 2], ['shared_herbs', 8, 1, 2, { hang: 3.0 }], ['shared_bottles', 9, 1, 1], ['counter_plain', 2, 4, 3], ['stool', 8, 5, 1], ['shared_pottery', 1, 6, 1], ['shared_pottery', 10, 6, 1]],
+      subs: [{ key: 'sort', title: '薬草の仕分けと乾燥の室', W: 9, H: 7, mainDoor: { x: 11, y: 2, dir: 'right' }, subDoor: { x: 0, y: 2, dir: 'left' },
+        list: [['shared_herbs', 1, 1, 2, { hang: 2.8 }], ['shared_herbs', 4, 1, 2, { hang: 3.1 }], ['herb_bottle_shelf', 6, 1, 2], ['herb_sort_table', 2, 3, 3], ['stool', 5, 4, 1], ['shared_sacks', 6, 4, 2], ['shared_pottery', 1, 5, 1]] }] },
+    shop_transport: { W: 16, H: 11, note: '平屋・2室。手前右に帳場、左は荷の受け渡しに空ける。奥の倉庫は壁と扉で分け、倉庫の中もまん中の通路をあける。銀鹿亭の共用階の3分の2ほど',
+      main: [['shared_crates', 1, 1, 1], ['shared_crates', 2, 1, 1], ['rope_bundle', 3, 1, 1], ['counter_plain', 11, 4, 3], ['shared_scale', 14, 4, 1], ['ledger_desk', 12, 7, 2], ['shared_sacks', 13, 1, 2]],
+      subs: [{ key: 'store', title: '運送の店の奥の倉庫', W: 14, H: 8, mainDoor: { x: 5, y: 0, dir: 'up' }, subDoor: { x: 6, y: 7, dir: 'down' },
+        list: [['shared_crates', 1, 1, 1], ['shared_crates', 2, 1, 1], ['shared_crates', 3, 1, 1], ['rope_bundle', 4, 1, 1], ['shared_crates', 9, 1, 1], ['shared_crates', 10, 1, 1], ['shared_crates', 11, 1, 1], ['shared_barrels', 12, 1, 1],
+          ['shared_sacks', 1, 3, 2], ['shared_sacks', 11, 3, 2], ['shared_barrels', 1, 5, 1], ['shared_crates', 12, 5, 1]] }] },
+    shop_repair: { W: 14, H: 10, note: '平屋・2室。手前は修理台と依頼物を置く棚、奥の炉と金床の室は壁で分ける（扉へ荷を運べる幅をあける）。銀鹿亭の共用階の3分の2ほど',
+      main: [['shared_household_shelf', 1, 1, 2], ['materials_box', 3, 1, 1], ['tool_rack', 9, 1, 2, { hang: 2.6 }], ['shared_crates', 11, 1, 1], ['shared_workbench', 2, 4, 3], ['shared_crates', 11, 5, 1], ['stool', 5, 5, 1]],
+      subs: [{ key: 'forge', title: '炉と金床の室', W: 10, H: 8, mainDoor: { x: 13, y: 2, dir: 'right' }, subDoor: { x: 0, y: 2, dir: 'left' },
+        list: [['forge_hearth', 4, 1, 3], ['tool_rack', 1, 1, 2, { hang: 2.6 }], ['shared_wash_tub', 8, 1, 1], ['anvil', 4, 4, 2], ['materials_box', 8, 4, 1], ['shared_logbasket', 1, 5, 1]] }] },
+    shop_cloth: { W: 13, H: 10, wall: 'mat_wall_warm', note: '平屋・2室。左に服掛け、右に反物、奥左に売り台。奥の裁断・作業室を仕切り、右の扉でつなぐ。銀鹿亭の共用階の半分〜3分の2ほど。壁は暖かい色（美術室 mat_wall_warm）',
+      main: [['counter_plain', 1, 2, 3], ['clothes_rail', 1, 5, 2], ['clothes_rail', 1, 7, 2], ['fabric_shelf', 10, 1, 2], ['fabric_shelf', 10, 5, 2], ['stool', 4, 4, 1]],
+      subs: [{ key: 'cut', title: '裁断と縫い物の室', W: 9, H: 7, mainDoor: { x: 12, y: 3, dir: 'right' }, subDoor: { x: 0, y: 3, dir: 'left' },
+        list: [['fabric_shelf', 1, 1, 2], ['knitting_basket', 4, 1, 1], ['materials_box', 7, 1, 1], ['cutting_table', 2, 3, 3], ['stool', 6, 4, 1], ['clothes_rail', 6, 1, 1]] }] },
   };
   for (const [outId, short] of Object.entries(SHORT)) {
     const out = read(outId), doors = out.stage.townArt?.doors || {}, rows = out.collision.map((r) => [...r]);
@@ -579,6 +597,7 @@ function district(id, title, seed, opt) {
           if (placeBack(f)) continue;
           while (si < side.length) { const [x, y] = side[si++]; if (C[y][x] === '.' && Math.abs(x - dx) > 1) { mid.push({ asset: 'placeholder:furn-' + f, x, y, w: 1, h: 1, standH: Math.min(heightOf(f), 1.6) }); C[y][x] = '#'; break; } }
         }
+        if (PLAN && PLAN.wall) tex.wall = 'district/' + PLAN.wall + '.webp'; // 間取りで壁の材質を決めた店（服と布の店：暖かい色の壁）
         roomTex = tex;
         if (PLAN) { // 別室と2階（間取りの表）
           for (const [x, y, w, h] of PLAN.walls || []) block(x, y, w, h);

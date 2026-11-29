@@ -65,8 +65,8 @@
         "map": "norn-room-nw-01",
         "exit": "door",
         "arrive": {
-          "x": 8,
-          "y": 9,
+          "x": 7,
+          "y": 8,
           "dir": "up"
         }
       }
@@ -355,6 +355,7 @@
         "sw_bench": "sw_bench.webp",
         "sw_table_chairs": "sw_table_chairs.webp",
         "sw_travel_gear": "sw_travel_gear.webp",
+        "lantern-iron-wall": "lantern_iron_wall.webp",
         "shop-*": [
           "shop_travel.webp",
           "shop_transport.webp",

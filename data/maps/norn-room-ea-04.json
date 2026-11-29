@@ -7,8 +7,8 @@
   "footsteps": "wood",
   "status": "provisional",
   "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（norn-east-street の shop_herbal.webp の家、型：shop。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 16,
-  "height": 11,
+  "width": 12,
+  "height": 9,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -16,17 +16,15 @@
     "D": "door"
   },
   "collision": [
-    "################",
-    "#..#####.......#",
-    "#..............#",
-    "#..............#",
-    "#........##....#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "########D#######"
+    "############",
+    "#####....#.#",
+    "#..........D",
+    "#..........#",
+    "#.###......#",
+    "#.......#..#",
+    "##........##",
+    "#..........#",
+    "######D#####"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -37,8 +35,8 @@
   "exits": [
     {
       "id": "door",
-      "x": 8,
-      "y": 10,
+      "x": 6,
+      "y": 8,
       "dir": "down",
       "effect": "nook-out",
       "to": {
@@ -50,12 +48,28 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "sort",
+      "x": 11,
+      "y": 2,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-ea-04-sort",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
     }
   ],
   "spawns": {
     "default": {
-      "x": 8,
-      "y": 9,
+      "x": 6,
+      "y": 7,
       "dir": "up"
     }
   },
@@ -65,7 +79,7 @@
       "id": "life-keeper-berta",
       "sprite": "mob02",
       "tone": "#6a5a7a",
-      "x": 10,
+      "x": 3,
       "y": 3,
       "dir": "down",
       "status": "provisional",
@@ -199,15 +213,15 @@
           665,
           295
         ],
-        "counter_plain": [
+        "herb_bottle_shelf": [
           [
             0,
             0,
-            511,
-            289
+            291,
+            511
           ],
-          512,
-          290
+          292,
+          512
         ],
         "shared_herbs": [
           [
@@ -219,15 +233,45 @@
           512,
           236
         ],
-        "herb_bottle_shelf": [
+        "shared_bottles": [
           [
             0,
             0,
-            291,
+            511,
+            177
+          ],
+          512,
+          178
+        ],
+        "counter_plain": [
+          [
+            0,
+            0,
+            511,
+            289
+          ],
+          512,
+          290
+        ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
             511
           ],
-          292,
+          388,
           512
+        ],
+        "shared_pottery": [
+          [
+            0,
+            0,
+            511,
+            118
+          ],
+          512,
+          119
         ],
         "herb_sort_table": [
           [
@@ -239,22 +283,25 @@
           512,
           412
         ],
-        "stool": [
+        "shared_sacks": [
           [
             0,
             0,
-            387,
-            511
+            511,
+            322
           ],
-          388,
-          512
+          512,
+          323
         ]
       },
-      "counter_plain": "district/counter_plain.webp",
-      "shared_herbs": "district/shared_herbs.webp",
       "herb_bottle_shelf": "district/herb_bottle_shelf.webp",
-      "herb_sort_table": "district/herb_sort_table.webp",
+      "shared_herbs": "district/shared_herbs.webp",
+      "shared_bottles": "district/shared_bottles.webp",
+      "counter_plain": "district/counter_plain.webp",
       "stool": "district/stool.webp",
+      "shared_pottery": "district/shared_pottery.webp",
+      "herb_sort_table": "district/herb_sort_table.webp",
+      "shared_sacks": "district/shared_sacks.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp"
@@ -282,12 +329,12 @@
         "items": [
           {
             "asset": "placeholder:furn-shared_herbs",
-            "x": 1,
+            "x": 8,
             "y": 1,
             "w": 2,
             "h": 1,
             "standH": 0.96,
-            "hangY": 2.3
+            "hangY": 3
           }
         ]
       },
@@ -295,12 +342,12 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:furn-counter_plain",
-            "x": 9,
-            "y": 4,
+            "asset": "placeholder:furn-herb_bottle_shelf",
+            "x": 1,
+            "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 1.2
+            "standH": 2.64
           },
           {
             "asset": "placeholder:furn-herb_bottle_shelf",
@@ -311,20 +358,44 @@
             "standH": 2.64
           },
           {
-            "asset": "placeholder:furn-herb_sort_table",
-            "x": 5,
-            "y": 1,
-            "w": 2,
-            "h": 1,
-            "standH": 1.32
-          },
-          {
-            "asset": "placeholder:furn-stool",
-            "x": 7,
+            "asset": "placeholder:furn-shared_bottles",
+            "x": 9,
             "y": 1,
             "w": 1,
             "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-counter_plain",
+            "x": 2,
+            "y": 4,
+            "w": 3,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
             "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-shared_pottery",
+            "x": 1,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48
+          },
+          {
+            "asset": "placeholder:furn-shared_pottery",
+            "x": 10,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48
           }
         ]
       },

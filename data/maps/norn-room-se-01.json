@@ -7,8 +7,8 @@
   "footsteps": "wood",
   "status": "provisional",
   "provenance": "2026-11-26 作者「家の中も入れるようにどこも」で tools/gen-norn-town.cjs が作った仮の部屋（norn-se の shop_cloth.webp の家、型：shop。シナリオ室「店と住まいの内装対応_v01.md」に合わせ、店主・住人は置かない）。地区・店ごとの内装の絵が届いたら差しかえる。",
-  "width": 16,
-  "height": 11,
+  "width": 13,
+  "height": 10,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -16,17 +16,16 @@
     "D": "door"
   },
   "collision": [
-    "################",
-    "########.......#",
-    "#..............#",
-    "#..............#",
-    "#........##....#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "########D#######"
+    "#############",
+    "#.........###",
+    "####........#",
+    "#...........D",
+    "#...#.......#",
+    "###.......###",
+    "#...........#",
+    "###.........#",
+    "#...........#",
+    "######D######"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -37,8 +36,8 @@
   "exits": [
     {
       "id": "door",
-      "x": 8,
-      "y": 10,
+      "x": 6,
+      "y": 9,
       "dir": "down",
       "effect": "nook-out",
       "to": {
@@ -50,12 +49,28 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "cut",
+      "x": 12,
+      "y": 3,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-se-01-cut",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 3,
+          "dir": "right"
+        }
+      }
     }
   ],
   "spawns": {
     "default": {
-      "x": 8,
-      "y": 9,
+      "x": 6,
+      "y": 8,
       "dir": "up"
     }
   },
@@ -65,8 +80,8 @@
       "id": "life-keeper-dorothea",
       "sprite": "mob08",
       "tone": "#4a5a7a",
-      "x": 10,
-      "y": 3,
+      "x": 2,
+      "y": 1,
       "dir": "down",
       "status": "provisional",
       "wantSprite": "keeper-dorothea",
@@ -91,7 +106,7 @@
       "note": "部屋セット shop_cloth（服・布の店）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
       "floor": "district/mat_floor_gray.webp",
-      "wall": "district/mat_wall_plaster.webp",
+      "wall": "district/mat_wall_warm.webp",
       "ceiling": "district/mat_ceiling_gray.webp",
       "brick": "silver-deer/brick.webp",
       "window": "silver-deer/window.webp",
@@ -209,16 +224,6 @@
           512,
           290
         ],
-        "fabric_shelf": [
-          [
-            0,
-            0,
-            297,
-            511
-          ],
-          298,
-          512
-        ],
         "clothes_rail": [
           [
             0,
@@ -229,15 +234,15 @@
           415,
           512
         ],
-        "cutting_table": [
+        "fabric_shelf": [
           [
             0,
             0,
-            511,
-            326
+            297,
+            511
           ],
-          512,
-          327
+          298,
+          512
         ],
         "stool": [
           [
@@ -248,13 +253,45 @@
           ],
           388,
           512
+        ],
+        "knitting_basket": [
+          [
+            0,
+            0,
+            511,
+            375
+          ],
+          512,
+          376
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
+        ],
+        "cutting_table": [
+          [
+            0,
+            0,
+            511,
+            326
+          ],
+          512,
+          327
         ]
       },
       "counter_plain": "district/counter_plain.webp",
-      "fabric_shelf": "district/fabric_shelf.webp",
       "clothes_rail": "district/clothes_rail.webp",
-      "cutting_table": "district/cutting_table.webp",
+      "fabric_shelf": "district/fabric_shelf.webp",
       "stool": "district/stool.webp",
+      "knitting_basket": "district/knitting_basket.webp",
+      "materials_box": "district/materials_box.webp",
+      "cutting_table": "district/cutting_table.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp"
@@ -286,40 +323,48 @@
         "items": [
           {
             "asset": "placeholder:furn-counter_plain",
-            "x": 9,
-            "y": 4,
-            "w": 2,
+            "x": 1,
+            "y": 2,
+            "w": 3,
             "h": 1,
             "standH": 1.2
           },
           {
-            "asset": "placeholder:furn-fabric_shelf",
+            "asset": "placeholder:furn-clothes_rail",
             "x": 1,
-            "y": 1,
+            "y": 5,
             "w": 2,
             "h": 1,
             "standH": 2.64
           },
           {
             "asset": "placeholder:furn-clothes_rail",
-            "x": 3,
+            "x": 1,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-fabric_shelf",
+            "x": 10,
             "y": 1,
             "w": 2,
             "h": 1,
             "standH": 2.64
           },
           {
-            "asset": "placeholder:furn-cutting_table",
-            "x": 5,
-            "y": 1,
+            "asset": "placeholder:furn-fabric_shelf",
+            "x": 10,
+            "y": 5,
             "w": 2,
             "h": 1,
-            "standH": 1.32
+            "standH": 2.64
           },
           {
             "asset": "placeholder:furn-stool",
-            "x": 7,
-            "y": 1,
+            "x": 4,
+            "y": 4,
             "w": 1,
             "h": 1,
             "standH": 0.672
