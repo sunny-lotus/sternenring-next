@@ -8787,6 +8787,788 @@
       ],
       "status": "provisional",
       "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F08「留守番の報告」"
+    },
+    "household.HH-F02": {
+      "lines": [
+        {
+          "who": "エッダ",
+          "text": "ロルフ、まだよ。みんなの皿を置いてから。",
+          "npc": "life-keeper-edda"
+        },
+        {
+          "who": "ロルフ",
+          "text": "手を出しただけで、まだ取ってないよ。",
+          "npc": "night-town-square-01"
+        },
+        {
+          "who": "ライナー",
+          "text": "何を取るつもりだったんだい。",
+          "npc": "night-town-south-02"
+        },
+        {
+          "who": "ロルフ",
+          "text": "そっちの皿。運ぼうと思って。",
+          "npc": "night-town-square-01"
+        },
+        {
+          "who": "エッダ",
+          "text": "ああ、それならお願い。ごめんね。",
+          "npc": "life-keeper-edda"
+        },
+        {
+          "who": "ロルフ",
+          "text": "今日は、ちゃんと待つところも見せようと思って。",
+          "npc": "night-town-square-01"
+        },
+        {
+          "who": "ライナー",
+          "text": "それは楽しみだ。俺もゆっくり座れる。",
+          "npc": "night-town-south-02"
+        },
+        {
+          "who": "エッダ",
+          "text": "家でくらい、三人そろって食べようね。",
+          "npc": "life-keeper-edda"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F02「家では急がなくていい」"
+    },
+    "household.HH-F03": {
+      "lines": [
+        {
+          "who": "フェリクス",
+          "text": "どうぞ、その椅子へ。今、ぐらつきを直してもらったところです。",
+          "npc": "life-keeper-felix"
+        },
+        {
+          "who": "ハルトムート",
+          "text": "直した本人が座るのか。",
+          "npc": "life-keeper-hartmut"
+        },
+        {
+          "who": "エーダ",
+          "text": "いちばん安心して勧められる相手でしょう。",
+          "npc": "night-town-north-01"
+        },
+        {
+          "who": "ハルトムート",
+          "text": "そりゃそうだ。じゃあ、遠慮なく。",
+          "npc": "life-keeper-hartmut"
+        },
+        {
+          "who": "フェリクス",
+          "text": "お茶を。少し休んでいってください。",
+          "npc": "life-keeper-felix"
+        },
+        {
+          "who": "ハルトムート",
+          "text": "ヘルガにも、寄っていけばよかったって言われそうだな。",
+          "npc": "life-keeper-hartmut"
+        },
+        {
+          "who": "エーダ",
+          "text": "次は二人でおいで。椅子はあるからね。",
+          "npc": "night-town-north-01"
+        },
+        {
+          "who": "フェリクス",
+          "text": "今度は、直す前にお茶へ呼びましょう。",
+          "npc": "life-keeper-felix"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F03「直った椅子でお茶を」"
+    },
+    "household.HH-F04": {
+      "lines": [
+        {
+          "who": "アデーレ",
+          "text": "三つ、四つ……あれ、どこまで数えたっけ。",
+          "npc": "night-town-north-02"
+        },
+        {
+          "who": "オルガ",
+          "text": "今ここにあるのは、三人分の器だよ。",
+          "npc": "night-town-east-01"
+        },
+        {
+          "who": "アデーレ",
+          "text": "仕事の続き、頭から離れなくて。",
+          "npc": "night-town-north-02"
+        },
+        {
+          "who": "アンゼルム",
+          "text": "荷札は机に置いてある。続きはそこから確かめよう。",
+          "npc": "life-keeper-anselm"
+        },
+        {
+          "who": "オルガ",
+          "text": "それより今は、卓の上を空けておくれ。",
+          "npc": "night-town-east-01"
+        },
+        {
+          "who": "アンゼルム",
+          "text": "ああ、俺の帳面もだな。",
+          "npc": "life-keeper-anselm"
+        },
+        {
+          "who": "アデーレ",
+          "text": "父さんも、まだ続きだったんだ。",
+          "npc": "night-town-north-02"
+        },
+        {
+          "who": "オルガ",
+          "text": "二人とも、まずこっちへ帰っておいで。",
+          "npc": "night-town-east-01"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F04「数の続きはあとで」"
+    },
+    "household.HH-F05": {
+      "lines": [
+        {
+          "who": "グレーテ",
+          "text": "アグネス、この前話したかごね、棚を動かしたら出てきたのよ。",
+          "npc": "life-keeper-grete"
+        },
+        {
+          "who": "アグネス",
+          "text": "あら、どのかごだったかしら。",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "オスカー",
+          "text": "座っておいき。最初から聞けるぞ。",
+          "npc": "life-st-elder"
+        },
+        {
+          "who": "グレーテ",
+          "text": "そんなに長い話じゃないわよ。",
+          "npc": "life-keeper-grete"
+        },
+        {
+          "who": "アグネス",
+          "text": "よかった。私も、一つ話そうと思って来たの。",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "オスカー",
+          "text": "それなら、茶をもう少し入れようかね。",
+          "npc": "life-st-elder"
+        },
+        {
+          "who": "グレーテ",
+          "text": "ほら、あなたも楽しみにしてるじゃない。",
+          "npc": "life-keeper-grete"
+        },
+        {
+          "who": "オスカー",
+          "text": "わしは最初から、座っておるよ。",
+          "npc": "life-st-elder"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F05「話の続きは座ってから」"
+    },
+    "household.HH-F06": {
+      "lines": [
+        {
+          "who": "ヘルガ",
+          "text": "カスパー、座る前に、その給仕布を掛けてきたら？",
+          "npc": "life-st-woman"
+        },
+        {
+          "who": "カスパー",
+          "text": "あ、まだ持ってた。もう家なのにね。",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "ハルトムート",
+          "text": "俺も道具を持ったまま帰りそうになる。",
+          "npc": "life-keeper-hartmut"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "二人とも、手を空けてから食卓へ来てね。",
+          "npc": "life-st-woman"
+        },
+        {
+          "who": "カスパー",
+          "text": "父さん、今日は何を直したの？",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "ハルトムート",
+          "text": "椅子の脚だ。持ってきた人が、ずっと横で見てた。",
+          "npc": "life-keeper-hartmut"
+        },
+        {
+          "who": "カスパー",
+          "text": "ぼくも、皿を置くまでずっと見られてることがあるよ。",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "ここでは見ているだけじゃなく、食べてちょうだい。",
+          "npc": "life-st-woman"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F06「違う仕事、同じ食卓」"
+    },
+    "household.HH-F07": {
+      "lines": [
+        {
+          "who": "ベアーテ",
+          "text": "エルゼ、ここへ座って。父さん、少し詰めてくれる？",
+          "npc": "night-town-square-03"
+        },
+        {
+          "who": "トビアス",
+          "text": "うん、あと一つだけ数えたら。",
+          "npc": "life-house16-resident"
+        },
+        {
+          "who": "ドロテア",
+          "text": "さっきも、その一つを数えていたでしょう。",
+          "npc": "life-keeper-dorothea"
+        },
+        {
+          "who": "トビアス",
+          "text": "確かめていたんだよ。",
+          "npc": "life-house16-resident"
+        },
+        {
+          "who": "エルゼ",
+          "text": "立ったままでも平気だけど、そっちの椅子は空いてる？",
+          "npc": "story-helper"
+        },
+        {
+          "who": "ベアーテ",
+          "text": "空いてる。帳面が座ってるだけ。",
+          "npc": "night-town-square-03"
+        },
+        {
+          "who": "トビアス",
+          "text": "分かった、片付けるよ。帳面より先に座ってもらおう。",
+          "npc": "life-house16-resident"
+        },
+        {
+          "who": "ドロテア",
+          "text": "お茶を入れるわ。ベアーテ、カップをお願い。",
+          "npc": "life-keeper-dorothea"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F07「帳面を閉じるきっかけ」"
+    },
+    "household.HH-F09": {
+      "lines": [
+        {
+          "who": "ペーター",
+          "text": "ぼくのほうが、はやくかたづけた！",
+          "npc": "life-pl-child2"
+        },
+        {
+          "who": "ロッテ",
+          "text": "しーっ。まだ、ニコのがのこってる。",
+          "npc": "life-pl-child1"
+        },
+        {
+          "who": "ニコ",
+          "text": "このこ、どこにいれるの？",
+          "npc": "life-house10-resident"
+        },
+        {
+          "who": "ヘンリエッテ",
+          "text": "窓の下のかごへね。私の布袋には入れないで。",
+          "npc": "life-pl-woman"
+        },
+        {
+          "who": "ブルーノ",
+          "text": "おや。その布袋、片付けるんじゃなかったか？",
+          "npc": "life-pl-craftsman"
+        },
+        {
+          "who": "ヘンリエッテ",
+          "text": "そうだった。子どもに言ってる場合じゃないわね。",
+          "npc": "life-pl-woman"
+        },
+        {
+          "who": "ペーター",
+          "text": "じゃあ、いっしょにやろう。",
+          "npc": "life-pl-child2"
+        },
+        {
+          "who": "ブルーノ",
+          "text": "俺も台を空けるか。休むところまで片付けないとな。",
+          "npc": "life-pl-craftsman"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F09「片付けるところまで」"
+    },
+    "household.HH-F10": {
+      "lines": [
+        {
+          "who": "ローゼマリー",
+          "text": "ユッテ、そのかご、今日は軽そうね。",
+          "npc": "life-house13-resident"
+        },
+        {
+          "who": "ユッテ",
+          "text": "ええ。選ぶのに迷って、最後に二つにした人もいたの。",
+          "npc": "life-pl-girl"
+        },
+        {
+          "who": "ローゼマリー",
+          "text": "そういう話を聞くの、好きだわ。",
+          "npc": "life-house13-resident"
+        },
+        {
+          "who": "ユッテ",
+          "text": "窓の鉢、少しこっちへ動かした？",
+          "npc": "life-pl-girl"
+        },
+        {
+          "who": "ローゼマリー",
+          "text": "座る場所を空けたの。ここで話せるでしょう。",
+          "npc": "life-house13-resident"
+        },
+        {
+          "who": "ユッテ",
+          "text": "花だけじゃなくて、私の場所も作ってくれたんだ。",
+          "npc": "life-pl-girl"
+        },
+        {
+          "who": "ローゼマリー",
+          "text": "鉢にばかり話しかけてたら、返事を忘れそうだもの。",
+          "npc": "life-house13-resident"
+        },
+        {
+          "who": "ユッテ",
+          "text": "じゃあ、今日は私が多めに返事をするわ。",
+          "npc": "life-pl-girl"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F10「飾る花と、休める窓」"
+    },
+    "household.HH-F11": {
+      "lines": [
+        {
+          "who": "アグネス",
+          "text": "レミー、おかえり。何を頼んだんだったかしら。",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "レミー",
+          "text": "袋を棚へ戻すの。もう戻してきたよ。",
+          "npc": "life-pl-waiter"
+        },
+        {
+          "who": "アグネス",
+          "text": "そうそう。助かったわ。お茶を飲む？",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "レミー",
+          "text": "うん。あの、帰りにグレーテさんに会ってね。",
+          "npc": "life-pl-waiter"
+        },
+        {
+          "who": "アグネス",
+          "text": "かごの話だった？",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "レミー",
+          "text": "どうして分かったの？",
+          "npc": "life-pl-waiter"
+        },
+        {
+          "who": "アグネス",
+          "text": "続きがあると思っていたのよ。座って聞かせて。",
+          "npc": "life-house01-resident"
+        },
+        {
+          "who": "レミー",
+          "text": "じゃあ、袋は置いてきたけど、話はここに置いていくね。",
+          "npc": "life-pl-waiter"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F11「持ってきた話を置く場所」"
+    },
+    "household.HH-F12": {
+      "lines": [
+        {
+          "who": "ハンネス",
+          "text": "祖父さん、この上着も入れたほうがいいかな。",
+          "npc": "life-house19-resident"
+        },
+        {
+          "who": "ゲルノート",
+          "text": "今、袋に何枚入っとる？",
+          "npc": "life-house07-resident"
+        },
+        {
+          "who": "ハンネス",
+          "text": "それを確かめるには、いったん全部出さないと。",
+          "npc": "life-house19-resident"
+        },
+        {
+          "who": "ゲルノート",
+          "text": "なら、出したほうが早いのう。",
+          "npc": "life-house07-resident"
+        },
+        {
+          "who": "ハンネス",
+          "text": "よし……あ、また床が鳴った。",
+          "npc": "life-house19-resident"
+        },
+        {
+          "who": "ゲルノート",
+          "text": "その板は、そこを踏むと鳴るんじゃ。",
+          "npc": "life-house07-resident"
+        },
+        {
+          "who": "ハンネス",
+          "text": "留守にしても、戻ってきたらすぐ分かりそうだね。",
+          "npc": "life-house19-resident"
+        },
+        {
+          "who": "ゲルノート",
+          "text": "戸を開けて、顔を見せてくれれば十分じゃよ。",
+          "npc": "life-house07-resident"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F12「家の音と旅の支度」"
+    },
+    "household.HH-F13": {
+      "lines": [
+        {
+          "who": "ピア",
+          "text": "ユッテさん、みて。こっちだけ、ちいさい。",
+          "npc": "night-town-village-02"
+        },
+        {
+          "who": "ユッテ",
+          "text": "ほんとね。少しかがむと、よく見えるわ。",
+          "npc": "life-pl-girl"
+        },
+        {
+          "who": "フーベルト",
+          "text": "ピアはそこを見つけると、しばらく動かんよ。",
+          "npc": "night-town-village-01"
+        },
+        {
+          "who": "ピア",
+          "text": "おじいちゃんは、まっててくれる。",
+          "npc": "night-town-village-02"
+        },
+        {
+          "who": "フーベルト",
+          "text": "わしは、その間に座れるからね。",
+          "npc": "night-town-village-01"
+        },
+        {
+          "who": "ユッテ",
+          "text": "じゃあ、私も急がず見せてもらおうかしら。",
+          "npc": "life-pl-girl"
+        },
+        {
+          "who": "ピア",
+          "text": "うん。つぎは、こっちからみて。",
+          "npc": "night-town-village-02"
+        },
+        {
+          "who": "フーベルト",
+          "text": "椅子はそこへ寄せておくよ。立つときは足元に気をつけて。",
+          "npc": "night-town-village-01"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F13「花を見る高さ」"
+    },
+    "household.HH-F14": {
+      "lines": [
+        {
+          "who": "ウルズラ",
+          "text": "ただいま。袋、ここへ置くよ。",
+          "npc": "night-town-west-02"
+        },
+        {
+          "who": "ベルタ",
+          "text": "おかえり。先に座って。仕分けはあとで聞くわ。",
+          "npc": "life-keeper-berta"
+        },
+        {
+          "who": "ウルズラ",
+          "text": "顔を見るなり、仕事の話になるところだったね。",
+          "npc": "night-town-west-02"
+        },
+        {
+          "who": "ベルタ",
+          "text": "話す前に、足の泥が目に入ったの。",
+          "npc": "life-keeper-berta"
+        },
+        {
+          "who": "ウルズラ",
+          "text": "ああ、ごめん。入口で落としたつもりだった。",
+          "npc": "night-town-west-02"
+        },
+        {
+          "who": "ベルタ",
+          "text": "布はそこよ。お湯もまだあるわ。",
+          "npc": "life-keeper-berta"
+        },
+        {
+          "who": "ウルズラ",
+          "text": "助かる。座ったら、もう立ちたくなくなりそうだ。",
+          "npc": "night-town-west-02"
+        },
+        {
+          "who": "ベルタ",
+          "text": "それを見越して、先に言ったのよ。",
+          "npc": "life-keeper-berta"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F14「仕事の袋は入口まで」"
+    },
+    "household.HH-F15": {
+      "lines": [
+        {
+          "who": "コンラート",
+          "text": "ひも、もう一度見ておこうかな。",
+          "npc": "night-town-west-01"
+        },
+        {
+          "who": "クラウス",
+          "text": "さっき結び直しただろう。",
+          "npc": "life-keeper-klaus"
+        },
+        {
+          "who": "コンラート",
+          "text": "結んだあとに、中の物を動かしたから。",
+          "npc": "night-town-west-01"
+        },
+        {
+          "who": "クラウス",
+          "text": "ああ、それなら見たほうがいい。",
+          "npc": "life-keeper-klaus"
+        },
+        {
+          "who": "コンラート",
+          "text": "父さんなら、そう言うと思った。",
+          "npc": "night-town-west-01"
+        },
+        {
+          "who": "クラウス",
+          "text": "分かってるなら、自分で確かめていいんだぞ。",
+          "npc": "life-keeper-klaus"
+        },
+        {
+          "who": "コンラート",
+          "text": "うん。見落としがあったら、教えて。",
+          "npc": "night-town-west-01"
+        },
+        {
+          "who": "クラウス",
+          "text": "そうする。卓を空けてやるから、袋を下ろしな。",
+          "npc": "life-keeper-klaus"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F15「確かめる順番」"
+    },
+    "household.HH-F16": {
+      "lines": [
+        {
+          "who": "ウルリク",
+          "text": "どうだい、この布。いい色だろう。",
+          "npc": "life-pl-merchant"
+        },
+        {
+          "who": "マルタ",
+          "text": "それ、今ここで私に売るつもりかい？",
+          "npc": "night-town-square-02"
+        },
+        {
+          "who": "ウルリク",
+          "text": "いや、見てもらおうと思ってさ。",
+          "npc": "life-pl-merchant"
+        },
+        {
+          "who": "マルタ",
+          "text": "だったら、最初からそう言いな。そっちの窓で広げてごらん。",
+          "npc": "night-town-square-02"
+        },
+        {
+          "who": "ウルリク",
+          "text": "ここだと、色が少し違って見えるな。",
+          "npc": "life-pl-merchant"
+        },
+        {
+          "who": "マルタ",
+          "text": "売り台の向こうからばかりじゃ、分からないだろ。",
+          "npc": "night-town-square-02"
+        },
+        {
+          "who": "ウルリク",
+          "text": "今日は、こっちが話を聞く番か。",
+          "npc": "life-pl-merchant"
+        },
+        {
+          "who": "マルタ",
+          "text": "食べる番でもあるよ。布は片付けて、席を空けな。",
+          "npc": "night-town-square-02"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F16「家では売り文句はいらない」"
+    },
+    "household.HH-S01": {
+      "lines": [
+        {
+          "who": "ベルト",
+          "text": "座るなら、戸の前は空けておくれ。出入りしづらいからの。",
+          "npc": "life-pl-elder"
+        },
+        {
+          "member": "nacht",
+          "text": "じゃあ、こっちへ。なかなか落ち着く席だね。"
+        },
+        {
+          "member": "volt",
+          "text": "窓から通りも見えるな。"
+        },
+        {
+          "who": "ベルト",
+          "text": "食堂へ行くか迷うには、ちょうどよい席じゃ。",
+          "npc": "life-pl-elder"
+        },
+        {
+          "member": "nacht",
+          "text": "迷ってるうちに、お腹が決めてくれそう。"
+        },
+        {
+          "who": "ベルト",
+          "text": "そうなる前に、上着を取ってくるかの。",
+          "npc": "life-pl-elder"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S01「常連の帰る場所」"
+    },
+    "household.HH-S02": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "その皿、棚へ戻そうか？",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "バスティアン",
+          "text": "いや、これから使うところ。今日は運ばなくていいよ。",
+          "npc": "life-house22-resident"
+        },
+        {
+          "who": "カスパー",
+          "text": "手が空くと、ついね。",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "バスティアン",
+          "text": "ぼくが店を持てたら、そんなふうに手伝ってくれる？",
+          "npc": "life-house22-resident"
+        },
+        {
+          "who": "カスパー",
+          "text": "まずは客として座らせてよ。",
+          "npc": "life-st-waiter"
+        },
+        {
+          "who": "バスティアン",
+          "text": "そうだね。何を出すか考えるから、今日はそこで待ってて。",
+          "npc": "life-house22-resident"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S02「運ばない皿」"
+    },
+    "household.HH-S03": {
+      "lines": [
+        {
+          "who": "オットー",
+          "text": "そこ、空いてるぞ。今日は立ったまま食う場所じゃねえ。",
+          "npc": "story-otto"
+        },
+        {
+          "member": "volt",
+          "text": "じゃあ、少し座らせてもらう。"
+        },
+        {
+          "member": "nacht",
+          "text": "オットーも座ってると、ゆっくり話せるね。"
+        },
+        {
+          "who": "オットー",
+          "text": "焼き場でも聞いてるぞ。手が止められねえだけだ。",
+          "npc": "story-otto"
+        },
+        {
+          "member": "nacht",
+          "text": "それなら今日は、俺たちも急がず話そうか。"
+        },
+        {
+          "who": "オットー",
+          "text": "ああ。まず戸を閉めてくれ。風が入ってくる。",
+          "npc": "story-otto"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S03「家では焼き場を離れて」"
+    },
+    "household.HH-S04": {
+      "lines": [
+        {
+          "who": "ベアーテ",
+          "text": "こっち、座ってもいい？",
+          "npc": "night-town-square-03"
+        },
+        {
+          "who": "エルゼ",
+          "text": "うん。その布だけ、横へ置いてくれる？",
+          "npc": "story-helper"
+        },
+        {
+          "who": "ベアーテ",
+          "text": "今日は、お客さんの包みじゃないんだね。",
+          "npc": "night-town-square-03"
+        },
+        {
+          "who": "エルゼ",
+          "text": "今は私の片付けもの。包んでも、渡す相手がいないよ。",
+          "npc": "story-helper"
+        },
+        {
+          "who": "ベアーテ",
+          "text": "じゃあ、片付けてる間に、今日見かけた店の話をしてもいい？",
+          "npc": "night-town-square-03"
+        },
+        {
+          "who": "エルゼ",
+          "text": "どうぞ。そっちの窓を見ながら、ゆっくり聞くよ。",
+          "npc": "story-helper"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S04「友人が座る席」"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

@@ -376,5 +376,53 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "night-town-west-02",
+      "sprite": "mob04",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F14",
+      "pages": [
+        {
+          "scene": "HH-F14",
+          "dialogue": "household.HH-F14"
+        }
+      ],
+      "note": "ウルズラ（HH-F14「仕事の袋は入口まで」のあいだだけ、この家に来ている。元の立ち位置は 19,10 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-berta",
+      "sprite": "mob02",
+      "tone": "#6a5a7a",
+      "wantSprite": "keeper-berta",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F14",
+      "pages": [
+        {
+          "scene": "HH-F14",
+          "dialogue": "household.HH-F14"
+        }
+      ],
+      "note": "ベルタ（HH-F14「仕事の袋は入口まで」のあいだだけ、この家に来ている。元の立ち位置は 3,3 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F14",
+      "title": "仕事の袋は入口まで",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

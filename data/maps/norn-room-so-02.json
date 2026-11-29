@@ -383,5 +383,42 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-pl-elder",
+      "sprite": "mob01",
+      "tone": "#5a5a5a",
+      "wantSprite": "mob05",
+      "x": 5,
+      "y": 3,
+      "dir": "up",
+      "scene": "HH-S01",
+      "pages": [
+        {
+          "scene": "HH-S01",
+          "dialogue": "household.HH-S01"
+        }
+      ],
+      "note": "ベルト（HH-S01「常連の帰る場所」のあいだだけ、この家に来ている。元の立ち位置は 9,25 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-S01",
+      "title": "常連の帰る場所",
+      "party": [
+        "nacht",
+        "volt"
+      ],
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

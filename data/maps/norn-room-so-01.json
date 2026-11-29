@@ -378,5 +378,68 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-keeper-edda",
+      "sprite": "mob08",
+      "tone": "#7a4a3a",
+      "wantSprite": "keeper-edda",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F02",
+      "pages": [
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02"
+        }
+      ],
+      "note": "エッダ（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"
+    },
+    {
+      "id": "night-town-square-01",
+      "sprite": "mob01",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F02",
+      "pages": [
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02"
+        }
+      ],
+      "note": "ロルフ（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 18,17 の地図のまま）"
+    },
+    {
+      "id": "night-town-south-02",
+      "sprite": "mob02",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F02",
+      "pages": [
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02"
+        }
+      ],
+      "note": "ライナー（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 20,15 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F02",
+      "title": "家では急がなくていい",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

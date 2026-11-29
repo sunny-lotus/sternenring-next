@@ -324,6 +324,10 @@
       "dir": "right",
       "pages": [
         {
+          "scene": "HH-S02",
+          "dialogue": "household.HH-S02"
+        },
+        {
           "when": {
             "flags": {
               "life.house22-resident": true
@@ -340,6 +344,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "life-st-waiter",
+      "sprite": "mob04",
+      "tone": "#8a7a5a",
+      "x": 4,
+      "y": 2,
+      "dir": "left",
+      "scene": "HH-S02",
+      "pages": [
+        {
+          "scene": "HH-S02",
+          "dialogue": "household.HH-S02"
+        }
+      ],
+      "note": "カスパー（HH-S02「運ばない皿」のあいだだけ、この家に来ている。元の立ち位置は 11,5 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -351,6 +371,20 @@
       "pages": [
         {
           "dialogue": "life.house22-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-S02",
+      "title": "運ばない皿",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

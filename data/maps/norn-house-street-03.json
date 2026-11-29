@@ -333,5 +333,57 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "id": "night-town-square-03",
+      "sprite": "mob03",
+      "x": 3,
+      "y": 2,
+      "dir": "right",
+      "scene": "HH-S04",
+      "pages": [
+        {
+          "scene": "HH-S04",
+          "dialogue": "household.HH-S04"
+        }
+      ],
+      "note": "ベアーテ（HH-S04「友人が座る席」のあいだだけ、この家に来ている。元の立ち位置は 25,6 の地図のまま）"
+    },
+    {
+      "id": "story-helper",
+      "sprite": "mob04",
+      "tone": "#5a6a4a",
+      "x": 5,
+      "y": 2,
+      "dir": "left",
+      "scene": "HH-S04",
+      "pages": [
+        {
+          "scene": "HH-S04",
+          "dialogue": "household.HH-S04"
+        }
+      ],
+      "note": "エルゼ（HH-S04「友人が座る席」のあいだだけ、この家に来ている。元の立ち位置は 5,12 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-S04",
+      "title": "友人が座る席",
+      "when": {
+        "flags": {
+          "story.norn.alarm": false
+        }
+      },
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
   ]
 }

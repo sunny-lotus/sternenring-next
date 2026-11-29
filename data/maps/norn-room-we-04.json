@@ -378,5 +378,53 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "night-town-west-01",
+      "sprite": "mob03",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F15",
+      "pages": [
+        {
+          "scene": "HH-F15",
+          "dialogue": "household.HH-F15"
+        }
+      ],
+      "note": "コンラート（HH-F15「確かめる順番」のあいだだけ、この家に来ている。元の立ち位置は 8,9 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-klaus",
+      "sprite": "mob07",
+      "tone": "#4a5a6a",
+      "wantSprite": "keeper-klaus",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F15",
+      "pages": [
+        {
+          "scene": "HH-F15",
+          "dialogue": "household.HH-F15"
+        }
+      ],
+      "note": "クラウス（HH-F15「確かめる順番」のあいだだけ、この家に来ている。元の立ち位置は 10,3 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F15",
+      "title": "確かめる順番",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

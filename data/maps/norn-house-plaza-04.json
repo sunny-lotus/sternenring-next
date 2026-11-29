@@ -357,6 +357,10 @@
       "dir": "left",
       "pages": [
         {
+          "scene": "HH-F12",
+          "dialogue": "household.HH-F12"
+        },
+        {
           "when": {
             "flags": {
               "life.house07-resident": true
@@ -374,6 +378,23 @@
         }
       ],
       "wantSprite": "mob05"
+    },
+    {
+      "id": "life-house19-resident",
+      "sprite": "mob01",
+      "tone": "#4a5a5a",
+      "wantSprite": "mob07",
+      "x": 5,
+      "y": 2,
+      "dir": "right",
+      "scene": "HH-F12",
+      "pages": [
+        {
+          "scene": "HH-F12",
+          "dialogue": "household.HH-F12"
+        }
+      ],
+      "note": "ハンネス（HH-F12「家の音と旅の支度」のあいだだけ、この家に来ている。元の立ち位置は 8,4 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -385,6 +406,20 @@
       "pages": [
         {
           "dialogue": "life.house07-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F12",
+      "title": "家の音と旅の支度",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

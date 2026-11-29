@@ -433,5 +433,102 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-pl-child2",
+      "sprite": "mob03",
+      "tone": "#7a6a3a",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F09",
+      "pages": [
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09"
+        }
+      ],
+      "note": "ペーター（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 31,12 の地図のまま）"
+    },
+    {
+      "id": "life-pl-child1",
+      "sprite": "mob03",
+      "tone": "#5a7a4a",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F09",
+      "pages": [
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09"
+        }
+      ],
+      "note": "ロッテ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 28,12 の地図のまま）"
+    },
+    {
+      "id": "life-house10-resident",
+      "sprite": "mob03",
+      "tone": "#5a7a4a",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F09",
+      "pages": [
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09"
+        }
+      ],
+      "note": "ニコ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 1,4 の地図のまま）"
+    },
+    {
+      "id": "life-pl-woman",
+      "sprite": "mob02",
+      "tone": "#6a5a7a",
+      "x": 7,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F09",
+      "pages": [
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09"
+        }
+      ],
+      "note": "ヘンリエッテ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 20,19 の地図のまま）"
+    },
+    {
+      "id": "life-pl-craftsman",
+      "sprite": "mob04",
+      "tone": "#6a4a3a",
+      "wantSprite": "mob06",
+      "x": 5,
+      "y": 1,
+      "dir": "down",
+      "scene": "HH-F09",
+      "pages": [
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09"
+        }
+      ],
+      "note": "ブルーノ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 35,18 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F09",
+      "title": "片付けるところまで",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

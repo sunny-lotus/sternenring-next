@@ -357,5 +357,70 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "id": "life-st-woman",
+      "sprite": "mob02",
+      "tone": "#6a5a7a",
+      "x": 3,
+      "y": 2,
+      "dir": "right",
+      "scene": "HH-F06",
+      "pages": [
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06"
+        }
+      ],
+      "note": "ヘルガ（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 22,13 の地図のまま）"
+    },
+    {
+      "id": "life-st-waiter",
+      "sprite": "mob04",
+      "tone": "#8a7a5a",
+      "x": 4,
+      "y": 4,
+      "dir": "up",
+      "scene": "HH-F06",
+      "pages": [
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06"
+        }
+      ],
+      "note": "カスパー（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 11,5 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-hartmut",
+      "sprite": "mob01",
+      "tone": "#5a3a2a",
+      "wantSprite": "keeper-hartmut",
+      "x": 5,
+      "y": 2,
+      "dir": "left",
+      "scene": "HH-F06",
+      "pages": [
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06"
+        }
+      ],
+      "note": "ハルトムート（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 9,5 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F06",
+      "title": "違う仕事、同じ食卓",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
   ]
 }

@@ -360,5 +360,71 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-keeper-grete",
+      "sprite": "mob05",
+      "tone": "#7a3a3a",
+      "wantSprite": "keeper-grete",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F05",
+      "pages": [
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05"
+        }
+      ],
+      "note": "グレーテ（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 10,3 の地図のまま）"
+    },
+    {
+      "id": "life-house01-resident",
+      "sprite": "mob02",
+      "tone": "#6a5a7a",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F05",
+      "pages": [
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05"
+        }
+      ],
+      "note": "アグネス（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 1,4 の地図のまま）"
+    },
+    {
+      "id": "life-st-elder",
+      "sprite": "mob01",
+      "tone": "#5a5a5a",
+      "wantSprite": "mob05",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F05",
+      "pages": [
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05"
+        }
+      ],
+      "note": "オスカー（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 30,14 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F05",
+      "title": "話の続きは座ってから",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

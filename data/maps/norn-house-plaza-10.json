@@ -358,6 +358,10 @@
       "dir": "left",
       "pages": [
         {
+          "scene": "HH-F10",
+          "dialogue": "household.HH-F10"
+        },
+        {
           "when": {
             "flags": {
               "life.house13-resident": true
@@ -375,6 +379,23 @@
         }
       ],
       "wantSprite": "mob08"
+    },
+    {
+      "id": "life-pl-girl",
+      "sprite": "mob02",
+      "tone": "#8a5a6a",
+      "wantSprite": "mob08",
+      "x": 3,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F10",
+      "pages": [
+        {
+          "scene": "HH-F10",
+          "dialogue": "household.HH-F10"
+        }
+      ],
+      "note": "ユッテ（HH-F10「飾る花と、休める窓」のあいだだけ、この家に来ている。元の立ち位置は 45,31 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -386,6 +407,20 @@
       "pages": [
         {
           "dialogue": "life.house13-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F10",
+      "title": "飾る花と、休める窓",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

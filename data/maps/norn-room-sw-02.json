@@ -399,5 +399,70 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-keeper-felix",
+      "sprite": "mob05",
+      "tone": "#5a5a5a",
+      "wantSprite": "keeper-felix",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F03",
+      "pages": [
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03"
+        }
+      ],
+      "note": "フェリクス（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 13,6 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-hartmut",
+      "sprite": "mob01",
+      "tone": "#5a3a2a",
+      "wantSprite": "keeper-hartmut",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F03",
+      "pages": [
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03"
+        }
+      ],
+      "note": "ハルトムート（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 9,5 の地図のまま）"
+    },
+    {
+      "id": "night-town-north-01",
+      "sprite": "mob01",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F03",
+      "pages": [
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03"
+        }
+      ],
+      "note": "エーダ（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 26,10 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F03",
+      "title": "直った椅子でお茶を",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

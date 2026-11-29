@@ -343,5 +343,47 @@
         }
       ]
     }
+  ],
+  "npcs": [
+    {
+      "id": "story-otto",
+      "sprite": "mob01",
+      "tone": "#7a4a2a",
+      "wantSprite": "otto",
+      "x": 4,
+      "y": 2,
+      "dir": "up",
+      "scene": "HH-S03",
+      "pages": [
+        {
+          "scene": "HH-S03",
+          "dialogue": "household.HH-S03"
+        }
+      ],
+      "note": "オットー（HH-S03「家では焼き場を離れて」のあいだだけ、この家に来ている。元の立ち位置は 9,11 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-S03",
+      "title": "家では焼き場を離れて",
+      "when": {
+        "flags": {
+          "story.norn.meal": false
+        }
+      },
+      "party": [
+        "volt",
+        "nacht"
+      ],
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
   ]
 }

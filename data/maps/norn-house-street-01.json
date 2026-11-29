@@ -357,6 +357,10 @@
       "dir": "right",
       "pages": [
         {
+          "scene": "HH-F11",
+          "dialogue": "household.HH-F11"
+        },
+        {
           "when": {
             "flags": {
               "life.house01-resident": true
@@ -373,6 +377,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "life-pl-waiter",
+      "sprite": "mob04",
+      "tone": "#8a7a5a",
+      "x": 4,
+      "y": 2,
+      "dir": "left",
+      "scene": "HH-F11",
+      "pages": [
+        {
+          "scene": "HH-F11",
+          "dialogue": "household.HH-F11"
+        }
+      ],
+      "note": "レミー（HH-F11「持ってきた話を置く場所」のあいだだけ、この家に来ている。元の立ち位置は 24,7 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -384,6 +404,20 @@
       "pages": [
         {
           "dialogue": "life.house01-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F11",
+      "title": "持ってきた話を置く場所",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

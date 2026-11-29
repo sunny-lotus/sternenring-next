@@ -55,3 +55,21 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   record.flags['life.house10-resident'] = true; field.warp('norn-house-plaza-07', 3, 5, 'up'); assert.equal(field.state.homeScene, 'HH-F08');
   for (const id of ['life-house10-resident', 'night-town-south-01', 'night-town-east-02', 'life-st-child']) assert.ok(ids().includes(id), id + ' がいない');
 });
+
+test('家族の会話20話：話す人はみなその家にそろう（仲間の行は member）。エルゼの回は異変のあと、ナハト・ヴォルトの回は二人がいないと出ない', () => {
+  const all = Object.values(d.maps).flatMap((m) => (m.homeScenes || []).map((h) => ({ m, h })));
+  assert.equal(all.length, 20);
+  for (const { m, h } of all) {
+    const here = new Set((m.npcs || []).filter((p) => !p.scene || p.scene === h.id).map((p) => p.id));
+    for (const l of dialogue.lines['household.' + h.id].lines) if (!l.member) assert.ok(here.has(l.npc), `${h.id}：${l.who} がいない`);
+    for (const l of dialogue.lines['household.' + h.id].lines) if (l.member) assert.ok((h.party || []).includes(l.member), `${h.id}：${l.member} が話すのに隊列の条件が無い`);
+  }
+  const record = createRecord();
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
+  field.warp('norn-house-plaza-13', 4, 5, 'up'); assert.equal(field.state.homeScene, 'HH-F07');
+  record.flags['story.norn.meal'] = true; record.flags['story.norn.alarm'] = true; record.flags['story.norn.ended'] = true;
+  field.warp('norn-house-plaza-13', 4, 5, 'up'); assert.equal(field.state.homeScene, null, '異変のあと、エルゼはいない（ended を帰還とみなさない）');
+  field.warp('norn-house-street-02', 5, 5, 'up'); assert.equal(field.state.homeScene, null, 'オットーの回は物語の前だけ');
+  field.warp('norn-room-so-02', 6, 7, 'up'); assert.equal(field.state.homeScene, 'HH-S01');
+  field.setParty([d.ledger.party.find((p) => p.id === 'nacht')]); field.warp('norn-room-so-02', 6, 7, 'up'); assert.equal(field.state.homeScene, null, 'ヴォルトがいないと出ない');
+});

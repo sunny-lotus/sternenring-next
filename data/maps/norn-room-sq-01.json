@@ -361,5 +361,52 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "life-pl-merchant",
+      "sprite": "mob01",
+      "tone": "#7a5a3a",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F16",
+      "pages": [
+        {
+          "scene": "HH-F16",
+          "dialogue": "household.HH-F16"
+        }
+      ],
+      "note": "ウルリク（HH-F16「家では売り文句はいらない」のあいだだけ、この家に来ている。元の立ち位置は 7,7 の地図のまま）"
+    },
+    {
+      "id": "night-town-square-02",
+      "sprite": "mob02",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F16",
+      "pages": [
+        {
+          "scene": "HH-F16",
+          "dialogue": "household.HH-F16"
+        }
+      ],
+      "note": "マルタ（HH-F16「家では売り文句はいらない」のあいだだけ、この家に来ている。元の立ち位置は 12,10 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F16",
+      "title": "家では売り文句はいらない",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

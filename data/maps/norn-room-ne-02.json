@@ -394,5 +394,68 @@
       }
     ]
   },
-  "famBedEvents": []
+  "famBedEvents": [],
+  "npcs": [
+    {
+      "id": "night-town-north-02",
+      "sprite": "mob02",
+      "x": 5,
+      "y": 3,
+      "dir": "right",
+      "scene": "HH-F04",
+      "pages": [
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04"
+        }
+      ],
+      "note": "アデーレ（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 4,12 の地図のまま）"
+    },
+    {
+      "id": "night-town-east-01",
+      "sprite": "mob04",
+      "x": 7,
+      "y": 3,
+      "dir": "left",
+      "scene": "HH-F04",
+      "pages": [
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04"
+        }
+      ],
+      "note": "オルガ（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 9,8 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-anselm",
+      "sprite": "mob06",
+      "tone": "#4a4a4a",
+      "wantSprite": "keeper-anselm",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F04",
+      "pages": [
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04"
+        }
+      ],
+      "note": "アンゼルム（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 12,3 の地図のまま）"
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F04",
+      "title": "数の続きはあとで",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
+        }
+      ]
+    }
+  ]
 }

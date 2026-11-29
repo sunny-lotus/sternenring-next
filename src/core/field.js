@@ -90,7 +90,7 @@ export function createField(data) {
     });
     state.actors = [lead, ...followers]; state.npcFace = {}; state.emotes = {}; // マップが変わると吹き出しも消す
     // 家に入ったときの一場面（家族の会話。プロデュース室 A）：まだ読んでいない話で、条件がそろい、物語の騒ぎのあいだでなければ、この家にいるあいだだけそろう人を出す
-    const sc = data.record ? (data.maps[mapId].homeScenes || []).find((/** @type {any} */ h) => !data.record.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk)) : null;
+    const sc = data.record ? (data.maps[mapId].homeScenes || []).find((/** @type {any} */ h) => !data.record.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk) && (!h.party || h.party.every((/** @type {string} */ id) => state.actors.some((x) => x.id === id)))) : null; // party：ナハト・ヴォルトが話す回は、二人が隊列にいるときだけ
     state.homeScene = sc ? sc.id : null;
     state.trail = followers.map((f) => ({ x: f.x, y: f.y }));
   }
