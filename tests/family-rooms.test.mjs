@@ -1,0 +1,40 @@
+// 家族ごとの住まい（2026-11-29 tools/add-family-rooms.cjs）と、店・銀鹿亭の別室：どの扉にも入口から歩いて行け、入って、また同じ扉の前に戻れる
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadAll } from './helpers.mjs';
+
+const d = loadAll();
+const STEP = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }; // 扉から部屋の中への1歩
+const floorAt = (m, x, y) => m.collision[y]?.[x] === '.';
+function reachFrom(m, sx, sy) { // 町の人・出来事の立つマスは通らない（その前で話す・調べる）
+  const block = new Set([...(m.npcs || []), ...(m.events || [])].map((n) => n.x + ',' + n.y)), seen = new Set(), q = [[sx, sy]];
+  while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || !floorAt(m, x, y) || (block.has(k) && !(x === sx && y === sy))) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  return seen;
+}
+
+test('別室の扉（fam-・店の作業室・銀鹿亭の台所）：入口から歩いて扉の前まで行け、入って戻ると同じ扉の前に着く', () => {
+  let n = 0;
+  for (const m of Object.values(d.maps)) {
+    if (m.kind !== 'interior') continue;
+    const sub = (m.exits || []).filter((e) => /^fam-|^(sort|store|forge|cut|bake|kitchen|kitchen-door)$/.test(e.id) && e.effect === 'nook-in');
+    if (!sub.length) continue;
+    const sp = m.spawns.default, reach = reachFrom(m, sp.x, sp.y);
+    for (const e of sub) {
+      const ix = e.x + STEP[e.dir][0], iy = e.y + STEP[e.dir][1];
+      assert.ok(reach.has(ix + ',' + iy), `${m.id} の ${e.id}：扉の前 (${ix},${iy}) に入口から行けない`);
+      const to = d.maps[e.to.map]; assert.ok(to, `${m.id} の ${e.id}：行き先 ${e.to.map} が無い`);
+      const back = to.exits.find((x) => x.id === e.to.exit); assert.ok(back, `${e.to.map} に ${e.to.exit} が無い`);
+      assert.equal(back.to.map, m.id, `${e.to.map} の戻り先`); assert.equal(back.to.exit, e.id, `${e.to.map} の戻る扉`);
+      assert.deepEqual([back.to.arrive.x, back.to.arrive.y], [ix, iy], `${e.to.map} から戻ると ${m.id} の ${e.id} の前に着く`);
+      assert.ok(floorAt(to, e.to.arrive.x, e.to.arrive.y), `${e.to.map} の着く所が床`);
+      n++;
+    }
+  }
+  assert.ok(n >= 52 + 5, `別室の扉の数 ${n}`); // 家族の部屋52と、店の作業室・銀鹿亭の台所
+});
+
+test('家族の部屋：寝室のある家の共用室に寝台が残っていない', () => {
+  const homes = Object.values(d.maps).filter((m) => (m.exits || []).some((e) => /^fam-/.test(e.id)) && m.famBedEvents);
+  assert.ok(homes.length > 0);
+  for (const m of homes) for (const L of m.stage.layers) assert.ok(!L.items.some((it) => /^placeholder:(bed|furn-shared_bed)$/.test(it.asset)), `${m.id} の共用室に寝台`);
+});
