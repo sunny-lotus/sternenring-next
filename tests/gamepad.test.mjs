@@ -26,3 +26,10 @@ test('押した瞬間に keydown 一回、押しっぱなしの A はくり返�
   g.step(600); assert.deepEqual(log, ['keydown:ArrowDown*']); log.length = 0;
   cur = pad([1]); g.step(700); assert.deepEqual(log.sort(), ['keydown:Escape', 'keyup:ArrowDown', 'keyup:Enter']);
 });
+
+test('メニューや戦闘（別ページ）が開いている間は何も流さず、押しっぱなしの矢印は離したことにする', () => {
+  let cur = pad(), inner = false; const log = [];
+  const g = bindGamepad({ getPads: () => [cur], inner: () => inner, send: (type, k) => log.push(`${type}:${k.key}`) });
+  cur = pad([14]); g.step(0); assert.deepEqual(log, ['keydown:ArrowLeft']); log.length = 0;
+  inner = true; cur = pad([14, 0, 9]); g.step(16); assert.deepEqual(log.sort(), ['keyup:ArrowLeft']);
+});

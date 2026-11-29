@@ -165,7 +165,7 @@ export function bindTouchGestures(areas, input, cb) {
 // キーとして流すので、フィールド・手帳・本・本棚・メニューは、それぞれのキー操作のまま動く（同じ決まりを二か所に書かない）。
 // 並び：A=Enter（調べる・決める）、B=Esc（閉じる）、X=Shift（押している間 走る）、Y=N（手帳）、
 // 　　　Back/Select=B（本棚）、Start=Tab（メニュー）、十字・左スティック=矢印（押しっぱなしで くり返し）。
-// 戦闘は別のページ（iframe）なので、まだ届かない。
+// メニューと戦闘は別のページ（iframe）で、そちらが自分でパッドを読む（battle/js/ui.js）。開いている間は、こちらは何も流さない（二重に効かせない。メニューの Start＝閉じるも向こうが受ける。2026-11-30）。
 export const PAD_KEYS = /** @type {Record<number,{key:string,code:string}>} */ ({
   0: { key: 'Enter', code: 'Enter' }, 1: { key: 'Escape', code: 'Escape' }, 2: { key: 'Shift', code: 'ShiftLeft' }, 3: { key: 'n', code: 'KeyN' },
   8: { key: 'b', code: 'KeyB' }, 9: { key: 'Tab', code: 'Tab' },
@@ -187,15 +187,17 @@ export function padPressed(gp, dead = 0.5) {
   return on;
 }
 
-/** @param {{ getPads?: () => any[], send?: (type: string, k: {key:string,code:string}, repeat: boolean) => void }} [o] */
+/** @param {{ getPads?: () => any[], send?: (type: string, k: {key:string,code:string}, repeat: boolean) => void, inner?: () => boolean }} [o] */
 export function bindGamepad(o = {}) {
   const getPads = o.getPads ?? (() => (navigator.getGamepads ? [...navigator.getGamepads()] : []));
   const send = o.send ?? ((type, k, repeat) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(type, { key: k.key, code: k.code, repeat, bubbles: true, cancelable: true })));
+  const inner = o.inner ?? (() => typeof document !== "undefined" && (!!document.querySelector("#battle-overlay") || document.activeElement?.tagName === "IFRAME"));
   /** @type {Map<number, number>} 押しているボタン → 次にくり返す時刻 */ const held = new Map();
   let raf = 0;
   const step = (/** @type {number} */ t) => {
     const on = new Set(); let any = false;
     for (const gp of getPads()) if (gp && gp.connected !== false) { any = true; for (const n of padPressed(gp)) on.add(n); }
+    if (inner()) on.clear(); // 別ページが読むボタンは流さない（押しっぱなしだった分は下で keyup）
     for (const n of on) {
       const k = PAD_KEYS[n];
       if (!held.has(n)) { send('keydown', k, false); held.set(n, t + 400); }

@@ -2019,10 +2019,14 @@
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });
 
   // ゲームパッド（標準配置：0=A 1=B 2=X 4=L 5=R 9=START 12〜15=十字キー）
-  var padPrev = {}, padHold = {};
+  var padPrev = {}, padHold = {}, padWasIdle = true;
   var padMap = { 0: 'a', 1: 'b', 2: 'x', 4: 'l', 5: 'r', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   (function poll() {
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    // フィールドのメニュー（?field=1&page=…）は、控え（まだ #battle-overlay として出ていない）の間は読まない（隠れた控えのメニューが、フィールドで押した Start で戦闘を始めていた。2026-11-30）。押し具合だけは覚え、前に出たときに押しっぱなしを「押した」と取りちがえない
+    var padIdle = false; if (FIELD && fpage) { try { padIdle = !window.frameElement || !window.frameElement.closest("#battle-overlay"); } catch (er) {} }
+    // 控えから前に出た最初の一回は、押し具合を覚えるだけ（隠れている間は描画の合図が止まり、開けた Start を押しっぱなしのまま「押した」と取って、すぐ閉じていた）
+    var padWake = FIELD && fpage && padWasIdle && !padIdle; padWasIdle = padIdle; if (padWake) padIdle = true;
     for (var p = 0; p < pads.length; p++) {
       var gp = pads[p]; if (!gp) continue;
       var axUp = gp.axes[1] < -0.6, axDn = gp.axes[1] > 0.6, axL = gp.axes[0] < -0.6, axR = gp.axes[0] > 0.6;
@@ -2030,8 +2034,10 @@
         var on = gp.buttons[k] && gp.buttons[k].pressed;
         if (k === '12') on = on || axUp; if (k === '13') on = on || axDn; if (k === '14') on = on || axL; if (k === '15') on = on || axR;
         var key = p + ':' + k, now = performance.now();
-        if (on && !padPrev[key]) { input(padMap[k]); padHold[key] = now + 400; }
-        else if (on && k >= 12 && now > padHold[key]) { input(padMap[k]); padHold[key] = now + 120; }
+        if (on && !padPrev[key] && padIdle) { padHold[key] = now + 400; }
+        else if (on && !padPrev[key] && FIELD && fpage && padMap[k] === "start") { try { parent.postMessage({ type: "sr-battle-close" }, location.origin); } catch (er) {} } // メニューでは Start で閉じる（Tab と同じ）
+        else if (on && !padPrev[key]) { input(padMap[k]); padHold[key] = now + 400; }
+        else if (on && !padIdle && k >= 12 && now > padHold[key]) { input(padMap[k]); padHold[key] = now + 120; }
         padPrev[key] = on;
       });
     }
