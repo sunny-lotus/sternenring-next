@@ -79,10 +79,16 @@ export async function loadGameData(opt = {}) {
   // あとから読む分（50人のちび絵）：ひとりずつ、歩き・立ち・座りをそろえてから入れる。地図に入るときは、その地図の人を先に（ensureCast）
   /** @type {Record<string, Promise<void>>} */
   const castLoads = {};
+  /** @type {Record<string, number>} 読めなかった回数（2026-11-29 ChatGPT キュー案5：一度通信がつまっただけで、ずっと借りた絵のままにならないように） */
+  const castFails = {};
   const loadCast = (/** @type {string} */ cid) => castLoads[cid] || (castLoads[cid] = (async () => {
     const c = (ledger.cast || []).find((/** @type {any} */ x) => x.id === cid); if (!c) return;
     const as = [c.walk, c.idle, c.sit].map((/** @type {string} */ id) => ledger.assets.find((/** @type {any} */ a) => a.id === id)).filter((/** @type {any} */ a) => a && !images[a.id]);
-    try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } } catch { /* 読めなければ借りた絵のまま */ }
+    try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } }
+    catch { // 読めなければ借りた絵のまま。少し待ってから、次にその人のいる地図（かとなり）に入ったとき読み直す。3回までで、毎コマ頼みなおしはしない（読めた分の絵はそのまま。元の絵／ドット絵の選びも変えない）
+      const n = castFails[cid] = (castFails[cid] || 0) + 1;
+      if (n < 3) setTimeout(() => { delete castLoads[cid]; }, 3000 * n);
+    }
   })());
   /** その地図の人の絵を読み終えるまで待つ（遅くても waitMs まで） @param {any} m @param {number} [waitMs] */
   const castIn = (/** @type {any} */ m) => [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite).map((/** @type {any} */ n) => n.sprite))];
