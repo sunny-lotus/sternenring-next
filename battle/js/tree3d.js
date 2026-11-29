@@ -305,6 +305,11 @@ SR.tree3d = (function () {
     });
     items.sort(function (a, b) { return b.z - a.z; });
     items.forEach(function (it) { it.fn(); });
+    if (model.top && model.top < 3) {   // いま見えている時期の札（2026-11-30）：序盤なら「序盤の星」、その先はまだ見えないと分かるように
+      var lb = ['', '序盤の星', '序盤・中盤の星'][model.top], sub = model.top === 1 ? '中盤・終盤の星は、時が来ると現れる' : '終盤の星は、時が来ると現れる';
+      ctx.save(); ctx.textAlign = 'right'; ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.fillStyle = 'rgba(242,212,138,.95)'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4; ctx.fillText(lb, W - 12, H - 28);
+      ctx.font = '12px "Shippori Mincho B1", serif'; ctx.fillStyle = 'rgba(220,226,255,.8)'; ctx.fillText(sub, W - 12, H - 11); ctx.restore();
+    }
     if (focusSys) {
       ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#f6e2a8';
       ctx.fillText(focusSys + 'の柱（ダブルクリックで戻る）', 10, 20);

@@ -324,7 +324,7 @@
         return { id: s, label: SR.skillName(s), sys: a.with[0], tier: mx, h: mx - 0.15, req: [], combo: a.with.length > 1 ? a.with : null, stat: false, state: G2.hasLink(s) ? 'got' : 'lock' }; }) },
         function (id) { lo.sel = id; lo.lside = 'detail'; SR.sound.se('tick'); drawLoadout(); });
     } else     if (c3 && lo.who !== 'N') {
-      var cnt = {}; SR.baseSystems.forEach(function (s) { var ns = SR.ctree.filter(function (n) { return n.sys === s; }); cnt[s] = ns.filter(function (n) { return SR.growth.has(lo.who, n.id); }).length + '/' + ns.length; });
+      var eraNow = SR.growth.era(), cnt = {}; SR.baseSystems.forEach(function (s) { var ns = SR.ctree.filter(function (n) { return n.sys === s && (eraNow >= 3 || n.h <= eraNow + 1e-6); });   /* 数も、いまの時期に見えている星だけで数える（2026-11-30 サニー「循環0/9ってなに？」：序盤なのに中盤・終盤の分まで数えていた） */ cnt[s] = ns.filter(function (n) { return SR.growth.has(lo.who, n.id); }).length + '/' + ns.length; });
       var cap = {}, fil = {}; SR.baseSystems.forEach(function (s) { cap[s] = SR.growth.books(s); fil[s] = SR.growth.fill(lo.who, s); });
       SR.tree3d.mount(c3, { key: 'c:' + lo.who, era: SR.growth.era(), fav: SR.tree.start[lo.who], count: cnt, cap: cap, fill: fil, sel: lo.sel, nodes: SR.ctree.map(function (n) {
         return { id: n.id, label: SR.skillName(n.id), sys: n.sys, tier: n.tier, h: n.h, req: n.req, combo: n.combo, stat: !!n.stat, state: SR.growth.has(lo.who, n.id) ? 'got' : SR.growth.why(lo.who, n.id) ? 'lock' : 'can' }; }) },
