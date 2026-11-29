@@ -1644,14 +1644,12 @@ body.field-page{--bg:#1e150e;--panel:#3a2a1c;--panel2:#4a3624;--line:#7a5a36;--i
 body.field-page .mbtn{background:linear-gradient(180deg,rgba(98,68,42,.96),rgba(58,38,22,.96));box-shadow:inset 0 0 0 3px rgba(30,20,12,.9),inset 0 0 0 4px rgba(232,195,114,.4),0 4px 14px rgba(0,0,0,.55)}
 body.field-page .mbtn small,body.field-page .msub{color:#d8c6a4}
 body.field-page .rpm{background:linear-gradient(100deg,rgba(96,66,40,.82),rgba(44,30,18,.9) 60%,rgba(30,20,12,.7))}
-body.field-page .rcmd{background:linear-gradient(90deg,rgba(110,76,44,.85),rgba(46,30,16,.92))}
-body.field-page .rcmd:hover,body.field-page .rcmd.focus{background:linear-gradient(90deg,rgba(170,124,60,.9),rgba(70,46,20,.95))}
 /* メニューの項目を美術・演出室の札の絵に（メニュー_v01・provisional。2026-11-27 夜）：札は384×112の比のまま、選んだ札は明るい版。アイコンは絵、文字は濃い墨色 */
 body.field-page .rcmd{width:100%;aspect-ratio:384/112;padding:0 0 0 calc(100% * 118 / 384);background:center/100% 100% no-repeat;border:0;clip-path:none;color:#3a2a1c;gap:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 body.field-page .rcmd svg{display:none}
 body.field-page .rcmd::before{content:'';position:absolute;left:calc(100% * 22 / 384);top:50%;width:calc(100% * 56 / 384);aspect-ratio:1;transform:translateY(-50%);background:center/contain no-repeat}
 body.field-page .rcmd b{font-size:clamp(13px,1.9vw,18px);letter-spacing:.14em;text-shadow:0 1px 0 rgba(255,250,235,.6)}
-body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:translateX(-4px);color:#20140a}
+body.field-page .rcmd:hover,body.field-page .rcmd.focus{color:#20140a}
 body.field-page .rpg-cmd{gap:3px}
 body.field-page .rcmd[data-page="status"]{background-image:url(../assets/ui/menu/tab_status_normal.webp)}body.field-page .rcmd[data-page="status"]:hover,body.field-page .rcmd[data-page="status"].focus{background-image:url(../assets/ui/menu/tab_status_selected.webp)}body.field-page .rcmd[data-page="status"]::before{background-image:url(../assets/ui/menu/icon_status.webp)}
 body.field-page .rcmd[data-page="formation"]{background-image:url(../assets/ui/menu/tab_party_normal.webp)}body.field-page .rcmd[data-page="formation"]:hover,body.field-page .rcmd[data-page="formation"].focus{background-image:url(../assets/ui/menu/tab_party_selected.webp)}body.field-page .rcmd[data-page="formation"]::before{background-image:url(../assets/ui/menu/icon_party.webp)}
@@ -1769,9 +1767,8 @@ body.field-page #title .mpage.pg-headin .mbody::after{animation:ornsheen 1.1s ea
 body.field-page #title .mpage .mbody{box-shadow:1px 1px 0 #efe0bf,2px 2px 0 #b89a6a,3px 3px 0 #eadab6,4px 4px 0 #b0905e,5px 5px 0 #e4d2aa,6px 6px 0 #9c7a48,0 0 0 3px rgba(32,20,10,.95),0 0 0 4px rgba(217,178,94,.45),inset 0 0 18px rgba(120,80,30,.25),0 10px 28px rgba(0,0,0,.65);margin-right:8px;margin-bottom:10px}
 /* しおりの札：さわると、本からしおりを引き出すように左へすっと出て、少し戻る（ばねの動き。昼の案4の軽い版・provisional）。札の後ろに、本へつながるリボンの根元 */
 body.field-page .rcmd{transition:transform .32s cubic-bezier(.34,1.56,.64,1),filter .12s}
-body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:translateX(-12px)}
 /* 2026-11-30 サニー「メニューにカーソルを合わせた時の見え方変」：水色の四角い枠（戦闘の試作のキー操作の印）と、左へ12ずれる動きをやめ、札は動かさず、明るい札の絵＋金色の光で選んだことを見せる。メニューの中のほかの選べる物も、水色ではなく金の細い線に */
-body.field-page .rcmd:hover,body.field-page .rcmd.focus{transform:none;outline:none;background-size:100% 100%;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(255,214,120,.95)) drop-shadow(0 0 8px rgba(230,170,60,.6))}
+body.field-page .rcmd:hover,body.field-page .rcmd.focus{outline:none;filter:drop-shadow(0 0 3px rgba(255,214,120,.95)) drop-shadow(0 0 8px rgba(230,170,60,.6))}
 body.field-page.kbd [data-nav].focus:not(.rcmd){outline:2px solid #c99a3a;outline-offset:2px}
 body.field-page .rcmd:focus-visible{outline:none}
 body.field-page .rcmd::after{content:'';position:absolute;right:-10px;top:34%;width:16px;height:32%;background:linear-gradient(90deg,#8a2a22,#6a1c16);box-shadow:inset 0 1px 0 rgba(255,200,180,.35),0 1px 2px rgba(60,20,10,.4);z-index:-1;transition:width .32s cubic-bezier(.34,1.56,.64,1),right .32s cubic-bezier(.34,1.56,.64,1)}
@@ -2049,7 +2046,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3f"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p1w"></script>
+<script src="js/ui.js?v=p1x"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>
