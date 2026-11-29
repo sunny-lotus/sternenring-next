@@ -415,6 +415,11 @@
           "scene": "HH-F03",
           "dialogue": "household.HH-F03",
           "mark": true
+        },
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03",
+          "replay": true
         }
       ],
       "note": "フェリクス（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 13,6 の地図のまま）"
@@ -432,6 +437,11 @@
         {
           "scene": "HH-F03",
           "dialogue": "household.HH-F03"
+        },
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03",
+          "replay": true
         }
       ],
       "note": "ハルトムート（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 9,5 の地図のまま）"
@@ -447,6 +457,11 @@
         {
           "scene": "HH-F03",
           "dialogue": "household.HH-F03"
+        },
+        {
+          "scene": "HH-F03",
+          "dialogue": "household.HH-F03",
+          "replay": true
         }
       ],
       "note": "エーダ（HH-F03「直った椅子でお茶を」のあいだだけ、この家に来ている。元の立ち位置は 26,10 の地図のまま）"

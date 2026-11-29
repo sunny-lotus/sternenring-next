@@ -379,6 +379,11 @@
         {
           "scene": "HH-F08",
           "dialogue": "household.HH-F08"
+        },
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08",
+          "replay": true
         }
       ],
       "note": "イーダ（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 7,7 の地図のまま）"
@@ -395,6 +400,11 @@
         {
           "scene": "HH-F08",
           "dialogue": "household.HH-F08"
+        },
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08",
+          "replay": true
         }
       ],
       "note": "ティム（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 20,10 の地図のまま）"
@@ -410,6 +420,11 @@
         {
           "scene": "HH-F08",
           "dialogue": "household.HH-F08"
+        },
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08",
+          "replay": true
         }
       ],
       "note": "ディート（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 37,10 の地図のまま）"

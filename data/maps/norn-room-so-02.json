@@ -399,6 +399,11 @@
           "scene": "HH-S01",
           "dialogue": "household.HH-S01",
           "mark": true
+        },
+        {
+          "scene": "HH-S01",
+          "dialogue": "household.HH-S01",
+          "replay": true
         }
       ],
       "note": "ベルト（HH-S01「常連の帰る場所」のあいだだけ、この家に来ている。元の立ち位置は 9,25 の地図のまま）"

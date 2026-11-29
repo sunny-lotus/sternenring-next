@@ -448,6 +448,11 @@
           "scene": "HH-F09",
           "dialogue": "household.HH-F09",
           "mark": true
+        },
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09",
+          "replay": true
         }
       ],
       "note": "ペーター（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 31,12 の地図のまま）"
@@ -464,6 +469,11 @@
         {
           "scene": "HH-F09",
           "dialogue": "household.HH-F09"
+        },
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09",
+          "replay": true
         }
       ],
       "note": "ロッテ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 28,12 の地図のまま）"
@@ -480,6 +490,11 @@
         {
           "scene": "HH-F09",
           "dialogue": "household.HH-F09"
+        },
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09",
+          "replay": true
         }
       ],
       "note": "ニコ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 1,4 の地図のまま）"
@@ -496,6 +511,11 @@
         {
           "scene": "HH-F09",
           "dialogue": "household.HH-F09"
+        },
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09",
+          "replay": true
         }
       ],
       "note": "ヘンリエッテ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 20,19 の地図のまま）"
@@ -513,6 +533,11 @@
         {
           "scene": "HH-F09",
           "dialogue": "household.HH-F09"
+        },
+        {
+          "scene": "HH-F09",
+          "dialogue": "household.HH-F09",
+          "replay": true
         }
       ],
       "note": "ブルーノ（HH-F09「片付けるところまで」のあいだだけ、この家に来ている。元の立ち位置は 35,18 の地図のまま）"

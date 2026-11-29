@@ -347,6 +347,11 @@
           "scene": "HH-S04",
           "dialogue": "household.HH-S04",
           "mark": true
+        },
+        {
+          "scene": "HH-S04",
+          "dialogue": "household.HH-S04",
+          "replay": true
         }
       ],
       "note": "ベアーテ（HH-S04「友人が座る席」のあいだだけ、この家に来ている。元の立ち位置は 25,6 の地図のまま）"
@@ -363,6 +368,11 @@
         {
           "scene": "HH-S04",
           "dialogue": "household.HH-S04"
+        },
+        {
+          "scene": "HH-S04",
+          "dialogue": "household.HH-S04",
+          "replay": true
         }
       ],
       "note": "エルゼ（HH-S04「友人が座る席」のあいだだけ、この家に来ている。元の立ち位置は 5,12 の地図のまま）"

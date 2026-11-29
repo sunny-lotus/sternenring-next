@@ -358,6 +358,11 @@
         {
           "scene": "HH-S02",
           "dialogue": "household.HH-S02"
+        },
+        {
+          "scene": "HH-S02",
+          "dialogue": "household.HH-S02",
+          "replay": true
         }
       ],
       "note": "カスパー（HH-S02「運ばない皿」のあいだだけ、この家に来ている。元の立ち位置は 11,5 の地図のまま）"

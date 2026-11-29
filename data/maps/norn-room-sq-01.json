@@ -376,6 +376,11 @@
           "scene": "HH-F16",
           "dialogue": "household.HH-F16",
           "mark": true
+        },
+        {
+          "scene": "HH-F16",
+          "dialogue": "household.HH-F16",
+          "replay": true
         }
       ],
       "note": "ウルリク（HH-F16「家では売り文句はいらない」のあいだだけ、この家に来ている。元の立ち位置は 7,7 の地図のまま）"
@@ -391,6 +396,11 @@
         {
           "scene": "HH-F16",
           "dialogue": "household.HH-F16"
+        },
+        {
+          "scene": "HH-F16",
+          "dialogue": "household.HH-F16",
+          "replay": true
         }
       ],
       "note": "マルタ（HH-F16「家では売り文句はいらない」のあいだだけ、この家に来ている。元の立ち位置は 12,10 の地図のまま）"

@@ -429,6 +429,11 @@
           "scene": "HH-F13",
           "dialogue": "household.HH-F13",
           "mark": true
+        },
+        {
+          "scene": "HH-F13",
+          "dialogue": "household.HH-F13",
+          "replay": true
         }
       ],
       "note": "ピア（HH-F13「花を見る高さ」のあいだだけ、この家に来ている。元の立ち位置は 9,14 の地図のまま）"
@@ -446,6 +451,11 @@
         {
           "scene": "HH-F13",
           "dialogue": "household.HH-F13"
+        },
+        {
+          "scene": "HH-F13",
+          "dialogue": "household.HH-F13",
+          "replay": true
         }
       ],
       "note": "ユッテ（HH-F13「花を見る高さ」のあいだだけ、この家に来ている。元の立ち位置は 45,31 の地図のまま）"
@@ -461,6 +471,11 @@
         {
           "scene": "HH-F13",
           "dialogue": "household.HH-F13"
+        },
+        {
+          "scene": "HH-F13",
+          "dialogue": "household.HH-F13",
+          "replay": true
         }
       ],
       "note": "フーベルト（HH-F13「花を見る高さ」のあいだだけ、この家に来ている。元の立ち位置は 18,7 の地図のまま）"

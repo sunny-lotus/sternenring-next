@@ -68,7 +68,7 @@ export function createField(data) {
     return { L, ph: (L.phases || []).find((/** @type {any} */ p) => !p.when || flagsOk(p.when)) || {} };
   }
   /** 家族の会話のページ（scene）は、その一場面がこの家にあって、まだ読み終えていないときだけ @param {any} pg */
-  const sceneOk = (pg) => !pg.scene || (pg.scene === state.homeScene && !data.record?.flags?.['seen.' + pg.scene]);
+  const sceneOk = (pg) => !pg.scene || (pg.scene === state.homeScene && (pg.replay || !data.record?.flags?.['seen.' + pg.scene])); // replay：読み終えたあとも、家にいるあいだは来た人に話しかけるともう一度読める
   const isStory = (/** @type {any} */ L, /** @type {string} */ id, /** @type {any} */ page) => String(id).replace(/^npc:/, '').startsWith(L.idPrefix || 'story-') || (!!page && String(page.dialogue || '').startsWith(L.prefix || 'story.'));
   /** @type {Record<string, number>} 物語のあいだ、町の人ごとに次に話す言葉の番 */ const lockTalk = {};
 

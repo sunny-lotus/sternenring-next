@@ -393,6 +393,11 @@
         {
           "scene": "HH-F12",
           "dialogue": "household.HH-F12"
+        },
+        {
+          "scene": "HH-F12",
+          "dialogue": "household.HH-F12",
+          "replay": true
         }
       ],
       "note": "ハンネス（HH-F12「家の音と旅の支度」のあいだだけ、この家に来ている。元の立ち位置は 8,4 の地図のまま）"

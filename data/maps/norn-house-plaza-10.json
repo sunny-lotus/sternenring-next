@@ -394,6 +394,11 @@
         {
           "scene": "HH-F10",
           "dialogue": "household.HH-F10"
+        },
+        {
+          "scene": "HH-F10",
+          "dialogue": "household.HH-F10",
+          "replay": true
         }
       ],
       "note": "ユッテ（HH-F10「飾る花と、休める窓」のあいだだけ、この家に来ている。元の立ち位置は 45,31 の地図のまま）"

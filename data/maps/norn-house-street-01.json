@@ -391,6 +391,11 @@
         {
           "scene": "HH-F11",
           "dialogue": "household.HH-F11"
+        },
+        {
+          "scene": "HH-F11",
+          "dialogue": "household.HH-F11",
+          "replay": true
         }
       ],
       "note": "レミー（HH-F11「持ってきた話を置く場所」のあいだだけ、この家に来ている。元の立ち位置は 24,7 の地図のまま）"

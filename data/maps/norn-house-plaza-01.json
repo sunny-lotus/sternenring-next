@@ -382,6 +382,11 @@
         {
           "scene": "HH-F01",
           "dialogue": "household.HH-F01"
+        },
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01",
+          "replay": true
         }
       ],
       "note": "マティルダ（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 5,2 の地図のまま）"
@@ -398,6 +403,11 @@
         {
           "scene": "HH-F01",
           "dialogue": "household.HH-F01"
+        },
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01",
+          "replay": true
         }
       ],
       "note": "ティム（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 20,10 の地図のまま）"
@@ -415,6 +425,11 @@
         {
           "scene": "HH-F01",
           "dialogue": "household.HH-F01"
+        },
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01",
+          "replay": true
         }
       ],
       "note": "エッダ（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"

@@ -376,6 +376,11 @@
           "scene": "HH-F05",
           "dialogue": "household.HH-F05",
           "mark": true
+        },
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05",
+          "replay": true
         }
       ],
       "note": "グレーテ（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 10,3 の地図のまま）"
@@ -392,6 +397,11 @@
         {
           "scene": "HH-F05",
           "dialogue": "household.HH-F05"
+        },
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05",
+          "replay": true
         }
       ],
       "note": "アグネス（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 1,4 の地図のまま）"
@@ -409,6 +419,11 @@
         {
           "scene": "HH-F05",
           "dialogue": "household.HH-F05"
+        },
+        {
+          "scene": "HH-F05",
+          "dialogue": "household.HH-F05",
+          "replay": true
         }
       ],
       "note": "オスカー（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 30,14 の地図のまま）"

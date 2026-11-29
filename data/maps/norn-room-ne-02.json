@@ -408,6 +408,11 @@
           "scene": "HH-F04",
           "dialogue": "household.HH-F04",
           "mark": true
+        },
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04",
+          "replay": true
         }
       ],
       "note": "アデーレ（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 4,12 の地図のまま）"
@@ -423,6 +428,11 @@
         {
           "scene": "HH-F04",
           "dialogue": "household.HH-F04"
+        },
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04",
+          "replay": true
         }
       ],
       "note": "オルガ（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 9,8 の地図のまま）"
@@ -440,6 +450,11 @@
         {
           "scene": "HH-F04",
           "dialogue": "household.HH-F04"
+        },
+        {
+          "scene": "HH-F04",
+          "dialogue": "household.HH-F04",
+          "replay": true
         }
       ],
       "note": "アンゼルム（HH-F04「数の続きはあとで」のあいだだけ、この家に来ている。元の立ち位置は 12,3 の地図のまま）"

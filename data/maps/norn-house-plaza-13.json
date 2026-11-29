@@ -390,6 +390,11 @@
         {
           "scene": "HH-F07",
           "dialogue": "household.HH-F07"
+        },
+        {
+          "scene": "HH-F07",
+          "dialogue": "household.HH-F07",
+          "replay": true
         }
       ],
       "note": "ベアーテ（HH-F07「帳面を閉じるきっかけ」のあいだだけ、この家に来ている。元の立ち位置は 25,6 の地図のまま）"
@@ -407,6 +412,11 @@
         {
           "scene": "HH-F07",
           "dialogue": "household.HH-F07"
+        },
+        {
+          "scene": "HH-F07",
+          "dialogue": "household.HH-F07",
+          "replay": true
         }
       ],
       "note": "ドロテア（HH-F07「帳面を閉じるきっかけ」のあいだだけ、この家に来ている。元の立ち位置は 2,1 の地図のまま）"
@@ -423,6 +433,11 @@
         {
           "scene": "HH-F07",
           "dialogue": "household.HH-F07"
+        },
+        {
+          "scene": "HH-F07",
+          "dialogue": "household.HH-F07",
+          "replay": true
         }
       ],
       "note": "エルゼ（HH-F07「帳面を閉じるきっかけ」のあいだだけ、この家に来ている。元の立ち位置は 5,12 の地図のまま）"

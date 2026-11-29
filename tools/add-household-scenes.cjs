@@ -84,7 +84,7 @@ for (const [sid, p] of Object.entries(PLAN)) {
   for (const q of placed) {
     const id = idOf[q.name], o = original(id); if (!o) throw new Error(q.name + ' の元の立ち位置が無い');
     m.npcs = m.npcs || [];
-    m.npcs.push({ id, sprite: o.sprite, ...(o.tone ? { tone: o.tone } : {}), ...(o.wantSprite ? { wantSprite: o.wantSprite } : {}), x: q.x, y: q.y, dir: q.dir, scene: sid, pages: [!host && q === placed[0] ? marked : page], note: `${q.name}（${sid}「${sc.title}」のあいだだけ、この家に来ている。元の立ち位置は ${o.x},${o.y} の地図のまま）` });
+    m.npcs.push({ id, sprite: o.sprite, ...(o.tone ? { tone: o.tone } : {}), ...(o.wantSprite ? { wantSprite: o.wantSprite } : {}), x: q.x, y: q.y, dir: q.dir, scene: sid, pages: [!host && q === placed[0] ? marked : page, { ...page, replay: true }] /* 読み終えたあと（家にいるあいだ）は、もう一度同じ話 */, note: `${q.name}（${sid}「${sc.title}」のあいだだけ、この家に来ている。元の立ち位置は ${o.x},${o.y} の地図のまま）` });
   }
   if (!allReachable(m, (m.npcs || []).filter((n) => !n.scene || n.scene === sid))) throw new Error(sid + '：そろうと道がふさがる');
   touched.add(m.id); report.push(`${sid} ${m.id}：${sc.lines.length}行・${placed.length + (host ? 1 : 0)}人${party.length ? '＋仲間 ' + party.join('・') : ''}`);

@@ -394,6 +394,11 @@
           "scene": "HH-F02",
           "dialogue": "household.HH-F02",
           "mark": true
+        },
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02",
+          "replay": true
         }
       ],
       "note": "エッダ（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"
@@ -409,6 +414,11 @@
         {
           "scene": "HH-F02",
           "dialogue": "household.HH-F02"
+        },
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02",
+          "replay": true
         }
       ],
       "note": "ロルフ（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 18,17 の地図のまま）"
@@ -424,6 +434,11 @@
         {
           "scene": "HH-F02",
           "dialogue": "household.HH-F02"
+        },
+        {
+          "scene": "HH-F02",
+          "dialogue": "household.HH-F02",
+          "replay": true
         }
       ],
       "note": "ライナー（HH-F02「家では急がなくていい」のあいだだけ、この家に来ている。元の立ち位置は 20,15 の地図のまま）"

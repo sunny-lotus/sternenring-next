@@ -52,6 +52,8 @@ test('家族の会話：家にいるあいだだけそろい、話しかける�
   assert.ok(!marks().includes('life-house04-resident'), '読み終えると、しるしは消える');
   assert.ok(ids().includes('life-keeper-matilda'), '読み終えても、家を出るまでそろったまま');
   input.pressAction(); run(field, input, 20); assert.notEqual(field.state.message?.dialogue, 'household.HH-F01'); field.closeMessage(); // 2回目はいつもの言葉
+  tap(field, input, 'up'); tap(field, input, 'left'); input.pressAction(); /* 歩いて（ワープは入り直しになる） */ run(field, input, 20); assert.equal(field.state.message?.dialogue, 'household.HH-F01', '読み終えたあとも、来た人（マティルダ）に話しかけると、家にいるあいだはもう一度読める'); field.closeMessage();
+  assert.ok(!field.view().marks.some((k) => k.id === 'life-keeper-matilda'), 'もう一度読めるときは、しるしは出さない');
   // 家を出ると、元の場所（店）の人にもどる。もう一度入っても、読んだ話は出ない
   field.warp('norn-room-ea-01', 5, 4, 'up'); assert.equal(field.state.homeScene, null); assert.ok(ids().includes('life-keeper-matilda'));
   field.warp('norn-house-plaza-01', 3, 5, 'up'); assert.equal(field.state.homeScene, null); assert.ok(!ids().includes('life-keeper-matilda'));

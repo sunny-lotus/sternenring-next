@@ -390,6 +390,11 @@
           "scene": "HH-F14",
           "dialogue": "household.HH-F14",
           "mark": true
+        },
+        {
+          "scene": "HH-F14",
+          "dialogue": "household.HH-F14",
+          "replay": true
         }
       ],
       "note": "ウルズラ（HH-F14「仕事の袋は入口まで」のあいだだけ、この家に来ている。元の立ち位置は 19,10 の地図のまま）"
@@ -407,6 +412,11 @@
         {
           "scene": "HH-F14",
           "dialogue": "household.HH-F14"
+        },
+        {
+          "scene": "HH-F14",
+          "dialogue": "household.HH-F14",
+          "replay": true
         }
       ],
       "note": "ベルタ（HH-F14「仕事の袋は入口まで」のあいだだけ、この家に来ている。元の立ち位置は 3,3 の地図のまま）"

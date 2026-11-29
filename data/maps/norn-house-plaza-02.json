@@ -372,6 +372,11 @@
           "scene": "HH-F06",
           "dialogue": "household.HH-F06",
           "mark": true
+        },
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06",
+          "replay": true
         }
       ],
       "note": "ヘルガ（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 22,13 の地図のまま）"
@@ -388,6 +393,11 @@
         {
           "scene": "HH-F06",
           "dialogue": "household.HH-F06"
+        },
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06",
+          "replay": true
         }
       ],
       "note": "カスパー（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 11,5 の地図のまま）"
@@ -405,6 +415,11 @@
         {
           "scene": "HH-F06",
           "dialogue": "household.HH-F06"
+        },
+        {
+          "scene": "HH-F06",
+          "dialogue": "household.HH-F06",
+          "replay": true
         }
       ],
       "note": "ハルトムート（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 9,5 の地図のまま）"
