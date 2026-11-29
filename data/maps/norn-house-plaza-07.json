@@ -346,6 +346,10 @@
       "dir": "right",
       "pages": [
         {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08"
+        },
+        {
           "when": {
             "flags": {
               "life.house10-resident": true
@@ -362,6 +366,52 @@
           }
         }
       ]
+    },
+    {
+      "id": "night-town-south-01",
+      "sprite": "mob01",
+      "x": 1,
+      "y": 3,
+      "dir": "down",
+      "scene": "HH-F08",
+      "pages": [
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08"
+        }
+      ],
+      "note": "イーダ（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 7,7 の地図のまま）"
+    },
+    {
+      "id": "life-st-child",
+      "sprite": "mob03",
+      "tone": "#5a7a4a",
+      "x": 5,
+      "y": 3,
+      "dir": "down",
+      "scene": "HH-F08",
+      "pages": [
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08"
+        }
+      ],
+      "note": "ティム（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 20,10 の地図のまま）"
+    },
+    {
+      "id": "night-town-east-02",
+      "sprite": "mob01",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F08",
+      "pages": [
+        {
+          "scene": "HH-F08",
+          "dialogue": "household.HH-F08"
+        }
+      ],
+      "note": "ディート（HH-F08「留守番の報告」のあいだだけ、この家に来ている。元の立ち位置は 37,10 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -373,6 +423,25 @@
       "pages": [
         {
           "dialogue": "life.house10-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F08",
+      "title": "留守番の報告",
+      "when": {
+        "flags": {
+          "life.house10-resident": true
+        }
+      },
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

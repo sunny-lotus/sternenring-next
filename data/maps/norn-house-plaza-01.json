@@ -346,6 +346,10 @@
       "dir": "right",
       "pages": [
         {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01"
+        },
+        {
           "when": {
             "flags": {
               "life.house04-resident": true
@@ -363,6 +367,56 @@
         }
       ],
       "wantSprite": "mob06"
+    },
+    {
+      "id": "life-keeper-matilda",
+      "sprite": "mob02",
+      "tone": "#8a6a4a",
+      "wantSprite": "keeper-matilda",
+      "x": 1,
+      "y": 3,
+      "dir": "down",
+      "scene": "HH-F01",
+      "pages": [
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01"
+        }
+      ],
+      "note": "マティルダ（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 5,2 の地図のまま）"
+    },
+    {
+      "id": "life-st-child",
+      "sprite": "mob03",
+      "tone": "#5a7a4a",
+      "x": 5,
+      "y": 3,
+      "dir": "down",
+      "scene": "HH-F01",
+      "pages": [
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01"
+        }
+      ],
+      "note": "ティム（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 20,10 の地図のまま）"
+    },
+    {
+      "id": "life-keeper-edda",
+      "sprite": "mob08",
+      "tone": "#7a4a3a",
+      "wantSprite": "keeper-edda",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "scene": "HH-F01",
+      "pages": [
+        {
+          "scene": "HH-F01",
+          "dialogue": "household.HH-F01"
+        }
+      ],
+      "note": "エッダ（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"
     }
   ],
   "famBedEvents": [
@@ -374,6 +428,20 @@
       "pages": [
         {
           "dialogue": "life.house04-bed"
+        }
+      ]
+    }
+  ],
+  "homeScenes": [
+    {
+      "id": "HH-F01",
+      "title": "小石は食卓の外へ",
+      "notDuring": [
+        {
+          "flags": {
+            "story.norn.meal": true,
+            "story.norn.ended": false
+          }
         }
       ]
     }

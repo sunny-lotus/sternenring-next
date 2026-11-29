@@ -579,7 +579,7 @@ test('新しい町の人（2026-11-26 STORY-NIGHT-TOWN-LIFE）：ふだん1→�
   const { loadAll } = await import('./helpers.mjs');
   const { createField } = await import('../src/core/field.js');
   const d = loadAll(), record = createRecord();
-  const npcs = Object.values(d.maps).flatMap((m) => (m.npcs || []).filter((n) => n.id.startsWith('night-town-')).map((n) => ({ ...n, map: m.id })));
+  const npcs = Object.values(d.maps).flatMap((m) => (m.npcs || []).filter((n) => n.id.startsWith('night-town-') && !n.scene).map((n) => ({ ...n, map: m.id }))); // scene の人は、家族の会話のあいだだけ家に来ている同じ人（数えない）
   assert.equal(npcs.length, 16);
   const lines = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8')).lines;
   for (const n of npcs) for (const p of n.pages) assert.ok(lines[p.dialogue], `${n.id} ${p.dialogue}`);

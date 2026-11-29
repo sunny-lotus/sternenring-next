@@ -8,11 +8,12 @@
 //   候補を { need: ['serena'], say: [行…] } にすると、その仲間が隊列にいるときだけ選ばれる（呼びかけられる人がいないと会話にならないもの。2026-11-25 シナリオ室の監査）
 // - { scene: 'EVT-DAY-01', lines: [行…] }：立ち絵の出る会話（サウンドノベルの形。2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」）
 // 行の {member: 'volt', text}：仲間の言葉。その仲間が隊列にいるときだけ出る（名前は自動で付く）
+// 行の {who, text, npc: 町の人の id}：その行を話す町の人（吹き出しをその人から出す）
 // 行の {actor: 'nacht', face: 'troubled'}：立ち絵の人と表情（会話の画面が使う。顔の絵が無ければ normal）
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, actor?: string, face?: string, act?: any[] }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[] }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値
@@ -43,6 +44,7 @@ export function resolveTalk(raw, o = {}) {
     /** @type {TalkLine} */ let line;
     if (x.member) { if (!party.has(x.member)) continue; line = { who: x.who || MEMBER_NAME[/** @type {keyof typeof MEMBER_NAME} */ (x.member)] || x.member, text: x.text, member: x.member }; }
     else line = x.who ? { who: x.who, text: x.text } : { text: x.text };
+    if (x.npc && !x.member) line.npc = x.npc; // 行の npc：その行を話す町の人（何人もいる会話で、吹き出しをその人から出す。2026-11-29 家族の会話）
     if (x.actor) line.actor = x.actor;
     if (x.face) line.face = x.face;
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）

@@ -8695,6 +8695,98 @@
       ],
       "status": "provisional",
       "source": "production/claude/scenario/新しい町の人の言葉_v01.md"
+    },
+    "household.HH-F01": {
+      "lines": [
+        {
+          "who": "ティム",
+          "text": "いち、に、さん……あれ。ひとつ、たりない。",
+          "npc": "life-st-child"
+        },
+        {
+          "who": "フリッツ",
+          "text": "父さんの椅子の下は見たか？",
+          "npc": "life-house04-resident"
+        },
+        {
+          "who": "ティム",
+          "text": "あった！　なんで、そこにいるの？",
+          "npc": "life-st-child"
+        },
+        {
+          "who": "フリッツ",
+          "text": "俺も聞きたい。座ったら、ごつっとしたぞ。",
+          "npc": "life-house04-resident"
+        },
+        {
+          "who": "マティルダ",
+          "text": "石は箱へね。そこ、エッダに座ってもらうから。",
+          "npc": "life-keeper-matilda"
+        },
+        {
+          "who": "エッダ",
+          "text": "今日は私が座って食べる番か。いいねえ。",
+          "npc": "life-keeper-edda"
+        },
+        {
+          "who": "ティム",
+          "text": "エッダさんのぶんも、かぞえる？",
+          "npc": "life-st-child"
+        },
+        {
+          "who": "エッダ",
+          "text": "椅子だけでいいよ。食べる分は、自分で決めさせて。",
+          "npc": "life-keeper-edda"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F01「小石は食卓の外へ」"
+    },
+    "household.HH-F08": {
+      "lines": [
+        {
+          "who": "ニコ",
+          "text": "お母さん、ちゃんと戸、しめてたよ。",
+          "npc": "life-house10-resident"
+        },
+        {
+          "who": "イーダ",
+          "text": "うん。帰ってきたとき、分かったよ。",
+          "npc": "night-town-south-01"
+        },
+        {
+          "who": "ディート",
+          "text": "戸を開けてくれるのも、早かったな。",
+          "npc": "night-town-east-02"
+        },
+        {
+          "who": "ニコ",
+          "text": "父さんの声、したから。",
+          "npc": "life-house10-resident"
+        },
+        {
+          "who": "ティム",
+          "text": "ぼくのときは、すぐあけなかった。",
+          "npc": "life-st-child"
+        },
+        {
+          "who": "ニコ",
+          "text": "だって、声がちいさかったんだもん。",
+          "npc": "life-house10-resident"
+        },
+        {
+          "who": "イーダ",
+          "text": "確かめたんだね。二人とも、遊ぶ前に手を洗っておいで。",
+          "npc": "night-town-south-01"
+        },
+        {
+          "who": "ディート",
+          "text": "俺も行こう。荷物を運んだ手のままだ。",
+          "npc": "night-town-east-02"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-F08「留守番の報告」"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

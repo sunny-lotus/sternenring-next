@@ -307,6 +307,7 @@ async function boot() {
   const chatTarget = (/** @type {any} */ l) => { // 話す人：仲間の合いの手はその仲間、ほかは話しかけた相手
     const ev = field.state.message?.event || '';
     if (l?.member) return { actor: l.member };
+    if (l?.npc && field.view().npcs.some((/** @type {any} */ n) => n.id === l.npc)) return { npc: l.npc }; // 何人もいる会話（家族の会話）：その行を話す人から（2026-11-29）
     if (ev.startsWith('seat:')) { const [x, y] = ev.slice(5).split(',').map(Number); return { x, y, up: 2.2 }; }
     return { npc: ev.startsWith('npc:') ? ev.slice(4) : ev };
   };
@@ -316,7 +317,7 @@ async function boot() {
     const p = t.actor ? v.actors.find((/** @type {any} */ a) => a.id === t.actor) : t.npc ? v.npcs.find((/** @type {any} */ n) => n.id === t.npc) : t;
     const s = p && renderers.paper?.screenAt?.(p.x, p.y, t.up ?? 2.9);
     if (!s) { bubbleEl.style.opacity = '0'; return; }
-    bubbleEl.style.opacity = '1'; bubbleEl.style.left = Math.round(Math.min(window.innerWidth - 60, Math.max(60, s.x))) + 'px'; bubbleEl.style.top = Math.round(Math.max(70, s.y)) + 'px';
+    bubbleEl.style.opacity = '1'; bubbleEl.style.left = Math.round(Math.min(window.innerWidth - 60, Math.max(60, s.x))) + 'px'; bubbleEl.style.top = Math.round(Math.max(70, bubbleEl.offsetHeight + 30, s.y)) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };
   bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
   // 会話（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：dialogue.lines の値は1行の文か、行の並び（文字列か {who:話す人, text}）。

@@ -41,13 +41,14 @@ export function createField(data) {
     /** @type {Record<string, any>} 会話の演出で出した人や敵（会話が終わると消える） */ cast: {},
     /** @type {Record<string, {type:string, t:number, dur:number}>} 頭の上の吹き出し（2026-11-26 美術・演出室 ART-NIGHT-EMOTE。会話の act の emote で出し、時間がたつか会話が終わると消える） */ emotes: {},
     /** 歩き回る町の人の時計（ミリ秒） */ clock: 0,
+    /** @type {string|null} 家に入ったときの一場面（地図の homeScenes。家族の会話。2026-11-29）：この家にいるあいだだけ、そろう人がいる。家を出ると null */ homeScene: null,
     /** @type {{id:string, mapId:string, outcome:string}[]} 戦闘の記録 */ battles: [],
     /** @type {Record<string, string>} 話しかけた町の人の向き（話すと主人公のほうを向く。マップが変わると元に戻る） */ npcFace: {},
   };
   // 町の人（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：マップの npcs。立っているマスは通れない。向かいあって調べると話す（pages は出来事と同じ形）
   /** @param {number} x @param {number} y */
   // hideWhen：その旗がそろうと、その町の人はいなくなる（2026-11-25 ノルン導入の試作：事件のあと店の手伝いがいない）
-  const npcShown = (/** @type {any} */ n) => !n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!data.record?.flags?.[k] === v);
+  const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!data.record?.flags?.[k] === v));
   // 歩いている人・座っている人（2026-11-26 サニー「あるいている、座っている人にもぶつかり判定、話もできるように」）：
   // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、座っている人（stage.npcs の pose: sit）は座っているマスを通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
   const walkerNear = (/** @type {number} */ x, /** @type {number} */ y) => walkersNow().find((w) => w.pages && Math.abs(w.x - x) < 0.75 && Math.abs(w.y - y) < 0.75) || null;
@@ -66,6 +67,8 @@ export function createField(data) {
     const L = data.maps[state.mapId].storyLock; if (!L || !data.record || !flagsOk(L.active) || flagsOk(L.until)) return null;
     return { L, ph: (L.phases || []).find((/** @type {any} */ p) => !p.when || flagsOk(p.when)) || {} };
   }
+  /** 家族の会話のページ（scene）は、その一場面がこの家にあって、まだ読み終えていないときだけ @param {any} pg */
+  const sceneOk = (pg) => !pg.scene || (pg.scene === state.homeScene && !data.record?.flags?.['seen.' + pg.scene]);
   const isStory = (/** @type {any} */ L, /** @type {string} */ id, /** @type {any} */ page) => String(id).replace(/^npc:/, '').startsWith(L.idPrefix || 'story-') || (!!page && String(page.dialogue || '').startsWith(L.prefix || 'story.'));
   /** @type {Record<string, number>} 物語のあいだ、町の人ごとに次に話す言葉の番 */ const lockTalk = {};
 
@@ -86,6 +89,9 @@ export function createField(data) {
       return { id: p.id, x: pos.x, y: pos.y, dir: at.dir, from: null, t: 0, animMs: 0 };
     });
     state.actors = [lead, ...followers]; state.npcFace = {}; state.emotes = {}; // マップが変わると吹き出しも消す
+    // 家に入ったときの一場面（家族の会話。プロデュース室 A）：まだ読んでいない話で、条件がそろい、物語の騒ぎのあいだでなければ、この家にいるあいだだけそろう人を出す
+    const sc = data.record ? (data.maps[mapId].homeScenes || []).find((/** @type {any} */ h) => !data.record.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk)) : null;
+    state.homeScene = sc ? sc.id : null;
     state.trail = followers.map((f) => ({ x: f.x, y: f.y }));
   }
 
@@ -150,7 +156,7 @@ export function createField(data) {
     const ev = (npc && npc.pages ? { id: 'npc:' + npc.id, pages: npc.pages } : null) || (wk && wk.pages ? { id: wk.id, pages: wk.pages } : null) || (st && st.pages ? { id: 'seat:' + Math.floor(st.x) + ',' + Math.floor(st.y ?? st.z), pages: st.pages } : null) || list.find((/** @type {any} */ e) => e.x === p.x + dx && e.y === p.y + dy) || list.find((/** @type {any} */ e) => e.x === p.x && e.y === p.y);
     if (!ev || !rec) return false;
     // party のあるページ（立ち絵の会話など）は、その仲間がみんな隊列にいるときだけ
-    const page = pickPage(rec, ev.pages.filter((/** @type {any} */ pg) => !pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((/** @type {any} */ a) => a.id === id))));
+    const page = pickPage(rec, ev.pages.filter((/** @type {any} */ pg) => sceneOk(pg)).filter((/** @type {any} */ pg) => !pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((/** @type {any} */ a) => a.id === id))));
     const lock = storyLockNow();
     if (lock && !isStory(lock.L, ev.id, page)) { // 物語のあいだは、ほかの出来事は起きない。町の人は物語の段に合った言葉を話す
       const pool = npc ? lock.ph.talk || [] : [];
@@ -164,12 +170,12 @@ export function createField(data) {
     if (!page) return false;
     if (npc && npc.pages && npc.turn !== false) state.npcFace[npc.id] = OPP[p.dir]; // 話すと、こちらを向く
     const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
-    state.message = { event: ev.id, dialogue: page.dialogue || null, notes };
+    state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}) };
     data.onRecordChange?.();
     return true;
   }
   /** 言葉を閉じる（画面の係が呼ぶ） */
-  function closeMessage() { state.message = null; state.cast = {}; state.emotes = {}; } // 会話が終わったら、演出で出した人や敵も消す
+  function closeMessage() { const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; } // 会話が終わったら、演出で出した人や敵も消す
   /**
    * 会話の演出（2026-11-25 サニー「イベントが会話だけで見た目が何も変わらない、モブキャラとか敵とかを出して動かして」）：
    * 会話の行の act を、その行を出すときに画面の係が渡す。{spawn: id, sprite|img, h, x, y, dir}／{move: id, to: [x, y], ms}／{face: id, dir}／{hide: id}。
@@ -330,7 +336,7 @@ export function createField(data) {
   }
   function eventMarks() {
     const rec = data.record, m = data.maps[state.mapId]; if (!rec) return [];
-    const has = (/** @type {any} */ pg) => !pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id));
+    const has = (/** @type {any} */ pg) => sceneOk(pg) && (!pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id)));
     const out = [], lock = storyLockNow();
     for (const e of [...(m.events || []), ...(m.npcs || []).filter(npcShown)]) { if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter(has)); if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ id: e.id, x: e.x, y: e.y, npc: !!e.sprite }); } // 物語のあいだは、物語のしるしだけ
     return out;
