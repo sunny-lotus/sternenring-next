@@ -19,7 +19,7 @@ import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING }
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf } from './core/record.js';
-import { loadRecord, createSaver } from './save.js';
+import { loadRecord, createSaver, askPersist } from './save.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const params = new URLSearchParams(location.search);
@@ -239,6 +239,7 @@ async function boot() {
   };
   const wantPrologue = () => params.get('prologue') === '1' || (params.get('prologue') !== '0' && !params.get('warp') && !record.flags['prologue.seen']);
   const startFromCover = (/** @type {string} */ why) => {
+    if (!(/** @type {any} */ (window)).SR_PERSIST) askPersist().then((r) => { /** @type {any} */ (window).SR_PERSIST = r; }); // 遊び始めたら、記録を消さないでとブラウザに頼む（一度だけ。2026-11-30）
     if (prologueOn) return;
     // スマホは、はじめる一押しで全画面に（ブラウザは、押したその場でしか全画面を許さない）。プロローグより先に：プロローグのあとでは「押したその場」でなくなり、断られていた（2026-11-29 サニー Android「はじめ」で全画面にならない）
     if (why === 'cover-click' && fsCan && !fsApp && !fsOn() && window.matchMedia?.('(pointer: coarse)').matches) fsEnter();

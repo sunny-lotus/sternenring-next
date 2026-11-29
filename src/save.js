@@ -43,3 +43,18 @@ export function createSaver(rec, o = {}) {
     get info() { return { saves, lastError, pending: !!timer }; },
   };
 }
+
+/**
+ * ブラウザに「この記録は消さないで」と頼む（2026-11-30 自動改善。navigator.storage.persist）。
+ * ふつう、ブラウザは場所が足りなくなると、しばらく来ていないサイトの保存から消すことがある。頼んでおくと消されにくくなる。
+ * Chrome・Edge は画面に何も出さずに決める。Firefox は「許可しますか」の窓を出すので、子どもが迷わないよう頼まない。
+ * @param {any} [nav] @returns {Promise<'already'|'granted'|'denied'|'skip'>}
+ */
+export async function askPersist(nav = globalThis.navigator) {
+  try {
+    const st = nav?.storage; if (!st?.persist || !st?.persisted) return 'skip';
+    if (/Firefox\//.test(nav.userAgent || '')) return 'skip';
+    if (await st.persisted()) return 'already';
+    return (await st.persist()) ? 'granted' : 'denied';
+  } catch { return 'skip'; }
+}

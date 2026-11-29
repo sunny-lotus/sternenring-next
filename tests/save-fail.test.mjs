@@ -15,3 +15,13 @@ test('保存に失敗したら一度だけ知らせ、成功のあとの失敗�
     full = true; s.now(); assert.equal(told.length, 2, '成功のあとの失敗は、また知らせる');
   } finally { if (old) Object.defineProperty(globalThis, 'localStorage', old); else delete globalThis.localStorage; }
 });
+
+test('記録を消さないで（persist）：すでに・許された・断られた・Firefox は頼まない・仕組みが無い', async () => {
+  const { askPersist } = await import('../src/save.js');
+  const nav = (persisted, ok, ua = 'Chrome/120') => ({ userAgent: ua, storage: { persisted: async () => persisted, persist: async () => ok } });
+  assert.equal(await askPersist(nav(true, false)), 'already');
+  assert.equal(await askPersist(nav(false, true)), 'granted');
+  assert.equal(await askPersist(nav(false, false)), 'denied');
+  assert.equal(await askPersist(nav(false, true, 'Mozilla/5.0 Firefox/130.0')), 'skip');
+  assert.equal(await askPersist({ userAgent: 'x' }), 'skip');
+});
