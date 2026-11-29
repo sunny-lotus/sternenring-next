@@ -13,12 +13,12 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
   document.body.append(box);
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   function draw() {
-    const F = record.flags;
-    const story = cases.map((c) => { const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li class="sh-row"><button type="button" data-story="${esc(c.id)}"><b>${esc(c.title)}</b><small>短編・${esc(st)}</small></button>${s.solved ? `<button type="button" class="sh-again" data-again="${esc(c.id)}">はじめから</button>` : ''}</li>`; }).join('');
-    const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; return `<li><button type="button" data-book="${esc(b.id)}"><b>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></button></li>`; }).join('');
+    const F = record.flags; let no = 0; // 段の番号（キーの 1〜9）
+    const story = cases.map((c) => { const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li class="sh-row"><button type="button" data-story="${esc(c.id)}"><b><i class="sh-no">${++no}</i>${esc(c.title)}</b><small>短編・${esc(st)}</small></button>${s.solved ? `<button type="button" class="sh-again" data-again="${esc(c.id)}">はじめから</button>` : ''}</li>`; }).join('');
+    const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; return `<li><button type="button" data-book="${esc(b.id)}"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></button></li>`; }).join('');
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
-      `<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}</div>`;
+      `<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
   function open() { if (field.state.message) return; box.hidden = false; draw(); }
   function close() { box.hidden = true; }
@@ -34,6 +34,12 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     else if (t.hasAttribute('data-book')) { close(); openBook(/** @type {string} */ (t.getAttribute('data-book'))); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
-  window.addEventListener('keydown', (e) => { if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); } e.stopPropagation(); }, true);
+  // キーボードでも（2026-11-30）：1〜9 でその段を開く・Esc か B で閉じる。ゲームの画面では B で本棚を開く
+  window.addEventListener('keydown', (e) => {
+    if (box.hidden) { if ((e.key === 'b' || e.key === 'B') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !field.state.message && !document.body.classList.contains('intro') && !document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #battle-overlay')) { e.preventDefault(); e.stopPropagation(); open(); } return; }
+    e.stopPropagation(); if (e.repeat) return;
+    if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') { e.preventDefault(); close(); }
+    else if (/^[1-9]$/.test(e.key)) { const b = /** @type {HTMLElement|null} */ (box.querySelectorAll('.sh-list li > button:first-child')[Number(e.key) - 1]); if (b) { e.preventDefault(); b.click(); } }
+  }, true);
   return { open, close };
 }
