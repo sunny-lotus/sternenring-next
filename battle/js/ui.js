@@ -667,10 +667,13 @@
     var list = []; try { list = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { list = []; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var tag = { todo: 'まだ', doing: '進行中', done: 'すんだ' };
-    var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4><i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
+    // 羽根ペンの印（2026-11-30 サニー「クエストのアイコン 羽根ペン、メインとサブで分けて」）：メイン＝朱色の羽根に金のペン先、サブ＝藍色の羽根に銀のペン先（仮の印。絵は美術・演出室へ依頼中）
+    var quill = function (kind) { var f = kind === 'main' ? ['#b8322a', '#e2574c', '#c99a3a'] : ['#2f4a7a', '#5a7fb8', '#9aa3ad'];
+      return '<svg class="qq" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 3 C17 4 10 10 8 21 L11 20 C13 16 16 13 19 12 C17 14 15 17 14 20 L17 19 C21 15 26 10 27 3 Z" fill="' + f[0] + '"/><path d="M27 3 C19 7 13 13 9 22" stroke="' + f[1] + '" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M9.5 20.5 L5 28.5 L7.2 28 L11 21.5 Z" fill="' + f[2] + '"/><circle cx="4.6" cy="29.2" r="1.1" fill="#2a2018"/></svg>'; };
+    var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4>' + quill(q.kind) + '<i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
     var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
     sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
-    box.innerHTML = (main.length ? '<h3 class="qk">メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk">サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
+    box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
   }
   function goPage(p) {
     if (p === 'items') setTimeout(drawItems, 0);
