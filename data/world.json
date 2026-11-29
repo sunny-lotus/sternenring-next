@@ -155,7 +155,8 @@
     "norn-room-sw-02",
     "norn-room-sw-02-fam1",
     "norn-room-sw-02-fam2",
-    "norn-room-sw-03"
+    "norn-room-sw-03",
+    "test-mystery"
   ],
   "start": {
     "map": "norn-inn-street",

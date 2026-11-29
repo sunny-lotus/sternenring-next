@@ -1,0 +1,54 @@
+{
+  "format": "sternenring-next-mysteries",
+  "version": 1,
+  "note": "推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。手掛かりは旗 mys.<id>.clue.<手掛かり>、事件の始まりは mys.<id>.open、解けたら mys.<id>.solved。いまは仕組みを試す仮の事件だけ（作り話・台詞はシナリオ室の台本が届いたら差しかえ）",
+  "cases": [
+    {
+      "id": "demo",
+      "title": "（仮）試しの事件",
+      "status": "provisional",
+      "map": "test-mystery",
+      "question": "（仮）だれが、なにをしたのか。",
+      "people": [
+        {
+          "id": "p1",
+          "name": "（仮）人物ア"
+        },
+        {
+          "id": "p2",
+          "name": "（仮）人物イ"
+        },
+        {
+          "id": "p3",
+          "name": "（仮）人物ウ"
+        }
+      ],
+      "clues": [
+        {
+          "id": "a",
+          "name": "（仮）手掛かり1",
+          "text": "（仮）樽のそばで見つけたこと。"
+        },
+        {
+          "id": "b",
+          "name": "（仮）手掛かり2",
+          "text": "（仮）食卓で見つけたこと。"
+        },
+        {
+          "id": "c",
+          "name": "（仮）手掛かり3",
+          "text": "（仮）戸棚で見つけたこと。"
+        }
+      ],
+      "answer": {
+        "person": "p2",
+        "clues": [
+          "a",
+          "c"
+        ]
+      },
+      "wrong": "mystery.demo.wrong",
+      "right": "mystery.demo.right"
+    }
+  ]
+}

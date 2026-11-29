@@ -9713,6 +9713,81 @@
       ],
       "status": "provisional",
       "source": "production/claude/scenario/家族とご近所の会話_v01.json HH-S04「友人が座る席」"
+    },
+    "mystery.demo.client": {
+      "lines": [
+        {
+          "text": "（仮）相談に来た人：困ったことがあって……調べてもらえますか。"
+        },
+        {
+          "text": "（仮）部屋の中の物を調べると、手帳に手掛かりが書きこまれます。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.client-again": {
+      "lines": [
+        {
+          "text": "（仮）相談に来た人：わかったことがあれば、手帳から答えてください。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.before": {
+      "lines": [
+        {
+          "text": "（仮）まだ何もわからない。まず相談を聞こう。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.clue-a": {
+      "lines": [
+        {
+          "text": "（仮）手掛かり1を見つけた。手帳に書いた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.clue-b": {
+      "lines": [
+        {
+          "text": "（仮）手掛かり2を見つけた。手帳に書いた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.clue-c": {
+      "lines": [
+        {
+          "text": "（仮）手掛かり3を見つけた。手帳に書いた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.wrong": {
+      "lines": [
+        {
+          "text": "（仮）……それでは、つじつまが合わないようだ。もう少し調べてみよう。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
+    },
+    "mystery.demo.right": {
+      "lines": [
+        {
+          "text": "（仮）つじつまが合った。事件は解けた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "仮（推理の仕組みの試し。シナリオ室の台本で差しかえ）"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

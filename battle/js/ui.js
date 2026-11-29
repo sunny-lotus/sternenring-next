@@ -2163,7 +2163,7 @@
       st.textContent = '#title[data-page="fdev"] #pg-fdev{display:flex}.fdev{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:8px 4px}.fdev>span{color:#e8dcb8;letter-spacing:.12em}.fdev .seg{display:flex;flex-wrap:wrap;gap:6px}.fdev .seg button.on{background:linear-gradient(180deg,rgba(150,112,36,.9),rgba(70,46,10,.95));color:#fff6dc;border-color:#f2d48a}.fdev .note{grid-column:1/3;font-size:12px;color:#bfb49a}';
       document.head.appendChild(st);
       function tell(o) { o.type = 'sr-dev'; try { parent.postMessage(o, location.origin); } catch (e) {} }
-      var WARPS = [['norn-inn-street', '銀鹿亭前'], ['norn-plaza', '広場'], ['silver-deer-1f', '銀鹿亭の中'], ['test-forest', '森'], ['test-dungeon', 'ダンジョン']];
+      var WARPS = [['norn-inn-street', '銀鹿亭前'], ['norn-plaza', '広場'], ['silver-deer-1f', '銀鹿亭の中'], ['test-forest', '森'], ['test-dungeon', 'ダンジョン'], ['test-mystery', '推理（仮）']];   // 推理（仮）：推理短編の仕組みの試し部屋（2026-11-29）
       var FIGHTS = Object.keys(SR.encounters).filter(function (k) { return k !== 'random'; });
       var noRandom = false, showPos = false;
       function sget() { var s = null; try { s = JSON.parse(SRS.getItem('sr-settings-v1')); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', walk: '1', nookin: 'blur', chara: 'art', party: 'story' }, s || {}); }

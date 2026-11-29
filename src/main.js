@@ -11,6 +11,7 @@ import { createPaperStage } from './render/paper-stage.js';
 import { createThreeStage, RIFFLE } from './render/three-stage.js';
 import { bindKeyboard, bindTouchpad, bindTouchGestures } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
+import { createNotebook } from './ui/notebook.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm } from './audio/bgm.js';
@@ -23,6 +24,7 @@ const params = new URLSearchParams(location.search);
 async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
+  const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
   const dialogueP = getJson('data/dialogue.json').catch(() => ({ lines: {} })); // 調べたときの言葉も、はじめに並べて読む
   let day = false, charaArt = true; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara !== 'pixel'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む // キャラの絵柄は、はじめは元の絵（2026-11-26 夜 サニー「元の絵がデフォルトにしたい、ドットではなく」）
   // キャラの絵柄（2026-11-25 サニー「つけなくても開発の設定でできるように」）：開発者の窓の「キャラの絵柄」が元の絵なら、?chara=art と同じ
@@ -47,6 +49,7 @@ async function boot() {
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
   window.addEventListener('pagehide', () => saver.now());
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule() });
+  const notebook = createNotebook({ cases: (await mysteriesP).cases || [], record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
   const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
   const setStoryAt = (/** @type {string} */ at) => {
@@ -472,6 +475,7 @@ async function boot() {
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
+    notebook.sync();
     if (fv.facing !== actFacing) { actFacing = fv.facing; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : '調べる'; ab.classList.toggle('ready', !!actFacing); } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }

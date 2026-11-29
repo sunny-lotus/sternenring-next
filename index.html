@@ -214,6 +214,19 @@
   @keyframes msg-blink { 50% { opacity: .2; } }
   #act-btn { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); z-index: 40; width: 72px; height: 72px; border-radius: 50%; background: rgba(27,26,34,.42); border: 1px solid rgba(232,223,202,.6); box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #f3e6c4; font: 14px "Shippori Mincho B1", serif; }
   #act-btn:active { background: rgba(201,162,94,.55); }
+  /* 推理の手帳（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）：ゲームの上に重ねる紙の手帳。スマホでも読める字の大きさ */
+  #nb-btn { position: fixed; z-index: 45; left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 46px); padding: 7px 14px; border-radius: 16px; background: rgba(43,32,22,.72); color: #f3e6c8; border: 1px solid rgba(232,196,122,.8); font: 600 14px/1 'Shippori Mincho B1', serif; letter-spacing: .12em; cursor: pointer; }
+  #nb-btn[hidden], #notebook[hidden] { display: none; }
+  #notebook { position: fixed; inset: 0; z-index: 70; background: rgba(12,9,6,.55); display: flex; align-items: center; justify-content: center; padding: max(10px, env(safe-area-inset-top)) 12px; }
+  #notebook .nb-page { width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: #f6efdf; color: #3a2c1e; border-radius: 6px; box-shadow: 0 8px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(120,90,50,.35); padding: 14px 18px 16px; font: 15px/1.7 'Klee One', 'Shippori Mincho B1', serif; }
+  #notebook .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(120,90,50,.4); padding-bottom: 6px; }
+  #notebook h2 { margin: 0; font-size: 17px; letter-spacing: .1em; } #notebook h3 { margin: 12px 0 4px; font-size: 13px; color: #7a5a36; letter-spacing: .12em; } #notebook .nb-q { margin: 8px 0 0; }
+  #notebook ul { list-style: none; margin: 0; padding: 0; } #notebook li { padding: 6px 8px; border-bottom: 1px dashed rgba(120,90,50,.3); } #notebook li b { display: block; font-size: 14px; } #notebook li span { font-size: 14px; color: #5a4632; } #notebook li.rest { color: #9a8468; font-size: 13px; }
+  #notebook .pick { cursor: pointer; border-radius: 4px; } #notebook .pick.on { background: rgba(201,162,94,.28); box-shadow: inset 3px 0 0 #b3743a; }
+  #notebook button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 14px; border: 1px solid rgba(120,90,50,.55); background: #fffaf0; color: #3a2c1e; cursor: pointer; }
+  #notebook button.go { background: #7a4e28; color: #fff6e6; border-color: #7a4e28; } #notebook button:disabled { opacity: .45; cursor: default; }
+  #notebook .nb-people { display: flex; flex-wrap: wrap; gap: 6px; } #notebook .nb-people button.on { background: #e9cf9a; border-color: #b3743a; }
+  #notebook .nb-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
   #act-btn.ready { border-color: rgba(232,196,122,.95); box-shadow: 0 0 0 2px rgba(232,196,122,.35), 0 0 14px rgba(232,196,122,.45); color: #fff3d6; } /* 向いている先に話せる人・調べる物がある（2026-11-29） */
   /* 親指の届く所のメニュー（スマホ・幅のせまい画面だけ。2026-11-26 学びノート題7：右上は片手で届かない） */
   #menu-btn { display: none; position: fixed; right: max(30px, calc(env(safe-area-inset-right) + 12px)); bottom: max(116px, calc(env(safe-area-inset-bottom) + 96px)); z-index: 40; width: 50px; height: 50px; border-radius: 50%; background: rgba(27,26,34,.5); border: 1px solid rgba(232,223,202,.45); color: #f3e6c4; font: 12px "Shippori Mincho B1", serif; padding: 0; transition: opacity .2s; }
