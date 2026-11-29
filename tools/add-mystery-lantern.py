@@ -44,7 +44,7 @@ d = J('data/dialogue.json'); L = d['lines']
 for k in [k for k in L if k.startswith('mystery.')]: del L[k]
 def put(k, lines): L['mystery.lantern.' + k] = {'lines': lines, **SRCNOTE}
 sentences = [x for x in re.findall('[^。『]*(?:『[^』]*』[^。『]*)*。', O['opening']) if x.strip() and '犯人捜し' not in x]  # 『』の中の。では切らない  # 「犯人捜しではない」は作り方の注意なので出さない
-put('opening', [{'text': s} for s in sentences] + [{'text': p} for p in O['premises']])
+put('opening', [{'text': s} for s in sentences])  # 前提の3行は話さず、手帳に書きこむだけ（2026-11-30 サニー「テキストが多くて面倒くさい」。前は始まりで5行読ませていた）
 put('look', [{'text': o['text']} for o in O['observations']])
 put('ledger', [{'text': '貸出帳（灯り）'}] + [{'text': row(r)} for r in O['ledger']])
 for t in O['testimony']: put('talk-' + ROLE[t['who']], [{'who': t['who'], 'text': l, 'npc': 'mys-lantern-' + ROLE[t['who']]} for l in t['lines']])

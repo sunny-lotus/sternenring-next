@@ -40,7 +40,14 @@ export function createNotebook({ cases, record, field, onChange }) {
     }
     const groups = Object.keys(KIND).map((k) => [k, s.found.filter((x) => (x.kind || 'look') === k)]).filter(([, a]) => a.length);
     const img = (/** @type {any} */ k) => (cur?.images?.[k] ? `<img class="nb-img" src="${esc(cur.images[k])}" alt="">` : ''); // 拡大の絵（手提げ灯など。形で手掛かりが分かる）
-    const body = groups.map(([k, a]) => `<h3>${KIND[/** @type {string} */ (k)]}</h3>${img(k)}<ul class="nb-clues">${/** @type {any[]} */ (a).map((x) => `<li><b>${esc(x.name)}</b><span>${markKeys(esc(x.text), cur?.keywords).replace(/\n/g, '<br>')}</span></li>`).join('')}</ul>`).join('');
+    // 読む量を減らす（2026-11-30 サニー「返し忘れた灯りはテキストが多くて面倒くさい」）：前提は名前を付けずに短い箇条書き、帳面は表、ほかは今まで通り。文は変えない
+    const mk = (/** @type {string} */ t) => markKeys(esc(t), cur?.keywords);
+    const part = (/** @type {string} */ k, /** @type {any[]} */ a) => {
+      if (k === 'premise') return `<ul class="nb-pre">${a.map((x) => `<li>${mk(x.text)}</li>`).join('')}</ul>`;
+      if (k === 'ledger') return a.map((x) => { const rows = String(x.text).split('\n').map((r) => r.split('　')); return `<table class="nb-ledger"><caption>${esc(x.name)}</caption><thead><tr><th>番号</th><th>借りた人</th><th>修理の記録</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0] || '')}</td><td>${esc(r[1] || '')}</td><td>${mk(r.slice(2).join('　').replace(/^修理：/, ''))}</td></tr>`).join('')}</tbody></table>`; }).join('');
+      return `<ul class="nb-clues">${a.map((x) => `<li><b>${esc(x.name)}</b><span>${mk(x.text).replace(/\n/g, '<br>')}</span></li>`).join('')}</ul>`;
+    };
+    const body = groups.map(([k, a]) => `<h3>${KIND[/** @type {string} */ (k)]}</h3>${img(k)}${part(/** @type {string} */ (k), /** @type {any[]} */ (a))}`).join('');
     const answered = cur.questions.slice(0, Math.max(0, s.step)).map((q) => `<li class="done">${esc(q.prompt)}　答えた</li>`).join('');
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
       (rest ? `<p class="nb-rest">まだ見つけていない手掛かりが、あと${rest}つ</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
