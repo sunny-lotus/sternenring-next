@@ -776,7 +776,8 @@
         "sw_boot_sign_landmark": "sw_boot_sign_landmark.webp",
         "sw_bench": "sw_bench.webp",
         "sw_table_chairs": "sw_table_chairs.webp",
-        "sw_travel_gear": "sw_travel_gear.webp"
+        "sw_travel_gear": "sw_travel_gear.webp",
+        "lantern-iron-wall": "lantern_iron_wall.webp"
       }
     },
     "paved": [
@@ -1044,6 +1045,30 @@
             "standH": 5.2,
             "zOffset": 0.27,
             "sw": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 18.155,
+            "y": 1,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.617,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 38.331,
+            "y": 1,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.264,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },

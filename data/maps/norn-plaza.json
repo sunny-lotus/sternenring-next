@@ -882,7 +882,8 @@
         "festival-banner": "festival_banner.webp",
         "flower-garland": "flower_garland.webp",
         "flag-string": "festival_flag_string.webp",
-        "lantern-iron": "lantern_iron_hanging.webp"
+        "lantern-iron": "lantern_iron_hanging.webp",
+        "lantern-iron-wall": "lantern_iron_wall.webp"
       }
     },
     "floor": "cobble",
@@ -1174,6 +1175,66 @@
             "prop": true,
             "solid": false,
             "festival": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 19.049,
+            "y": 2,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.195,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 28.209,
+            "y": 14,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.593,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 19.331,
+            "y": 20,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.264,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 5.331,
+            "y": 26,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.264,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 27.155,
+            "y": 26,
+            "w": 0.5,
+            "h": 4,
+            "standH": 2.617,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },
@@ -1639,6 +1700,66 @@
             "prop": true,
             "solid": false,
             "festival": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 45.581,
+            "y": 3,
+            "w": 0.5,
+            "h": 3,
+            "standH": 2.791,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 4.049,
+            "y": 21,
+            "w": 0.5,
+            "h": 3,
+            "standH": 2.195,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 43.262,
+            "y": 21,
+            "w": 0.5,
+            "h": 3,
+            "standH": 2.72,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 5.331,
+            "y": 33,
+            "w": 0.5,
+            "h": 3,
+            "standH": 2.264,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 29.581,
+            "y": 33,
+            "w": 0.5,
+            "h": 3,
+            "standH": 2.791,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },
