@@ -424,7 +424,8 @@ async function boot() {
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
     const closedEv = field.state.message?.event || '';
     field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel();
-    if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } // 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true;
+    if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } /* 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） */
+    chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
   msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
