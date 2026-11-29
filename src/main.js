@@ -9,7 +9,7 @@ import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
 import { createPaperStage } from './render/paper-stage.js';
 import { createThreeStage, RIFFLE } from './render/three-stage.js';
-import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad } from './ui/controls.js';
+import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
@@ -530,6 +530,7 @@ async function boot() {
   // エンカウントの演出（2026-11-22 作者「エンカウントの演出もっとかっこよく」）：白い光と画面のゆれ → フィールドがぐっと寄って色があせる
   // → 金の魔法陣が回りながら広がる → 真ん中から金のひびが走る → 黒い破片が四方から飛びこんで画面をおおう → 戦闘へ（約1.4秒）
   const encounterFx = () => {
+    rumble({ duration: 220, strong: 0.6, weak: 0.8 }); // パッドで遊んでいれば、出会った瞬間に短くふるえる（2026-11-30）
     const fx = document.createElement('div'); fx.id = 'enc-fx';
     const ticks = Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180, r1 = i % 3 ? 78 : 72; return `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 86).toFixed(1)}" y2="${(Math.sin(a) * 86).toFixed(1)}"/>`; }).join('');
     const cracks = ['50,50 38,30 30,12 22,0', '50,50 66,36 80,30 100,18', '50,50 72,58 88,74 100,82', '50,50 54,72 46,88 50,100', '50,50 30,62 14,60 0,72', '50,50 26,44 10,36 0,30', '50,50 58,24 64,8 70,0', '50,50 40,78 28,92 22,100']

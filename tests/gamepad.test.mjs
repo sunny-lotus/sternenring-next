@@ -33,3 +33,11 @@ test('メニューや戦闘（別ページ）が開いている間は何も流�
   cur = pad([14]); g.step(0); assert.deepEqual(log, ['keydown:ArrowLeft']); log.length = 0;
   inner = true; cur = pad([14, 0, 9]); g.step(16); assert.deepEqual(log.sort(), ['keyup:ArrowLeft']);
 });
+
+test('ふるわせる：ふるえる仕組みのあるパッドだけ、一度ずつ。無い・空きの所は飛ばす', async () => {
+  const { rumble } = await import('../src/ui/controls.js');
+  const calls = []; const act = { playEffect: (type, o) => { calls.push([type, o.duration]); return Promise.resolve('complete'); } };
+  assert.equal(rumble({ duration: 200 }, () => [null, { vibrationActuator: act }, { buttons: [] }]), 1);
+  assert.deepEqual(calls, [['dual-rumble', 200]]);
+  assert.equal(rumble({}, () => []), 0);
+});

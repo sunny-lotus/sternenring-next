@@ -211,3 +211,17 @@ export function bindGamepad(o = {}) {
   if (getPads().some(Boolean)) start();
   return { step, start };
 }
+
+/**
+ * つないでいるゲームパッドを、短くふるわせる（2026-11-30 自動改善：敵に出会ったとき）。
+ * ふるえる仕組み（vibrationActuator）の無いパッド・ブラウザでは何もしない。パッドを触っていない人（キーボード・スマホ）にはふるえない。
+ * @param {{ duration?: number, strong?: number, weak?: number }} [o] @param {() => any[]} [getPads]
+ */
+export function rumble(o = {}, getPads = () => (typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()] : [])) {
+  let n = 0;
+  for (const gp of getPads()) {
+    const act = gp?.vibrationActuator; if (!act?.playEffect) continue;
+    try { const p = act.playEffect('dual-rumble', { startDelay: 0, duration: o.duration ?? 180, strongMagnitude: o.strong ?? 0.5, weakMagnitude: o.weak ?? 0.7 }); p?.catch?.(() => {}); n++; } catch { /* ふるえなくてもよい */ }
+  }
+  return n;
+}
