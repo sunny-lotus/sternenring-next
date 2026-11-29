@@ -330,8 +330,8 @@
       "shared_bed": "district/shared_bed.webp",
       "shared_chest": "district/shared_chest.webp",
       "clothes_rail": "district/clothes_rail.webp",
-      "winDay": "district/window_town_day.webp",
-      "winNight": "district/window_town_night.webp",
+      "winDay": "district/window_town_upper_day.webp",
+      "winNight": "district/window_town_upper_night.webp",
       "winWood": "district/mat_wood_window_frame.webp"
     },
     "windowView": {},
