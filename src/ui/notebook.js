@@ -77,7 +77,7 @@ export function createNotebook({ cases, record, field, onChange }) {
   }, true);
   /** 毎コマ：調べている途中の事件があるときだけ「手帳」を出す。結末を読み終えたら、結びの選択を開く */
   function sync() {
-    const free = box.hidden && !field.state.message;
+    const free = box.hidden && !field.state.message && !document.body.classList.contains('intro'); // 表紙・始まりの演出のあいだは開かない（2026-11-30：結末の途中で閉じて読み直すと、表紙の上に結びの選択が出ていた）
     const show = free && activeCases(cases, record.flags).length > 0; if (btn.hidden === show) btn.hidden = !show;
     if (free && pendingLast(cases, record.flags).length) open();
   }
