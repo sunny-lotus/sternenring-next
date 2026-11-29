@@ -17,8 +17,8 @@
   },
   "collision": [
     "############",
-    "########...#",
-    "#..........#",
+    "###...##...D",
+    "D..........#",
     "##.........#",
     "#......###.#",
     "#..........#",
@@ -46,6 +46,38 @@
           "x": 27,
           "y": 5,
           "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "fam-1",
+      "x": 11,
+      "y": 1,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-sw-02-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "fam-2",
+      "x": 0,
+      "y": 2,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-sw-02-fam2",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 2,
+          "dir": "left"
         }
       }
     }
@@ -312,14 +344,6 @@
             "standH": 0.432
           },
           {
-            "asset": "placeholder:furn-shared_bed",
-            "x": 3,
-            "y": 1,
-            "w": 3,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
             "asset": "placeholder:furn-shared_table_chairs",
             "x": 7,
             "y": 4,
@@ -354,5 +378,6 @@
         "items": []
       }
     ]
-  }
+  },
+  "famBedEvents": []
 }

@@ -17,7 +17,7 @@
   },
   "collision": [
     "############",
-    "########...#",
+    "###...##...D",
     "#..........#",
     "##.........#",
     "#......###.#",
@@ -46,6 +46,22 @@
           "x": 17,
           "y": 5,
           "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "fam-1",
+      "x": 11,
+      "y": 1,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-so-02-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
         }
       }
     }
@@ -312,14 +328,6 @@
             "standH": 0.432
           },
           {
-            "asset": "placeholder:furn-shared_bed",
-            "x": 3,
-            "y": 1,
-            "w": 3,
-            "h": 1,
-            "standH": 1.2
-          },
-          {
             "asset": "placeholder:furn-shared_table_chairs",
             "x": 7,
             "y": 4,
@@ -354,5 +362,6 @@
         "items": []
       }
     ]
-  }
+  },
+  "famBedEvents": []
 }

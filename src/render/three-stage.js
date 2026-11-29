@@ -1610,7 +1610,7 @@ export function createThreeStage(canvasEl, assets) {
     const room = new THREE.SpotLight(0xffd9a8, 60 * S * S, 40 * S, 0.55, 0.7, 1.6); room.position.set(W / 2 - 2 * S, 9 * S, H + 10 * S); room.target.position.set(W / 2, HT / 2, H); root.add(room, room.target);
     root.add(dungeon ? new THREE.AmbientLight(0x4a5478, 0.5) : home ? new THREE.AmbientLight(0xfff2e2, 0.7) : new THREE.AmbientLight(0x5a4030, 0.3)); // 建物の中は暖かく暗めに
     { const shelfL = new THREE.PointLight(0xffc890, 30 * S, 14 * S, 1.4); shelfL.position.set(W / 2, HT * 0.55, H + 3 * S); root.add(shelfL); } // 額縁と本棚を前から照らす（2026-11-22 作者「客室もブックヌックぽく」：本棚が暗くて見えなかった）
-    if (map.heights) buildLevels(W, H);
+    if (map.heights || map.stage?.look === 'home') buildLevels(W, H); // 2026-11-29 家・店の部屋も（高さが無くても、左・右・奥の壁の扉を描く）
     // 仮の客（地図の stage.npcs）：sit＝卓の奥の椅子に座る（下半身は卓の天板にかくれるよう、座面の高さまで沈める）、stand＝立つ。
     // 絵はいつもカメラのほうを向く（キャラと同じ）。ぶつからない（仮）
     for (const n of map.stage?.npcs || []) {
@@ -1966,14 +1966,21 @@ export function createThreeStage(canvasEl, assets) {
         const dm = box(1.0, 2.1, 0.12, 0.5, 1.05, 0, backWallDoor); pv.add(dm); const kn = box(0.09, 0.09, 0.08, 0.82, 1.0, 0.1, knob); pv.add(kn);
         innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: -1 });
         box(1.2, 0.14, 0.18, cx, Y + 2.15, 0.1, frameM2); for (const dx of [-0.55, 0.55]) box(0.12, 2.2, 0.18, cx + dx, Y + 1.1, 0.1, frameM2);
-      } else if (e.x === 0 && heightOf(map, 0, e.y) > 0) { // 左の壁の扉（回廊の高さ。2026-11-22 作者「左壁沿いにも部屋を」）
+      } else if (e.x === 0 && e.y < map.height - 1) { // 左の壁の扉（回廊の高さ。2026-11-22 作者「左壁沿いにも部屋を」。2026-11-29 1階の左の壁の扉も：店の作業室・家族の部屋）
         const Y = heightOf(map, 0, e.y) * HU, cz = e.y + 0.5;
         box(0.02, 2.1, 1.0, 0.015, Y + 1.05, cz, darkM);
         const pv = new THREE.Group(); pv.position.set(0.08, Y, cz + 0.5); root.add(pv); // ちょうつがいは手前の側
         const dm = box(0.12, 2.1, 1.0, 0, 1.05, -0.5, leftWallDoor); pv.add(dm); const kn = box(0.08, 0.09, 0.09, 0.1, 1.0, -0.82, knob); pv.add(kn);
         innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: -1 });
         box(0.18, 0.14, 1.2, 0.1, Y + 2.15, cz, frameM2); for (const dz of [-0.55, 0.55]) box(0.18, 2.2, 0.12, 0.1, Y + 1.1, cz + dz, frameM2);
-        box(1, 0.28, 1, 0.5, Y - 0.14, cz); // 扉の下の床
+        if (Y > 0) box(1, 0.28, 1, 0.5, Y - 0.14, cz); // 扉の下の床（回廊の高さのとき）
+      } else if (e.x === map.width - 1 && e.y > 0 && e.y < map.height - 1) { // 右の壁の扉（2026-11-29：店の作業室・銀鹿亭の台所・家族の部屋）。左の壁の扉を左右に移した形（ちょうつがいは手前、部屋の側へ開く）
+        const Y = heightOf(map, e.x, e.y) * HU, cz = e.y + 0.5, WX = map.width;
+        box(0.02, 2.1, 1.0, WX - 0.015, Y + 1.05, cz, darkM);
+        const pv = new THREE.Group(); pv.position.set(WX - 0.08, Y, cz + 0.5); root.add(pv);
+        const dm = box(0.12, 2.1, 1.0, 0, 1.05, -0.5, [doorBackM, doorM, edgeM, edgeM, edgeM, edgeM]); pv.add(dm); const kn = box(0.08, 0.09, 0.09, -0.1, 1.0, -0.82, knob); pv.add(kn);
+        innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: 1 });
+        box(0.18, 0.14, 1.2, WX - 0.1, Y + 2.15, cz, frameM2); for (const dz of [-0.55, 0.55]) box(0.18, 2.2, 0.12, WX - 0.1, Y + 1.1, cz + dz, frameM2);
       }
     }
   }

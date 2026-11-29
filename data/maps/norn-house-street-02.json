@@ -17,8 +17,8 @@
   },
   "collision": [
     "##########",
-    "####.#.###",
-    "####...###",
+    "####.#...D",
+    "####.....#",
     "#...##...#",
     "##..##...#",
     "#........#",
@@ -46,6 +46,22 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "fam-1",
+      "x": 9,
+      "y": 1,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-street-02-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
     }
   ],
   "spawns": {
@@ -64,17 +80,6 @@
       "pages": [
         {
           "dialogue": "life.house02-hearth"
-        }
-      ]
-    },
-    {
-      "id": "life-house02-bed",
-      "x": 8,
-      "y": 2,
-      "trigger": "examine",
-      "pages": [
-        {
-          "dialogue": "life.house02-bed"
         }
       ]
     },
@@ -274,14 +279,6 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:bed",
-            "x": 7,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 1
-          },
-          {
             "asset": "tiles.pipoya-town",
             "region": "table",
             "x": 4,
@@ -333,5 +330,18 @@
         ]
       }
     ]
-  }
+  },
+  "famBedEvents": [
+    {
+      "id": "life-house02-bed",
+      "x": 8,
+      "y": 2,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house02-bed"
+        }
+      ]
+    }
+  ]
 }

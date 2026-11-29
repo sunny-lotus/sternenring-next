@@ -1,0 +1,303 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "norn-house-street-02-fam1",
+  "title": "ノルン・家の中・寝間（仮・無人）",
+  "kind": "interior",
+  "footsteps": "wood",
+  "status": "provisional",
+  "provenance": "2026-11-29 tools/add-family-rooms.cjs：シナリオ室 家族構成に合わせた住居内装_v02 の S03（オットー）の「寝室」。人は置かない",
+  "width": 8,
+  "height": 6,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "########",
+    "#.####.#",
+    "D......#",
+    "#......#",
+    "#......#",
+    "########"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "door",
+      "x": 0,
+      "y": 2,
+      "dir": "left",
+      "effect": "nook-out",
+      "to": {
+        "map": "norn-house-street-02",
+        "exit": "fam-1",
+        "arrive": {
+          "x": 8,
+          "y": 1,
+          "dir": "left"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 1,
+      "y": 2,
+      "dir": "right"
+    }
+  },
+  "events": [
+    {
+      "id": "life-house02-bed",
+      "x": 3,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house02-bed"
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "look": "home",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "textures": {
+      "note": "民家（仮）：床・壁・天井・敷物・寝台・食卓・食器棚・干した香草・鍋は内装_民家_v01。ほかは銀鹿亭の絵",
+      "base": "assets/interiors/",
+      "floor": "home/floor_home.webp",
+      "wall": "home/wall_home.webp",
+      "ceiling": "home/ceiling_home.webp",
+      "brick": "silver-deer/brick.webp",
+      "window": "silver-deer/window.webp",
+      "tabletop": "silver-deer/tabletop.webp",
+      "counter": "silver-deer/counter.webp",
+      "blanket": "silver-deer/blanket.webp",
+      "door": "silver-deer/door.webp",
+      "wood": "silver-deer/wood_side.webp",
+      "wainscot": "silver-deer/wainscot.webp",
+      "linen": "silver-deer/linen.webp",
+      "rug": "district/shared_rug.webp",
+      "barrels": "silver-deer/barrels.webp",
+      "bottles": "silver-deer/bottles.webp",
+      "mugs": "silver-deer/mugs.webp",
+      "candle": "silver-deer/candle.webp",
+      "lampHanging": "silver-deer/lamp_hanging.webp",
+      "lampWall": "silver-deer/lamp_wall.webp",
+      "flame": "silver-deer/hearth_flame.webp",
+      "logs": "silver-deer/hearth_logs.webp",
+      "bedHome": "home/bed_home.webp",
+      "tableHome": "home/table_home.webp",
+      "cupboard": "home/cupboard.webp",
+      "herbs": "home/herbs_hanging.webp",
+      "pot": "home/hearth_pot.webp",
+      "chest": "home/chest.webp",
+      "washTub": "home/wash_tub.webp",
+      "cuts": {
+        "rug": [
+          [
+            0,
+            0,
+            511,
+            261
+          ],
+          512,
+          262
+        ],
+        "bedHome": [
+          [
+            0,
+            0,
+            767,
+            302
+          ],
+          768,
+          303
+        ],
+        "tableHome": [
+          [
+            0,
+            0,
+            767,
+            336
+          ],
+          768,
+          337
+        ],
+        "cupboard": [
+          [
+            0,
+            0,
+            433,
+            767
+          ],
+          434,
+          768
+        ],
+        "herbs": [
+          [
+            0,
+            0,
+            612,
+            281
+          ],
+          613,
+          282
+        ],
+        "pot": [
+          [
+            0,
+            0,
+            287,
+            724
+          ],
+          288,
+          725
+        ],
+        "chest": [
+          [
+            0,
+            0,
+            714,
+            196
+          ],
+          715,
+          197
+        ],
+        "washTub": [
+          [
+            0,
+            0,
+            664,
+            294
+          ],
+          665,
+          295
+        ],
+        "shared_bed": [
+          [
+            0,
+            0,
+            511,
+            201
+          ],
+          512,
+          202
+        ],
+        "shared_chest": [
+          [
+            0,
+            0,
+            511,
+            140
+          ],
+          512,
+          141
+        ],
+        "shared_rug": [
+          [
+            0,
+            0,
+            511,
+            261
+          ],
+          512,
+          262
+        ]
+      },
+      "shared_bed": "district/shared_bed.webp",
+      "shared_chest": "district/shared_chest.webp",
+      "shared_rug": "district/shared_rug.webp"
+    },
+    "backWindows": false,
+    "orbs": {
+      "count": 8,
+      "alpha": 0.85,
+      "color": [
+        1,
+        0.92,
+        0.72
+      ],
+      "size": 0.95,
+      "note": "宿の中：暖炉の火の粉のような、暖かい粒（仮）。2026-11-23 作者「オーブの量を増やして」：暖かい壁に溶けて見えなかったので、濃く大きく少し白く"
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": [
+          {
+            "asset": "placeholder:rug",
+            "x": 2,
+            "y": 3,
+            "w": 3,
+            "h": 1,
+            "standH": 0.05
+          }
+        ]
+      },
+      {
+        "band": "mid",
+        "items": [
+          {
+            "asset": "placeholder:furn-shared_bed",
+            "x": 2,
+            "y": 1,
+            "w": 3,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.72
+          }
+        ]
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ],
+    "npcs": [
+      {
+        "x": 6.13,
+        "z": 4,
+        "pose": "sit",
+        "noChair": true,
+        "facing": "left",
+        "sprite": "mob01",
+        "life": true,
+        "note": "2026-11-25 サニー「民家でも座らせて」：食卓に座る住人（仮・status provisional）",
+        "pages": [
+          {
+            "dialogue": "life.seated.home"
+          }
+        ]
+      }
+    ]
+  }
+}

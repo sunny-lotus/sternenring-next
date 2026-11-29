@@ -17,8 +17,8 @@
   },
   "collision": [
     "########",
-    "####..##",
-    "###....#",
+    "D..#..##",
+    "#......#",
     "#..##..#",
     "##.##.##",
     "#......#",
@@ -46,6 +46,22 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "fam-1",
+      "x": 0,
+      "y": 1,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-street-03-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 2,
+          "dir": "left"
+        }
+      }
     }
   ],
   "spawns": {
@@ -56,17 +72,6 @@
     }
   },
   "events": [
-    {
-      "id": "life-house03-bed",
-      "x": 2,
-      "y": 2,
-      "trigger": "examine",
-      "pages": [
-        {
-          "dialogue": "life.house03-bed"
-        }
-      ]
-    },
     {
       "id": "life-house03-barrel",
       "x": 6,
@@ -265,14 +270,6 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:bed",
-            "x": 1,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 1
-          },
-          {
             "asset": "placeholder:barrels",
             "x": 6,
             "y": 1,
@@ -323,5 +320,18 @@
         "items": []
       }
     ]
-  }
+  },
+  "famBedEvents": [
+    {
+      "id": "life-house03-bed",
+      "x": 2,
+      "y": 2,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-bed"
+        }
+      ]
+    }
+  ]
 }

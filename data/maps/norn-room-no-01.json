@@ -17,7 +17,7 @@
   },
   "collision": [
     "############",
-    "#########..#",
+    "D..######..D",
     "#..........#",
     "#..........#",
     "#......###.#",
@@ -46,6 +46,38 @@
           "x": 6,
           "y": 6,
           "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "fam-1",
+      "x": 0,
+      "y": 1,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-no-01-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 2,
+          "dir": "left"
+        }
+      }
+    },
+    {
+      "id": "fam-2",
+      "x": 11,
+      "y": 1,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-no-01-fam2",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
         }
       }
     }
@@ -293,14 +325,6 @@
             "standH": 1.44
           },
           {
-            "asset": "placeholder:furn-child_bed",
-            "x": 1,
-            "y": 1,
-            "w": 2,
-            "h": 1,
-            "standH": 0.84
-          },
-          {
             "asset": "placeholder:furn-toys_chest",
             "x": 3,
             "y": 1,
@@ -335,5 +359,6 @@
         "items": []
       }
     ]
-  }
+  },
+  "famBedEvents": []
 }

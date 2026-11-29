@@ -16,10 +16,10 @@
     "D": "door"
   },
   "collision": [
-    "#########",
-    "####.####",
-    "###..####",
-    "#..##...#",
+    "##D######",
+    "D..#.####",
+    "#....####",
+    "#..##...D",
     "#..##..##",
     "#.......#",
     "####D####"
@@ -46,6 +46,54 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "fam-1",
+      "x": 0,
+      "y": 1,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-13-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 2,
+          "dir": "left"
+        }
+      }
+    },
+    {
+      "id": "fam-2",
+      "x": 8,
+      "y": 3,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-13-fam2",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "fam-3",
+      "x": 2,
+      "y": 0,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-13-fam3",
+        "exit": "door",
+        "arrive": {
+          "x": 4,
+          "y": 4,
+          "dir": "up"
+        }
+      }
     }
   ],
   "spawns": {
@@ -64,17 +112,6 @@
       "pages": [
         {
           "dialogue": "life.house16-hearth"
-        }
-      ]
-    },
-    {
-      "id": "life-house16-bed",
-      "x": 2,
-      "y": 2,
-      "trigger": "examine",
-      "pages": [
-        {
-          "dialogue": "life.house16-bed"
         }
       ]
     },
@@ -274,14 +311,6 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:bed",
-            "x": 1,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 1
-          },
-          {
             "asset": "tiles.pipoya-town",
             "region": "table",
             "x": 3,
@@ -341,6 +370,19 @@
               "life.house16-resident": true
             }
           }
+        }
+      ]
+    }
+  ],
+  "famBedEvents": [
+    {
+      "id": "life-house16-bed",
+      "x": 2,
+      "y": 2,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house16-bed"
         }
       ]
     }

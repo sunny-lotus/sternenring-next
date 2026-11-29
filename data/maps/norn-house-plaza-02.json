@@ -17,10 +17,10 @@
   },
   "collision": [
     "#######",
-    "###.###",
-    "#...###",
+    "###...D",
+    "D.....#",
     "#.##..#",
-    "#.##..#",
+    "#.##..D",
     "#.....#",
     "###D###"
   ],
@@ -46,6 +46,54 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "fam-1",
+      "x": 6,
+      "y": 1,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-02-fam1",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "fam-2",
+      "x": 0,
+      "y": 2,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-02-fam2",
+        "exit": "door",
+        "arrive": {
+          "x": 6,
+          "y": 2,
+          "dir": "left"
+        }
+      }
+    },
+    {
+      "id": "fam-3",
+      "x": 6,
+      "y": 4,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-house-plaza-02-fam3",
+        "exit": "door",
+        "arrive": {
+          "x": 1,
+          "y": 2,
+          "dir": "right"
+        }
+      }
     }
   ],
   "spawns": {
@@ -56,17 +104,6 @@
     }
   },
   "events": [
-    {
-      "id": "life-house05-bed",
-      "x": 5,
-      "y": 2,
-      "trigger": "examine",
-      "pages": [
-        {
-          "dialogue": "life.house05-bed"
-        }
-      ]
-    },
     {
       "id": "life-house05-barrel",
       "x": 1,
@@ -254,14 +291,6 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:bed",
-            "x": 4,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 1
-          },
-          {
             "asset": "placeholder:barrels",
             "x": 1,
             "y": 1,
@@ -313,5 +342,18 @@
         ]
       }
     ]
-  }
+  },
+  "famBedEvents": [
+    {
+      "id": "life-house05-bed",
+      "x": 5,
+      "y": 2,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house05-bed"
+        }
+      ]
+    }
+  ]
 }
