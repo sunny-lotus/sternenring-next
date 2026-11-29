@@ -25,3 +25,13 @@ test('記録を消さないで（persist）：すでに・許された・断ら�
   assert.equal(await askPersist(nav(false, true, 'Mozilla/5.0 Firefox/130.0')), 'skip');
   assert.equal(await askPersist({ userAgent: 'x' }), 'skip');
 });
+
+test('記録の写し：この遊びの記録だけ戻せる。壊れた・別のファイルは理由つきで断る。名前は日時入り', async () => {
+  const { checkImport, exportName } = await import('../src/save.js');
+  const { createRecord, serializeRecord } = await import('../src/core/record.js');
+  const r = createRecord(); r.flags['mys.lantern.open'] = true; r.store['sr-gold'] = '120';
+  const ok = checkImport(serializeRecord(r)); assert.ok(ok.ok); assert.equal(ok.rec.flags['mys.lantern.open'], true); assert.equal(ok.rec.store['sr-gold'], '120');
+  assert.equal(checkImport('{').ok, false);
+  assert.equal(checkImport('{"hello":1}').ok, false);
+  assert.match(exportName(new Date(2026, 10, 30, 7, 5)), /^sternenring-kiroku-20261130-0705\.json$/);
+});

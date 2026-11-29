@@ -58,3 +58,21 @@ export async function askPersist(nav = globalThis.navigator) {
     return (await st.persist()) ? 'granted' : 'denied';
   } catch { return 'skip'; }
 }
+
+/**
+ * 記録の写し（ファイル）を読めるか確かめる（2026-11-30 自動改善：写しを保存・写しから戻す）。
+ * 形がちがう・壊れている・この遊びの記録でないときは ok:false と、遊ぶ人に見せる理由。
+ * @param {string} text @returns {{ ok: true, rec: import('./core/record.js').AdventureRecord } | { ok: false, why: string }}
+ */
+export function checkImport(text) {
+  let o; try { o = JSON.parse(text); } catch { return { ok: false, why: '写しのファイルが読めませんでした（壊れているか、別のファイルです）' }; }
+  const rec = parseRecord(text);
+  if (!o || rec.format !== o.format || rec.version !== o.version) return { ok: false, why: 'この遊びの記録の写しではありません' };
+  return { ok: true, rec };
+}
+
+/** 写しのファイルの名前（日時入り） @param {Date} [d] */
+export function exportName(d = new Date()) {
+  const p = (/** @type {number} */ n) => String(n).padStart(2, '0');
+  return `sternenring-kiroku-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+}

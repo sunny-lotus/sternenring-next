@@ -2060,6 +2060,25 @@
       lg.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-backlog' }, location.origin); } catch (e) {} });
       row.appendChild(lg); side.appendChild(row);
     })();
+    (function () { // 冒険の記録の写し（2026-11-30 自動改善）：設定に「写しを保存」「写しから戻す」。iPhone で保存が消えたとき・別の端末へ移すとき用。読み書きはフィールド（親）が行う
+      var body = document.querySelector("#pg-settings .mbody"), snd = body && body.querySelector("[data-snd]"); if (!body || !snd || document.getElementById("saveCopy")) return;
+      var h = document.createElement("h3"); h.textContent = "冒険の記録の写し";
+      var row = document.createElement("div"); row.className = "row"; row.id = "saveCopy";
+      row.innerHTML = "<button class=\"btn\" type=\"button\" data-nav data-copy=\"out\">写しを保存（ファイル）</button><button class=\"btn\" type=\"button\" data-nav data-copy=\"in\">写しから戻す</button><input type=\"file\" accept=\"application/json,.json\" hidden>";
+      var note = document.createElement("div"); note.className = "small"; note.textContent = "ブラウザの保存が消えたときや、別の端末へ移すときに。戻すと、いまの記録は写しの中身に入れかわる。";
+      var after = snd.closest(".row"); after.after(h, row, note);
+      var file = row.querySelector("input");
+      row.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return;
+        if (b.getAttribute("data-copy") === "out") { try { parent.postMessage({ type: "sr-save-export" }, location.origin); } catch (er) {} }
+        else file.click();
+      });
+      file.addEventListener("change", function () {
+        var f = file.files && file.files[0]; file.value = ""; if (!f) return;
+        if (!confirm("写し（" + f.name + "）の記録に入れかえます。いまの記録は消えます。よろしいですか？")) return;
+        f.text().then(function (t) { try { parent.postMessage({ type: "sr-save-import", text: t }, location.origin); } catch (er) {} });
+      });
+    })();
     // 開発者の窓（2026-11-22 作者「開発者メニューは画面の様子を見ながら確認したいから半透明のウィンドウで」）：うしろのフィールドが見えるよう、ページの地を半透明に
     if (fpage === 'fdev') { document.body.classList.add('fdev-win'); var fw = document.createElement('style'); fw.textContent = 'html,body{background:transparent!important}body.fdev-win #title,body.fdev-win #title::before,body.fdev-win #title::after{background:transparent!important}body.fdev-win .mpage{background:rgba(16,12,10,.72)!important;border-radius:10px}body.fdev-win .mpage::before{inset:4px}body.fdev-win .mpage .mbody,body.fdev-win .mpage .mhead{background:none!important}body.fdev-win #pg-fdev .mback{display:none}'; document.head.appendChild(fw); setTimeout(function () { goPage('fdev'); try { parent.postMessage({ type: 'sr-field-ready' }, location.origin); } catch (e) {} }, 0); }
     var fst = document.createElement('style'); fst.textContent = 'body.field-page .mpage{padding-left:max(12px,1.5vw)!important;padding-right:max(12px,1.5vw)!important}body.field-page .rpg-party>.rpm{flex:1 1 0;max-height:150px}body.field-page .fm-measure .rpg-party>.rpm{flex:none}body.field-page #title{perspective:1800px}body.field-page .mpage.pg-turn{transform-origin:0 50%;animation:fpturn .5s cubic-bezier(.2,.8,.25,1) both}@keyframes fpturn{from{transform:rotateY(-80deg);filter:brightness(.45)}to{transform:none;filter:none}}body.field-page .mpage.pg-turn-back{transform-origin:100% 50%;animation:fpturnb .5s cubic-bezier(.2,.8,.25,1) both}@keyframes fpturnb{from{transform:rotateY(80deg);filter:brightness(.45)}to{transform:none;filter:none}}'; document.head.appendChild(fst);   // 横の上限（1200px）をはずし、一覧の行は残りの高さまでのびる
