@@ -43,6 +43,7 @@ export function createNotebook({ cases, record, field, onChange }) {
   }
   btn.addEventListener('click', () => { btn.blur(); open(); });
   box.addEventListener('click', (e) => {
+    if (e.target === box) { close(); return; } // 手帳のまわり（暗い所）を押すと閉じる（スマホ）
     const t = /** @type {HTMLElement} */ (e.target).closest('button, li[data-clue]'); if (!t) return;
     const nb = t.getAttribute('data-nb');
     if (nb === 'close') close(); else if (nb === 'answer') { answering = true; draw(); } else if (nb === 'back') { answering = false; draw(); } else if (nb === 'judge') submit();
