@@ -1829,6 +1829,18 @@ body.field-page .bk-side .skc-l{background:rgba(255,250,235,.55);border-color:rg
 body.field-page .bk-side .skc-l.got{background:rgba(80,150,90,.14);border-color:#5f9a68}body.field-page .bk-side .skc-l.got .lt{color:#2f6b3a}
 body.field-page .bk-side .skc-l .ck{border-color:rgba(110,74,36,.55)}
 body.field-page .bk-side .skc-l .xb2{background:rgba(110,74,36,.15)}
+/* 技の書のツリーを広く（2026-11-29 サニー「ツリーは枠がもっと広いと見やすい」・provisional）
+   右の説明を少しせまく（38%→32%）、ツリーの上のボタンは窓の上に重ねて、窓を縦にも広く。「広げる」でツリーを横いっぱいに、説明は星を押したときだけ右に重ねる */
+.bk-main{position:relative}
+body.field-page .bk-side{flex-basis:32%}
+body.field-page .bk-left{position:relative}
+body.field-page .bk-left .t3bar{position:absolute;left:8px;top:8px;right:8px;z-index:3;pointer-events:none;flex-wrap:wrap}
+body.field-page .bk-left .t3bar .btn{pointer-events:auto;opacity:.92}
+body.field-page .bk-left .cbox{flex:1}
+.bk-main.wide .bk-left{flex:1 1 100%}
+.bk-main.wide .bk-side{display:none}
+.bk-main.wide.haspick .bk-side{display:flex;position:absolute;right:8px;top:8px;bottom:8px;width:min(40%,340px);z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.skc-x{margin-left:auto}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -1967,7 +1979,8 @@ body.field-page .bk-side .skc-l .xb2{background:rgba(110,74,36,.15)}
     <li><b>技の枠の色</b>：赤＝攻撃、青＝守備、緑＝回復・補助。</li>
     <li><b>緊張感あり</b>：相手は自分の番で力を溜め、次の番に大技を撃つ（帯に「溜め」「大技」と出る）。溜めているあいだはスキだらけで、ブレイクゲージが1.5倍削れる（弱点と重なって3倍）。溜め中か大技の前にブレイクさせれば止まる。止められないなら、大技の前に防御しておく（防御は次の自分の番まで続く）。味方はブレイクゲージが満タンでも攻撃の半分は受ける（前は4分の1）。敵はブレイク前はHPがあまり削れず（ブレイクゲージを削っても半分まで）、<b>ブレイク中は2倍</b>。ブレイクしてからブーストで叩くのが基本。ボス級はHPが多く（2.5倍）、ブレイク1回では倒しきれない。ボス級にかかる状態は半分の番で解ける。ボス級は<b>弱点の状態が付いていないとブレイクゲージが4割しか削れない</b>（付いていれば2倍）。ボス級のブレイクゲージは3倍あるので、弱点を付け直しながら何ターンかかけて崩す。ボス戦では仲間が倒れることもある。セレナの<b>蘇生</b>（HP40%で起こす）や、だれでも持てる<b>気付け</b>（25%）で立て直す。「自動で進める」で味方もおまかせで動き続ける。</li>
     <li>操作：マウス・タッチ・キーボード（矢印で選ぶ、Enterで決定、Escで戻る、Q/Eでキャラ切替、Cで交代）・コントローラー（十字キー、A決定、B戻る、L/Rキャラ切替、X交代、STARTで行動開始）。</li>
-    <li><b>メニューの開き方</b>：パソコンでは、町を歩いているときに Tab か M で開く。もう一度押すと閉じる。スマホでは、右下の紙の角をめくるか、「メニュー」のボタンを押す。</li>
+    <li><b>メニューの開き方</b>：パソコンでは、町を歩いているときに Tab か M で開く。もう一度押すと閉じる。スマホでは、右下の紙の角をめくるか、「メニュー」のボタンを押す。メニューの中では、右へなでるとひとつ前のページへ戻る（いちばん上では閉じる）。</li>
+    <li><b>スマホの町の歩き方</b>：画面の左半分をなぞって歩く（左を1回タップしてすぐなぞると走る）。<b>右側をタップ</b>すると、目の前を調べる・人と話す。会話はどこをタップしても次へ。</li>
   </ul>
   <p class="credit" style="font-size:11px;color:var(--sub);margin-top:10px">素材：敵イラスト JosephSeraph（opengameart.org, CC BY 3.0・切り出しと拡大の加工あり）／効果音 Little Robot Sound Factory（www.littlerobotsoundfactory.com, CC BY 3.0）・leohpaz（CC BY 4.0）・StarNinjas・rubberduck（CC0）。くわしくは audio/se/CREDITS.txt と img/enemies/CREDITS.txt</p>
     </div>
@@ -2002,9 +2015,9 @@ body.field-page .bk-side .skc-l .xb2{background:rgba(110,74,36,.15)}
 <script src="js/loadout.js?v=4455121"></script>
 <script src="js/sound.js?v=4455121"></script>
 <script src="js/fx.js?v=4455121"></script>
-<script src="js/tree3d.js?v=g1a"></script>
+<script src="js/tree3d.js?v=z2a"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=k2a"></script>
+<script src="js/ui.js?v=w2a"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

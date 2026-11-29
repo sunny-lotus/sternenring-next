@@ -19,6 +19,7 @@
 
   // ================= スキル編成 =================
   var lo = { who: 'N', set: null, open: true };
+  try { lo.wide = localStorage.getItem('sr-book-wide') === '1'; } catch (e) {}   // 広げたかどうかは、この端末に覚えておく
   var SYSCOL = { 構築: '#e8c372', 循環: '#6ed2c8', 観測: '#96a0ff', 干渉: '#eb7878' };
   // 技の札（2026-11-29 サニー「技の詳細が分かりづらい」「エクスペディション33を参考にして」・provisional）
   // 長い一文をやめて、ひと目で読める順に分ける：名前とMP → 種類の札 → 対象・連撃・威力・ブレイク削りの目盛り → 効果（1行ずつ） → 気をつけること（赤） → ことばの説明 → 覚え方（進み具合の帯）
@@ -111,7 +112,10 @@
     }).join('') + '</div><div class="row bk-era"><span class="small">時期</span>' + [1, 2, 3].map(function (n) {
       return '<button class="btn mini' + (era === n ? ' sel' : '') + '" data-nav data-lo="era" data-id="' + n + '">' + SR.eraName[n] + '</button>';
     }).join('') + '<span class="gold">' + SR.moneyHTML(G.gold()) + '</span></div></div>';
-    h += '<div class="bk-main">';
+    // 広げる（2026-11-29 サニー「ツリーは枠がもっと広いと見やすい」）：ツリーを横いっぱいに。星を押すと、説明は右に重ねて出す（閉じるで消える）
+    var wideBtn = '<button class="btn mini" data-nav data-lo="wide" data-id="' + (lo.wide ? '0' : '1') + '">' + (lo.wide ? 'もとの幅' : '広げる') + '</button>';
+    var unselBtn = lo.wide ? '<button class="btn mini skc-x" data-nav data-lo="unsel">閉じる</button>' : '';
+    h += '<div class="bk-main' + (lo.wide && (tab === 'common' || tab === 'link') ? ' wide' : '') + (lo.sel ? ' haspick' : '') + '">';
     if (tab === 'common') {
       // ---- 左：ツリー ----
       var SYS = SR.baseSystems, CW = 230, W = CW * SYS.length, HT = 360, H = 40 + HT + 56, pos = {};
@@ -155,18 +159,18 @@
       var v3 = lo.view !== '2d';
       h += '<div class="bk-left"><div class="row t3bar">' +
         (v3 ? '<button class="btn mini" data-nav data-lo="rot" data-id="-1">左へ回す</button><button class="btn mini" data-nav data-lo="rot" data-id="1">右へ回す</button><button class="btn mini" data-nav data-lo="zoom" data-id="1.25">大きく</button><button class="btn mini" data-nav data-lo="zoom" data-id="0.8">小さく</button>' : '') +
-        '<button class="btn mini" data-nav data-lo="view" data-id="' + (v3 ? '2d' : '3d') + '">' + (v3 ? '平面で見る' : '立体で見る') + '</button></div>' +
+        '<button class="btn mini" data-nav data-lo="view" data-id="' + (v3 ? '2d' : '3d') + '">' + (v3 ? '平面で見る' : '立体で見る') + '</button>' + wideBtn + '</div>' +
         (v3 ? '<div class="cbox t3"><canvas id="tree3d"></canvas></div>' : '<div class="cbox flat">' + svg + '</div>') + '</div>';
       // ---- 右：詳細・重点・本屋・一覧 ----
       var side = lo.side || 'detail';
       h += '<div class="bk-side"><div class="row stabs">' + [['detail', '詳細'], ['focus', '重点'], ['shop', '本屋'], ['list', '一覧']].map(function (b) {
         return '<button class="btn mini' + (side === b[0] ? ' sel' : '') + '" data-nav data-lo="side" data-id="' + b[0] + '">' + b[1] + '</button>';
-      }).join('') + '</div><div class="sbody">';
+      }).join('') + unselBtn + '</div><div class="sbody">';
       if (side === 'detail') {
         var sn = SR.ctreeNode(lo.sel);
         if (sn) {
           h += SR.skillCard(sn.id, id);   // 技の札（2026-11-29 エクスペディション33を参考に）
-        } else h += '<div class="small">ツリーの星を押すと、ここにくわしく出る。<br>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。</div>';
+        } else h += '<div class="small">ツリーの星を押すと、ここにくわしく出る。<br>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</div>';
       } else if (side === 'focus') {
         h += '<div class="small">重点を一つ選ぶ。戦うたびに経験値が入る（通常戦' + SR.growthCfg.focusNormal + '・ボス' + SR.growthCfg.focusBoss + '）。行動でも少しずつたまる。</div><div class="fsel">' +
           SR.baseSystems.map(function (s) {
@@ -203,11 +207,11 @@
       // ---- ナハトの連携技：魔法と同じ3Dの柱。4本の柱は仲間4人、色は親密度 ----
       var open = G.linkOpen(), lside = lo.lside || 'detail';
       h += '<div class="bk-left"><div class="row t3bar"><button class="btn mini" data-nav data-lo="rot" data-id="-1">左へ回す</button><button class="btn mini" data-nav data-lo="rot" data-id="1">右へ回す</button>' +
-        '<button class="btn mini" data-nav data-lo="zoom" data-id="1.25">大きく</button><button class="btn mini" data-nav data-lo="zoom" data-id="0.8">小さく</button></div>' +
+        '<button class="btn mini" data-nav data-lo="zoom" data-id="1.25">大きく</button><button class="btn mini" data-nav data-lo="zoom" data-id="0.8">小さく</button>' + wideBtn + '</div>' +
         '<div class="cbox t3"><canvas id="tree3d"></canvas></div></div>';
       h += '<div class="bk-side"><div class="row stabs">' + [['detail', '詳細'], ['bond', '親密度'], ['list', '一覧']].map(function (b) {
         return '<button class="btn mini' + (lside === b[0] ? ' sel' : '') + '" data-nav data-lo="lside" data-id="' + b[0] + '">' + b[1] + '</button>';
-      }).join('') + '</div><div class="sbody">';
+      }).join('') + unselBtn + '</div><div class="sbody">';
       if (!open) h += '<div class="lk-note">連携技は終盤に手に入る（上の「時期」を終盤にすると試せる）</div>';
       function faces(a) { return a.with.map(function (c) { return '<img src="img/' + SR.img[c] + '_face.jpg?v=6" alt="' + SR.names[c] + '">'; }).join(''); }
       if (lside === 'detail') {
@@ -216,7 +220,7 @@
           var lg = G.hasLink(la.id);
           h += SR.skillCard(la.id, 'N').replace(/<\/div>$/, '') + '<div class="skc-l' + (lg ? ' got' : '') + '"><div class="lt">' + (lg ? '使える' : '使うには') + '</div><div class="lr"><span class="lk-f">' + faces(la) + '</span>' +
             la.with.map(function (c) { return SR.names[c] + 'との段' + la.need[c]; }).join('・') + '</div>' + (lg ? '' : '<div class="lr small">' + G.linkWhy(la.id) + '</div>') + '</div></div>';
-        } else h += '<div class="small">柱の星を押すと、ここにくわしく出る。<br>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。</div>';
+        } else h += '<div class="small">柱の星を押すと、ここにくわしく出る。<br>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</div>';
       } else if (lside === 'bond') {
         var MAXB = SR.bondLv[2] + 20;
         h += '<div class="lk-bonds">' + SR.LINK_MATES.map(function (c) {
@@ -343,6 +347,8 @@
     else if (act === 'lside') lo.lside = id;
     else if (act === 'pas') SR.growth.togglePas(lo.who, id);
     else if (act === 'view') lo.view = id;
+    else if (act === 'wide') { lo.wide = id === '1'; try { localStorage.setItem('sr-book-wide', lo.wide ? '1' : ''); } catch (e) {} }
+    else if (act === 'unsel') lo.sel = null;
     else if (act === 'rot') { SR.tree3d.turn(+id * 0.6); return; }
     else if (act === 'zoom') { SR.tree3d.zoomBy(+id); return; }
     else if (act === 'branch') { lo.branch = id; lo.sel = null; }
@@ -2293,12 +2299,22 @@
       // touchstart / touchmove / touchend は取り上げられても届くので、こちらで見る。いちばん遠くまで動いた所で決める
       // 閉じるときも指を追う（2026-11-26 夜 サニー「開く時と同じように、指を追うようにしてほしい」）：横へ動き出したら、指の位置を親へ送る。離したら、閉じるかもどすかを親が決める
       var send = function (m) { try { parent.postMessage(m, location.origin); } catch (er) {} };
-      document.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length !== 1 || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: t.clientX, y: t.clientY, on: false, lx: t.clientX, lt: e.timeStamp, vx: 0 }; }, { capture: true, passive: true });
+      // 右へなでたとき（2026-11-29 サニー「右へスライドすると閉じるのではなくひとつ戻るようにして欲しい」）：
+      //   メニューの中のページ（ステータス・技の書など）にいるときは、ひとつ前のページへ戻る（ページが指について少し右へずれる）。いちばん上（開いた最初のページ）にいるときだけ、紙をめくりもどして閉じる
+      var curPg = function () { return $('title').getAttribute('data-page'); };
+      var pgEl = function () { return document.getElementById('pg-' + curPg()); };
+      document.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length !== 1 || (e.target.closest && e.target.closest('#tree3d, input'))) { sw = null; return; } /* どこから始めてもよい（サニー「右側でできていいよ」）。技の書の3Dツリーと入力の上は除く。たてのなでは閉じない */ sw = { x: t.clientX, y: t.clientY, on: false, lx: t.clientX, lt: e.timeStamp, vx: 0, back: curPg() !== fpage }; }, { capture: true, passive: true });
       document.addEventListener('touchmove', function (e) { if (!sw) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = Math.abs(t.clientY - sw.y);
         if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 44 && dx > dy * 1.6) sw.on = true; else return; } /* 動き出しを少しにぶく（2026-11-26 夜 サニー「もどるとき反応が良すぎる」） */
-        sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp; send({ type: 'sr-menu-curl', x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
-      document.addEventListener('touchend', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); sw = null; }, { capture: true, passive: true });
-      document.addEventListener('touchcancel', function () { if (sw && sw.on) send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); sw = null; }, { capture: true, passive: true });
+        sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp;
+        if (sw.back) { var pe = pgEl(); if (pe) { pe.style.transition = 'none'; pe.style.transform = 'translateX(' + Math.max(0, dx - 44) * 0.45 + 'px)'; } return; }   // ひとつ戻る：ページが指について少しずれる
+        send({ type: 'sr-menu-curl', x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
+      var backEnd = function (go) {
+        var pe = pgEl(); if (pe) { pe.style.transition = 'transform .18s ease-out'; pe.style.transform = ''; setTimeout(function () { pe.style.transition = ''; }, 200); }
+        if (!go) return; var b = pe && pe.querySelector('[data-back]'); if (b) b.click();   // 戻るボタンと同じ（めくりもどしの動きと音もつく）
+      };
+      document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.back) backEnd(sw.lx - sw.x > 110 || sw.vx > 0.45); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
+      document.addEventListener('touchcancel', function () { if (sw && sw.on) { if (sw.back) backEnd(false); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; }, { capture: true, passive: true });
     })();
     $('title').addEventListener('click', function (ev) { if (!ev.target.closest('#pg-' + fpage + ' [data-back]')) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, true);
   }

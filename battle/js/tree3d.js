@@ -8,6 +8,8 @@ var SR = window.SR || (window.SR = {});
 SR.tree3d = (function () {
   var yaw = -0.6, pitch = 0.3, zoom = 1, camX = 0, camZ = 0, camY = 1.9, focusSys = null, aim = null;
   var hoverOn = false, hoverId = null;
+  // 画面の上でのずらし（ズームしたい所に寄せる。2026-11-29 サニー「ズームする時見たい場所をズームしたい」）
+  var panX = 0, panY = 0;
   var lastTap = { t: 0, x: 0, y: 0 }, cv = null, ctx = null, model = null, raf = 0, idleUntil = 0, drag = null, onPick = null, W = 0, H = 0, dpr = 1, pts = {}, pinch = null;
   // 前に見たときから新しく覚えた技は、インクの線が引かれてから星に金が灯る（2026-11-27 昼の案6・provisional）。見たことのある技はこの端末に覚えておく
   var INK_MS = 750, INK_WAIT = 450, ink = {};
@@ -34,7 +36,7 @@ SR.tree3d = (function () {
     var cy = Math.cos(yaw), sy = Math.sin(yaw), x1 = x * cy - z * sy, z1 = x * sy + z * cy;
     var yc = y - camY, cp = Math.cos(pitch), sp = Math.sin(pitch), y2 = yc * cp + z1 * sp, z2 = -yc * sp + z1 * cp;   // 上から見下ろす：奥ほど画面の上・小さく
     var f = 16, s = Math.min(W * 0.7, H * 1.2) * 0.11 * zoom * f / (f + z2);
-    return { x: W / 2 + x1 * s, y: H * 0.42 - y2 * s, z: z2, s: s };
+    return { x: W / 2 + x1 * s + panX, y: H * 0.42 - y2 * s + panY, z: z2, s: s };
   }
   function Y(h) { return (SR.visH ? SR.visH(h) : h / 3) * 3 * U; }   // 高さ（段）→ 見た目の高さ。段の長さは経験値に比例
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
@@ -316,8 +318,9 @@ SR.tree3d = (function () {
     if (aim) {   // 柱へ寄る・戻る動き
       var k = 0.14, dy = Math.atan2(Math.sin(aim.yaw - yaw), Math.cos(aim.yaw - yaw));
       yaw += dy * k; zoom += (aim.zoom - zoom) * k; camX += (aim.x - camX) * k; camZ += (aim.z - camZ) * k; camY += (aim.y - camY) * k;
+      if (!aim.keepPan) { panX += (0 - panX) * k; panY += (0 - panY) * k; }
       if (Math.abs(dy) < 0.002 && Math.abs(aim.zoom - zoom) < 0.01 && Math.abs(aim.x - camX) < 0.01) aim = null;
-    } else if (!drag && !focusSys && Date.now() > idleUntil) yaw += 0.0035 * (hoverOn ? 0.12 : 1);   // マウスが木の上にあるあいだは、ほとんど止める（星を押しやすく。2026-11-29 自動改善）
+    } else if (!drag && !focusSys && zoom < 1.15 && Date.now() > idleUntil) yaw += 0.0035 * (hoverOn ? 0.12 : 1);   // マウスが木の上にあるあいだは、ほとんど止める（星を押しやすく。2026-11-29 自動改善）
     draw();
     raf = requestAnimationFrame(loop);
   }
@@ -350,7 +353,16 @@ SR.tree3d = (function () {
     var r = cv.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
     W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
-  function zoomBy(f) { zoom = Math.max(0.6, Math.min(3.5, zoom * f)); idleUntil = Date.now() + 5000; aim = null; }
+  // (px,py) の所を動かさずに拡大・縮小する。画面の上の位置は「まん中からの距離×zoom＋ずらし」なので、ずらしを合わせればよい
+  function zoomAt(f, px, py) {
+    var z1 = Math.max(0.6, Math.min(4.5, zoom * f)), k = z1 / zoom;
+    if (px == null) { px = W / 2; py = H * 0.42; }
+    panX = px - W / 2 - (px - W / 2 - panX) * k; panY = py - H * 0.42 - (py - H * 0.42 - panY) * k;
+    zoom = z1; if (zoom <= 1.02) { panX *= 0.5; panY *= 0.5; }   // ほぼもとの大きさにもどったら、ずらしも戻していく
+    clampPan(); idleUntil = Date.now() + 5000; aim = null;
+  }
+  function clampPan() { var mx = W * 0.6 * zoom, my = H * 0.6 * zoom; panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY)); }
+  function zoomBy(f) { zoomAt(f); }
   function mount(el, m, pickFn) {
     cv = el; ctx = cv.getContext('2d'); model = m; onPick = pickFn; pts = {}; pinch = null;
     model.pos = layout(m);
@@ -360,8 +372,8 @@ SR.tree3d = (function () {
     cv.addEventListener('pointerdown', function (e) {
       pts[e.pointerId] = [e.clientX, e.clientY];
       var k = Object.keys(pts);
-      if (k.length === 2) { drag = null; pinch = { d: Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]), z: zoom }; return; }
-      drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0 };
+      if (k.length === 2) { drag = null; var r0 = cv.getBoundingClientRect(); pinch = { d: Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]), cx: (pts[k[0]][0] + pts[k[1]][0]) / 2 - r0.left, cy: (pts[k[0]][1] + pts[k[1]][1]) / 2 - r0.top }; return; }
+      drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0, pan: e.button === 2 || e.shiftKey, px: panX, py: panY };   // 右ボタン・Shift＋ドラッグ：画面をずらす
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     });
     cv.addEventListener('pointerleave', function () { hoverOn = false; hoverId = null; cv.style.cursor = ''; });
@@ -372,10 +384,15 @@ SR.tree3d = (function () {
       }
       if (pts[e.pointerId]) pts[e.pointerId] = [e.clientX, e.clientY];
       var k = Object.keys(pts);
-      if (pinch && k.length === 2) { var d = Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]); zoom = Math.max(0.6, Math.min(3.5, pinch.z * d / pinch.d)); aim = null; idleUntil = Date.now() + 5000; return; }
+      if (pinch && k.length === 2) {   // 2本指：指のまん中を中心に拡大し、指ごと動かすと画面もずれる
+        var d = Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]), r1 = cv.getBoundingClientRect();
+        var cx = (pts[k[0]][0] + pts[k[1]][0]) / 2 - r1.left, cy = (pts[k[0]][1] + pts[k[1]][1]) / 2 - r1.top;
+        panX += cx - pinch.cx; panY += cy - pinch.cy; zoomAt(d / pinch.d, cx, cy); pinch.d = d; pinch.cx = cx; pinch.cy = cy; return;
+      }
       if (!drag) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
       if (drag.moved > 4) aim = null;
+      if (drag.pan) { panX = drag.px + dx; panY = drag.py + dy; clampPan(); return; }
       yaw = drag.yaw + dx * 0.01; pitch = Math.max(0.05, Math.min(0.9, drag.pitch + dy * 0.006));
     });
     function up(e) {
@@ -389,13 +406,15 @@ SR.tree3d = (function () {
       if (dbl) {
         var ps = pickPillar(px, py);
         if (ps && ps !== focusSys) focusOn(ps);
-        else if (focusSys || zoom > 1.3) focusOn(null);
-        else aim = { yaw: yaw, zoom: 1.9, x: camX, z: camZ, y: camY };
+        else if (focusSys || zoom > 1.6) focusOn(null);
+        else { zoomAt(2, px, py); aim = null; }   // さわった所を中心に大きく
         return;
       }
       if (h && onPick) onPick(h.id);   // 1回押す：星を選ぶ
     }
     cv.addEventListener('pointerup', up);
+    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); var r = cv.getBoundingClientRect(); zoomAt(Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top); }, { passive: false });   // ホイール：カーソルの所を中心に
     cv.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; pinch = null; drag = null; });
     if (!raf) raf = requestAnimationFrame(loop);
   }

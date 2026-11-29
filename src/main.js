@@ -284,15 +284,17 @@ async function boot() {
       if (box) { box.style.clipPath = ''; if (open) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); else { const c = statusUi; if (c) { statusUi = null; c.remove(); setTimeout(makeSpare, 600); } } } /* めくりきったら紙の音。もどしたら音を出さずに消す */ /* curlopen は外さない：外すと本をひらく動きがもう一度流れた（2026-11-26 夜 サニー「めくったときに、前のモーションが残ってる」） */ else if (open && !field.state.message) openStatus(); }; // めくりきったらメニューのまま、もどしたらメニューをすぐ消す
     curlAnim = requestAnimationFrame(step);
   };
+  // タップした所に小さな光の輪（押せたことが分かるように。2026-11-29）
+  const tapRing = (/** @type {number} */ x, /** @type {number} */ y) => { const r = document.createElement('i'); r.className = 'tap-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 500); };
   const TOUCH_UI = !!window.matchMedia?.('(pointer: coarse)').matches && params.get('ui') !== '1'; // スマホはボタンを出さない（?ui=1 で出す）
   if (TOUCH_UI) document.body.classList.add('touch-ui');
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
-    onTap: () => { if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
+    onTap: (x, y) => { tapRing(x, y); if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
     onPage: (x, y) => { // めくり始めたら、下にもうメニューを開いておき、めくれた所だけ見せる（2026-11-26 夜 サニー「めくったらもうメニューが見えるように」）
       if (!curlBox && !statusUi && !field.state.message) { openStatus(undefined, true); if (statusUi) { curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back'); } }
       curl(x, y); },
-    onPageEnd: (open) => curlEnd(open) }); // 1回タップ＝調べる・決定、2回＝メニュー、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
+    onPageEnd: (open) => curlEnd(open) }); // 右側の1回タップ＝調べる・話す・決定（2026-11-29 左のタップでは調べない）、左半分のドラッグ＝歩く、左を2回目でドラッグ＝走る（2026-11-26 夜 サニー）
   // 言葉の窓（2026-11-22 作者「フィールドの出来事から記録を書きかえる」）：調べた出来事の言葉と、手に入れたもののお知らせ（金の字）。
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
