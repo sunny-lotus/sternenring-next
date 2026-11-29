@@ -1,7 +1,7 @@
 // 家の扉の横に、鉄枠の壁灯（2026-11-29）。美術・演出室 祭り_旗_v01 の lantern_iron_wall（ART-FESTIVAL-FLAGS-RETURN-20261126、provisional）。
 // 届いていたのに置いていなかった（4室の点検「壁灯は未使用」）。祭りの花輪（add-town-props.cjs の garlands）を飾る家とは別の家（1軒おきの残り）の扉の右に、祭りでなくても置く。
 // 扉の位置は家の絵の townArt.doors（花輪と同じ計算）。地図のほかの物にはさわらず、前に置いた壁灯（wallLamp: true）だけを入れかえる（何度流しても同じ結果）。
-// 使い方：node tools/add-wall-lamps.cjs（add-town-props.cjs を流し直したら、そのあとにもう一度流す）
+// 使い方：node tools/add-wall-lamps.cjs（add-town-props.cjs・gen-norn-town.cjs を流し直したら、そのあとにもう一度流す。gen-norn-town.cjs は町の板の一覧をほかの地図にも写すので、壁灯の板の名前もそちらに出る）
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'data', 'maps');
 const IMG = { 'house_home_2f.webp': [512, 511], 'house_a_narrow.webp': [271, 512], 'house_b_sideroof.webp': [512, 452], 'house_c_stepgable.webp': [358, 512], 'house_d_workshop.webp': [512, 487], 'house_e_archway.webp': [512, 463], 'house_f_corner.webp': [464, 512], 'inn_silver_deer.webp': [511, 512] }; // add-town-props.cjs と同じ

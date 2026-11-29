@@ -359,7 +359,7 @@
       "rocking_chair": "district/rocking_chair.webp",
       "winDay": "district/window_forest_day.webp",
       "winNight": "district/window_forest_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame_dark.webp"
     },
     "windowView": {},
     "backWindows": false,
