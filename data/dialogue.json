@@ -9915,6 +9915,15 @@
       ],
       "status": "provisional",
       "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
+    "mystery.exit": {
+      "lines": [
+        {
+          "text": "店を出た。"
+        }
+      ],
+      "status": "provisional",
+      "source": "Claude（短編から元の場所へもどる案内。物語の文ではない）"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

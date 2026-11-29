@@ -2045,6 +2045,12 @@
   var fpage = FIELD && FP.get('page');
   if (fpage && (document.getElementById('pg-' + fpage) || fpage === 'fdev')) {
     document.body.classList.add('field-page'); if (fpage !== 'fdev') goPage(fpage);
+    (function () { // 短編（推理短編「返し忘れた灯り」。2026-11-29 MYSTERY-LANTERN）：メニューの札の下に小さく。押すと、いまの場所を覚えて短編の舞台へ（フィールドが行う）
+      var side = document.querySelector('#pg-menu .rpg-side'); if (!side || document.getElementById('storyBtn')) return;
+      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.textContent = '短編：返し忘れた灯り';
+      b.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-story', id: 'lantern' }, location.origin); } catch (e) {} });
+      side.appendChild(b);
+    })();
     // 開発者の窓（2026-11-22 作者「開発者メニューは画面の様子を見ながら確認したいから半透明のウィンドウで」）：うしろのフィールドが見えるよう、ページの地を半透明に
     if (fpage === 'fdev') { document.body.classList.add('fdev-win'); var fw = document.createElement('style'); fw.textContent = 'html,body{background:transparent!important}body.fdev-win #title,body.fdev-win #title::before,body.fdev-win #title::after{background:transparent!important}body.fdev-win .mpage{background:rgba(16,12,10,.72)!important;border-radius:10px}body.fdev-win .mpage::before{inset:4px}body.fdev-win .mpage .mbody,body.fdev-win .mpage .mhead{background:none!important}body.fdev-win #pg-fdev .mback{display:none}'; document.head.appendChild(fw); setTimeout(function () { goPage('fdev'); try { parent.postMessage({ type: 'sr-field-ready' }, location.origin); } catch (e) {} }, 0); }
     var fst = document.createElement('style'); fst.textContent = 'body.field-page .mpage{padding-left:max(12px,1.5vw)!important;padding-right:max(12px,1.5vw)!important}body.field-page .rpg-party>.rpm{flex:1 1 0;max-height:150px}body.field-page .fm-measure .rpg-party>.rpm{flex:none}body.field-page #title{perspective:1800px}body.field-page .mpage.pg-turn{transform-origin:0 50%;animation:fpturn .5s cubic-bezier(.2,.8,.25,1) both}@keyframes fpturn{from{transform:rotateY(-80deg);filter:brightness(.45)}to{transform:none;filter:none}}body.field-page .mpage.pg-turn-back{transform-origin:100% 50%;animation:fpturnb .5s cubic-bezier(.2,.8,.25,1) both}@keyframes fpturnb{from{transform:rotateY(80deg);filter:brightness(.45)}to{transform:none;filter:none}}'; document.head.appendChild(fst);   // 横の上限（1200px）をはずし、一覧の行は残りの高さまでのびる

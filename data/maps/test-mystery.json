@@ -6,7 +6,7 @@
   "kind": "interior",
   "footsteps": "wood",
   "status": "provisional",
-  "provenance": "2026-11-29 推理短編「返し忘れた灯り」（orders/MYSTERY-LANTERN-20261129）の試作の店。間取りは norn-house-plaza-01 の写し。ノルンの正本の施設ではない。開発者の窓のワープからだけ来る",
+  "provenance": "2026-11-29 推理短編「返し忘れた灯り」（orders/MYSTERY-LANTERN-20261129）の試作の店。間取りは norn-house-plaza-01 の写し。ノルンの正本の施設ではない。メニューの「短編：返し忘れた灯り」（と開発者の窓のワープ）から来る。手前の扉を調べると、入る前の場所へもどる",
   "width": 7,
   "height": 7,
   "tileSize": 32,
@@ -354,6 +354,18 @@
               "mys.lantern.clue.ledger": true
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "mys-exit",
+      "x": 3,
+      "y": 6,
+      "trigger": "examine",
+      "note": "店の出口。調べると、短編に入る前の場所へもどる（src/main.js）",
+      "pages": [
+        {
+          "dialogue": "mystery.exit"
         }
       ]
     }

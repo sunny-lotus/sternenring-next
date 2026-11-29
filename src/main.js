@@ -401,7 +401,9 @@ async function boot() {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
-    field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true;
+    const closedEv = field.state.message?.event || '';
+    field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel();
+    if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } // 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true;
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
   msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
@@ -651,6 +653,11 @@ async function boot() {
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
+    if (ev.data?.type === 'sr-story') { // メニューの「短編」：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）
+      const c = mysteryCases.find((x) => x.id === ev.data.id); if (!c || !d.maps[c.map]) return;
+      const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });
+      saver.schedule(); closeStatus(); field.dev.warp(c.map); return;
+    }
     if (ev.data?.type === 'sr-dev-open') { openStatus('fdev'); return; } // メニューの中で F2
     if (ev.data?.type === 'sr-open-camera') { if (!statusUi?.classList.contains('devwin')) closeStatus(); camUi.setOpen(true); syncCamBtn(); return; } // 設定の「カメラの角度を調整する」
     if (ev.data?.type === 'sr-fullscreen') { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.().catch(() => {}); return; }

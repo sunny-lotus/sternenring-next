@@ -405,6 +405,13 @@ export function createField(data) {
   // 開発者メニュー（2026-11-22 作者「開発者メニューを作ってほしい」）
   const dev = {
     /** マップの始まりの位置へ飛ぶ（演出なし） @param {string} mapId @param {string} [spawn] */
+    /** 決まった位置へ（演出つき）。短編から元の場所へもどるとき（2026-11-29） @param {string} mapId @param {number} x @param {number} y @param {string} [dir] */
+    warpTo(mapId, x, y, dir = 'down') {
+      const m = data.maps[mapId]; if (!m || state.battle || state.leaving || !queries[mapId].passable(x, y)) return false;
+      placeParty(mapId, { x, y, dir }); state.message = null; state.arriveKind = null; state.transitionLeft = transitionMs; state.transitionTotal = transitionMs; state.transfers++;
+      state.transferLog.push({ from: '(story)', to: mapId, exit: '(story)' });
+      return true;
+    },
     warp(mapId, spawn = 'default') {
       const m = data.maps[mapId]; if (!m || state.battle || state.leaving) return false;
       const at = m.spawns?.[spawn] || Object.values(m.spawns || {})[0]; if (!at) return false;

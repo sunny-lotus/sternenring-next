@@ -46,6 +46,7 @@ for t in O['testimony']: put('talk-' + ROLE[t['who']], [{'who': t['who'], 'text'
 put('wrong-person', [{'text': wrong_person}]); put('wrong-leather', [{'text': wrong_leather}]); put('wrong-ring', [{'text': wrong_ring}])
 put('ending', [({'text': t} if who == '主人公' else {'who': who if who != '男性' else '年配の男性', 'text': t, 'npc': 'mys-lantern-old'}) for who, t in O['endingDialogue'] if who != '演出'])
 put('closing', [{'text': s} for s in O['closing'].split('\n') if s.strip()])
+L['mystery.exit'] = {'lines': [{'text': '店を出た。'}], 'status': 'provisional', 'source': 'Claude（短編から元の場所へもどる案内。物語の文ではない）'}
 W('data/dialogue.json', d)
 
 # 部屋：貸道具店（試し部屋 test-mystery の間取りのまま）。返却台＝食卓（3,3）、貸出帳＝戸棚（4,1）、三人
@@ -61,6 +62,8 @@ m['events'] = [
   {'id': 'mys-lantern-lamp', 'x': 3, 'y': 3, 'trigger': 'examine', 'note': '返却台の手提げ灯', 'pages': [
     {'when': {'flags': {'mys.lantern.open': False}}, 'dialogue': 'mystery.lantern.opening', 'set': {'flags': open_flags}},
     {'dialogue': 'mystery.lantern.look', 'set': {'flags': {'mys.lantern.clue.' + o['id']: True for o in O['observations']}}}]},
-  {'id': 'mys-lantern-ledger', 'x': 4, 'y': 1, 'trigger': 'examine', 'note': '貸出帳', 'pages': [{'dialogue': 'mystery.lantern.ledger', 'set': {'flags': {'mys.lantern.clue.ledger': True}}}]}]
+  {'id': 'mys-lantern-ledger', 'x': 4, 'y': 1, 'trigger': 'examine', 'note': '貸出帳', 'pages': [{'dialogue': 'mystery.lantern.ledger', 'set': {'flags': {'mys.lantern.clue.ledger': True}}}]},
+  {'id': 'mys-exit', 'x': 3, 'y': 6, 'trigger': 'examine', 'note': '店の出口。調べると、短編に入る前の場所へもどる（src/main.js）', 'pages': [{'dialogue': 'mystery.exit'}]}]
+m['provenance'] = m['provenance'].replace('開発者の窓のワープからだけ来る', 'メニューの「短編：返し忘れた灯り」（と開発者の窓のワープ）から来る。手前の扉を調べると、入る前の場所へもどる')
 W('data/maps/test-mystery.json', m)
 print('clues', len(clues), 'questions', len(questions), 'ending lines', len(L['mystery.lantern.ending']['lines']))
