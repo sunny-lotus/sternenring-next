@@ -176,7 +176,8 @@
   /* 浮くスティック：さわった所がまん中（左半分） */
   #stick { position: fixed; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; border: 2px solid rgba(232,223,202,.5); background: rgba(27,26,34,.22); pointer-events: none; z-index: 5; }
   #stick[hidden] { display: none; }
-  #stick { visibility: hidden; } /* 見えないスティック（輪は出さない） */
+  #stick { opacity: 0; transition: opacity .25s ease; border-color: rgba(232,223,202,.55); background: rgba(27,26,34,.12); } /* ふだんは見えない。触っているあいだだけ、うっすら（2026-11-30 サニー） */
+  #stick.on { opacity: .5; transition: opacity .08s ease; } #stick.run i { background: rgba(230,190,110,.75); } /* 走るときは、つまみが金色 */
   #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%; background: rgba(232,223,202,.55); transform: translate(-50%, -50%); }
   #paper, #stage { touch-action: none; }
   #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 32px)); z-index: 60; background: linear-gradient(180deg, rgba(34,24,14,.94), rgba(20,14,8,.96)); border: 1px solid #c9a050; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5), inset 0 0 0 3px rgba(201,160,80,.18); padding: 14px 20px; color: #f3e6c4; font: 16px/1.7 "Shippori Mincho B1", serif; animation: msg-in .22s ease-out; }

@@ -110,12 +110,16 @@ export function bindFloatStick(areas, pad, ring, input, blocked = () => false) {
  * - 画面の上のはしから下へなでる：全画面をやめる
  * @param {HTMLElement[]} areas
  * @param {import('../core/input.js').InputState} input
- * @param {{ onTap: (x: number, y: number) => void, onSwipeDown?: () => void, onPage?: (x: number, y: number) => void, onPageEnd?: (open: boolean) => void, inMessage: () => boolean, blocked: () => boolean, pad?: HTMLElement|null }} cb
+ * @param {{ onTap: (x: number, y: number) => void, onSwipeDown?: () => void, onPage?: (x: number, y: number) => void, onPageEnd?: (open: boolean) => void, inMessage: () => boolean, blocked: () => boolean, pad?: HTMLElement|null, stick?: HTMLElement|null }} cb
  */
 export function bindTouchGestures(areas, input, cb) {
   const DEAD = 14, TAP_MS = 280, TAP_MOVE = 10, RUN_MS = 320, EDGE = 44;
   /** @type {{id:number, x:number, y:number, t:number, left:boolean, run:boolean, dir:string|null, moved:boolean, page:boolean, p:number, lastX:number, lastT:number, vx:number}|null} */
   let cur = null, lastTap = { t: -1e9, left: false };
+  // うっすら見えるスティック（2026-11-30 サニー「見えないけれど触る時だけうっすら見えるように」）：左半分で歩くために触っているあいだだけ、触った所に輪、指の方へつまみ。離すと消える
+  const stick = cb.stick || null, knob = /** @type {HTMLElement|null} */ (stick?.firstElementChild || null), STICK_MAX = 34;
+  const stickShow = (/** @type {number} */ x, /** @type {number} */ y) => { if (!stick) return; stick.hidden = false; stick.style.left = x + 'px'; stick.style.top = y + 'px'; if (knob) knob.style.transform = 'translate(-50%, -50%)'; stick.classList.add('on'); };
+  const stickHide = () => { stick?.classList.remove('on', 'run'); };
   const light = (/** @type {string|null} */ d, /** @type {boolean} */ on) => { if (d && cb.pad) cb.pad.querySelector(`[data-dir="${d}"]`)?.classList.toggle('on', on); };
   const setDir = (/** @type {string|null} */ dir) => {
     if (!cur || cur.dir === dir) return;
@@ -128,6 +132,7 @@ export function bindTouchGestures(areas, input, cb) {
     const now = performance.now(), left = e.clientX < window.innerWidth / 2;
     const page = !!cb.onPage && e.clientX > window.innerWidth - Math.max(90, window.innerWidth * 0.25) && e.clientY > window.innerHeight - Math.max(90, window.innerHeight * 0.4) && !cb.inMessage(); // 右下のすみ：紙の角をめくる（2026-11-26 夜 サニー「右下の端から紙が角からめくれる感じ」）。さわっただけならタップ
     cur = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, left, run: left && lastTap.left && now - lastTap.t < RUN_MS, dir: null, moved: false, page, p: 0, lastX: e.clientX, lastT: now, vx: 0 };
+    if (left && !page && !cb.inMessage() && e.clientY >= 48) stickShow(e.clientX, e.clientY);
     try { /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); } catch { /* pointerup で離す */ }
   };
   const move = (/** @type {PointerEvent} */ e) => {
@@ -140,13 +145,14 @@ export function bindTouchGestures(areas, input, cb) {
     }
     if (!cur.left || cb.inMessage() || cur.y < 48) return; // 右半分のドラッグ・会話中・上のはしからのなでは歩かない
     input.run = cur.run;
+    if (knob && stick?.classList.contains('on')) { const k = len > STICK_MAX ? STICK_MAX / len : 1; knob.style.transform = `translate(calc(-50% + ${dx * k}px), calc(-50% + ${dy * k}px))`; stick.classList.toggle('run', cur.run); } // 走るときは、つまみが金色
     setDir(len < DEAD ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
   };
   const up = (/** @type {PointerEvent} */ e) => {
     if (!cur || e.pointerId !== cur.id) return;
     const tap = !cur.moved && performance.now() - cur.t < TAP_MS, left = cur.left, page = cur.page, p = cur.p, vx = cur.vx;
     const fromTop = cur.y < 48 && e.clientY - cur.y > 90;
-    setDir(null); input.run = false; cur = null;
+    setDir(null); input.run = false; cur = null; stickHide();
     if (page && !tap) { cb.onPageEnd?.(p > 0.4 || (p > 0.12 && vx < -0.5)); return; } // 半分くらいまで、または勢いよくめくったら開く
     if (fromTop && cb.onSwipeDown) { cb.onSwipeDown(); return; }
     if (!tap) return;
@@ -154,7 +160,7 @@ export function bindTouchGestures(areas, input, cb) {
     if (left && !cb.inMessage()) return; // 左半分のタップは調べない（走るための1回目のタップにもなる）
     cb.onTap(e.clientX, e.clientY);
   };
-  const cancel = (/** @type {PointerEvent} */ e) => { if (!cur || e.pointerId !== cur.id) return; if (cur.page) cb.onPageEnd?.(false); setDir(null); input.run = false; cur = null; };
+  const cancel = (/** @type {PointerEvent} */ e) => { if (!cur || e.pointerId !== cur.id) return; if (cur.page) cb.onPageEnd?.(false); setDir(null); input.run = false; cur = null; stickHide(); };
   for (const a of areas) {
     a.addEventListener('pointerdown', down); a.addEventListener('pointermove', move);
     a.addEventListener('pointerup', up); a.addEventListener('pointercancel', cancel); a.addEventListener('lostpointercapture', cancel);
