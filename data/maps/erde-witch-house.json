@@ -262,6 +262,16 @@
           512,
           504
         ],
+        "witch_dried_flowers_window": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
+        ],
         "tea_table": [
           [
             0,
@@ -339,6 +349,7 @@
       "shared_bed": "district/shared_bed.webp",
       "shared_chest": "district/shared_chest.webp",
       "witch_cauldron_hearth": "witch/witch_cauldron_hearth.webp",
+      "witch_dried_flowers_window": "witch/witch_dried_flowers_window.webp",
       "tea_table": "district/tea_table.webp",
       "shared_logbasket": "district/shared_logbasket.webp",
       "pots_basket_rack": "district/pots_basket_rack.webp",
@@ -379,6 +390,15 @@
             "h": 1,
             "standH": 0.84,
             "hangY": 2.6
+          },
+          {
+            "asset": "placeholder:furn-witch_dried_flowers_window",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.08,
+            "hangY": 1.26
           },
           {
             "asset": "placeholder:furn-witch_herb_bundles_ceiling",

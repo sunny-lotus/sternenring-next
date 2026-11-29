@@ -336,6 +336,7 @@ const onRoad = (M, x, y, pad = 1) => M.roads.some((r) => x >= r.x - pad && x < r
   Wf('witch_potion_shelf', 1, 1, 1, 1.15); F('closed_bookcase', 2, 1, 1, 1.15); Wf('witch_herb_bundles_ceiling', 1, 1, 2, 0.35, { hangY: 2.6 }, true);
   F('shared_bed', 3, 1, 3, 0.5); F('shared_chest', 6, 1, 1, 0.3);
   Wf('witch_cauldron_hearth', 7, 1, 3, 1.0); // かまどと大鍋（魔女の家_v02）
+  Wf('witch_dried_flowers_window', 6, 1, 1, 0.45, { hangY: 1.26 }, true); // 衣類箱の上に、干し花のびん（魔女の家_v02。2026-11-29 届いていたのに置いていなかった）
   F('tea_table', 4, 4, 2, 0.55); F('shared_logbasket', 7, 6, 1, 0.3);
   // 魔女の家らしく（2026-11-26 夜 サニー「内装はもっと魔女の家らしくしたい」）：今ある絵で、天井から薬草の束をたくさん、薬草の仕分け台、鍋かご、揺り椅子。専用の絵（大鍋・薬びんの棚・乳鉢の台・ほうき など）は美術室に依頼中（pixel/依頼_魔女の家の花の庭と中_プロンプト.md）
   Wf('witch_herb_bundles_ceiling', 3, 1, 2, 0.35, { hangY: 3.4 }, true); Wf('witch_herb_bundles_ceiling', 5, 1, 2, 0.35, { hangY: 3.6 }, true); F('pots_basket_rack', 9, 1, 1, 0.5, { hangY: 3.0 });
