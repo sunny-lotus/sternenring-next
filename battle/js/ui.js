@@ -661,6 +661,17 @@
     var ok = b.hasAttribute('data-itbuy') ? SR.bag.buy(b.getAttribute('data-itbuy')) : SR.bag.craft(b.getAttribute('data-itcraft'));
     SR.sound.se(ok ? 'ok' : 'back'); var keep = nav.idx; drawItems(); nav.idx = keep; nav.refresh();
   });
+  // クエストの手記（2026-11-30 サニー）：フィールド（親）の記録から作った一覧を読んで並べるだけ（parent.SR_QUESTS）
+  function drawQuests() {
+    var box = document.getElementById('questBox'); if (!box) return;
+    var list = []; try { list = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { list = []; }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var tag = { todo: 'まだ', doing: '進行中', done: 'すんだ' };
+    var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4><i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
+    var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
+    sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
+    box.innerHTML = (main.length ? '<h3 class="qk">メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk">サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
+  }
   function goPage(p) {
     if (p === 'items') setTimeout(drawItems, 0);
     $('title').setAttribute('data-page', p); var pgEl = document.getElementById('pg-' + p); if (pgEl) pgEl.scrollTop = 0;
@@ -670,6 +681,7 @@
     if (p === 'status') { if ($('statusBox')) $('statusBox').removeAttribute('data-sel'); drawStatus(); }   // 開くたびに登場の動き
     if (p === 'menu') drawMenu();
     if (p === 'dev') drawDevMenu();
+    if (p === 'quest') drawQuests();
     requestAnimationFrame(fitPage);
     lastMode = null; nav.refresh();
   }

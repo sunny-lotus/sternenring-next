@@ -13,6 +13,7 @@ import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble, pad
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
+import { questList } from './core/quests.js';
 import { createBacklog } from './ui/backlog.js';
 import { createShelf } from './ui/shelf.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
@@ -27,7 +28,8 @@ const params = new URLSearchParams(location.search);
 async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
-  const booksP = getJson('data/books.json').catch(() => ({ books: [] })); // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
+  const booksP = getJson('data/books.json').catch(() => ({ books: [] }));
+  const questsP = getJson('data/quests.json').catch(() => ({})); // クエストの手記（2026-11-30） // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
   const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
   const dialogueP = getJson('data/dialogue.json').catch(() => ({ lines: {} })); // 調べたときの言葉も、はじめに並べて読む
   let day = false, charaArt = true; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara !== 'pixel'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む // キャラの絵柄は、はじめは元の絵（2026-11-26 夜 サニー「元の絵がデフォルトにしたい、ドットではなく」）
@@ -59,6 +61,8 @@ async function boot() {
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const bookList = (await booksP).books || [];
+  const questData = await questsP;
+  /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
   // 短編へ入る（メニューの本棚から）：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）
   const enterStory = (/** @type {string} */ id) => {

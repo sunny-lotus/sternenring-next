@@ -1,0 +1,40 @@
+// @ts-check
+// クエストの手記（2026-11-30 サニー「メインクエストと、サブクエストがわかるクエストの手記のらんをメニューに追加」）。
+// 記録の旗から、メイン（物語の流れ）と サブ（推理の短編・本の謎）の「いまの目当て」と「すんだこと」を作る。描画にも保存にも依存しない。
+import { caseState } from './mystery.js';
+import { bookState } from './book-puzzle.js';
+
+/**
+ * @typedef {{ kind: 'main'|'sub', id: string, title: string, state: 'todo'|'doing'|'done', goal: string, done: string[], where?: string }} QuestEntry
+ */
+
+/**
+ * @param {Record<string, any>} flags
+ * @param {{ main?: { id: string, title: string, steps: { flag: string, goal: string, done: string }[] } }} data data/quests.json
+ * @param {any[]} cases data/mysteries.json の cases
+ * @param {any[]} books data/books.json の books
+ * @returns {QuestEntry[]}
+ */
+export function questList(flags, data, cases = [], books = []) {
+  /** @type {QuestEntry[]} */ const out = [];
+  const m = data.main;
+  if (m) {
+    const steps = m.steps || [];
+    const k = steps.findIndex((s) => !flags[s.flag]); // まだ立っていない最初の旗＝いまの目当て
+    const doneSteps = (k < 0 ? steps : steps.slice(0, k)).map((s) => s.done);
+    out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? 'この章の試作は、ここまで' : steps[k].goal, done: doneSteps });
+  }
+  for (const c of cases) {
+    const s = caseState(c, flags);
+    const state = s.closed ? 'done' : s.open ? 'doing' : 'todo';
+    const goal = s.closed ? '読み終えた' : s.solved ? '結末のあとの、結びを選ぶ（手帳）' : s.open ? (s.found.length < s.total ? `店の中を調べ、話を聞く（手掛かり ${s.found.length}／${s.total}）` : '手帳の「答える」で、問いに答える') : 'メニューの本棚から短編に入る';
+    out.push({ kind: 'sub', id: 'case:' + c.id, title: '短編「' + c.title + '」', state, goal, done: [], where: '本棚' });
+  }
+  for (const b of books) {
+    const s = bookState(b, flags);
+    const state = s.solved ? 'done' : s.heard.length ? 'doing' : 'todo';
+    const goal = s.solved ? '解けた' : s.heard.length < b.witnesses.length ? `絵の中の人から話を聞く（${s.heard.length}／${b.witnesses.length}）` : '話に合うものを一つ選ぶ';
+    out.push({ kind: 'sub', id: 'book:' + b.id, title: '本の謎「' + b.title + '」', state, goal, done: s.heard.map((w) => w.who + 'の話を聞いた'), where: '本棚' });
+  }
+  return out;
+}

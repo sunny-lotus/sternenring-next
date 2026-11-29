@@ -1,0 +1,20 @@
+{
+  "format": "sternenring-next-quests",
+  "version": 1,
+  "status": "provisional",
+  "note": "クエストの手記（2026-11-30 サニー「メインクエストと、サブクエストがわかるクエストの手記のらんをメニューに追加」）。メインの各段の文は、いまある『ノルン導入の試作』の場面（story.norn.*）の中身を、Claude が短い目当てにまとめた仮の文。正式な名前と文はシナリオ室へ依頼（production/claude/依頼_クエストの手記の文_シナリオ室.md）。サブは推理の短編と本の謎の状態から作る（src/core/quests.js）。",
+  "main": {
+    "id": "norn-festival",
+    "title": "ノルンの星環祭（仮）",
+    "steps": [
+      { "flag": "story.norn.meal", "goal": "銀鹿亭の前の通りで、串焼きの店のオットーに声をかける", "done": "串焼きの店で、祭りの昼を過ごした" },
+      { "flag": "story.norn.alarm", "goal": "もう一度オットーと話して、祭りのにぎわいを楽しむ", "done": "通りの向こうで、祭りの音が変わった" },
+      { "flag": "story.norn.saved", "goal": "倒れた荷台のそばにいる人のところへ急ぐ", "done": "荷台のそばの人を、星獣から逃がした" },
+      { "flag": "story.norn.asked", "goal": "オットーの店へ戻る", "done": "オットーの店を手伝っていた人が、戻ってこない" },
+      { "flag": "story.norn.witness", "goal": "避難を手伝っていた町の人に、店の人を見なかったか聞く", "done": "店の人は、荷車のところで見られていた" },
+      { "flag": "story.norn.cloth", "goal": "脇の通りを調べる", "done": "脇の通りに、店の包み布が落ちていた" },
+      { "flag": "story.norn.chase", "goal": "包み布のことを、オットーに伝える", "done": "包みを持って出たのは、店の人だった" },
+      { "flag": "story.norn.ended", "goal": "脇の通りの先を確かめに行く", "done": "脇の通りの先へ（試作はここまで）" }
+    ]
+  }
+}
