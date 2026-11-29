@@ -58,7 +58,7 @@ async function boot() {
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const bookList = (await booksP).books || [];
-  const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => saver.schedule() }); // 本の謎（ゲームの上に本を開く）
+  const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
   // 短編へ入る（メニューの本棚から）：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）
   const enterStory = (/** @type {string} */ id) => {
     const c = mysteryCases.find((x) => x.id === id); if (!c || !d.maps[c.map]) return;
@@ -66,6 +66,8 @@ async function boot() {
     saver.schedule(); field.dev.warp(c.map);
   };
   const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule() }); // 本棚（短編と本の謎の一覧。2026-11-30）
+  // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
+  for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
   const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
   const setStoryAt = (/** @type {string} */ at) => {
