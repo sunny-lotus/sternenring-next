@@ -76,3 +76,8 @@ export function exportName(d = new Date()) {
   const p = (/** @type {number} */ n) => String(n).padStart(2, '0');
   return `sternenring-kiroku-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
 }
+
+/** 写しの中身（記録＋いつの写しか。exportedAt は戻すときの確かめに見せるだけで、記録には入らない） @param {import('./core/record.js').AdventureRecord} rec @param {Date} [d] */
+export function exportText(rec, d = new Date()) {
+  return JSON.stringify({ ...JSON.parse(serializeRecord(rec)), exportedAt: d.toISOString() });
+}

@@ -35,3 +35,12 @@ test('記録の写し：この遊びの記録だけ戻せる。壊れた・別�
   assert.equal(checkImport('{"hello":1}').ok, false);
   assert.match(exportName(new Date(2026, 10, 30, 7, 5)), /^sternenring-kiroku-20261130-0705\.json$/);
 });
+
+test('写しの中身：いつの写しかが入り、戻すと記録にはその印が入らない', async () => {
+  const { exportText, checkImport } = await import('../src/save.js');
+  const { createRecord } = await import('../src/core/record.js');
+  const r = createRecord(); r.flags.a = true;
+  const t = exportText(r, new Date('2026-11-30T06:51:00Z'));
+  assert.equal(JSON.parse(t).exportedAt, '2026-11-30T06:51:00.000Z');
+  const back = checkImport(t); assert.ok(back.ok); assert.equal(back.rec.flags.a, true); assert.equal('exportedAt' in back.rec, false);
+});

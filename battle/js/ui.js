@@ -2075,8 +2075,11 @@
       });
       file.addEventListener("change", function () {
         var f = file.files && file.files[0]; file.value = ""; if (!f) return;
-        if (!confirm("写し（" + f.name + "）の記録に入れかえます。いまの記録は消えます。よろしいですか？")) return;
-        f.text().then(function (t) { try { parent.postMessage({ type: "sr-save-import", text: t }, location.origin); } catch (er) {} });
+        f.text().then(function (t) {
+          var when = ""; try { var at = new Date(JSON.parse(t).exportedAt); if (!isNaN(at)) when = "（" + (at.getMonth() + 1) + "月" + at.getDate() + "日 " + at.getHours() + "時" + String(at.getMinutes()).padStart(2, "0") + "分の写し）"; } catch (er) {}   // いつの写しかを見せる（2026-11-30）
+          if (!confirm("写し「" + f.name + "」" + when + "の記録に入れかえます。いまの記録は消えます。よろしいですか？")) return;
+          try { parent.postMessage({ type: "sr-save-import", text: t }, location.origin); } catch (er) {}
+        });
       });
     })();
     // 開発者の窓（2026-11-22 作者「開発者メニューは画面の様子を見ながら確認したいから半透明のウィンドウで」）：うしろのフィールドが見えるよう、ページの地を半透明に

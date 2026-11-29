@@ -18,8 +18,8 @@ import { createShelf } from './ui/shelf.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm } from './audio/bgm.js';
-import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, serializeRecord } from './core/record.js';
-import { loadRecord, createSaver, askPersist, checkImport, exportName } from './save.js';
+import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf } from './core/record.js';
+import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const params = new URLSearchParams(location.search);
@@ -678,7 +678,7 @@ async function boot() {
     if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く
     if (ev.data?.type === 'sr-story') { closeStatus(); enterStory(ev.data.id); return; }
     // 記録の写し（2026-11-30）：メニューの設定から。保存＝いまの記録をファイルに。戻す＝確かめてから記録を入れかえ、読み直す
-    if (ev.data?.type === 'sr-save-export') { saver.now(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([serializeRecord(record)], { type: 'application/json' })); a.download = exportName(); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); padToast('冒険の記録の写しを保存しました'); return; }
+    if (ev.data?.type === 'sr-save-export') { saver.now(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText(record)], { type: 'application/json' })); a.download = exportName(); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); padToast('冒険の記録の写しを保存しました'); return; }
     if (ev.data?.type === 'sr-save-import') { const r = checkImport(String(ev.data.text || '')); if (!r.ok) { padToast(r.why, 5000); return; } for (const k of Object.keys(record.store)) delete record.store[k]; for (const k of Object.keys(record.flags)) delete record.flags[k]; Object.assign(record.store, r.rec.store); Object.assign(record.flags, r.rec.flags); saver.now(); location.reload(); return; }
     if (ev.data?.type === 'sr-backlog') { closeStatus(); setTimeout(() => backlog.open(), 400); return; } // メニューの「会話の記録」（2026-11-30）
     if (ev.data?.type === 'sr-shelf') { closeStatus(); setTimeout(() => shelf.open(), 400); return; } // メニューの「本棚」
