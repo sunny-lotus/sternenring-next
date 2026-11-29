@@ -2429,6 +2429,8 @@ export function createThreeStage(canvasEl, assets) {
       // 板の起き上がり：開始演出と同じ時間割（riseK）を借りる。riseT が null なら立ったまま
       let riseT = intro ? intro.t : null, fold = 1;
       if (efk === 'nook-in:leave' && NOOKIN === 'fold') fold = 1 - ez(cl((ep - 0.05) / 0.5)); // 飛び出す絵本の家や通りが、ページへ倒れてたたまれる
+      /* 地図の絵を撮るとき（2026-11-30 サニー「その場所のページを建物などを畳んだ状態で真上から撮影して、地図の1枚1枚の絵に」）：window.SR_SHOT があれば、板をたたむ（fold）。カメラは下で真上へ。?cam=1 の SR_CAM と同じ、作るための上書き */
+      const SHOT = /** @type {any} */ (window).SR_SHOT || null; if (SHOT) fold = SHOT.fold ?? 0;
       // 奥の板から手前の板、キャラの順に、波のように倒れる（2026-11-23 作者「めくるときの、たたむときだすときの突然消えたり出てきたりする感をなくしたい」→「両方を組み合わせる」）
       let wave = null; // [始まり, 奥から手前までの時間差, 1枚が倒れる長さ]（演出の割合）
       if (efk === 'page:leave') wave = [0, 0.4, 0.55];                              // いまのエリアの板とキャラが倒れる
@@ -2794,6 +2796,10 @@ export function createThreeStage(canvasEl, assets) {
         const cxB = W / 2 + (intro ? (BW / 4) * (1 - intro.open) : 0); // 閉じているあいだは、閉じた本（右半分の位置）を真ん中に
         const wl = new THREE.Vector3(cxB, 0, H / 2), we = new THREE.Vector3(cxB, Math.sin(p0) * D, H / 2 + Math.cos(p0) * D);
         eye = we.lerp(eye, zoom); look.copy(wl.lerp(look, zoom));
+      }
+      if (SHOT && pages) { // 真上から、ページいっぱいに
+        const th = Math.tan(fov * Math.PI / 360), D = Math.max((W / 2 + (SHOT.margin ?? 0.4)) / (th * camera.aspect), (H / 2 + (SHOT.margin ?? 0.4)) / th);
+        look.set(W / 2, 0, H / 2); eye = new THREE.Vector3(W / 2, D, H / 2 + 0.001); wideD = D;
       }
       // ブックヌックに入る：外では入口の暗がりへ寄って暗くなり、中では遠く（本棚の前）から額縁の中へ寄る
       let fade = view.transition || 0;
