@@ -1773,6 +1773,62 @@ body.field-page .bk-side .cdet .why::before{content:'※ ';color:#8a7f6c}
 body.field-page .bk-side .cdet .st{position:absolute;right:2px;top:-2px;width:46px;height:46px;display:grid;place-items:center;border:2px solid rgba(178,52,34,.82);border-radius:50%;color:rgba(178,52,34,.9);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:12px;letter-spacing:.05em;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(178,52,34,.18);mix-blend-mode:multiply}
 /* ステータスの立ち絵の後ろに、その人の色の水彩のにじみ（昼の案13・provisional）：紙の上なので光の輪の代わりに絵の具のしみ。ふちに色がたまる */
 body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:radial-gradient(ellipse at 50% 56%,rgba(var(--tc),.2) 0%,rgba(var(--tc),.3) 55%,rgba(var(--tc),.55) 80%,rgba(var(--tc),.62) 100%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mix-blend-mode:multiply}
+/* 技の札（2026-11-29 サニー「技の詳細が分かりづらい」「エクスペディション33を参考にして」・provisional）
+   名前とMPを大きく → 種類の札 → 対象・連撃・ブレイクの札 → 威力・削りの目盛り → 効果を1行ずつ → 気をつけること（赤） → ことばの説明 → 覚え方の帯 */
+.skc{display:flex;flex-direction:column;gap:5px;line-height:1.45;font-family:inherit}
+.skc-h{display:flex;align-items:center;gap:8px;border-bottom:1px solid color-mix(in srgb,var(--sc) 60%,transparent);padding-bottom:3px}
+.skc-h .nm{font-size:1.3em;letter-spacing:.04em;color:#f6e2a8;flex:1;min-width:0;margin:0}
+.skc-h .mp{display:inline-flex;align-items:baseline;gap:2px;padding:1px 9px;border-radius:999px;background:linear-gradient(180deg,#2c4a8a,#1a2a5a);border:1px solid #8fb4ff;color:#fff;font-weight:800;font-size:1.15em;font-family:system-ui,sans-serif;white-space:nowrap}
+.skc-h .mp small{font-size:.6em;font-weight:700;opacity:.85}
+.skc-t{display:flex;flex-wrap:wrap;gap:4px}
+.skc-t span{font-size:11px;padding:0 7px;border-radius:4px;border:1px solid color-mix(in srgb,var(--sc) 70%,transparent);color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent);line-height:1.6}
+.skc-s{display:flex;flex-wrap:wrap;gap:4px}
+.skp{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.skp .l{font-size:10px;opacity:.75}.skp b{font-size:12.5px;margin:0;color:inherit}
+.skp.ok b{color:#9fe0a8}.skp.no b{color:#c9b6a0}
+.skc-g{display:flex;flex-direction:column;gap:3px}
+.skb{display:grid;grid-template-columns:2.6em 1fr auto;align-items:center;gap:6px;font-size:12px}
+.skb .l{opacity:.8}.skb .n{font-family:system-ui,sans-serif;font-weight:700;min-width:3.4em;text-align:right}
+.skb .g{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.skb .g i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 55%,#fff0),var(--sc))}
+.skc-f,.skc-r{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.skc-f li,.skc-r li{position:relative;padding-left:1.1em;font-size:13px}
+.skc-f li::before{content:'';position:absolute;left:.2em;top:.62em;width:.42em;height:.42em;transform:rotate(45deg);background:var(--sc)}
+.skc-r li{color:#ff9f86}.skc-r li::before{content:'!';position:absolute;left:.15em;top:0;font-weight:900;color:#ff7a5a}
+.skc .kw{font-style:normal;font-weight:700;color:#ffd27a;border-bottom:1px dotted currentColor}
+.skc .stt{font-weight:700;color:var(--c);padding:0 3px;border-radius:3px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.skc-k{display:flex;flex-direction:column;gap:1px;font-size:11px;opacity:.85;border-top:1px dashed rgba(255,255,255,.18);padding-top:3px}
+.skc-k b{font-weight:700;margin-right:6px;color:#ffd27a;font-size:11px}
+.skc-l{border-radius:6px;padding:4px 7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:2px;font-size:12px}
+.skc-l .lt{font-weight:700;font-size:12px;opacity:.9}
+.skc-l.got{border-color:#5f9a68;background:rgba(80,150,90,.16)}.skc-l.got .lt{color:#9fe0a8}
+.skc-l .lr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.skc-l .ck{width:11px;height:11px;border-radius:3px;border:1.5px solid rgba(255,255,255,.45);flex:none;position:relative}
+.skc-l .ck.on{background:#5fb070;border-color:#5fb070}.skc-l .ck.on::after{content:'';position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.skc-l .xb2{flex:1;min-width:60px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.skc-l .xb2 i{display:block;height:100%}
+.skc-l small{font-family:system-ui,sans-serif;font-size:11px;opacity:.85}
+#tip .skc{color:#e6e8f6}#tip .skc b{font-size:inherit;margin:0;color:inherit}#tip .skc-h .nm{font-size:17px;color:#f6e2a8}#tip .skc-k b{color:#ffd27a;margin-right:6px}#tip .skc .kw{color:#ffd27a}#tip .skc-f li{color:#e6e8f6}
+/* 紙のページの上（技の書の右）では、墨と朱で */
+body.field-page .bk-side .skc{font-family:"Klee One","Shippori Mincho B1",serif;line-height:1.45}
+body.field-page .bk-side .sbody{background-image:none}
+body.field-page .bk-side .skc-h{border-bottom-color:rgba(110,74,36,.45)}
+body.field-page .bk-side .skc-h .nm{color:#2a1a0c;text-decoration:none}
+body.field-page .bk-side .skc-h .mp{background:linear-gradient(180deg,#2f4f86,#1d335f);border-color:#1d335f}
+body.field-page .bk-side .skc-t span{color:color-mix(in srgb,var(--sc) 55%,#2a1a0c);border-color:color-mix(in srgb,var(--sc) 70%,#6a4a20);background:color-mix(in srgb,var(--sc) 18%,transparent)}
+body.field-page .bk-side .skp{background:rgba(255,250,235,.6);border-color:rgba(110,74,36,.3);color:#3a2a1c}
+body.field-page .bk-side .skp.ok b{color:#2f6b3a}body.field-page .bk-side .skp.no b{color:#8a5a30}
+body.field-page .bk-side .skb{color:#3a2a1c}
+body.field-page .bk-side .skb .g{background:rgba(110,74,36,.15);box-shadow:inset 0 0 0 1px rgba(110,74,36,.2)}
+body.field-page .bk-side .skb .g i{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 60%,#fff),color-mix(in srgb,var(--sc) 75%,#5a3a12))}
+body.field-page .bk-side .skc-f li{color:#2a1a0c}
+body.field-page .bk-side .skc-f li::before{background:color-mix(in srgb,var(--sc) 70%,#5a3a12)}
+body.field-page .bk-side .skc-r li{color:#a23a22}body.field-page .bk-side .skc-r li::before{color:#b03a2e}
+body.field-page .bk-side .skc .kw{color:#9a4e14}
+body.field-page .bk-side .skc-k{border-top-color:rgba(110,74,36,.3);color:#5a4a36;opacity:1}body.field-page .bk-side .skc-k b{color:#9a4e14}
+body.field-page .bk-side .skc-l{background:rgba(255,250,235,.55);border-color:rgba(110,74,36,.3);color:#3a2a1c}
+body.field-page .bk-side .skc-l.got{background:rgba(80,150,90,.14);border-color:#5f9a68}body.field-page .bk-side .skc-l.got .lt{color:#2f6b3a}
+body.field-page .bk-side .skc-l .ck{border-color:rgba(110,74,36,.55)}
+body.field-page .bk-side .skc-l .xb2{background:rgba(110,74,36,.15)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -1948,7 +2004,7 @@ body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=f1a"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=4455121"></script>
+<script src="js/ui.js?v=k1a"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

@@ -20,6 +20,86 @@
   // ================= スキル編成 =================
   var lo = { who: 'N', set: null, open: true };
   var SYSCOL = { 構築: '#e8c372', 循環: '#6ed2c8', 観測: '#96a0ff', 干渉: '#eb7878' };
+  // 技の札（2026-11-29 サニー「技の詳細が分かりづらい」「エクスペディション33を参考にして」・provisional）
+  // 長い一文をやめて、ひと目で読める順に分ける：名前とMP → 種類の札 → 対象・連撃・威力・ブレイク削りの目盛り → 効果（1行ずつ） → 気をつけること（赤） → ことばの説明 → 覚え方（進み具合の帯）
+  var KW = {   // 説明に出てくることば（出てきたものだけ、下に短く説明する）
+    'ブレイクゲージ': '敵の構えの強さ。0にするとブレイク',
+    'ブレイク': 'ブレイクゲージが0になった大きな隙。そのあいだは大きなダメージが入る',
+    '無防備': '受けるダメージ2倍・回復を受けつけない',
+    '反動': '使った人のHPが減る',
+    '燃え尽き': '力を出し切って、しばらく弱る',
+    '現象': '攻撃に乗る属性のようなもの。敵によって効き方が変わる'
+  };
+  var kmax = null;
+  function skMax() {   // 目盛りの最大（攻撃の技でいちばん強いもの）
+    if (kmax) return kmax; kmax = { hp: 1, kd: 1 };
+    Object.keys(SR.skills).forEach(function (k) { var a = SR.skills[k]; if (a.kind !== 'attack' || a.item) return; kmax.hp = Math.max(kmax.hp, (a.hp || 0) * (a.hits || 1)); kmax.kd = Math.max(kmax.kd, (a.kd || 0) * (a.hits || 1)); });
+    return kmax;
+  }
+  function kwMark(t, used) { return t.replace(/ブレイクゲージ|ブレイク|無防備|反動|燃え尽き|現象/g, function (w) { used[w] = 1; return '<em class="kw">' + w + '</em>'; }); }
+  function bar(v, max, lab, num) { return '<span class="skb"><span class="l">' + lab + '</span><span class="g"><i style="width:' + Math.max(4, Math.min(100, v / max * 100)) + '%"></i></span><span class="n">' + num + '</span></span>'; }
+  SR.skillCard = function (sid, who, opt) {
+    opt = opt || {};
+    var a = SR.skills[sid], nd = SR.ctreeNode(sid), P = SR.passives && SR.passives[sid], G = SR.growth, used = {};
+    var sys = nd ? nd.sys : null, col = sys ? SYSCOL[sys] : '#f2d48a';
+    var h = '<div class="skc" style="--sc:' + col + '">';
+    // 名前とMP（いちばん大きく）
+    var cost = a ? a.cost || 0 : null;
+    h += '<div class="skc-h"><b class="nm">' + SR.skillName(sid) + '</b>' + (a && !a.item ? '<span class="mp"><small>MP</small>' + cost + '</span>' : P ? '<span class="mp"><small>コスト</small>' + P[1] + '</span>' : '') + '</div>';
+    // 種類の札
+    var tags = [];
+    if (a) { var cat = SR.typeLabel[SR.category(sid)]; if (cat) tags.push(cat); }
+    if (nd) tags.push(nd.stat ? '能力の星' : nd.combo ? nd.combo.join('＋') : sys);
+    else if (a && a.owner && SR.UNIQUE_NAMES[a.owner]) tags.push(SR.UNIQUE_NAMES[a.owner]);
+    else if (a && a.link) tags.push((a.with.length + 1) + '人・' + (a.join ? '合わせ技' : '力を借りる'));
+    else if (P) tags.push('パッシブ');
+    if (a && a.kind !== 'wait') tags.push(SR.weightLabel(a));
+    h += '<div class="skc-t">' + tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+    var fx = [], risk = [];
+    if (a && a.kind === 'attack') {
+      var M = skMax(), n = a.hits || 1;
+      h += '<div class="skc-s"><span class="skp"><span class="l">対象</span><b>' + (a.all ? '敵全体' : a.scatter ? '敵にばらまく' : '敵一体') + '</b></span>' + (n > 1 ? '<span class="skp"><span class="l">連撃</span><b>' + n + '回</b></span>' : '') +
+        '<span class="skp ' + (a.brave ? 'ok' : 'no') + '"><span class="l">ブレイク</span><b>' + (a.brave ? 'できる' : 'できない') + '</b></span></div>';
+      h += '<div class="skc-g">' + bar((a.hp || 0) * n, M.hp, '威力', (a.hp || 0) * (SR.hpScale || 1) + (n > 1 ? '×' + n : '')) + bar((a.kd || 0) * n, M.kd, '削り', (a.kd || 0) + (n > 1 ? '×' + n : '')) + '</div>';
+      if (!a.brave) fx.push('ブレイクゲージは1（あと一押し）までしか減らせない');
+      if (a.phen) fx.push('現象：' + SR.phenText(a.phen));
+      if (a.finisher) fx.push('ブレイク中の相手に' + a.finisher + '倍');
+      if (a.breakBonus) fx.push('この技でブレイクさせると威力' + a.breakBonus + '倍');
+      if (a.desperate) fx.push('自分のブレイクゲージが少ないほど強い');
+      if (a.allK) fx.push('残りのブレイクゲージが多いほど強い（撃つとブレイクゲージ1）');
+      if (a.taunt) fx.push('相手の攻撃を自分へ引きつける');
+      if (a.antiSpell) fx.push('術を使う相手にブレイクゲージ削り2倍');
+      if (a.needBroken) fx.push('ブレイク中の敵がいるときだけ使える');
+      if (a.recoilTo) risk.push('反動でHPが今の' + Math.round(a.recoilTo * 100) + '%まで減る');
+      if (a.teamRecoil) risk.push('反動で前線の味方全員のHPが半分');
+      if (a.exhaust) risk.push('次のターンは動けない');
+      if (a.expose) risk.push('次のターンの終わりまで無防備');
+    } else if (a) {
+      String(SR.describe(a)).split(/。|・(?=[^０-９0-9])/).forEach(function (t) { t = t.trim(); if (t) fx.push(t); });
+    } else if (P) fx.push(P[2]);
+    else if (nd) fx.push(nd.fx);
+    if (a && a.inflict && SR.statuses[a.inflict[0]]) fx.push('<span class="stt" style="--c:' + SR.statuses[a.inflict[0]].color + '">' + SR.statuses[a.inflict[0]].name + '</span>を付ける（' + a.inflict[1] + 'ターン）：' + SR.statuses[a.inflict[0]].fx);
+    if (a && a.exploit && SR.statuses[a.exploit[0]]) fx.push('<span class="stt" style="--c:' + SR.statuses[a.exploit[0]].color + '">' + SR.statuses[a.exploit[0]].name + '</span>の相手に威力' + a.exploit[1] + '倍');
+    if (fx.length) h += '<ul class="skc-f">' + fx.map(function (t) { return '<li>' + kwMark(t, used) + '</li>'; }).join('') + '</ul>';
+    if (risk.length) h += '<ul class="skc-r">' + risk.map(function (t) { return '<li>' + kwMark(t, used) + '</li>'; }).join('') + '</ul>';
+    var kws = Object.keys(used).filter(function (w) { return !(w === 'ブレイク' && used['ブレイクゲージ']); });
+    if (kws.length) h += '<div class="skc-k">' + kws.map(function (w) { return '<span><b>' + w + '</b>' + KW[w] + '</span>'; }).join('') + '</div>';
+    // 覚え方（魔法の星）：本・経験値の帯・前の技
+    if (nd && who && G && who !== 'N' && !opt.noLearn) {
+      var got = G.has(who, sid), ss = nd.combo || [nd.sys], need = SR.cumExp(nd.h);
+      h += '<div class="skc-l' + (got ? ' got' : '') + '"><div class="lt">' + (got ? '覚えた' : '覚えるには') + '</div>';
+      if (!got) {
+        ss.forEach(function (s) {
+          var hb = G.hasBook(s, nd.tier), e = Math.min(need, G.exp(who, s));
+          h += '<div class="lr"><span class="ck' + (hb ? ' on' : '') + '"></span>' + s + 'の書・' + SR.bookTier[nd.tier] + '</div>' +
+            '<div class="lr"><span class="ck' + (e >= need ? ' on' : '') + '"></span>' + s + 'の経験値<span class="xb2"><i style="width:' + (e / need * 100) + '%;background:' + SYSCOL[s] + '"></i></span><small>' + Math.round(e) + '/' + Math.round(need) + '</small></div>';
+        });
+        nd.req.forEach(function (r) { h += '<div class="lr"><span class="ck' + (G.has(who, r) ? ' on' : '') + '"></span>前に「' + SR.skillName(r) + '」</div>'; });
+      }
+      h += '</div>';
+    }
+    return h + '</div>';
+  };
   // 技の書（2026-11-21 一画面に収める形）：上に人・タブ・時期、下に中身。中身はスクロールしない
   //   コモン：左にツリー（3D／平面）、右に「詳細・重点・本屋・一覧」の切り替え
   //   ユニーク・パッシブ：小さな札を並べる。くわしい説明は長押し（カーソルを乗せる）で出る
@@ -85,11 +165,7 @@
       if (side === 'detail') {
         var sn = SR.ctreeNode(lo.sel);
         if (sn) {
-          var sg = G.has(id, sn.id), sw = sg ? '' : G.why(id, sn.id);
-          h += '<div class="cdet"><b>' + SR.skillName(sn.id) + '</b><span class="badge ' + (sn.stat ? 'b-buff' : 'b-sys') + '">' + (sn.stat ? '能力の星' : sn.combo ? sn.combo.join('と') + 'の組み合わせ' : '技') + '</span>' +
-            '<div class="d">' + (sn.stat ? sn.fx : SR.describe(SR.skills[sn.id])) + '</div>' +
-            '<span class="small">' + sn.books.join('・') + 'の書・' + SR.bookTier[sn.tier] + '／経験値' + Math.round(SR.cumExp(sn.h)) + 'で覚える' + (sn.req.length ? '／前に「' + sn.req.join('」「') + '」' : '') + '</span>' +
-            (sg ? '<span class="st">覚えた</span>' : '<span class="why">' + sw + '</span>') + '</div>';
+          h += SR.skillCard(sn.id, id);   // 技の札（2026-11-29 エクスペディション33を参考に）
         } else h += '<div class="small">ツリーの星を押すと、ここにくわしく出る。<br>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。</div>';
       } else if (side === 'focus') {
         h += '<div class="small">重点を一つ選ぶ。戦うたびに経験値が入る（通常戦' + SR.growthCfg.focusNormal + '・ボス' + SR.growthCfg.focusBoss + '）。行動でも少しずつたまる。</div><div class="fsel">' +
@@ -138,10 +214,8 @@
         var la = SR.skills[lo.sel];
         if (la && la.link) {
           var lg = G.hasLink(la.id);
-          h += '<div class="cdet"><b>' + SR.skillName(la.id) + '</b><span class="lk-f">' + faces(la) + '</span><span class="badge b-sys">' + (la.with.length + 1) + '人・' + (la.join ? '合わせ技' : '力を借りる') + '</span>' +
-            '<div class="d">' + SR.describe(la) + '</div>' +
-            '<span class="small">' + la.with.map(function (c) { return SR.names[c] + 'との段' + la.need[c]; }).join('・') + 'で使える</span>' +
-            (lg ? '<span class="st">使える</span>' : '<span class="why">' + G.linkWhy(la.id) + '</span>') + '</div>';
+          h += SR.skillCard(la.id, 'N').replace(/<\/div>$/, '') + '<div class="skc-l' + (lg ? ' got' : '') + '"><div class="lt">' + (lg ? '使える' : '使うには') + '</div><div class="lr"><span class="lk-f">' + faces(la) + '</span>' +
+            la.with.map(function (c) { return SR.names[c] + 'との段' + la.need[c]; }).join('・') + '</div>' + (lg ? '' : '<div class="lr small">' + G.linkWhy(la.id) + '</div>') + '</div></div>';
         } else h += '<div class="small">柱の星を押すと、ここにくわしく出る。<br>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。</div>';
       } else if (lside === 'bond') {
         var MAXB = SR.bondLv[2] + 20;
@@ -1066,13 +1140,14 @@
   function tipHTML(id, who) {
     var a = SR.skills[id], P = SR.passives[id];
     if (a && a.item) return '<b>' + id + '</b><span class="tk">アイテム' + (B && B.bag ? '・残り' + (B.bag[id] || 0) : '') + '</span><div>' + SR.ITEMS[id].fx + '</div><div class="small">使うとその人の番を1回使う。1つの戦いに' + SR.ITEM_CARRY + '個まで</div>';
-    if (!a && P) return '<b>' + SR.skillName(id) + '</b><span class="tk">パッシブ・コスト' + P[1] + '</span><div>' + P[2] + '</div>';
+    if (!a && P) return document.body.classList.contains('field-page') ? SR.skillCard(id, who) : '<b>' + SR.skillName(id) + '</b><span class="tk">パッシブ・コスト' + P[1] + '</span><div>' + P[2] + '</div>';
     if (!a) {
       var nd = SR.ctreeNode(id);
       return nd ? '<b>' + id + '</b><span class="tk">能力の星</span><div>' + nd.fx + '</div>' : '';
     }
     var inBattle = B && st.mode !== 'title' && !$('battle').classList.contains('hidden');
     var u = inBattle && st.actor && (!who || who === st.actor.id) ? st.actor : null;
+    if (!inBattle && document.body.classList.contains('field-page')) return SR.skillCard(id, who);   // メニュー（技の書・編成）では技の札で
     if (u && $('battle').classList.contains('hd')) return tipBattle(a, u, id);
     var wid = u ? u.id : who, cat = SR.typeLabel[SR.category(id)] || ({ light: '基本攻撃', brave: 'ブレイブ攻撃', defend: '防御', scan: '調べる' })[SR.category(id)] || '';
     var cost = u ? B.price(u, id) : a.cost;
