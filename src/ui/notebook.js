@@ -6,6 +6,7 @@
 // 開いているあいだはキーと指をゲームに渡さない。調べている途中の事件があるときだけ、左上に「手帳」が出る（N キーでも開く）
 import { caseState, activeCases, pendingLast, answer } from '../core/mystery.js';
 import { applyEffects } from '../core/record.js';
+import { arrowNav } from './keynav.js';
 
 const KIND = /** @type {Record<string, string>} */ ({ premise: '前提', look: '灯りを見て', ledger: '帳面', talk: '話' });
 
@@ -33,7 +34,7 @@ export function createNotebook({ cases, record, field, onChange }) {
       const q = cur.questions[s.step];
       box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>` +
         `<h3>${s.step + 1}／${cur.questions.length}　${esc(q.prompt)}</h3><div class="nb-people">${q.options.map((x) => `<button type="button" data-opt="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>` +
-        `<div class="nb-foot"><button type="button" data-nb="read">まだ調べる</button></div><p class="nb-keys">キー：1〜${q.options.length} 選ぶ・Backspace まだ調べる・Esc 閉じる</p></div>`;
+        `<div class="nb-foot"><button type="button" data-nb="read">まだ調べる</button></div><p class="nb-keys">キー：矢印で選んで Enter・1〜${q.options.length} 選ぶ・Backspace まだ調べる・Esc 閉じる</p></div>`;
       return;
     }
     const groups = Object.keys(KIND).map((k) => [k, s.found.filter((x) => (x.kind || 'look') === k)]).filter(([, a]) => a.length);
@@ -43,7 +44,7 @@ export function createNotebook({ cases, record, field, onChange }) {
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
       (rest ? `<p class="nb-rest">まだ見つけていない手掛かりが、あと${rest}つ</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
       (hint >= 0 && cur.hints?.length ? `<p class="nb-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${s.found.length ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：A 答える・H ヒント・N か Esc 閉じる</p></div>`;
+      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${s.found.length ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter・A 答える・H ヒント・N か Esc 閉じる</p></div>`;
   }
   function open() {
     if (field.state.message) return;
@@ -73,7 +74,7 @@ export function createNotebook({ cases, record, field, onChange }) {
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 手帳をさわっても、下のゲームは歩かない
   window.addEventListener('keydown', (e) => {
     if (!box.hidden) {
-      e.stopPropagation(); if (e.repeat) return;
+      e.stopPropagation(); if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も。2026-11-30）
       const click = (/** @type {string} */ sel) => { const b = /** @type {HTMLButtonElement|null} */ (box.querySelector(sel)); if (b && !b.disabled) { e.preventDefault(); b.click(); } };
       if ((e.key === 'Escape' || e.key === 'n' || e.key === 'N') && mode !== 'last') { e.preventDefault(); close(); }
       else if (/^[1-9]$/.test(e.key)) click(mode === 'last' ? `[data-last="${Number(e.key) - 1}"]` : `.nb-people button:nth-child(${e.key})`); // 問い・結びの選択肢を番号で（2026-11-30 キーボードでも）

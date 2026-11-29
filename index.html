@@ -52,6 +52,7 @@
     padding-bottom: max(18vh, calc(env(safe-area-inset-bottom) + 72px)); box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   #intro-cover #cover-label { background: rgba(27,26,34,.78); color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 12px 22px;
     font: 17px "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .14em; animation: cover-breathe 2.4s ease-in-out infinite; }
+  #notebook button:focus-visible, #shelf button:focus-visible { outline: 3px solid #c9a34a; outline-offset: 2px; } /* 矢印・パッドで選んでいる所（2026-11-30） */
   #intro-cover:focus-visible #cover-label { outline: 2px solid var(--accent); outline-offset: 3px; }
   @keyframes cover-breathe { 50% { opacity: .62; } }
   @media (prefers-reduced-motion: reduce) { #intro-cover #cover-label { animation: none; } }

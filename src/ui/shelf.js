@@ -4,6 +4,7 @@
 import { caseState } from '../core/mystery.js';
 import { bookState } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
+import { arrowNav } from './keynav.js';
 
 /**
  * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void }} o
@@ -18,7 +19,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; return `<li><button type="button" data-book="${esc(b.id)}"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></button></li>`; }).join('');
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
-      `<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
+      `<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
   function open() { if (field.state.message) return; box.hidden = false; draw(); }
   function close() { box.hidden = true; }
@@ -37,7 +38,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
   // キーボードでも（2026-11-30）：1〜9 でその段を開く・Esc か B で閉じる。ゲームの画面では B で本棚を開く
   window.addEventListener('keydown', (e) => {
     if (box.hidden) { if ((e.key === 'b' || e.key === 'B') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !field.state.message && !document.body.classList.contains('intro') && !document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #battle-overlay')) { e.preventDefault(); e.stopPropagation(); open(); } return; }
-    e.stopPropagation(); if (e.repeat) return;
+    e.stopPropagation(); if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も）
     if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') { e.preventDefault(); close(); }
     else if (/^[1-9]$/.test(e.key)) { const b = /** @type {HTMLElement|null} */ (box.querySelectorAll('.sh-list li > button:first-child')[Number(e.key) - 1]); if (b) { e.preventDefault(); b.click(); } }
   }, true);
