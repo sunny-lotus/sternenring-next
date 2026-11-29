@@ -66,6 +66,9 @@ sorting = {
   'ending': {'who': '郵便係', 'text': '合っている。宛名が消えても、手がかりは残っているものだね。'},
   'skill': {'id': 'preview_sorting', 'name': '仕分けの心得（仮）', 'learning': 'いくつかの手がかりを重ねて、一つにしぼる。'},
 }
+# 朱書きの言葉（2026-11-30 サニー）：証言とふりかえりの中で、手掛かりの言葉を朱色の太字に
+book['keywords'] = ['丸い輪', '三つ', '白い布']
+sorting['keywords'] = ['星の形', '折れて', '折れている', '十字']
 out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))

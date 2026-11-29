@@ -15,6 +15,7 @@ import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
 import { createBacklog } from './ui/backlog.js';
+import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
@@ -407,6 +408,7 @@ async function boot() {
   let msgSerial = 0; // 会話を開くたびに一つ進める（会話の記録で、同じ行の描き直しを見分ける）
   // 立ち絵は起動のあと少し待ってから先に読んでおく（会話を開いた瞬間に白く抜けないように）
   setTimeout(() => { for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { new Image().src = q.body; for (const f of Object.values(q.faces || {})) new Image().src = /** @type {any} */ (f).file; } }, 4000);
+  const msgKeys = () => mysteryCases.filter((c) => c.map === field.state.mapId).flatMap((c) => c.keywords || []); // 推理の短編の店では、手掛かりの言葉を朱書きに（2026-11-30 サニー）
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1;
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
@@ -414,8 +416,8 @@ async function boot() {
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
       if (l?.npc) { const v = field.view(), sp = v.npcs.find((/** @type {any} */ n) => n.id === l.npc), who = new Set(msgLines.map((x) => x.npc).filter(Boolean)); if (sp) for (const n of v.npcs) if (n.id !== sp.id && who.has(n.id)) { const dx = sp.x - n.x, dy = sp.y - n.y; field.state.npcFace[n.id] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } } } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ
     if (sceneOn) drawNovel(l);
-    if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).textContent = l?.text || ''; chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
-    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${esc(l.text)}</p>` : '') + (last ? msgNotes.map((n) => `<p class="note">${n}</p>`).join('') : '');
+    if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
+    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (last ? msgNotes.map((n) => `<p class="note">${n}</p>`).join('') : '');
     msgShownAt = performance.now();
     backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
     if (last) msgNotes.forEach((n, i) => backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも

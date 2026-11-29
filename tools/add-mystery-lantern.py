@@ -35,6 +35,8 @@ case = {'id': 'lantern', 'title': O['title'], 'status': 'provisional', 'map': 't
   # 決め手（MYSTERY-LANTERN rev4 requiredFix）：持ち手・留め金・貸出帳（18番の記録）。足りないときの言葉はシナリオ室の受渡し資料 v01 の missingRecord・generic
   'requiredClues': ['handle', 'latch', 'ledger'], 'missing': [{'lack': ['ledger'], 'have': ['handle', 'latch'], 'say': 'mystery.lantern.missing-record'}], 'generic': 'mystery.lantern.generic',  # 手帳の「灯りを見て」に出す拡大の絵（美術・演出室 手提げ灯_拡大.png）
   'ending': 'mystery.lantern.ending', 'last': {'prompt': O['lastChoice']['prompt'], 'options': O['lastChoice']['options'], 'closing': 'mystery.lantern.closing'}}
+# 朱書きの言葉（2026-11-30 サニー「キーワードは朱書きで書いてあったりすると推理ゲーム分かりやすい」）：文はそのまま、手掛かりになる言葉だけ朱色の太字で見せる。言葉は Claude が文の中から選んだ（文は変えない）
+case['keywords'] = ['黒い革巻き', '革巻き', '革を巻', '銅の輪', '留め金', '底板の番号', '修理記録', '輪が小さく鳴る']
 W('data/mysteries.json', {'format': 'sternenring-next-mysteries', 'version': 2, 'note': '推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。src/core/mystery.js の旗で進む。tools/add-mystery-lantern.py が orders/MYSTERY-LANTERN-20261129 から作る', 'cases': [case]})
 
 # 言葉

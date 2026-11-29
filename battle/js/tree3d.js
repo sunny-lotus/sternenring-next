@@ -38,7 +38,8 @@ SR.tree3d = (function () {
     var f = 16, s = Math.min(W * 0.7, H * 1.2) * 0.11 * zoom * f / (f + z2);
     return { x: W / 2 + x1 * s + panX, y: H * 0.42 - y2 * s + panY, z: z2, s: s };
   }
-  function Y(h) { return (SR.visH ? SR.visH(h) : h / 3) * 3 * U; }   // 高さ（段）→ 見た目の高さ。段の長さは経験値に比例
+  function topH() { return (model && model.top) || 3; }   // いま見せる高さの上限（序盤は1、中盤は2、終盤は3）
+  function Y(h) { var v = SR.visH ? SR.visH(h) / SR.visH(topH()) : h / topH(); return v * 3 * U; }   // 高さ（段）→ 見た目の高さ。いまの時期の上限が、いちばん上に来るように引き伸ばす（2026-11-30 サニー「序盤の上限が上に来るように引き伸ばす」）   // 高さ（段）→ 見た目の高さ。段の長さは経験値に比例
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
 
   // 星の3D位置
@@ -145,7 +146,7 @@ SR.tree3d = (function () {
     ctx.stroke();
     // 段の高さの目印
     // 段の高さ：星の粒の、ゆっくり回る軌道の輪（初級・中級・上級）
-    [1, 2, 3].forEach(function (t) {
+    [1, 2, 3].filter(function (t) { return t <= topH(); }).forEach(function (t) {
       var R = D * 1.32 * Math.SQRT2, rot = clock() / 1000 * 0.05 * (t % 2 ? 1 : -1), pp = [];
       for (var i = 0; i <= 72; i++) { var a = rot + i / 72 * Math.PI * 2; pp.push(proj(Math.cos(a) * R, Y(t), Math.sin(a) * R)); }
       dots(pp, 'rgba(232,195,114,' + (0.16 + t * 0.06) + ')', 1.6, 7, 0);
@@ -294,9 +295,9 @@ SR.tree3d = (function () {
         if (model.sel === n.id) {   // 選んだ星：回る粒の輪と、外の細い輪
           var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = clock() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
           dots(pr, '#bcd2ff', 2.2, 5, 0); ctx.strokeStyle = 'rgba(188,210,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q.x, q.y, ra + 4, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.globalAlpha *= front ? 1 : (got || can ? 0.6 : 0.18);
-        var fs = Math.max(11, Math.min(20, q.s * 0.12)), ty = q.y + r + fs + 1;
-        ctx.font = (got ? '700 ' : '') + fs + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.globalAlpha *= front ? 1 : (got || can ? 0.75 : 0.4);   // 奥の名前も読めるように（2026-11-30 サニー「技の書の中身はもっと見やすく」。前は 0.6・0.18）
+        var fs = Math.max(13, Math.min(24, q.s * 0.15)), ty = q.y + r + fs + 1;   // 字を大きく（前は 11〜20）
+        ctx.font = (got ? '700 ' : '600 ') + fs + 'px "Shippori Mincho B1", serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,26,.85)'; ctx.strokeText(n.label || n.id, q.x, ty);
         ctx.fillStyle = got ? '#f6e2a8' : can ? '#ffffff' : '#a9aed0'; ctx.fillText(n.label || n.id, q.x, ty);
         ctx.restore();
@@ -363,6 +364,11 @@ SR.tree3d = (function () {
   function zoomBy(f) { zoomAt(f); }
   function mount(el, m, pickFn) {
     cv = el; ctx = cv.getContext('2d'); model = m; onPick = pickFn; pts = {}; pinch = null;
+    // 時期より先は見せない（2026-11-30 サニー「序盤のときは序盤の部分しか見えないように」「中盤終盤は見えないようにしておく」）。連携技は終盤からなので、そのまま
+    if (m.key !== 'link' && m.era && m.era < 3) {
+      var E = m.era; m.top = E; m.nodes = m.nodes.filter(function (n) { return n.h <= E + 1e-6; });
+      ['cap', 'fill'].forEach(function (k) { if (m[k]) Object.keys(m[k]).forEach(function (s) { m[k][s] = Math.min(m[k][s], E); }); });
+    }
     model.pos = layout(m);
     model.state = {}; m.nodes.forEach(function (n) { model.state[n.id] = n.state; });
     inkSeen(m);

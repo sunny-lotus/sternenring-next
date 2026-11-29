@@ -7,6 +7,7 @@
 import { caseState, activeCases, pendingLast, answer } from '../core/mystery.js';
 import { applyEffects } from '../core/record.js';
 import { arrowNav } from './keynav.js';
+import { markKeys } from './keywords.js';
 
 const KIND = /** @type {Record<string, string>} */ ({ premise: '前提', look: '灯りを見て', ledger: '帳面', talk: '話' });
 
@@ -39,7 +40,7 @@ export function createNotebook({ cases, record, field, onChange }) {
     }
     const groups = Object.keys(KIND).map((k) => [k, s.found.filter((x) => (x.kind || 'look') === k)]).filter(([, a]) => a.length);
     const img = (/** @type {any} */ k) => (cur?.images?.[k] ? `<img class="nb-img" src="${esc(cur.images[k])}" alt="">` : ''); // 拡大の絵（手提げ灯など。形で手掛かりが分かる）
-    const body = groups.map(([k, a]) => `<h3>${KIND[/** @type {string} */ (k)]}</h3>${img(k)}<ul class="nb-clues">${/** @type {any[]} */ (a).map((x) => `<li><b>${esc(x.name)}</b><span>${esc(x.text).replace(/\n/g, '<br>')}</span></li>`).join('')}</ul>`).join('');
+    const body = groups.map(([k, a]) => `<h3>${KIND[/** @type {string} */ (k)]}</h3>${img(k)}<ul class="nb-clues">${/** @type {any[]} */ (a).map((x) => `<li><b>${esc(x.name)}</b><span>${markKeys(esc(x.text), cur?.keywords).replace(/\n/g, '<br>')}</span></li>`).join('')}</ul>`).join('');
     const answered = cur.questions.slice(0, Math.max(0, s.step)).map((q) => `<li class="done">${esc(q.prompt)}　答えた</li>`).join('');
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
       (rest ? `<p class="nb-rest">まだ見つけていない手掛かりが、あと${rest}つ</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +

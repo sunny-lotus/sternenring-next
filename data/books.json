@@ -209,7 +209,12 @@
             "detail": "assets/books/observe/k6.webp"
           }
         }
-      }
+      },
+      "keywords": [
+        "丸い輪",
+        "三つ",
+        "白い布"
+      ]
     },
     {
       "id": "sorting",
@@ -327,7 +332,13 @@
         "id": "preview_sorting",
         "name": "仕分けの心得（仮）",
         "learning": "いくつかの手がかりを重ねて、一つにしぼる。"
-      }
+      },
+      "keywords": [
+        "星の形",
+        "折れて",
+        "折れている",
+        "十字"
+      ]
     }
   ]
 }

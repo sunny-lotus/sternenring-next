@@ -66,3 +66,11 @@ test('返し忘れた灯り（MYSTERY-LANTERN rev4）：持ち手・留め金・
   assert.ok(at(['ledger', 'handle', 'latch', 'bottom', 't-woman', 't-young', 't-old']).ok, '正しい補足（底板・三人の話）が増えても解ける');
   const flags = { ...base }; const before = JSON.stringify(flags); answer(c, flags, 'both'); assert.equal(JSON.stringify(flags), before, '足りないときも旗は変わらない');
 });
+
+test('朱書き：長い言葉が先、タグの中はさわらない、言葉が無ければそのまま', async () => {
+  const { markKeys } = await import('../src/ui/keywords.js');
+  assert.equal(markKeys('持ち手に古い黒い革巻き。', ['革巻き', '黒い革巻き']), '持ち手に古い<em class="kw">黒い革巻き</em>。');
+  assert.equal(markKeys('<b title="銅の輪">銅の輪</b>', ['銅の輪']), '<b title="銅の輪"><em class="kw">銅の輪</em></b>');
+  assert.equal(markKeys('そのまま', []), 'そのまま');
+  const c = M.cases[0]; for (const k of c.keywords) assert.ok(JSON.stringify(c.clues).includes(k) || JSON.stringify(dialogue.lines).includes(k), k + ' は文の中にある');
+});

@@ -5,6 +5,7 @@
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
 import { bookState, choose, fits } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
+import { markKeys } from './keywords.js';
 
 /**
  * @param {{ books: import('../core/book-puzzle.js').Book[], record: any, field: any, onChange: () => void }} o
@@ -63,11 +64,11 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     const s = bookState(cur, F());
     if (s.solved) {
       const k = cur.objects.find((/** @type {any} */ o) => o.id === cur.answer.target);
-      const why = cur.answer.requiredClues.map((/** @type {string} */ c) => { const w = cur.witnesses.find((/** @type {any} */ x) => x.clue === c); return `<li>${esc(cur.traits[c].label)}　✓　<small>（${esc(w?.who)}「${esc(w?.text)}」）</small></li>`; }).join('');
+      const why = cur.answer.requiredClues.map((/** @type {string} */ c) => { const w = cur.witnesses.find((/** @type {any} */ x) => x.clue === c); return `<li>${esc(cur.traits[c].label)}　✓　<small>（${esc(w?.who)}「${markKeys(esc(w?.text), cur.keywords)}」）</small></li>`; }).join('');
       return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>ふりかえり：${esc(k?.label)}</h3><ul class="bp-list">${why}</ul>` +
         `<div class="bp-skill"><b>${esc(cur.skill.name)}</b>を覚えた<br><small>${esc(cur.skill.learning)}（この本の中だけの試作）</small></div><div class="bp-foot"><span class="bp-seal" aria-hidden="true"><i>解けた</i></span><button type="button" data-bp="again">はじめから読む</button><button type="button" class="go" data-bp="close">本を閉じる</button></div>`;
     }
-    const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (s.heard.length ? `<h3>聞いた話</h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${esc(w.text)}」</li>`).join('')}</ul>` : '<p class="bp-rest">絵の中の人にさわると、話が聞ける。</p>');
+    const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (s.heard.length ? `<h3>聞いた話</h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${markKeys(esc(w.text), cur.keywords)}」</li>`).join('')}</ul>` : '<p class="bp-rest">絵の中の人にさわると、話が聞ける。</p>');
     const k = sel && cur.objects.find((/** @type {any} */ o) => o.id === sel);
     const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.draw === 'letters' ? '手紙' : '鍵'}にさわると、大きく見られる。</p>`;
