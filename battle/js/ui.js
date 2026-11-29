@@ -77,7 +77,7 @@
     } else if (a) {
       String(SR.describe(a)).split(/。|・(?=[^０-９0-9])/).forEach(function (t) { t = t.trim(); if (t) fx.push(t); });
     } else if (P) fx.push(P[2]);
-    else if (nd) fx.push(nd.fx);
+    else if (nd) String(nd.fx).split('・').forEach(function (t) { if (t.trim()) fx.push(t.trim()); });   // 能力の星も1行ずつ
     if (a && a.inflict && SR.statuses[a.inflict[0]]) fx.push('<span class="stt" style="--c:' + SR.statuses[a.inflict[0]].color + '">' + SR.statuses[a.inflict[0]].name + '</span>を付ける（' + a.inflict[1] + 'ターン）：' + SR.statuses[a.inflict[0]].fx);
     if (a && a.exploit && SR.statuses[a.exploit[0]]) fx.push('<span class="stt" style="--c:' + SR.statuses[a.exploit[0]].color + '">' + SR.statuses[a.exploit[0]].name + '</span>の相手に威力' + a.exploit[1] + '倍');
     if (fx.length) h += '<ul class="skc-f">' + fx.map(function (t) { return '<li>' + kwMark(t, used) + '</li>'; }).join('') + '</ul>';

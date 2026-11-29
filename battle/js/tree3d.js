@@ -7,6 +7,7 @@ var SR = window.SR || (window.SR = {});
 
 SR.tree3d = (function () {
   var yaw = -0.6, pitch = 0.3, zoom = 1, camX = 0, camZ = 0, camY = 1.9, focusSys = null, aim = null;
+  var hoverOn = false, hoverId = null;
   var lastTap = { t: 0, x: 0, y: 0 }, cv = null, ctx = null, model = null, raf = 0, idleUntil = 0, drag = null, onPick = null, W = 0, H = 0, dpr = 1, pts = {}, pinch = null;
   // 前に見たときから新しく覚えた技は、インクの線が引かれてから星に金が灯る（2026-11-27 昼の案6・provisional）。見たことのある技はこの端末に覚えておく
   var INK_MS = 750, INK_WAIT = 450, ink = {};
@@ -289,6 +290,7 @@ SR.tree3d = (function () {
             ctx.restore();
           }
         }
+        if (hoverId === n.id && model.sel !== n.id) { ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,240,200,.85)'; ctx.lineWidth = 1.2; ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(q.x, q.y, r * 1.9, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // カーソルの下の星
         if (model.sel === n.id) {   // 選んだ星：回る粒の輪と、外の細い輪
           var ra = r * 2.2, pr = []; for (var i2 = 0; i2 <= 40; i2++) { var a2 = Date.now() / 1400 + i2 / 40 * Math.PI * 2; pr.push({ x: q.x + Math.cos(a2) * ra, y: q.y + Math.sin(a2) * ra }); }
           dots(pr, '#bcd2ff', 2.2, 5, 0); ctx.strokeStyle = 'rgba(188,210,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q.x, q.y, ra + 4, 0, Math.PI * 2); ctx.stroke(); }
@@ -315,7 +317,7 @@ SR.tree3d = (function () {
       var k = 0.14, dy = Math.atan2(Math.sin(aim.yaw - yaw), Math.cos(aim.yaw - yaw));
       yaw += dy * k; zoom += (aim.zoom - zoom) * k; camX += (aim.x - camX) * k; camZ += (aim.z - camZ) * k; camY += (aim.y - camY) * k;
       if (Math.abs(dy) < 0.002 && Math.abs(aim.zoom - zoom) < 0.01 && Math.abs(aim.x - camX) < 0.01) aim = null;
-    } else if (!drag && !focusSys && Date.now() > idleUntil) yaw += 0.0035;
+    } else if (!drag && !focusSys && Date.now() > idleUntil) yaw += 0.0035 * (hoverOn ? 0.12 : 1);   // マウスが木の上にあるあいだは、ほとんど止める（星を押しやすく。2026-11-29 自動改善）
     draw();
     raf = requestAnimationFrame(loop);
   }
@@ -362,7 +364,12 @@ SR.tree3d = (function () {
       drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0 };
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     });
+    cv.addEventListener('pointerleave', function () { hoverOn = false; hoverId = null; cv.style.cursor = ''; });
     cv.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse' && !drag) {   // カーソルの下の星を光らせ、指の形に
+        hoverOn = true; var rr = cv.getBoundingClientRect(), hh = pick(e.clientX - rr.left, e.clientY - rr.top);
+        hoverId = hh ? hh.id : null; cv.style.cursor = hoverId ? 'pointer' : 'grab';
+      }
       if (pts[e.pointerId]) pts[e.pointerId] = [e.clientX, e.clientY];
       var k = Object.keys(pts);
       if (pinch && k.length === 2) { var d = Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]); zoom = Math.max(0.6, Math.min(3.5, pinch.z * d / pinch.d)); aim = null; idleUntil = Date.now() + 5000; return; }
