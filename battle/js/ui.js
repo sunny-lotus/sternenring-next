@@ -2099,7 +2099,7 @@
     // 値は冒険の記録の sr-settings-v1 に書き、親（フィールド）へ知らせる（sr-settings）。カメラは親が開く（sr-open-camera）
     (function () {
       var SKEY = 'sr-settings-v1';
-      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal' }, s || {}); }
+      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', press: 'off' }, s || {}); }
       function put(s) { try { SRS.setItem(SKEY, JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       var LV = [['off', 'なし'], ['low', '小'], ['mid', '中'], ['high', '大']];
       var sec = document.querySelector('#pg-settings [data-snd="bgm"]'); sec = sec && sec.closest('.row');
@@ -2113,17 +2113,27 @@
       function draw() {
         box.innerHTML = '<span>曲の大きさ</span>' + seg('bgm', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +
           '<span>メニューの動き</span>' + seg('motion', [['normal', 'ふつう'], ['calm', '少なく']]) +
+          '<span>押した音（試し）</span>' + seg('press', [['off', 'なし'], ['A', 'A'], ['B', 'B']]) +
           '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div>';
         if (nav && nav.refresh) nav.refresh();
       }
       box.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-fset]');
-        if (b) { var s = get(), k = b.getAttribute('data-fset'), v = b.getAttribute('data-v'); s[k] = k === 'pixelRoom' ? v === 'true' : v; put(s); draw(); motion(); SR.sound.se('tick'); return; }
+        if (b) { var s = get(), k = b.getAttribute('data-fset'), v = b.getAttribute('data-v'); s[k] = k === 'pixelRoom' ? v === 'true' : v; put(s); draw(); motion(); if (k === 'press') { if (v !== 'off') pressPlay(true); } else SR.sound.se('tick'); return; }
         if (ev.target.closest('[data-fcam]')) { try { parent.postMessage({ type: 'sr-open-camera' }, location.origin); } catch (e) {} }
         if (ev.target.closest('[data-ffs]')) { try { parent.postMessage({ type: 'sr-fullscreen' }, location.origin); } catch (e) {} }   // 全画面はゲーム全体（親）で
       });
       // メニューの動きを少なく（昼の案16・provisional）：めくり・見出しのインク・飾りの光・技のインクの線を止めて、すぐ切りかえる。酔いやすい人と、重いスマホのため
       function motion() { document.body.classList.toggle('calm-motion', get().motion === 'calm'); }
+      // 札を押したときの紙の音（2026-11-29、音声室の候補 AUDIO-MENU-PAPER-PRESS-20261127 の A・B。サニーの録音から切り出し。provisional）：
+      // まだ選んでいないので、はじめは「なし」。設定の「押した音（試し）」で A・B を聞き比べる。大きさは効果音の大きさに合わせる
+      var PRESS = { A: 'audio/menu-press/paper_press_A_v01.wav', B: 'audio/menu-press/paper_press_B_v01.wav' }, pressAt = 0;
+      function pressPlay(force) {
+        var s = get(), src = PRESS[s.press], vol = { off: 0, low: 0.35, mid: 0.6, high: 0.9 }[s.se] || 0;
+        var muted = false; try { muted = /[?&]mute=1/.test(parent.location.search + location.search); } catch (e) {} if (!src || !vol || muted) return; var now = performance.now(); if (!force && now - pressAt < 70) return; pressAt = now;   // 連打でも重なりすぎない
+        try { var a = new Audio(src); a.volume = vol; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      }
+      document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.rcmd, .mbody .btn, .mhead .btn') && !e.target.closest('[data-fset="press"]')) pressPlay(false); }, true);
       motion();
       new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'settings') draw(); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
       draw();
