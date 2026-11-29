@@ -2282,17 +2282,16 @@ export function createThreeStage(canvasEl, assets) {
   }));
   // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）：金色の菱形（中に白い小さな菱形）を、町の人なら頭の上、物なら少し上に浮かべ、ゆっくり上下させる
   // しるしは羽根ペン（2026-11-30 サニー「クエストのフィールドアイコンも同じ羽根ペンに。金の羽根ペンがメインクエスト、白がサブクエスト」。前は金色の菱形）。ペン先が下の相手を指す
-  const quillTex = (/** @type {string[]} */ c) => texOf(canvas(96, 128, (g, w, h) => {
-    const glow = g.createRadialGradient(w / 2, h * .45, 4, w / 2, h * .45, w * .52); glow.addColorStop(0, c[3]); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
-    g.save(); g.translate(w / 2, h * .5); g.scale(3.1, 3.1); g.translate(-16, -17); g.lineJoin = 'round';
-    const feather = new Path2D('M27 3 C17 4 10 10 8 21 L11 20 C13 16 16 13 19 12 C17 14 15 17 14 20 L17 19 C21 15 26 10 27 3 Z'), nib = new Path2D('M9.5 20.5 L5 28.5 L7.2 28 L11 21.5 Z');
-    g.lineWidth = 2.2; g.strokeStyle = c[2]; g.stroke(feather); g.stroke(nib);
-    const gr = g.createLinearGradient(8, 21, 27, 3); gr.addColorStop(0, c[1]); gr.addColorStop(1, c[0]); g.fillStyle = gr; g.fill(feather);
-    g.strokeStyle = c[4]; g.lineWidth = 1; g.beginPath(); g.moveTo(27, 3); g.bezierCurveTo(19, 7, 13, 13, 9, 22); g.stroke();
-    g.fillStyle = c[5]; g.fill(nib); g.restore();
-  }));
-  const markTexMain = quillTex(['#fff1c4', '#e0a52e', '#5a3a10', 'rgba(255,214,120,.6)', '#fff8dc', '#b07818']); // 金：メインクエスト
-  const markTexSub = quillTex(['#ffffff', '#dfe6f2', '#4a5670', 'rgba(230,238,255,.55)', '#aab6cc', '#8a94a8']); // 白：サブクエスト
+  // 絵は美術・演出室の羽根ペン（メニュー_手記の札_v01・provisional。色は tools/make-quest-art.py で金・白に）。うしろに淡い光を敷いて、夜の町でも見えるように。絵が読めるまでは光だけ
+  const quillTex = (/** @type {string} */ src, /** @type {string} */ glowC) => {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
+    const glow = g.createRadialGradient(64, 64, 6, 64, 64, 62); glow.addColorStop(0, glowC); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const im = new Image(); im.onload = () => { g.drawImage(im, 10, 10, 108, 108); t.needsUpdate = true; }; im.src = src;
+    return t;
+  };
+  const markTexMain = quillTex('assets/ui/menu/quest_quill_main.webp', 'rgba(255,214,120,.6)'); // 金：メインクエスト
+  const markTexSub = quillTex('assets/ui/menu/quest_quill_sub.webp', 'rgba(230,238,255,.55)'); // 白：サブクエスト
   let markObjs = new Map(), markRoot = null;
   // 頭の上の吹き出し（2026-11-26 美術・演出室 ART-NIGHT-EMOTE、assets/ui/balloon_*.webp。256角、尻尾の先 (115,227) を頭の上に合わせる）。
   // 大きさは約0.9マス（画面で48px前後の目安）。出るときに少しはずみ、終わりに薄くなって消える。会話が終わる・マップが変わると field が消す
@@ -2318,7 +2317,7 @@ export function createThreeStage(canvasEl, assets) {
     const want = new Set(list.map((m) => m.id));
     for (const m of list) {
       if (markObjs.has(m.id)) continue;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(.62, .83, 1);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(.8, .8, 1);
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
       sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28 });
     }

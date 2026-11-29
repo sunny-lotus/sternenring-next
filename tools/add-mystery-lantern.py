@@ -65,6 +65,12 @@ def deep(o, k):
     return None
 put('missing-record', [{'text': deep(SC, 'missingRecord')}]); put('generic', [{'text': deep(SC, 'generic')}])  # シナリオ室 推理短編_返し忘れた灯り_v01.json
 L['mystery.exit'] = {'lines': [{'text': '店を出た。'}], 'status': 'provisional', 'source': 'Claude（短編から元の場所へもどる案内。物語の文ではない）'}
+# 短い版（2026-11-30 世界観・シナリオ室 scenario/推理短編_返し忘れた灯り_短縮_v02.json、MYSTERY-LANTERN-SHORT-20261130・provisional。サニー「テキストが多くて面倒」）：
+# 5つの会話の lines だけを差しかえる（手帳の手掛かりの文・判定・旗は変えない）。ファイルが無ければ元の文のまま
+SHORT = os.path.join(os.environ.get('USERPROFILE', 'C:/Users/takhy'), 'OneDrive', 'ドキュメント', 'ChatGPT', '物語', 'production', 'claude', 'scenario', '推理短編_返し忘れた灯り_短縮_v02.json')
+if os.path.exists(SHORT):
+    for k, v in json.load(open(SHORT, encoding='utf-8'))['dialoguePatches'].items():
+        L[k]['lines'] = v['lines']; L[k]['short'] = 'scenario/推理短編_返し忘れた灯り_短縮_v02.json'
 W('data/dialogue.json', d)
 
 # 部屋：貸道具店（試し部屋 test-mystery の間取りのまま）。返却台＝食卓（3,3）、貸出帳＝戸棚（4,1）、三人
