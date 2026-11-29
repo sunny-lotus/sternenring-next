@@ -27,13 +27,15 @@ export function loadRecord() {
 /**
  * 記録を保存する係を作る。schedule() で少しあとに1回だけ保存する
  * @param {import('./core/record.js').AdventureRecord} rec
+ * @param {{ onFail?: (why: string) => void }} [o] 保存に失敗したとき（続けて失敗しても一度だけ。成功したら、また知らせる。2026-11-30）
  */
-export function createSaver(rec) {
-  let timer = 0, lastError = '', saves = 0;
+export function createSaver(rec, o = {}) {
+  let timer = 0, lastError = '', saves = 0, told = false;
+  const fail = (/** @type {string} */ why) => { lastError = why; if (!told) { told = true; o.onFail?.(why); } return false; };
   const now = () => {
     timer = 0;
-    const s = storage(); if (!s) { lastError = '保存できない端末'; return false; }
-    try { s.setItem(SAVE_KEY, serializeRecord(rec)); saves++; lastError = ''; return true; } catch (e) { lastError = /** @type {Error} */ (e).message; return false; }
+    const s = storage(); if (!s) return fail('保存できない端末');
+    try { s.setItem(SAVE_KEY, serializeRecord(rec)); saves++; lastError = ''; told = false; return true; } catch (e) { return fail(/** @type {Error} */ (e).message); }
   };
   return {
     schedule() { if (!timer) timer = /** @type {any} */ (setTimeout(now, 300)); },

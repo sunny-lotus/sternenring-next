@@ -9,7 +9,7 @@ import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
 import { createPaperStage } from './render/paper-stage.js';
 import { createThreeStage, RIFFLE } from './render/three-stage.js';
-import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble } from './ui/controls.js';
+import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble, padToast } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
@@ -49,7 +49,7 @@ async function boot() {
   const picked = partyIds.map((id) => people.find((/** @type {any} */ p) => p.id === id)).filter(Boolean);
   if (picked.length) party.splice(0, party.length, ...picked);
   // 冒険の記録（2026-11-22）：起動したときに読み、戦闘・メニュー（battle/）にはブラウザの保存の代わりにこれを渡す（window.SR_RECORD_STORE）。書きかえたら少しあとに保存
-  const record = loadRecord(), saver = createSaver(record);
+  const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
   window.addEventListener('pagehide', () => saver.now());
   /** @type {any[]} */ let mysteryCases = []; // 推理短編の事件（下で読む）
