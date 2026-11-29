@@ -69,6 +69,7 @@
       "y": 2,
       "dir": "left",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-house-plaza-02-fam2",
         "exit": "door",
@@ -85,6 +86,7 @@
       "y": 4,
       "dir": "right",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-house-plaza-02-fam3",
         "exit": "door",

@@ -87,6 +87,7 @@
       "y": 4,
       "dir": "right",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-room-se-02-fam3",
         "exit": "door",
@@ -103,6 +104,7 @@
       "y": 5,
       "dir": "left",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-room-se-02-fam4",
         "exit": "door",

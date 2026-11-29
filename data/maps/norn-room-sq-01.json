@@ -71,6 +71,7 @@
       "y": 1,
       "dir": "right",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-room-sq-01-fam2",
         "exit": "door",

@@ -82,7 +82,7 @@ for (const h of V.houses) {
     if (host.map !== main) host.map.collision = host.C.map((r) => r.join(''));
     const sid = `${h.home}-fam${k}`, inMain = { x: x + STEP[d][0], y: y + STEP[d][1] };
     const sd = d === 'left' ? [SW - 1, 2, 'right'] : d === 'right' ? [0, 2, 'left'] : d === 'down' ? [Math.floor(SW / 2), 0, 'up'] : [Math.floor(SW / 2), SH - 1, 'down'], inSub = { x: sd[0] + STEP[sd[2]][0], y: sd[1] + STEP[sd[2]][1] };
-    host.map.exits.push({ id: 'fam-' + k, x, y, dir: d, effect: 'nook-in', to: { map: sid, exit: 'door', arrive: { ...inSub, dir: OPP[sd[2]] } } });
+    host.map.exits.push({ id: 'fam-' + k, x, y, dir: d, effect: 'nook-in', ...(upper ? { sign: '2階' } : {}), to: { map: sid, exit: 'door', arrive: { ...inSub, dir: OPP[sd[2]] } } }); // sign：扉の上の小さな札（2階の部屋。階段はまだ無いので、2階だと分かるように）
     // 別室
     const SC = Array.from({ length: SH }, (_, j) => Array.from({ length: SW }, (_, i) => (j === 0 || i === 0 || i === SW - 1 || j === SH - 1 ? '#' : '.')));
     SC[sd[1]][sd[0]] = 'D';

@@ -52,6 +52,7 @@
       "y": 0,
       "dir": "up",
       "effect": "nook-in",
+      "sign": "2階",
       "to": {
         "map": "norn-house-plaza-13-fam4",
         "exit": "door",

@@ -1958,7 +1958,15 @@ export function createThreeStage(canvasEl, assets) {
     const doorBackArt = doorArt ? (() => { const t = doorArt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; return t; })() : null;
     const doorBackM = doorBackArt ? new THREE.MeshStandardMaterial({ map: doorBackArt, roughness: 0.8 }) : doorM, edgeM = frameM2;
     const backWallDoor = [edgeM, edgeM, edgeM, edgeM, doorM, doorBackM], leftWallDoor = [doorM, doorBackM, edgeM, edgeM, edgeM, edgeM]; // 面の順：+x, -x, +y, -y, +z, -z
+    // 扉の上の小さな札（2026-11-29：2階の部屋の扉。exit.sign の字を、木の札に墨で）。札は部屋の側を向けて、枠の上に
+    const plaque = (/** @type {string} */ text, x, y, z, ry) => {
+      const t = texOf(canvas(160, 64, (g, w, h) => { g.fillStyle = '#7a5434'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9a26e'; g.fillRect(5, 5, w - 10, h - 10); g.strokeStyle = 'rgba(60,36,16,.6)'; g.lineWidth = 2; g.strokeRect(9, 9, w - 18, h - 18);
+        g.fillStyle = '#2a1a0c'; g.font = '700 34px "Shippori Mincho B1", "Yu Mincho", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); }));
+      t.magFilter = THREE.LinearFilter; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.25), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }));
+      m.position.set(x, y, z); m.rotation.y = ry; root.add(m);
+    };
     for (const e of map.exits || []) {
+      if (e.sign) { const Y = heightOf(map, e.x, e.y) * HU + 2.42; if (e.y === 0) plaque(e.sign, e.x + 0.5, Y, 0.2, 0); else if (e.x === 0) plaque(e.sign, 0.2, Y, e.y + 0.5, Math.PI / 2); else if (e.x === map.width - 1) plaque(e.sign, map.width - 0.2, Y, e.y + 0.5, -Math.PI / 2); }
       if (e.y === 0) { // 奥の壁の扉
         const Y = heightOf(map, e.x, 0) * HU, cx = e.x + 0.5;
         // 扉は左のちょうつがいで、部屋の側（手前）へ開く（2026-11-23 作者「銀鹿亭の中の扉も」）。戸口の奥は暗く
