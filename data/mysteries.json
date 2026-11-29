@@ -124,6 +124,24 @@
       "images": {
         "look": "assets/interiors/mystery/lantern_hand_zoom.webp"
       },
+      "requiredClues": [
+        "handle",
+        "latch",
+        "ledger"
+      ],
+      "missing": [
+        {
+          "lack": [
+            "ledger"
+          ],
+          "have": [
+            "handle",
+            "latch"
+          ],
+          "say": "mystery.lantern.missing-record"
+        }
+      ],
+      "generic": "mystery.lantern.generic",
       "ending": "mystery.lantern.ending",
       "last": {
         "prompt": "返却帳の備考欄に記す",

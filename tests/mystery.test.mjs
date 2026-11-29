@@ -53,3 +53,16 @@ test('返し忘れた灯り：自由な順に調べ、まちがえても調査�
   assert.equal(pendingLast(M.cases, record.flags).length, 1, '結末のあと、結びの選択');
   record.flags['mys.lantern.closed'] = true; assert.equal(pendingLast(M.cases, record.flags).length, 0);
 });
+
+test('返し忘れた灯り（MYSTERY-LANTERN rev4）：持ち手・留め金・貸出帳がそろうまでは、正しい答えでも解けない。正しい補足が増えても妨げない', () => {
+  const c = M.cases.find((x) => x.id === 'lantern');
+  const base = { 'mys.lantern.open': true, 'mys.lantern.clue.p1': true, 'mys.lantern.clue.p2': true, 'mys.lantern.clue.p3': true, 'mys.lantern.q.who': true };
+  const at = (extra) => answer(c, { ...base, ...Object.fromEntries(extra.map((k) => ['mys.lantern.clue.' + k, true])) }, 'both');
+  assert.equal(at([]).wrong, 'mystery.lantern.generic', '前提だけ');
+  assert.equal(at(['handle', 'latch', 'bottom']).wrong, 'mystery.lantern.missing-record', '灯りだけ（帳面を見ていない）');
+  assert.equal(at(['ledger']).wrong, 'mystery.lantern.generic', '帳面だけ');
+  assert.equal(at(['handle', 'ledger']).wrong, 'mystery.lantern.generic', '留め金が足りない');
+  assert.ok(at(['handle', 'latch', 'ledger']).ok, '三つそろえば解ける');
+  assert.ok(at(['ledger', 'handle', 'latch', 'bottom', 't-woman', 't-young', 't-old']).ok, '正しい補足（底板・三人の話）が増えても解ける');
+  const flags = { ...base }; const before = JSON.stringify(flags); answer(c, flags, 'both'); assert.equal(JSON.stringify(flags), before, '足りないときも旗は変わらない');
+});

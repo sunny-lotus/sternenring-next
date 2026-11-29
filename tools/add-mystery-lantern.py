@@ -31,7 +31,9 @@ questions = [
   {'id': 'why', 'prompt': q2, 'options': [{'id': 'leather', 'label': '持ち手の革巻きだけ', 'wrong': 'mystery.lantern.wrong-leather'}, {'id': 'ring', 'label': '留め金の銅の輪だけ', 'wrong': 'mystery.lantern.wrong-ring'}, {'id': 'both', 'label': '両方の修理記録が合う', 'ok': True}]}]
 case = {'id': 'lantern', 'title': O['title'], 'status': 'provisional', 'map': 'test-mystery', 'source': SRCNOTE['source'],
   'question': '返却台の灯りは、店に残る三人の誰が借りた品か。', 'clues': clues, 'questions': questions, 'hints': O['hints'],
-  'images': {'look': 'assets/interiors/mystery/lantern_hand_zoom.webp'},  # 手帳の「灯りを見て」に出す拡大の絵（美術・演出室 手提げ灯_拡大.png）
+  'images': {'look': 'assets/interiors/mystery/lantern_hand_zoom.webp'},
+  # 決め手（MYSTERY-LANTERN rev4 requiredFix）：持ち手・留め金・貸出帳（18番の記録）。足りないときの言葉はシナリオ室の受渡し資料 v01 の missingRecord・generic
+  'requiredClues': ['handle', 'latch', 'ledger'], 'missing': [{'lack': ['ledger'], 'have': ['handle', 'latch'], 'say': 'mystery.lantern.missing-record'}], 'generic': 'mystery.lantern.generic',  # 手帳の「灯りを見て」に出す拡大の絵（美術・演出室 手提げ灯_拡大.png）
   'ending': 'mystery.lantern.ending', 'last': {'prompt': O['lastChoice']['prompt'], 'options': O['lastChoice']['options'], 'closing': 'mystery.lantern.closing'}}
 W('data/mysteries.json', {'format': 'sternenring-next-mysteries', 'version': 2, 'note': '推理短編（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）。src/core/mystery.js の旗で進む。tools/add-mystery-lantern.py が orders/MYSTERY-LANTERN-20261129 から作る', 'cases': [case]})
 
@@ -47,6 +49,19 @@ for t in O['testimony']: put('talk-' + ROLE[t['who']], [{'who': t['who'], 'text'
 put('wrong-person', [{'text': wrong_person}]); put('wrong-leather', [{'text': wrong_leather}]); put('wrong-ring', [{'text': wrong_ring}])
 put('ending', [({'text': t} if who == '主人公' else {'who': who if who != '男性' else '年配の男性', 'text': t, 'npc': 'mys-lantern-old'}) for who, t in O['endingDialogue'] if who != '演出'])
 put('closing', [{'text': s} for s in O['closing'].split('\n') if s.strip()])
+SC = json.load(open(os.path.join(os.path.dirname(SRC), '..', 'scenario', '推理短編_返し忘れた灯り_v01.json'), encoding='utf-8'))
+def deep(o, k):
+    if isinstance(o, dict):
+        if k in o and isinstance(o[k], str): return o[k]
+        for v in o.values():
+            r = deep(v, k)
+            if r: return r
+    if isinstance(o, list):
+        for v in o:
+            r = deep(v, k)
+            if r: return r
+    return None
+put('missing-record', [{'text': deep(SC, 'missingRecord')}]); put('generic', [{'text': deep(SC, 'generic')}])  # シナリオ室 推理短編_返し忘れた灯り_v01.json
 L['mystery.exit'] = {'lines': [{'text': '店を出た。'}], 'status': 'provisional', 'source': 'Claude（短編から元の場所へもどる案内。物語の文ではない）'}
 W('data/dialogue.json', d)
 

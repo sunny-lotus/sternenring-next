@@ -8,7 +8,7 @@
 /** @typedef {{ id: string, name: string, text: string, kind?: string }} Clue */
 /** @typedef {{ id: string, label: string, ok?: boolean, wrong?: string }} Option */
 /** @typedef {{ id: string, prompt: string, options: Option[] }} Question */
-/** @typedef {{ id: string, title: string, question: string, clues: Clue[], questions: Question[], hints?: string[], images?: Record<string, string>, ending: string, last?: { prompt: string, options: string[], closing: string } }} MysteryCase */
+/** @typedef {{ id: string, title: string, question: string, clues: Clue[], questions: Question[], hints?: string[], images?: Record<string, string>, requiredClues?: string[], missing?: { lack: string[], have?: string[], say: string }[], generic?: string, ending: string, last?: { prompt: string, options: string[], closing: string } }} MysteryCase */
 
 /**
  * 事件のいまの様子
@@ -52,5 +52,10 @@ export function answer(c, flags, optionId) {
   if (!o) return { ok: false };
   if (!o.ok) return { ok: false, wrong: o.wrong };
   const done = s.step === c.questions.length - 1;
+  // 最後の問いに正しく答えても、事件の決め手（requiredClues）を手帳に集めていなければ解けない（2026-11-30 MYSTERY-LANTERN rev4「必要根拠の確認を処理側で」）。足りない物に合った言葉で調査へ（何も消えない）
+  if (done && c.requiredClues) {
+    const have = new Set(s.found.map((x) => x.id)), lack = c.requiredClues.filter((id) => !have.has(id));
+    if (lack.length) { const m = (c.missing || []).find((r) => r.lack.every((id) => lack.includes(id)) && lack.every((id) => r.lack.includes(id)) && (r.have || []).every((id) => have.has(id))); return { ok: false, wrong: m ? m.say : c.generic }; }
+  }
   return { ok: true, done, set: { ['mys.' + c.id + '.q.' + q.id]: true, ...(done ? { ['mys.' + c.id + '.solved']: true } : {}) } };
 }

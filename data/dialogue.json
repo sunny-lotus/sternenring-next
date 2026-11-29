@@ -9916,6 +9916,24 @@
       "status": "provisional",
       "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
     },
+    "mystery.lantern.missing-record": {
+      "lines": [
+        {
+          "text": "持ち手と留め金の特徴を、貸出帳の同じ番号の記録と比べてみよう。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
+    "mystery.lantern.generic": {
+      "lines": [
+        {
+          "text": "まだ確かめていないところがある。灯りと帳面を、もう一度見比べてみよう。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/orders/MYSTERY-LANTERN-20261129.json（返し忘れた灯り）"
+    },
     "mystery.exit": {
       "lines": [
         {
