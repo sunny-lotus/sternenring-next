@@ -207,7 +207,8 @@ export function bindGamepad(o = {}) {
     raf = any || held.size ? requestAnimationFrame(step) : 0;
   };
   const start = () => { if (!raf) raf = requestAnimationFrame(step); };
-  window.addEventListener('gamepadconnected', start);
+  window.addEventListener('gamepadconnected', () => { start(); padToast('コントローラーをつなぎました（A 調べる・Start メニュー）'); });
+  window.addEventListener('gamepaddisconnected', () => padToast('コントローラーが外れました'));
   if (getPads().some(Boolean)) start();
   return { step, start };
 }
@@ -224,4 +225,13 @@ export function rumble(o = {}, getPads = () => (typeof navigator !== 'undefined'
     try { const p = act.playEffect('dual-rumble', { startDelay: 0, duration: o.duration ?? 180, strongMagnitude: o.strong ?? 0.5, weakMagnitude: o.weak ?? 0.7 }); p?.catch?.(() => {}); n++; } catch { /* ふるえなくてもよい */ }
   }
   return n;
+}
+
+/** つないだ・外れたを、画面の上に少しだけ出す（2026-11-30 自動改善。ブラウザはボタンを一度押すまで「つないだ」を知らせない） @param {string} text */
+export function padToast(text, ms = 2800) {
+  if (typeof document === "undefined") return;
+  let el = document.getElementById("pad-toast");
+  if (!el) { el = document.createElement("div"); el.id = "pad-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.append(el); }
+  el.textContent = text; el.classList.add("on");
+  clearTimeout(/** @type {any} */ (el).dataset.t); /** @type {any} */ (el).dataset.t = String(setTimeout(() => el?.classList.remove("on"), ms));
 }
