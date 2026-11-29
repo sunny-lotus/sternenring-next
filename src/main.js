@@ -403,6 +403,7 @@ async function boot() {
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${esc(l.text)}</p>` : '') + (last ? msgNotes.map((n) => `<p class="note">${n}</p>`).join('') : '');
     msgShownAt = performance.now();
     backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
+    if (last) msgNotes.forEach((n, i) => backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも
   };
   const syncMsg = () => {
     const m = field.state.message;

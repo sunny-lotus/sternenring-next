@@ -13,3 +13,11 @@ test('会話の記録：空・描き直しは足さず、上限を超えたら�
   for (let i = 0; i < BACKLOG_MAX + 5; i++) pushLine(L, { text: 't' + i, key: '2:' + i });
   assert.equal(L.length, BACKLOG_MAX); assert.equal(L[0].text, 't5'); assert.equal(L.at(-1).text, 't' + (BACKLOG_MAX + 4));
 });
+
+test('会話の記録：知らせ（note）は印を付けて残し、同じ知らせの描き直しは足さない', () => {
+  const L = [];
+  pushLine(L, { text: '持ち手に革を巻いてもらったのは覚えてる。', who: '仕立て仕事の女性', key: '3:1' });
+  pushLine(L, { text: '手帳に書きこんだ：仕立て仕事の女性の話', key: '3:note0', note: true });
+  pushLine(L, { text: '手帳に書きこんだ：仕立て仕事の女性の話', key: '3:note0', note: true });
+  assert.equal(L.length, 2); assert.equal(L[1].note, true); assert.equal(L[0].note, undefined);
+});

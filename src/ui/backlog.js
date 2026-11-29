@@ -5,25 +5,25 @@
 
 export const BACKLOG_MAX = 60;
 
-/** 一行足す。同じ会話の同じ行を二度描いたとき（画面の大きさが変わった等）は足さない @param {{who:string,text:string,key:string}[]} list @param {{who?:string,text?:string,key:string}} e */
+/** 一行足す。同じ会話の同じ行を二度描いたとき（画面の大きさが変わった等）は足さない @param {{who:string,text:string,key:string,note?:boolean}[]} list @param {{who?:string,text?:string,key:string,note?:boolean}} e */
 export function pushLine(list, e) {
   const text = (e.text || '').trim(); if (!text) return list;
   if (list.length && list[list.length - 1].key === e.key) return list;
-  list.push({ who: e.who || '', text, key: e.key });
+  list.push({ who: e.who || '', text, key: e.key, ...(e.note ? { note: true } : {}) }); // note：「手帳に書きこんだ」などの知らせ（2026-11-30）
   if (list.length > BACKLOG_MAX) list.splice(0, list.length - BACKLOG_MAX);
   return list;
 }
 
 /** @param {{ blocked: () => boolean }} o */
 export function createBacklog({ blocked }) {
-  /** @type {{who:string,text:string,key:string}[]} */ const lines = [];
+  /** @type {{who:string,text:string,key:string,note?:boolean}[]} */ const lines = [];
   const box = document.createElement('div'); box.id = 'backlog'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '会話の記録');
   document.body.append(box);
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const page = () => /** @type {HTMLElement|null} */ (box.querySelector('.bl-page'));
   function open() {
     box.innerHTML = `<div class="bl-page"><div class="bl-head"><h2>会話の記録</h2><button type="button" data-bl="close">閉じる</button></div>` +
-      (lines.length ? `<ol class="bl-list">${lines.map((l) => `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
+      (lines.length ? `<ol class="bl-list">${lines.map((l) => l.note ? `<li class="bl-note">${esc(l.text)}</li>` : `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
       `<p class="bl-keys">キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）</p></div>`;
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
@@ -39,5 +39,5 @@ export function createBacklog({ blocked }) {
     const d = e.key === 'ArrowUp' ? -60 : e.key === 'ArrowDown' ? 60 : e.key === 'PageUp' ? -p.clientHeight * 0.8 : e.key === 'PageDown' ? p.clientHeight * 0.8 : 0;
     if (d) { e.preventDefault(); p.scrollBy({ top: d }); }
   }, true);
-  return { open, close, add: (/** @type {{who?:string,text?:string,key:string}} */ e) => pushLine(lines, e), lines };
+  return { open, close, add: (/** @type {{who?:string,text?:string,key:string,note?:boolean}} */ e) => pushLine(lines, e), lines };
 }
