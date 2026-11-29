@@ -17,12 +17,12 @@ const H_ = (f) => (IA.scale.visualHeightCharacterUnits[f] ?? FURN_H[f] ?? 0.5) *
 // 部屋の種類ごとの家具 [絵, x, y, 幅, {hang}]。部屋は 8×6（中は x1〜6・y1〜4）。扉の前（左右の壁の y2）はあける
 const KIND = {
   kitchen: { title: '台所', list: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['cutting_table', 3, 3, 3], ['shared_pottery', 1, 4, 1]] },
-  couple: { title: '夫婦の寝室', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
-  single: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['stool', 6, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
-  elder: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['rocking_chair', 5, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
-  child: { title: 'の部屋', list: [['child_bed', 2, 1, 2], ['toys_chest', 4, 1, 1], ['knitting_basket', 6, 1, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
-  children: { title: '子どもの部屋', list: [['child_bed', 1, 1, 2], ['child_bed', 4, 1, 2], ['toys_chest', 6, 1, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
-  ledger: { title: '帳面の部屋', list: [['ledger_desk', 2, 1, 2], ['shared_household_shelf', 5, 1, 2], ['stool', 3, 3, 1]] },
+  couple: { title: '夫婦の寝室', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['stool', 1, 3, 1], ['knitting_basket', 6, 3, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
+  single: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['stool', 6, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
+  elder: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['rocking_chair', 5, 3, 1], ['knitting_basket', 1, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
+  child: { title: 'の部屋', list: [['child_bed', 2, 1, 2], ['toys_chest', 4, 1, 1], ['shared_chest', 5, 1, 1], ['knitting_basket', 6, 1, 1], ['stool', 5, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
+  children: { title: '子どもの部屋', list: [['child_bed', 1, 1, 2], ['toys_chest', 3, 1, 1], ['child_bed', 4, 1, 2], ['knitting_basket', 6, 1, 1], ['stool', 2, 3, 1], ['knitting_basket', 5, 3, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
+  ledger: { title: '帳面の部屋', list: [['closed_bookcase', 1, 1, 1], ['ledger_desk', 2, 1, 2], ['shared_household_shelf', 5, 1, 2], ['stool', 3, 2, 1]] },
   bedroom: { title: '寝間', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
 };
 const elders = new Set(roster.filter((n) => /年寄り/.test(n.age || '')).map((n) => n.name));

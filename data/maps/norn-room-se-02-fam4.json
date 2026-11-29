@@ -17,9 +17,9 @@
   },
   "collision": [
     "########",
-    "###.####",
+    "########",
     "#......D",
-    "#......#",
+    "#.#..#.#",
     "#......#",
     "########"
   ],
@@ -265,6 +265,16 @@
           512,
           330
         ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
+        ],
         "shared_rug": [
           [
             0,
@@ -288,6 +298,7 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "child_bed": "district/child_bed.webp",
       "toys_chest": "district/toys_chest.webp",
+      "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp"
     },
     "windowView": {},
@@ -333,6 +344,14 @@
             "standH": 0.84
           },
           {
+            "asset": "placeholder:furn-toys_chest",
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
             "asset": "placeholder:furn-child_bed",
             "x": 4,
             "y": 1,
@@ -341,12 +360,28 @@
             "standH": 0.84
           },
           {
-            "asset": "placeholder:furn-toys_chest",
+            "asset": "placeholder:furn-knitting_basket",
             "x": 6,
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.6
+            "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 2,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 5,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },

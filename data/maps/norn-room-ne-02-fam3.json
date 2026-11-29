@@ -19,7 +19,7 @@
     "########",
     "#.######",
     "#......D",
-    "#......#",
+    "##....##",
     "#......#",
     "########"
   ],
@@ -235,6 +235,26 @@
           415,
           512
         ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
+        ],
+        "knitting_basket": [
+          [
+            0,
+            0,
+            511,
+            375
+          ],
+          512,
+          376
+        ],
         "shared_rug": [
           [
             0,
@@ -255,6 +275,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
+      "stool": "district/stool.webp",
+      "knitting_basket": "district/knitting_basket.webp",
       "shared_rug": "district/shared_rug.webp"
     },
     "windowView": {},
@@ -314,6 +336,22 @@
             "w": 1,
             "h": 1,
             "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },

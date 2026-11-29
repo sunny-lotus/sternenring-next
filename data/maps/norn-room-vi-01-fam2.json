@@ -19,7 +19,7 @@
     "########",
     "#.####.#",
     "#......D",
-    "#....#.#",
+    "##...#.#",
     "#......#",
     "########"
   ],
@@ -255,6 +255,16 @@
           324,
           512
         ],
+        "knitting_basket": [
+          [
+            0,
+            0,
+            511,
+            375
+          ],
+          512,
+          376
+        ],
         "shared_rug": [
           [
             0,
@@ -277,6 +287,7 @@
       "winNight": "district/window_village_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "rocking_chair": "district/rocking_chair.webp",
+      "knitting_basket": "district/knitting_basket.webp",
       "shared_rug": "district/shared_rug.webp"
     },
     "windowView": {},
@@ -336,6 +347,14 @@
             "w": 1,
             "h": 1,
             "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },

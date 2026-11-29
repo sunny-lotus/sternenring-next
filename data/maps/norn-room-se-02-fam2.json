@@ -17,9 +17,9 @@
   },
   "collision": [
     "########",
-    "#.##.###",
-    "#......D",
-    "#..#...#",
+    "####.###",
+    "#..#...D",
+    "#......#",
     "#......#",
     "########"
   ],
@@ -245,6 +245,16 @@
           512,
           141
         ],
+        "closed_bookcase": [
+          [
+            0,
+            0,
+            293,
+            511
+          ],
+          294,
+          512
+        ],
         "ledger_desk": [
           [
             0,
@@ -286,6 +296,7 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
+      "closed_bookcase": "district/closed_bookcase.webp",
       "ledger_desk": "district/ledger_desk.webp",
       "shared_household_shelf": "district/shared_household_shelf.webp",
       "stool": "district/stool.webp"
@@ -316,6 +327,14 @@
         "band": "mid",
         "items": [
           {
+            "asset": "placeholder:furn-closed_bookcase",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.76
+          },
+          {
             "asset": "placeholder:furn-ledger_desk",
             "x": 2,
             "y": 1,
@@ -334,7 +353,7 @@
           {
             "asset": "placeholder:furn-stool",
             "x": 3,
-            "y": 3,
+            "y": 2,
             "w": 1,
             "h": 1,
             "standH": 0.672

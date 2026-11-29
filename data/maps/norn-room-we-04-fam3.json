@@ -17,7 +17,7 @@
   },
   "collision": [
     "########",
-    "#.####.#",
+    "#.######",
     "#......D",
     "#.....##",
     "#......#",
@@ -245,6 +245,16 @@
           512,
           202
         ],
+        "clothes_rail": [
+          [
+            0,
+            0,
+            414,
+            511
+          ],
+          415,
+          512
+        ],
         "stool": [
           [
             0,
@@ -276,6 +286,7 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_bed": "district/shared_bed.webp",
+      "clothes_rail": "district/clothes_rail.webp",
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp"
     },
@@ -328,6 +339,14 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.64
           },
           {
             "asset": "placeholder:furn-stool",

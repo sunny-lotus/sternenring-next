@@ -17,7 +17,7 @@
   },
   "collision": [
     "########",
-    "#.####.#",
+    "#.######",
     "D......#",
     "#.....##",
     "#......#",
@@ -317,6 +317,14 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.64
           },
           {
             "asset": "placeholder:furn-stool",
