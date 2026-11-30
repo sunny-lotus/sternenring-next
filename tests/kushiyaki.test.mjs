@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ORDERS, serve, wrongSay } from '../src/ui/kushiyaki.js';
+import { ORDERS, serve, wrongSay, endSay } from '../src/ui/kushiyaki.js';
 import { resolveTalk } from '../src/core/talk.js';
 
 test('串焼き屋の手伝い：まちがえても同じ客のまま（減点なし）、正しく渡すと次へ、最後で終わる', () => {
@@ -19,4 +19,9 @@ test('第1章の交流の会話に、手伝いのミニゲームの行がある�
   const lines = resolveTalk(D.lines['story.norn.1-3']);
   const i = lines.findIndex((l) => l.mini === 'kushiyaki');
   assert.ok(i > 0 && i < lines.length - 1, 'ミニゲームのあとにも会話が続く');
+});
+
+test('終わりのひとこと：はじめての回は「まだ続く」、章のあとの再プレイは「助かった」（2026-12-01 通しで、台本のすぐあとの「助かった」と重なっていた）', () => {
+  assert.doesNotMatch(endSay(false), /助かった/);
+  assert.match(endSay(true), /助かった/);
 });

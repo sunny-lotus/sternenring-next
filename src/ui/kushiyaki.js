@@ -15,6 +15,8 @@ export const ORDERS = [
 ];
 /** 取り違えたときの客の言葉（減点なし） @param {number} n */
 export const wrongSay = (n) => `あれ、${['', '一', '二', '三'][n]}本だよ`;
+/** 終わりのエルゼのひとこと（2026-12-01 通しで直した：はじめての回は物語の途中なので「まだ続く」言葉に。台本のすぐあとの「助かった」と重ならないように。章のあとの再プレイは「助かった」） @param {boolean} again */
+export const endSay = (again) => (again ? '助かった。みんなに渡せたよ' : 'いい調子。このまま一緒に回そう');
 
 /**
  * 進み方（描画に依存しない。テスト用）
@@ -32,7 +34,7 @@ export function serve(at, pick) {
 export function createKushiyaki({ onDone, sound }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の手伝い');
   document.body.append(box);
-  let at = 0, say = '', sayWho = '', ok = '', done = false, asking = false; /* ok：いま渡せたときのひとこと。asking：再プレイのはじめの「手伝う／また今度」 */
+  let at = 0, say = '', sayWho = '', ok = '', done = false, asking = false, again = false; /* ok：いま渡せたときのひとこと。asking：再プレイのはじめの「手伝う／また今度」 */
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** 包みの絵（紙に包んだ串の本数を、串の頭の数で見せる） @param {number} n */
   const pack = (n) => `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8,30 L72,22 L74,46 L10,52 Z" fill="#efe1c2" stroke="#7a5a36" stroke-width="2"/>` +
@@ -41,7 +43,7 @@ export function createKushiyaki({ onDone, sound }) {
     if (asking) { box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>オットー</b>「手伝っていくか？」</p><p class="ks-rest">はじめの一組は、エルゼと一緒に。何度でも手伝える。</p><div class="ks-foot"><button type="button" class="go" data-ks="start">手伝う</button> <button type="button" data-ks="end">また今度</button></div></div>`; return; }
     const o = ORDERS[at];
     if (done || !o) {
-      box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>エルゼ</b>「助かった。みんなに渡せたよ」</p><p class="ks-rest">${ORDERS.length}組のお客さんに、包みを渡した。</p><div class="ks-foot"><button type="button" class="go" data-ks="end">おわる</button></div></div>`;
+      box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>エルゼ</b>「${endSay(again)}」</p><p class="ks-rest">${ORDERS.length}組のお客さんに、包みを渡した。</p><div class="ks-foot"><button type="button" class="go" data-ks="end">${again ? 'おわる' : 'つづける'}</button></div></div>`;
       return;
     }
     const served = at, rest = ORDERS.length - at;
@@ -71,7 +73,7 @@ export function createKushiyaki({ onDone, sound }) {
     if (/^[1-3]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key)); }
     else if ((e.key === 'Enter' || e.key === ' ') && done) { e.preventDefault(); close(); }
   }, true);
-  function open(/** @type {{ ask?: boolean }} */ opt = {}) { at = 0; say = ''; ok = ''; done = false; asking = !!opt.ask; box.hidden = false; draw(); }
+  function open(/** @type {{ ask?: boolean }} */ opt = {}) { at = 0; say = ''; ok = ''; done = false; asking = !!opt.ask; again = !!opt.ask; box.hidden = false; draw(); }
   function close() { box.hidden = true; onDone(); }
   return { open, isOpen: () => !box.hidden };
 }
