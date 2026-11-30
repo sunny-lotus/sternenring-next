@@ -483,6 +483,201 @@
       "license": "CC0-1.0",
       "use": "2026-11-23 作者「あとまなび広場で使っていた」「ちりんちりんていう音を玄関はいったらいれたい」。銀鹿亭の玄関（出入口の bell: true）に入るとき、扉が開く音のあとに",
       "sha256": "3228a968fd54c6e04eec60aa45ab797cf615d2389a744675978f4bb48f2ac844"
+    },
+    {
+      "id": "sfx.mini.grill.loop",
+      "path": "assets/audio/mini/kushiyaki_grill_loop.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "ddf04e804464d17397cb545cd3dceed5a004455d73caa6a2d187a01b5cfa233c"
+      },
+      "durationSeconds": 4.0,
+      "gain": 0.5,
+      "loop": true,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "焼く"
+    },
+    {
+      "id": "sfx.mini.grill.put",
+      "path": "assets/audio/mini/kushiyaki_grill_put.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "7f27e3ff52c00e527328cc1997eda89e278d87ee4bd97ae76eca48f4c923d41d"
+      },
+      "durationSeconds": 0.45,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "のせる"
+    },
+    {
+      "id": "sfx.mini.take",
+      "path": "assets/audio/mini/kushiyaki_take.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "dfa2978ba6c2f784e1bd88e56d19b8a1367b18509bd781bc7bfcaec82f74ec42"
+      },
+      "durationSeconds": 0.28,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "取る"
+    },
+    {
+      "id": "sfx.mini.just",
+      "path": "assets/audio/mini/kushiyaki_just.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "6162f6e89de97663a568a5c45f249a876e3c0ce034e195be84d97b16d83583ea"
+      },
+      "durationSeconds": 0.55,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "ちょうど"
+    },
+    {
+      "id": "sfx.mini.tare",
+      "path": "assets/audio/mini/kushiyaki_tare.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "62bc2f324e7d9bb5762b1762f78c521b82e5b91f96d9cb1e1a2945fe46979bef"
+      },
+      "durationSeconds": 0.5,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "たれ"
+    },
+    {
+      "id": "sfx.mini.salt",
+      "path": "assets/audio/mini/kushiyaki_salt.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "3597f2165458c312d28cd07e3c223b174dd24ac4f0a6f3dd4fbf5ffd73d1cf9f"
+      },
+      "durationSeconds": 0.48,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "塩"
+    },
+    {
+      "id": "sfx.mini.serve",
+      "path": "assets/audio/mini/kushiyaki_serve.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "c4d7d9efccb939ba911cda8a3b34219935e2ac01e423d0f75d257403f0159716"
+      },
+      "durationSeconds": 0.65,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "渡す"
+    },
+    {
+      "id": "sfx.mini.combo",
+      "path": "assets/audio/mini/kushiyaki_combo.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "1c97c9491adfe50798a6b50efe1337e70de6d31fbd2d7e43daae47d241fab57e"
+      },
+      "durationSeconds": 0.85,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "連続"
+    },
+    {
+      "id": "sfx.mini.miss",
+      "path": "assets/audio/mini/kushiyaki_miss.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "d0f561993463edf582eb4f09537e0e5d1a797fb9f818d4e1a9e27468e82994c1"
+      },
+      "durationSeconds": 0.45,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "違う"
+    },
+    {
+      "id": "sfx.mini.burnt",
+      "path": "assets/audio/mini/kushiyaki_burnt.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "968e1b311a9c57f6025abbc941e2119c9b16b5b95680a78598278e6cc24bcbdc"
+      },
+      "durationSeconds": 0.65,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "焦げ"
+    },
+    {
+      "id": "sfx.mini.tick",
+      "path": "assets/audio/mini/kushiyaki_tick.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "5c6e8ff28e2cf155d67294c23aa82830162ceeaa52553803001e03edb2c60bf8"
+      },
+      "durationSeconds": 0.16,
+      "gain": 0.45,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "残り10秒"
+    },
+    {
+      "id": "sfx.mini.end",
+      "path": "assets/audio/mini/kushiyaki_end.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "ca1b3dedd0d87c998216a631a4e492cc2a1f76abc5e1f07738336b274e825690"
+      },
+      "durationSeconds": 1.5,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "結果"
+    },
+    {
+      "id": "sfx.mini.best",
+      "path": "assets/audio/mini/kushiyaki_best.mp3",
+      "encoded": {
+        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
+        "sha256": "29aafe6c7ddedb7649ee0e569b28e2fec8af88fd9cb7ebdd95154d44b2da7b3f"
+      },
+      "durationSeconds": 2.1,
+      "gain": 0.6,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "mini.kushiyaki",
+      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
+      "label": "最高記録"
     }
   ],
   "bgmNote": "曲（DEV-BOOK-001 rev3）。作者指定の完成版ケルト街BGM v30（production/claude/assets/BGM-TOWN-CELTIC-V30.json、作者「音楽はケルトのやつ」）。原WAV outputs/SR_街BGM_ケルト_完成版_v30.wav をそのまま写した（再合成・切詰め・速度変更なし。sha256 照合済み、元のファイルは変えていない）。ループは音源全体 [0, 3024000) フレーム、導入2小節も毎周。bgmByMap は今の仮の試験区画だけの割当で、正式な他マップや物語場面への割当は確定しない。",

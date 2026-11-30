@@ -57,3 +57,14 @@ test('第1章の結末の最後の行は、章の終わりの札（mini: chapter
   const last = lines[lines.length - 1];
   assert.equal(last.mini, 'chapter-end'); assert.equal(last.chapter, '第1章');
 });
+
+test('屋台の音（音楽室の候補 A・仮）：遊びの中で鳴らす音は、みな音の台帳にあり、ファイルもある', async () => {
+  const { existsSync } = await import('node:fs');
+  const A = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  const ids = new Set(A.sounds.filter((s) => s.id.startsWith('sfx.mini.')).map((s) => s.id));
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  const used = [...src.matchAll(/sfx\('([a-z.]+)'\)/g)].map((m) => 'sfx.mini.' + m[1]).concat(['sfx.mini.grill.loop'], [...src.matchAll(/sfx\(G\.newBest \? '(\w+)' : '(\w+)'\)/g)].flatMap((m) => ['sfx.mini.' + m[1], 'sfx.mini.' + m[2]]), [...src.matchAll(/'(tare|salt|combo|serve)'/g)].map((m) => 'sfx.mini.' + m[1]));
+  for (const id of new Set(used)) assert.ok(ids.has(id), id);
+  for (const s of A.sounds.filter((x) => x.id.startsWith('sfx.mini.'))) assert.ok(existsSync(new URL('../' + s.path, import.meta.url)), s.path);
+  assert.equal(ids.size, 13);
+});

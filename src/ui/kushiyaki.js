@@ -70,7 +70,7 @@ function skewerSvg(meat, cook, flavor) {
 /** 肉の札の小さい絵 @param {string} m */
 const meatIcon = (m) => skewerSvg(m, 0.55, null);
 
-/** @param {{ onDone: () => void, sound?: { play: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
+/** @param {{ onDone: () => void, sound?: { play: (k: string, offset?: number, vary?: any) => boolean, stop?: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
 export function createKushiyaki({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
   document.body.append(box);
@@ -80,6 +80,10 @@ export function createKushiyaki({ onDone, sound, store }) {
   /** @type {any} */ let G = null;
   const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
+  /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
+  const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
+  let sizzling = false;
+  const sizzle = (/** @type {boolean} */ on) => { if (on === sizzling) return; sizzling = on; try { if (on) sound?.play('sfx.mini.grill.loop', 0, { loop: true }); else sound?.stop?.('sfx.mini.grill.loop'); } catch { /* 鳴らせなくても遊べる */ } };
 
   function newGame() {
     G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? 'エルゼ「肉を選んで、焼き台にのせてみて」' : '', sayT: story ? 99999 : 0, pop: [], newBest: false };
@@ -95,7 +99,9 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (scene !== 'play' || !G) return;
     G.t += dt;
     if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
-    for (const g of G.grill) if (g) g.cook += COOK_PER_SEC * dt / 1000;
+    for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += COOK_PER_SEC * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
+    sizzle(G.grill.some((/** @type {any} */ g) => g));
+    if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); } }
     G.cust.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
       if (!c) { G.spawn[i] -= dt; if (G.spawn[i] <= 0) spawnCust(i); return; }
       if (c.wait) { c.left -= dt; if (c.left <= 0) { G.cust[i] = null; G.spawn[i] = 1500; G.combo = 0; say('お客さん「もういいよ……」'); } }
@@ -107,41 +113,41 @@ export function createKushiyaki({ onDone, sound, store }) {
   function finish() {
     scene = 'end';
     if (!story) { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ } }
-    sound?.play('sfx.page.turn02'); draw();
+    sizzle(false); sfx(G.newBest ? 'best' : 'end'); draw();
   }
 
   // ---- 操作 ----
   function putMeat(/** @type {string} */ m) {
     const i = G.grill.indexOf(null); if (i < 0) { say('焼き台がいっぱい'); return; }
-    G.grill[i] = { meat: m, cook: 0 };
+    G.grill[i] = { meat: m, cook: 0 }; sfx('grill.put');
     if (story && G.served === 0 && G.hand.length === 0) say('エルゼ「焼き色がついて、金の印が出たら取って」', 99999);
   }
   function takeGrill(/** @type {number} */ i) {
     const g = G.grill[i]; if (!g) return;
     const z = cookZone(g.cook);
     if (z === 'raw') { say('まだ生焼け'); return; }
-    if (z === 'burnt') { G.grill[i] = null; G.burnt++; G.score = Math.max(0, G.score - 20); say('焦げてしまった……'); return; }
+    if (z === 'burnt') { G.grill[i] = null; G.burnt++; G.score = Math.max(0, G.score - 20); say('焦げてしまった……'); sfx('burnt'); return; }
     if (G.hand.length >= 3) { say('手元がいっぱい（押すと捨てられる）'); return; }
-    G.grill[i] = null; G.hand.push({ meat: g.meat, cook: g.cook, flavor: null });
+    G.grill[i] = null; G.hand.push({ meat: g.meat, cook: g.cook, flavor: null }); sfx('take');
     if (story && G.served === 0) say('エルゼ「注文の味に。たれか塩を選んで」', 99999);
   }
   function season(/** @type {string} */ f) {
     const h = G.hand.find((/** @type {any} */ x) => !x.flavor); if (!h) { say(G.hand.length ? 'もう味がついているよ' : '先に、焼けた串を取って'); return; }
-    h.flavor = f;
+    h.flavor = f; sfx(f === 'たれ' ? 'tare' : 'salt');
     if (story && G.served === 0) say('エルゼ「できたら、注文帳のお客さんに渡して」', 99999);
   }
   function dropHand(/** @type {number} */ i) { if (G.hand[i]) { G.hand.splice(i, 1); say('串を下げた'); } }
   function serve(/** @type {number} */ i) {
     const c = G.cust[i]; if (!c) return;
     const r = serveCheck(c, G.hand);
-    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; return; }
+    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; sfx('miss'); return; }
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
     G.combo++; const pts = story ? 0 : scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo);
     G.score += pts; G.served++; G.just += just; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
     G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
     if (story) say(G.served >= G.goal ? '' : 'エルゼ「その調子。次のお客さんも」', 99999); else say('ナハト「はい、お待たせ」', 1200);
-    sound?.play('sfx.page.turn02');
+    sfx(G.combo > 1 && !story ? 'combo' : 'serve');
   }
 
   // ---- 描く ----
@@ -213,6 +219,6 @@ export function createKushiyaki({ onDone, sound, store }) {
     box.hidden = false; box.classList.toggle('story', story);
     if (story) start(); else { scene = again ? 'ask' : 'title'; draw(); }
   }
-  function close() { box.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
+  function close() { box.hidden = true; sizzle(false); if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
   return { open, isOpen: () => !box.hidden };
 }
