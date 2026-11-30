@@ -447,12 +447,22 @@ export function createField(data) {
     state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks,
     /** 地図からのワープ（2026-11-30 サニー「地図でワープできるように」）：いま行けるか。戦闘中・移動中・会話中・物語の一連のあいだ（storyLock）は行けない */
     canTravel() { return !state.battle && !state.leaving && !state.message && !storyLockNow(); },
-    /** 地図で選んだ外の区画の、着く場所（spawns.default）へ移る。行けなければ false @param {string} mapId */
-    travel(mapId) {
+    /**
+     * 地図で選んだ外の区画の、着く場所（spawns.default）へ移る。行けなければ false。
+     * ページをめくる演出（world.effects.page）があれば、出入口を出るときと同じに、いまのページが倒れてめくれてから着く（2026-11-30 サニー「地図でワープしたらめくる演出を」）
+     * @param {string} mapId @param {string} [dir] めくる向き（行き先が地図で右にあれば right、左なら left）
+     */
+    travel(mapId, dir = 'right') {
       const m = data.maps[mapId]; if (!m || m.kind === 'interior' || mapId === state.mapId || !this.canTravel()) return false;
       const at = m.spawns?.default || Object.values(m.spawns || {})[0]; if (!at) return false;
+      const ef = effects.page, p = player();
+      if (ef) { /* 仮の出口を作って、ふつうの出入口と同じ流れ（離れる→移る→着く）に乗せる */
+        const exit = { id: '(map)', dir, x: p.x, y: p.y, effect: 'page', to: { map: mapId, exit: '(map)', arrive: at } };
+        state.leaving = { exit, kind: 'page', left: ef.leaveMs, total: ef.leaveMs, lane: 0, at: { x: p.x, y: p.y } };
+        return true;
+      }
       placeParty(mapId, at); state.arriveKind = null; state.transitionLeft = transitionMs; state.transitionTotal = transitionMs; state.transfers++;
-      state.transferLog.push({ from: '(map)', to: mapId, exit: '(map)' });
+      state.transferLog.push({ from: state.mapId, to: mapId, exit: '(map)' });
       return true;
     },
     get stepMs() { return stepMs; },

@@ -49,7 +49,7 @@
   btn.innerHTML = '<img src="../assets/ui/guide/lion_face.webp" alt=""><span>おしえて</span>';
   document.body.appendChild(btn);
   var tip = document.createElement('div'); tip.id = 'lionTip'; tip.hidden = true; tip.setAttribute('role', 'status'); tip.setAttribute('aria-live', 'polite');
-  tip.innerHTML = '<img src="../assets/ui/guide/lion_full.webp" alt=""><p></p>';
+  tip.innerHTML = '<img src="../assets/ui/guide/lion_face.webp" alt=""><p></p>'; /* 小さな顔だけ（2026-11-30 サニー「ライオンが小さく顔だけ出てきて吹き出しで教えてくれる感じ」） */
   document.body.appendChild(tip);
   var on = false, hover = null, raf = 0;
   function page() { return title.getAttribute('data-page') || ''; }

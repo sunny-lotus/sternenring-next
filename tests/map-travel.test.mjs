@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { loadAll } from './helpers.mjs';
 import { createRecord } from '../src/core/record.js';
 import { createField } from '../src/core/field.js';
+import { InputState } from '../src/core/input.js';
 
 const mk = () => { const d = loadAll(), record = createRecord(); return { d, record, field: createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record }) }; };
 
@@ -14,10 +15,13 @@ test('地図で選んだ区画の、着く場所（spawns.default）へ移る。
   assert.equal(field.travel('norn-inn-street'), false, 'いまいる区画へは移らない');
   assert.equal(field.travel('silver-deer-1f'), false, '建物の中へは移らない');
   assert.equal(field.travel('no-such-map'), false);
-  assert.equal(field.travel('norn-square'), true);
+  assert.equal(field.travel('norn-square', 'right'), true);
+  /* ページをめくる演出：まず「離れる」時間（まだ元の区画）、そのあと移って「着く」時間 */
+  assert.equal(field.state.mapId, 'norn-inn-street'); assert.equal(field.state.leaving.kind, 'page'); assert.equal(field.canTravel(), false);
+  const input = new InputState({ buffer: d.world.inputBuffer }); for (let i = 0; i < 200 && field.state.mapId !== 'norn-square'; i++) field.update(50, input);
   const a = field.state.actors[0], at = d.maps['norn-square'].spawns.default;
   assert.equal(field.state.mapId, 'norn-square'); assert.equal(a.x, at.x); assert.equal(a.y, at.y);
-  assert.equal(field.state.transferLog.at(-1).from, '(map)');
+  assert.equal(field.state.transferLog.at(-1).exit, '(map)'); assert.equal(field.state.arriveKind, 'page'); assert.equal(field.state.arriveDir, 'right');
 });
 
 test('物語の一連のあいだ（storyLock）と戦闘中は、地図からワープできない', () => {
@@ -39,4 +43,10 @@ test('行ったことのある区画の記録：外の区画に入ると旗が�
   assert.equal(markVisited(flags, d.maps, 'norn-inn-street'), false);
   assert.equal(hasVisited(flags, 'norn-square'), false);
   assert.equal(markVisited(flags, d.maps, 'norn-square'), true); assert.equal(hasVisited(flags, 'norn-square'), true);
+});
+
+test('中央広場は、わだちの無い扇形の石畳（2026-11-26 サニー。地図を作り直したときに絵の指定が抜けていた。2026-11-30 サニー「広場の床は変えるって話じゃなかった？」）', () => {
+  const { d } = mk(), m = d.maps['norn-square'];
+  assert.ok(m.stage.paved.some((p) => p.plaza), '広場の印（plaza）がある');
+  assert.equal(m.stage.townArt.ground.square, 'tex_cobble_square.webp', '扇形の石畳の絵が指定されている');
 });

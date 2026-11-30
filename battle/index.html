@@ -1668,12 +1668,12 @@ body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/ta
 #lionBtn.on{background:linear-gradient(#f6d98a,#e2b450);border-color:#a8762a;box-shadow:0 0 0 2px #fff3c4,0 2px 8px rgba(0,0,0,.45)}
 /* 案内の吹き出し（2026-11-30 サニー「ライオンでこんな感じに」）：カーソルを合わせた項目のそばに、小さなライオンと短い説明。押すじゃまをしない（pointer-events:none） */
 #lionTip{position:fixed;left:0;top:0;z-index:58;display:flex;align-items:flex-end;gap:2px;max-width:min(360px,calc(100vw - 8px));pointer-events:none;filter:drop-shadow(0 3px 5px rgba(40,26,10,.45));transition:left .14s ease-out,top .14s ease-out}
-#lionTip[hidden]{display:none}#lionTip img{width:46px;height:auto;flex:0 0 auto;margin-bottom:-4px;animation:lg-bob 1.8s ease-in-out infinite}@keyframes lg-bob{50%{transform:translateY(-3px)}}
+#lionTip[hidden]{display:none}#lionTip img{width:44px;height:44px;flex:0 0 auto;margin:0 -6px 2px 0;position:relative;z-index:1;border-radius:50%;object-fit:cover;background:#fff6dc;border:2px solid #8a6a3e;box-sizing:border-box;animation:lg-peek .28s cubic-bezier(.34,1.56,.64,1)}@keyframes lg-peek{from{transform:translateY(10px) scale(.6);opacity:0}}
 #lionTip p{position:relative;margin:0 0 14px;padding:8px 12px;background:#fbf3de;border:2px solid #8a6a3e;border-radius:12px;color:#3a2a1c;font-size:13.5px;line-height:1.55}
 #lionTip p::before{content:"";position:absolute;left:-8px;bottom:8px;width:12px;height:12px;background:#fbf3de;border-left:2px solid #8a6a3e;border-bottom:2px solid #8a6a3e;transform:rotate(45deg)}
-#lionTip.below{align-items:flex-start}#lionTip.below img{margin:-4px 0 0}#lionTip.below p{margin:14px 0 0}#lionTip.below p::before{bottom:auto;top:8px}
+#lionTip.below{align-items:flex-start}#lionTip.below img{margin:2px -6px 0 0}#lionTip.below p{margin:14px 0 0}#lionTip.below p::before{bottom:auto;top:8px}
 @media (prefers-reduced-motion:reduce){#lionTip{transition:none}#lionTip img{animation:none}}body.calm-motion #lionTip{transition:none}body.calm-motion #lionTip img{animation:none}
-@media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionTip p{font-size:12.5px}#lionTip img{width:40px}}
+@media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionTip p{font-size:12.5px}#lionTip img{width:38px;height:38px}}
 /* 区画を押すと大きく見える（2026-11-30） */
 #mapBox{position:relative}#mapBox .tm-cell[tabindex]{cursor:pointer;outline:none}#mapBox .tm-cell[tabindex]:hover .tm-frame,#mapBox .tm-cell[tabindex]:focus-visible .tm-frame,#mapBox .tm-cell.focus .tm-frame{stroke:#d9a441;stroke-width:3}body.kbd #mapBox .tm-cell.focus .tm-frame{stroke:#fff3c4;stroke-width:4;filter:drop-shadow(0 0 4px #e8b84a)}
 #mapBox .tm-big{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(58,42,28,.5);border-radius:8px;animation:tm-big .16s ease-out}@keyframes tm-big{from{opacity:0}}
@@ -2089,8 +2089,8 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p2n"></script>
-<script src="js/lion-guide.js?v=b1"></script>
+<script src="js/ui.js?v=p2o"></script>
+<script src="js/lion-guide.js?v=b3"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

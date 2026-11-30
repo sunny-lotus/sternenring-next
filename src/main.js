@@ -695,7 +695,7 @@ async function boot() {
     if (ev.origin !== location.origin) return;
     if (ev.data?.type === 'sr-map-travel') { /* 地図からのワープ（2026-11-30 サニー）：地図に出ている区画だけ。メニューを閉じて、その区画へ */
       const id = String(ev.data.id || ''), ok = !!townCache?.cells.some((/** @type {any} */ c) => c.id === id) && hasVisited(record.flags, id) && field.canTravel(); /* 行ったことのある区画だけ（サニー「いったところだけ」） */
-      if (ok) { closeStatus(); if (field.travel(id)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
+      if (ok) { const cs = townCache.cells, a = cs.find((/** @type {any} */ c) => c.id === outsideOf(d.maps, field.state.mapId)), b = cs.find((/** @type {any} */ c) => c.id === id), dir = a && b && b.x < a.x ? 'left' : 'right'; /* めくる向き：行き先が地図で左にあれば左へ、それ以外は右へ */ closeStatus(); if (field.travel(id, dir)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
       return;
     }
     if (ev.data?.type === 'sr-menu-curl') { // メニューを右へなでて閉じる：めくった紙が指についてもどってくる（下のゲームがだんだん見える）
