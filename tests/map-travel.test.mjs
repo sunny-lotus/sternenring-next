@@ -29,7 +29,7 @@ test('物語の一連のあいだ（storyLock）と戦闘中は、地図から�
   field.dev.warp('norn-inn-street');
   record.flags['story.norn.meal'] = true; /* 物語が始まった（終わりの旗はまだ） */
   assert.equal(field.canTravel(), false); assert.equal(field.travel('norn-square'), false); assert.equal(field.state.mapId, 'norn-inn-street');
-  record.flags['story.norn.ended'] = true;
+  record.flags['story.norn.chase'] = true; /* 託されたら一連は終わる（2026-12-01） */
   assert.equal(field.canTravel(), true);
   field.dev.fight('test'); assert.equal(field.canTravel(), false);
 });

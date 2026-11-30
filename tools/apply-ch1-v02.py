@@ -214,3 +214,86 @@ mer['pages'] = [p for p in mer['pages'] if p.get('dialogue') != 'story.norn.6m']
 mer['pages'].insert(0, {'when': {'flags': {'story.norn.asked': True, 'story.norn.merchant': False}}, 'dialogue': 'story.norn.6m', 'set': {'flags': {'story.norn.merchant': True, 'mys.norn-elze.clue.merchant': True}}, 'mark': True})
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('mystery norn-elze ok')
+
+# 4 探索（2026-12-01 キュー196）：西門 → 村への道（エルデ森林・東）→ 南へ外れた痕跡とチュートリアル戦（分かれ道の南の出口）→ 奥の森 → 追いつく。
+# 踏むと始まる出来事（trigger: 'step'。src/core/field.js）で、歩いているうちに会話が始まる。戦いは今ある「通常戦」（normal）を置くだけ（仕組み・数値は変えない）。
+# 置き場所・痕跡を「分かれ道の南の出口」にしたこと・戦いの種類は Claude の仮（provisional）。教える操作・説明文は v02 で未決なので入れない。
+D = json.load(open(dp, encoding='utf-8'))
+L_ = D['lines']
+def put4(k, title, lines): L_[k] = {'scene': k, 'title': title, 'status': 'provisional', 'source': SRC + '（4 探索。置き場所は Claude の仮）', 'lines': lines}
+NS4 = lambda t: {'who': 'ナハト', 'actor': 'nacht', 'face': 'serious', 'text': t}
+VS4 = lambda t: {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': t}
+put4('story.norn.go-west', '西門へ', ['（エルゼは西門の方へ。西の通りから、門を出よう。）'])
+put4('story.erde.1', '村へ続く道', [
+  '木漏れ日の明るい、踏み固められた道。騎士たちが追った先をたどる。',
+  V('この道は、隣の村まで続いてる'),
+  N('騎士たちも、そっちへ追ったんだな'),
+  '道には、いくつもの足跡が先へ続いている。',
+])
+put4('story.erde.2', '南へ道を外れた痕跡', [
+  '茂みの枝が、不自然に折れている。その下では、落ち葉が踏み荒らされていた。',
+  NS4('ヴォルト。こっち'),
+  'ヴォルトが足元を調べる。',
+  VS4('道から入ってる。二人分か……？'),
+  NS4('荷を持って、こんなところを通ったのか'),
+  VS4('道を追われてるなら、隠れたくもなるだろ'),
+  '騎士の跡は村への道へ。男とエルゼの跡は、南の森へ。',
+  '茂みが揺れた。行く手に、敵が現れる。',
+  VS4('来るぞ、ナハト'),
+  NS4('ここで足止めは困るな'),
+])
+put4('story.erde.2b', '行く手の敵', [
+  '茂みの先に、まだ敵がいる。',
+  VS4('来るぞ、ナハト'),
+])
+put4('story.erde.4', '奥の森', [
+  '木々が重なり、太い根や苔むした岩が道を狭める。途切れ途切れの跡が、奥へ続いている。',
+  N('ずいぶん歩きにくい方へ来たな'),
+  V('追う方も同じだと思ってるんだろ'),
+  N('そこは当たってる'),
+])
+put4('story.erde.5', '追いつく', [
+  '人の声が聞こえる。二人は木々の間から先を見る。',
+  {'who': '男', 'text': '静かにしてろ。追手が行けば、放してやる'},
+  {'who': 'エルゼ', 'text': '……本当に？'},
+  '男は答えず、道の方をうかがう。傍らには奪った荷。エルゼはまだ、その手の届く場所にいる。',
+  '二人が木陰へ身を寄せる。',
+  VS4('追いついたな'),
+  NS4('ああ。エルゼから離したい'),
+])
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+
+# 銀鹿亭前：託したあとは物語の一連を終えて、町を出られるように（until を chase に）。託したあとオットーに話すと「西門へ」の案内（章の終わりの旗 story.norn.ended は 6 結末で立てる）
+I = json.load(open(ip, encoding='utf-8'))
+I['storyLock']['until'] = {'flags': {'story.norn.chase': True}}
+for e in I.get('events') or []:
+    if e['id'] == 'story-end':
+        e['pages'] = [{'dialogue': 'story.norn.alley'}]  # 一連が終わると路地の北は出口として通れるので、案内はオットーに
+for n in I.get('npcs') or []:
+    if n['id'] == 'story-otto':
+        for pg in n['pages']:
+            if pg.get('when') == {'flags': {'story.norn.chase': True}}: pg['dialogue'] = 'story.norn.go-west'
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+
+def put_event(mapname, ev):
+    mp4 = os.path.join(ROOT, 'data', 'maps', mapname + '.json'); M4 = json.load(open(mp4, encoding='utf-8'))
+    M4['events'] = [e for e in (M4.get('events') or []) if e.get('id') != ev['id']] + [ev]
+    open(mp4, 'w', encoding='utf-8', newline='\n').write(json.dumps(M4, ensure_ascii=False, indent=2) + '\n')
+NOTE = '第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）'
+# ① 村へ続く道：西門から入ってすぐの道（3マスの幅）
+put_event('erde-forest-east', {'id': 'story-erde-road', 'x': 45, 'y': 10, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+  {'when': {'flags': {'story.norn.chase': True, 'story.erde.road': False}}, 'dialogue': 'story.erde.1', 'set': {'flags': {'story.erde.road': True}}, 'mark': True},
+  {}]})
+# ② 痕跡と ③ チュートリアル戦：分かれ道の南の出口の手前（奥の森へ入るには必ず通る）。勝つまで先へ進めない
+put_event('erde-forest-fork', {'id': 'story-erde-trace', 'x': 16, 'y': 24, 'rx': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+  {'when': {'flags': {'story.erde.road': True, 'story.erde.trace': False}}, 'dialogue': 'story.erde.2', 'set': {'flags': {'story.erde.trace': True}}, 'fight': {'id': 'erde-tutorial', 'battle': 'normal', 'win': {'story.erde.fought': True}}, 'mark': True},
+  {'when': {'flags': {'story.erde.trace': True, 'story.erde.fought': False}}, 'dialogue': 'story.erde.2b', 'fight': {'id': 'erde-tutorial', 'battle': 'normal', 'win': {'story.erde.fought': True}}, 'mark': True},
+  {}]})
+# ④ 奥の森：入ってすぐ。⑤ 追いつく：南の奥
+put_event('erde-deep', {'id': 'story-erde-deep', 'x': 16, 'y': 3, 'rx': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+  {'when': {'flags': {'story.erde.fought': True, 'story.erde.deep': False}}, 'dialogue': 'story.erde.4', 'set': {'flags': {'story.erde.deep': True}}, 'mark': True},
+  {}]})
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+  {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'mark': True},
+  {}]})
+print('explore ok')

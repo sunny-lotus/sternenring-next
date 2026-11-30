@@ -9893,6 +9893,158 @@
           "text": "オットーに知らせよう"
         }
       ]
+    },
+    "story.norn.go-west": {
+      "scene": "story.norn.go-west",
+      "title": "西門へ",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "（エルゼは西門の方へ。西の通りから、門を出よう。）"
+      ]
+    },
+    "story.erde.1": {
+      "scene": "story.erde.1",
+      "title": "村へ続く道",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "木漏れ日の明るい、踏み固められた道。騎士たちが追った先をたどる。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "この道は、隣の村まで続いてる"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "騎士たちも、そっちへ追ったんだな"
+        },
+        "道には、いくつもの足跡が先へ続いている。"
+      ]
+    },
+    "story.erde.2": {
+      "scene": "story.erde.2",
+      "title": "南へ道を外れた痕跡",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "茂みの枝が、不自然に折れている。その下では、落ち葉が踏み荒らされていた。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ヴォルト。こっち"
+        },
+        "ヴォルトが足元を調べる。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "道から入ってる。二人分か……？"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "荷を持って、こんなところを通ったのか"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "道を追われてるなら、隠れたくもなるだろ"
+        },
+        "騎士の跡は村への道へ。男とエルゼの跡は、南の森へ。",
+        "茂みが揺れた。行く手に、敵が現れる。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "来るぞ、ナハト"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ここで足止めは困るな"
+        }
+      ]
+    },
+    "story.erde.2b": {
+      "scene": "story.erde.2b",
+      "title": "行く手の敵",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "茂みの先に、まだ敵がいる。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "来るぞ、ナハト"
+        }
+      ]
+    },
+    "story.erde.4": {
+      "scene": "story.erde.4",
+      "title": "奥の森",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "木々が重なり、太い根や苔むした岩が道を狭める。途切れ途切れの跡が、奥へ続いている。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "ずいぶん歩きにくい方へ来たな"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "追う方も同じだと思ってるんだろ"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "そこは当たってる"
+        }
+      ]
+    },
+    "story.erde.5": {
+      "scene": "story.erde.5",
+      "title": "追いつく",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "lines": [
+        "人の声が聞こえる。二人は木々の間から先を見る。",
+        {
+          "who": "男",
+          "text": "静かにしてろ。追手が行けば、放してやる"
+        },
+        {
+          "who": "エルゼ",
+          "text": "……本当に？"
+        },
+        "男は答えず、道の方をうかがう。傍らには奪った荷。エルゼはまだ、その手の届く場所にいる。",
+        "二人が木陰へ身を寄せる。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "追いついたな"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ああ。エルゼから離したい"
+        }
+      ]
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

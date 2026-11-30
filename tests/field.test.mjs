@@ -290,8 +290,7 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   for (const o of ['taken', 'west']) { const r = answer(cs, record.flags, o); assert.ok(r.ok, o); Object.assign(record.flags, r.set); }
   assert.equal(record.flags['mys.norn-elze.solved'], true);
   assert.equal(atOtto(), 'story.norn.6c-7');
-  const end = m.events.find((e) => e.id === 'story-end'); walkTo(field, input, d, end.x, end.y + 2); tap(field, input, 'up'); run(field, input, 40); tap(field, input, 'up'); run(field, input, 40); assert.equal(field.state.message?.dialogue, 'story.norn.end'); field.closeMessage(); /* 路地を北へ歩いていくと、出口の手前で終わりの文が出る（調べるを押さなくてよい） */
-  assert.equal(end.x, 14); assert.equal(end.y, 0); /* 終わりは、銀鹿亭の横の路地の北の出口（2026-11-30 サニー「脇の通りここじゃないの？」） */
+  assert.equal(atOtto(), 'story.norn.go-west'); /* 第1章 v02（2026-12-01）：託したあとは一連が終わり、オットーは西門へ向かうよう案内する（前の版の「ここまで」の文はなくした） */
   assert.equal(record.flags['story.norn.chase'], true);
   assert.ok(!marked().some((id) => /^story-|life-st-(cart|woman)/.test(id))); // 見終わると、物語のしるしは残らない
 });
@@ -318,7 +317,7 @@ test('ノルン導入の一連のあいだ（2026-11-25 サニー「ほかのイ
   assert.ok(!Object.keys(record.flags).some((k) => k.startsWith('talk.') || k.startsWith('scene.')));
   const door = m.exits.find((e) => e.id === 'house-02'); walkTo(field, input, d, door.x, door.y + 1); tap(field, input, 'up'); run(field, input, 20);
   assert.equal(field.state.message?.dialogue, 'story.norn.stay-alarm'); assert.equal(field.state.mapId, 'norn-inn-street'); field.closeMessage(); // 家にも入らない
-  record.flags['story.norn.ended'] = true; // 試作の終わりまで見たら
+  record.flags['story.norn.chase'] = true; /* 追跡を託されたら一連は終わる（2026-12-01 第1章 v02：until を chase に） */
   assert.ok(!String(atElder()).startsWith('story.norn.mob')); // 元の言葉に戻る
   walkTo(field, input, d, door.x, door.y + 1); tap(field, input, 'up'); run(field, input, 400); assert.notEqual(field.state.mapId, 'norn-inn-street'); // 家にも入れる
 });
@@ -640,4 +639,29 @@ test('歩いている人・座っている人（2026-11-26 サニー「ぶつか
   assert.ok(field.warp(home.id, sx + side[0], sy + side[1], side[2]));
   const before = field.state.actors[0]; tap(field, input, side[2]); assert.deepEqual([field.state.actors[0].x, field.state.actors[0].y], [sx + side[0], sy + side[1]], 'ぶつかって進めない');
   input.pressAction(); run(field, input, 20); assert.equal(field.state.message?.dialogue, 'life.seated.home'); field.closeMessage();
+});
+
+test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと会話が始まり、分かれ道の南の出口で痕跡→今ある戦い（勝つまで先の会話にならない）→奥の森→追いつく', async () => {
+  const { createRecord } = await import('../src/core/record.js');
+  const { loadAll } = await import('./helpers.mjs');
+  const { createField } = await import('../src/core/field.js');
+  const d = loadAll(), record = createRecord(); record.flags['story.norn.chase'] = true;
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
+  const input = new InputState({ buffer: d.world.inputBuffer });
+  const said = () => { const k = field.state.message?.dialogue || null; if (k) field.closeMessage(); return k; };
+  assert.ok(field.dev.warpTo('erde-forest-east', 48, 9, 'left')); run(field, input, 1200);
+  assert.ok(field.view().marks.some((mk) => mk.id === 'story-erde-road')); /* 歩くと始まる所にも、物語のしるし */
+  tap(field, input, 'left', 3); assert.equal(said(), 'story.erde.1'); /* 道の3マスの幅のどこを通っても始まる */
+  tap(field, input, 'left'); tap(field, input, 'right'); assert.equal(said(), null, '一度見たら、もう始まらない');
+  assert.ok(field.dev.warpTo('erde-forest-fork', 16, 22, 'down')); run(field, input, 1200);
+  tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2');
+  assert.equal(field.state.battle?.battle, 'normal'); /* 言葉を閉じると、今ある通常戦 */
+  field.endBattle('escape'); assert.notEqual(record.flags['story.erde.fought'], true);
+  tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2b'); /* 逃げると、もう一度踏めばまた戦い */
+  field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true);
+  assert.ok(field.dev.warpTo('erde-deep', 16, 1, 'down')); run(field, input, 1200);
+  tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.4');
+  assert.ok(field.dev.warpTo('erde-deep', 17, 25, 'down')); run(field, input, 1200);
+  tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
+  assert.equal(record.flags['story.erde.caught'], true);
 });

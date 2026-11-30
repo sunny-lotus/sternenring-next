@@ -32,7 +32,7 @@ export function createField(data) {
     /** @type {string|null} 着いたときの演出の種類（演出なしの転送は null） */ arriveKind: null,
     transitionTotal: 0,
     /** @type {string|null} 転送したときに出た向き */ arriveDir: null,
-    /** @type {{id:string, battle:string, mapId:string, random?:boolean}|null} いま戦闘中の敵（見えている敵か、ランダム。このあいだフィールドは止まる） */ battle: null,
+    /** @type {{id:string, battle:string, mapId:string, random?:boolean, win?:Record<string,boolean>|null}|null} いま戦闘中の敵（見えている敵か、ランダム。このあいだフィールドは止まる） */ battle: null,
     /** 街道の外を、前の戦闘から歩いた歩数（ランダムの戦闘に使う） */ wildSteps: 0,
     /** 開発者メニュー：ランダムの戦闘を起こさない */ devNoRandom: false,
     /** @type {string|null} 逃げた・負けたばかりの見えている敵（1歩動くまで戦わない） */ foeRest: null,
@@ -118,6 +118,7 @@ export function createField(data) {
   function endBattle(outcome) {
     const b = state.battle; if (!b) return;
     if (outcome === 'win' && !b.random) state.defeated.push(`${b.mapId}:${b.id}`); // ランダムの戦闘は、倒しても何も残らない
+    if (outcome === 'win' && b.win && data.record) { applyEffects(data.record, { flags: { ...b.win } }); data.onRecordChange?.(); } /* 物語の戦い（ページの fight）：勝ったら旗を立てる。負け・逃げなら旗はそのまま（もう一度踏むと、また戦える。2026-12-01 第1章 v02「4 探索」） */
     state.battles.push({ id: b.id, mapId: b.mapId, outcome });
     state.battle = null;
     // 戦闘のすぐあとに、また戦闘にならないように（2026-11-22 作者「シンボルエンカウントした後に、またバトルになるのはどうして？」）：
@@ -141,6 +142,21 @@ export function createField(data) {
     const list = re.battles || [];
     state.battle = { id: 'random', battle: list[Math.floor(rng() * list.length)] || 'normal', mapId: state.mapId, random: true };
     state.wildSteps = 0;
+    return true;
+  }
+
+  /**
+   * 踏むと始まる出来事（trigger: 'step'。2026-12-01 第1章 v02「4 探索」：森の道で、歩いているうちに会話が始まる）：
+   * 立ったマスが出来事のマス（rx・ry があれば、そのぶん左右・上下に広い）で、when が合うページに言葉があれば、調べたのと同じように旗を書いて言葉を出す。
+   * 何度も起きないよう、ページの set で旗を立てて次のページ（言葉なし）へ。物語の一連（storyLock）のあいだは起きない
+   */
+  function stepEvent() {
+    const p = player(), rec = data.record; if (!rec || storyLockNow()) return false;
+    const ev = (data.maps[state.mapId].events || []).find((/** @type {any} */ e) => e.trigger === 'step' && e.pages && Math.abs(p.x - e.x) <= (e.rx || 0) && Math.abs(p.y - e.y) <= (e.ry || 0));
+    const page = ev ? pickPage(rec, ev.pages) : null; if (!ev || !page?.dialogue) return false;
+    const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
+    state.message = { event: ev.id, dialogue: page.dialogue, notes, ...(page.fight ? { fight: page.fight } : {}) };
+    data.onRecordChange?.();
     return true;
   }
 
@@ -172,7 +188,7 @@ export function createField(data) {
     const fresh = Object.entries(page.set?.flags || {}).filter(([k, v]) => !!rec.flags[k] !== !!v).map(([k, v]) => [k, v]); // この調べで初めて変わる旗（お知らせに使う）
     const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
     for (const [k, v] of fresh) { const n = data.flagNote?.(k, v); if (n) notes.push(n); } // 旗にそえるお知らせ（推理の手帳に書きこんだ、など。2026-11-29）
-    state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}), ...(page.shop ? { shop: page.shop } : {}) }; /* shop：話し終えたら店を開く（2026-11-30 サニー「お店は作ってね」） */
+    state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}), ...(page.shop ? { shop: page.shop } : {}), ...(page.fight ? { fight: page.fight } : {}) }; /* shop：話し終えたら店を開く（2026-11-30 サニー「お店は作ってね」） */
     data.onRecordChange?.();
     return true;
   }
@@ -191,7 +207,7 @@ export function createField(data) {
     const far = npcAt(fx + dx, fy + dy); return far?.pages ? far : null;
   }
   /** 言葉を閉じる（画面の係が呼ぶ） */
-  function closeMessage() { const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; } // 会話が終わったら、演出で出した人や敵も消す
+  function closeMessage() { const fight = /** @type {any} */ (state.message)?.fight; const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; if (fight && !state.battle) state.battle = { id: fight.id || 'story', battle: fight.battle || 'normal', mapId: state.mapId, win: fight.win || null }; /* fight：言葉を読み終えたら物語の戦い（今ある戦いを置くだけ。2026-12-01） */ } // 会話が終わったら、演出で出した人や敵も消す
   /**
    * 会話の演出（2026-11-25 サニー「イベントが会話だけで見た目が何も変わらない、モブキャラとか敵とかを出して動かして」）：
    * 会話の行の act を、その行を出すときに画面の係が渡す。{spawn: id, sprite|img, h, x, y, dir}／{move: id, to: [x, y], ms}／{face: id, dir}／{hide: id}。
@@ -327,6 +343,7 @@ export function createField(data) {
       curStep = input.run ? stepMs * RUN : stepMs;
       for (const a of state.actors) if (a.from) { a.from = null; a.t = 0; }
       if (checkExit()) { input.clearQueue(); return; }
+      if (stepEvent()) { for (const a of state.actors) a.animMs = 0; input.clearQueue(); return; }
       if (randomEncounter()) { for (const a of state.actors) a.animMs = 0; input.clearQueue(); return; }
     }
     if (input.takeAction?.() && examine()) { input.clearQueue(); return; }

@@ -2,7 +2,7 @@
   "format": "sternenring-next-quests",
   "version": 1,
   "status": "provisional",
-  "note": "クエストの手記（2026-11-30 サニー「メインクエストと、サブクエストがわかるクエストの手記のらんをメニューに追加」）。メインの名前と各段の文は、世界観・シナリオ室の scenario/クエストの手記_文_v01.json（STORY-QUEST-JOURNAL-TEXT-20261130・provisional）。旗・順序は変えない。goal は旗がまだ立っていないとき、done は立ってから見せる。サブは推理の短編と本の謎の状態から作る（src/core/quests.js）。",
+  "note": "クエストの手記（2026-11-30 サニー「メインクエストと、サブクエストがわかるクエストの手記のらんをメニューに追加」）。メインの名前と各段の文は、世界観・シナリオ室の scenario/クエストの手記_文_v01.json（STORY-QUEST-JOURNAL-TEXT-20261130・provisional）。旗・順序は変えない。goal は旗がまだ立っていないとき、done は立ってから見せる。サブは推理の短編と本の謎の状態から作る（src/core/quests.js）。 2026-12-01 第1章 v02「4 探索」：最後の段（story.norn.ended「脇の通りの先を確かめる」）を外し、story.erde.* の4段を足した（文は Claude の仮。章の終わりの段は 6 結末で足す）。",
   "main": {
     "id": "norn-festival",
     "title": "ノルンの星環祭",
@@ -43,9 +43,28 @@
         "done": "布は店の物と分かり、先を追うと決めた。"
       },
       {
-        "flag": "story.norn.ended",
-        "goal": "脇の通りの先を確かめる",
-        "done": "手伝いを捜し、脇の通りの先へ向かった。"
+        "flag": "story.erde.road",
+        "goal": "西門を出て、森の道で跡を追う",
+        "done": "騎士たちの跡を追って、村への道に入った。",
+        "status": "provisional"
+      },
+      {
+        "flag": "story.erde.trace",
+        "goal": "道を外れた跡を探す",
+        "done": "南の森へ続く、二人分の跡を見つけた。",
+        "status": "provisional"
+      },
+      {
+        "flag": "story.erde.deep",
+        "goal": "行く手の敵を退け、奥の森へ",
+        "done": "敵を退け、途切れ途切れの跡を追って奥の森へ入った。",
+        "status": "provisional"
+      },
+      {
+        "flag": "story.erde.caught",
+        "goal": "跡をたどって、森の奥へ",
+        "done": "森の奥で、エルゼを連れた男に追いついた。",
+        "status": "provisional"
       }
     ]
   },

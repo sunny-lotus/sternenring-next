@@ -534,29 +534,6 @@
       "status": "provisional",
       "pages": [
         {
-          "when": {
-            "flags": {
-              "story.norn.chase": true,
-              "story.norn.ended": false
-            }
-          },
-          "dialogue": "story.norn.end",
-          "set": {
-            "flags": {
-              "story.norn.ended": true
-            }
-          },
-          "mark": true
-        },
-        {
-          "when": {
-            "flags": {
-              "story.norn.chase": true
-            }
-          },
-          "dialogue": "story.norn.end"
-        },
-        {
           "dialogue": "story.norn.alley"
         }
       ],
@@ -1584,7 +1561,7 @@
               "story.norn.chase": true
             }
           },
-          "dialogue": "story.norn.wait"
+          "dialogue": "story.norn.go-west"
         },
         {
           "when": {
@@ -1776,7 +1753,7 @@
     },
     "until": {
       "flags": {
-        "story.norn.ended": true
+        "story.norn.chase": true
       }
     },
     "phases": [

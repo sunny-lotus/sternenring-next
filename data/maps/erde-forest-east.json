@@ -162,6 +162,32 @@
           }
         }
       ]
+    },
+    {
+      "id": "story-erde-road",
+      "x": 45,
+      "y": 10,
+      "ry": 1,
+      "trigger": "step",
+      "note": "第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.chase": true,
+              "story.erde.road": false
+            }
+          },
+          "dialogue": "story.erde.1",
+          "set": {
+            "flags": {
+              "story.erde.road": true
+            }
+          },
+          "mark": true
+        },
+        {}
+      ]
     }
   ],
   "roads": [
