@@ -2,28 +2,16 @@
   "format": "sternenring-next-prologue",
   "version": 1,
   "status": "provisional",
-  "note": "2026-11-25 STORY-OPENING-20261125 revision 2：世界観・シナリオ室「プロローグ_v01.md」の表示本文16行（見出しは6行目だけ）。tools/gen-prologue.cjs が写した。はじめての冒険で、表紙を押したあと本がひらく前に流し、最後の行のあと本がひらいてノルン導入の場面1（串焼きを一口食べる所から）につなぐ。mood：dark＝冒頭の歴史の語り（背景を暗く）、bright＝祭りの昼",
-  "source": "production/claude/scenario/プロローグ_v01.md",
+  "note": "2026-12-01 第1章 v02（サニー「第1章の全体決めました」）：歴史の一文（作者指定）と祭りの短い文。tools/apply-ch1-v02.py が書く。はじめての冒険で、表紙を押したあと本がひらく前に流し、最後の行のあと本がひらいてノルン導入の場面1（串焼きを一口食べる所から）につなぐ。mood：dark＝歴史の語り、bright＝祭りの昼",
+  "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md",
   "backdrop": "assets/backdrops/norn_day_v02.jpg",
   "lines": [
     {
-      "text": "かつて、ノヴァより災いが降った。",
+      "text": "人々は、災いから世界を守るため、空に星環を築いた。",
       "mood": "dark"
     },
     {
-      "text": "大地は焼け、多くの命が失われた。",
-      "mood": "dark"
-    },
-    {
-      "text": "それでも、人は滅びなかった。",
-      "mood": "dark"
-    },
-    {
-      "text": "魔法を編み、天に星環を築いた。",
-      "mood": "dark"
-    },
-    {
-      "text": "その光が、今も世界を守っている。",
+      "text": "——『アストラル正史』第１章「星環の誕生」",
       "mood": "dark"
     },
     {
@@ -32,43 +20,15 @@
       "mood": "bright"
     },
     {
-      "text": "白と銀の布が、通りの上で揺れる。",
+      "text": "白と銀の飾りが、風に揺れる。",
       "mood": "bright"
     },
     {
-      "text": "輪飾りの下を、人々が行き交う。",
+      "text": "通りには音楽と、肉の焼けるいい匂い。",
       "mood": "bright"
     },
     {
-      "text": "店の呼び声に、楽団の音が重なる。",
-      "mood": "bright"
-    },
-    {
-      "text": "炭火の上で、脂がはぜた。",
-      "mood": "bright"
-    },
-    {
-      "text": "香辛料の匂いが、人波を抜けてくる。",
-      "mood": "bright"
-    },
-    {
-      "text": "星環は今日も、青空に白く輝いていた。",
-      "mood": "bright"
-    },
-    {
-      "text": "笑い声が、通りの向こうへ続いていく。",
-      "mood": "bright"
-    },
-    {
-      "text": "黒髪のナハト。",
-      "mood": "bright"
-    },
-    {
-      "text": "その隣には、金髪のヴォルト。",
-      "mood": "bright"
-    },
-    {
-      "text": "二人の前で、串焼きの煙が上がった。",
+      "text": "旅の途中のナハトとヴォルトは、串焼きの店で足を止めていた。",
       "mood": "bright"
     }
   ]
