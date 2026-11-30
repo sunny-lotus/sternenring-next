@@ -201,7 +201,18 @@ async function boot() {
   /* ミニマップ（設定「ミニマップ：あり」の人だけ。2026-11-30 サニー） */
   const minimap = createMinimap({ town: () => /** @type {any} */ (window).SR_TOWN_MAP(), enabled: () => readSettings().minimap === 'on', hidden: () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !!field.state.message || !!document.querySelector('#battle-overlay, #notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #backlog:not([hidden])') });
   /* 行ったことのある区画を覚える（2026-11-30 サニー「いったところだけ」：地図からワープできるのは、歩いて入った区画だけ）。歩いて区画が変わるたびに旗を立てる。記録の旗（visited.<id>）なので、保存の形は変わらない */
-  setInterval(() => { try { if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule(); } catch { /* まだ用意の途中 */ } }, 1500);
+  /* はじめての地方に入ったとき、地方の名前を画面のまん中に少しだけ出す（2026-11-30 自動改善。本のはじめの章題のように）。前に1つも行ったことのない地方だけ。始まりの地方（ノルン）は出さない */
+  const regionCard = (/** @type {string} */ name) => {
+    if (document.body.classList.contains('intro') || document.body.classList.contains('cover')) return;
+    const el = document.createElement('div'); el.className = 'region-card'; el.setAttribute('role', 'status');
+    el.innerHTML = '<i></i><b></b><i></i>'; /** @type {HTMLElement} */ (el.querySelector('b')).textContent = name;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3600);
+  };
+  setInterval(() => { try {
+    const o = outsideOf(d.maps, field.state.mapId), reg = o ? regionOf(o) : null;
+    const fresh = !!reg && reg.id !== REGIONS[0].id && !regionLayout(reg).cells.some((/** @type {any} */ c) => hasVisited(record.flags, c.id));
+    if (markVisited(record.flags, d.maps, field.state.mapId)) { saver.schedule(); if (fresh && reg) regionCard(reg.name); }
+  } catch { /* まだ用意の途中 */ } }, 1500);
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); syncSoundUi(); syncBgmUi(); }
