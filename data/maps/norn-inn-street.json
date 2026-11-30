@@ -1015,30 +1015,6 @@
             "festival": true
           },
           {
-            "asset": "placeholder:flower-garland",
-            "x": 6.065,
-            "y": 1,
-            "w": 4.87,
-            "h": 4,
-            "standH": 4.377,
-            "zOffset": 0.3,
-            "prop": true,
-            "solid": false,
-            "festival": true
-          },
-          {
-            "asset": "placeholder:flower-garland",
-            "x": 25.476,
-            "y": 1,
-            "w": 2.071,
-            "h": 4,
-            "standH": 3.234,
-            "zOffset": 0.3,
-            "prop": true,
-            "solid": false,
-            "festival": true
-          },
-          {
             "asset": "placeholder:sw_boot_sign_landmark",
             "x": 38,
             "y": 4,

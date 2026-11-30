@@ -104,7 +104,7 @@ for (const id of Object.keys(ADD)) {
     for (const e of m.events || []) if (e.y === y0 && e.x >= x0 && e.x < x0 + it.w && !(e.x >= x1 && e.x < x1 + it.w)) e.x += x1 - x0; // gen-town-life.cjs を流し直すと出来事はもとの所に戻るので、毎回そろえる
   }
   for (const [name, x, y, w, h, standH, band] of FESTIVAL[id] || []) for (const [sx, sw] of splitSpan(name, x, w)) m.stage.layers.find((l) => l.band === band).items.push({ asset: `placeholder:${name}`, x: +sx.toFixed(3), y, w: +sw.toFixed(3), h, standH, zOffset: band === 'back' ? 0.3 : 0.02, prop: true, solid: false, festival: true });
-  if (FESTIVAL[id]) for (const { band, item } of garlands(m)) m.stage.layers.find((l) => l.band === band).items.push(item);
+  /* 扉の上の花輪はやめた（2026-11-30 サニー「とびらの上のつたはなに」→「外して」）。garlands() は残すが呼ばない */
   m.walkers = WALKERS[id] || [];
   m.collision = g.map((r) => r.join(''));
   fs.writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
