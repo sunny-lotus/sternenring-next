@@ -293,7 +293,7 @@ put_event('erde-forest-fork', {'id': 'story-erde-trace', 'x': 16, 'y': 24, 'rx':
 put_event('erde-deep', {'id': 'story-erde-deep', 'x': 16, 'y': 3, 'rx': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
   {'when': {'flags': {'story.erde.fought': True, 'story.erde.deep': False}}, 'dialogue': 'story.erde.4', 'set': {'flags': {'story.erde.deep': True}}, 'mark': True},
   {}]})
-put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 13, 'y': 9, 'rx': 5, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'mark': True},
   {}]})
 print('explore ok')
@@ -368,7 +368,7 @@ del L_['story.erde.6']
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 
 BOSS = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7'}
-put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 13, 'y': 9, 'rx': 5, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS, 'mark': True},
   {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS, 'mark': True},
   {}]})
@@ -447,7 +447,7 @@ open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=F
 
 # 決戦の戦いに「勝ったら戦闘後 → 読み終えたら銀鹿亭前のオットーの前へ」を足す
 BOSS6 = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7', 'goto': {'map': 'norn-inn-street', 'x': 10, 'y': 11, 'dir': 'left', 'dialogue': 'story.norn.back'}}
-put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 13, 'y': 9, 'rx': 5, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS6, 'mark': True},
   {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS6, 'mark': True},
   {}]})
@@ -502,3 +502,4 @@ for s in Q['main']['steps']:
     if s['flag'] in TXT: s['goal'], s['done'] = TXT[s['flag']]; s['status'] = 'provisional'
 open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('journal ok')
+# ⑤ 追いつく・決戦の場所（2026-12-01 自動の回）：前は森の奥の南（17,27）で、後ろに魔女の家（フレアの家に見える）が映っていた。v02「フレアの家への訪問はこの救出に入れない」に合わせ、家が映らない北の木立（13,9 の横帯）へ移した（上の3か所の put_event の座標）
