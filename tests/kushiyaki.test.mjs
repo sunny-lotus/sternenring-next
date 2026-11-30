@@ -66,7 +66,7 @@ test('屋台の音（音楽室の候補 A・仮）：遊びの中で鳴らす音
   const used = [...src.matchAll(/sfx\('([a-z.]+)'\)/g)].map((m) => 'sfx.mini.' + m[1]).concat(['sfx.mini.grill.loop'], [...src.matchAll(/sfx\(G\.newBest \? '(\w+)' : '(\w+)'\)/g)].flatMap((m) => ['sfx.mini.' + m[1], 'sfx.mini.' + m[2]]), [...src.matchAll(/'(tare|salt|combo|serve)'/g)].map((m) => 'sfx.mini.' + m[1]));
   for (const id of new Set(used)) assert.ok(ids.has(id), id);
   for (const s of A.sounds.filter((x) => x.id.startsWith('sfx.mini.'))) assert.ok(existsSync(new URL('../' + s.path, import.meta.url)), s.path);
-  assert.equal(ids.size, 13);
+  assert.equal([...ids].filter((x) => !x.endsWith('.b')).length, 13); assert.equal([...ids].filter((x) => x.endsWith('.b')).length, 13, '聞き比べ用の B もそろっている'); for (const x of ids) if (!x.endsWith('.b')) assert.ok(ids.has(x + '.b'), x + '.b');
 });
 
 test('結果のオットーのひとこと：ふつう（約2000点）で「いい手際だ」、上手（約4000点）で「店をまかせたい」（tools/sim-kushiyaki.mjs の目安）', async () => {

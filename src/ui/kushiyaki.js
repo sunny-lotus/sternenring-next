@@ -17,6 +17,8 @@ export const cookZone = (c) => (c < 0.7 ? 'raw' : c <= 1.0 ? 'just' : c <= 1.6 ?
 export const ZONE_NAME = { raw: '生焼け', just: 'ちょうど', done: 'よく焼け', burnt: '焦げ' };
 export const PLAY_MS = 60000;
 export const BEST_KEY = 'sr-mini-kushiyaki-best';
+/** 音の候補（A＝音楽室のおすすめ／B＝比べる方）。聞き比べのあいだだけの切り替え（2026-12-01） */
+export const SFX_KEY = 'sr-mini-kushiyaki-sfx';
 
 /**
  * 注文を一つ作る（描画に依存しない。テスト用）
@@ -84,9 +86,11 @@ export function createKushiyaki({ onDone, sound, store }) {
   const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
-  const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
+  const setB = () => { try { return store?.getItem(SFX_KEY) === 'B'; } catch { return false; } };
+  const sid = (/** @type {string} */ id) => 'sfx.mini.' + id + (setB() ? '.b' : '');
+  const sfx = (/** @type {string} */ id) => { try { sound?.play(sid(id)); } catch { /* 鳴らせなくても遊べる */ } };
   let sizzling = false;
-  const sizzle = (/** @type {boolean} */ on) => { if (on === sizzling) return; sizzling = on; try { if (on) sound?.play('sfx.mini.grill.loop', 0, { loop: true }); else sound?.stop?.('sfx.mini.grill.loop'); } catch { /* 鳴らせなくても遊べる */ } };
+  const sizzle = (/** @type {boolean} */ on) => { if (on === sizzling) return; sizzling = on; try { if (on) sound?.play(sid('grill.loop'), 0, { loop: true }); else { sound?.stop?.('sfx.mini.grill.loop'); sound?.stop?.('sfx.mini.grill.loop.b'); } } catch { /* 鳴らせなくても遊べる */ } };
 
   function newGame() {
     G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? 'エルゼ「肉を選んで、焼き台にのせてみて」' : '', sayT: story ? 99999 : 0, pop: [], newBest: false };
@@ -156,12 +160,12 @@ export function createKushiyaki({ onDone, sound, store }) {
   // ---- 描く ----
   const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
   function draw() {
-    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div>`); return; }
-    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="end">閉じる</button></div>`); return; }
+    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="end">閉じる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
     if (scene === 'end') {
       box.innerHTML = story
         ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
-        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
     const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;
@@ -195,6 +199,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     const k = b.getAttribute('data-k');
     if (k === 'start') { start(); return; }
     if (k === 'end') { close(); return; }
+    if (k === 'ab') { try { store?.setItem(SFX_KEY, setB() ? 'A' : 'B'); } catch { /* 切りかえられなくても遊べる */ } sfx('serve'); draw(); return; }
     if (scene !== 'play') return;
     if (b.hasAttribute('data-meat')) putMeat(String(b.getAttribute('data-meat')));
     else if (b.hasAttribute('data-grill')) takeGrill(Number(b.getAttribute('data-grill')));
