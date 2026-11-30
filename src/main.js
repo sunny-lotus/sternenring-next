@@ -74,7 +74,7 @@ async function boot() {
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
     for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++; }
     const lead = field.state.actors[0], spot = here && lead ? spotIn(d.maps, here, field.state.mapId, lead) : null; // いま立っている所（区画の中の割合）
-    return { ...townCache, tiles: townTiles, here, spot, inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
+    return { ...townCache, tiles: townTiles, here, spot, travel: field.canTravel(), inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
@@ -690,6 +690,11 @@ async function boot() {
   $('dev-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('dev-toggle')).blur(); openStatus('fdev'); });
   window.addEventListener('message', (ev) => {
     if (ev.origin !== location.origin) return;
+    if (ev.data?.type === 'sr-map-travel') { /* 地図からのワープ（2026-11-30 サニー）：地図に出ている区画だけ。メニューを閉じて、その区画へ */
+      const id = String(ev.data.id || ''), ok = !!townCache?.cells.some((/** @type {any} */ c) => c.id === id) && field.canTravel();
+      if (ok) { closeStatus(); if (field.travel(id)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
+      return;
+    }
     if (ev.data?.type === 'sr-menu-curl') { // メニューを右へなでて閉じる：めくった紙が指についてもどってくる（下のゲームがだんだん見える）
       if (!statusUi) return; cancelAnimationFrame(curlAnim);
       if (!curlBox) { curlBox = statusUi; pageEl.classList.add('back'); curlStartX = ev.data.x; }

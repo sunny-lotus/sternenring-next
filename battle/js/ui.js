@@ -702,7 +702,7 @@
         (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
         (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
-      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。絵を押すと大きく見える。</p>';
+      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。絵を押すと大きく見えて、そこへ行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、とじるで戻る */
     var big = function (id) {
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
@@ -710,9 +710,10 @@
       if (here && T.spot) { var u = tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u, v = tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; dot = '<i class="tm-bdot" style="left:' + (u * 100) + '%;top:' + (v * 100) + '%"></i>'; }
       var q = (m.main ? '<span><img src="../assets/ui/menu/quest_quill_main.webp" alt="">メイン ' + m.main + '</span>' : '') + (m.sub ? '<span><img src="../assets/ui/menu/quest_quill_sub.webp" alt="">サブ ' + m.sub + '</span>' : '');
       var d = document.createElement('div'); d.className = 'tm-big'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', c.title);
-      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + '<button type="button" class="tm-bclose">とじる</button></div></div>';
+      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : T.travel ? '<button type="button" class="tm-bgo">ここへ行く</button>' : '<small class="tm-bno">いまは行けない</small>') + '<button type="button" class="tm-bclose">とじる</button></div></div>';
       d.addEventListener('click', function () { d.remove(); var g = box.querySelector('.tm-cell[data-id="' + id + '"]'); if (g && g.focus) g.focus(); });
-      var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = d.querySelector('.tm-bclose'); if (b) b.focus();
+      var go = d.querySelector('.tm-bgo'); if (go) go.addEventListener('click', function (e) { e.stopPropagation(); try { parent.postMessage({ type: 'sr-map-travel', id: id }, location.origin); } catch (er) {} }); /* 地図からワープ（2026-11-30 サニー「地図でワープできるように」） */
+      var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) b.focus();
     };
     Array.prototype.forEach.call(box.querySelectorAll('.tm-cell[tabindex]'), function (g) {
       g.addEventListener('click', function () { big(g.getAttribute('data-id')); });
@@ -2076,7 +2077,7 @@
     document.body.classList.add('kbd');
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：開いているあいだは A・B（案内は Y も）でとじるだけ。Y（キーは H）で案内を呼ぶ */
     var lgOv = document.getElementById('lionGuide'); if (lgOv) { if (name === 'a' || name === 'b' || name === 'y') lgOv.click(); return; }
-    var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { if (name === 'a' || name === 'b') tmBig.click(); return; }
+    var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
     if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
     if (st.mode === 'play') { if (name === 'a' || name === 'start') speed = 0.25; return; }
     if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) SR.sound.se('tick'); }

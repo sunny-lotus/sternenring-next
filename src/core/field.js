@@ -445,6 +445,16 @@ export function createField(data) {
 
   return {
     state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks,
+    /** 地図からのワープ（2026-11-30 サニー「地図でワープできるように」）：いま行けるか。戦闘中・移動中・会話中・物語の一連のあいだ（storyLock）は行けない */
+    canTravel() { return !state.battle && !state.leaving && !state.message && !storyLockNow(); },
+    /** 地図で選んだ外の区画の、着く場所（spawns.default）へ移る。行けなければ false @param {string} mapId */
+    travel(mapId) {
+      const m = data.maps[mapId]; if (!m || m.kind === 'interior' || mapId === state.mapId || !this.canTravel()) return false;
+      const at = m.spawns?.default || Object.values(m.spawns || {})[0]; if (!at) return false;
+      placeParty(mapId, at); state.arriveKind = null; state.transitionLeft = transitionMs; state.transitionTotal = transitionMs; state.transfers++;
+      state.transferLog.push({ from: '(map)', to: mapId, exit: '(map)' });
+      return true;
+    },
     get stepMs() { return stepMs; },
     /** 歩く速さの倍率（1＝ふつう。開発用。2026-11-23 作者「急ぎたいように」） @param {number} k */
     /** 確かめ用のワープ（?warp=マップ:x,y[,向き]。2026-11-23 作者「テストの時ワープとか使ったら？」）。行けないマスなら何もしない @param {string} mapId @param {number} x @param {number} y @param {string} [dir] */
