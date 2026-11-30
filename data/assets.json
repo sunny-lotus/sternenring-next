@@ -2188,7 +2188,7 @@
       "frames": 4,
       "frameMs": 160,
       "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
-      "sha256": "68ecff3c8a3d0d549beb8fd92351344143f5a9a283b1c844bcf5dd3fb7ba95ea",
+      "sha256": "2ec7eaf80d88d8943f5338f11a7b1a7f9a815e8e8c2aad59cb35f93eb9dca8cd",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2217,7 +2217,7 @@
       "frames": 1,
       "frameMs": 400,
       "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
-      "sha256": "c2ea5296c837d570872098d353c03189e94214d27c5aef3a324e601bb357853a",
+      "sha256": "cfbde7e48436129fc9640e60ec7d5baa5b992d282a79443ac8b07fe6fddd6810",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2253,7 +2253,7 @@
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
       "sourceArt": "モブ_v02/story-otto_chibi_sit4.png",
-      "sha256": "78242a43e48906c1033ba751a9e153e4dca920bff21bd4a529e7f80fdb8fd3d1",
+      "sha256": "f244037940d537f4e8ffe18707a0e3b143c4d5743fc59ebc46b2caf400c6e5d4",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2658,7 +2658,7 @@
       "frames": 4,
       "frameMs": 160,
       "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
-      "sha256": "ef4e113b7158dcd9da84f430688fc7a9f56648d05502d957b740deb0f79b50c8",
+      "sha256": "74324a578524a8ace8cce52ad78e88bc2fa8b41bf264e693614735dcad194623",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2687,7 +2687,7 @@
       "frames": 1,
       "frameMs": 400,
       "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
-      "sha256": "a9cb1e4d691002b5b72969a1dc74a70cc4ccaebce788b9a2b8f97e9685ef5698",
+      "sha256": "6b1d97523e0aabf10584ddf1b4d56b5e696c44fb6dbec06574c5f16cd76faf1b",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2723,7 +2723,7 @@
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
       "sourceArt": "モブ_v03_店主/SK04_chibi_sit4.png",
-      "sha256": "8ededd1a4d02761cdadc0d78138409718b0eacf7b4da31ac0e4c319e2124a707",
+      "sha256": "0f04805c4391f54f55f0e69f9b4629cdcaa2593e9d6e2242b4f42364259af297",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2846,7 +2846,7 @@
       "frames": 4,
       "frameMs": 160,
       "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
-      "sha256": "cd8fb08561c00e2774c68053a9d40915b2216ec519ca0a9a1e8cb2978bd1a4a3",
+      "sha256": "708e424de6185de5d5c1c4097b78702cc70e1cc096138eaabced081a38e2e004",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2875,7 +2875,7 @@
       "frames": 1,
       "frameMs": 400,
       "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
-      "sha256": "1ff79a1e56061028ccf10933da8db2157257dbcc9f639e8069c15aee7176ee6c",
+      "sha256": "3433074378adeb67ee74b2095cced86fffe80dd321c1449946161f9403db8f54",
       "kind": "sheet",
       "directions": [
         "down",
@@ -2911,7 +2911,7 @@
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
       "sourceArt": "モブ_v03_店主/SK06_chibi_sit4.png",
-      "sha256": "9231b82426a7352ad9c3feedb87e763b0b5f1a241829a2b62605b8e4a4cd23f8",
+      "sha256": "efa4fbdc3c8f041d692ff5aedc562a69abfc2d1d984e4dcb714312f848829974",
       "kind": "sheet",
       "directions": [
         "down",
@@ -3034,7 +3034,7 @@
       "frames": 4,
       "frameMs": 160,
       "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
-      "sha256": "2eb4a980e589346caa5e73a47db2814195a99fcd6530c0d35b4bed1f06e0066c",
+      "sha256": "0726781d5ddefb2c45ac2fd3af3d77e1979dd48d80e9d2fe4160d483bd828909",
       "kind": "sheet",
       "directions": [
         "down",
@@ -3063,7 +3063,7 @@
       "frames": 1,
       "frameMs": 400,
       "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
-      "sha256": "3397fbd5bdd9af1f503691dcc28e01bdd5f6ad8c1add2eb4fd0b9d9f89a6ad7b",
+      "sha256": "ea8f1326a4cc521675ef3bea9401f343a44f0e251d10eb946bba39224a8efbd1",
       "kind": "sheet",
       "directions": [
         "down",
@@ -3099,7 +3099,7 @@
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
       "sourceArt": "モブ_v03_店主/SK08_chibi_sit4.png",
-      "sha256": "19492d499a76514a1986d55c9efa5955066ec7556e83f0641965a1c0878b2d35",
+      "sha256": "6f9ed8ab89569f5ffb2521484a2d094e1b4b74e550346fe46dd3a043933d27fa",
       "kind": "sheet",
       "directions": [
         "down",
@@ -4350,7 +4350,7 @@
       "frames": 4,
       "frameMs": 160,
       "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
-      "sha256": "50cfbcd803be8b066a7fb1a632805f58516d3c46b779a93e6c4cdf364b90bacb",
+      "sha256": "e61e4d68603284dd3508cd974e8b82fea4645accf02a3c4e74e1fde65ff227d8",
       "kind": "sheet",
       "directions": [
         "down",
@@ -4379,7 +4379,7 @@
       "frames": 1,
       "frameMs": 400,
       "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
-      "sha256": "d90c487753e6ab7ee604371ca8f21ff1caae1a770d436e9ebf49dc637cbb7831",
+      "sha256": "577d7ee01cb7cd107c1cca4397641f1f4849237931fc54790a59964021b4887e",
       "kind": "sheet",
       "directions": [
         "down",
@@ -4415,7 +4415,7 @@
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
       "sourceArt": "モブ_v02/life-st-merchant_chibi_sit4.png",
-      "sha256": "2f813909fa5beb7d462e09eb07cdd66059cd9bb158cf12281513578097fc4ecd",
+      "sha256": "575965a6fee4dfb047258c3e6b079ee3c7ccfc8b2be6f47c5044cacbdee5b719",
       "kind": "sheet",
       "directions": [
         "down",
