@@ -7008,9 +7008,6 @@
         }
       ]
     },
-    "story.norn.end": [
-      "（ノルン導入の試作は、ここまでです。脇の通りの先は、まだ作っていません。）"
-    ],
     "story.norn.wait": [
       "（オットーが、行き交う人を何度も見ている。）"
     ],
@@ -7145,40 +7142,6 @@
     "story.norn.stay-saved": {
       "lines": [
         "（通りを離れる前に、確かめることが残っている。）"
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
-    },
-    "story.norn.mob.chase-1": {
-      "lines": [
-        {
-          "who": "町の人",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
-    },
-    "story.norn.mob.chase-2": {
-      "lines": [
-        {
-          "who": "町の人",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
-    },
-    "story.norn.busy-chase": {
-      "lines": [
-        "（ほかの物を調べるより、今は後を追おう。）"
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
-    },
-    "story.norn.stay-chase": {
-      "lines": [
-        "（脇の通りの先へ、急ごう。）"
       ],
       "status": "provisional",
       "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
@@ -7389,26 +7352,6 @@
       "status": "provisional",
       "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
     },
-    "story.norn.mob.chase-1.life-st-merchant": {
-      "lines": [
-        {
-          "who": "ルッツ",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-merchant": {
-      "lines": [
-        {
-          "who": "ルッツ",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
     "story.norn.mob.calm-1.life-st-woman": {
       "lines": [
         {
@@ -7494,26 +7437,6 @@
         {
           "who": "ヘルガ",
           "text": "まだ、落ち着かないよ。さっきの音が耳に残ってる。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-1.life-st-woman": {
-      "lines": [
-        {
-          "who": "ヘルガ",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-woman": {
-      "lines": [
-        {
-          "who": "ヘルガ",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
         }
       ],
       "status": "provisional",
@@ -7609,26 +7532,6 @@
       "status": "provisional",
       "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
     },
-    "story.norn.mob.chase-1.life-st-child": {
-      "lines": [
-        {
-          "who": "ティム",
-          "text": "脇の道にいくの？　足もと、気をつけてね。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-child": {
-      "lines": [
-        {
-          "who": "ティム",
-          "text": "オットーさん、なんども道のむこうを見てるよ。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
     "story.norn.mob.calm-1.life-st-waiter": {
       "lines": [
         {
@@ -7714,26 +7617,6 @@
         {
           "who": "カスパー",
           "text": "まだ、落ち着かないよ。さっきの音が耳に残ってる。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-1.life-st-waiter": {
-      "lines": [
-        {
-          "who": "カスパー",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-waiter": {
-      "lines": [
-        {
-          "who": "カスパー",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
         }
       ],
       "status": "provisional",
@@ -7829,26 +7712,6 @@
       "status": "provisional",
       "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
     },
-    "story.norn.mob.chase-1.life-st-elder": {
-      "lines": [
-        {
-          "who": "オスカー",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-elder": {
-      "lines": [
-        {
-          "who": "オスカー",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
     "story.norn.mob.calm-1.life-st-traveler": {
       "lines": [
         {
@@ -7934,26 +7797,6 @@
         {
           "who": "ヴィクトル",
           "text": "まだ、落ち着かないよ。さっきの音が耳に残ってる。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-1.life-st-traveler": {
-      "lines": [
-        {
-          "who": "ヴィクトル",
-          "text": "脇の通りへ行くのかい。足元に気をつけて。"
-        }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/町の人の会話差替え_v01.json（STORY-NPC-IDENTITY-20261126）"
-    },
-    "story.norn.mob.chase-2.life-st-traveler": {
-      "lines": [
-        {
-          "who": "ヴィクトル",
-          "text": "オットーさん、何度も通りの向こうを見てるよ。"
         }
       ],
       "status": "provisional",

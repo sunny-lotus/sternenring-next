@@ -1803,20 +1803,6 @@
       {
         "when": {
           "flags": {
-            "story.norn.chase": true
-          }
-        },
-        "talk": [
-          "story.norn.mob.chase-1",
-          "story.norn.mob.chase-2"
-        ],
-        "examine": "story.norn.busy-chase",
-        "exit": "story.norn.stay-chase",
-        "walkers": false
-      },
-      {
-        "when": {
-          "flags": {
             "story.norn.saved": true
           }
         },
@@ -1864,9 +1850,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-merchant",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-merchant",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-merchant",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-merchant",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-merchant",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-merchant"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-merchant"
       },
       "life-st-woman": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-woman",
@@ -1877,9 +1861,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-woman",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-woman",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-woman",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-woman",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-woman",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-woman"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-woman"
       },
       "life-st-child": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-child",
@@ -1890,9 +1872,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-child",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-child",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-child",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-child",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-child",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-child"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-child"
       },
       "life-st-waiter": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-waiter",
@@ -1903,9 +1883,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-waiter",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-waiter",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-waiter",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-waiter",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-waiter",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-waiter"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-waiter"
       },
       "life-st-elder": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-elder",
@@ -1916,9 +1894,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-elder",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-elder",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-elder",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-elder",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-elder",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-elder"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-elder"
       },
       "life-st-traveler": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-traveler",
@@ -1929,9 +1905,7 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-traveler",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-traveler",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-traveler",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-traveler",
-        "story.norn.mob.chase-1": "story.norn.mob.chase-1.life-st-traveler",
-        "story.norn.mob.chase-2": "story.norn.mob.chase-2.life-st-traveler"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-traveler"
       }
     }
   }

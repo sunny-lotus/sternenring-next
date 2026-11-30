@@ -623,3 +623,18 @@ D['lines']['story.erde.1']['lines'] = ['木漏れ日の明るい、踏み固め�
 D['lines']['story.erde.1']['source'] = 'production/claude/scenario/第1章_森入口_接続文差替え_v01.md'
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('forest-entry ok')
+# 使われなくなった前の版の物を消す（2026-12-01 自動の回・サニー「古い決まりは消していく」）：
+#  story.norn.end「（ノルン導入の試作は、ここまでです…）」＝どこからも呼ばれない
+#  銀鹿亭前の物語の一連の「追跡の段」（chase）＝一連は託したところ（chase）で終わるので、その段にはもう入らない。段と町の人の言葉（mob.chase-*・busy-chase・stay-chase）を消す
+#  （元は tools/gen-norn-story.cjs が作る。この道具はそのあとに流すので、ここで消せば足りる）
+D = json.load(open(dp, encoding='utf-8'))
+dead = [k for k in D['lines'] if k == 'story.norn.end' or k.startswith('story.norn.mob.chase-') or k in ('story.norn.busy-chase', 'story.norn.stay-chase')]
+for k in dead: del D['lines'][k]
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+I = json.load(open(ip, encoding='utf-8'))
+L = I['storyLock']
+L['phases'] = [ph for ph in L['phases'] if ph.get('when') != {'flags': {'story.norn.chase': True}}]
+for who, m in (L.get('variants') or {}).items():
+    for k in [k for k in m if k.startswith('story.norn.mob.chase-')]: del m[k]
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('cleanup ok', len(dead))
