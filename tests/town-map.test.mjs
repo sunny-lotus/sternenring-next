@@ -68,3 +68,10 @@ test('ミニマップ：店のある区画に小さな茶色の札（2026-11-30�
   assert.equal((svg.match(/class="mm-shop"/g) || []).length, 1);
   assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {} }).match(/mm-shop/g) || []).length, 0, '店の情報が無ければ出さない');
 });
+
+test('ミニマップ：いまいる区画に、立っている所の赤い点（2026-11-30）', async () => {
+  const { minimapSvg } = await import('../src/ui/minimap.js');
+  const L = townLayout(d.maps, { center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] });
+  assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {}, spot: { u: 0.5, v: 0.5 } }).match(/class="mm-me"/g) || []).length, 1);
+  assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {} }).match(/mm-me/g) || []).length, 0, '位置が分からなければ出さない');
+});
