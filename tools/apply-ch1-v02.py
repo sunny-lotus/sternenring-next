@@ -606,3 +606,19 @@ for s in Q['main']['steps']:
 open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('rework ok')
 # 決戦の相手は ch1man（美術室の男の絵 sr-ch1man。数値は加入期ボスと同じ。2026-12-01 ART-CH1-MAN-BATTLE-20261201 の組みこみ）
+# シナリオ室 STORY-CH1-STRUCTURE-NOTE revision7（2026-12-01）：
+#  正答の文を「荷を奪った男に人質にされた。まず西門の方を確かめる」に（ルッツの方向は人質の前の逃走かもしれないので、人質のあとの進路を見たとは言わない）
+#  今の版の話を聞いた・確かめた印（mys.norn-elze.r2.*）を付ける。前の版の途中の記録の移しかえ（src/core/mystery.js migrateNornElze）が、この印で見分ける
+M = json.load(open(mp, encoding='utf-8'))
+for c in M['cases']:
+    if c['id'] == 'norn-elze':
+        for o in c['questions'][0]['options']:
+            if o['id'] == 'west': o['label'] = '荷を奪った男に人質にされた。まず西門の方を確かめる'
+open(mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(M, ensure_ascii=False, indent=2) + '\n')
+I = json.load(open(ip, encoding='utf-8'))
+byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
+for nid, dlg, mark in (('life-st-merchant', 'story.norn.6m', 'merchant'), ('life-st-woman', 'story.norn.6b', 'witness'), ('story-otto', 'story.norn.6c-tray', 'tray')):
+    for pg in byid[nid]['pages']:
+        if pg.get('dialogue') == dlg: pg['set']['flags']['mys.norn-elze.r2.' + mark] = True
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('rev7 ok')

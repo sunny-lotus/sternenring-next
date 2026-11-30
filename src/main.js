@@ -12,6 +12,7 @@ import { createThreeStage, RIFFLE } from './render/three-stage.js';
 import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble, padToast } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
+import { migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
@@ -58,6 +59,7 @@ async function boot() {
   if (picked.length) party.splice(0, party.length, ...picked);
   // 冒険の記録（2026-11-22）：起動したときに読み、戦闘・メニュー（battle/）にはブラウザの保存の代わりにこれを渡す（window.SR_RECORD_STORE）。書きかえたら少しあとに保存
   const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
+  if (migrateNornElze(record.flags)) saver.schedule(); /* 第1章の推理：前の版の途中の記録を今の版へ（聞き直し・確かめ直し。解けた記録はそのまま。一度だけ。2026-12-01 シナリオ室 revision7） */
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
   window.addEventListener('pagehide', () => saver.now());
   /** @type {any[]} */ let mysteryCases = []; // 推理短編の事件（下で読む）

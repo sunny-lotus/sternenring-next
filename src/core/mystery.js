@@ -48,6 +48,7 @@ export function pendingLast(cases, flags) {
  */
 export function answer(c, flags, optionId) {
   const s = caseState(c, flags); if (s.step < 0) return { ok: false };
+  if (/** @type {any} */ (c).answerWhenReady && s.found.length < s.total) return { ok: false, wrong: c.generic }; /* そろうまで答えられない事件（物語の推理）は、画面以外の入口でも、まちがいの言葉（まだ聞いていない話を含む）を返さない。汎用の言葉だけ（2026-12-01 シナリオ室 revision7） */
   const q = c.questions[s.step], o = q.options.find((x) => x.id === optionId);
   if (!o) return { ok: false };
   if (!o.ok) return { ok: false, wrong: o.wrong };
@@ -58,4 +59,25 @@ export function answer(c, flags, optionId) {
     if (lack.length) { const m = (c.missing || []).find((r) => r.lack.every((id) => lack.includes(id)) && lack.every((id) => r.lack.includes(id)) && (r.have || []).every((id) => have.has(id))); return { ok: false, wrong: m ? m.say : c.generic }; }
   }
   return { ok: true, done, set: { ['mys.' + c.id + '.q.' + q.id]: true, ...(done ? { ['mys.' + c.id + '.solved']: true } : {}) } };
+}
+
+/**
+ * 第1章の推理「エルゼはどこへ」の、前の版の途中の記録を今の版へ移す（2026-12-01 シナリオ室 STORY-CH1-STRUCTURE-NOTE revision7 の A・B・C）。
+ * 推理の根拠の組直し（a9575ee）で、行き先（gate）はヘルガからルッツへ、盆（tray）は「拾った」から「オットーが確かめた」へ意味が変わった。
+ * 解けていない記録だけ、今の版の印（r2.*）がない話を聞き直し・確かめ直しにする：
+ *  A：ルッツの前の話を聞いた（行き先なし）→ ルッツをもう一度話せるように（merchant・gate を外す）
+ *  B：盆を拾った（前の版は拾っただけで tray）→ tray を外し、オットーに確かめる会話へ
+ *  C：ヘルガの前の話を聞いた（白い布・盾の話がない）→ ヘルガをもう一度話せるように（witness を外す。前の版で付いた gate も、ルッツの今の話がなければ外す）
+ * 解けた・託された・章を終えた記録は何もしない。一度移したら印（mys.norn-elze.migrated2）を付け、読み直しても二度と外さない。旗を書きかえたら true
+ * @param {Record<string, boolean>} flags
+ */
+export function migrateNornElze(flags) {
+  const f = (/** @type {string} */ k) => !!flags[k], P = 'mys.norn-elze.';
+  if (f(P + 'migrated2') || !f(P + 'open') || f(P + 'solved') || f('story.norn.chase') || f('story.norn.ended')) return false;
+  const off = (/** @type {string} */ k) => { delete flags[k]; };
+  if (f('story.norn.merchant') && !f(P + 'r2.merchant')) { off('story.norn.merchant'); off(P + 'clue.merchant'); off(P + 'clue.gate'); }
+  if (f('story.norn.witness') && !f(P + 'r2.witness')) { off('story.norn.witness'); off(P + 'clue.witness'); if (!f(P + 'r2.merchant')) off(P + 'clue.gate'); }
+  if (f(P + 'clue.tray') && !f(P + 'r2.tray')) off(P + 'clue.tray');
+  flags[P + 'migrated2'] = true;
+  return true;
 }

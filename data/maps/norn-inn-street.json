@@ -1372,7 +1372,8 @@
             "flags": {
               "story.norn.merchant": true,
               "mys.norn-elze.clue.merchant": true,
-              "mys.norn-elze.clue.gate": true
+              "mys.norn-elze.clue.gate": true,
+              "mys.norn-elze.r2.merchant": true
             }
           },
           "mark": true
@@ -1414,7 +1415,8 @@
           "set": {
             "flags": {
               "story.norn.witness": true,
-              "mys.norn-elze.clue.witness": true
+              "mys.norn-elze.clue.witness": true,
+              "mys.norn-elze.r2.witness": true
             }
           },
           "mark": true
@@ -1611,7 +1613,8 @@
           "dialogue": "story.norn.6c-tray",
           "set": {
             "flags": {
-              "mys.norn-elze.clue.tray": true
+              "mys.norn-elze.clue.tray": true,
+              "mys.norn-elze.r2.tray": true
             }
           },
           "mark": true
