@@ -87,7 +87,9 @@ async function boot() {
     if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule(); /* 地図を開いたときにも、いまいる区画を「行った」にする */
     /* 地方の一覧：行ったことのある区画が1つでもある地方だけ（まだ知らない地方の名前は出さない） */
     const regions = REGIONS.filter((r) => r === cur || regionLayout(r).cells.some((/** @type {any} */ c) => hasVisited(record.flags, c.id))).map((r) => ({ id: r.id, name: r.name }));
-    return { ...L, region: reg.id, regionName: reg.name, regions, tiles: townTiles, here, spot, travel: field.canTravel(), visited: Object.fromEntries(L.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: L.cells.some((/** @type {any} */ x) => x.id === here), marks, pins };
+    /* 門の先の地方（行ったことのある地方なら、地図の門の文字を押してその地方の地図へ。2026-11-30 自動改善） */
+    const gates = L.gates.map((/** @type {any} */ g) => { const r2 = regionOf(g.to); return { ...g, region: r2 && regions.some((x) => x.id === r2.id) ? r2.id : null, regionName: r2 ? r2.name : null }; });
+    return { ...L, gates, region: reg.id, regionName: reg.name, regions, tiles: townTiles, here, spot, travel: field.canTravel(), visited: Object.fromEntries(L.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: L.cells.some((/** @type {any} */ x) => x.id === here), marks, pins };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
