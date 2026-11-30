@@ -60,7 +60,13 @@ async function boot() {
   window.addEventListener('pagehide', () => saver.now());
   /** @type {any[]} */ let mysteryCases = []; // 推理短編の事件（下で読む）
   // 推理の手掛かりを見つけた・事件が始まったときのお知らせ（金の字。2026-11-29）
-  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
+  /* メインクエストの段が進んだとき、手記の新しい目当てを短く知らせる（2026-11-30 自動改善：手記を開かないと次が分からなかった） */
+  const questNote = (/** @type {string} */ k, /** @type {any} */ v) => {
+    const steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], i = v ? steps.findIndex((/** @type {any} */ x) => x.flag === k) : -1; if (i < 0) return null;
+    const next = steps.slice(i + 1).find((/** @type {any} */ x) => !record.flags[x.flag]);
+    return next ? '手記：' + next.goal : null;
+  };
+  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule(), flagNote });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
