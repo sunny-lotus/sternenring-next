@@ -502,7 +502,7 @@ async function boot() {
     }
     { // 去る演出が始まったら、行き先のマップの絵を先に読む（演出のあいだに読み終え、着いたときの待ちを短く）
       const ef = field.view().effect;
-      if (ef?.phase === 'leave' && ef.exit) { const to = d.maps[shown]?.exits?.find((/** @type {any} */ e) => e.id === ef.exit)?.to?.map; if (to && to !== prefetched) { prefetched = to; r.prefetch?.(d.maps[to]); } }
+      if (ef?.phase === 'leave' && ef.exit) { const to = d.maps[shown]?.exits?.find((/** @type {any} */ e) => e.id === ef.exit)?.to?.map || field.state.leaving?.exit?.to?.map /* 地図からのワープ（仮の出口）も、離れているあいだに行き先を読んでおく */; if (to && to !== prefetched) { prefetched = to; r.prefetch?.(d.maps[to]); } }
       else if (!ef) prefetched = '';
     }
     const t0 = performance.now();

@@ -31,8 +31,13 @@
     if (el.hasAttribute('data-back')) return '前のページへもどるよ。';
     if (el.classList.contains('rcmd') && PAGE[pg]) return PAGE[pg];
     if (el.classList.contains('rpm')) return 'この仲間のくわしい様子を見るよ。隊列も、そこから変えられるよ。';
+    if (el.classList.contains('node') && el.hasAttribute('data-tip')) return '押すと、右の欄にくわしい説明が出るよ。';
     if (el.classList.contains('tm-cell')) { var nm = (el.getAttribute('aria-label') || '').replace(/を大きく見る$/, ''); return (nm ? nm + 'だよ。' : '') + '押すと大きく見えて、行った所ならそこへ行けるよ。'; }
     if (lo === 'who') return 'この人の技の書を見るよ。';
+    /* 技の書の札の一覧（その人の技・パッシブ）と、その中のボタン */
+    if (lo === 'tog') return /外す/.test(txt) ? 'このパッシブを外すよ。コストが空くよ。' : 'このパッシブを付けるよ。コストの分だけ付けられるよ。';
+    if (lo === 'tpl') return 'おすすめの組み合わせを、まとめて付けるよ。';
+    if (lo === 'treg' || el.hasAttribute('data-treg')) return (txt || 'その地方') + 'の地図に切りかえるよ。';
     if (lo === 'btab' && BTAB[id]) return BTAB[id];
     if ((lo === 'side' || lo === 'lside') && SIDE[id]) return SIDE[id];
     if (lo === 'rot') return 'ツリーを回して、うしろの柱を見るよ。';
@@ -84,7 +89,7 @@
   }
   function sync() { btn.hidden = !PAGE[page()]; if (btn.hidden && on) set(false); hover = null; queue(); }
   btn.addEventListener('click', function (e) { e.stopPropagation(); set(!on); });
-  var PICK = '[data-nav], [data-help], .tm-cell';
+  var PICK = '[data-nav], [data-help], .tm-cell, .bk-grid .node[data-tip]';
   document.addEventListener('pointerover', function (e) { if (!on || !e.target.closest) return; var t = e.target.closest(PICK); if (t && t !== hover) { hover = t; queue(); } }, true);
   document.addEventListener('pointerdown', function (e) { if (!on || !e.target.closest) return; var t = e.target.closest(PICK); if (t) { hover = t; queue(); } }, true);
   window.addEventListener('resize', queue);

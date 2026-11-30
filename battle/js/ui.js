@@ -2091,6 +2091,8 @@
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
     var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
     if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
+    /* メニューの中でも V（Select）で地図へ。地図でもう一度押すと、メニューの最初へ（キーボードの V は、メニューの中では効いていなかった。2026-11-30） */
+    if (name === 'select') { if (FIELD && fpage) goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); return; }
     if (st.mode === 'play') { if (name === 'a' || name === 'start') speed = 0.25; return; }
     if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) SR.sound.se('tick'); }
     else if (name === 'a') nav.press();
@@ -2104,7 +2106,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a',
-      Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start', h: 'y' };
+      Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start', h: 'y', v: 'select', V: 'select', H: 'y' };
     var n = map[e.key]; if (!n) return;
     e.preventDefault(); input(n);
   });
