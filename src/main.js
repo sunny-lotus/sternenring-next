@@ -687,6 +687,7 @@ async function boot() {
   // 仲間に入っている人（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」：物語の序盤はナハトとヴォルトの2人。フレア・セレナ・リヒトは旗 join.<id> が立つと仲間に入る）。
   // ?party=all で5人（確かめ用）。フィールドの隊列と戦闘に出る人の両方に使う
   const joinedIds = () => params.get('party') === 'all' || readSettings().party === 'all' ? ['nacht', 'volt', 'flare', 'serena', 'licht'] : ['nacht', 'volt', ...['flare', 'serena', 'licht'].filter((id) => record.flags['join.' + id])];
+  const menuMembers = () => joinedIds().map((id) => (/** @type {Record<string,string>} */ ({ nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' }))[id]).join(''); /* メニューにも仲間に入っている人だけを渡す（2026-12-01） */
   const applyFormation = (/** @type {unknown} */ order) => {
     if (onlyId || (params.get('party') && params.get('party') !== 'all') || !Array.isArray(order)) return;
     const joined = joinedIds(), list = [...order.filter((id) => joined.includes(/** @type {string} */ (id))), ...joined.filter((id) => !order.includes(id))].map((id) => people.find((/** @type {any} */ p) => p.id === id)).filter(Boolean);
@@ -716,7 +717,7 @@ async function boot() {
   const makeSpare = () => {
     if (spareMenu || statusUi || battleUi || field.state.battle) return;
     const box = document.createElement('div'); box.id = 'menu-spare'; box.className = 'status'; box.style.cssText = 'position:fixed;inset:0;opacity:0.004;pointer-events:none;z-index:1'; /* 見えないくらい薄く。visibility:hidden だとスマホのブラウザが描くのを後回しにし、めくったときに遅れて出た（2026-11-26 夜 サニー「ゆっくりめくってみるとわかるけど、まだあとから出る」） */
-    box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
+    box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu&members=' + menuMembers() + '"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
     document.body.appendChild(box); spareMenu = box;
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
   };
@@ -734,7 +735,7 @@ async function boot() {
     const box = document.createElement('div'); box.id = 'battle-overlay'; box.className = 'status';
     const win = startPage === 'fdev'; // 開発者は、うしろの画面が見える半透明の窓
     if (win) box.classList.add('devwin');
-    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`;
+    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}&members=${menuMembers()}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`;
     if (startPage && !win) box.dataset.start = startPage;
     document.body.appendChild(box); statusUi = box; if (!silent && !win && !calmMenu()) putCover(box);
     /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());

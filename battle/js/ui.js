@@ -604,7 +604,8 @@
   function drawMenu() {
     var box = $('menuParty'); if (!box) return;
     var P; try { P = partyNow(); } catch (e) { box.innerHTML = ''; return; }
-    box.innerHTML = P.list.map(function (u) {
+    var mem = SR.fieldCtx && SR.fieldCtx.members; /* フィールドから ?members=NV で開いたら、まだ仲間でない人は出さない（2026-12-01 第1章は二人だけ。戦いの engine.js と同じ決め方） */
+    box.innerHTML = P.list.filter(function (u) { return !mem || !mem.length || u.id === 'N' || mem.indexOf(u.id) >= 0; }).map(function (u) {
       var front = u.pos < 3;
       return '<div class="rpm' + (front ? '' : ' res') + '"' + (FIELD ? ' data-nav data-member="' + u.id + '" role="button" tabindex="0" aria-label="' + u.name + 'のステータス"' : '') + '><div class="rpf"><img src="img/' + SR.img[u.id] + '_face.jpg?v=6" alt=""></div>' +
         '<div class="rpn"><b>' + u.name + '</b><span>' + SR.uniqueName(u.id) + (front ? '' : '・控え') + '</span></div>' +
