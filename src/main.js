@@ -61,6 +61,10 @@ async function boot() {
   const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
   if (migrateNornElze(record.flags)) saver.schedule(); /* 第1章の推理：前の版の途中の記録を今の版へ（聞き直し・確かめ直し。解けた記録はそのまま。一度だけ。2026-12-01 シナリオ室 revision7） */
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
+  if (params.get('mute') === '1') { /* ?mute=1 のときは、フィールドから開く戦い・メニュー（battle/）も鳴らさない（2026-12-01 サニー「夜は音消してくれ」：戦いの画面は ?mute=1 を読まず、フィールドと共通の設定 sr-settings-v1 の大きさで鳴る）。読むときだけ「なし」に見せる（記録の設定は書きかえない） */
+    const st = /** @type {any} */ (window).SR_RECORD_STORE, get0 = st.getItem;
+    st.getItem = (/** @type {string} */ k) => { if (k !== 'sr-settings-v1') return get0(k); let o = {}; try { o = JSON.parse(get0(k) || '{}') || {}; } catch { o = {}; } return JSON.stringify({ ...o, se: 'off', bgm: 'off' }); };
+  }
   window.addEventListener('pagehide', () => saver.now());
   /** @type {any[]} */ let mysteryCases = []; // 推理短編の事件（下で読む）
   // 推理の手掛かりを見つけた・事件が始まったときのお知らせ（金の字。2026-11-29）

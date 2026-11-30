@@ -45,7 +45,7 @@ SR.Battle = function (opts) {
         return { id: 'E' + i, name: '敵' + 'ABC'[i], hp: 340, maxHp: 340, k: 95, maxK: 95, regen: 12, speed: 68 - i * 15,
           brave: i !== 1, aff: i === 0 ? { 炎: 1.3 } : {}, until: 0 };
       })
-    : [{ id: 'B', name: enc.engine === '炎耐性ボス' ? '炎に強いボス' : enc.config.alwaysAoe ? '全体攻撃ボス' : '加入期ボス',
+    : [{ id: 'B', name: enc.foeName || (enc.engine === '炎耐性ボス' ? '炎に強いボス' : enc.config.alwaysAoe ? '全体攻撃ボス' : '加入期ボス'), /* foeName：表に出す名前だけ（2026-12-01 第1章の男。数値・動きは変えない） */
         hp: 1450, maxHp: 1450, k: 240, maxK: 240, regen: 18, speed: 62, brave: true,
         aff: enc.engine === '炎耐性ボス' ? { 炎: 0.55 } : {}, until: 0 }];
   enemies.forEach(function (e, i) {
