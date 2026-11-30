@@ -4,7 +4,7 @@
 
 /** 小さな地図の絵（SVG の文字列）。描画に依存しないのでテストできる @param {{ cells: {id:string,x:number,y:number}[], links: [string,string][], here: string|null, marks: Record<string,{main:number,sub:number}>, visited?: Record<string, boolean>, gates?: {from:string, side:string}[] }} T */
 export function minimapSvg(T) {
-  const CW = 26, CH = 16, GX = 6, GY = 6, P = 4;
+  const CW = 26, CH = 16, GX = 6, GY = 6, P = (T.gates || []).length ? 12 : 4; /* 門があるときは、外へのびる点線のぶん余白を広く */
   const xs = T.cells.map((c) => c.x), ys = T.cells.map((c) => c.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
   const W = (Math.max(...xs) - x0 + 1) * (CW + GX) - GX + P * 2, H = (Math.max(...ys) - y0 + 1) * (CH + GY) - GY + P * 2;
   /** @type {Record<string, {x:number,y:number}>} */ const at = {};
@@ -19,7 +19,7 @@ export function minimapSvg(T) {
   /* 地方の外へ出る門：区画のはしから外へ、短い点線（どちらへ出られるか。2026-11-30） */
   const D = /** @type {Record<string, number[]>} */ ({ W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] });
   const gates = (T.gates || []).map((g) => { const a = at[g.from], d = D[g.side]; if (!a || !d) return ''; const cx = a.x + CW / 2, cy = a.y + CH / 2, x1 = cx + d[0] * (CW / 2), y1 = cy + d[1] * (CH / 2);
-    return `<line class="mm-gate" x1="${x1}" y1="${y1}" x2="${x1 + d[0] * (P + 1)}" y2="${y1 + d[1] * (P + 1)}" stroke="#d8c8a0" stroke-width="2" stroke-dasharray="1.5 1.5"/>`; }).join('');
+    return `<line class="mm-gate" x1="${x1}" y1="${y1}" x2="${x1 + d[0] * (P - 1)}" y2="${y1 + d[1] * (P - 1)}" stroke="#f2d48a" stroke-width="2.4" stroke-dasharray="2.5 2" stroke-linecap="round"/><path d="M${x1 + d[0] * (P - 1)} ${y1 + d[1] * (P - 1)} l${-d[0] * 3 - d[1] * 3} ${-d[1] * 3 - d[0] * 3} M${x1 + d[0] * (P - 1)} ${y1 + d[1] * (P - 1)} l${-d[0] * 3 + d[1] * 3} ${-d[1] * 3 + d[0] * 3}" stroke="#f2d48a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`; }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${roads}${gates}${cells}</svg>`;
 }
 
