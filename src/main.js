@@ -463,7 +463,13 @@ async function boot() {
   let sceneOn = false;
   let msgSerial = 0; // 会話を開くたびに一つ進める（会話の記録で、同じ行の描き直しを見分ける）
   // 立ち絵は起動のあと少し待ってから先に読んでおく（会話を開いた瞬間に白く抜けないように）
-  setTimeout(() => { for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { new Image().src = q.body; for (const f of Object.values(q.faces || {})) new Image().src = /** @type {any} */ (f).file; } }, 4000);
+  /* 立ち絵の先読み（全部で約8MB）：前は起動4秒後に全部を一度にたのみ、町の絵やメニューの読み込みと取り合っていた（2026-11-30 サニー「読み込みがいろいろ遅い」）。
+     いまは8秒後から1枚ずつ（前の1枚が届いてから次）。会話で使う絵は、その時に先に読まれる */
+  setTimeout(() => {
+    const urls = []; for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { urls.push(q.body); for (const f of Object.values(q.faces || {})) urls.push(/** @type {any} */ (f).file); }
+    const next = () => { const u = urls.shift(); if (!u) return; const im = new Image(); im.onload = im.onerror = () => setTimeout(next, 30); im.src = u; };
+    next(); next(); /* 2本ずつ */
+  }, 8000);
   const msgKeys = () => mysteryCases.filter((c) => c.map === field.state.mapId).flatMap((c) => c.keywords || []); // 推理の短編の店では、手掛かりの言葉を朱書きに（2026-11-30 サニー）
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1;

@@ -14,6 +14,7 @@ const net = require('node:net');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
+const zlib = require('node:zlib');
 
 /**
  * スマホから開くアドレスの候補（IPv4・内部用でない・169.254.x.x の自動割当てを除く）。
@@ -55,6 +56,7 @@ function createServer({ root, log = console.log, own = ownAddresses(), battleRoo
     try {
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
       const raw = decodeURIComponent(req.url.split('?')[0]);
+      if (raw === '/data/maps.all.json') return await mapsAll(req, res);
       const rel = raw === '/' ? 'index.html' : raw.replace(/^\/+/, '');
       // 「..」・「\」・NUL を含む要求は断る（ふつうのブラウザは送らない。配信する4か所の外を読ませないため）
       if (rel.split('/').includes('..') || rel.includes('\\') || rel.includes('\0')) { res.writeHead(404); return res.end('Not found'); }
@@ -73,13 +75,36 @@ function createServer({ root, log = console.log, own = ownAddresses(), battleRoo
       // 2026-11-30 サニー「読み込みがいろいろ遅い」：前は no-store で、開くたび・メニューを開くたびに全部（起動で約6MB、メニューで約3MB）取り直していた。
       // no-cache＋ETag にして、毎回「変わったか」だけ聞き、変わっていなければ 304（中身を送らない）。直したファイルはすぐ新しくなる
       const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
-      const head = { 'Content-Type': types[path.extname(real)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
-      if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
-      const data = await fs.readFile(real);
-      res.writeHead(200, head);
-      res.end(req.method === 'HEAD' ? undefined : data);
+      return send(req, res, real, types[path.extname(real)] || 'application/octet-stream', etag, () => fs.readFile(real));
     } catch { res.writeHead(404); res.end('Not found'); }
   });
+
+  /** 字のファイル（JSON・プログラム）は gzip で縮めて送る（three.module.js 1.2MB・dialogue.json 0.3MB などが数分の一に。2026-11-30）。縮めた物は ETag ごとに覚えておく */
+  const zipped = new Map();
+  async function send(req, res, key, type, etag, read) {
+    const head = { 'Content-Type': type, 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding' };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+    let data = await read();
+    if (/^(text\/|application\/(json|manifest))/.test(type) && /\bgzip\b/.test(String(req.headers['accept-encoding'] || '')) && data.length > 1024) {
+      const k = key + '|' + etag; let z = zipped.get(k);
+      if (!z) { z = zlib.gzipSync(data, { level: 6 }); zipped.set(k, z); if (zipped.size > 400) zipped.delete(zipped.keys().next().value); }
+      data = z; head['Content-Encoding'] = 'gzip';
+    }
+    res.writeHead(200, head);
+    res.end(req.method === 'HEAD' ? undefined : data);
+  }
+
+  /** マップ全部を一つにまとめて送る（data/maps.all.json。2026-11-30）：起動のときの 156 個の問い合わせを 1 個に。公開ページには無いので、無ければ1つずつ読む（index.html の SR_PRE） */
+  async function mapsAll(req, res) {
+    const world = JSON.parse(await fs.readFile(path.join(root, 'data', 'world.json'), 'utf8'));
+    const files = world.maps.map((id) => path.join(root, 'data', 'maps', id + '.json'));
+    const sts = await Promise.all(files.map((f) => fs.stat(f)));
+    const etag = `W/"all-${files.length}-${sts.reduce((a, s) => a + s.size, 0).toString(36)}-${Math.floor(Math.max(...sts.map((s) => s.mtimeMs))).toString(36)}"`;
+    return send(req, res, 'maps.all', 'application/json; charset=utf-8', etag, async () => {
+      const parts = await Promise.all(files.map((f) => fs.readFile(f, 'utf8')));
+      return Buffer.from('{' + world.maps.map((id, i) => JSON.stringify(id) + ':' + parts[i]).join(',') + '}');
+    });
+  }
 
   // 前段で最初の1バイトを見て、https の接続なら知らせて閉じる。http ならそのまま渡す
   const front = net.createServer((socket) => {
