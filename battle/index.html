@@ -1665,15 +1665,15 @@ body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/ta
 /* メニューの案内役のライオン（2026-11-30 DEV-LION-MENU-GUIDE）：右上の顔を押すと、いまのページの短い説明。js/lion-guide.js */
 #lionBtn{position:fixed;right:14px;top:7px;z-index:40;display:flex;align-items:center;gap:6px;padding:2px 12px 2px 3px;border:1px solid #c9a45a;border-radius:24px;background:linear-gradient(#fbf3de,#ecd9ad);color:#3a2a1c;font:700 13px "Shippori Mincho B1",serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 #lionBtn[hidden]{display:none}#lionBtn img{width:38px;height:38px;border-radius:50%;background:#fff6dc;object-fit:cover}#lionBtn:hover,#lionBtn:focus-visible{outline:none;box-shadow:0 0 0 2px #d9a441,0 2px 8px rgba(0,0,0,.45)}
-#lionGuide{position:fixed;inset:0;z-index:60;background:rgba(40,28,16,.45);display:flex;align-items:flex-end;justify-content:center;animation:tm-big .16s ease-out}
-#lionGuide .lg-in{display:flex;align-items:flex-end;gap:4px;width:min(720px,94vw);margin-bottom:min(5vh,28px)}
-#lionGuide .lg-lion{height:min(52vh,300px);width:auto;flex:0 0 auto;filter:drop-shadow(0 4px 6px rgba(40,26,10,.45));animation:lg-pop .32s cubic-bezier(.34,1.56,.64,1)}@keyframes lg-pop{from{transform:translateY(24px) scale(.9);opacity:0}}
-#lionGuide .lg-bubble{position:relative;flex:1 1 auto;margin-bottom:min(12vh,70px);padding:14px 18px 12px;background:#fbf3de;border:2px solid #8a6a3e;border-radius:16px;color:#3a2a1c;box-shadow:0 6px 18px rgba(40,26,10,.45)}
-#lionGuide .lg-bubble::before{content:"";position:absolute;left:-13px;bottom:26px;width:22px;height:22px;background:#fbf3de;border-left:2px solid #8a6a3e;border-bottom:2px solid #8a6a3e;transform:rotate(45deg)}
-#lionGuide .lg-bubble b{display:block;font:700 17px "Shippori Mincho B1",serif;margin-bottom:4px}#lionGuide .lg-bubble p{margin:0;font-size:15px;line-height:1.7}
-#lionGuide .lg-close{display:block;margin:10px 0 0 auto;padding:4px 18px;border:1px solid #8a6a3e;border-radius:14px;background:#f3e6c4;color:#3a2a1c;font:inherit;font-size:13px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){#lionGuide,#lionGuide .lg-lion{animation:none}}body.calm-motion #lionGuide,body.calm-motion #lionGuide .lg-lion{animation:none}
-@media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionGuide .lg-bubble p{font-size:14px}}
+#lionBtn.on{background:linear-gradient(#f6d98a,#e2b450);border-color:#a8762a;box-shadow:0 0 0 2px #fff3c4,0 2px 8px rgba(0,0,0,.45)}
+/* 案内の吹き出し（2026-11-30 サニー「ライオンでこんな感じに」）：カーソルを合わせた項目のそばに、小さなライオンと短い説明。押すじゃまをしない（pointer-events:none） */
+#lionTip{position:fixed;left:0;top:0;z-index:58;display:flex;align-items:flex-end;gap:2px;max-width:min(360px,calc(100vw - 8px));pointer-events:none;filter:drop-shadow(0 3px 5px rgba(40,26,10,.45));transition:left .14s ease-out,top .14s ease-out}
+#lionTip[hidden]{display:none}#lionTip img{width:46px;height:auto;flex:0 0 auto;margin-bottom:-4px;animation:lg-bob 1.8s ease-in-out infinite}@keyframes lg-bob{50%{transform:translateY(-3px)}}
+#lionTip p{position:relative;margin:0 0 14px;padding:8px 12px;background:#fbf3de;border:2px solid #8a6a3e;border-radius:12px;color:#3a2a1c;font-size:13.5px;line-height:1.55}
+#lionTip p::before{content:"";position:absolute;left:-8px;bottom:8px;width:12px;height:12px;background:#fbf3de;border-left:2px solid #8a6a3e;border-bottom:2px solid #8a6a3e;transform:rotate(45deg)}
+#lionTip.below{align-items:flex-start}#lionTip.below img{margin:-4px 0 0}#lionTip.below p{margin:14px 0 0}#lionTip.below p::before{bottom:auto;top:8px}
+@media (prefers-reduced-motion:reduce){#lionTip{transition:none}#lionTip img{animation:none}}body.calm-motion #lionTip{transition:none}body.calm-motion #lionTip img{animation:none}
+@media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionTip p{font-size:12.5px}#lionTip img{width:40px}}
 /* 区画を押すと大きく見える（2026-11-30） */
 #mapBox{position:relative}#mapBox .tm-cell[tabindex]{cursor:pointer;outline:none}#mapBox .tm-cell[tabindex]:hover .tm-frame,#mapBox .tm-cell[tabindex]:focus-visible .tm-frame,#mapBox .tm-cell.focus .tm-frame{stroke:#d9a441;stroke-width:3}body.kbd #mapBox .tm-cell.focus .tm-frame{stroke:#fff3c4;stroke-width:4;filter:drop-shadow(0 0 4px #e8b84a)}
 #mapBox .tm-big{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(58,42,28,.5);border-radius:8px;animation:tm-big .16s ease-out}@keyframes tm-big{from{opacity:0}}
@@ -2052,7 +2052,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
     <li><b>本棚</b>：メニューの「本棚」から（町では B キーでも開く。1〜9 で選ぶ）、短編へ入ったり、本の謎を開いたりできる。どこまで読んだかと、本の謎で覚えた心得もここで見られる。読み終えた短編・本は「はじめから」遊び直せる。（2026-11-30 試作）</li>
     <li><b>会話の記録</b>：いままでに読んだ言葉（60 行まで）を読み返せる。町では L キー、メニューの「会話の記録」からも。会話の途中でも開ける。</li>
     <li><b>冒険の記録の写し</b>：メニューの「設定」で、いまの記録をファイルに保存できる（写しを保存）。ブラウザの保存が消えたときや別の端末では「写しから戻す」でそのファイルを選ぶ（いまの記録は写しの中身に入れかわる）。</li>
-    <li><b>コントローラーで町を歩く</b>：十字キーか左スティックで歩く、A で調べる・話す・決める、B で閉じる、Select で地図、メニューの中では Y でライオンの案内、X を押しているあいだ走る、Y で手帳、LB で会話の記録、Select（Back）で本棚、Start でメニュー（もう一度押すと閉じる）。メニューと戦闘の中は、十字で選んで A で決め、B で戻る。手帳と本棚の中も十字で選んで A。ふるえるパッドなら、敵に出会った瞬間に短くふるえる。</li>
+    <li><b>コントローラーで町を歩く</b>：十字キーか左スティックで歩く、A で調べる・話す・決める、B で閉じる、Select で地図、メニューの中では Y でライオンの案内（合わせた項目を教えてくれる）、X を押しているあいだ走る、Y で手帳、LB で会話の記録、Select（Back）で本棚、Start でメニュー（もう一度押すと閉じる）。メニューと戦闘の中は、十字で選んで A で決め、B で戻る。手帳と本棚の中も十字で選んで A。ふるえるパッドなら、敵に出会った瞬間に短くふるえる。</li>
   </ul>
   <p class="credit" style="font-size:11px;color:var(--sub);margin-top:10px">素材：敵イラスト JosephSeraph（opengameart.org, CC BY 3.0・切り出しと拡大の加工あり）／効果音 Little Robot Sound Factory（www.littlerobotsoundfactory.com, CC BY 3.0）・leohpaz（CC BY 4.0）・StarNinjas・rubberduck（CC0）。くわしくは audio/se/CREDITS.txt と img/enemies/CREDITS.txt</p>
     </div>
@@ -2089,8 +2089,8 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p2m"></script>
-<script src="js/lion-guide.js?v=a4"></script>
+<script src="js/ui.js?v=p2n"></script>
+<script src="js/lion-guide.js?v=b1"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

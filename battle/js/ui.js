@@ -2075,8 +2075,7 @@
 
   function input(name) {
     document.body.classList.add('kbd');
-    /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：開いているあいだは A・B（案内は Y も）でとじるだけ。Y（キーは H）で案内を呼ぶ */
-    var lgOv = document.getElementById('lionGuide'); if (lgOv) { if (name === 'a' || name === 'b' || name === 'y') lgOv.click(); return; }
+    /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
     var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
     if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
     if (st.mode === 'play') { if (name === 'a' || name === 'start') speed = 0.25; return; }
