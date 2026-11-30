@@ -668,27 +668,35 @@
     var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP() : null; } catch (e) { T = null; }
     if (!T || !T.cells || !T.cells.length) { box.innerHTML = '<p>地図は、まだ描かれていない。</p>'; return; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var CW = 176, CH = 96, GX = 30, GY = 18, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
-    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys), PAD = 132;
-    var W = (x1 - x0 + 1) * (CW + GX) - GX + PAD * 2, H = (y1 - y0 + 1) * (CH + GY) - GY + 44;
-    var at = {}; T.cells.forEach(function (c) { at[c.id] = { x: PAD + (c.x - x0) * (CW + GX), y: 22 + (c.y - y0) * (CH + GY), c: c }; });
+    /* 枠の大きさ（2026-11-30 サニー「本のページの縦横比と同じサイズの枠にして」）：区画ごとに、その場所のページ（マスの数 mw×mh）と同じ縦横比・同じ縮尺の枠にする。
+       列の幅＝その列でいちばん広い枠、段の高さ＝その段でいちばん高い枠にそろえ、枠はマスのまん中に置く。絵の下に名前の帯（LB）を足す */
+    var S = 4, LB = 22, GX = 28, GY = 16, PAD = 132, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
+    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys);
+    var sizeOf = function (c) { var t = (T.tiles || {})[c.id]; return t && t.mw ? { w: t.mw * S, h: t.mh * S + LB } : { w: 44 * S, h: 16 * S + LB }; };
+    var colW = {}, rowH = {}; T.cells.forEach(function (c) { var z = sizeOf(c); colW[c.x] = Math.max(colW[c.x] || 0, z.w); rowH[c.y] = Math.max(rowH[c.y] || 0, z.h); });
+    var colX = {}, rowY = {}, cx = PAD, cy = 18, i;
+    for (i = x0; i <= x1; i++) { colX[i] = cx; cx += (colW[i] || 44 * S) + GX; }
+    for (i = y0; i <= y1; i++) { rowY[i] = cy; cy += (rowH[i] || 16 * S + LB) + GY; }
+    var W = cx - GX + PAD, H = cy - GY + 16;
+    var at = {}; T.cells.forEach(function (c) { var z = sizeOf(c); at[c.id] = { x: colX[c.x] + (colW[c.x] - z.w) / 2, y: rowY[c.y] + (rowH[c.y] - z.h) / 2, w: z.w, h: z.h, c: c }; });
+    var mid = function (p) { return [p.x + p.w / 2, p.y + (p.h - LB) / 2]; };
     var quill = function (x, y, gold, n) { return '<image href="../assets/ui/menu/quest_quill_' + (gold ? 'main' : 'sub') + '.webp" x="' + (x - 2) + '" y="' + (y - 2) + '" width="26" height="26"/>' + (n > 1 ? '<text x="' + (x + 23) + '" y="' + (y + 19) + '" font-size="11" fill="#5a3e1e" font-weight="700">' + n + '</text>' : ''); };
-    var roads = T.links.map(function (l) { var a = at[l[0]], b = at[l[1]]; if (!a || !b) return ''; return '<line x1="' + (a.x + CW / 2) + '" y1="' + (a.y + CH / 2) + '" x2="' + (b.x + CW / 2) + '" y2="' + (b.y + CH / 2) + '" stroke="#b89a6a" stroke-width="9" stroke-linecap="round"/><line x1="' + (a.x + CW / 2) + '" y1="' + (a.y + CH / 2) + '" x2="' + (b.x + CW / 2) + '" y2="' + (b.y + CH / 2) + '" stroke="#e8d8b4" stroke-width="5" stroke-linecap="round"/>'; }).join('');
-    var gates = (T.gates || []).map(function (g) { var a = at[g.from]; if (!a) return ''; var d = { W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] }[g.side], cx = a.x + CW / 2, cy = a.y + CH / 2, ex = cx + d[0] * (CW / 2 + 26), ey = cy + d[1] * (CH / 2 + 16);
-      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + ex + '" y2="' + ey + '" stroke="#b89a6a" stroke-width="5" stroke-dasharray="3 6" stroke-linecap="round"/><text x="' + (ex + d[0] * 4) + '" y="' + (ey + (d[1] ? d[1] * 12 : -8)) + '" font-size="10.5" fill="#7a5a36" text-anchor="' + (d[0] < 0 ? 'end' : d[0] > 0 ? 'start' : 'middle') + '">' + esc(g.title) + 'へ</text>'; }).join('');
-    var cells = T.cells.map(function (c) { var p = at[c.id], here = T.here === c.id, m = (T.marks || {})[c.id] || { main: 0, sub: 0 }, out = !/^norn-/.test(c.id) || /kingsroad/.test(c.id);
+    var roads = T.links.map(function (l) { var a = at[l[0]], b = at[l[1]]; if (!a || !b) return ''; var A = mid(a), B = mid(b); return '<line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '" stroke="#b89a6a" stroke-width="9" stroke-linecap="round"/><line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '" stroke="#e8d8b4" stroke-width="5" stroke-linecap="round"/>'; }).join('');
+    var gates = (T.gates || []).map(function (g) { var a = at[g.from]; if (!a) return ''; var d = { W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] }[g.side], M = mid(a), ex = M[0] + d[0] * (a.w / 2 + 26), ey = M[1] + d[1] * (a.h / 2 + 16);
+      return '<line x1="' + M[0] + '" y1="' + M[1] + '" x2="' + ex + '" y2="' + ey + '" stroke="#b89a6a" stroke-width="5" stroke-dasharray="3 6" stroke-linecap="round"/><text x="' + (ex + d[0] * 4) + '" y="' + (ey + (d[1] ? d[1] * 12 : -8)) + '" font-size="10.5" fill="#7a5a36" text-anchor="' + (d[0] < 0 ? 'end' : d[0] > 0 ? 'start' : 'middle') + '">' + esc(g.title) + 'へ</text>'; }).join('');
+    var cells = T.cells.map(function (c) { var p = at[c.id], CW = p.w, CH = p.h, here = T.here === c.id, m = (T.marks || {})[c.id] || { main: 0, sub: 0 }, out = !/^norn-/.test(c.id) || /kingsroad/.test(c.id);
       var qx = p.x + CW - 26, icons = '';
       if (m.main) { icons += quill(qx - (m.main > 1 ? 10 : 0), p.y + 4, true, m.main); qx -= (m.main > 1 ? 44 : 30); }
       if (m.sub) icons += quill(qx - (m.sub > 1 ? 10 : 0), p.y + 4, false, m.sub);
       /* 区画の絵（2026-11-30 サニーの案）：その場所のページを、建物をたたんで真上から撮ったもの（町の人は入れない）。絵が無い区画は紙の色の四角のまま */
-      var tile = (T.tiles || {})[c.id], LB = 22, pic = '';
+      var tile = (T.tiles || {})[c.id], pic = '';
       if (tile) pic = '<clipPath id="tmc-' + c.id + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9"/></clipPath>' +
         '<g clip-path="url(#tmc-' + c.id + ')"><image href="../' + tile.image + '" x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + (CH - LB) + '" preserveAspectRatio="xMidYMid slice"/>' +
         '<rect x="' + p.x + '" y="' + (p.y + CH - LB) + '" width="' + CW + '" height="' + LB + '" fill="' + (here ? '#fbe9b0' : '#fbf3de') + '"/></g>';
-      var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6);
+      var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6), narrow = CW < 150;
       return '<g class="tm-cell' + (here ? ' here' : '') + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
         '<rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
-        '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
+        '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (narrow ? 11 : tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
         (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
         (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +

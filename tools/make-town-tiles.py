@@ -18,7 +18,7 @@ for f in sorted(os.listdir(SRC)):
     tw = 420; th = round(tw * im.height / im.width)
     if th > 420: th = 420; tw = round(th * im.width / im.height)
     im = im.resize((tw, th), Image.LANCZOS); im.save(os.path.join(OUT, mid + '.webp'), quality=84, method=6)
-    index[mid] = {'image': 'assets/maps/town/%s.webp' % mid, 'w': tw, 'h': th}
+    index[mid] = {'image': 'assets/maps/town/%s.webp' % mid, 'w': tw, 'h': th, 'mw': m['width'], 'mh': m['height']}  # mw・mh：区画のマスの数（地図の枠を、ページと同じ縦横比にするため）
     print(mid, tw, 'x', th)
 json.dump({'format': 'sternenring-next-town-tiles', 'version': 1, 'status': 'provisional', 'note': '町の地図の絵（区画のページを、建物をたたんで真上から撮ったもの。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す', 'tiles': index},
           open(os.path.join(ROOT, 'data', 'town-tiles.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=2)

@@ -7,52 +7,72 @@
     "norn-east-street": {
       "image": "assets/maps/town/norn-east-street.webp",
       "w": 420,
-      "h": 140
+      "h": 140,
+      "mw": 48,
+      "mh": 16
     },
     "norn-inn-street": {
       "image": "assets/maps/town/norn-inn-street.webp",
       "w": 420,
-      "h": 172
+      "h": 172,
+      "mw": 44,
+      "mh": 18
     },
     "norn-kingsroad": {
       "image": "assets/maps/town/norn-kingsroad.webp",
       "w": 420,
-      "h": 336
+      "h": 336,
+      "mw": 40,
+      "mh": 32
     },
     "norn-ne": {
       "image": "assets/maps/town/norn-ne.webp",
       "w": 420,
-      "h": 153
+      "h": 153,
+      "mw": 44,
+      "mh": 16
     },
     "norn-north-gate": {
       "image": "assets/maps/town/norn-north-gate.webp",
       "w": 420,
-      "h": 176
+      "h": 176,
+      "mw": 38,
+      "mh": 16
     },
     "norn-nw": {
       "image": "assets/maps/town/norn-nw.webp",
       "w": 420,
-      "h": 153
+      "h": 153,
+      "mw": 44,
+      "mh": 16
     },
     "norn-se": {
       "image": "assets/maps/town/norn-se.webp",
       "w": 420,
-      "h": 152
+      "h": 152,
+      "mw": 44,
+      "mh": 16
     },
     "norn-south-street": {
       "image": "assets/maps/town/norn-south-street.webp",
       "w": 390,
-      "h": 420
+      "h": 420,
+      "mw": 26,
+      "mh": 28
     },
     "norn-square": {
       "image": "assets/maps/town/norn-square.webp",
       "w": 420,
-      "h": 299
+      "h": 299,
+      "mw": 42,
+      "mh": 30
     },
     "norn-west-street": {
       "image": "assets/maps/town/norn-west-street.webp",
       "w": 420,
-      "h": 153
+      "h": 153,
+      "mw": 44,
+      "mh": 16
     }
   }
 }
