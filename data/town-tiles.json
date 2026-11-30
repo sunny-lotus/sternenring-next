@@ -4,6 +4,42 @@
   "status": "provisional",
   "note": "町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す",
   "tiles": {
+    "erde-deep": {
+      "image": "assets/maps/town/erde-deep.webp?v=4",
+      "w": 420,
+      "h": 262,
+      "mw": 34,
+      "mh": 30,
+      "vw": 48.64,
+      "vh": 30.4
+    },
+    "erde-forest-east": {
+      "image": "assets/maps/town/erde-forest-east.webp?v=4",
+      "w": 420,
+      "h": 262,
+      "mw": 50,
+      "mh": 20,
+      "vw": 50.64,
+      "vh": 31.65
+    },
+    "erde-forest-fork": {
+      "image": "assets/maps/town/erde-forest-fork.webp?v=4",
+      "w": 420,
+      "h": 262,
+      "mw": 50,
+      "mh": 26,
+      "vw": 50.64,
+      "vh": 31.65
+    },
+    "erde-village": {
+      "image": "assets/maps/town/erde-village.webp?v=4",
+      "w": 420,
+      "h": 262,
+      "mw": 42,
+      "mh": 20,
+      "vw": 42.64,
+      "vh": 26.65
+    },
     "norn-east-street": {
       "image": "assets/maps/town/norn-east-street.webp?v=4",
       "w": 420,

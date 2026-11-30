@@ -43,3 +43,11 @@ test('いま立っている所：外では主人公の位置、建物の中で�
   assert.ok(Math.abs(b.u - (door.x + 0.5) / m.width) < 1e-9 && Math.abs(b.v - (door.y + 0.5) / m.height) < 1e-9, '銀鹿亭の入口');
   assert.equal(spotIn(d.maps, 'norn-inn-street', 'test-mystery', { x: 1, y: 1 }), null);
 });
+
+test('エルデ森林の4つの区画が並ぶ（分かれ道がまん中、村は西、ノルン寄りは東、森の奥は南）。東の門はノルンの西の通りへ（2026-11-30 サニー「他の場所もお願い」）', () => {
+  const L = townLayout(d.maps, { center: 'erde-forest-fork', prefix: 'erde-' });
+  const at = Object.fromEntries(L.cells.map((c) => [c.id, [c.x, c.y]]));
+  assert.deepEqual(at, { 'erde-forest-fork': [0, 0], 'erde-forest-east': [1, 0], 'erde-village': [-1, 0], 'erde-deep': [0, 1] });
+  assert.ok(L.gates.some((g) => g.from === 'erde-forest-east' && g.side === 'E' && g.to === 'norn-west-street'));
+  assert.equal(L.cells.find((c) => c.id === 'erde-forest-fork').title, '分かれ道'); /* 地方の名前は、区画の名前から外す */
+});

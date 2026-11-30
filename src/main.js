@@ -68,14 +68,23 @@ async function boot() {
   const questData = await questsP;
   const townTiles = (await townTilesP).tiles || {};
   /* 町の地図（メニューの「地図」のページが読む。2026-11-30 サニー「地図を作成したい」）：区画の並び・いまいる区画・区画ごとのしるしの数（金＝メイン、白＝サブ） */
-  let townCache = /** @type {any} */ (null);
-  /** @type {any} */ (window).SR_TOWN_MAP = () => {
-    townCache = townCache || townLayout(d.maps, { center: 'norn-square', prefix: 'norn-' });
+  /* 地方ごとの地図（2026-11-30 サニー「地図いい感じ他の場所もお願い」）：地方＝まん中の区画と、区画の id の頭。並びは出入口のつながりから作る（town-map.js）。
+     地方の名前は、いまある地図の名前から取っただけ（正本の地名を決めるものではない）。地図のページは、ふだんはいまいる地方を出し、行ったことのある地方へ切りかえられる */
+  const REGIONS = [{ id: 'norn', name: 'ノルン', center: 'norn-square', prefix: 'norn-' }, { id: 'erde', name: 'エルデ森林', center: 'erde-forest-fork', prefix: 'erde-' }];
+  const townCache = /** @type {Record<string, any>} */ ({});
+  const regionLayout = (/** @type {any} */ r) => townCache[r.id] || (townCache[r.id] = townLayout(d.maps, { center: r.center, prefix: r.prefix }));
+  /** その区画がある地方 @param {string|null} id */
+  const regionOf = (id) => REGIONS.find((r) => regionLayout(r).cells.some((/** @type {any} */ c) => c.id === id)) || null;
+  /** @param {string} [want] 見たい地方の id（無ければ、いまいる地方。どこでもなければノルン） */
+  /** @type {any} */ (window).SR_TOWN_MAP = (want) => {
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
+    const cur = regionOf(here), reg = REGIONS.find((r) => r.id === want) || cur || REGIONS[0], L = regionLayout(reg);
     for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++; }
     const lead = field.state.actors[0], spot = here && lead ? spotIn(d.maps, here, field.state.mapId, lead) : null; // いま立っている所（区画の中の割合）
     if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule(); /* 地図を開いたときにも、いまいる区画を「行った」にする */
-    return { ...townCache, tiles: townTiles, here, spot, travel: field.canTravel(), visited: Object.fromEntries(townCache.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
+    /* 地方の一覧：行ったことのある区画が1つでもある地方だけ（まだ知らない地方の名前は出さない） */
+    const regions = REGIONS.filter((r) => r === cur || regionLayout(r).cells.some((/** @type {any} */ c) => hasVisited(record.flags, c.id))).map((r) => ({ id: r.id, name: r.name }));
+    return { ...L, region: reg.id, regionName: reg.name, regions, tiles: townTiles, here, spot, travel: field.canTravel(), visited: Object.fromEntries(L.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: L.cells.some((/** @type {any} */ x) => x.id === here), marks };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
@@ -694,8 +703,8 @@ async function boot() {
   window.addEventListener('message', (ev) => {
     if (ev.origin !== location.origin) return;
     if (ev.data?.type === 'sr-map-travel') { /* 地図からのワープ（2026-11-30 サニー）：地図に出ている区画だけ。メニューを閉じて、その区画へ */
-      const id = String(ev.data.id || ''), ok = !!townCache?.cells.some((/** @type {any} */ c) => c.id === id) && hasVisited(record.flags, id) && field.canTravel(); /* 行ったことのある区画だけ（サニー「いったところだけ」） */
-      if (ok) { const cs = townCache.cells, a = cs.find((/** @type {any} */ c) => c.id === outsideOf(d.maps, field.state.mapId)), b = cs.find((/** @type {any} */ c) => c.id === id), dir = a && b && b.x < a.x ? 'left' : 'right'; /* めくる向き：行き先が地図で左にあれば左へ、それ以外は右へ */ closeStatus(); if (field.travel(id, dir)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
+      const id = String(ev.data.id || ''), toReg = regionOf(id), ok = !!toReg && hasVisited(record.flags, id) && field.canTravel(); /* 行ったことのある区画だけ（サニー「いったところだけ」） */
+      if (ok) { const cs = regionLayout(toReg).cells, a = cs.find((/** @type {any} */ c) => c.id === outsideOf(d.maps, field.state.mapId)), b = cs.find((/** @type {any} */ c) => c.id === id), dir = a && b && b.x < a.x ? 'left' : 'right'; /* めくる向き：行き先が地図で左にあれば左へ、それ以外は右へ */ closeStatus(); if (field.travel(id, dir)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
       return;
     }
     if (ev.data?.type === 'sr-menu-curl') { // メニューを右へなでて閉じる：めくった紙が指についてもどってくる（下のゲームがだんだん見える）

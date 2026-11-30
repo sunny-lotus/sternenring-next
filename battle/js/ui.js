@@ -663,9 +663,11 @@
   });
   /* 町の地図（2026-11-30 サニー「地図を作成したい」→ 遊ぶ人が見る町の地図）：フィールド（親）が出入口のつながりから並べた区画を、紙の上の絵にする（parent.SR_TOWN_MAP）。
      いまいる区画に金のふちと「いまここ」、始められる出来事のある区画に羽根ペン（金＝メイン、白＝サブ）。区画の並びは仮の地図のつながりを写しただけ */
+  var mapRegion = null; /* 地図のページで見ている地方（null＝いまいる地方）。メニューを開き直すと、いまいる地方に戻る */
   function drawTownMap() {
     var box = document.getElementById('mapBox'); if (!box) return;
-    var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP() : null; } catch (e) { T = null; }
+    var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP(mapRegion || undefined) : null; } catch (e) { T = null; }
+    /* 地方ごとの地図（2026-11-30 サニー「他の場所もお願い」）。見出しは「地図」のまま（地方の名前を入れると、せまい画面で「閉じる」に重なった）。地方の名前は、下の切りかえの札に出す */
     if (!T || !T.cells || !T.cells.length) { box.innerHTML = '<p>地図は、まだ描かれていない。</p>'; return; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     /* 枠の大きさ（2026-11-30 サニー「本のページの縦横比と同じサイズの枠にして」）：どの区画も、本の見開きと同じ縦横比（1.6：1）の同じ大きさの枠。絵の下に名前の帯（LB）を足す */
@@ -701,8 +703,10 @@
         (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
         (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
         (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
-    box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
-      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メイン、白＝サブ。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
+    /* 地方の切りかえ（行ったことのある地方が2つ以上あるときだけ出す） */
+    var regBar = (T.regions || []).length > 1 ? '<div class="tm-regs">' + T.regions.map(function (r) { return '<button type="button" class="btn mini' + (r.id === T.region ? ' sel' : '') + '" data-nav data-treg="' + r.id + '" data-help="' + esc(r.name) + 'の地図を見るよ。">' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
+    box.innerHTML = regBar + '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
+      '<p class="tm-note">' + (T.inTown ? '' : 'いまは、ほかの場所にいる。') + '金の羽根ペン＝メイン、白＝サブ。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、とじるで戻る */
     var big = function (id) {
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
@@ -715,6 +719,7 @@
       var go = d.querySelector('.tm-bgo'); if (go) go.addEventListener('click', function (e) { e.stopPropagation(); try { parent.postMessage({ type: 'sr-map-travel', id: id }, location.origin); } catch (er) {} }); /* 地図からワープ（2026-11-30 サニー「地図でワープできるように」） */
       var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) b.focus();
     };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-treg]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-treg'); drawTownMap(); lastMode = null; nav.refresh(); }); });
     Array.prototype.forEach.call(box.querySelectorAll('.tm-cell[tabindex]'), function (g) {
       g.addEventListener('click', function () { big(g.getAttribute('data-id')); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(g.getAttribute('data-id')); } });
@@ -744,7 +749,7 @@
     if (p === 'menu') drawMenu();
     if (p === 'dev') drawDevMenu();
     if (p === 'quest') drawQuests();
-    if (p === 'map') drawTownMap();
+    if (p === 'map') { mapRegion = null; drawTownMap(); }
     requestAnimationFrame(fitPage);
     lastMode = null; nav.refresh();
   }

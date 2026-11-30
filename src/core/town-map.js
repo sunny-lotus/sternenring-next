@@ -55,7 +55,7 @@ export function townLayout(maps, { center, prefix = '' }) {
     }
     if (!placed) break;
   }
-  const short = (/** @type {string} */ t) => String(t || '').replace(/^ノルン・/, '').replace(/（.*?）/g, '');
+  const short = (/** @type {string} */ t) => String(t || '').replace(/^(ノルン|エルデ森林)・/, '').replace(/（.*?）/g, '');
   const cells = [...pos.entries()].map(([id, p]) => ({ id, title: short(maps[id].title), x: p[0], y: p[1] }));
   /** @type {[string, string][]} */ const links = []; const seen = new Set();
   /** @type {{ from: string, side: string, to: string, title: string }[]} */ const gates = [];
