@@ -58,6 +58,8 @@
   document.body.appendChild(tip);
   var on = false, hover = null, raf = 0;
   function page() { return title.getAttribute('data-page') || ''; }
+  /** いまのページの説明。持ち物のページが店になっているときは店の説明（2026-11-30 町の店） */
+  function pageText() { var p = page(); if (p === 'items') { var hd = document.querySelector('#pg-items .mhead h2'); if (hd && hd.textContent !== '持ち物') return '店だよ。お金で買うか、素材とお代で作れるよ。作るほうが安いよ。'; } return PAGE[p] || null; }
   function visible(el) { if (!el || !document.contains(el)) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
   /** いま合わせている項目：キー・コントローラーならカーソル（.focus）、それ以外は最後に乗せた・押した項目 */
   function target() {
@@ -67,7 +69,7 @@
   }
   function place() {
     raf = 0; if (!on) return;
-    var el = target(), own = el ? helpFor(el) : null, text = own || PAGE[page()] || null;
+    var el = target(), own = el ? helpFor(el) : null, text = own || pageText();
     if (!text) { tip.hidden = true; return; }
     if (!own) el = null; /* 説明の無い項目では、ページの説明を右上に */
     var p = tip.querySelector('p'); if (p.textContent !== text) p.textContent = text; tip.hidden = false;

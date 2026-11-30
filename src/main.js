@@ -494,8 +494,9 @@ async function boot() {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
-    const closedEv = field.state.message?.event || '';
+    const closedEv = field.state.message?.event || '', closedShop = /** @type {any} */ (field.state.message)?.shop || null;
     field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel();
+    if (closedShop) setTimeout(() => openShop(closedShop), 120); /* 店の人と話し終えたら、店（持ち物のページで買う・作る）を開く */
     if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } /* 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） */
     chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）
   };
@@ -726,6 +727,12 @@ async function boot() {
   });
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」
   /** メニューの中のページへ移る（メニューのボタンを押したのと同じ） @param {string} page */
+  /** 店を開く（2026-11-30 サニー「お店は作ってね」）：メニューを開き、中へ sr-shop を送って持ち物のページを店にする @param {{ name?: string }} shop */
+  const openShop = (shop) => {
+    openStatus(undefined, true); const box = statusUi; if (!box) return;
+    const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', name: shop.name || '店' }, location.origin); } catch { /* まだ読みこみ中 */ } };
+    if (box.dataset.loaded || box.classList.contains('ready')) setTimeout(send, 30); else box.dataset.shop = JSON.stringify(shop);
+  };
   const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };
   window.addEventListener('keydown', (e) => { if (e.key === 'F2' && !e.repeat) { e.preventDefault(); openStatus('fdev'); } });
   $('dev-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('dev-toggle')).blur(); openStatus('fdev'); });
@@ -767,7 +774,7 @@ async function boot() {
     if (ev.data?.type === 'sr-fullscreen') { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.().catch(() => {}); return; }
     if (ev.data?.type === 'sr-formation') { applyFormation(ev.data.order); return; } // 隊列（メニューで変えたとき・起動したとき）
     if (ev.data?.type === 'sr-field-page') { if (statusUi) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); return; } // メニューの中でページを移った
-    if (ev.data?.type === 'sr-field-ready') { for (const b of document.querySelectorAll('#battle-overlay')) b.classList.add('ready'); if (statusUi?.dataset.start) { const p = statusUi.dataset.start; delete statusUi.dataset.start; setTimeout(() => goMenuPage(p), 0); } return; } // 試作が切りかえ終わったら見せる（タイトルを一瞬見せない）
+    if (ev.data?.type === 'sr-field-ready') { for (const b of document.querySelectorAll('#battle-overlay')) b.classList.add('ready'); if (statusUi?.dataset.shop) { const sh = JSON.parse(statusUi.dataset.shop); delete statusUi.dataset.shop; setTimeout(() => openShop(sh), 0); return; } if (statusUi?.dataset.start) { const p = statusUi.dataset.start; delete statusUi.dataset.start; setTimeout(() => goMenuPage(p), 0); } return; } // 試作が切りかえ終わったら見せる（タイトルを一瞬見せない）
     if (!battleUi || ev.data?.type !== 'sr-battle-result') return;
     battleUi.outcome = ev.data.outcome;
     const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done');

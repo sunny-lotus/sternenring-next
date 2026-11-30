@@ -172,7 +172,7 @@ export function createField(data) {
     const fresh = Object.entries(page.set?.flags || {}).filter(([k, v]) => !!rec.flags[k] !== !!v).map(([k, v]) => [k, v]); // この調べで初めて変わる旗（お知らせに使う）
     const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
     for (const [k, v] of fresh) { const n = data.flagNote?.(k, v); if (n) notes.push(n); } // 旗にそえるお知らせ（推理の手帳に書きこんだ、など。2026-11-29）
-    state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}) };
+    state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}), ...(page.shop ? { shop: page.shop } : {}) }; /* shop：話し終えたら店を開く（2026-11-30 サニー「お店は作ってね」） */
     data.onRecordChange?.();
     return true;
   }

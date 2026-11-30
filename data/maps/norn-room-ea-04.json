@@ -87,7 +87,13 @@
       "note": "ベルタ（薬草の店の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
       "pages": [
         {
-          "dialogue": "life.keeper.berta"
+          "dialogue": "life.keeper.berta",
+          "shop": {
+            "id": "herb",
+            "name": "ベルタの薬草の店",
+            "status": "provisional",
+            "note": "2026-11-30 サニー「お店は作ってね、自分で勝手にやっていいんだよそういうのも」。話し終えると、持ち物のページが店になり買う・作るが出る。品は battle の SR.ITEMS をそのまま（店ごとの品ぞろえは仮）"
+          }
         }
       ]
     }
