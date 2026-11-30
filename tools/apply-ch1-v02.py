@@ -79,3 +79,41 @@ L = [
 D['lines']['story.norn.1-3'] = {'scene': 'NORN-1-3', 'title': '串焼きの前で／少しだけ働く／働いた分の食事', 'lines': L, 'status': 'provisional', 'source': SRC + '（1 導入・2 交流）'}
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('prologue', len(P['lines']), 'scene1-3', len(L))
+
+# 3 事件の前半（2026-12-01 キュー192）：片づけに行くエルゼ → 星獣 → 一瞬止まる → 救助 → エルゼを見なかったか
+D = json.load(open(dp, encoding='utf-8'))
+def acts_of(key):
+    return [l['act'] for l in D['lines'][key]['lines'] if isinstance(l, dict) and l.get('act')]
+a4 = acts_of('story.norn.4'); a5 = acts_of('story.norn.5')
+def withact(text, act): return {'text': text, 'act': act} if act else text
+NS = lambda t: {'who': 'ナハト', 'actor': 'nacht', 'face': 'serious', 'text': t}
+VS = lambda t: {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': t}
+D['lines']['story.norn.4'] = {'scene': 'NORN-4', 'title': '祭りの音が変わる', 'status': 'provisional', 'source': SRC + '（3 事件）', 'lines': [
+  '――祭りの音が変わる――',
+  '四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。',
+  E('片づけてくるね'),
+  O('ああ、頼む'),
+  withact('通りの向こうで物が割れ、悲鳴が上がる。', a4[0] if a4 else None),
+  {'who': '町の人', 'text': '星獣だ！'},
+  '逃げる人波。倒れた荷車のそばに、一人が取り残されている。',
+  {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': 'ナハト、あそこ！', **({'act': a4[1]} if len(a4) > 1 else {})},
+  NS('そっちを頼む'),
+]}
+D['lines']['story.norn.5'] = {'scene': 'NORN-5', 'title': '刀と 一瞬の静止', 'status': 'provisional', 'source': SRC + '（3 事件）', 'lines': [
+  '――刀と 一瞬の静止――',
+  withact('ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。', a5[0] if a5 else None),
+  withact('星獣がナハトを見て、一瞬だけ動きを止める。だが、すぐに爪を振り上げた。ナハトは刀で受け流し、人から引き離す。', a5[1] if len(a5) > 1 else None),
+  VS('逃がした！　こっちへ！'),
+  withact('二人は危険な場所を離れる。星獣は人波とは別の方へ姿を消した。', a5[2] if len(a5) > 2 else None),
+]}
+D['lines']['story.norn.6a'] = {'scene': 'NORN-6a', 'title': '戻ってこない人', 'status': 'provisional', 'source': SRC + '（3 事件）', 'lines': [
+  '――戻ってこない人――',
+  '店へ戻ると、オットーが通りを見回している。',
+  O('エルゼを見なかったか？'),
+  VS('戻ってないのか？'),
+  O('盆を置きに行ったきりだ'),
+  'ナハトが店の裏へ目を向ける。',
+  NS('近くを見てくる'),
+]}
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+print('scene4', len(D['lines']['story.norn.4']['lines']), 'scene5', len(D['lines']['story.norn.5']['lines']))

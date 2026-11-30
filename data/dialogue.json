@@ -6675,10 +6675,21 @@
     "story.norn.4": {
       "scene": "NORN-4",
       "title": "祭りの音が変わる",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
         "――祭りの音が変わる――",
+        "四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。",
         {
-          "text": "通りの向こうで、何かが倒れる音。人の流れが逆になる。明るい音楽から、足音と叫び声へ切り替わる。",
+          "who": "エルゼ",
+          "text": "片づけてくるね"
+        },
+        {
+          "who": "オットー",
+          "text": "ああ、頼む"
+        },
+        {
+          "text": "通りの向こうで物が割れ、悲鳴が上がる。",
           "act": [
             {
               "spawn": "beast",
@@ -6770,29 +6781,14 @@
         },
         {
           "who": "町の人",
-          "text": "星獣だ！　道を空けろ！"
+          "text": "星獣だ！"
         },
-        {
-          "who": "オットー",
-          "text": "火から離れろ！　押すな、こっちへ来い！"
-        },
+        "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "ナハト、向こうに取り残されてる。"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "見えてる。ヴォルト、こっちの人を頼む。"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "分かった。走れる人は壁際へ。転んだ人を踏むな！",
+          "text": "ナハト、あそこ！",
           "act": [
             {
               "move": "beast",
@@ -6803,18 +6799,24 @@
               "ms": 2600
             }
           ]
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "そっちを頼む"
         }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入から追跡開始_試作シナリオ_v01.md"
+      ]
     },
     "story.norn.5": {
       "scene": "NORN-5",
       "title": "刀と 一瞬の静止",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
         "――刀と 一瞬の静止――",
         {
-          "text": "倒れた荷台のそばに人がいる。星獣が近づく。ナハトは人を背へ逃がし、刀を抜く。",
+          "text": "ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。",
           "act": [
             {
               "spawn": "p",
@@ -6842,23 +6844,7 @@
           ]
         },
         {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "立てる？　後ろへ。今なら行ける。"
-        },
-        {
-          "who": "町の人",
-          "text": "でも、あれが……。"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "大丈夫。俺がここにいる。"
-        },
-        {
-          "text": "ナハトは突進を正面から受けず、横へ流して間合いを取る。救助した人が抜けるだけの時間を作る。星獣と目が合った瞬間、獣の動きが止まる。ナハト自身も、ほんの一拍だけ動きを測りかねる。",
+          "text": "星獣がナハトを見て、一瞬だけ動きを止める。だが、すぐに爪を振り上げた。ナハトは刀で受け流し、人から引き離す。",
           "act": [
             {
               "move": "p",
@@ -6882,16 +6868,10 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "ナハト、道が空いた！"
+          "text": "逃がした！　こっちへ！"
         },
         {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "そのまま離れて！"
-        },
-        {
-          "text": "目前の人を逃がす。星獣は人波とは別の方へ抜け、姿が見えなくなる。",
+          "text": "二人は危険な場所を離れる。星獣は人波とは別の方へ姿を消した。",
           "act": [
             {
               "move": "beast",
@@ -6910,68 +6890,39 @@
               "ms": 1500
             }
           ]
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "今の、何をした？"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "troubled",
-          "text": "俺にも分からない。"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "そうか。話は後だ。まだ人が残ってる。"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "うん。戻ろう。"
         }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入から追跡開始_試作シナリオ_v01.md"
+      ]
     },
     "story.norn.6a": {
       "scene": "NORN-6a",
       "title": "戻ってこない人",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
         "――戻ってこない人――",
-        "目前の危険が遠のく。店へ戻るとオットーが、行き交う人を何度も見ている。",
+        "店へ戻ると、オットーが通りを見回している。",
         {
           "who": "オットー",
-          "text": "そっちで、うちを手伝ってたやつを見なかったか。"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "戻ってないの？"
-        },
-        {
-          "who": "オットー",
-          "text": "客を逃がしに行ったきりだ。そこの通りも見た。"
+          "text": "エルゼを見なかったか？"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "最後に見た所から確かめよう。オットー、こっちは頼めるか。"
+          "text": "戻ってないのか？"
         },
         {
           "who": "オットー",
-          "text": "ああ。戻ってきたら、ここにいろって言う。"
+          "text": "盆を置きに行ったきりだ"
+        },
+        "ナハトが店の裏へ目を向ける。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "近くを見てくる"
         }
-      ],
-      "status": "provisional",
-      "source": "production/claude/scenario/ノルン導入から追跡開始_試作シナリオ_v01.md"
+      ]
     },
     "story.norn.6b": {
       "scene": "NORN-6b",
