@@ -1662,6 +1662,18 @@ body:not(.field-page) .rcmd[data-page="quest"],body:not(.field-page) .rcmd[data-
 /* 地図（2026-11-30 サニー「地図を作成したい」）：札・印・紙の下地は美術・演出室の絵（メニュー_地図_v01・provisional） */
 body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/tab_map_normal.webp)}body.field-page .rcmd[data-page="map"]:hover,body.field-page .rcmd[data-page="map"].focus{background-image:url(../assets/ui/menu/tab_map_selected.webp)}body.field-page .rcmd[data-page="map"]::before{background-image:url(../assets/ui/menu/menu_icon_map.webp)}
 #mapBox{display:flex;flex-direction:column;align-items:center;height:100%}#mapBox .tm{background:url(../assets/ui/menu/map_paper_bg.webp) center/cover;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(120,90,50,.45),inset 0 0 26px rgba(150,104,52,.25);width:100%;max-height:calc(100% - 26px);flex:1 1 auto;min-height:0}#mapBox .tm-note{margin:4px 0 0;font-size:12px;color:#6e5638;text-align:center}#mapBox .tm-cell.here rect{filter:drop-shadow(0 0 5px rgba(230,170,60,.8))}#mapBox .tm-spot circle:first-child{animation:tm-spot 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-spot{50%{transform:scale(1.7);opacity:.2}}@media (prefers-reduced-motion:reduce){#mapBox .tm-spot circle:first-child{animation:none}}body.calm-motion #mapBox .tm-spot circle:first-child{animation:none}
+/* メニューの案内役のライオン（2026-11-30 DEV-LION-MENU-GUIDE）：右上の顔を押すと、いまのページの短い説明。js/lion-guide.js */
+#lionBtn{position:fixed;right:14px;top:7px;z-index:40;display:flex;align-items:center;gap:6px;padding:2px 12px 2px 3px;border:1px solid #c9a45a;border-radius:24px;background:linear-gradient(#fbf3de,#ecd9ad);color:#3a2a1c;font:700 13px "Shippori Mincho B1",serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#lionBtn[hidden]{display:none}#lionBtn img{width:38px;height:38px;border-radius:50%;background:#fff6dc;object-fit:cover}#lionBtn:hover,#lionBtn:focus-visible{outline:none;box-shadow:0 0 0 2px #d9a441,0 2px 8px rgba(0,0,0,.45)}
+#lionGuide{position:fixed;inset:0;z-index:60;background:rgba(40,28,16,.45);display:flex;align-items:flex-end;justify-content:center;animation:tm-big .16s ease-out}
+#lionGuide .lg-in{display:flex;align-items:flex-end;gap:4px;width:min(720px,94vw);margin-bottom:min(5vh,28px)}
+#lionGuide .lg-lion{height:min(52vh,300px);width:auto;flex:0 0 auto;filter:drop-shadow(0 4px 6px rgba(40,26,10,.45));animation:lg-pop .32s cubic-bezier(.34,1.56,.64,1)}@keyframes lg-pop{from{transform:translateY(24px) scale(.9);opacity:0}}
+#lionGuide .lg-bubble{position:relative;flex:1 1 auto;margin-bottom:min(12vh,70px);padding:14px 18px 12px;background:#fbf3de;border:2px solid #8a6a3e;border-radius:16px;color:#3a2a1c;box-shadow:0 6px 18px rgba(40,26,10,.45)}
+#lionGuide .lg-bubble::before{content:"";position:absolute;left:-13px;bottom:26px;width:22px;height:22px;background:#fbf3de;border-left:2px solid #8a6a3e;border-bottom:2px solid #8a6a3e;transform:rotate(45deg)}
+#lionGuide .lg-bubble b{display:block;font:700 17px "Shippori Mincho B1",serif;margin-bottom:4px}#lionGuide .lg-bubble p{margin:0;font-size:15px;line-height:1.7}
+#lionGuide .lg-close{display:block;margin:10px 0 0 auto;padding:4px 18px;border:1px solid #8a6a3e;border-radius:14px;background:#f3e6c4;color:#3a2a1c;font:inherit;font-size:13px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#lionGuide,#lionGuide .lg-lion{animation:none}}body.calm-motion #lionGuide,body.calm-motion #lionGuide .lg-lion{animation:none}
+@media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionGuide .lg-bubble p{font-size:14px}}
 /* 区画を押すと大きく見える（2026-11-30） */
 #mapBox{position:relative}#mapBox .tm-cell[tabindex]{cursor:pointer;outline:none}#mapBox .tm-cell[tabindex]:hover>rect:last-of-type,#mapBox .tm-cell[tabindex]:focus-visible>rect:last-of-type{stroke:#d9a441;stroke-width:3}
 #mapBox .tm-big{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(58,42,28,.5);border-radius:8px;animation:tm-big .16s ease-out}@keyframes tm-big{from{opacity:0}}
@@ -2076,6 +2088,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
 <script src="js/ui.js?v=p2f"></script>
+<script src="js/lion-guide.js?v=a1"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>
