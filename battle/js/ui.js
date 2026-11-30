@@ -673,6 +673,7 @@
   });
   /* 町の地図（2026-11-30 サニー「地図を作成したい」→ 遊ぶ人が見る町の地図）：フィールド（親）が出入口のつながりから並べた区画を、紙の上の絵にする（parent.SR_TOWN_MAP）。
      いまいる区画に金のふちと「いまここ」、始められる出来事のある区画に羽根ペン（金＝メイン、白＝サブ）。区画の並びは仮の地図のつながりを写しただけ */
+  var mapOpen = null; /* 地図を開いたとき、すぐ大きくする区画（手記の「地図で見る」） */
   var mapRegion = null; /* 地図のページで見ている地方（null＝いまいる地方）。メニューを開き直すと、いまいる地方に戻る */
   function drawTownMap() {
     var box = document.getElementById('mapBox'); if (!box) return;
@@ -734,6 +735,7 @@
     };
     Array.prototype.forEach.call(box.querySelectorAll('[data-greg]'), function (b) { var go = function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-greg'); SR.sound.se('tick'); drawTownMap(); lastMode = null; nav.refresh(); }; b.addEventListener('click', go); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
     Array.prototype.forEach.call(box.querySelectorAll('[data-treg]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-treg'); drawTownMap(); lastMode = null; nav.refresh(); }); });
+    if (mapOpen) { var mo = mapOpen; mapOpen = null; if (T.cells.some(function (k) { return k.id === mo; })) setTimeout(function () { big(mo); }, 60); } /* 手記の「地図で見る」から来たとき、その区画を大きく */
     Array.prototype.forEach.call(box.querySelectorAll('.tm-cell[tabindex]'), function (g) {
       g.addEventListener('click', function () { big(g.getAttribute('data-id')); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(g.getAttribute('data-id')); } });
@@ -751,8 +753,14 @@
     var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4>' + quill(q.kind) + '<i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
     var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
     sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
+    /* メインクエストの相手がいる所を、地図で見る（2026-11-30 自動改善） */
+    var TM = null; try { TM = parent && parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TM = null; }
+    var mapBtn = TM && TM.mainAt ? '<button type="button" class="btn mini qmap" data-nav data-help="目当ての相手がいる所を、地図で見るよ。">地図で見る</button>' : '';
+    if (mapBtn) main = main.map(function (q) { return q.state === 'done' ? q : Object.assign({}, q, { _map: true }); });
+    var one0 = one; one = function (q) { var h = one0(q); return q._map ? h.replace('</p>', '</p>' + mapBtn) : h; };
     box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qmap'); if (!b) return; var TM = null; try { TM = parent.SR_TOWN_MAP(); } catch (er) {} if (!TM || !TM.mainAt) return; mapRegion = TM.mainRegion; mapOpen = TM.mainAt; SR.sound.se('ok'); goPage('map'); });
   function goPage(p) {
     if (p === 'items') setTimeout(drawItems, 0);
     $('title').setAttribute('data-page', p); var pgEl = document.getElementById('pg-' + p); if (pgEl) pgEl.scrollTop = 0;
