@@ -714,6 +714,9 @@
       var qx = p.x + CW - 26, icons = '';
       if (m.main) { icons += quill(qx - (m.main > 1 ? 10 : 0), p.y + 4, true, m.main); qx -= (m.main > 1 ? 44 : 30); }
       if (m.sub) icons += quill(qx - (m.sub > 1 ? 10 : 0), p.y + 4, false, m.sub);
+      /* 店のある区画に、左上の小さな「店」の札（2026-11-30 自動改善：大きい絵を開かなくても、店のある所が分かる） */
+      var nShop = ((T.shops || {})[c.id] || []).length;
+      if (nShop) icons += '<g class="tm-shopmark"><rect x="' + (p.x + 5) + '" y="' + (p.y + 5) + '" width="' + (nShop > 1 ? 34 : 22) + '" height="20" rx="4" fill="#7a4a22" stroke="#e8c27a" stroke-width="1.5"/><text x="' + (p.x + 16) + '" y="' + (p.y + 20) + '" font-size="13" font-weight="700" text-anchor="middle" fill="#fff6e0">店</text>' + (nShop > 1 ? '<text x="' + (p.x + 31) + '" y="' + (p.y + 20) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#fff6e0">' + nShop + '</text>' : '') + '</g>';
       /* 区画の絵（2026-11-30 サニーの案）：その場所のページを、建物をたたんで真上から撮ったもの（町の人は入れない）。絵が無い区画は紙の色の四角のまま */
       var tile = (T.tiles || {})[c.id], pic = '';
       if (tile) pic = '<clipPath id="tmc-' + c.id + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9"/></clipPath>' +
@@ -731,7 +734,7 @@
     /* 地方の切りかえ（行ったことのある地方が2つ以上あるときだけ出す） */
     var regBar = (T.regions || []).length > 1 ? '<div class="tm-regs">' + T.regions.map(function (r) { return '<button type="button" class="btn mini' + (r.id === T.region ? ' sel' : '') + '" data-nav data-treg="' + r.id + '" data-help="' + esc(r.name) + 'の地図を見るよ。">' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
     box.innerHTML = regBar + '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
-      '<p class="tm-note">' + (T.inTown ? '' : 'いまは、ほかの場所にいる。') + '金の羽根ペン＝メイン、白＝サブ。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
+      '<p class="tm-note">' + (T.inTown ? '' : 'いまは、ほかの場所にいる。') + '金の羽根ペン＝メイン、白＝サブ。「店」＝買い物ができる所。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、とじるで戻る */
     var big = function (id) {
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
