@@ -117,3 +117,101 @@ D['lines']['story.norn.6a'] = {'scene': 'NORN-6a', 'title': '戻ってこない�
 ]}
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('scene4', len(D['lines']['story.norn.4']['lines']), 'scene5', len(D['lines']['story.norn.5']['lines']))
+
+# 3 推理（2026-12-01 キュー193）：推理の手帳（短編と同じ仕組み）で「エルゼはどうなった？」。
+# v02 の表（荷を奪われた商人・路地の目撃者・路地の盆・西門の目撃）をもとに、問い・選択肢・必要な手掛かりは Claude の仮（provisional）。
+#   商人＝荷車のそばのルッツ（life-st-merchant。名前のある町の人をこの役に仮に当てる）、目撃者＝ヘルガ（前の版の 6b の人）、盆＝路地（前の版の包み布の所）。
+#   西門の目撃はヘルガの話に入れた（人を新しく足さない）。包み布は盆に置きかえ。
+D = json.load(open(dp, encoding='utf-8'))
+L_ = D['lines']
+def put(k, title, lines): L_[k] = {'scene': k, 'title': title, 'status': 'provisional', 'source': SRC + '（3 推理・Claude の仮の組み立て）', 'lines': lines}
+NS2 = lambda t: {'who': 'ナハト', 'actor': 'nacht', 'face': 'serious', 'text': t}
+VS2 = lambda t: {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': t}
+put('story.norn.6m', '荷を取られた人', [
+  '荷車のそばで、男の人がしゃがみこんでいる。',
+  {'who': 'ルッツ', 'text': 'やられた……。騒ぎの中で、荷を取られたんだ'},
+  NS2('荷？'),
+  {'who': 'ルッツ', 'text': '高い品が入ってた。叫んだんだが、男は路地の方へ走っていった'},
+  VS2('路地か'),
+])
+put('story.norn.6b', '路地で見ていた人', [
+  {'who': 'ヘルガ', 'text': '路地の先で、男の前に騎士が二人出てきたの'},
+  NS2('それで？'),
+  {'who': 'ヘルガ', 'text': '男は、盆を持った人の腕をつかんで……そのまま連れていった'},
+  VS2('どっちへ？'),
+  {'who': 'ヘルガ', 'text': '西門の方。騎士も二人、追っていったよ'},
+  N('ありがとう。助かった'),
+])
+put('story.norn.6c-cloth', '路地の盆', [
+  {'text': '路地に、木の盆が落ちている。串焼き屋で使っていた盆と同じ形だ。', 'act': [{'emote': 'idea', 'who': 'nacht', 'ms': 2000}]},
+])
+put('mystery.norn-elze.wrong-hide', '推理：隠れている？', [NS2('隠れただけなら、盆を路地に落としたままにはしないと思う'), VS2('腕をつかまれていた、って話もある')])
+put('mystery.norn-elze.wrong-knight', '推理：騎士が助けた？', [VS2('騎士は男を追っていった。エルゼを連れて戻ったなら、オットーに知らせが来てる')])
+put('mystery.norn-elze.wrong-where', '推理：どこへ？', [N('ヘルガさんは、西門の方と言ってた')])
+put('mystery.norn-elze.missing-tray', '推理：足りない（盆）', [N('まだ、路地を見ていない。エルゼの物が何か残ってないか')])
+put('mystery.norn-elze.missing-merchant', '推理：足りない（荷）', [VS2('男が何者か、まだ分からない。荷車のあたりで、何か騒ぎがなかったか')])
+put('mystery.norn-elze.generic', '推理：足りない', [N('まだ足りない。もう少し話を聞こう')])
+put('mystery.norn-elze.ending', '推理：分かったこと', [NS2('エルゼは、荷を奪った男に人質にされた'), VS2('男は西門から森の道へ。騎士も二人、追っていった'), NS2('オットーに知らせよう')])
+# 3 追跡を託す（キュー194）：盆の確認 → オットー「俺も行く」→ 託す
+put('story.norn.6c-7', '追跡を託す', [
+  'ナハトが盆を見せる。',
+  O('……うちの盆だ。エルゼが持っていったやつだ'),
+  O('俺も行く'),
+  NS2('エルゼが戻ってきたら、誰もいないと困るだろ'),
+  'オットーは何か言いかけ、二人を見た。握っていた拳を、ゆっくりほどく。',
+  O('……分かった。ここで待ってる'),
+  '二人へ向き直る。',
+  O('頼む。エルゼを連れて帰ってくれ'),
+  NS2('ああ'),
+  VS2('見つけてくる'),
+])
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+
+# 推理の手帳の事件（物語の中の推理：story: true。本棚・サブクエストには出さない）
+mp = os.path.join(ROOT, 'data', 'mysteries.json'); M = json.load(open(mp, encoding='utf-8'))
+M['cases'] = [c for c in M['cases'] if c.get('id') != 'norn-elze'] + [{
+  'id': 'norn-elze', 'story': True, 'title': 'エルゼはどこへ', 'status': 'provisional', 'map': 'norn-inn-street',
+  'source': SRC + '（3 推理。問い・選択肢・必要な手掛かりは Claude の仮）',
+  'question': 'エルゼはどうなった？',
+  'clues': [
+    {'id': 'p1', 'name': '前提', 'text': 'エルゼは盆を持って店の裏へ片づけに行ったきり、戻ってこない。', 'kind': 'premise'},
+    {'id': 'merchant', 'name': 'ルッツの話', 'text': '「騒ぎの中で、荷を取られたんだ」\n「高い品が入ってた。叫んだんだが、男は路地の方へ走っていった」', 'kind': 'talk'},
+    {'id': 'witness', 'name': 'ヘルガの話', 'text': '「路地の先で、男の前に騎士が二人出てきたの」\n「男は、盆を持った人の腕をつかんで……そのまま連れていった」', 'kind': 'talk'},
+    {'id': 'gate', 'name': 'ヘルガの話（行き先）', 'text': '「西門の方。騎士も二人、追っていったよ」', 'kind': 'talk'},
+    {'id': 'tray', 'name': '路地の盆', 'text': '路地に、木の盆が落ちていた。串焼き屋で使っていた盆と同じ形。', 'kind': 'look'},
+  ],
+  'questions': [
+    {'id': 'what', 'prompt': 'エルゼはどうなった？', 'options': [
+      {'id': 'hide', 'label': '星獣から逃げて、どこかに隠れている', 'wrong': 'mystery.norn-elze.wrong-hide'},
+      {'id': 'taken', 'label': '荷を奪った男に、人質として連れていかれた', 'ok': True},
+      {'id': 'knight', 'label': '騎士に助けられて、詰所にいる', 'wrong': 'mystery.norn-elze.wrong-knight'}]},
+    {'id': 'where', 'prompt': '男は、どこへ向かった？', 'options': [
+      {'id': 'plaza', 'label': '人の多い広場の方', 'wrong': 'mystery.norn-elze.wrong-where'},
+      {'id': 'west', 'label': '西門から、森の道へ', 'ok': True},
+      {'id': 'inn', 'label': '近くの宿に隠れた', 'wrong': 'mystery.norn-elze.wrong-where'}]},
+  ],
+  'requiredClues': ['merchant', 'witness', 'gate', 'tray'],
+  'missing': [{'lack': ['tray'], 'have': ['merchant', 'witness', 'gate'], 'say': 'mystery.norn-elze.missing-tray'},
+              {'lack': ['merchant'], 'have': ['witness', 'gate', 'tray'], 'say': 'mystery.norn-elze.missing-merchant'}],
+  'generic': 'mystery.norn-elze.generic',
+  'ending': 'mystery.norn-elze.ending',
+  'hints': ['エルゼが最後に持っていた物は？', '荷を取られた人と、路地で見ていた人。二つの話はつながる？', '盆・荷を奪った男・騎士。三つをつなげると、何が起きた？'],
+  'keywords': ['盆', '荷を取られた', '腕をつかんで', '西門'],
+}]
+open(mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(M, ensure_ascii=False, indent=2) + '\n')
+
+# 地図の出来事：手掛かりの旗（mys.norn-elze.clue.*）と、解けたら託す場面
+ip = os.path.join(ROOT, 'data', 'maps', 'norn-inn-street.json'); I = json.load(open(ip, encoding='utf-8'))
+byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
+for pg in byid['story-otto']['pages']:
+    if pg.get('dialogue') == 'story.norn.6a': pg['set']['flags'].update({'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
+    if pg.get('dialogue') == 'story.norn.6c-7': pg['when'] = {'flags': {'mys.norn-elze.solved': True}}
+for pg in byid['life-st-woman']['pages']:
+    if pg.get('dialogue') == 'story.norn.6b': pg['set']['flags'].update({'mys.norn-elze.clue.witness': True, 'mys.norn-elze.clue.gate': True})
+for pg in byid['story-cloth']['pages']:
+    if pg.get('dialogue') == 'story.norn.6c-cloth': pg['set']['flags']['mys.norn-elze.clue.tray'] = True
+mer = byid['life-st-merchant']
+mer['pages'] = [p for p in mer['pages'] if p.get('dialogue') != 'story.norn.6m']
+mer['pages'].insert(0, {'when': {'flags': {'story.norn.asked': True, 'story.norn.merchant': False}}, 'dialogue': 'story.norn.6m', 'set': {'flags': {'story.norn.merchant': True, 'mys.norn-elze.clue.merchant': True}}, 'mark': True})
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('mystery norn-elze ok')

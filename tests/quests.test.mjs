@@ -20,7 +20,7 @@ test('メイン：はじめは最初の目当て、旗が進むと次の目当�
 
 test('サブ：短編と本の謎が並び、解けた本は「すんだ」', () => {
   const subs = questList({ 'book.observe.solved': true, 'book.observe.heard.w1': true }, Q, M.cases, B.books).filter((q) => q.kind === 'sub');
-  assert.equal(subs.length, M.cases.length + B.books.length);
+  assert.equal(subs.length, M.cases.filter((c) => !c.story).length + B.books.length); /* 物語の中の推理（story: true）はサブにしない（2026-12-01） */
   assert.equal(subs.find((q) => q.id === 'book:observe').state, 'done');
   assert.equal(subs.find((q) => q.id === 'book:sorting').state, 'todo');
   assert.equal(subs.find((q) => q.id === 'case:lantern').state, 'todo');

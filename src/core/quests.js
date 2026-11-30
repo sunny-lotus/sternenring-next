@@ -24,7 +24,7 @@ export function questList(flags, data, cases = [], books = []) {
     const doneSteps = (k < 0 ? steps : steps.slice(0, k)).map((s) => s.done);
     out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? 'この章の試作は、ここまで' : steps[k].goal, done: doneSteps });
   }
-  for (const c of cases) {
+  for (const c of cases.filter((x) => !x.story)) { /* 物語の中の推理（story: true）は短編のサブクエストにしない（2026-12-01） */
     const s = caseState(c, flags);
     const state = s.closed ? 'done' : s.open ? 'doing' : 'todo';
     const goal = s.closed ? '読み終えた' : s.solved ? '結末のあとの、結びを選ぶ（手帳）' : s.open ? (s.found.length < s.total ? `店の中を調べ、話を聞く（手掛かり ${s.found.length}／${s.total}）` : '手帳の「答える」で、問いに答える') : 'メニューの本棚から短編に入る';

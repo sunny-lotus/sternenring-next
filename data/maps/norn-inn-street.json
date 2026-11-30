@@ -515,7 +515,8 @@
           "dialogue": "story.norn.6c-cloth",
           "set": {
             "flags": {
-              "story.norn.cloth": true
+              "story.norn.cloth": true,
+              "mys.norn-elze.clue.tray": true
             }
           }
         },
@@ -1386,6 +1387,22 @@
         {
           "when": {
             "flags": {
+              "story.norn.asked": true,
+              "story.norn.merchant": false
+            }
+          },
+          "dialogue": "story.norn.6m",
+          "set": {
+            "flags": {
+              "story.norn.merchant": true,
+              "mys.norn-elze.clue.merchant": true
+            }
+          },
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
               "life.st-merchant": true
             }
           },
@@ -1419,7 +1436,9 @@
           "dialogue": "story.norn.6b",
           "set": {
             "flags": {
-              "story.norn.witness": true
+              "story.norn.witness": true,
+              "mys.norn-elze.clue.witness": true,
+              "mys.norn-elze.clue.gate": true
             }
           },
           "mark": true
@@ -1570,7 +1589,7 @@
         {
           "when": {
             "flags": {
-              "story.norn.cloth": true
+              "mys.norn-elze.solved": true
             }
           },
           "dialogue": "story.norn.6c-7",
@@ -1591,7 +1610,9 @@
           "dialogue": "story.norn.6a",
           "set": {
             "flags": {
-              "story.norn.asked": true
+              "story.norn.asked": true,
+              "mys.norn-elze.open": true,
+              "mys.norn-elze.clue.p1": true
             }
           },
           "mark": true

@@ -163,6 +163,134 @@
         "輪が小さく鳴る",
         "小さな輪"
       ]
+    },
+    {
+      "id": "norn-elze",
+      "story": true,
+      "title": "エルゼはどこへ",
+      "status": "provisional",
+      "map": "norn-inn-street",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。問い・選択肢・必要な手掛かりは Claude の仮）",
+      "question": "エルゼはどうなった？",
+      "clues": [
+        {
+          "id": "p1",
+          "name": "前提",
+          "text": "エルゼは盆を持って店の裏へ片づけに行ったきり、戻ってこない。",
+          "kind": "premise"
+        },
+        {
+          "id": "merchant",
+          "name": "ルッツの話",
+          "text": "「騒ぎの中で、荷を取られたんだ」\n「高い品が入ってた。叫んだんだが、男は路地の方へ走っていった」",
+          "kind": "talk"
+        },
+        {
+          "id": "witness",
+          "name": "ヘルガの話",
+          "text": "「路地の先で、男の前に騎士が二人出てきたの」\n「男は、盆を持った人の腕をつかんで……そのまま連れていった」",
+          "kind": "talk"
+        },
+        {
+          "id": "gate",
+          "name": "ヘルガの話（行き先）",
+          "text": "「西門の方。騎士も二人、追っていったよ」",
+          "kind": "talk"
+        },
+        {
+          "id": "tray",
+          "name": "路地の盆",
+          "text": "路地に、木の盆が落ちていた。串焼き屋で使っていた盆と同じ形。",
+          "kind": "look"
+        }
+      ],
+      "questions": [
+        {
+          "id": "what",
+          "prompt": "エルゼはどうなった？",
+          "options": [
+            {
+              "id": "hide",
+              "label": "星獣から逃げて、どこかに隠れている",
+              "wrong": "mystery.norn-elze.wrong-hide"
+            },
+            {
+              "id": "taken",
+              "label": "荷を奪った男に、人質として連れていかれた",
+              "ok": true
+            },
+            {
+              "id": "knight",
+              "label": "騎士に助けられて、詰所にいる",
+              "wrong": "mystery.norn-elze.wrong-knight"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "prompt": "男は、どこへ向かった？",
+          "options": [
+            {
+              "id": "plaza",
+              "label": "人の多い広場の方",
+              "wrong": "mystery.norn-elze.wrong-where"
+            },
+            {
+              "id": "west",
+              "label": "西門から、森の道へ",
+              "ok": true
+            },
+            {
+              "id": "inn",
+              "label": "近くの宿に隠れた",
+              "wrong": "mystery.norn-elze.wrong-where"
+            }
+          ]
+        }
+      ],
+      "requiredClues": [
+        "merchant",
+        "witness",
+        "gate",
+        "tray"
+      ],
+      "missing": [
+        {
+          "lack": [
+            "tray"
+          ],
+          "have": [
+            "merchant",
+            "witness",
+            "gate"
+          ],
+          "say": "mystery.norn-elze.missing-tray"
+        },
+        {
+          "lack": [
+            "merchant"
+          ],
+          "have": [
+            "witness",
+            "gate",
+            "tray"
+          ],
+          "say": "mystery.norn-elze.missing-merchant"
+        }
+      ],
+      "generic": "mystery.norn-elze.generic",
+      "ending": "mystery.norn-elze.ending",
+      "hints": [
+        "エルゼが最後に持っていた物は？",
+        "荷を取られた人と、路地で見ていた人。二つの話はつながる？",
+        "盆・荷を奪った男・騎士。三つをつなげると、何が起きた？"
+      ],
+      "keywords": [
+        "盆",
+        "荷を取られた",
+        "腕をつかんで",
+        "西門"
+      ]
     }
   ]
 }

@@ -281,7 +281,14 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   assert.equal(atOtto(), 'story.norn.6a');
   const woman = m.npcs.find((n) => n.id === 'life-st-woman'); assert.equal(talk(woman.x, woman.y + 1, 'up'), 'story.norn.6b');
   const clothEv = m.events.find((e) => e.id === 'story-cloth'); assert.ok(field.view().sparkles.some((sp) => sp.id === clothEv.id)); // 目撃を聞くと、包み布の所が光る
-  const cloth = m.events.find((e) => e.id === 'story-cloth'); assert.equal(talk(cloth.x + 1, cloth.y, 'left'), 'story.norn.6c-cloth'); /* 包み布は路地の西の壁ぎわ。路地の中から左を向いて調べる */
+  const cloth = m.events.find((e) => e.id === 'story-cloth'); assert.equal(talk(cloth.x + 1, cloth.y, 'left'), 'story.norn.6c-cloth'); /* 盆（前の版の包み布の所）は路地の西の壁ぎわ。路地の中から左を向いて調べる */
+  /* 第1章 v02（2026-12-01）：荷を取られたルッツの話も聞き、推理の手帳で「エルゼはどうなった？」に答えてから、オットーに託される */
+  assert.notEqual(atOtto(), 'story.norn.6c-7', '推理を解く前は、まだ託されない');
+  const mer = m.npcs.find((n) => n.id === 'life-st-merchant'); assert.equal(talk(mer.x, mer.y + 1, 'up'), 'story.norn.6m');
+  const { answer } = await import('../src/core/mystery.js'); const cs = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((c) => c.id === 'norn-elze');
+  assert.equal(answer(cs, record.flags, 'hide').ok, false);
+  for (const o of ['taken', 'west']) { const r = answer(cs, record.flags, o); assert.ok(r.ok, o); Object.assign(record.flags, r.set); }
+  assert.equal(record.flags['mys.norn-elze.solved'], true);
   assert.equal(atOtto(), 'story.norn.6c-7');
   const end = m.events.find((e) => e.id === 'story-end'); walkTo(field, input, d, end.x, end.y + 2); tap(field, input, 'up'); run(field, input, 40); tap(field, input, 'up'); run(field, input, 40); assert.equal(field.state.message?.dialogue, 'story.norn.end'); field.closeMessage(); /* 路地を北へ歩いていくと、出口の手前で終わりの文が出る（調べるを押さなくてよい） */
   assert.equal(end.x, 14); assert.equal(end.y, 0); /* 終わりは、銀鹿亭の横の路地の北の出口（2026-11-30 サニー「脇の通りここじゃないの？」） */
