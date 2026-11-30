@@ -521,3 +521,87 @@ for e in I.get('events') or []:
     if e['id'] == 'story-cloth': e['note'] = '路地の盆（第1章 v02。前の版の包み布の所を、エルゼが持っていった盆に置きかえた。id は前のまま story-cloth）。調べると推理の手帳の手掛かり tray'
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('review ok')
+
+# 推理の根拠の組直し（2026-12-01 自動の回。scenario/第1章_推理_根拠の組直し_v01.md：シナリオ室 CH1-REASON-02・03 への差分案、担当内部採用 provisional）：
+#  ルッツ＝荷の特徴（白い布）と西門の方への逃走（merchant＋gate）／ヘルガ＝荷を持つ男が盆の人を盾にした（witness だけ）／路地の盆＝拾うだけ（story.norn.cloth）→オットーが「うちの盆だ」と確かめて tray。
+#  問いは一つ（既存の where・正答 west を使う）。結論は「まず西門の方を確かめる」まで（森や南の分かれ道はまだ言わない）。answerWhenReady はそのまま。
+D = json.load(open(dp, encoding='utf-8'))
+L_ = D['lines']
+SRCR = 'production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）'
+def putr(k, title, lines): L_[k] = {'scene': k, 'title': title, 'status': 'provisional', 'source': SRCR, 'lines': lines}
+LU = lambda t: {'who': 'ルッツ', 'text': t}
+HE = lambda t: {'who': 'ヘルガ', 'text': t}
+putr('story.norn.6m', '荷を取られた人', [
+  '荷車のそばで、男の人がしゃがみこんでいる。',
+  LU('騒ぎの中で、荷袋を取られたんだ。高い品が入ってた'),
+  NS2('どんな荷？'),
+  LU('片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった'),
+])
+putr('story.norn.6b', '路地で見ていた人', [
+  HE('荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの'),
+  HE('近くにいた、盆を持った人をつかんで。「近づくな」って、その人を前に立たせたのよ'),
+  VS2('男は、どんな荷を？'),
+  HE('持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった'),
+])
+putr('story.norn.6c-cloth', '路地の盆', [
+  {'text': '路地に木の盆が落ちている。ナハトが拾い上げる。', 'act': [{'emote': 'idea', 'who': 'nacht', 'ms': 2000}]},
+  VS2('オットーに確かめよう'),
+])
+putr('story.norn.6c-tray', '盆を確かめる', [
+  'ナハトが拾った盆を見せる。',
+  O('……うちの盆だ。エルゼが持っていったやつだ'),
+  VS2('店の裏の路地に落ちてた'),
+])
+c7 = L_['story.norn.6c-7']['lines']
+L_['story.norn.6c-7']['lines'] = c7[c7.index(next(x for x in c7 if isinstance(x, dict) and x.get('text') == '俺も行く')):]  # 盆の同定は解く前（6c-tray）へ移した。「俺も行く」から
+putr('mystery.norn-elze.wrong-plaza', '推理：別の出来事？', [NS2('ヘルガさんが見た荷と、ルッツの荷。特徴を比べてみよう')])
+putr('mystery.norn-elze.wrong-inn', '推理：騎士が保護した？', [VS2('騎士に会ったあと、男は盆の人をどうした？')])
+putr('mystery.norn-elze.generic', '推理：足りない', [N('まだ確かめることがある')])
+putr('mystery.norn-elze.ending', '推理：分かったこと', [NS2('あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う'), VS2('男はエルゼを盾に逃げたんだな。まず西門の方を確かめよう'), N('オットーに伝えよう')])
+for k in ('mystery.norn-elze.wrong-hide', 'mystery.norn-elze.wrong-knight', 'mystery.norn-elze.wrong-where', 'mystery.norn-elze.missing-tray', 'mystery.norn-elze.missing-merchant'): L_.pop(k, None)
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+
+M = json.load(open(mp, encoding='utf-8'))
+for c in M['cases']:
+    if c['id'] != 'norn-elze': continue
+    c['source'] = SRCR
+    c['question'] = '話と盆を合わせると、エルゼはどうなった？'
+    c['clues'] = [
+      {'id': 'p1', 'name': '前提', 'text': 'エルゼは盆を持って店の裏へ片づけに行ったきり、戻ってこない。', 'kind': 'premise'},
+      {'id': 'merchant', 'name': 'ルッツの話', 'text': '「騒ぎの中で、荷袋を取られたんだ。高い品が入ってた」\n「片方の持ち手に、白い布を巻いてある」', 'kind': 'talk'},
+      {'id': 'gate', 'name': 'ルッツの話（行き先）', 'text': '「叫んだが、男は西門の方へ走っていった」', 'kind': 'talk'},
+      {'id': 'witness', 'name': 'ヘルガの話', 'text': '「荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの」\n「近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ」\n「持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった」', 'kind': 'talk'},
+      {'id': 'tray', 'name': '路地の盆', 'text': '路地に落ちていた木の盆。オットーが「うちの盆だ。エルゼが持っていったやつだ」と確かめた。', 'kind': 'look'},
+    ]
+    c['questions'] = [{'id': 'where', 'prompt': '話と盆を合わせると、エルゼはどうなった？', 'options': [
+      {'id': 'plaza', 'label': '荷の盗難とは別の出来事で、エルゼは近くに隠れている', 'wrong': 'mystery.norn-elze.wrong-plaza'},
+      {'id': 'west', 'label': '荷を奪った男に人質にされ、西門の方へ連れていかれた', 'ok': True},
+      {'id': 'inn', 'label': '騎士がエルゼを保護して、西門の方へ連れていった', 'wrong': 'mystery.norn-elze.wrong-inn'}]}]
+    c['missing'] = []
+    c['hints'] = ['話を聞き、見つけた物の持ち主も確かめよう。']
+    c['keywords'] = ['盆', '白い布', '西門の方', '前に立たせた']
+open(mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(M, ensure_ascii=False, indent=2) + '\n')
+
+I = json.load(open(ip, encoding='utf-8'))
+byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
+for pg in byid['life-st-merchant']['pages']:
+    if pg.get('dialogue') == 'story.norn.6m': pg['set']['flags'] = {'story.norn.merchant': True, 'mys.norn-elze.clue.merchant': True, 'mys.norn-elze.clue.gate': True}
+for pg in byid['life-st-woman']['pages']:
+    if pg.get('dialogue') == 'story.norn.6b': pg['set']['flags'] = {'story.norn.witness': True, 'mys.norn-elze.clue.witness': True}
+cl = byid['story-cloth']
+cl['sparkle']['when'] = {'flags': {'story.norn.asked': True}}
+for pg in cl['pages']:
+    if pg.get('dialogue') == 'story.norn.6c-cloth': pg['when'] = {'flags': {'story.norn.asked': True}}; pg['set'] = {'flags': {'story.norn.cloth': True}}
+ot = byid['story-otto']
+ot['pages'] = [p for p in ot['pages'] if p.get('dialogue') != 'story.norn.6c-tray']
+k6a = next(i for i, p in enumerate(ot['pages']) if p.get('dialogue') == 'story.norn.6a')
+ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'story.norn.cloth': True, 'mys.norn-elze.clue.tray': False, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.6c-tray', 'set': {'flags': {'mys.norn-elze.clue.tray': True}}, 'mark': True})
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+
+Q = json.load(open(qp, encoding='utf-8'))
+for s in Q['main']['steps']:
+    if s['flag'] == 'story.norn.witness': s['goal'], s['done'] = '町の人に、エルゼの行方を聞く', '荷袋を持った男が、盆を持った人を盾にしたと聞いた。'
+    if s['flag'] == 'story.norn.cloth': s['goal'], s['done'] = '路地を調べる', '路地で盆を拾った。'
+    if s['flag'] == 'story.norn.chase': s['goal'], s['done'] = '盆をオットーに確かめ、推理の手帳で考える', 'エルゼは人質に。オットーに追跡を託された。'
+open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
+print('rework ok')

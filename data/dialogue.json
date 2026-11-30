@@ -6922,37 +6922,25 @@
       "scene": "story.norn.6b",
       "title": "路地で見ていた人",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
           "who": "ヘルガ",
-          "text": "路地の先で、男の前に騎士が二人出てきたの"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "それで？"
+          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの"
         },
         {
           "who": "ヘルガ",
-          "text": "男は、盆を持った人の腕をつかんで……そのまま連れていった"
+          "text": "近くにいた、盆を持った人をつかんで。「近づくな」って、その人を前に立たせたのよ"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "どっちへ？"
+          "text": "男は、どんな荷を？"
         },
         {
           "who": "ヘルガ",
-          "text": "西門の方。騎士も二人、追っていったよ"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "ありがとう。助かった"
+          "text": "持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった"
         }
       ]
     },
@@ -6960,10 +6948,10 @@
       "scene": "story.norn.6c-cloth",
       "title": "路地の盆",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
-          "text": "路地に、木の盆が落ちている。串焼き屋で使っていた盆と同じ形だ。",
+          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
           "act": [
             {
               "emote": "idea",
@@ -6971,6 +6959,12 @@
               "ms": 2000
             }
           ]
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "オットーに確かめよう"
         }
       ]
     },
@@ -6980,11 +6974,6 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
       "lines": [
-        "ナハトが盆を見せる。",
-        {
-          "who": "オットー",
-          "text": "……うちの盆だ。エルゼが持っていったやつだ"
-        },
         {
           "who": "オットー",
           "text": "俺も行く"
@@ -9753,110 +9742,22 @@
       "scene": "story.norn.6m",
       "title": "荷を取られた人",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         "荷車のそばで、男の人がしゃがみこんでいる。",
         {
           "who": "ルッツ",
-          "text": "やられた……。騒ぎの中で、荷を取られたんだ"
+          "text": "騒ぎの中で、荷袋を取られたんだ。高い品が入ってた"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "荷？"
+          "text": "どんな荷？"
         },
         {
           "who": "ルッツ",
-          "text": "高い品が入ってた。叫んだんだが、男は路地の方へ走っていった"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "路地か"
-        }
-      ]
-    },
-    "mystery.norn-elze.wrong-hide": {
-      "scene": "mystery.norn-elze.wrong-hide",
-      "title": "推理：隠れている？",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
-      "lines": [
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "ヘルガさんは、盆を持った人が腕をつかまれて連れていかれたのを見てる"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "盆は、その路地に落ちてた。……自分で隠れたんじゃない"
-        }
-      ]
-    },
-    "mystery.norn-elze.wrong-knight": {
-      "scene": "mystery.norn-elze.wrong-knight",
-      "title": "推理：騎士が助けた？",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
-      "lines": [
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "騎士は男を追っていった、とヘルガさんは言ってた"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "エルゼを助けた、とは誰も言ってないな"
-        }
-      ]
-    },
-    "mystery.norn-elze.wrong-where": {
-      "scene": "mystery.norn-elze.wrong-where",
-      "title": "推理：どこへ？",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
-      "lines": [
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "ヘルガさんは、西門の方と言ってた"
-        }
-      ]
-    },
-    "mystery.norn-elze.missing-tray": {
-      "scene": "mystery.norn-elze.missing-tray",
-      "title": "推理：足りない（盆）",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
-      "lines": [
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "まだ、路地を見ていない。エルゼの物が何か残ってないか"
-        }
-      ]
-    },
-    "mystery.norn-elze.missing-merchant": {
-      "scene": "mystery.norn-elze.missing-merchant",
-      "title": "推理：足りない（荷）",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
-      "lines": [
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "男が何者か、まだ分からない。荷車のあたりで、何か騒ぎがなかったか"
+          "text": "片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった"
         }
       ]
     },
@@ -9864,13 +9765,13 @@
       "scene": "mystery.norn-elze.generic",
       "title": "推理：足りない",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
           "who": "ナハト",
           "actor": "nacht",
           "face": "normal",
-          "text": "まだ足りない。もう少し話を聞こう"
+          "text": "まだ確かめることがある"
         }
       ]
     },
@@ -9878,25 +9779,25 @@
       "scene": "mystery.norn-elze.ending",
       "title": "推理：分かったこと",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "エルゼは、荷を奪った男に人質にされた"
+          "text": "あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "男は西門から森の道へ。騎士も二人、追っていった"
+          "text": "男はエルゼを盾に逃げたんだな。まず西門の方を確かめよう"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
-          "face": "serious",
-          "text": "オットーに知らせよう"
+          "face": "normal",
+          "text": "オットーに伝えよう"
         }
       ]
     },
@@ -10470,6 +10371,53 @@
           "actor": "volt",
           "face": "serious",
           "text": "行こう。まだ遠くへは行ってないはずだ"
+        }
+      ]
+    },
+    "story.norn.6c-tray": {
+      "scene": "story.norn.6c-tray",
+      "title": "盆を確かめる",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
+      "lines": [
+        "ナハトが拾った盆を見せる。",
+        {
+          "who": "オットー",
+          "text": "……うちの盆だ。エルゼが持っていったやつだ"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "店の裏の路地に落ちてた"
+        }
+      ]
+    },
+    "mystery.norn-elze.wrong-plaza": {
+      "scene": "mystery.norn-elze.wrong-plaza",
+      "title": "推理：別の出来事？",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
+      "lines": [
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ヘルガさんが見た荷と、ルッツの荷。特徴を比べてみよう"
+        }
+      ]
+    },
+    "mystery.norn-elze.wrong-inn": {
+      "scene": "mystery.norn-elze.wrong-inn",
+      "title": "推理：騎士が保護した？",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
+      "lines": [
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "騎士に会ったあと、男は盆の人をどうした？"
         }
       ]
     }

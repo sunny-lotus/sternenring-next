@@ -283,11 +283,13 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   const clothEv = m.events.find((e) => e.id === 'story-cloth'); assert.ok(field.view().sparkles.some((sp) => sp.id === clothEv.id)); // 目撃を聞くと、包み布の所が光る
   const cloth = m.events.find((e) => e.id === 'story-cloth'); assert.equal(talk(cloth.x + 1, cloth.y, 'left'), 'story.norn.6c-cloth'); /* 盆（前の版の包み布の所）は路地の西の壁ぎわ。路地の中から左を向いて調べる */
   /* 第1章 v02（2026-12-01）：荷を取られたルッツの話も聞き、推理の手帳で「エルゼはどうなった？」に答えてから、オットーに託される */
+  assert.equal(atOtto(), 'story.norn.6c-tray', '拾った盆は、解く前にオットーに確かめる（2026-12-01 推理の根拠の組直し）'); assert.equal(record.flags['mys.norn-elze.clue.tray'], true);
   assert.notEqual(atOtto(), 'story.norn.6c-7', '推理を解く前は、まだ託されない');
   const mer = m.npcs.find((n) => n.id === 'life-st-merchant'); assert.equal(talk(mer.x, mer.y + 1, 'up'), 'story.norn.6m');
   const { answer } = await import('../src/core/mystery.js'); const cs = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((c) => c.id === 'norn-elze');
-  assert.equal(answer(cs, record.flags, 'hide').ok, false);
-  for (const o of ['taken', 'west']) { const r = answer(cs, record.flags, o); assert.ok(r.ok, o); Object.assign(record.flags, r.set); }
+  assert.equal(record.flags['mys.norn-elze.clue.gate'], true, '行き先（西門の方）はルッツの話から');
+  assert.equal(answer(cs, record.flags, 'plaza').ok, false);
+  { const r = answer(cs, record.flags, 'west'); assert.ok(r.ok); Object.assign(record.flags, r.set); } /* 問いは一つ */
   assert.equal(record.flags['mys.norn-elze.solved'], true);
   assert.equal(atOtto(), 'story.norn.6c-7');
   assert.equal(atOtto(), 'story.norn.go-west'); /* 第1章 v02（2026-12-01）：託したあとは一連が終わり、オットーは西門へ向かうよう案内する（前の版の「ここまで」の文はなくした） */
