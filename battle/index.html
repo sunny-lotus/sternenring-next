@@ -792,6 +792,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* 技の一覧はコンパクトに。一覧を開いているあいだは右側を下まで使い、カットインは引っ込める */
 #battle.hd.m-list #bottom{bottom:2%!important;top:9%!important}
 #battle.hd.m-list #cutin{display:none!important}
+/* 小さいスマホの横（高さ400以下。2026-12-01 自動の回）：構えの絵が仲間（ヴォルト）を隠し、コマンドの下（調べる・防御）が名前の帯のための空きで切れていた。絵を少し小さく右へ・うすく、名前の帯を下へ、コマンドの欄を下まで。PC・大きい画面は今まで通り */
+@media (orientation:landscape) and (max-height:400px){#battle.hd #cutin img{height:88%;right:9%;bottom:-16%;opacity:.7}#battle.hd #cutin .band{bottom:1.5%;height:9%}#battle.hd #cutin .cname{bottom:3.5%;font-size:calc(var(--u)*2.6)}#battle.hd #cutin .csub{bottom:2%}#battle.hd #bottom{bottom:46px}}
 #battle.hd #panel .row .btn,#battle.hd #panel .cattabs .btn,#battle.hd #panel .bbtn{font-size:calc(var(--u)*.95)!important;padding:2px 9px!important;min-height:0!important;background:rgba(8,10,26,.75)}
 #battle.hd #panel .sk{font-size:calc(var(--u)*.85)!important;padding:3px 6px!important;min-height:0!important;border-radius:6px}
 #battle.hd #panel .sk b{font-size:calc(var(--u)*1.05)!important}
