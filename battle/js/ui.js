@@ -197,12 +197,14 @@
       h += '</div></div>';
     } else if (tab === 'unique') {
       var uni = Object.keys(SR.skills).filter(function (s) { return SR.skills[s].owner === id; });
-      h += '<div class="bk-full"><div class="small">サブクエスト・イベントで増える（どのクエストかは未定）。長押し（カーソルを乗せる）でくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
+      /* くわしい説明は、右の欄に出す（2026-11-30 サニー「この詳細を右側か左側に作って欲しい」：札の上に重なる窓だと、ほかの札がかくれた） */
+      var pickU = lo.pick && SR.skills[lo.pick] && SR.skills[lo.pick].owner === id ? lo.pick : null;
+      h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える（どのクエストかは未定）。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
-        return '<div class="node' + (got ? ' got' : ' lock') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
+        return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
           (start ? '<span class="st">最初から</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
             : '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">イベント → 覚えたことにする</button>') + '</div>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     } else if (tab === 'link') {
       // ---- ナハトの連携技：魔法と同じ3Dの柱。4本の柱は仲間4人、色は親密度 ----
       var open = G.linkOpen(), lside = lo.lside || 'detail';
@@ -241,15 +243,16 @@
       h += '</div></div>';
     } else {
       var L0 = SR.loadout, mine0 = (lo.set && lo.set[id]) || [], cap0 = L0.cap(), used0 = L0.used(mine0);
-      h += '<div class="bk-full"><div class="row"><span class="small">付けているコスト <b>' + used0 + '</b> / ' + cap0 + '（序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）</span>' +
+      var pickP = lo.pick && SR.passives[lo.pick] && SR.pasOwner(lo.pick, id) ? lo.pick : null;
+      h += '<div class="bk-left"><div class="bk-full"><div class="row"><span class="small">付けているコスト <b>' + used0 + '</b> / ' + cap0 + '（序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）</span>' +
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
-          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') + '</span>' +
+          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') + '</span>' +
             (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
               (start ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
               : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>') + '</div>';
-        }).join('') + '</div></div>';
+        }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickP ? SR.skillCard(pickP, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     }
     return h + '</div>';
   }
@@ -1275,6 +1278,9 @@
   var tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.className = 'hidden'; document.body.appendChild(tipEl);
   var tipFor = null, tipTimer = 0, tipSuppress = false;
   function showTip(el) {
+    /* 技の書の札の一覧（その人の技・パッシブ）：浮かぶ窓ではなく、右の欄に出す（2026-11-30 サニー） */
+    var pk = el.closest('.bk-grid') ? document.getElementById('bkPick') : null;
+    if (pk) { var psid = el.getAttribute('data-tip'); if (lo.pick !== psid || !pk.querySelector('.skc')) { lo.pick = psid; pk.innerHTML = SR.skillCard(psid, el.getAttribute('data-tipwho')); pk.scrollTop = 0; Array.prototype.forEach.call(document.querySelectorAll('.bk-grid .node.picked'), function (n) { n.classList.remove('picked'); }); el.classList.add('picked'); } tipEl.classList.add('hidden'); tipFor = el; return; }
     var html = tipHTML(el.getAttribute('data-tip'), el.getAttribute('data-tipwho')); if (!html) return;
     tipEl.innerHTML = html; tipEl.classList.remove('hidden'); tipFor = el;
     var r = el.getBoundingClientRect(), tw = Math.min(420, window.innerWidth - 16); tipEl.style.width = tw + 'px';
@@ -1294,6 +1300,7 @@
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse') return;
     var el = e.target.closest && e.target.closest('[data-tip]'); clearTimeout(tipTimer); if (!el) { hideTip(); return; }
+    if (el.closest('.bk-grid') && document.getElementById('bkPick')) { showTip(el); return; } /* 札の一覧は、押したらすぐ右の欄に出す（長押しを待たない） */
     var sx = e.clientX, sy = e.clientY;
     tipTimer = setTimeout(function () { showTip(el); tipSuppress = true; }, 450);   // 長押しで出す（そのときは押したことにしない）
     function cancel(ev) { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 10) return; clearTimeout(tipTimer); document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', cancel); document.removeEventListener('pointercancel', cancel); if (ev.type !== 'pointermove' && tipFor) setTimeout(function () { if (!document.querySelector('#battle .armed')) hideTip(); }, 1600); }
@@ -2048,6 +2055,7 @@
       it = it || this.items();
       document.querySelectorAll('.focus').forEach(function (e) { e.classList.remove('focus'); });
       var el = it[this.idx]; if (el) { el.classList.add('focus'); if (document.body.classList.contains('kbd')) el.scrollIntoView({ block: 'nearest' }); }
+      var pkNode = el && el.closest && document.body.classList.contains('kbd') ? el.closest('.bk-grid .node[data-tip]') : null; if (pkNode && document.getElementById('bkPick')) showTip(pkNode); /* カーソルを合わせた札の説明を、右の欄に */
     },
     move: function (d) { var it = this.items(); if (!it.length) return; this.idx = (this.idx + d + it.length) % it.length; this.paint(it); },
     // 見た目の位置で上下左右に動く。その方向に何もなければ一覧の順で前後へ。
