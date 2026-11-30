@@ -367,7 +367,7 @@ L_['story.erde.5']['title'] = '追いつく・決戦'
 del L_['story.erde.6']
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 
-BOSS = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7'}
+BOSS = {'id': 'erde-boss', 'battle': 'ch1man', 'win': {'story.erde.won': True}, 'after': 'story.erde.7'}
 put_event('erde-deep', {'id': 'story-erde-catch', 'x': 13, 'y': 9, 'rx': 5, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS, 'mark': True},
   {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS, 'mark': True},
@@ -446,7 +446,7 @@ put6('story.norn.help-again', '串焼き屋の手伝い（もう一度）', [
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 
 # 決戦の戦いに「勝ったら戦闘後 → 読み終えたら銀鹿亭前のオットーの前へ」を足す
-BOSS6 = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7', 'goto': {'map': 'norn-inn-street', 'x': 10, 'y': 11, 'dir': 'left', 'dialogue': 'story.norn.back'}}
+BOSS6 = {'id': 'erde-boss', 'battle': 'ch1man', 'win': {'story.erde.won': True}, 'after': 'story.erde.7', 'goto': {'map': 'norn-inn-street', 'x': 10, 'y': 11, 'dir': 'left', 'dialogue': 'story.norn.back'}}
 put_event('erde-deep', {'id': 'story-erde-catch', 'x': 13, 'y': 9, 'rx': 5, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS6, 'mark': True},
   {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS6, 'mark': True},
@@ -605,3 +605,4 @@ for s in Q['main']['steps']:
     if s['flag'] == 'story.norn.chase': s['goal'], s['done'] = '盆をオットーに確かめ、推理の手帳で考える', 'エルゼは人質に。オットーに追跡を託された。'
 open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('rework ok')
+# 決戦の相手は ch1man（美術室の男の絵 sr-ch1man。数値は加入期ボスと同じ。2026-12-01 ART-CH1-MAN-BATTLE-20261201 の組みこみ）

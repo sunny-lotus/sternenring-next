@@ -179,7 +179,7 @@
           },
           "fight": {
             "id": "erde-boss",
-            "battle": "boss",
+            "battle": "ch1man",
             "win": {
               "story.erde.won": true
             },
@@ -204,7 +204,7 @@
           "dialogue": "story.erde.6b",
           "fight": {
             "id": "erde-boss",
-            "battle": "boss",
+            "battle": "ch1man",
             "win": {
               "story.erde.won": true
             },

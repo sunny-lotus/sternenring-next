@@ -670,9 +670,9 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
   assert.equal(record.flags['story.erde.caught'], true);
   /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
-  assert.equal(field.state.battle?.battle, 'boss');
+  assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */
   field.endBattle('escape'); assert.equal(field.state.message, null);
-  tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.6b'); assert.equal(field.state.battle?.battle, 'boss');
+  tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.6b'); assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */
   field.endBattle('win'); assert.equal(record.flags['story.erde.won'], true); assert.equal(said(), 'story.erde.7');
   /* 6 結末（2026-12-01）：戦闘後を読み終えると銀鹿亭前のオットーの前へ戻り、話すと結末→章の終わり。そのあとは手伝いの再プレイ */
   assert.equal(field.state.mapId, 'norn-inn-street'); run(field, input, 1200); assert.equal(said(), 'story.norn.back'); run(field, input, 1500); /* 着いたときの暗転が明けるまで */

@@ -476,6 +476,8 @@ SR.encounters = {
   normal: { era: 1, imgs: ['js-tree', 'js-mino', 'js-smoke'], weaks: ['burn', 'bleed', 'shock'], name: '通常戦（敵三体）', note: '五人期の調整候補：各HP1500・ブレイクゲージ45。目安3〜5ターン', engine: '集団',
     config: { hp: 150, maxHp: 150, k: 45, maxK: 45, regen: 12 } },
   boss: { era: 1, img: 'js-prince', name: '加入期ボス', note: 'HP14500・ブレイクゲージ240（緊張感ありはHP2.5倍の36250）。3ターンごとに全体攻撃', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66 } },
+  // 2026-12-01 第1章の決戦（男）：絵だけ美術室の男（sr-ch1man）に。数値・動き・弱点は加入期ボスと同じ（バトルの数値の相談は GPT と続いているので、ここでは変えない）
+  ch1man: { era: 1, img: 'sr-ch1man', name: '第1章の男（仮）', note: '絵だけ男。数値は加入期ボスと同じ（仮）', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66 } },
   aoe: { era: 3, img: 'js-lord', name: '全体攻撃ボス', note: 'HP16000・ブレイクゲージ260（緊張感ありはHP2.5倍の40000）。毎ターン全体攻撃の耐久戦', engine: '単体ボス',
     config: { hp: 1600, maxHp: 1600, k: 260, maxK: 260, alwaysAoe: true, weak: 'freeze', aff: { 冷気: 0.7, 光: 1.3 }, kPhen: { 光: 1.3 }, speed: 63 } },
   fireResist: { era: 2, img: 'js-demon', name: '炎に強いボス', note: '炎の技のHPダメージが0.55倍。フレア以外の現象で削る（緊張感ありはHP2.5倍の36250）', engine: '炎耐性ボス', config: { weak: 'freeze', weak2: 'bleed', kPhen: { 貫通: 1.3 }, atk: 0.96, speed: 66 } },
@@ -865,7 +867,7 @@ SR.ENEMY_ART = { 'js-golem': 'sr-shell', 'js-bolt': 'sr-beast', 'js-wind': 'sr-s
   'js-prince': 'sr-boss1', 'js-demon': 'sr-bossfire', 'js-lord': 'sr-bossaoe' };
 // 戦場での高さ（ドット絵の高さもこれに合わせて作った：高さ×80マス）
 SR.ENEMY_H = { 'sr-beast': 1.9, 'sr-shell': 2.0, 'sr-swift': 2.1, 'sr-ember': 1.9, 'sr-frost': 1.9, 'sr-caster': 2.0, 'sr-healer': 2.6, 'sr-pup': 1.25, 'sr-twin1': 3.0, 'sr-twin2': 3.0,
-  'sr-norma': 1.9, 'sr-normb': 1.7, 'sr-normc': 1.4, 'sr-boss1': 2.8, 'sr-bossfire': 2.4, 'sr-bossaoe': 3.2 };
+  'sr-norma': 1.9, 'sr-normb': 1.7, 'sr-normc': 1.4, 'sr-boss1': 2.8, 'sr-bossfire': 2.4, 'sr-bossaoe': 3.2, 'sr-ch1man': 2.2 }; /* sr-ch1man：第1章の男（人の高さ。仮。2026-12-01） */
 // 2026-11-22 サニー：浮いている敵だけ浮かせる（ほかは地面に立つ）。いまは目玉の術士だけ
 SR.ENEMY_FLOAT = { 'sr-caster': 1 };
 (function () {
