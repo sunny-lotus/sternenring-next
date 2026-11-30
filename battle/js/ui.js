@@ -779,7 +779,7 @@
     // 羽根ペンの印（2026-11-30 サニー「クエストのアイコン 羽根ペン、メインとサブで分けて」）：メイン＝朱色の羽根に金のペン先、サブ＝藍色の羽根に銀のペン先（仮の印。絵は美術・演出室へ依頼中）
     /* 色（2026-11-30 サニー「金の羽根ペンがメインクエスト、白がサブクエスト」。フィールドのしるしと同じ） */
     var quill = function (kind) { return '<img class="qq" alt="" src="../assets/ui/menu/quest_quill_' + (kind === 'main' ? 'main' : 'sub') + '.webp">'; };   /* 美術・演出室の羽根ペン（金＝メイン、白＝サブ） */
-    var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + '"><h4>' + quill(q.kind) + '<i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
+    var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + (q.thumb ? ' hasthumb' : '') + '">' + (q.thumb ? '<img class="qthumb" src="../' + esc(q.thumb) + '" alt="" loading="lazy">' : '') + '<h4>' + quill(q.kind) + '<i>' + (q.kind === 'main' ? 'メイン' : tag[q.state]) + '</i>' + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + q.done.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
     var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
     sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
     /* メインクエストの相手がいる所を、地図で見る（2026-11-30 自動改善） */

@@ -34,7 +34,7 @@ export function questList(flags, data, cases = [], books = []) {
     const s = bookState(b, flags);
     const state = s.solved ? 'done' : s.heard.length ? 'doing' : 'todo';
     const goal = s.solved ? '解けた' : s.heard.length < b.witnesses.length ? `絵の中の人から話を聞く（${s.heard.length}／${b.witnesses.length}）` : '話に合うものを一つ選ぶ';
-    out.push({ kind: 'sub', id: 'book:' + b.id, title: '本の謎「' + b.title + '」', state, goal, done: s.heard.map((w) => w.who + 'の話を聞いた'), where: '本棚' });
+    out.push({ kind: 'sub', id: 'book:' + b.id, title: '本の謎「' + b.title + '」', state, goal, done: s.heard.map((w) => w.who + 'の話を聞いた'), where: '本棚', ...(b.scene?.image ? { thumb: b.scene.image } : {}) }); /* thumb：場面の絵（手記に小さく。2026-11-30） */
   }
   return out;
 }
