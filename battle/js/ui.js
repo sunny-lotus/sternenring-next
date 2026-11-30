@@ -647,7 +647,7 @@
   }
   // 2026-11-22 アイテム：持ち物・店で買う・素材から作る（作るほうが安い）
   /* 店（2026-11-30 サニー「店でだけにする」→「お店は作ってね」）：町の店の人と話し終えると、フィールドが sr-shop を送ってくる。そのあいだだけ、持ち物のページが店になって買う・作るが出る */
-  var shopOpen = null;
+  var shopOpen = null, popItem = null;
   window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); }); /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
   function drawItems() {
     var box = $('itemBox'); if (!box || !SR.bag) return;
@@ -670,7 +670,7 @@
     if (!sell && !ids.length) h += '<div class="small itnone">まだ何も持っていない。</div>';
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
-      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
+      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
         (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
         (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? ' data-help="素材とお代で作るよ。買うより安いよ。"' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
@@ -681,13 +681,14 @@
     h += '</div><div class="grp">素材（戦いに勝つと拾える）</div><div class="itmats">' + mats.map(function (m) {
       return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + '" title="' + SR.MATERIALS[m] + '"><b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
     }).join('') + '</div>';
-    box.innerHTML = h;
+    box.innerHTML = h; popItem = null; /* 光らせるのは一度だけ */
   }
   $('title').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-itbuy],[data-itcraft]'); if (!b || !SR.bag) return;
     if (b.hasAttribute('data-off')) { if (shopOpen) shopOpen.say = (shopOpen.lines || {})[b.getAttribute('data-off')] || ''; SR.sound.se('back'); var keep0 = nav.idx; drawItems(); nav.idx = keep0; nav.refresh(); return; } /* 足りないときは、店の人のひとこと（2026-11-30 シナリオ室の不足の言葉） */
     var isBuy = b.hasAttribute('data-itbuy'), ok = isBuy ? SR.bag.buy(b.getAttribute('data-itbuy')) : SR.bag.craft(b.getAttribute('data-itcraft'));
-    if (ok && shopOpen) shopOpen.say = (shopOpen.lines || {})[isBuy ? 'bought' : 'crafted'] || ''; /* 買えた・作れたら、店の人のひとこと（会話で止めない） */
+    if (ok && shopOpen) shopOpen.say = (shopOpen.lines || {})[isBuy ? 'bought' : 'crafted'] || '';
+    popItem = ok ? b.getAttribute(isBuy ? 'data-itbuy' : 'data-itcraft') : null; /* 増えた品の「持っている」を一度だけ光らせる（2026-11-30） */ /* 買えた・作れたら、店の人のひとこと（会話で止めない） */
     SR.sound.se(ok ? 'ok' : 'back'); var keep = nav.idx; drawItems(); nav.idx = keep; nav.refresh();
   });
   /* 町の地図（2026-11-30 サニー「地図を作成したい」→ 遊ぶ人が見る町の地図）：フィールド（親）が出入口のつながりから並べた区画を、紙の上の絵にする（parent.SR_TOWN_MAP）。
