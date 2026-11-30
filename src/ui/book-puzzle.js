@@ -112,8 +112,8 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     const thing = th ? `<h3>${esc(th.tag || th.who)}</h3><div class="bp-zoom"><img class="bp-detail" src="${esc(cur.scene.things[seen])}" alt=""><p class="bp-line">${markKeys(esc(th.text), cur.keywords)}</p></div>` : '';
     const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵'))}にさわると、大きく見られる。</p>`;
-    return talk + thing + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      '<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
+    return talk + thing + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント ${hint % cur.hints.length + 1}／${cur.hints.length}：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') /* 何番目のヒントか（2026-11-30。最後まで見たら、また1から） */ +
+      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
   }
   function draw() { if (!cur) return; box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2>${scene()}</div><div class="bp-page bp-right">${side()}</div></div>`; }
   /** @param {string} id */
