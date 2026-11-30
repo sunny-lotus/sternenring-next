@@ -25,3 +25,10 @@ test('終わりのひとこと：はじめての回は「まだ続く」、章�
   assert.doesNotMatch(endSay(false), /助かった/);
   assert.match(endSay(true), /助かった/);
 });
+
+test('第1章の結末の最後の行は、章の終わりの札（mini: chapter-end）。会話の文字（第1章）も渡る（2026-12-01）', () => {
+  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
+  const lines = resolveTalk(D.lines['story.norn.8']);
+  const last = lines[lines.length - 1];
+  assert.equal(last.mini, 'chapter-end'); assert.equal(last.chapter, '第1章');
+});
