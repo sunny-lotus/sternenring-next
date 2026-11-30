@@ -362,6 +362,7 @@ export function createField(data) {
     const has = (/** @type {any} */ pg) => sceneOk(pg) && (!pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id)));
     const out = [], lock = storyLockNow();
     for (const e of [...(m.events || []), ...(m.npcs || []).filter(npcShown)]) { if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter(has)); if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ id: e.id, x: e.x, y: e.y, npc: !!e.sprite, main: String(pg.dialogue || '').startsWith('story.') }); /* main：物語（メインクエスト）のしるし＝金の羽根ペン、ほかはサブ＝白い羽根ペン（2026-11-30 サニー） */ } // 物語のあいだは、物語のしるしだけ
+    if (!lock) for (const n of (m.npcs || []).filter(npcShown)) { const pg = n.pages && pickPage(rec, n.pages.filter(has)); if (pg?.shop && !out.some((o) => o.id === n.id)) out.push({ id: n.id + ':shop', x: n.x, y: n.y, npc: true, shop: pg.shop.sign || 'assets/ui/shop/shop_herbal_sign.webp' }); } /* 店の人の頭の上に、その店の看板（2026-12-01。クエストのしるしがある人には出さない。物語の一連のあいだは出さない） */
     return out;
   }
   /** 町の地図用（2026-11-30）：どの地図に、いま始められる出来事のしるしがあるか（main＝物語、ほかはサブ）。家の中の一場面（homeScenes）は、まだ読んでいなくて条件がそろう家に一つ */

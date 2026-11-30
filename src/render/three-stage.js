@@ -2292,6 +2292,8 @@ export function createThreeStage(canvasEl, assets) {
   };
   const markTexMain = quillTex('assets/ui/menu/quest_quill_main.webp', 'rgba(255,214,120,.6)'); // 金：メインクエスト
   const markTexSub = quillTex('assets/ui/menu/quest_quill_sub.webp', 'rgba(230,238,255,.55)'); // 白：サブクエスト
+  /* 店の人のしるし：その店の看板の絵（2026-12-01。羽根ペンより小さく、淡い光なし） */
+  const SHOP_TEX = {}; const shopMarkTex = (/** @type {string} */ src) => SHOP_TEX[src] || (SHOP_TEX[src] = (() => { const x = loader.load(src); x.colorSpace = THREE.SRGBColorSpace; return x; })());
   let markObjs = new Map(), markRoot = null;
   // 頭の上の吹き出し（2026-11-26 美術・演出室 ART-NIGHT-EMOTE、assets/ui/balloon_*.webp。256角、尻尾の先 (115,227) を頭の上に合わせる）。
   // 大きさは約0.9マス（画面で48px前後の目安）。出るときに少しはずみ、終わりに薄くなって消える。会話が終わる・マップが変わると field が消す
@@ -2311,13 +2313,13 @@ export function createThreeStage(canvasEl, assets) {
       sp.material.opacity = fade; sp.visible = show;
     }
   }
-  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean}[]} */ list, /** @type {number} */ now, show = true) {
+  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true) {
     if (markRoot !== root) { markObjs = new Map(); markRoot = root; }
     if (!root || !map) return;
     const want = new Set(list.map((m) => m.id));
     for (const m of list) {
       if (markObjs.has(m.id)) continue;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(.8, .8, 1);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : .8, m.shop ? .62 : .8, 1);
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
       sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28 });
     }
