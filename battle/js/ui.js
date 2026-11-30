@@ -1462,7 +1462,7 @@
     var mh = s.maxHit ? '<div class="maxhit">最大ダメージ <b>' + Math.round(s.maxHit).toLocaleString() + '</b>（' + s.maxHitBy + '）' + (B.bestNew ? '<span class="newbest">NEW RECORD</span>' : B.best ? '<span class="small">　自己ベスト ' + B.best.toLocaleString() + '</span>' : '') + '</div>' : '';
     var gr = B.grown ? '<div class="growres">' + B.grown.learned.map(function (l) { return '<div class="lrn">' + l + '</div>'; }).join('') + B.grown.lines.map(function (l) { return '<div>経験値　' + l + '</div>'; }).join('') + (B.grown.gold ? '<div>お金 +' + SR.moneyHTML(B.grown.gold) + '</div>' : '') + '</div>' : '';
     // 2026-11-22 サニー：結果は各キャラが並ぶ形。経験値のバーが伸び、覚えた技・Lvアップが「ぴろん」と出て消える。お金は数字が増え、素材・アイテムは跳ねて出る
-    var g = B.grown, ORD = ['N', 'V', 'F', 'S', 'L'];
+    var memR = SR.fieldCtx && SR.fieldCtx.members, g = B.grown, ORD = ['N', 'V', 'F', 'S', 'L'].filter(function (w) { return !memR || !memR.length || w === 'N' || memR.indexOf(w) >= 0; });   // 結果の札も隊にいる人だけ（2026-12-01）
     var cards = g ? ORD.map(function (id) {
       var b = g.by[id] || {}, f = b.from || { lv: 1, cur: 0, next: 1 };
       var pct = f.next ? Math.min(100, f.cur / f.next * 100) : 100;
@@ -1736,11 +1736,14 @@
       if (FIELD) try { parent.postMessage({ type: 'sr-battle-result', outcome: B.outcome }, location.origin); } catch (e) {}   // フィールドから開いたとき：勝ち負けを知らせる
       SR.sound.fadeBgm(900); SR.sound.se(B.outcome === 'win' ? 'win' : 'lose'); st.mode = 'result'; logLine(B.outcome === 'win' ? '勝利！' : '全員倒れてしまった…', 't');
       if (!B.grown) {   // 経験値・重点・お金（勝ちは全部、負けは半分）
-        var G = SR.growth, GC = SR.growthCfg, mult = B.outcome === 'win' ? 1 : GC.loseMul, big = B.isBoss || B.enemies.some(function (e) { return e.type === 'twin'; });
+        var rewind = FIELD && SR.LOSE_RULE === 'rewind' && B.outcome !== 'win';   // 負けたら、試したこと（弱点の記録）以外は持ち帰らない・失わない（2026-12-01 試し）
+        var memG = SR.fieldCtx && SR.fieldCtx.members, inParty = function (w) { return !memG || !memG.length || w === 'N' || memG.indexOf(w) >= 0; };   // 経験値は隊にいる人だけ（加入前の仲間に入っていた。2026-12-01）
+        var G = SR.growth, GC = SR.growthCfg, mult = B.outcome === 'win' ? 1 : (rewind ? 0 : GC.loseMul), big = B.isBoss || B.enemies.some(function (e) { return e.type === 'twin'; });
         var before = {}, res = { lines: [], learned: [], gold: 0, by: {}, goldFrom: G.gold(), notes: [] };   // by：キャラごとの結果（結果画面の演出用）
         ['N', 'V', 'F', 'S', 'L'].forEach(function (w) { res.by[w] = { learn: [] }; });
         ['V', 'F', 'S', 'L'].forEach(function (w) { before[w] = SR.ctree.filter(function (n) { return G.has(w, n.id); }).map(function (n) { return n.id; }); });
         ['V', 'F', 'S', 'L'].forEach(function (w) {
+          if (!inParty(w) || rewind) return;
           var lg = Object.assign({}, B.expLog[w] || {}), f = G.focus(w), parts = [];
           lg[f] = (lg[f] || 0) + (big ? GC.focusBoss : GC.focusNormal);
           Object.keys(lg).forEach(function (s) { var got = G.addExp(w, s, Math.round(lg[s] * mult)); if (got > 0) parts.push(s + '+' + got + (s === f ? '（重点）' : '')); });
@@ -1763,10 +1766,11 @@
           }
         } else if (SR.party) {   // 2026-11-22 連戦：勝ったら今のHP・MPを次へ引きつぐ。負けたら町に戻って全回復
           if (B.outcome === 'win') { SR.party.keep(B.heroes); res.learned.push('HP・MPは次の通常戦へ引きつぐ（出撃画面の「休む」で全回復）'); res.notes.push('HP・MPは次の通常戦へ引きつぐ'); }
+          else if (rewind) { res.learned.push('戦う前にもどった（HP・MP・使った物はそのまま、経験値はなし。見つけた弱点は覚えている）'); res.notes.push('戦う前にもどった'); }   // HP・MP は前の引きつぎのまま（全回復しない）
           else { SR.party.rest(); res.learned.push('町に戻って休んだ（全回復）'); res.notes.push('町に戻って休んだ（全回復）'); }
         }
         if (SR.bag) {   // 2026-11-22 使ったアイテムを持ち物から減らす。勝ったら素材を拾う
-          res.used = {}; var usedI = Object.keys(B.bagStart || {}).map(function (k) { var n = (B.bagStart[k] || 0) - (B.bag[k] || 0); if (n > 0) { SR.bag.add(k, -n); res.used[k] = n; } return n > 0 ? k + '×' + n : ''; }).filter(Boolean);
+          res.used = {}; var usedI = rewind ? [] : Object.keys(B.bagStart || {}).map(function (k) { var n = (B.bagStart[k] || 0) - (B.bag[k] || 0); if (n > 0) { SR.bag.add(k, -n); res.used[k] = n; } return n > 0 ? k + '×' + n : ''; }).filter(Boolean);
           if (usedI.length) res.learned.push('使ったアイテム：' + usedI.join('・'));
           if (B.outcome === 'win') {
             var rg = big ? SR.matDrop.boss : SR.matDrop.normal, cnt = rg[0] + Math.floor(Math.random() * (rg[1] - rg[0] + 1)), MK = Object.keys(SR.MATERIALS), got = {};
@@ -1776,10 +1780,10 @@
           }
         }
         if (SR.level) {   // レベルの経験値（全員・控えも）
-          var lx = Math.round((big ? SR.lvExp.boss : SR.lvExp.normal) * (B.outcome === 'win' ? 1 : SR.lvExp.loseMul));
+          var lx = Math.round((big ? SR.lvExp.boss : SR.lvExp.normal) * (B.outcome === 'win' ? 1 : (rewind ? 0 : SR.lvExp.loseMul)));
           res.lines.unshift('レベル経験値　全員+' + lx);
           res.lx = lx;
-          ['N', 'V', 'F', 'S', 'L'].forEach(function (w) { var b0 = SR.level.info(w); res.by[w].from = b0; if (SR.level.add(w, lx)) res.learned.unshift(SR.names[w] + 'は Lv' + SR.level.lv(w) + ' になった！'); res.by[w].to = SR.level.info(w); });
+          ['N', 'V', 'F', 'S', 'L'].filter(inParty).forEach(function (w) { var b0 = SR.level.info(w); res.by[w].from = b0; if (lx && SR.level.add(w, lx)) res.learned.unshift(SR.names[w] + 'は Lv' + SR.level.lv(w) + ' になった！'); res.by[w].to = SR.level.info(w); });
         }
         res.goldTo = G.gold(); B.grown = res;
         res.lines.forEach(function (l) { logLine('経験値　' + l, 's'); });

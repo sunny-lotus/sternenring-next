@@ -22,6 +22,7 @@ import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki } from './ui/kushiyaki.js';
 import { createChapterEnd } from './ui/chapter-end.js';
+import { createDefeat } from './ui/defeat.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm } from './audio/bgm.js';
@@ -623,14 +624,22 @@ async function boot() {
   /** @type {{ box: HTMLElement, outcome: string|null } | null} */
   let battleUi = null;
   let battleClosing = false;
+  /** @type {any} */ let lastLost = null;
+  /* 負けたあとの札（2026-12-01 試し）：もう一度＝同じ戦いをすぐ／準備する＝メニュー／いったん離れる */
+  const defeatUi = createDefeat({
+    onRetry: () => { const b = lastLost; lastLost = null; if (b && !field.state.battle) field.state.battle = b; },
+    onPrepare: () => { lastLost = null; openStatus('menu'); },
+    onLeave: () => { lastLost = null; },
+  });
   const closeBattle = () => {
     if (!battleUi) return;
     const outcome = battleUi.outcome === 'win' ? 'win' : battleUi.outcome === 'lose' ? 'lose' : 'escape';
     // 戻る演出（2026-11-22 作者「戦闘結果後はボタンを押すと終了するのも演出を加えて」）：戦闘の画面が明るく光って消え、フィールドが現れる
     // 戦闘はすぐ終わらせる（前は戻る演出の0.7秒のあとに終えていたので、そのあいだに「まだ戦闘中」と見て、同じ戦闘をもう一度開いていた。
     // 2026-11-22 作者「シンボルエンカウントした後に、またバトルになるのはどうして？」）。演出のあいだは歩かない（battleClosing）
+    const lost = outcome === 'lose' && field.state.battle ? { ...field.state.battle } : null; /* 負けた戦い（もう一度、のため。2026-12-01） */
     const box = battleUi.box; battleUi = null; box.classList.add('closing'); field.endBattle(outcome); battleClosing = true;
-    setTimeout(() => { box.remove(); battleClosing = false; input.releaseAll?.(); input.clearQueue(); bgm.setHidden(false); window.focus(); }, 700);
+    setTimeout(() => { box.remove(); battleClosing = false; input.releaseAll?.(); input.clearQueue(); bgm.setHidden(false); window.focus(); if (lost) { lastLost = lost; defeatUi.open(); } }, 700);
   };
   // エンカウントの演出（2026-11-22 作者「エンカウントの演出もっとかっこよく」）：白い光と画面のゆれ → フィールドがぐっと寄って色があせる
   // → 金の魔法陣が回りながら広がる → 真ん中から金のひびが走る → 黒い破片が四方から飛びこんで画面をおおう → 戦闘へ（約1.4秒）

@@ -731,6 +731,10 @@ SR.limitBreak = (function () {   // 限界突破を持っているか（キャ�
   try { d = JSON.parse(SRS.getItem(KEY)) || {}; } catch (e) {}
   return { has: function (id) { return !!d[id]; }, set: function (id, on) { d[id] = !!on; try { SRS.setItem(KEY, JSON.stringify(d)); } catch (e) {} } };
 })();
+// 負けたとき（2026-12-01 サニー「そろそろ試しに決めて作ろうか」・GPT の案「負けても、試したこと以外は失わない」の試し）：
+//   'rewind'＝フィールドから開いた戦いで負けたら、経験値なし・HP/MP は戦う前のまま（全回復しない）・使った回復品は戻す・弱点の記録は残す
+//   'old'＝前の決まり（経験値を半分・0.3倍持ち帰る、全回復、使った物は減ったまま）。戻すときはここを 'old' に
+SR.LOSE_RULE = 'rewind';
 SR.lvExp = { normal: 30, boss: 120, loseMul: 0.3 };       // 戦いでもらう経験値（全員・控えも）
 // 2026-11-22 サニー：敵の推奨レベル（数値は仮。序盤Lv1〜10・中盤10〜20・終盤20〜のつもり）
 SR.recLv = { normal: 1, swarm: 2, boss: 6, shellSwift: 8, elements: 10, casters: 12, fireResist: 15, twins: 20, aoe: 25 };
