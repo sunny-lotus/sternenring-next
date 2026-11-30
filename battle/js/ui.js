@@ -651,11 +651,16 @@
     var bg = SR.bag, gold = SR.growth.gold();
     var h = '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
     /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
-    Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); }).forEach(function (id) {
+    /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
+       買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
+    var ids = Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); });
+    if (FIELD) ids = ids.filter(function (id) { return bg.n(id) > 0; });
+    if (FIELD && !ids.length) h += '<div class="small itnone">まだ何も持っていない。</div>';
+    ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
       h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
-        '<div class="itact"><button class="btn mini" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : ' disabled') + '>買う ' + SR.moneyText(I.price) + '</button>' +
-        '<button class="btn mini primary" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : ' disabled') + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span></div></div>';
+        (FIELD ? '' : '<div class="itact"><button class="btn mini" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : ' disabled') + '>買う ' + SR.moneyText(I.price) + '</button>' +
+        '<button class="btn mini primary" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : ' disabled') + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span></div>') + '</div>';
     });
     /* 素材：1つも持っていないあいだは、一覧を出さない（序盤は情報を少なく。2026-11-30 自動改善）。持っている素材を先に */
     var mats = Object.keys(SR.MATERIALS), haveM = mats.filter(function (m) { return bg.m(m) > 0; });
