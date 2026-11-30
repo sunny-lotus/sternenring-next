@@ -120,7 +120,7 @@ async function boot() {
     const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });
     saver.schedule(); field.dev.warp(c.map);
   };
-  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule() }); // 本棚（短編と本の謎の一覧。2026-11-30）
+  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule(), minis: () => [{ id: 'kushiyaki', title: '串焼き屋の屋台', best: Number(record.store['sr-mini-kushiyaki-best'] || 0) || 0, ready: !!record.flags['story.norn.meal'], open: () => kushi.open() }] }); // 本棚（短編と本の謎の一覧。2026-11-30）
   const backlog = createBacklog({ blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
@@ -436,7 +436,7 @@ async function boot() {
   const msgActed = new Set(); // この会話で演出をすませた行
   /* 会話の途中のミニゲーム（2026-12-01 第1章 v02 の串焼き屋の手伝い）：行に mini があると開き、終わると次の行へ */
   const miniDone = () => { msgActed.add('minidone' + msgAt); if (!field.state.message) return; if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); } else closeMsg(); }; /* ミニゲーム・章の終わりの札が終わったら、会話の次の行へ（最後の行なら会話を閉じる） */
-  const kushi = createKushiyaki({ sound, onDone: miniDone });
+  const kushi = createKushiyaki({ sound, onDone: miniDone, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] || c);
@@ -492,7 +492,7 @@ async function boot() {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1;
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
-    if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open({ ask }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
+    if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open(ask ? { ask: true } : { story: true }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
     { const ev = field.state.message?.event || '', spk = l?.member || l?.actor || l?.npc || (l?.who && ev.startsWith('npc:') ? ev.slice(4) : null); if (spk) field.sceneAct([{ look: spk }]);
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
       if (l?.npc) { const v = field.view(), sp = v.npcs.find((/** @type {any} */ n) => n.id === l.npc), who = new Set(msgLines.map((x) => x.npc).filter(Boolean)); if (sp) for (const n of v.npcs) if (n.id !== sp.id && who.has(n.id)) { const dx = sp.x - n.x, dy = sp.y - n.y; field.state.npcFace[n.id] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } } } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ

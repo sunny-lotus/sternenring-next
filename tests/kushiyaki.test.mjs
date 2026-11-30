@@ -1,32 +1,57 @@
-// 串焼き屋の手伝い（2026-12-01 第1章 v02）：練習1組＋客4組。取り違えても先へ進まず渡し直せる。全部渡すと終わる。会話の行に mini がある
+// 串焼き屋の屋台（2026-12-01 作り直し）：肉を選んで焼く → ちょうどで取る → たれか塩 → 注文どおりに渡す。描画に依存しない部分の決まり
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ORDERS, serve, wrongSay, endSay } from '../src/ui/kushiyaki.js';
+import { MEATS, FLAVORS, cookZone, makeOrder, serveCheck, scoreFor, endSay, COOK_PER_SEC } from '../src/ui/kushiyaki.js';
 import { resolveTalk } from '../src/core/talk.js';
 
-test('串焼き屋の手伝い：まちがえても同じ客のまま（減点なし）、正しく渡すと次へ、最後で終わる', () => {
-  assert.ok(ORDERS[0].practice, 'はじめはエルゼと練習');
-  let at = 0;
-  assert.deepEqual(serve(at, ORDERS[0].n === 1 ? 2 : 1), { ok: false, next: 0, done: false });
-  for (const o of ORDERS) { const r = serve(at, o.n); assert.ok(r.ok); at = r.next; }
-  assert.equal(at, ORDERS.length); assert.ok(serve(ORDERS.length - 1, ORDERS[ORDERS.length - 1].n).done);
-  assert.match(wrongSay(3), /三本/);
+test('焼け具合：生焼け → ちょうど → よく焼け → 焦げ。ちょうどまで3秒ほど', () => {
+  assert.deepEqual([0.5, 0.8, 1.2, 1.7].map(cookZone), ['raw', 'just', 'done', 'burnt']);
+  const sec = 0.7 / COOK_PER_SEC; assert.ok(sec >= 2 && sec <= 4, String(sec));
 });
 
-test('第1章の交流の会話に、手伝いのミニゲームの行がある（会話の途中で開く）', () => {
-  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
-  const lines = resolveTalk(D.lines['story.norn.1-3']);
-  const i = lines.findIndex((l) => l.mini === 'kushiyaki');
-  assert.ok(i > 0 && i < lines.length - 1, 'ミニゲームのあとにも会話が続く');
+test('注文：肉は鶏・豚・牛、味はたれ・塩。練習は1本ずつ、ふだんは1〜2本', () => {
+  let x = 0; const rng = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 50; i++) {
+    const s = makeOrder(rng, true), p = makeOrder(rng, false);
+    assert.ok(MEATS.includes(s.meat) && FLAVORS.includes(s.flavor)); assert.equal(s.n, 1);
+    assert.ok(p.n === 1 || p.n === 2);
+  }
 });
 
-test('終わりのひとこと：はじめての回は「まだ続く」、章のあとの再プレイは「助かった」（2026-12-01 通しで、台本のすぐあとの「助かった」と重なっていた）', () => {
+test('渡す：肉・味・焼け具合が合えば渡せる。合わないときは、何が足りないかを言う', () => {
+  const o = { meat: '鶏', flavor: 'たれ', n: 1 };
+  assert.deepEqual(serveCheck(o, [{ meat: '鶏', cook: 0.9, flavor: 'たれ' }]), { ok: true, use: [0], why: '' });
+  assert.match(serveCheck(o, [{ meat: '豚', cook: 0.9, flavor: 'たれ' }]).why, /鶏がまだ/);
+  assert.match(serveCheck(o, [{ meat: '鶏', cook: 0.9, flavor: null }]).why, /たれがまだ/);
+  assert.match(serveCheck(o, [{ meat: '鶏', cook: 0.9, flavor: '塩' }]).why, /たれで/);
+  assert.match(serveCheck(o, [{ meat: '鶏', cook: 0.5, flavor: 'たれ' }]).why, /生焼け/);
+  assert.equal(serveCheck({ ...o, n: 2 }, [{ meat: '鶏', cook: 0.9, flavor: 'たれ' }]).ok, false);
+  assert.deepEqual(serveCheck({ ...o, n: 2 }, [{ meat: '鶏', cook: 0.9, flavor: 'たれ' }, { meat: '牛', cook: 1, flavor: '塩' }, { meat: '鶏', cook: 1.2, flavor: 'たれ' }]).use, [0, 2]);
+});
+
+test('点数：1本100、ちょうど+50、待たせないほど+最大50、続けて渡すと増える', () => {
+  assert.equal(scoreFor(1, 0, 0, 1), 100);
+  assert.equal(scoreFor(1, 1, 1, 1), 200);
+  assert.equal(scoreFor(2, 2, 0, 1), 300);
+  assert.equal(scoreFor(1, 0, 0, 3), 120);
+  assert.equal(scoreFor(1, 0, 0, 99), 150, '続けての上乗せは5割まで');
+});
+
+test('練習の終わりは「まだ続く」言葉（すぐあとの台本の「助かった」と重ならない）。章のあとは「助かった」', () => {
   assert.doesNotMatch(endSay(false), /助かった/);
   assert.match(endSay(true), /助かった/);
 });
 
-test('第1章の結末の最後の行は、章の終わりの札（mini: chapter-end）。会話の文字（第1章）も渡る（2026-12-01）', () => {
+test('第1章の交流の会話に、練習の行がある（会話の途中で開く）。オットーの章のあとの会話には「手伝っていくか？」の行', () => {
+  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
+  const lines = resolveTalk(D.lines['story.norn.1-3']);
+  const i = lines.findIndex((l) => l.mini === 'kushiyaki');
+  assert.ok(i > 0 && i < lines.length - 1);
+  assert.ok(resolveTalk(D.lines['story.norn.help-again']).some((l) => l.mini === 'kushiyaki-again'));
+});
+
+test('第1章の結末の最後の行は、章の終わりの札（mini: chapter-end）', () => {
   const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
   const lines = resolveTalk(D.lines['story.norn.8']);
   const last = lines[lines.length - 1];

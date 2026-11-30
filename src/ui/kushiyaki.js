@@ -1,79 +1,217 @@
 // @ts-check
-// 串焼き屋の手伝い（2026-12-01 第1章 v02「2．交流」のミニゲーム。サニー「第1章の全体決めました！それで自動で進めて欲しい」）：
-// エルゼと注文を確かめ、包みを客へ渡す。最初の一回はエルゼと一緒に練習（正しい包みが光る）、そのあと数組を接客する。
-// 取り違えても渡し直せる（減点なし・時間制限なし）。成績で物語を止めない。報酬の数値・価格は決めない（v02 で未決）。
-// 会話の行に { mini: 'kushiyaki' } があると開き、終わると会話の次の行へ進む（src/main.js）。ゲームの画面の上に重ね、開いているあいだはキーと指をゲームに渡さない。
-// 操作：包みを押す（キーは 1・2・3）。provisional（操作・客の数・言葉は Claude の仮。言葉は v02 のエルゼ・ナハトの台詞を使う）
+// 串焼き屋の屋台（2026-12-01 作り直し。サニー「イメージこんな感じに本にしていってほしい（頁あそび）。オットーに話しかけても、ミニゲーム帳でもできるように。
+// スコアとかが出るような面白いのに。料理ゲームみたいに何の肉、たれ塩選ぶみたいなゲーム」）。
+// 開いた本の見開き：左の頁＝注文帳（お客さん）、右の頁＝焼き台。肉（鶏・豚・牛）を選んで焼き台へ → ちょうどよく焼けたら取る → たれか塩 → お客さんに渡す。
+// 物語の中（第1章「2 交流」）：練習。お客さん3組・時間なし・エルゼが手順を教える。章のあと（オットー・ミニゲーム帳）：60秒でスコア。いちばんの記録は冒険の記録に残す。
+// 決まり（焼ける速さ・点数・お客さんの待つ長さ）と、遊びの中の短い言葉は Claude の仮（provisional）。報酬（お金など）は v02 で未決なので付けない。
+// 会話の行に { mini: 'kushiyaki' }（練習）／{ mini: 'kushiyaki-again' }（オットーで「手伝っていくか？」）があると開き、終わると会話の次の行へ（src/main.js）。
 
-/** 客の注文（本数と言い方）。はじめの1組は練習 */
-export const ORDERS = [
-  { n: 2, say: '二本の包みを、そっちのお客さんにお願い', who: 'エルゼ', practice: true },
-  { n: 3, say: '三本ちょうだい！', who: 'お客さん' },
-  { n: 1, say: '一本だけ、お願いします', who: 'お客さん' },
-  { n: 2, say: '二本ください。熱いうちに食べたくて', who: 'お客さん' },
-  { n: 3, say: 'うちの分、三本ね', who: 'お客さん' },
-];
-/** 取り違えたときの客の言葉（減点なし） @param {number} n */
-export const wrongSay = (n) => `あれ、${['', '一', '二', '三'][n]}本だよ`;
-/** 終わりのエルゼのひとこと（2026-12-01 通しで直した：はじめての回は物語の途中なので「まだ続く」言葉に。台本のすぐあとの「助かった」と重ならないように。章のあとの再プレイは「助かった」） @param {boolean} again */
-export const endSay = (again) => (again ? '助かった。みんなに渡せたよ' : 'いい調子。このまま一緒に回そう');
+export const MEATS = /** @type {const} */ (['鶏', '豚', '牛']);
+export const FLAVORS = /** @type {const} */ (['たれ', '塩']);
+/** 焼け具合（0＝生、1＝ちょうど焼けた頃）。焼き台で1秒に COOK_PER_SEC だけ進む */
+export const COOK_PER_SEC = 0.25;
+/** @param {number} c */
+export const cookZone = (c) => (c < 0.7 ? 'raw' : c <= 1.0 ? 'just' : c <= 1.6 ? 'done' : 'burnt'); /* ちょうど約1.2秒、よく焼け約2.4秒のあいだに取れば渡せる */
+/** @type {Record<string, string>} */
+export const ZONE_NAME = { raw: '生焼け', just: 'ちょうど', done: 'よく焼け', burnt: '焦げ' };
+export const PLAY_MS = 60000;
+export const BEST_KEY = 'sr-mini-kushiyaki-best';
 
 /**
- * 進み方（描画に依存しない。テスト用）
- * @param {number} at いまの客（0から）
- * @param {number} pick 渡した包みの本数
- * @returns {{ ok: boolean, next: number, done: boolean }}
+ * 注文を一つ作る（描画に依存しない。テスト用）
+ * @param {() => number} rng @param {boolean} story 練習は1本ずつ
+ * @returns {{ meat: string, flavor: string, n: number }}
  */
-export function serve(at, pick) {
-  const o = ORDERS[at]; if (!o) return { ok: false, next: at, done: true };
-  if (pick !== o.n) return { ok: false, next: at, done: false };
-  return { ok: true, next: at + 1, done: at + 1 >= ORDERS.length };
+export function makeOrder(rng, story) {
+  return { meat: MEATS[Math.floor(rng() * 3)], flavor: FLAVORS[Math.floor(rng() * 2)], n: story ? 1 : (rng() < 0.35 ? 2 : 1) };
 }
 
-/** @param {{ onDone: () => void, sound?: { play: (k: string) => void } }} o */
-export function createKushiyaki({ onDone, sound }) {
-  const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の手伝い');
+/**
+ * 手元の串で、その注文に渡せるか（描画に依存しない。テスト用）
+ * @param {{ meat: string, flavor: string, n: number }} order
+ * @param {{ meat: string, cook: number, flavor: string|null }[]} hand
+ * @returns {{ ok: boolean, use: number[], why: string }}
+ */
+export function serveCheck(order, hand) {
+  /** @type {number[]} */ const use = [];
+  for (let i = 0; i < hand.length && use.length < order.n; i++) { const h = hand[i], z = cookZone(h.cook); if (h.meat === order.meat && h.flavor === order.flavor && (z === 'just' || z === 'done')) use.push(i); }
+  if (use.length >= order.n) return { ok: true, use, why: '' };
+  const same = hand.filter((h) => h.meat === order.meat);
+  const why = !same.length ? `${order.meat}がまだ手元にないよ` : same.every((h) => !h.flavor) ? `${order.flavor}がまだだよ` : same.some((h) => h.flavor && h.flavor !== order.flavor) && !same.some((h) => h.flavor === order.flavor) ? `${order.flavor}で、って言ったのに` : same.some((h) => cookZone(h.cook) === 'raw') ? 'まだ生焼けだよ' : `${order.n}本ほしいな`;
+  return { ok: false, use: [], why };
+}
+
+/**
+ * 渡したときの点数（描画に依存しない。テスト用）
+ * 1本100、ちょうど焼けた串は1本+50、待たせなかったら最大+50、続けて渡すと1割ずつ増える（6組目まで）
+ * @param {number} n @param {number} just ちょうどの本数 @param {number} waitLeft 待てる残り（0〜1） @param {number} combo この注文を入れて何組続けたか
+ */
+export function scoreFor(n, just, waitLeft, combo) {
+  const base = n * 100 + just * 50 + Math.round(Math.max(0, Math.min(1, waitLeft)) * 50);
+  return Math.round(base * (1 + 0.1 * Math.min(5, Math.max(0, combo - 1))));
+}
+/** 練習の終わりのエルゼのひとこと（物語の途中なので「まだ続く」言葉。すぐあとの台本の「助かった」と重ならない） @param {boolean} again */
+export const endSay = (again) => (again ? '助かった。みんなに渡せたよ' : 'いい調子。このまま一緒に回そう');
+
+/** @type {Record<string, string[]>} */
+const MEAT_COL = { 鶏: ['#f0d7b4', '#d79a58'], 豚: ['#f0c0b2', '#c58456'], 牛: ['#c4645a', '#7a4028'] };
+/** 串の絵（焼け具合で色が変わる。たれはつや、塩は白い粒。ちょうどの時は金の印） @param {string} meat @param {number} cook @param {string|null} flavor */
+function skewerSvg(meat, cook, flavor) {
+  const z = cookZone(cook), [r, d] = MEAT_COL[meat] || ['#cccccc', '#888888'];
+  const k = Math.max(0, Math.min(1, cook)), hex = (/** @type {string} */ x) => parseInt(x.slice(1), 16);
+  const mix = [16, 8, 0].map((s) => Math.round(((hex(r) >> s) & 255) * (1 - k) + ((hex(d) >> s) & 255) * k).toString(16).padStart(2, '0')).join('');
+  const fill = z === 'burnt' ? '#3a2a22' : '#' + mix;
+  const chunks = [0, 1, 2].map((i) => `<rect x="${14 + i * 16}" y="9" width="13" height="14" rx="4" fill="${fill}" stroke="#5a3a1e" stroke-width="1"/>` +
+    (flavor === 'たれ' ? `<rect x="${15 + i * 16}" y="10" width="11" height="5" rx="2" fill="#7a2e10" opacity=".6"/>` : '') +
+    (flavor === '塩' ? `<circle cx="${18 + i * 16}" cy="13" r="1.1" fill="#fff"/><circle cx="${23 + i * 16}" cy="18" r="1.1" fill="#fff"/><circle cx="${20 + i * 16}" cy="20" r="1" fill="#fff"/>` : '')).join('');
+  return `<svg viewBox="0 0 66 32" aria-hidden="true"><line x1="2" y1="16" x2="64" y2="16" stroke="#b08a52" stroke-width="2.2" stroke-linecap="round"/>${chunks}${z === 'just' ? '<circle cx="60" cy="6" r="3.6" fill="#f2c85a" stroke="#8a5a14" stroke-width=".9"/>' : ''}</svg>`;
+}
+/** 肉の札の小さい絵 @param {string} m */
+const meatIcon = (m) => skewerSvg(m, 0.55, null);
+
+/** @param {{ onDone: () => void, sound?: { play: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
+export function createKushiyaki({ onDone, sound, store }) {
+  const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
   document.body.append(box);
-  let at = 0, say = '', sayWho = '', ok = '', done = false, asking = false, again = false; /* ok：いま渡せたときのひとこと。asking：再プレイのはじめの「手伝う／また今度」 */
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
-  /** 包みの絵（紙に包んだ串の本数を、串の頭の数で見せる） @param {number} n */
-  const pack = (n) => `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8,30 L72,22 L74,46 L10,52 Z" fill="#efe1c2" stroke="#7a5a36" stroke-width="2"/>` +
-    Array.from({ length: n }, (_, i) => { const x = 22 + i * 16; return `<line x1="${x}" y1="34" x2="${x + 6}" y2="6" stroke="#8a6a3a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="${x + 4}" cy="16" rx="5" ry="7" fill="#9a4f2a" stroke="#5a2e16" stroke-width="1.2"/>`; }).join('') + '</svg>';
-  function draw() {
-    if (asking) { box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>オットー</b>「手伝っていくか？」</p><p class="ks-rest">はじめの一組は、エルゼと一緒に。何度でも手伝える。</p><div class="ks-foot"><button type="button" class="go" data-ks="start">手伝う</button> <button type="button" data-ks="end">また今度</button></div></div>`; return; }
-    const o = ORDERS[at];
-    if (done || !o) {
-      box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>エルゼ</b>「${endSay(again)}」</p><p class="ks-rest">${ORDERS.length}組のお客さんに、包みを渡した。</p><div class="ks-foot"><button type="button" class="go" data-ks="end">${again ? 'おわる' : 'つづける'}</button></div></div>`;
-      return;
-    }
-    const served = at, rest = ORDERS.length - at;
-    box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い <small>${o.practice ? '練習（エルゼと一緒に）' : `${served}組目（全${ORDERS.length - 1}組）`}</small></h2>` +
-      (ok ? `<p class="ks-ok">ナハト「はい、お待たせ」　${esc(ok)}</p>` : '') + `<p class="ks-line"><b>${esc(o.who)}</b>「${esc(o.say)}」</p>` +
-      (say ? `<p class="ks-say"><b>${esc(sayWho)}</b>「${esc(say)}」</p>` : (o.practice ? '<p class="ks-rest">光っている包みを、お客さんに渡そう。</p>' : '<p class="ks-rest">注文に合う包みを選んで渡そう。</p>')) +
-      `<div class="ks-packs">${[1, 2, 3].map((n) => `<button type="button" class="ks-pack${o.practice && n === o.n ? ' hint' : ''}" data-pack="${n}" aria-label="${n}本の包み">${pack(n)}<span>${['', '一', '二', '三'][n]}本</span></button>`).join('')}</div>` +
-      `<p class="ks-keys"><span class="ks-k">キー：1・2・3 で包みを渡す　</span>のこり ${rest} 組</p></div>`;
+  /** @type {'ask'|'title'|'play'|'end'} */ let scene = 'title';
+  let story = false, again = false, rng = Math.random, raf = 0, last = 0;
+  /** @type {any} */ let G = null;
+  const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
+  const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
+
+  function newGame() {
+    G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? 'エルゼ「肉を選んで、焼き台にのせてみて」' : '', sayT: story ? 99999 : 0, pop: [], newBest: false };
   }
-  function pick(/** @type {number} */ n) {
-    if (done) return;
-    const o = ORDERS[at], r = serve(at, n);
-    if (!r.ok) { say = wrongSay(o.n); sayWho = o.practice ? 'エルゼ' : 'お客さん'; ok = ''; draw(); return; } /* 取り違え：渡し直せる（減点なし） */
-    ok = o.practice ? 'エルゼ「その調子」' : 'お客さん「ありがとう！」'; say = ''; at = r.next; done = r.done;
+  function spawnCust(/** @type {number} */ i) {
+    if (story && G.made >= G.goal) { G.spawn[i] = 99999; return; }
+    const o = makeOrder(rng, story), wait = story ? 0 : Math.max(14000, 24000 - G.t / 6);
+    G.cust[i] = { ...o, wait, left: wait }; G.made++;
+  }
+
+  // ---- 進める ----
+  function step(/** @type {number} */ dt) {
+    if (scene !== 'play' || !G) return;
+    G.t += dt;
+    if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
+    for (const g of G.grill) if (g) g.cook += COOK_PER_SEC * dt / 1000;
+    G.cust.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
+      if (!c) { G.spawn[i] -= dt; if (G.spawn[i] <= 0) spawnCust(i); return; }
+      if (c.wait) { c.left -= dt; if (c.left <= 0) { G.cust[i] = null; G.spawn[i] = 1500; G.combo = 0; say('お客さん「もういいよ……」'); } }
+    });
+    G.pop = G.pop.filter((/** @type {any} */ p) => (p.t -= dt) > 0);
+    if (G.limit && G.t >= G.limit) finish();
+    else if (story && G.served >= G.goal) finish();
+  }
+  function finish() {
+    scene = 'end';
+    if (!story) { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ } }
     sound?.play('sfx.page.turn02'); draw();
   }
-  box.addEventListener('click', (e) => {
-    const t = /** @type {Element} */ (e.target), b = t.closest('[data-pack]');
-    if (b) { pick(Number(b.getAttribute('data-pack'))); return; }
-    if (t.closest('[data-ks="start"]')) { asking = false; draw(); return; }
-    if (t.closest('[data-ks="end"]')) close();
+
+  // ---- 操作 ----
+  function putMeat(/** @type {string} */ m) {
+    const i = G.grill.indexOf(null); if (i < 0) { say('焼き台がいっぱい'); return; }
+    G.grill[i] = { meat: m, cook: 0 };
+    if (story && G.served === 0 && G.hand.length === 0) say('エルゼ「焼き色がついて、金の印が出たら取って」', 99999);
+  }
+  function takeGrill(/** @type {number} */ i) {
+    const g = G.grill[i]; if (!g) return;
+    const z = cookZone(g.cook);
+    if (z === 'raw') { say('まだ生焼け'); return; }
+    if (z === 'burnt') { G.grill[i] = null; G.burnt++; G.score = Math.max(0, G.score - 20); say('焦げてしまった……'); return; }
+    if (G.hand.length >= 3) { say('手元がいっぱい（押すと捨てられる）'); return; }
+    G.grill[i] = null; G.hand.push({ meat: g.meat, cook: g.cook, flavor: null });
+    if (story && G.served === 0) say('エルゼ「注文の味に。たれか塩を選んで」', 99999);
+  }
+  function season(/** @type {string} */ f) {
+    const h = G.hand.find((/** @type {any} */ x) => !x.flavor); if (!h) { say(G.hand.length ? 'もう味がついているよ' : '先に、焼けた串を取って'); return; }
+    h.flavor = f;
+    if (story && G.served === 0) say('エルゼ「できたら、注文帳のお客さんに渡して」', 99999);
+  }
+  function dropHand(/** @type {number} */ i) { if (G.hand[i]) { G.hand.splice(i, 1); say('串を下げた'); } }
+  function serve(/** @type {number} */ i) {
+    const c = G.cust[i]; if (!c) return;
+    const r = serveCheck(c, G.hand);
+    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; return; }
+    const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
+    G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
+    G.combo++; const pts = story ? 0 : scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo);
+    G.score += pts; G.served++; G.just += just; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
+    G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
+    if (story) say(G.served >= G.goal ? '' : 'エルゼ「その調子。次のお客さんも」', 99999); else say('ナハト「はい、お待たせ」', 1200);
+    sound?.play('sfx.page.turn02');
+  }
+
+  // ---- 描く ----
+  const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
+  function draw() {
+    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">ミニゲーム帳</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div>`); return; }
+    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">ミニゲーム帳</p><h2>串焼き屋の屋台</h2><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="end">閉じる</button></div>`); return; }
+    if (scene === 'end') {
+      box.innerHTML = story
+        ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${G.score >= 1500 ? '店をまかせたいくらいだ' : G.score >= 800 ? 'いい手際だ' : '助かった。またいつでも来いよ'}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+      return;
+    }
+    const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;
+    const cust = G.cust.map((/** @type {any} */ c, /** @type {number} */ i) => {
+      const pop = G.pop.find((/** @type {any} */ p) => p.i === i);
+      if (!c) return `<div class="kb-cust empty">${pop ? `<span class="kb-pop">${esc(pop.txt)}</span>` : '<span class="kb-wait">……</span>'}</div>`;
+      const w = c.wait ? Math.max(0, c.left / c.wait) : 1;
+      return `<button type="button" class="kb-cust" data-cust="${i}"><span class="kb-ord">${meatIcon(c.meat)}<b>${c.meat}・${c.flavor}</b><i>×${c.n}</i></span>${c.wait ? `<span class="kb-pat"><i style="width:${(w * 100).toFixed(0)}%;background:${w < 0.3 ? '#c0503a' : '#7a9a4a'}"></i></span>` : ''}<em class="kb-key">${'ZXC'[i]}</em></button>`;
+    }).join('');
+    const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerSvg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
+    const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerSvg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
+    box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say">${esc(G.say || '')}</p></div>` +
+      `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span>` : `<span class="kb-score">練習（エルゼと一緒に）　${G.served}／${G.goal}</span>`}</div>` +
+      `<div class="kb-grill">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
+      `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
+  }
+
+  function loop(/** @type {number} */ now) {
+    if (box.hidden) { raf = 0; return; }
+    const dt = Math.min(100, now - (last || now)); last = now;
+    step(dt); if (scene === 'play') draw();
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { newGame(); scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
+
+  /* 押した瞬間に動かす（pointerdown）。毎フレーム描き直すので click だと押した場所が消えて届かないことがある */
+  box.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    const b = /** @type {Element} */ (e.target).closest('button'); if (!b || b.hasAttribute('disabled')) return;
+    e.preventDefault();
+    const k = b.getAttribute('data-k');
+    if (k === 'start') { start(); return; }
+    if (k === 'end') { close(); return; }
+    if (scene !== 'play') return;
+    if (b.hasAttribute('data-meat')) putMeat(String(b.getAttribute('data-meat')));
+    else if (b.hasAttribute('data-grill')) takeGrill(Number(b.getAttribute('data-grill')));
+    else if (b.hasAttribute('data-flav')) season(String(b.getAttribute('data-flav')));
+    else if (b.hasAttribute('data-hand')) dropHand(Number(b.getAttribute('data-hand')));
+    else if (b.hasAttribute('data-cust')) serve(Number(b.getAttribute('data-cust')));
+    draw();
   });
-  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
+  for (const ev of ['pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
-    if (asking) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); asking = false; draw(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } return; }
-    if (/^[1-3]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key)); }
-    else if ((e.key === 'Enter' || e.key === ' ') && done) { e.preventDefault(); close(); }
+    const key = e.key.toLowerCase();
+    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'end' && story) close(); else start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
+    e.preventDefault();
+    if (/^[1-3]$/.test(key)) putMeat(MEATS[Number(key) - 1]);
+    else if (key.length === 1 && 'qwer'.includes(key)) takeGrill('qwer'.indexOf(key));
+    else if (key === 't') season('たれ'); else if (key === 's') season('塩');
+    else if (key.length === 1 && 'zxc'.includes(key)) serve('zxc'.indexOf(key));
+    draw();
   }, true);
-  function open(/** @type {{ ask?: boolean }} */ opt = {}) { at = 0; say = ''; ok = ''; done = false; asking = !!opt.ask; again = !!opt.ask; box.hidden = false; draw(); }
-  function close() { box.hidden = true; onDone(); }
+
+  /** @param {{ ask?: boolean, story?: boolean, rng?: () => number }} opt */
+  function open(opt = {}) {
+    story = !!opt.story; again = !!opt.ask; rng = opt.rng || Math.random;
+    box.hidden = false; box.classList.toggle('story', story);
+    if (story) start(); else { scene = again ? 'ask' : 'title'; draw(); }
+  }
+  function close() { box.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
   return { open, isOpen: () => !box.hidden };
 }
