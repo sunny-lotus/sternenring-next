@@ -29,20 +29,19 @@
         "status": "provisional"
       },
       {
-        "flag": "story.norn.witness",
-        "goal": "町の人に、エルゼの行方を聞く",
-        "done": "荷袋を持った男が、盆を持った人を盾にしたと聞いた。",
-        "status": "provisional"
-      },
-      {
-        "flag": "story.norn.cloth",
-        "goal": "路地を調べる",
-        "done": "路地で盆を拾った。",
+        "flag": "mys.norn-elze.clue.tray",
+        "all": [
+          "story.norn.merchant",
+          "story.norn.witness",
+          "mys.norn-elze.clue.tray"
+        ],
+        "goal": "ルッツとヘルガに話を聞き、拾った盆をオットーに確かめる",
+        "done": "ルッツとヘルガの話を聞き、盆はエルゼの物と分かった。",
         "status": "provisional"
       },
       {
         "flag": "story.norn.chase",
-        "goal": "盆をオットーに確かめ、推理の手帳で考える",
+        "goal": "推理の手帳で考えて、オットーに知らせる",
         "done": "エルゼは人質に。オットーに追跡を託された。",
         "status": "provisional"
       },
@@ -76,7 +75,8 @@
         "done": "エルゼを連れて帰り、もう一度みんなで串焼きを食べた。",
         "status": "provisional"
       }
-    ]
+    ],
+    "end": "第1章は、ここまで"
   },
   "source": "production/claude/scenario/クエストの手記_文_v01.json"
 }

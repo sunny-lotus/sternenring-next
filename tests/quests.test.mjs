@@ -13,7 +13,7 @@ test('メイン：はじめは最初の目当て、旗が進むと次の目当�
   assert.equal(main.state, 'todo'); assert.equal(main.goal, Q.main.steps[0].goal); assert.equal(main.done.length, 0);
   main = questList({ 'story.norn.meal': true, 'story.norn.alarm': true }, Q, [], []).find((q) => q.kind === 'main');
   assert.equal(main.state, 'doing'); assert.equal(main.goal, Q.main.steps[2].goal); assert.equal(main.done.length, 2);
-  const all = Object.fromEntries(Q.main.steps.map((s) => [s.flag, true]));
+  const all = Object.fromEntries(Q.main.steps.flatMap((s) => [s.flag, ...(s.all || [])]).map((k) => [k, true])); /* どの順でもよい段（all）は、その旗が全部そろって済み */
   main = questList(all, Q, [], []).find((q) => q.kind === 'main');
   assert.equal(main.state, 'done'); assert.equal(main.done.length, Q.main.steps.length);
 });
@@ -39,4 +39,16 @@ test('物語の推理「エルゼはどこへ」は、手掛かりがそろう�
   const c = M.cases.find((x) => x.id === 'norn-elze');
   assert.equal(c.answerWhenReady, true);
   assert.ok(!M.cases.find((x) => x.id === 'lantern').answerWhenReady, '灯りの短編は今まで通り');
+});
+
+test('手記：聞きこみの段（ルッツ・ヘルガ・盆の確かめ）はどの順でもよく、そろった数を出す。全部で済み（2026-12-01）', async () => {
+  const { stepGoal, stepDone } = await import('../src/core/quests.js');
+  const s = Q.main.steps.find((x) => x.all);
+  assert.ok(s && s.all.length === 3);
+  assert.match(stepGoal(s, { 'mys.norn-elze.clue.tray': true }), /（1／3）$/);
+  assert.equal(stepDone(s, { 'story.norn.merchant': true, 'mys.norn-elze.clue.tray': true }), false);
+  assert.equal(stepDone(s, Object.fromEntries(s.all.map((k) => [k, true]))), true);
+  const base = { 'story.norn.meal': true, 'story.norn.alarm': true, 'story.norn.saved': true, 'story.norn.asked': true, 'story.norn.cloth': true, 'mys.norn-elze.clue.tray': true };
+  const main = questList(base, Q, [], []).find((q) => q.kind === 'main');
+  assert.equal(main.goal, s.goal + '（1／3）'); /* 先に盆を確かめても、手記はこの段のまま */
 });

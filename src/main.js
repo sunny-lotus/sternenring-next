@@ -14,7 +14,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
-import { questList } from './core/quests.js';
+import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
 import { createBacklog } from './ui/backlog.js';
@@ -66,9 +66,9 @@ async function boot() {
   // 推理の手掛かりを見つけた・事件が始まったときのお知らせ（金の字。2026-11-29）
   /* メインクエストの段が進んだとき、手記の新しい目当てを短く知らせる（2026-11-30 自動改善：手記を開かないと次が分からなかった） */
   const questNote = (/** @type {string} */ k, /** @type {any} */ v) => {
-    const steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], i = v ? steps.findIndex((/** @type {any} */ x) => x.flag === k) : -1; if (i < 0) return null;
-    const next = steps.slice(i + 1).find((/** @type {any} */ x) => !record.flags[x.flag]);
-    return next ? '手記：' + next.goal : null;
+    const steps = (typeof questData !== 'undefined' && questData?.main?.steps) || []; if (!v || !steps.some((/** @type {any} */ x) => x.flag === k || (x.all || []).includes(k))) return null;
+    const flags = { ...record.flags, [k]: true }, next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); /* 旗を書いた直後に呼ばれるので、いま立つ旗も足して数える。どの順でもよい段（all）は「（2／3）」 */
+    return next ? '手記：' + stepGoal(next, flags) : null;
   };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule(), flagNote });

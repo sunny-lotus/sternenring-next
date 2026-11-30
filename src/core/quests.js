@@ -9,8 +9,16 @@ import { bookState } from './book-puzzle.js';
  */
 
 /**
+ * メインの一段が済んだか（2026-12-01：all のある段は、どの順で集めてもよい。全部そろって済み。聞きこみのように順が決まっていない段のため）
+ * @param {{ flag: string, all?: string[] }} s @param {Record<string, any>} flags
+ */
+export const stepDone = (s, flags) => (s.all ? s.all.every((k) => !!flags[k]) : !!flags[s.flag]);
+/** 一段の目当ての文（all のある段は「（2／3）」のように、そろった数を添える） @param {{ flag: string, goal: string, all?: string[] }} s @param {Record<string, any>} flags */
+export const stepGoal = (s, flags) => (s.all ? `${s.goal}（${s.all.filter((k) => !!flags[k]).length}／${s.all.length}）` : s.goal);
+
+/**
  * @param {Record<string, any>} flags
- * @param {{ main?: { id: string, title: string, steps: { flag: string, goal: string, done: string }[] } }} data data/quests.json
+ * @param {{ main?: { id: string, title: string, end?: string, steps: { flag: string, goal: string, done: string, all?: string[] }[] } }} data data/quests.json
  * @param {any[]} cases data/mysteries.json の cases
  * @param {any[]} books data/books.json の books
  * @returns {QuestEntry[]}
@@ -20,9 +28,9 @@ export function questList(flags, data, cases = [], books = []) {
   const m = data.main;
   if (m) {
     const steps = m.steps || [];
-    const k = steps.findIndex((s) => !flags[s.flag]); // まだ立っていない最初の旗＝いまの目当て
+    const k = steps.findIndex((s) => !stepDone(s, flags)); // まだ済んでいない最初の段＝いまの目当て
     const doneSteps = (k < 0 ? steps : steps.slice(0, k)).map((s) => s.done);
-    out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? 'この章の試作は、ここまで' : steps[k].goal, done: doneSteps });
+    out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? (m.end || 'この章は、ここまで') : stepGoal(steps[k], flags), done: doneSteps });
   }
   for (const c of cases.filter((x) => !x.story)) { /* 物語の中の推理（story: true）は短編のサブクエストにしない（2026-12-01） */
     const s = caseState(c, flags);

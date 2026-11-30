@@ -622,3 +622,15 @@ for nid, dlg, mark in (('life-st-merchant', 'story.norn.6m', 'merchant'), ('life
         if pg.get('dialogue') == dlg: pg['set']['flags']['mys.norn-elze.r2.' + mark] = True
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('rev7 ok')
+# 手記のメイン：聞きこみ（ルッツ・ヘルガ・盆の確かめ）は、どの順でもよいので一つの段にまとめる（all。そろった数を「（2／3）」で見せる）。前は「町の人に聞く→路地を調べる」の順の段で、先に盆を拾うと手記が合わなかった（2026-12-01 自動の回）。
+# 旗 flag は盆の確かめ（mys.norn-elze.clue.tray）を代表に（地図のページで立つ旗）。章を終えたら「第1章は、ここまで」
+Q = json.load(open(qp, encoding='utf-8'))
+st = [s for s in Q['main']['steps'] if s['flag'] not in ('story.norn.witness', 'story.norn.cloth', 'mys.norn-elze.clue.tray')]
+k = next(i for i, s in enumerate(st) if s['flag'] == 'story.norn.asked') + 1
+st.insert(k, {'flag': 'mys.norn-elze.clue.tray', 'all': ['story.norn.merchant', 'story.norn.witness', 'mys.norn-elze.clue.tray'], 'goal': 'ルッツとヘルガに話を聞き、拾った盆をオットーに確かめる', 'done': 'ルッツとヘルガの話を聞き、盆はエルゼの物と分かった。', 'status': 'provisional'})
+for s in st:
+    if s['flag'] == 'story.norn.chase': s['goal'] = '推理の手帳で考えて、オットーに知らせる'
+Q['main']['steps'] = st
+Q['main']['end'] = '第1章は、ここまで'
+open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
+print('journal2 ok')
