@@ -73,7 +73,7 @@
       "note": "グレーテ（雑貨屋の店主。シナリオ室 町の人の名簿_店主追加案_v01）。ちびの絵が届くまで町の人の絵を借りる",
       "pages": [
         {
-          "dialogue": "life.keeper.grete",
+          "dialogue": "shop.general.greeting",
           "shop": {
             "id": "general",
             "name": "グレーテの雑貨屋",
@@ -83,7 +83,11 @@
             ],
             "craft": [],
             "who": "グレーテ",
-            "note": "雑貨屋は薬草だけ（同じ値段・作るはなし）。シナリオ室 町の店の言葉と品ぞろえ_v01（STORY-TOWN-SHOPS-20261130） の店別表。グレーテの店の言葉はまだ無い（届いたら足す）"
+            "note": "雑貨屋は薬草だけ（同じ値段・作るはなし）。シナリオ室 町の店の言葉と品ぞろえ_v01（STORY-TOWN-SHOPS-20261130） の店別表。店の言葉は STORY-GRETE-SHOP-20261130（接客のあいさつ・買えたとき）。看板は ART-SHOP-GENERAL-SIGN-20261130（雑貨屋の外の絵から切り出し）。生活の言葉 life.keeper.grete は残す",
+            "lines": {
+              "bought": "はい、どうぞ。また顔を見せておくれ。"
+            },
+            "sign": "assets/ui/shop/shop_general_sign.webp"
           }
         }
       ]
