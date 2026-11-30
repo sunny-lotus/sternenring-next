@@ -650,14 +650,15 @@
     var box = $('itemBox'); if (!box || !SR.bag) return;
     var bg = SR.bag, gold = SR.growth.gold();
     var h = '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
-    Object.keys(SR.ITEMS).forEach(function (id) {
+    /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
+    Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); }).forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
-      h += '<div class="itcard"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
+      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
         '<div class="itact"><button class="btn mini" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : ' disabled') + '>買う ' + SR.moneyText(I.price) + '</button>' +
         '<button class="btn mini primary" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : ' disabled') + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span></div></div>';
     });
     h += '</div><div class="grp">素材（戦いに勝つと拾える）</div><div class="itmats">' + Object.keys(SR.MATERIALS).map(function (m) {
-      return '<div class="itmat" title="' + SR.MATERIALS[m] + '"><b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
+      return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + '" title="' + SR.MATERIALS[m] + '"><b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
     }).join('') + '</div>';
     box.innerHTML = h;
   }
