@@ -649,6 +649,9 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
   const input = new InputState({ buffer: d.world.inputBuffer });
   const said = () => { const k = field.state.message?.dialogue || null; if (k) field.closeMessage(); return k; };
+  assert.ok(field.dev.warpTo('norn-west-street', 5, 7, 'left')); run(field, input, 1200);
+  assert.ok(field.view().marks.some((mk) => mk.id === 'story-west-gate')); /* 託したあと、西門の手前に金の羽根ペン（町の地図にも点。2026-12-01 キュー205） */
+  tap(field, input, 'left', 3); assert.equal(said(), 'story.norn.gate'); assert.ok(!field.view().marks.some((mk) => mk.id === 'story-west-gate'));
   assert.ok(field.dev.warpTo('erde-forest-east', 48, 9, 'left')); run(field, input, 1200);
   assert.ok(field.view().marks.some((mk) => mk.id === 'story-erde-road')); /* 歩くと始まる所にも、物語のしるし */
   tap(field, input, 'left', 3); assert.equal(said(), 'story.erde.1'); /* 道の3マスの幅のどこを通っても始まる */

@@ -10447,6 +10447,21 @@
           "text": "いつでも来いよ"
         }
       ]
+    },
+    "story.norn.gate": {
+      "scene": "story.norn.gate",
+      "title": "西門",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索の入口。Claude の仮の一文）",
+      "lines": [
+        "西門。騎士たちが追っていった道が、森へ続いている。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "行こう。まだ遠くへは行ってないはずだ"
+        }
+      ]
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

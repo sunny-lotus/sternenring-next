@@ -473,3 +473,13 @@ I = json.load(open(ip, encoding='utf-8'))
 for n in I['npcs']:
     if n['id'] == 'story-helper': n['hideWhen'] = {'flags': {'story.norn.alarm': True, 'story.erde.won': False}}
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+# 西門の手前のしるし（2026-12-01 キュー205 の通しで）：託したあと、町の地図・ミニマップで行き先（西の通り）に金の点が出るように。門の手前を踏むと短い言葉（Claude の仮）
+D = json.load(open(dp, encoding='utf-8'))
+D['lines']['story.norn.gate'] = {'scene': 'story.norn.gate', 'title': '西門', 'status': 'provisional', 'source': SRC + '（4 探索の入口。Claude の仮の一文）', 'lines': [
+  '西門。騎士たちが追っていった道が、森へ続いている。',
+  {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': '行こう。まだ遠くへは行ってないはずだ'},
+]}
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+put_event('norn-west-street', {'id': 'story-west-gate', 'x': 2, 'y': 7, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
+  {'when': {'flags': {'story.norn.chase': True, 'story.norn.gate': False, 'story.erde.road': False}}, 'dialogue': 'story.norn.gate', 'set': {'flags': {'story.norn.gate': True}}, 'mark': True},
+  {}]})
