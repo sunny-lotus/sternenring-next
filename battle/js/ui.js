@@ -656,7 +656,7 @@
     var bk = document.querySelector('#pg-items .mback'); if (bk) bk.hidden = !!(FIELD && shopOpen); /* 店では「戻る」（メニューへ）を出さない。閉じると店を出る */
     /* 足りないとき：店の人に不足の言葉があれば押せる見た目のまま（うすく）押すとひとこと、無ければ押せない（2026-11-30） */
     var offLine = function (k) { return !!(shopOpen && shopOpen.lines && shopOpen.lines[k]); };
-    var offCls = function (k) { return offLine(k) ? ' off' : ''; }, offAttr = function (k) { return offLine(k) ? ' data-off="' + k + '" aria-disabled="true"' : ' disabled'; };
+    var offCls = function (k) { return offLine(k) ? ' off' : ''; }, offAttr = function (k) { return (offLine(k) ? ' data-off="' + k + '" aria-disabled="true"' : ' disabled') + ' data-help="' + (k === 'noMats' ? '材料が足りないよ。素材は、戦いに勝つと拾えるよ。' : 'お金が足りないよ。戦いに勝つと、お金がもらえるよ。') + '"'; }; /* ライオンの案内：押せない理由（2026-11-30） */
     var matsOk = function (id) { var r = SR.ITEMS[id].recipe; return Object.keys(r).every(function (m) { return bg.m(m) >= r[m]; }); };
     var canBuy = function (id) { return !shopOpen || !shopOpen.buy || shopOpen.buy.indexOf(id) >= 0; }, canMake = function (id) { return !shopOpen || !shopOpen.craft || shopOpen.craft.indexOf(id) >= 0; };
     var anyMake = !shopOpen || !shopOpen.craft || shopOpen.craft.length > 0;
@@ -671,8 +671,8 @@
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
       h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
-        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
-        (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
+        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
+        (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? ' data-help="素材とお代で作るよ。買うより安いよ。"' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
     /* 素材：1つも持っていないあいだは、一覧を出さない（序盤は情報を少なく。2026-11-30 自動改善）。持っている素材を先に */
     var mats = Object.keys(SR.MATERIALS), haveM = mats.filter(function (m) { return bg.m(m) > 0; });
