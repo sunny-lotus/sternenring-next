@@ -60,3 +60,11 @@ test('エルデ森林の4つの区画が並ぶ（分かれ道がまん中、村�
   assert.ok(L.gates.some((g) => g.from === 'erde-forest-east' && g.side === 'E' && g.to === 'norn-west-street'));
   assert.equal(L.cells.find((c) => c.id === 'erde-forest-fork').title, '分かれ道'); /* 地方の名前は、区画の名前から外す */
 });
+
+test('ミニマップ：店のある区画に小さな茶色の札（2026-11-30）', async () => {
+  const { minimapSvg } = await import('../src/ui/minimap.js');
+  const L = townLayout(d.maps, { center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] });
+  const svg = minimapSvg({ ...L, here: 'norn-square', marks: {}, shops: { 'norn-east-street': [{ u: 0.5, v: 0.5, name: '店' }] } });
+  assert.equal((svg.match(/class="mm-shop"/g) || []).length, 1);
+  assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {} }).match(/mm-shop/g) || []).length, 0, '店の情報が無ければ出さない');
+});
