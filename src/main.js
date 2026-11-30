@@ -210,9 +210,14 @@ async function boot() {
   };
   setInterval(() => { try {
     const o = outsideOf(d.maps, field.state.mapId), reg = o ? regionOf(o) : null;
-    const fresh = !!reg && reg.id !== REGIONS[0].id && !regionLayout(reg).cells.some((/** @type {any} */ c) => hasVisited(record.flags, c.id));
-    if (markVisited(record.flags, d.maps, field.state.mapId)) { saver.schedule(); if (fresh && reg) regionCard(reg.name); }
-  } catch { /* まだ用意の途中 */ } }, 1500);
+    /* はじめての地方か：その地方の名前をまだ出していない（旗 seen.region.<id>）、かつ、いまいる区画のほかに行った区画がない。
+       地図・ミニマップを開いたときにも「行った」の旗が立つので、旗の数ではなく「いまの区画のほか」で見る（歩いて森へ入ったとき、ミニマップが先に旗を立てて出なかった。2026-11-30） */
+    if (reg && reg.id !== REGIONS[0].id && !record.flags['seen.region.' + reg.id] && !regionLayout(reg).cells.some((/** @type {any} */ c) => c.id !== o && hasVisited(record.flags, c.id))) { record.flags['seen.region.' + reg.id] = true; saver.schedule(); pendingCard = reg.name; }
+    if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule();
+    /* ページをめくっているあいだに出すと、めくり終わるころには消えていた。めくり終わって、寄り終わってから出す */
+    if (pendingCard && !field.state.leaving && !(field.state.transitionLeft > 0)) { regionCard(pendingCard); pendingCard = ''; }
+  } catch { /* まだ用意の途中 */ } }, 500);
+  let pendingCard = '';
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); syncSoundUi(); syncBgmUi(); }
