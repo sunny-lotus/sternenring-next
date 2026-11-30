@@ -29,3 +29,14 @@ test('物語の一連のあいだ（storyLock）と戦闘中は、地図から�
   assert.equal(field.canTravel(), true);
   field.dev.fight('test'); assert.equal(field.canTravel(), false);
 });
+
+test('行ったことのある区画の記録：外の区画に入ると旗が立つ。建物の中なら、その建物がある外の区画に立つ。2回目は何もしない', async () => {
+  const { markVisited, hasVisited } = await import('../src/core/town-map.js');
+  const { d } = mk(), flags = {};
+  assert.equal(hasVisited(flags, 'norn-inn-street'), false);
+  assert.equal(markVisited(flags, d.maps, 'silver-deer-1f'), true); /* 銀鹿亭の中 → 銀鹿亭前 */
+  assert.equal(hasVisited(flags, 'norn-inn-street'), true);
+  assert.equal(markVisited(flags, d.maps, 'norn-inn-street'), false);
+  assert.equal(hasVisited(flags, 'norn-square'), false);
+  assert.equal(markVisited(flags, d.maps, 'norn-square'), true); assert.equal(hasVisited(flags, 'norn-square'), true);
+});

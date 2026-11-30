@@ -87,3 +87,15 @@ export function spotIn(maps, outsideId, mapId, at) {
   }
   return null;
 }
+
+/**
+ * 行ったことのある区画の記録（2026-11-30 サニー「いったところだけ」：地図からワープできるのは、一度歩いて入った区画だけ）。
+ * いまいる地図（建物の中なら、その建物がある外の区画）に「行った」の旗（visited.<区画の id>）を立てる。新しく立てたら true
+ * @param {Record<string, any>} flags @param {Record<string, any>} maps @param {string} mapId
+ */
+export function markVisited(flags, maps, mapId) {
+  const o = outsideOf(maps, mapId); if (!o || flags['visited.' + o]) return false;
+  flags['visited.' + o] = true; return true;
+}
+/** その区画に行ったことがあるか @param {Record<string, any>} flags @param {string} id */
+export const hasVisited = (flags, id) => !!flags['visited.' + id];

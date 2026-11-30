@@ -695,14 +695,14 @@
       /* 赤い点：区画の中の割合（u,v）を、見開きの絵の上の位置に直す（区画は絵のまん中） */
       var su = 0.5, sv = 0.5; if (here && T.spot) { su = tile && tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u; sv = tile && tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; }
       var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6), narrow = CW < 150;
-      return '<g class="tm-cell' + (here ? ' here' : '') + '" data-id="' + c.id + '"' + (tile ? ' data-nav tabindex="0" role="button" aria-label="' + esc(c.title) + 'を大きく見る"' : '') + '><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
+      return '<g class="tm-cell' + (here ? ' here' : '') + (T.visited && !T.visited[c.id] && !here ? ' yet' : '') + '" data-id="' + c.id + '"' + (tile ? ' data-nav tabindex="0" role="button" aria-label="' + esc(c.title) + 'を大きく見る"' : '') + '><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
         '<rect class="tm-frame" x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
         '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (narrow ? 11 : tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
         (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
         (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
         (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
-      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。絵を押すと大きく見えて、そこへ行ける。</p>';
+      '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。絵を押すと大きく見える。行ったことのある所へは、そこから行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、とじるで戻る */
     var big = function (id) {
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
@@ -710,7 +710,7 @@
       if (here && T.spot) { var u = tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u, v = tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; dot = '<i class="tm-bdot" style="left:' + (u * 100) + '%;top:' + (v * 100) + '%"></i>'; }
       var q = (m.main ? '<span><img src="../assets/ui/menu/quest_quill_main.webp" alt="">メイン ' + m.main + '</span>' : '') + (m.sub ? '<span><img src="../assets/ui/menu/quest_quill_sub.webp" alt="">サブ ' + m.sub + '</span>' : '');
       var d = document.createElement('div'); d.className = 'tm-big'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', c.title);
-      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : T.travel ? '<button type="button" class="tm-bgo">ここへ行く</button>' : '<small class="tm-bno">いまは行けない</small>') + '<button type="button" class="tm-bclose">とじる</button></div></div>';
+      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : !(T.visited || {})[id] ? '<small class="tm-bno">まだ行っていない</small>' : T.travel ? '<button type="button" class="tm-bgo">ここへ行く</button>' : '<small class="tm-bno">いまは行けない</small>') + '<button type="button" class="tm-bclose">とじる</button></div></div>';
       d.addEventListener('click', function () { d.remove(); var g = box.querySelector('.tm-cell[data-id="' + id + '"]'); if (g && g.focus) g.focus(); });
       var go = d.querySelector('.tm-bgo'); if (go) go.addEventListener('click', function (e) { e.stopPropagation(); try { parent.postMessage({ type: 'sr-map-travel', id: id }, location.origin); } catch (er) {} }); /* 地図からワープ（2026-11-30 サニー「地図でワープできるように」） */
       var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) b.focus();

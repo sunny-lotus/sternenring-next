@@ -14,7 +14,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
-import { townLayout, outsideOf, spotIn } from './core/town-map.js';
+import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
 import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
@@ -74,7 +74,8 @@ async function boot() {
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
     for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++; }
     const lead = field.state.actors[0], spot = here && lead ? spotIn(d.maps, here, field.state.mapId, lead) : null; // いま立っている所（区画の中の割合）
-    return { ...townCache, tiles: townTiles, here, spot, travel: field.canTravel(), inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
+    if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule(); /* 地図を開いたときにも、いまいる区画を「行った」にする */
+    return { ...townCache, tiles: townTiles, here, spot, travel: field.canTravel(), visited: Object.fromEntries(townCache.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
@@ -187,6 +188,8 @@ async function boot() {
   const readSettings = () => { let s = {}; try { s = JSON.parse(record.store['sr-settings-v1'] || '{}') || {}; } catch { s = {}; } return { se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', nookin: 'blur', minimap: 'off', ...s }; };
   /* ミニマップ（設定「ミニマップ：あり」の人だけ。2026-11-30 サニー） */
   const minimap = createMinimap({ town: () => /** @type {any} */ (window).SR_TOWN_MAP(), enabled: () => readSettings().minimap === 'on', hidden: () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !!field.state.message || !!document.querySelector('#battle-overlay, #notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #backlog:not([hidden])') });
+  /* 行ったことのある区画を覚える（2026-11-30 サニー「いったところだけ」：地図からワープできるのは、歩いて入った区画だけ）。歩いて区画が変わるたびに旗を立てる。記録の旗（visited.<id>）なので、保存の形は変わらない */
+  setInterval(() => { try { if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule(); } catch { /* まだ用意の途中 */ } }, 1500);
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); syncSoundUi(); syncBgmUi(); }
@@ -691,7 +694,7 @@ async function boot() {
   window.addEventListener('message', (ev) => {
     if (ev.origin !== location.origin) return;
     if (ev.data?.type === 'sr-map-travel') { /* 地図からのワープ（2026-11-30 サニー）：地図に出ている区画だけ。メニューを閉じて、その区画へ */
-      const id = String(ev.data.id || ''), ok = !!townCache?.cells.some((/** @type {any} */ c) => c.id === id) && field.canTravel();
+      const id = String(ev.data.id || ''), ok = !!townCache?.cells.some((/** @type {any} */ c) => c.id === id) && hasVisited(record.flags, id) && field.canTravel(); /* 行ったことのある区画だけ（サニー「いったところだけ」） */
       if (ok) { closeStatus(); if (field.travel(id)) { sound.play('sfx.page.turn02'); saver.schedule(); } }
       return;
     }
