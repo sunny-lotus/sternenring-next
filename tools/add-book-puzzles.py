@@ -103,7 +103,7 @@ cats = {
   'title': '窓辺の猫の見張り帳', 'type': '食いちがう証言', 'draw': 'cats', 'objWord': '猫', 'shelf': '窓辺の台（さわると拡大）',
   'rule': '四人のうち、一人だけ思いちがいをしている。ほかの三人の話は正しい。',
   'opening': {'who': '見張り番', 'text': '台の上のパンをかじった猫が、この中にいる。四人の話を聞いて、一匹選んでほしい。'},
-  'witnesses': [{'id': 'w1', 'who': 'ほうき番の子', 'text': 'しっぽが長かったよ。', 'clue': 'long'},
+  'witnesses': [{'id': 'w1', 'who': 'ほうき番の子', 'tag': 'ほうき番', 'text': 'しっぽが長かったよ。', 'clue': 'long'},
                 {'id': 'w2', 'who': '粉屋の人', 'text': '片方の耳が、ぺたんと折れていた。', 'clue': 'fold'},
                 {'id': 'w3', 'who': 'となりのおばあさん', 'tag': 'おばあさん', 'text': '首輪に鈴がついていて、ちりんと鳴ったよ。', 'clue': 'bell'},
                 {'id': 'w4', 'who': '窓の外の配達人', 'tag': '配達人', 'kind': 'far', 'text': 'しま模様だった、と思うけど……くもったガラス越しだったからなあ。', 'clue': 'stripe'}],
@@ -152,6 +152,7 @@ def attach_art(bk, folder, slug):
                    'people': {(p['id'] if p['id'] in wit else 'keeper'): p['touchRect'] for p in T['persons']}, 'objects': objs, **({'things': things} if things else {})}
 attach_art(sorting, '本の謎_仕分け帳_v01', 'sorting')
 attach_art(hats, '本の謎_帽子帳_v01', 'hats')
+attach_art(cats, '本の謎_猫の見張り帳_v01', 'cats')  # 2026-11-30 本室受入（猫1のパンくずは描いていない。解答の前に答えを見せない）
 out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats, cats]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))

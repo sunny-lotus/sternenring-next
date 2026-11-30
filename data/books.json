@@ -665,6 +665,7 @@
         {
           "id": "w1",
           "who": "ほうき番の子",
+          "tag": "ほうき番",
           "text": "しっぽが長かったよ。",
           "clue": "long"
         },
@@ -795,7 +796,101 @@
         "鈴",
         "しま模様",
         "くもったガラス越し"
-      ]
+      ],
+      "scene": {
+        "image": "assets/books/cats/scene.webp",
+        "w": 1200,
+        "h": 900,
+        "source": "pixel/元絵/本の謎_猫の見張り帳_v01（位置表.json）",
+        "people": {
+          "w1": [
+            30,
+            140,
+            200,
+            310
+          ],
+          "w2": [
+            240,
+            100,
+            190,
+            350
+          ],
+          "keeper": [
+            430,
+            60,
+            240,
+            390
+          ],
+          "w3": [
+            680,
+            100,
+            210,
+            350
+          ],
+          "w4": [
+            1030,
+            140,
+            150,
+            250
+          ]
+        },
+        "objects": {
+          "c1": {
+            "rect": [
+              16,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c1.webp"
+          },
+          "c2": {
+            "rect": [
+              208,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c2.webp"
+          },
+          "c3": {
+            "rect": [
+              400,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c3.webp"
+          },
+          "c4": {
+            "rect": [
+              592,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c4.webp"
+          },
+          "c5": {
+            "rect": [
+              784,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c5.webp"
+          },
+          "c6": {
+            "rect": [
+              976,
+              530,
+              192,
+              255
+            ],
+            "detail": "assets/books/cats/c6.webp"
+          }
+        }
+      }
     }
   ]
 }

@@ -22,6 +22,14 @@ for e in MAN:
     p = people.setdefault(gid, {'id': gid, 'name': e['name'], 'child': bool(e['child']), 'art': e.get('artId')})
     p[e['kind']] = e['relative']
 
+# ふだんの顔に直した元絵（2026-11-30 美術室 ART-NPC-NEUTRAL v02。サニー「ミニキャラが笑っているのずっと」）：直した人（decision modified）だけ、元絵を v02 に差しかえる
+V2 = os.path.join(PX, '元絵/モブ_50人_制作資料_v02/50人通常顔_納品一覧_v02.json')
+if os.path.exists(V2):
+    for e in json.load(open(V2, encoding='utf-8')):
+        if not str(e.get('decision', '')).startswith('modified'): continue
+        gid = e['npcId'] or ('life-keeper-' + KEEP[e['key']])
+        people[gid][e['kind']] = 'モブ_50人_制作資料_v02/' + e['relative']; people[gid]['v02'] = True
+
 # 地図で今その人が借りている絵（fallback）
 borrowed = {}
 for mp in glob.glob(os.path.join(ROOT, 'data/maps/*.json')):
@@ -43,6 +51,7 @@ for gid, p in people.items():
     seat = [float(v) for v in open(os.path.join(sd, 'seat.txt'), encoding='utf-8-sig').read().strip().split(',')]
     tool = '道具 walk12.ps1 -H %d -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190' % (77 if p['child'] else 90)
     src = 'Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/%s-chibi・-sit、%s）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126' % (gid, tool)
+    if p.get('v02'): src += '。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）'
     common = {'kind': 'sheet', 'directions': DIRS, 'noFlip': True, 'status': 'provisional', 'style': 'chibi', 'lazy': True, 'npc50': True, 'source': src}
     L['assets'].append(dict(id='chara.%s.chibi.walk' % gid, path='assets/characters/%s/chibi-walk.png' % gid, frame=[fw, fh], anchor=[fw // 2, fh - 2], frames=4, frameMs=160, sourceArt=p['walk12'], sha256=sha(os.path.join(dst, 'chibi-walk.png')), **common))
     L['assets'].append(dict(id='chara.%s.chibi.idle' % gid, path='assets/characters/%s/chibi-idle.png' % gid, frame=[fw, fh], anchor=[fw // 2, fh - 2], frames=1, frameMs=400, sourceArt=p['walk12'], sha256=sha(os.path.join(dst, 'chibi-idle.png')), **common))

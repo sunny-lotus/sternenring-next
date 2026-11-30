@@ -2187,7 +2187,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/story-otto_chibi_walk12.png",
       "sha256": "2ec7eaf80d88d8943f5338f11a7b1a7f9a815e8e8c2aad59cb35f93eb9dca8cd",
       "kind": "sheet",
       "directions": [
@@ -2201,7 +2201,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/story-otto/art-walk.webp"
     },
     {
       "id": "chara.story-otto.chibi.idle",
@@ -2216,7 +2217,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v02/story-otto_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/story-otto_chibi_walk12.png",
       "sha256": "cfbde7e48436129fc9640e60ec7d5baa5b992d282a79443ac8b07fe6fddd6810",
       "kind": "sheet",
       "directions": [
@@ -2230,7 +2231,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/story-otto/art-idle.webp"
     },
     {
       "id": "chara.story-otto.chibi.sit",
@@ -2252,7 +2254,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v02/story-otto_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/story-otto_chibi_sit4.png",
       "sha256": "f244037940d537f4e8ffe18707a0e3b143c4d5743fc59ebc46b2caf400c6e5d4",
       "kind": "sheet",
       "directions": [
@@ -2266,7 +2268,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-otto-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/story-otto/art-sit.webp"
     },
     {
       "id": "chara.story-helper.chibi.walk",
@@ -2295,7 +2298,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-walk.webp"
     },
     {
       "id": "chara.story-helper.chibi.idle",
@@ -2324,7 +2328,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-idle.webp"
     },
     {
       "id": "chara.story-helper.chibi.sit",
@@ -2360,7 +2365,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/story-helper-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/story-helper/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-matilda.chibi.walk",
@@ -2389,7 +2395,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-matilda.chibi.idle",
@@ -2418,7 +2425,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-matilda.chibi.sit",
@@ -2454,7 +2462,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-matilda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-matilda/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-edda.chibi.walk",
@@ -2483,7 +2492,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-edda.chibi.idle",
@@ -2512,7 +2522,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-edda.chibi.sit",
@@ -2548,7 +2559,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-edda-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-edda/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-felix.chibi.walk",
@@ -2577,7 +2589,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-felix.chibi.idle",
@@ -2606,7 +2619,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-felix.chibi.sit",
@@ -2642,7 +2656,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-felix-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-felix/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-klaus.chibi.walk",
@@ -2657,7 +2672,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK04_chibi_walk12.png",
       "sha256": "74324a578524a8ace8cce52ad78e88bc2fa8b41bf264e693614735dcad194623",
       "kind": "sheet",
       "directions": [
@@ -2671,7 +2686,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-klaus/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-klaus.chibi.idle",
@@ -2686,7 +2702,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v03_店主/SK04_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK04_chibi_walk12.png",
       "sha256": "6b1d97523e0aabf10584ddf1b4d56b5e696c44fb6dbec06574c5f16cd76faf1b",
       "kind": "sheet",
       "directions": [
@@ -2700,7 +2716,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-klaus/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-klaus.chibi.sit",
@@ -2722,7 +2739,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v03_店主/SK04_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK04_chibi_sit4.png",
       "sha256": "0f04805c4391f54f55f0e69f9b4629cdcaa2593e9d6e2242b4f42364259af297",
       "kind": "sheet",
       "directions": [
@@ -2736,7 +2753,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-klaus-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-klaus/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-anselm.chibi.walk",
@@ -2765,7 +2783,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-anselm.chibi.idle",
@@ -2794,7 +2813,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-anselm.chibi.sit",
@@ -2830,7 +2850,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-anselm-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-anselm/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-grete.chibi.walk",
@@ -2845,7 +2866,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK06_chibi_walk12.png",
       "sha256": "708e424de6185de5d5c1c4097b78702cc70e1cc096138eaabced081a38e2e004",
       "kind": "sheet",
       "directions": [
@@ -2859,7 +2880,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-grete/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-grete.chibi.idle",
@@ -2874,7 +2896,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v03_店主/SK06_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK06_chibi_walk12.png",
       "sha256": "3433074378adeb67ee74b2095cced86fffe80dd321c1449946161f9403db8f54",
       "kind": "sheet",
       "directions": [
@@ -2888,7 +2910,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-grete/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-grete.chibi.sit",
@@ -2910,7 +2933,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v03_店主/SK06_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK06_chibi_sit4.png",
       "sha256": "efa4fbdc3c8f041d692ff5aedc562a69abfc2d1d984e4dcb714312f848829974",
       "kind": "sheet",
       "directions": [
@@ -2924,7 +2947,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-grete-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-grete/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-berta.chibi.walk",
@@ -2953,7 +2977,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-berta.chibi.idle",
@@ -2982,7 +3007,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-berta.chibi.sit",
@@ -3018,7 +3044,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-berta-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-berta/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-hartmut.chibi.walk",
@@ -3033,7 +3060,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK08_chibi_walk12.png",
       "sha256": "0726781d5ddefb2c45ac2fd3af3d77e1979dd48d80e9d2fe4160d483bd828909",
       "kind": "sheet",
       "directions": [
@@ -3047,7 +3074,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-hartmut/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-hartmut.chibi.idle",
@@ -3062,7 +3090,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v03_店主/SK08_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK08_chibi_walk12.png",
       "sha256": "ea8f1326a4cc521675ef3bea9401f343a44f0e251d10eb946bba39224a8efbd1",
       "kind": "sheet",
       "directions": [
@@ -3076,7 +3104,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-hartmut/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-hartmut.chibi.sit",
@@ -3098,7 +3127,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v03_店主/SK08_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v03_店主/SK08_chibi_sit4.png",
       "sha256": "6f9ed8ab89569f5ffb2521484a2d094e1b4b74e550346fe46dd3a043933d27fa",
       "kind": "sheet",
       "directions": [
@@ -3112,7 +3141,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-hartmut-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-keeper-hartmut/art-sit.webp"
     },
     {
       "id": "chara.life-keeper-dorothea.chibi.walk",
@@ -3141,7 +3171,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-walk.webp"
     },
     {
       "id": "chara.life-keeper-dorothea.chibi.idle",
@@ -3170,7 +3201,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-idle.webp"
     },
     {
       "id": "chara.life-keeper-dorothea.chibi.sit",
@@ -3206,7 +3238,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-keeper-dorothea-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-keeper-dorothea/art-sit.webp"
     },
     {
       "id": "chara.life-st-child.chibi.walk",
@@ -3235,7 +3268,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-walk.webp"
     },
     {
       "id": "chara.life-st-child.chibi.idle",
@@ -3264,7 +3298,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-idle.webp"
     },
     {
       "id": "chara.life-st-child.chibi.sit",
@@ -3300,7 +3335,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-child-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-child/art-sit.webp"
     },
     {
       "id": "chara.life-pl-child1.chibi.walk",
@@ -3329,7 +3365,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-walk.webp"
     },
     {
       "id": "chara.life-pl-child1.chibi.idle",
@@ -3358,7 +3395,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-idle.webp"
     },
     {
       "id": "chara.life-pl-child1.chibi.sit",
@@ -3394,7 +3432,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child1-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child1/art-sit.webp"
     },
     {
       "id": "chara.life-pl-waiter.chibi.walk",
@@ -3423,7 +3462,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-walk.webp"
     },
     {
       "id": "chara.life-pl-waiter.chibi.idle",
@@ -3452,7 +3492,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-idle.webp"
     },
     {
       "id": "chara.life-pl-waiter.chibi.sit",
@@ -3488,7 +3529,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-waiter/art-sit.webp"
     },
     {
       "id": "chara.life-st-waiter.chibi.walk",
@@ -3517,7 +3559,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-walk.webp"
     },
     {
       "id": "chara.life-st-waiter.chibi.idle",
@@ -3546,7 +3589,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-idle.webp"
     },
     {
       "id": "chara.life-st-waiter.chibi.sit",
@@ -3582,7 +3626,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-waiter-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-waiter/art-sit.webp"
     },
     {
       "id": "chara.life-house10-resident.chibi.walk",
@@ -3611,7 +3656,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house10-resident.chibi.idle",
@@ -3640,7 +3686,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house10-resident.chibi.sit",
@@ -3676,7 +3723,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house10-resident-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house10-resident/art-sit.webp"
     },
     {
       "id": "chara.night-town-village-02.chibi.walk",
@@ -3705,7 +3753,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-village-02.chibi.idle",
@@ -3734,7 +3783,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-village-02.chibi.sit",
@@ -3770,7 +3820,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-02-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-02/art-sit.webp"
     },
     {
       "id": "chara.life-pl-girl.chibi.walk",
@@ -3799,7 +3850,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-walk.webp"
     },
     {
       "id": "chara.life-pl-girl.chibi.idle",
@@ -3828,7 +3880,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-idle.webp"
     },
     {
       "id": "chara.life-pl-girl.chibi.sit",
@@ -3864,7 +3917,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-girl-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-girl/art-sit.webp"
     },
     {
       "id": "chara.life-pl-craftsman.chibi.walk",
@@ -3893,7 +3947,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-walk.webp"
     },
     {
       "id": "chara.life-pl-craftsman.chibi.idle",
@@ -3922,7 +3977,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-idle.webp"
     },
     {
       "id": "chara.life-pl-craftsman.chibi.sit",
@@ -3958,7 +4014,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-craftsman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-craftsman/art-sit.webp"
     },
     {
       "id": "chara.life-st-woman.chibi.walk",
@@ -3987,7 +4044,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-walk.webp"
     },
     {
       "id": "chara.life-st-woman.chibi.idle",
@@ -4016,7 +4074,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-idle.webp"
     },
     {
       "id": "chara.life-st-woman.chibi.sit",
@@ -4052,7 +4111,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-woman/art-sit.webp"
     },
     {
       "id": "chara.night-town-square-02.chibi.walk",
@@ -4081,7 +4141,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-square-02.chibi.idle",
@@ -4110,7 +4171,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-square-02.chibi.sit",
@@ -4146,7 +4208,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-02/art-sit.webp"
     },
     {
       "id": "chara.life-st-elder.chibi.walk",
@@ -4161,7 +4224,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v02/life-st-elder_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-elder_chibi_walk12.png",
       "sha256": "dee1216fa0ae4a5382ec8e1473945839ac0eb0c1c221ce2c6207fa8e99c91c9f",
       "kind": "sheet",
       "directions": [
@@ -4175,7 +4238,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-elder/art-walk.webp"
     },
     {
       "id": "chara.life-st-elder.chibi.idle",
@@ -4190,7 +4254,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v02/life-st-elder_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-elder_chibi_walk12.png",
       "sha256": "28ede3f9bf321be02eb1dfd3d78746fce1ba308dc4a7dd2ba2d07e47f66fcb6f",
       "kind": "sheet",
       "directions": [
@@ -4204,7 +4268,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-elder/art-idle.webp"
     },
     {
       "id": "chara.life-st-elder.chibi.sit",
@@ -4226,7 +4291,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v02/life-st-elder_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-elder_chibi_sit4.png",
       "sha256": "c4d4639c794d7610b7547398c72d4cab49893525f384a97f75bd3ac1930821ff",
       "kind": "sheet",
       "directions": [
@@ -4240,7 +4305,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-elder/art-sit.webp"
     },
     {
       "id": "chara.life-house01-resident.chibi.walk",
@@ -4269,7 +4335,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house01-resident.chibi.idle",
@@ -4298,7 +4365,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house01-resident.chibi.sit",
@@ -4334,7 +4402,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house01-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house01-resident/art-sit.webp"
     },
     {
       "id": "chara.life-st-merchant.chibi.walk",
@@ -4349,7 +4418,7 @@
       ],
       "frames": 4,
       "frameMs": 160,
-      "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-merchant_chibi_walk12.png",
       "sha256": "e61e4d68603284dd3508cd974e8b82fea4645accf02a3c4e74e1fde65ff227d8",
       "kind": "sheet",
       "directions": [
@@ -4363,7 +4432,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-merchant/art-walk.webp"
     },
     {
       "id": "chara.life-st-merchant.chibi.idle",
@@ -4378,7 +4448,7 @@
       ],
       "frames": 1,
       "frameMs": 400,
-      "sourceArt": "モブ_v02/life-st-merchant_chibi_walk12.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-merchant_chibi_walk12.png",
       "sha256": "577d7ee01cb7cd107c1cca4397641f1f4849237931fc54790a59964021b4887e",
       "kind": "sheet",
       "directions": [
@@ -4392,7 +4462,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-merchant/art-idle.webp"
     },
     {
       "id": "chara.life-st-merchant.chibi.sit",
@@ -4414,7 +4485,7 @@
         11.5
       ],
       "seatNote": "座面の高さ＝足の裏から何ドット上か（directions の順）。sit4.ps1 の初期の座面（元絵の y306）から",
-      "sourceArt": "モブ_v02/life-st-merchant_chibi_sit4.png",
+      "sourceArt": "モブ_50人_制作資料_v02/モブ_v02/life-st-merchant_chibi_sit4.png",
       "sha256": "575965a6fee4dfb047258c3e6b079ee3c7ccfc8b2be6f47c5044cacbdee5b719",
       "kind": "sheet",
       "directions": [
@@ -4428,7 +4499,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126。顔はふだんの顔に直した元絵 ART-NPC-NEUTRAL-20261130 v02（2026-11-30 ドット化しなおし）",
+      "art": "assets/characters/life-st-merchant/art-sit.webp"
     },
     {
       "id": "chara.life-pl-traveler.chibi.walk",
@@ -4457,7 +4529,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-walk.webp"
     },
     {
       "id": "chara.life-pl-traveler.chibi.idle",
@@ -4486,7 +4559,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-idle.webp"
     },
     {
       "id": "chara.life-pl-traveler.chibi.sit",
@@ -4522,7 +4596,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-traveler/art-sit.webp"
     },
     {
       "id": "chara.life-pl-child2.chibi.walk",
@@ -4551,7 +4626,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-walk.webp"
     },
     {
       "id": "chara.life-pl-child2.chibi.idle",
@@ -4580,7 +4656,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-idle.webp"
     },
     {
       "id": "chara.life-pl-child2.chibi.sit",
@@ -4616,7 +4693,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-child2-chibi・-sit、道具 walk12.ps1 -H 77 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-child2/art-sit.webp"
     },
     {
       "id": "chara.life-pl-merchant.chibi.walk",
@@ -4645,7 +4723,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-walk.webp"
     },
     {
       "id": "chara.life-pl-merchant.chibi.idle",
@@ -4674,7 +4753,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-idle.webp"
     },
     {
       "id": "chara.life-pl-merchant.chibi.sit",
@@ -4710,7 +4790,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-merchant-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-merchant/art-sit.webp"
     },
     {
       "id": "chara.life-pl-woman.chibi.walk",
@@ -4739,7 +4820,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-walk.webp"
     },
     {
       "id": "chara.life-pl-woman.chibi.idle",
@@ -4768,7 +4850,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-idle.webp"
     },
     {
       "id": "chara.life-pl-woman.chibi.sit",
@@ -4804,7 +4887,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-woman-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-woman/art-sit.webp"
     },
     {
       "id": "chara.life-pl-elder.chibi.walk",
@@ -4833,7 +4917,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-walk.webp"
     },
     {
       "id": "chara.life-pl-elder.chibi.idle",
@@ -4862,7 +4947,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-idle.webp"
     },
     {
       "id": "chara.life-pl-elder.chibi.sit",
@@ -4898,7 +4984,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-pl-elder-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-pl-elder/art-sit.webp"
     },
     {
       "id": "chara.life-st-traveler.chibi.walk",
@@ -4927,7 +5014,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-walk.webp"
     },
     {
       "id": "chara.life-st-traveler.chibi.idle",
@@ -4956,7 +5044,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-idle.webp"
     },
     {
       "id": "chara.life-st-traveler.chibi.sit",
@@ -4992,7 +5081,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-st-traveler-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-st-traveler/art-sit.webp"
     },
     {
       "id": "chara.life-house04-resident.chibi.walk",
@@ -5021,7 +5111,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house04-resident.chibi.idle",
@@ -5050,7 +5141,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house04-resident.chibi.sit",
@@ -5086,7 +5178,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house04-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house04-resident/art-sit.webp"
     },
     {
       "id": "chara.life-house07-resident.chibi.walk",
@@ -5115,7 +5208,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house07-resident.chibi.idle",
@@ -5144,7 +5238,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house07-resident.chibi.sit",
@@ -5180,7 +5275,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house07-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house07-resident/art-sit.webp"
     },
     {
       "id": "chara.life-house13-resident.chibi.walk",
@@ -5209,7 +5305,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house13-resident.chibi.idle",
@@ -5238,7 +5335,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house13-resident.chibi.sit",
@@ -5274,7 +5372,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house13-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house13-resident/art-sit.webp"
     },
     {
       "id": "chara.life-house16-resident.chibi.walk",
@@ -5303,7 +5402,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house16-resident.chibi.idle",
@@ -5332,7 +5432,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house16-resident.chibi.sit",
@@ -5368,7 +5469,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house16-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house16-resident/art-sit.webp"
     },
     {
       "id": "chara.life-house19-resident.chibi.walk",
@@ -5397,7 +5499,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house19-resident.chibi.idle",
@@ -5426,7 +5529,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house19-resident.chibi.sit",
@@ -5462,7 +5566,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house19-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house19-resident/art-sit.webp"
     },
     {
       "id": "chara.life-house22-resident.chibi.walk",
@@ -5491,7 +5596,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-walk.webp"
     },
     {
       "id": "chara.life-house22-resident.chibi.idle",
@@ -5520,7 +5626,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-idle.webp"
     },
     {
       "id": "chara.life-house22-resident.chibi.sit",
@@ -5556,7 +5663,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/life-house22-resident-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/life-house22-resident/art-sit.webp"
     },
     {
       "id": "chara.night-town-square-01.chibi.walk",
@@ -5585,7 +5693,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-square-01.chibi.idle",
@@ -5614,7 +5723,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-square-01.chibi.sit",
@@ -5650,7 +5760,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-square-03.chibi.walk",
@@ -5679,7 +5790,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-walk.webp"
     },
     {
       "id": "chara.night-town-square-03.chibi.idle",
@@ -5708,7 +5820,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-idle.webp"
     },
     {
       "id": "chara.night-town-square-03.chibi.sit",
@@ -5744,7 +5857,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-square-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-square-03/art-sit.webp"
     },
     {
       "id": "chara.night-town-east-01.chibi.walk",
@@ -5773,7 +5887,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-east-01.chibi.idle",
@@ -5802,7 +5917,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-east-01.chibi.sit",
@@ -5838,7 +5954,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-east-02.chibi.walk",
@@ -5867,7 +5984,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-east-02.chibi.idle",
@@ -5896,7 +6014,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-east-02.chibi.sit",
@@ -5932,7 +6051,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-02/art-sit.webp"
     },
     {
       "id": "chara.night-town-east-03.chibi.walk",
@@ -5961,7 +6081,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-walk.webp"
     },
     {
       "id": "chara.night-town-east-03.chibi.idle",
@@ -5990,7 +6111,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-idle.webp"
     },
     {
       "id": "chara.night-town-east-03.chibi.sit",
@@ -6026,7 +6148,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-east-03-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-east-03/art-sit.webp"
     },
     {
       "id": "chara.night-town-road-01.chibi.walk",
@@ -6055,7 +6178,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-road-01.chibi.idle",
@@ -6084,7 +6208,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-road-01.chibi.sit",
@@ -6120,7 +6245,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-road-02.chibi.walk",
@@ -6149,7 +6275,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-road-02.chibi.idle",
@@ -6178,7 +6305,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-road-02.chibi.sit",
@@ -6214,7 +6342,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-road-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-road-02/art-sit.webp"
     },
     {
       "id": "chara.night-town-north-01.chibi.walk",
@@ -6243,7 +6372,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-north-01.chibi.idle",
@@ -6272,7 +6402,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-north-01.chibi.sit",
@@ -6308,7 +6439,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-north-02.chibi.walk",
@@ -6337,7 +6469,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-north-02.chibi.idle",
@@ -6366,7 +6499,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-north-02.chibi.sit",
@@ -6402,7 +6536,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-north-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-north-02/art-sit.webp"
     },
     {
       "id": "chara.night-town-west-01.chibi.walk",
@@ -6431,7 +6566,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-west-01.chibi.idle",
@@ -6460,7 +6596,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-west-01.chibi.sit",
@@ -6496,7 +6633,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-west-02.chibi.walk",
@@ -6525,7 +6663,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-west-02.chibi.idle",
@@ -6554,7 +6693,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-west-02.chibi.sit",
@@ -6590,7 +6730,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-west-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-west-02/art-sit.webp"
     },
     {
       "id": "chara.night-town-south-01.chibi.walk",
@@ -6619,7 +6760,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-south-01.chibi.idle",
@@ -6648,7 +6790,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-south-01.chibi.sit",
@@ -6684,7 +6827,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-01/art-sit.webp"
     },
     {
       "id": "chara.night-town-south-02.chibi.walk",
@@ -6713,7 +6857,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-walk.webp"
     },
     {
       "id": "chara.night-town-south-02.chibi.idle",
@@ -6742,7 +6887,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-idle.webp"
     },
     {
       "id": "chara.night-town-south-02.chibi.sit",
@@ -6778,7 +6924,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-south-02-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-south-02/art-sit.webp"
     },
     {
       "id": "chara.night-town-village-01.chibi.walk",
@@ -6807,7 +6954,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-walk.webp"
     },
     {
       "id": "chara.night-town-village-01.chibi.idle",
@@ -6836,7 +6984,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-idle.webp"
     },
     {
       "id": "chara.night-town-village-01.chibi.sit",
@@ -6872,7 +7021,8 @@
       "style": "chibi",
       "lazy": true,
       "npc50": true,
-      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126"
+      "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
+      "art": "assets/characters/night-town-village-01/art-sit.webp"
     }
   ],
   "party": [

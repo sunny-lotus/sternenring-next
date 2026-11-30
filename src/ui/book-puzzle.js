@@ -64,7 +64,7 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     g.push(`<circle cx="0" cy="-18" r="11" fill="${fur}" stroke="${ink}" stroke-width="1.4"/><circle cx="-4" cy="-19" r="1.3" fill="${ink}"/><circle cx="4" cy="-19" r="1.3" fill="${ink}"/><path d="M-1.5,-15 L0,-13.5 L1.5,-15" fill="none" stroke="${ink}" stroke-width=".9"/>`);
     g.push(`<path d="M-3,-14 L-13,-16 M-3,-13 L-13,-12 M3,-14 L13,-16 M3,-13 L13,-12" stroke="${ink}" stroke-width=".5"/>`);
     if (c.bell) g.push(`<path d="M-8,-7 Q0,-3 8,-7" fill="none" stroke="#8a3a2a" stroke-width="2.4"/><circle cx="0" cy="-3" r="2.8" fill="#e0b84a" stroke="${ink}" stroke-width=".8"/><line x1="0" y1="-2" x2="0" y2="-0.4" stroke="${ink}" stroke-width=".6"/>`);
-    if (c.crumbs && s >= 1) g.push(`<circle cx="-11" cy="-13" r=".9" fill="#c99a52"/><circle cx="-9" cy="-11.5" r=".7" fill="#c99a52"/><circle cx="11.5" cy="-12.5" r=".8" fill="#c99a52"/>`);
+    if (c.crumbs && s >= 1 && cur && bookState(cur, F()).solved) g.push(`<circle cx="-11" cy="-13" r=".9" fill="#c99a52"/><circle cx="-9" cy="-11.5" r=".7" fill="#c99a52"/><circle cx="11.5" cy="-12.5" r=".8" fill="#c99a52"/>`);
     return `<g transform="translate(${x},${y}) scale(${s})">${g.join('')}</g>`;
   }
   /** 窓の外の人（くもったガラス越しで、ぼんやり見える。猫の見張り帳の配達人） @param {string} id @param {string} name @param {number} x @param {number} y @param {boolean} done */
