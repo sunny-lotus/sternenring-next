@@ -14,7 +14,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList } from './core/quests.js';
-import { townLayout, outsideOf } from './core/town-map.js';
+import { townLayout, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
 import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
@@ -73,7 +73,8 @@ async function boot() {
     townCache = townCache || townLayout(d.maps, { center: 'norn-square', prefix: 'norn-' });
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
     for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++; }
-    return { ...townCache, tiles: townTiles, here, inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
+    const lead = field.state.actors[0], spot = here && lead ? spotIn(d.maps, here, field.state.mapId, lead) : null; // いま立っている所（区画の中の割合）
+    return { ...townCache, tiles: townTiles, here, spot, inTown: townCache.cells.some((/** @type {any} */ x) => x.id === here), marks };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
   const bookPuzzle = createBookPuzzle({ books: bookList, record, field, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）

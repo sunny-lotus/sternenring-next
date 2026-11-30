@@ -69,3 +69,21 @@ export function townLayout(maps, { center, prefix = '' }) {
   }
   return { cells, links, gates };
 }
+
+/**
+ * いま立っている所を、区画の中の割合（0〜1）で返す（地図の赤い点。2026-11-30）。
+ * 外にいれば主人公の位置、建物の中にいれば、その建物へ続く入口（外の区画の出口のうち、たどると今の部屋に着くもの）。分からなければ null
+ * @param {Record<string, any>} maps @param {string} outsideId @param {string} mapId @param {{x:number,y:number}} at
+ */
+export function spotIn(maps, outsideId, mapId, at) {
+  const o = maps[outsideId]; if (!o) return null;
+  const rate = (/** @type {number} */ x, /** @type {number} */ y) => ({ u: Math.max(0, Math.min(1, (x + 0.5) / o.width)), v: Math.max(0, Math.min(1, (y + 0.5) / o.height)) });
+  if (mapId === outsideId) return rate(at.x, at.y);
+  for (const e of o.exits || []) {
+    const t = target(e); if (!t || isOut(maps[t])) continue;
+    const seen = new Set([t]); let q = [t], hit = false;
+    while (q.length && !hit) { const next = []; for (const k of q) { if (k === mapId) { hit = true; break; } for (const x of maps[k]?.exits || []) { const n = target(x); if (n && !seen.has(n) && !isOut(maps[n])) { seen.add(n); next.push(n); } } } q = next; }
+    if (hit) return rate(e.x, e.y);
+  }
+  return null;
+}

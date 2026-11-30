@@ -32,3 +32,14 @@ test('ミニマップの絵：いまいる区画は金、メインは金の点�
   assert.equal((svg.match(/fill="#f2c860"/g) || []).length, 1, 'いまここは一つ');
   assert.equal((svg.match(/class="mm-main"/g) || []).length, 1); assert.equal((svg.match(/class="mm-sub"/g) || []).length, 2);
 });
+
+test('いま立っている所：外では主人公の位置、建物の中ではその建物の入口', async () => {
+  const { spotIn } = await import('../src/core/town-map.js');
+  const m = d.maps['norn-inn-street'];
+  const a = spotIn(d.maps, 'norn-inn-street', 'norn-inn-street', { x: 0, y: m.height - 1 });
+  assert.ok(a.u < 0.05 && a.v > 0.9);
+  const door = m.exits.find((e) => (e.to?.map || e.map || e.target) === 'silver-deer-1f');
+  const b = spotIn(d.maps, 'norn-inn-street', 'silver-deer-1f', { x: 3, y: 3 });
+  assert.ok(Math.abs(b.u - (door.x + 0.5) / m.width) < 1e-9 && Math.abs(b.v - (door.y + 0.5) / m.height) < 1e-9, '銀鹿亭の入口');
+  assert.equal(spotIn(d.maps, 'norn-inn-street', 'test-mystery', { x: 1, y: 1 }), null);
+});
