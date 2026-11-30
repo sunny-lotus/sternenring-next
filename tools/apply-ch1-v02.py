@@ -483,3 +483,10 @@ open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=F
 put_event('norn-west-street', {'id': 'story-west-gate', 'x': 2, 'y': 7, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
   {'when': {'flags': {'story.norn.chase': True, 'story.norn.gate': False, 'story.erde.road': False}}, 'dialogue': 'story.norn.gate', 'set': {'flags': {'story.norn.gate': True}}, 'mark': True},
   {}]})
+# オットーの 6a：一度聞いたら（story.norn.asked）もう出さない。前は「目撃（story.norn.witness）を聞くまで」で、6a のあともオットーに羽根ペンが残り、話すと同じ話をくり返した（2026-12-01 キュー209 の通しで）
+I = json.load(open(ip, encoding='utf-8'))
+for n in I['npcs']:
+    if n['id'] == 'story-otto':
+        for pg in n['pages']:
+            if pg.get('dialogue') == 'story.norn.6a': pg['when'] = {'flags': {'story.norn.saved': True, 'story.norn.asked': False}}
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')

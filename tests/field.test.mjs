@@ -278,7 +278,7 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   assert.ok(!field.view().npcs.some((n) => n.id === 'story-helper')); // 異変のあと、店の手伝いはいない
   assert.ok(marked().includes('life-st-cart') && !marked().includes('story-otto')); // しるしは荷車へ移る
   const cart = m.events.find((e) => e.id === 'life-st-cart'); assert.equal(talk(cart.x, cart.y + 1, 'up'), 'story.norn.5');
-  assert.equal(atOtto(), 'story.norn.6a');
+  assert.equal(atOtto(), 'story.norn.6a'); assert.ok(!marked().includes('story-otto'), '6a を聞いたら、オットーの羽根ペンは消える（2026-12-01 通し）'); assert.notEqual(atOtto(), 'story.norn.6a', '同じ話をくり返さない');
   const woman = m.npcs.find((n) => n.id === 'life-st-woman'); assert.equal(talk(woman.x, woman.y + 1, 'up'), 'story.norn.6b');
   const clothEv = m.events.find((e) => e.id === 'story-cloth'); assert.ok(field.view().sparkles.some((sp) => sp.id === clothEv.id)); // 目撃を聞くと、包み布の所が光る
   const cloth = m.events.find((e) => e.id === 'story-cloth'); assert.equal(talk(cloth.x + 1, cloth.y, 'left'), 'story.norn.6c-cloth'); /* 盆（前の版の包み布の所）は路地の西の壁ぎわ。路地の中から左を向いて調べる */

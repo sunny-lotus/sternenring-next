@@ -1603,7 +1603,7 @@
           "when": {
             "flags": {
               "story.norn.saved": true,
-              "story.norn.witness": false
+              "story.norn.asked": false
             }
           },
           "dialogue": "story.norn.6a",
