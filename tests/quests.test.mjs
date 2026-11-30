@@ -34,3 +34,9 @@ test('メインの旗は、どれも地図のどこかで立てられる', () =>
   }
   for (const s of Q.main.steps) assert.ok(set.has(s.flag), s.flag);
 });
+
+test('物語の推理「エルゼはどこへ」は、手掛かりがそろうまで答えられない（answerWhenReady。2026-12-01 シナリオ室の確認 CH1-REASON-01）', () => {
+  const c = M.cases.find((x) => x.id === 'norn-elze');
+  assert.equal(c.answerWhenReady, true);
+  assert.ok(!M.cases.find((x) => x.id === 'lantern').answerWhenReady, '灯りの短編は今まで通り');
+});

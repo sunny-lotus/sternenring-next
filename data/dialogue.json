@@ -9785,16 +9785,16 @@
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
       "lines": [
         {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "隠れただけなら、盆を路地に落としたままにはしないと思う"
-        },
-        {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "腕をつかまれていた、って話もある"
+          "text": "ヘルガさんは、盆を持った人が腕をつかまれて連れていかれたのを見てる"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "盆は、その路地に落ちてた。……自分で隠れたんじゃない"
         }
       ]
     },
@@ -9805,10 +9805,16 @@
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理・Claude の仮の組み立て）",
       "lines": [
         {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "騎士は男を追っていった、とヘルガさんは言ってた"
+        },
+        {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "騎士は男を追っていった。エルゼを連れて戻ったなら、オットーに知らせが来てる"
+          "text": "エルゼを助けた、とは誰も言ってないな"
         }
       ]
     },

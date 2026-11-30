@@ -25,7 +25,7 @@ export function createNotebook({ cases, record, field, onChange }) {
   const set = (/** @type {Record<string, boolean>} */ flags) => { applyEffects(record, { flags }); onChange(); };
   function draw() {
     if (!cur) return;
-    const s = caseState(cur, record.flags), rest = s.total - s.found.length;
+    const s = caseState(cur, record.flags), rest = s.total - s.found.length; /* answerWhenReady：手掛かりが全部そろうまで「答える」を押せない（物語の推理。まだ聞いていない話が、まちがいの言葉で先に出ないように。2026-12-01 シナリオ室の確認 CH1-REASON-01） */
     const head = `<div class="nb-head"><h2>${esc(cur.title)}</h2>${mode === 'last' ? '' : '<button type="button" class="nb-x" data-nb="close">閉じる</button>'}</div>`; // 結びの選択は、選ぶまで閉じない（閉じるを出さない）
     if (mode === 'last' && cur.last) {
       box.innerHTML = `<div class="nb-page">${head}<h3>${esc(cur.last.prompt)}</h3><div class="nb-people">${cur.last.options.map((t, i) => `<button type="button" data-last="${i}">${esc(t)}</button>`).join('')}</div></div>`;
@@ -50,9 +50,9 @@ export function createNotebook({ cases, record, field, onChange }) {
     const body = groups.map(([k, a]) => `<h3>${esc(cur?.kindNames?.[/** @type {string} */ (k)] || KIND[/** @type {string} */ (k)])}</h3>${img(k)}${part(/** @type {string} */ (k), /** @type {any[]} */ (a))}`).join('');
     const answered = cur.questions.slice(0, Math.max(0, s.step)).map((q) => `<li class="done">${esc(q.prompt)}　答えた</li>`).join('');
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
-      (rest ? `<p class="nb-rest">まだ見つけていない手掛かりが、あと${rest}つ</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
+      (rest ? `<p class="nb-rest">まだ見つけていない手掛かりが、あと${rest}つ${cur.answerWhenReady ? '（そろったら答えられる）' : ''}</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
       (hint >= 0 && cur.hints?.length ? `<p class="nb-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${s.found.length ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter・A 答える・H ヒント・N か Esc 閉じる</p></div>`;
+      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${(cur.answerWhenReady ? !rest : s.found.length) ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter・A 答える・H ヒント・N か Esc 閉じる</p></div>`;
   }
   function open() {
     if (field.state.message) return;

@@ -503,3 +503,21 @@ for s in Q['main']['steps']:
 open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('journal ok')
 # ⑤ 追いつく・決戦の場所（2026-12-01 自動の回）：前は森の奥の南（17,27）で、後ろに魔女の家（フレアの家に見える）が映っていた。v02「フレアの家への訪問はこの救出に入れない」に合わせ、家が映らない北の木立（13,9 の横帯）へ移した（上の3か所の put_event の座標）
+# シナリオ室の確認（scenario/第1章_推理と追跡決意_統合確認_20261201.json）への対応（2026-12-01 自動の回）：
+#  CH1-REASON-01 先出し：手掛かりが全部そろうまで「答える」を押せない（answerWhenReady）。まだ聞いていない話が、まちがいの言葉で先に出ない
+#  CH1-REASON-04 まちがいを打ち消す理由：詰所・知らせなど作者稿にない前提を使わず、聞いた話（ヘルガ・盆）だけで考え直す言葉に（Claude の仮）
+#  イベントの note に残っていた前の版の「包み布」の説明を盆に
+#  CH1-REASON-02（情報の配分）・03（盆の同定と西門の確定の時機）は、問いの作りの相談が要るので作業キューに残す
+M = json.load(open(mp, encoding='utf-8'))
+for c in M['cases']:
+    if c['id'] == 'norn-elze': c['answerWhenReady'] = True
+open(mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(M, ensure_ascii=False, indent=2) + '\n')
+D = json.load(open(dp, encoding='utf-8'))
+D['lines']['mystery.norn-elze.wrong-hide']['lines'] = [VS2('ヘルガさんは、盆を持った人が腕をつかまれて連れていかれたのを見てる'), NS2('盆は、その路地に落ちてた。……自分で隠れたんじゃない')]
+D['lines']['mystery.norn-elze.wrong-knight']['lines'] = [NS2('騎士は男を追っていった、とヘルガさんは言ってた'), VS2('エルゼを助けた、とは誰も言ってないな')]
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+I = json.load(open(ip, encoding='utf-8'))
+for e in I.get('events') or []:
+    if e['id'] == 'story-cloth': e['note'] = '路地の盆（第1章 v02。前の版の包み布の所を、エルゼが持っていった盆に置きかえた。id は前のまま story-cloth）。調べると推理の手帳の手掛かり tray'
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('review ok')
