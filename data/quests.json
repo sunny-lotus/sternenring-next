@@ -25,22 +25,26 @@
       {
         "flag": "story.norn.asked",
         "goal": "オットーの店へ戻る",
-        "done": "店の手伝いが戻っていないと聞いた。"
+        "done": "エルゼが、盆を置きに行ったきり戻っていないと聞いた。",
+        "status": "provisional"
       },
       {
         "flag": "story.norn.witness",
-        "goal": "近くの町の人に、手伝いの行方を聞く",
-        "done": "店の手伝いが腕をつかまれていたと聞いた。"
+        "goal": "町の人に、エルゼの行方を聞く",
+        "done": "路地で、男が盆を持った人の腕をつかんだと聞いた。",
+        "status": "provisional"
       },
       {
         "flag": "story.norn.cloth",
-        "goal": "目撃された脇の通りを調べる",
-        "done": "脇の通りで包み布を見つけた。"
+        "goal": "路地を調べる",
+        "done": "路地で、串焼き屋の盆を見つけた。",
+        "status": "provisional"
       },
       {
         "flag": "story.norn.chase",
-        "goal": "包み布についてオットーに聞く",
-        "done": "布は店の物と分かり、先を追うと決めた。"
+        "goal": "推理の手帳で考えて、オットーに知らせる",
+        "done": "エルゼは人質に。オットーに追跡を託された。",
+        "status": "provisional"
       },
       {
         "flag": "story.erde.road",

@@ -490,3 +490,15 @@ for n in I['npcs']:
         for pg in n['pages']:
             if pg.get('dialogue') == 'story.norn.6a': pg['when'] = {'flags': {'story.norn.saved': True, 'story.norn.asked': False}}
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+# 手記のメインの文を v02 に合わせる（旗と順番は変えない。2026-12-01 キュー211 の通しで「包み布についてオットーに聞く」が出ていた。v02 では盆と推理の手帳）。文は Claude の仮
+Q = json.load(open(qp, encoding='utf-8'))
+TXT = {
+  'story.norn.asked': ('オットーの店へ戻る', 'エルゼが、盆を置きに行ったきり戻っていないと聞いた。'),
+  'story.norn.witness': ('町の人に、エルゼの行方を聞く', '路地で、男が盆を持った人の腕をつかんだと聞いた。'),
+  'story.norn.cloth': ('路地を調べる', '路地で、串焼き屋の盆を見つけた。'),
+  'story.norn.chase': ('推理の手帳で考えて、オットーに知らせる', 'エルゼは人質に。オットーに追跡を託された。'),
+}
+for s in Q['main']['steps']:
+    if s['flag'] in TXT: s['goal'], s['done'] = TXT[s['flag']]; s['status'] = 'provisional'
+open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
+print('journal ok')
