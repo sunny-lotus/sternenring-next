@@ -68,3 +68,10 @@ test('屋台の音（音楽室の候補 A・仮）：遊びの中で鳴らす音
   for (const s of A.sounds.filter((x) => x.id.startsWith('sfx.mini.'))) assert.ok(existsSync(new URL('../' + s.path, import.meta.url)), s.path);
   assert.equal(ids.size, 13);
 });
+
+test('結果のオットーのひとこと：ふつう（約2000点）で「いい手際だ」、上手（約4000点）で「店をまかせたい」（tools/sim-kushiyaki.mjs の目安）', async () => {
+  const { ottoSay } = await import('../src/ui/kushiyaki.js');
+  assert.match(ottoSay(1100), /助かった/);
+  assert.match(ottoSay(2000), /いい手際/);
+  assert.match(ottoSay(4000), /店をまかせたい/);
+});

@@ -54,6 +54,9 @@ export function scoreFor(n, just, waitLeft, combo) {
 /** 練習の終わりのエルゼのひとこと（物語の途中なので「まだ続く」言葉。すぐあとの台本の「助かった」と重ならない） @param {boolean} again */
 export const endSay = (again) => (again ? '助かった。みんなに渡せたよ' : 'いい調子。このまま一緒に回そう');
 
+/** 結果のオットーのひとこと。目安は tools/sim-kushiyaki.mjs（1回の操作 1.0秒でまん中 約2000点、0.6秒で約4000点）から（2026-12-01） @param {number} score */
+export const ottoSay = (score) => (score >= 3500 ? '店をまかせたいくらいだ' : score >= 1800 ? 'いい手際だ' : '助かった。またいつでも来いよ');
+
 /** @type {Record<string, string[]>} */
 const MEAT_COL = { 鶏: ['#f0d7b4', '#d79a58'], 豚: ['#f0c0b2', '#c58456'], 牛: ['#c4645a', '#7a4028'] };
 /** 串の絵（焼け具合で色が変わる。たれはつや、塩は白い粒。ちょうどの時は金の印） @param {string} meat @param {number} cook @param {string|null} flavor */
@@ -158,7 +161,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (scene === 'end') {
       box.innerHTML = story
         ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
-        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${G.score >= 1500 ? '店をまかせたいくらいだ' : G.score >= 800 ? 'いい手際だ' : '助かった。またいつでも来いよ'}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
       return;
     }
     const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;
