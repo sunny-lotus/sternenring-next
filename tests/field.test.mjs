@@ -666,7 +666,7 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true);
   assert.ok(field.dev.warpTo('erde-deep', 16, 1, 'down')); run(field, input, 1200);
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.4');
-  assert.ok(field.dev.warpTo('erde-deep', 13, 7, 'down')); run(field, input, 1200); /* 追いつく所は、魔女の家が映らない北の木立（2026-12-01） */
+  assert.ok(field.dev.warpTo('erde-deep', 12, 10, 'down')); run(field, input, 1200); /* 追いつく所は、魔女の家が映らない北の木立（2026-12-01） */
   tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
   assert.equal(record.flags['story.erde.caught'], true);
   /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
