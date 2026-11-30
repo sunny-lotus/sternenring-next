@@ -660,7 +660,10 @@
     var matsOk = function (id) { var r = SR.ITEMS[id].recipe; return Object.keys(r).every(function (m) { return bg.m(m) >= r[m]; }); };
     var canBuy = function (id) { return !shopOpen || !shopOpen.buy || shopOpen.buy.indexOf(id) >= 0; }, canMake = function (id) { return !shopOpen || !shopOpen.craft || shopOpen.craft.indexOf(id) >= 0; };
     var anyMake = !shopOpen || !shopOpen.craft || shopOpen.craft.length > 0;
-    var h = (FIELD && shopOpen ? '<div class="small itshop">' + (shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : anyMake ? '買う：お金で。作る：素材とお代で（作るほうが安い）。' : '買う：お金で。') + '</div>' : '') + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
+    /* 持ち物のページ（店でないとき）：買う・作るは店で、と地図への道（2026-11-30 自動改善：店でだけにしたので、どこで買えるかを） */
+    var shopHint = '';
+    if (FIELD && !shopOpen) { var TMs = null; try { TMs = parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TMs = null; } if (TMs && TMs.shops && Object.keys(TMs.shops).length) shopHint = '<div class="small itshop">買う・作るは、町の店で。<button type="button" class="btn mini itmap" data-nav data-help="店のある所を、地図で見るよ。">地図で見る</button></div>'; }
+    var h = shopHint + (FIELD && shopOpen ? '<div class="small itshop">' + (shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : anyMake ? '買う：お金で。作る：素材とお代で（作るほうが安い）。' : '買う：お金で。') + '</div>' : '') + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
     /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
@@ -752,7 +755,7 @@
       /* 店のしるし（2026-11-30 自動改善）：店の建物の入口に「店」の札。絵の下の帯にも店の名前 */
       var shopL = (T.shops || {})[id] || [], shopH = shopL.map(function (sp) { var su = tile.vw ? 0.5 + (sp.u - 0.5) * tile.mw / tile.vw : sp.u, sv = tile.vh ? 0.5 + (sp.v - 0.5) * tile.mh / tile.vh : sp.v; return '<i class="tm-bshop" style="left:' + (su * 100) + '%;top:' + (sv * 100) + '%" title="' + esc(sp.name) + '">店</i>'; }).join('');
       pinH += shopH;
-      var q = shopL.map(function (sp) { return '<span class="tm-bshopn" data-help="' + esc(sp.name) + 'だよ。店の人と話すと、買う・作るができるよ。">店：' + esc(sp.name) + '</span>'; }).join('') + (m.main ? '<span><img src="../assets/ui/menu/quest_quill_main.webp" alt="">メイン ' + m.main + '</span>' : '') + (m.sub ? '<span><img src="../assets/ui/menu/quest_quill_sub.webp" alt="">サブ ' + m.sub + '</span>' : '');
+      var q = (shopL.length ? '<span class="tm-bshopn" data-help="' + esc(shopL.map(function (sp) { return sp.name; }).join('と')) + 'があるよ。店の人と話すと、買う・作るができるよ。">店：' + esc(shopL.map(function (sp) { return String(sp.name).replace(/^[^の]+の/, ''); }).join('・')) + '</span>' : '') + /* 店の名前は短く一つに（2軒だと帯があふれた。2026-11-30） */ (m.main ? '<span><img src="../assets/ui/menu/quest_quill_main.webp" alt="">メイン ' + m.main + '</span>' : '') + (m.sub ? '<span><img src="../assets/ui/menu/quest_quill_sub.webp" alt="">サブ ' + m.sub + '</span>' : '');
       var d = document.createElement('div'); d.className = 'tm-big' + (!here && T.visited && !T.visited[id] ? ' yet' : ''); /* まだ行っていない区画は、大きい絵もうすく（一覧と同じ見え方） */ d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', c.title);
       d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + pinH + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : !(T.visited || {})[id] ? '<small class="tm-bno" data-help="歩いて一度入ると、ここへすぐ行けるようになるよ。">まだ行っていない</small>' : T.travel ? '<button type="button" class="tm-bgo" data-help="この場所へ、すぐに行くよ。ページをめくって着くよ。">ここへ行く</button>' : '<small class="tm-bno" data-help="いまは物語の途中だから、ここを離れられないよ。">いまは行けない</small>') + '<button type="button" class="tm-bclose" data-help="大きい絵をとじて、地図にもどるよ。">とじる</button></div></div>';
       d.addEventListener('click', function () { d.remove(); var g = box.querySelector('.tm-cell[data-id="' + id + '"]'); if (g && g.focus) g.focus(); });
@@ -786,6 +789,10 @@
     var one0 = one; one = function (q) { var h = one0(q); return q._map ? h.replace('</p>', '</p>' + mapBtn) : h; };
     box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
   }
+  /* 持ち物の「地図で見る」：店のある区画を大きく開く。いまと別の地方なら、その地方の地図で（2026-11-30） */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.itmap'); if (!b) return; var TM = null; try { TM = parent.SR_TOWN_MAP(); } catch (er) {} if (!TM || !TM.shops) return; var id = Object.keys(TM.shops)[0]; if (!id) return;
+    var reg = TM.region; ['norn', 'erde', 'kingsroad'].some(function (r) { var X = null; try { X = parent.SR_TOWN_MAP(r); } catch (er) {} if (X && X.region === r && X.cells.some(function (c) { return c.id === id; })) { reg = r; return true; } return false; });
+    SR.sound.se('ok'); mapOpen = id; goPage('map'); if (reg !== TM.region) { mapRegion = reg; mapOpen = id; drawTownMap(); } });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qmap'); if (!b) return; var TM = null; try { TM = parent.SR_TOWN_MAP(); } catch (er) {} if (!TM || !TM.mainAt) return; mapRegion = TM.mainRegion; mapOpen = TM.mainAt; SR.sound.se('ok'); goPage('map'); });
   function goPage(p) {
     if (p !== 'items') shopOpen = null;
