@@ -22,6 +22,7 @@ import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki } from './ui/kushiyaki.js';
 import { createChapterEnd } from './ui/chapter-end.js';
+import { symbolSvg } from './ui/symbol.js';
 import { createDefeat } from './ui/defeat.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
@@ -297,7 +298,7 @@ async function boot() {
         if (i >= pd.lines.length - 1) return finish();
         i++; last = performance.now();
         // 文字送り（2026-11-25 サニー「文字の移り変わりもっと、なめらかに」）：行は消して詰めるのでなく、それぞれの行が上へすべり、古い行ほど薄く、4行目はにじんで消える
-        const l = pd.lines[i], el = document.createElement('div'); box.classList.toggle('dark', l.mood === 'dark'); el.className = 'ln' + (l.style === 'title' ? ' title' : ''); el.textContent = l.text; lines.appendChild(el);
+        const l = pd.lines[i], el = document.createElement('div'); box.classList.toggle('dark', l.mood === 'dark'); el.className = 'ln' + (l.style === 'title' ? ' title' : ''); el.textContent = l.text; if (l.style === 'title') el.insertAdjacentHTML('afterbegin', `<span class="ln-sym">${symbolSvg({ ring: true, size: 64 })}</span>`); /* 題の上に作品のシンボル（章の終わりの札とそろえる。2026-12-01） */ lines.appendChild(el);
         const live = [...lines.children].filter((x) => !x.classList.contains('gone')).reverse(); let acc = 0; // 新しい行から順に、真ん中から上へ積む
         live.forEach((x, k) => { const hh = /** @type {HTMLElement} */ (x).offsetHeight; /** @type {HTMLElement} */ (x).style.setProperty('--y', (-acc - hh / 2) + 'px'); acc += hh; x.classList.toggle('age1', k === 1); x.classList.toggle('age2', k === 2); if (k >= 3) { x.classList.add('gone'); setTimeout(() => x.remove(), 2000); } });
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));

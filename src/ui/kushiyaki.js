@@ -1,4 +1,5 @@
 // @ts-check
+import { symbolSvg } from './symbol.js';
 // 串焼き屋の屋台（2026-12-01 作り直し。サニー「イメージこんな感じに本にしていってほしい（頁あそび）。オットーに話しかけても、ミニゲーム帳でもできるように。
 // スコアとかが出るような面白いのに。料理ゲームみたいに何の肉、たれ塩選ぶみたいなゲーム」）。
 // 開いた本の見開き：左の頁＝注文帳（お客さん）、右の頁＝焼き台。肉（鶏・豚・牛）を選んで焼き台へ → ちょうどよく焼けたら取る → たれか塩 → お客さんに渡す。
@@ -146,8 +147,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   // ---- 描く ----
   const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
   function draw() {
-    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">ミニゲーム帳</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div>`); return; }
-    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">ミニゲーム帳</p><h2>串焼き屋の屋台</h2><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="end">閉じる</button></div>`); return; }
+    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div>`); return; }
+    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="end">閉じる</button></div>`); return; }
     if (scene === 'end') {
       box.innerHTML = story
         ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
