@@ -10365,12 +10365,12 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索の入口。Claude の仮の一文）",
       "lines": [
-        "西門。騎士たちが追っていった道が、森へ続いている。",
+        "西門。この先は、森へ続く道だ。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "行こう。まだ遠くへは行ってないはずだ"
+          "text": "ルッツさんの話だと、男はこっちへ走っていった"
         }
       ]
     },

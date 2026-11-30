@@ -634,3 +634,7 @@ Q['main']['steps'] = st
 Q['main']['end'] = '第1章は、ここまで'
 open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('journal2 ok')
+# 西門の手前の言葉（Claude の仮）を、推理の組直しのあとの話に合わせる（2026-12-01 自動の回）：組直しでヘルガは「騎士も西門へ追った」と言わなくなったので、「騎士たちが追っていった道」とは言わない。ルッツの「男は西門の方へ走っていった」だけを使う
+D = json.load(open(dp, encoding='utf-8'))
+D['lines']['story.norn.gate']['lines'] = ['西門。この先は、森へ続く道だ。', {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': 'ルッツさんの話だと、男はこっちへ走っていった'}]
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
