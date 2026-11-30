@@ -316,7 +316,8 @@
       return '<button class="btn" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>';
     }).join('') + '<span class="small">選んだ内容は自動で保存されます</span></div>';
     if (box) box.innerHTML = h;   // 編成のページはなくした（技の書に一本化）
-    var bt = '<div class="lo-tabs">' + L.ids.map(function (c) { return '<button class="btn' + (c === id ? ' sel' : '') + '" data-nav data-lo="who" data-id="' + c + '">' + SR.names[c] + '<small>' + (c === 'N' ? '刀剣術のみ' : '重点：' + SR.growth.focus(c)) + '</small></button>'; }).join('') + '</div>';
+    var memB = SR.fieldCtx && SR.fieldCtx.members; /* 技の書の人の切り替えも、まだ仲間でない人は出さない（2026-12-01。メニューの一覧と同じ） */
+    var bt = '<div class="lo-tabs">' + L.ids.filter(function (c) { return !memB || !memB.length || c === 'N' || memB.indexOf(c) >= 0; }).map(function (c) { return '<button class="btn' + (c === id ? ' sel' : '') + '" data-nav data-lo="who" data-id="' + c + '">' + SR.names[c] + '<small>' + (c === 'N' ? '刀剣術のみ' : '重点：' + SR.growth.focus(c)) + '</small></button>'; }).join('') + '</div>';
     $('bookBox').innerHTML = bookHTML(id, bt);
     var c3 = document.getElementById('tree3d');
     if (c3 && lo.who === 'N') {
