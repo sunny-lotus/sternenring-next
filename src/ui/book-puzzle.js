@@ -13,7 +13,7 @@ import { markKeys } from './keywords.js';
 export function createBookPuzzle({ books, record, field, onChange }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
-  /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1;
+  /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1; /** @type {string|null} */ let seen = null; /* seen：いま見ている物の手がかり（かばんなど。拡大の絵を出す） */
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const F = () => record.flags;
   /** 鍵の絵（持ち手の形・歯の数・白い布を、形で描き分ける） @param {any} k @param {number} x @param {number} y @param {number} s */
@@ -108,22 +108,24 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     }
     const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (cur.rule ? `<p class="bp-rule">決まり：${esc(cur.rule)}</p>` : '') + (s.heard.length ? `<h3>聞いた話</h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${markKeys(esc(w.text), cur.keywords)}」</li>`).join('')}</ul>` : `<p class="bp-rest">${esc(cur.talkRest || '絵の中の人にさわると、話が聞ける。')}</p>`);
     const k = sel && cur.objects.find((/** @type {any} */ o) => o.id === sel);
+    const th = !k && seen && cur.scene?.things?.[seen] ? cur.witnesses.find((/** @type {any} */ w) => w.id === seen) : null; /* 物の手がかりを大きく（帽子帳のかばん） */
+    const thing = th ? `<h3>${esc(th.tag || th.who)}</h3><div class="bp-zoom"><img class="bp-detail" src="${esc(cur.scene.things[seen])}" alt=""><p class="bp-line">${markKeys(esc(th.text), cur.keywords)}</p></div>` : '';
     const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵'))}にさわると、大きく見られる。</p>`;
-    return talk + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
+    return talk + thing + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
       '<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
   }
   function draw() { if (!cur) return; box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2>${scene()}</div><div class="bp-page bp-right">${side()}</div></div>`; }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; sel = null; say = ''; hint = -1; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
   function close() { box.hidden = true; }
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
     const t = /** @type {Element} */ (e.target); if (!cur) return;
     const who = t.closest('[data-who]')?.getAttribute('data-who'), key = t.closest('[data-key]')?.getAttribute('data-key'), bp = t.closest('[data-bp]')?.getAttribute('data-bp');
-    if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true } }); onChange(); say = ''; draw(); }
+    if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true } }); onChange(); say = ''; seen = cur.scene?.things?.[who] ? who : null; if (seen) sel = null; draw(); }
     else if (who === 'keeper') { say = cur.opening.text; draw(); }
-    else if (key) { sel = key; say = ''; draw(); }
+    else if (key) { sel = key; say = ''; seen = null; draw(); }
     else if (bp === 'hint') { hint++; draw(); }
     else if (bp === 'close') close();
     else if (bp === 'again') { applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）

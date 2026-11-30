@@ -641,6 +641,9 @@
             ],
             "detail": "assets/books/hats/h6.webp"
           }
+        },
+        "things": {
+          "w3": "assets/books/hats/w3.webp"
         }
       }
     },

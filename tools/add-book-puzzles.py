@@ -143,8 +143,13 @@ def attach_art(bk, folder, slug):
             Image.open(os.path.join(art, k['detailFile'])).convert('RGBA').save(os.path.join(out_dir, k['id'] + '.webp'), quality=88, method=6, exact=True); det = 'assets/books/%s/%s.webp' % (slug, k['id'])
         objs[k['id']] = {'rect': k['touchRect'], **({'detail': det} if det else {})}
     wit = {w['id'] for w in bk['witnesses']}
+    # 物の手がかり（帽子帳のかばん）の拡大の絵：さわったとき右のページに大きく出す（2026-11-30）
+    things = {}
+    for p in T['persons']:
+        if p.get('kind') == 'thing' and p['id'] in wit and p.get('detailFile') and os.path.exists(os.path.join(art, p['detailFile'])):
+            Image.open(os.path.join(art, p['detailFile'])).convert('RGBA').save(os.path.join(out_dir, p['id'] + '.webp'), quality=88, method=6, exact=True); things[p['id']] = 'assets/books/%s/%s.webp' % (slug, p['id'])
     bk['scene'] = {'image': 'assets/books/%s/scene.webp' % slug, 'w': T['width'], 'h': T['height'], 'source': 'pixel/元絵/%s（位置表.json）' % folder,
-                   'people': {(p['id'] if p['id'] in wit else 'keeper'): p['touchRect'] for p in T['persons']}, 'objects': objs}
+                   'people': {(p['id'] if p['id'] in wit else 'keeper'): p['touchRect'] for p in T['persons']}, 'objects': objs, **({'things': things} if things else {})}
 attach_art(sorting, '本の謎_仕分け帳_v01', 'sorting')
 attach_art(hats, '本の謎_帽子帳_v01', 'hats')
 out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats, cats]}
