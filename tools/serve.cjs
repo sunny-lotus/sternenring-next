@@ -68,9 +68,15 @@ function createServer({ root, log = console.log, own = ownAddresses(), battleRoo
       if (!(inBattle ? battleAllowed : allowed).includes(rel2.split('/')[0])) { res.writeHead(404); return res.end('Not found'); }
       const file = path.resolve(base, rel2);
       const real = await fs.realpath(file);
-      if (!real.startsWith(base + path.sep) || !(await fs.stat(real)).isFile()) { res.writeHead(404); return res.end('Not found'); }
+      const st = await fs.stat(real);
+      if (!real.startsWith(base + path.sep) || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
+      // 2026-11-30 サニー「読み込みがいろいろ遅い」：前は no-store で、開くたび・メニューを開くたびに全部（起動で約6MB、メニューで約3MB）取り直していた。
+      // no-cache＋ETag にして、毎回「変わったか」だけ聞き、変わっていなければ 304（中身を送らない）。直したファイルはすぐ新しくなる
+      const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+      const head = { 'Content-Type': types[path.extname(real)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
       const data = await fs.readFile(real);
-      res.writeHead(200, { 'Content-Type': types[path.extname(real)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      res.writeHead(200, head);
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch { res.writeHead(404); res.end('Not found'); }
   });

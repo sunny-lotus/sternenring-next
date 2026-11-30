@@ -85,3 +85,21 @@ test('サーバー：「..」や「\」を含む要求（ブラウザは送ら�
     assert.equal(await raw('/src/main.js'), 200);
   } finally { await new Promise((r) => server.close(r)); }
 });
+
+test('サーバー：変わっていないファイルは 304（中身を送らない）。毎回たずねる no-cache で、直したファイルはすぐ新しくなる（2026-11-30 サニー「読み込みがいろいろ遅い」）', async () => {
+  const server = createServer({ root, log: () => {}, own: new Set(['127.0.0.1']) });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const get = (p, h = {}) => new Promise((resolve, reject) => {
+      http.get(`http://127.0.0.1:${port}${p}`, { headers: h }, (res) => { let n = 0; res.on('data', (d) => { n += d.length; }); res.on('end', () => resolve({ status: res.statusCode, n, etag: res.headers.etag, cc: res.headers['cache-control'] })); }).on('error', reject);
+    });
+    const a = await get('/data/world.json');
+    assert.equal(a.status, 200); assert.ok(a.n > 10); assert.ok(a.etag); assert.equal(a.cc, 'no-cache');
+    const b = await get('/data/world.json', { 'If-None-Match': a.etag });
+    assert.equal(b.status, 304); assert.equal(b.n, 0);
+    assert.equal((await get('/data/world.json', { 'If-None-Match': 'W/"other"' })).status, 200);
+    const c = await get('/battle/index.html');
+    assert.equal(c.status, 200); assert.equal((await get('/battle/index.html', { 'If-None-Match': c.etag })).status, 304, '戦闘・メニューの側も');
+  } finally { server.close(); }
+});
