@@ -643,7 +643,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .bk-full .row{margin:0;gap:4px}
 .bk-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:min-content;gap:6px;align-content:start}
 .bk-grid .node{max-width:none;padding:5px 8px;font-size:12px}
-.bk-grid .node .btn{align-self:flex-start}
+.bk-grid .node .btn{align-self:flex-start}.bk-grid .node .st.ev{color:#8a6a4a;border-color:rgba(138,106,74,.45);background:none}
 /* 設定 */
 #pg-settings #tuneChoices{grid-template-columns:1fr 1fr}
 #pg-settings #devBox{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:0}
@@ -1679,6 +1679,7 @@ body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/ta
 #mapBox .tm-big{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(58,42,28,.5);border-radius:8px;animation:tm-big .16s ease-out}@keyframes tm-big{from{opacity:0}}
 #mapBox .tm-bcard{height:94%;max-width:96%;aspect-ratio:1.6/1.13;display:flex;flex-direction:column;background:#fbf3de;border:2px solid #8a6a3e;border-radius:10px;overflow:hidden;box-shadow:0 6px 22px rgba(40,26,10,.5)}
 #mapBox .tm-bpic{position:relative;flex:1 1 auto;min-height:0}#mapBox .tm-bpic img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+#mapBox .tm-bpic img.tm-bpin{position:absolute;width:24px;height:24px;object-fit:contain;margin-top:-24px;filter:drop-shadow(0 1px 2px rgba(40,26,10,.7));pointer-events:none}#mapBox .tm-big.yet .tm-bpic .tm-bpin{opacity:1;filter:drop-shadow(0 1px 2px rgba(40,26,10,.7))}
 #mapBox .tm-bdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d8362c;border:2px solid #fff8ef;box-shadow:0 0 0 6px rgba(184,50,42,.28)}
 #mapBox .tm-bbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:5px 12px;color:#3a2a1c;font-size:14px}#mapBox .tm-bbar b{font-family:'Shippori Mincho B1',serif;font-size:16px}#mapBox .tm-bbar em{font-style:normal;font-weight:700;color:#b8322a;font-size:12.5px}
 #mapBox .tm-bbar span{display:inline-flex;align-items:center;gap:3px;font-size:12.5px}#mapBox .tm-bbar span img{width:20px;height:20px}
@@ -1766,8 +1767,9 @@ body.field-page .itmat,body.field-page .itcard .no,body.field-page .itcard span.
 body.field-page .itmat span{color:#8a5a14}
 body.field-page .itmat{color:var(--paper-ink)}
 /* 技の書の右の札 */
-body.field-page .bk-side{background:linear-gradient(170deg,rgba(255,249,234,.92),rgba(236,218,182,.94));border:1px solid #a8865a;color:var(--paper-ink)}
-body.field-page .bk-side .lk-note{background:rgba(154,110,48,.12);color:#5a3e1e;border-color:rgba(154,110,48,.4)}
+/* 説明の欄は、宇宙のような暗い窓（2026-11-30 サニー「この色の感じはあってもいいかな詳細などは宇宙みたいなウィンドウで」）。前の紙の色の決まりは消した */
+body.field-page .bk-side{background:#0d0d24 url(img/skillbook_cosmos_bg_v01.webp) center/cover;border:1px solid #8a6a2a;color:#e6e8f6;box-shadow:0 6px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(232,195,114,.25)}
+body.field-page .bk-side .lk-note{background:rgba(232,195,114,.1);color:#f2dca6;border-color:rgba(232,195,114,.35)}
 body.field-page #pg-book .btn small{color:#1f5a86}
 /* 設定・遊び方の札（紺）も紙に。選んでいる札は金の縁 */
 body.field-page #title .mbody .btn.choice,body.field-page #title .mbody .devi,body.field-page #title .mbody ul.rules{background:linear-gradient(170deg,rgba(255,249,234,.9),rgba(236,218,182,.92));border:1px solid #a8865a;color:var(--paper-ink);box-shadow:0 2px 6px rgba(90,60,20,.2)}
@@ -1814,10 +1816,10 @@ body.field-page .bk-side .sbody{--lh:1.75em;font-family:"Klee One","Shippori Min
   background:linear-gradient(90deg,transparent 4px,rgba(176,72,40,.35) 4px,rgba(176,72,40,.35) 5px,transparent 5px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--lh) - 1px),rgba(110,80,44,.16) calc(var(--lh) - 1px),rgba(110,80,44,.16) var(--lh));background-attachment:local}
 @media (max-height:520px){body.field-page .bk-side .sbody{--lh:1.5em}}   /* スマホの横では行を少しつめる（1.75だと説明が下で切れた） */
 body.field-page .bk-side .sbody{gap:0}body.field-page .bk-side .sbody .small,body.field-page .bk-side .sbody>div{line-height:var(--lh)}body.field-page .bk-side .cdet{position:relative;padding-right:56px;row-gap:0;line-height:var(--lh)}body.field-page .bk-side .cdet>*{line-height:var(--lh)}body.field-page .bk-side .cdet .badge{line-height:1.2;align-self:center}   /* 行の高さをそろえて、罫線の上に字がのるように */
-body.field-page .bk-side .cdet>b{font-size:1.25em;color:#2a1a0c;text-decoration:underline wavy rgba(154,106,28,.7);text-decoration-thickness:1px;text-underline-offset:4px}
-body.field-page .bk-side .cdet .d{color:#3a2a1c}
-body.field-page .bk-side .cdet .why{color:#6a6458;font-weight:400}
-body.field-page .bk-side .cdet .why::before{content:'※ ';color:#8a7f6c}
+body.field-page .bk-side .cdet>b{font-size:1.25em;color:#f6e2a8;text-decoration:underline wavy rgba(242,212,138,.6);text-decoration-thickness:1px;text-underline-offset:4px}
+body.field-page .bk-side .cdet .d{color:#e6e8f6}
+body.field-page .bk-side .cdet .why{color:#b9bdd6;font-weight:400}
+body.field-page .bk-side .cdet .why::before{content:'※ ';color:#9a9fc0}
 body.field-page .bk-side .cdet .st{position:absolute;right:2px;top:-2px;width:46px;height:46px;display:grid;place-items:center;border:2px solid rgba(178,52,34,.82);border-radius:50%;color:rgba(178,52,34,.9);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:12px;letter-spacing:.05em;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(178,52,34,.18);mix-blend-mode:multiply}
 /* ステータスの立ち絵の後ろに、その人の色の水彩のにじみ（昼の案13・provisional）：紙の上なので光の輪の代わりに絵の具のしみ。ふちに色がたまる */
 body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:radial-gradient(ellipse at 50% 56%,rgba(var(--tc),.2) 0%,rgba(var(--tc),.3) 55%,rgba(var(--tc),.55) 80%,rgba(var(--tc),.62) 100%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mix-blend-mode:multiply}
@@ -1859,22 +1861,7 @@ body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:
 /* 紙のページの上（技の書の右）では、墨と朱で */
 body.field-page .bk-side .skc{font-family:"Klee One","Shippori Mincho B1",serif;line-height:1.45}
 body.field-page .bk-side .sbody{background-image:none}
-body.field-page .bk-side .skc-h{border-bottom-color:rgba(110,74,36,.45)}
-body.field-page .bk-side .skc-h .nm{color:#2a1a0c;text-decoration:none}
-body.field-page .bk-side .skc-h .mp{background:linear-gradient(180deg,#2f4f86,#1d335f);border-color:#1d335f}
-body.field-page .bk-side .skc-t span{color:color-mix(in srgb,var(--sc) 55%,#2a1a0c);border-color:color-mix(in srgb,var(--sc) 70%,#6a4a20);background:color-mix(in srgb,var(--sc) 18%,transparent)}
-body.field-page .bk-side .skp{background:rgba(255,250,235,.6);border-color:rgba(110,74,36,.3);color:#3a2a1c}
-body.field-page .bk-side .skp.ok b{color:#2f6b3a}body.field-page .bk-side .skp.no b{color:#8a5a30}
-body.field-page .bk-side .skb{color:#3a2a1c}
-body.field-page .bk-side .skb .g{background:rgba(110,74,36,.15);box-shadow:inset 0 0 0 1px rgba(110,74,36,.2)}
-body.field-page .bk-side .skb .g i{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 60%,#fff),color-mix(in srgb,var(--sc) 75%,#5a3a12))}
-body.field-page .bk-side .skc-f li{color:#2a1a0c}
-body.field-page .bk-side .skc-f li::before{background:color-mix(in srgb,var(--sc) 70%,#5a3a12)}
-body.field-page .bk-side .skc-r li{color:#a23a22}body.field-page .bk-side .skc-r li::before{color:#b03a2e}
-body.field-page .bk-side .skc .kw{color:#9a4e14}
-body.field-page .bk-side .skc-k{border-top-color:rgba(110,74,36,.3);color:#5a4a36;opacity:1}body.field-page .bk-side .skc-k b{color:#9a4e14}
-body.field-page .bk-side .skc-l{background:rgba(255,250,235,.55);border-color:rgba(110,74,36,.3);color:#3a2a1c}
-body.field-page .bk-side .skc-l.got{background:rgba(80,150,90,.14);border-color:#5f9a68}body.field-page .bk-side .skc-l.got .lt{color:#2f6b3a}
+body.field-page .bk-side .skc,body.field-page .bk-side .sbody,body.field-page .bk-side .small{color:#e6e8f6}body.field-page .bk-side .skc-h .nm{color:#f6e2a8}body.field-page .bk-side .skc-k b,body.field-page .bk-side .skc .kw{color:#ffd27a}body.field-page .bk-side .skc-f li{color:#e6e8f6}body.field-page .bk-side .skc-h{border-bottom-color:rgba(232,195,114,.45)}body.field-page .bk-side .skc-k{border-top-color:rgba(232,195,114,.3);color:#c9cde6;opacity:1}body.field-page .bk-side .bk-tip{color:#c9cde6}body.field-page .bk-side .btn{color:#3a2a1c}body.field-page .bk-side .stabs .btn.sel{color:#2a1a0c}
 body.field-page .bk-side .skc-l .ck{border-color:rgba(110,74,36,.55)}
 body.field-page .bk-side .skc-l .xb2{background:rgba(110,74,36,.15)}
 /* 技の書のツリーを広く（2026-11-29 サニー「ツリーは枠がもっと広いと見やすい」・provisional）
@@ -2092,7 +2079,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p2s"></script>
+<script src="js/ui.js?v=p2w"></script>
 <script src="js/lion-guide.js?v=b4"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>

@@ -50,3 +50,9 @@ test('中央広場は、わだちの無い扇形の石畳（2026-11-26 サニー
   assert.ok(m.stage.paved.some((p) => p.plaza), '広場の印（plaza）がある');
   assert.equal(m.stage.townArt.ground.square, 'tex_cobble_square.webp', '扇形の石畳の絵が指定されている');
 });
+
+test('クエストのしるしは、その人・物のマス（x・y）も返す（地図の大きい絵に、羽根ペンの場所を出すため）', () => {
+  const { field } = mk(), ms = field.questMarks();
+  assert.ok(ms.length > 0, 'しるしが1つ以上ある');
+  assert.ok(ms.some((q) => typeof q.x === 'number' && typeof q.y === 'number'), '人・物のしるしにはマスがある');
+});

@@ -366,7 +366,7 @@ export function createField(data) {
     for (const [mapId, m] of Object.entries(data.maps)) {
       for (const e of [...(m.events || []), ...(m.npcs || []).filter((/** @type {any} */ n) => !n.scene && (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!rec.flags?.[k] === v)))]) {
         if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter((/** @type {any} */ g) => !g.scene && partyOk(g)));
-        if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ map: mapId, main: String(pg.dialogue || '').startsWith('story.') });
+        if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ map: mapId, main: String(pg.dialogue || '').startsWith('story.'), x: e.x, y: e.y }); /* x・y：その人・物のマス（地図の大きい絵に、羽根ペンの場所を出す。2026-11-30） */
       }
       if (!lock && (m.homeScenes || []).some((/** @type {any} */ h) => !rec.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk) && partyOk(h))) out.push({ map: mapId, main: false });
     }

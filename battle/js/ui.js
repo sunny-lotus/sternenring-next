@@ -106,6 +106,8 @@
   //   ユニーク・パッシブ：小さな札を並べる。くわしい説明は長押し（カーソルを乗せる）で出る
   function bookHTML(id, charTabs) {
     var G = SR.growth, era = G.era();
+    /* 試し用のボタン（覚えたことにする・親密度+20 など）は、開発者だけに出す（2026-11-30 サニー「開発者だけに出す」）。フィールドのメニューでは出さず、「イベントで覚える」「覚えた」とだけ書く。戦闘の試作（フィールドの外）と開発の窓では、今までどおり */
+    var TRY = !FIELD || document.body.classList.contains('fdev-win');
     var tab = lo.btab || 'common'; if (id === 'N' && tab === 'common') tab = 'link'; if (id !== 'N' && tab === 'link') tab = 'common';
     var h = '<div class="bk-top">' + charTabs + '<div class="row btabs">' + (id === 'N' ? [['unique', SR.uniqueName(id)], ['link', SR.LINK_NAME], ['passive', 'パッシブ']] : [['common', SR.COMMON_NAME], ['unique', SR.uniqueName(id)], ['passive', 'パッシブ']]).map(function (b) {
       return '<button class="btn' + (tab === b[0] ? ' sel' : '') + '" data-nav data-lo="btab" data-id="' + b[0] + '">' + b[1] + '</button>';
@@ -202,7 +204,7 @@
       h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える（どのクエストかは未定）。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
         return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
-          (start ? '<span class="st">最初から</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
+          (start ? '<span class="st">最初から</span>' : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
             : '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">イベント → 覚えたことにする</button>') + '</div>';
       }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     } else if (tab === 'link') {
@@ -230,8 +232,8 @@
           return '<div class="lk-b"><img src="img/' + SR.img[c] + '_face.jpg?v=6" alt=""><b>' + SR.names[c] + '</b><span class="lk-lv">段' + lv + '</span>' +
             '<span class="xb"><i style="width:' + (ev ? Math.max(3, v / MAXB * 100) : 0) + '%"></i><s style="left:' + (SR.bondLv[1] / MAXB * 100) + '%"></s><s style="left:' + (SR.bondLv[2] / MAXB * 100) + '%"></s></span>' +
             '<small>' + (ev ? '親密度 ' + v : 'イベント未定') + '</small>' +
-            '<button class="btn mini" data-nav data-lo="lev" data-id="' + c + '">' + (ev ? '開いた（試し）→戻す' : 'イベント → 開いたことにする') + '</button>' +
-            (ev ? '<button class="btn mini" data-nav data-lo="lbond" data-id="' + c + '">+20（試し）</button>' : '') + '</div>';
+            (!TRY ? '' : '<button class="btn mini" data-nav data-lo="lev" data-id="' + c + '">' + (ev ? '開いた（試し）→戻す' : 'イベント → 開いたことにする') + '</button>') +
+            (ev && TRY ? '<button class="btn mini" data-nav data-lo="lbond" data-id="' + c + '">+20（試し）</button>' : '') + '</div>';
         }).join('') + '</div><div class="small">段1：イベント／段2：親密度' + SR.bondLv[1] + '／段3：親密度' + SR.bondLv[2] + '。連携技を1回使うと、いっしょに出した仲間それぞれ+' + SR.BOND_PER_USE + '。</div>';
       } else {
         var lks = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s); });
@@ -248,10 +250,10 @@
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
-          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') + '</span>' +
+          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (start ? '・最初から' : got ? (TRY ? '・覚えた（試し）' : '・覚えた') : '・イベントで覚える') + '</span>' +
             (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
-              (start ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
-              : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>') + '</div>';
+              (start || !TRY ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
+              : TRY ? '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>' : '') + '</div>';
         }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickP ? SR.skillCard(pickP, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     }
     return h + '</div>';
@@ -715,9 +717,12 @@
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
       var here = T.here === id, m = (T.marks || {})[id] || { main: 0, sub: 0 }, dot = '';
       if (here && T.spot) { var u = tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u, v = tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; dot = '<i class="tm-bdot" style="left:' + (u * 100) + '%;top:' + (v * 100) + '%"></i>'; }
+      /* 羽根ペンの場所を、絵の上に（金＝メイン、白＝サブ。同じ入口に重なるときは、少しずつずらす） */
+      var seenAt = {}, pinH = ((T.pins || {})[id] || []).map(function (pn) { var pu = tile.vw ? 0.5 + (pn.u - 0.5) * tile.mw / tile.vw : pn.u, pv = tile.vh ? 0.5 + (pn.v - 0.5) * tile.mh / tile.vh : pn.v, key = Math.round(pu * 60) + ',' + Math.round(pv * 40), k = seenAt[key] = (seenAt[key] || 0) + 1;
+        return '<img class="tm-bpin" src="../assets/ui/menu/quest_quill_' + (pn.main ? 'main' : 'sub') + '.webp" alt="" style="left:' + (pu * 100) + '%;top:' + (pv * 100) + '%;margin-left:' + ((k - 1) * 9 - 11) + 'px">'; }).join('');
       var q = (m.main ? '<span><img src="../assets/ui/menu/quest_quill_main.webp" alt="">メイン ' + m.main + '</span>' : '') + (m.sub ? '<span><img src="../assets/ui/menu/quest_quill_sub.webp" alt="">サブ ' + m.sub + '</span>' : '');
       var d = document.createElement('div'); d.className = 'tm-big' + (!here && T.visited && !T.visited[id] ? ' yet' : ''); /* まだ行っていない区画は、大きい絵もうすく（一覧と同じ見え方） */ d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', c.title);
-      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : !(T.visited || {})[id] ? '<small class="tm-bno">まだ行っていない</small>' : T.travel ? '<button type="button" class="tm-bgo">ここへ行く</button>' : '<small class="tm-bno">いまは行けない</small>') + '<button type="button" class="tm-bclose">とじる</button></div></div>';
+      d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + pinH + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : !(T.visited || {})[id] ? '<small class="tm-bno">まだ行っていない</small>' : T.travel ? '<button type="button" class="tm-bgo">ここへ行く</button>' : '<small class="tm-bno">いまは行けない</small>') + '<button type="button" class="tm-bclose">とじる</button></div></div>';
       d.addEventListener('click', function () { d.remove(); var g = box.querySelector('.tm-cell[data-id="' + id + '"]'); if (g && g.focus) g.focus(); });
       var go = d.querySelector('.tm-bgo'); if (go) go.addEventListener('click', function (e) { e.stopPropagation(); try { parent.postMessage({ type: 'sr-map-travel', id: id }, location.origin); } catch (er) {} }); /* 地図からワープ（2026-11-30 サニー「地図でワープできるように」） */
       var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) b.focus();
