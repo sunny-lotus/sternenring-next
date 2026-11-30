@@ -5,7 +5,7 @@
 
 /** @typedef {{ field: string, value: any, label: string }} Trait */
 /** @typedef {{ id: string, who: string, text: string, clue: string }} Witness */
-/** @typedef {{ id: string, title: string, witnesses: Witness[], traits: Record<string, Trait>, objects: any[], answer: { target: string, requiredClues: string[] }, wrong: string, needMore: string, hints: string[], skill: { id: string, name: string, learning: string } }} Book */
+/** @typedef {{ id: string, title: string, witnesses: Witness[], traits: Record<string, Trait>, objects: any[], answer: { target: string, requiredClues: string[], mode?: string }, wrong: string, needMore: string, hints: string[], skill: { id: string, name: string, learning: string } }} Book */
 
 /**
  * @param {Book} b
@@ -21,6 +21,16 @@ export function bookState(b, flags) {
  * @param {Book} b @param {any} obj @param {string} clue
  */
 export function fits(b, obj, clue) { const t = b.traits[clue]; return !!t && obj[t.field] === t.value; }
+
+/**
+ * その物が、答えの決まりに合うか。ふつうは手掛かりの全部に合う物。
+ * mode "oneWrong"（2026-11-30 追加3冊の新作2「窓辺の猫の見張り帳」：一人だけ思いちがい）は、手掛かりのちょうど一つだけに合わず、ほかの全部に合う物
+ * @param {Book} b @param {any} obj
+ */
+export function matchesAnswer(b, obj) {
+  const miss = b.answer.requiredClues.filter((c) => !fits(b, obj, c)).length;
+  return b.answer.mode === 'oneWrong' ? miss === 1 : miss === 0;
+}
 
 /**
  * 物を選んで答える
@@ -41,6 +51,6 @@ export function choose(b, flags, objectId) {
  * @param {Book} b
  */
 export function uniqueAnswer(b) {
-  const ok = b.objects.filter((o) => b.answer.requiredClues.every((c) => fits(b, o, c)));
+  const ok = b.objects.filter((o) => matchesAnswer(b, o));
   return ok.length === 1 && ok[0].id === b.answer.target;
 }

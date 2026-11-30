@@ -52,3 +52,17 @@ test('帽子帳（追加の新作1・Claude の自作）：二人の話とかば
   for (const o of b.objects) if (o.id !== 'h1') assert.equal(choose(b, flags, o.id).say, b.wrong, o.id);
   const r = choose(b, flags, 'h1'); assert.ok(r.ok); assert.ok(r.set['skill.preview_belongings']);
 });
+
+test('猫の見張り帳（追加の新作2・一人だけ思いちがい）：四つ全部に合う猫はなく、思いちがいを一人ずつ置くと w4 のときだけ猫1', async () => {
+  const { matchesAnswer } = await import('../src/core/book-puzzle.js');
+  const b = B.books.find((x) => x.id === 'cats'), flags = {}, cl = b.answer.requiredClues;
+  assert.equal(b.answer.mode, 'oneWrong');
+  assert.equal(b.objects.filter((o) => cl.every((c) => fits(b, o, c))).length, 0, '全部に合う猫はいない');
+  const byWrong = cl.map((w) => b.objects.filter((o) => cl.every((c) => (c === w ? !fits(b, o, c) : fits(b, o, c)))).map((o) => o.id));
+  assert.deepEqual(byWrong, [[], [], [], ['c1']], 'w4（しま模様）がまちがいのときだけ、猫1に決まる');
+  assert.deepEqual(b.objects.filter((o) => matchesAnswer(b, o)).map((o) => o.id), ['c1']);
+  assert.equal(choose(b, flags, 'c1').say, b.needMore);
+  for (const w of b.witnesses) flags['book.cats.heard.' + w.id] = true;
+  for (const o of b.objects) if (o.id !== 'c1') assert.equal(choose(b, flags, o.id).say, b.wrong, o.id);
+  const r = choose(b, flags, 'c1'); assert.ok(r.ok); assert.ok(r.set['skill.preview_discrepancy']);
+});

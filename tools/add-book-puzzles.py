@@ -96,6 +96,35 @@ hats = {
   'skill': {'id': 'preview_belongings', 'name': '持ち物の心得（仮）', 'learning': '人の話だけでなく、持ち物からも手がかりを拾う。'},
   'keywords': ['つばが広', '羽根は', 'ついていなかった', '花の刺しゅう'],
 }
-out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats]}
+# 追加3冊の新作2（2026-11-30。仕様：reports/本の謎_仕様_窓辺の猫の見張り帳_Claude自作.md）：四人のうち一人だけ思いちがい（answer.mode oneWrong）。
+# 四つ全部に合う猫はいない。窓の外の配達人（くもったガラス越し）をのぞくと、猫1だけに決まる
+cats = {
+  'id': 'cats', 'status': 'provisional', 'author': 'Claude（BOOK-PUZZLE-PRODUCTION revision4 の許可の範囲で自作）',
+  'title': '窓辺の猫の見張り帳', 'type': '食いちがう証言', 'draw': 'cats', 'objWord': '猫', 'shelf': '窓辺の台（さわると拡大）',
+  'rule': '四人のうち、一人だけ思いちがいをしている。ほかの三人の話は正しい。',
+  'opening': {'who': '見張り番', 'text': '台の上のパンをかじった猫が、この中にいる。四人の話を聞いて、一匹選んでほしい。'},
+  'witnesses': [{'id': 'w1', 'who': 'ほうき番の子', 'text': 'しっぽが長かったよ。', 'clue': 'long'},
+                {'id': 'w2', 'who': '粉屋の人', 'text': '片方の耳が、ぺたんと折れていた。', 'clue': 'fold'},
+                {'id': 'w3', 'who': 'となりのおばあさん', 'tag': 'おばあさん', 'text': '首輪に鈴がついていて、ちりんと鳴ったよ。', 'clue': 'bell'},
+                {'id': 'w4', 'who': '窓の外の配達人', 'tag': '配達人', 'kind': 'far', 'text': 'しま模様だった、と思うけど……くもったガラス越しだったからなあ。', 'clue': 'stripe'}],
+  'traits': {'long': {'field': 'tail', 'value': 'long', 'label': 'しっぽが長い'},
+             'fold': {'field': 'ear', 'value': 'fold', 'label': '片耳が折れている'},
+             'bell': {'field': 'bell', 'value': True, 'label': '鈴の首輪'},
+             'stripe': {'field': 'pattern', 'value': 'stripe', 'label': 'しま模様'}},
+  'objects': [{'id': 'c1', 'label': '猫1', 'tail': 'long', 'ear': 'fold', 'bell': True, 'pattern': 'buchi', 'crumbs': True},
+              {'id': 'c2', 'label': '猫2', 'tail': 'long', 'ear': 'fold', 'bell': False, 'pattern': 'buchi'},
+              {'id': 'c3', 'label': '猫3', 'tail': 'short', 'ear': 'fold', 'bell': True, 'pattern': 'buchi'},
+              {'id': 'c4', 'label': '猫4', 'tail': 'long', 'ear': 'up', 'bell': False, 'pattern': 'stripe'},
+              {'id': 'c5', 'label': '猫5', 'tail': 'short', 'ear': 'up', 'bell': True, 'pattern': 'stripe'},
+              {'id': 'c6', 'label': '猫6', 'tail': 'short', 'ear': 'fold', 'bell': False, 'pattern': 'stripe'}],
+  'answer': {'target': 'c1', 'requiredClues': ['long', 'fold', 'bell', 'stripe'], 'mode': 'oneWrong'},
+  'wrong': 'その猫だと、二人の話が合わなくなる。思いちがいは一人だけだよ。',
+  'needMore': 'まだ聞いていない話がある。四人ぜんぶ聞いてから選ぼう。',
+  'hints': ['四つ全部に合う猫はいない。だれか一人が思いちがいをしているね。', '四人のうち、見えにくい所にいたのはだれだろう。', '窓の外の人の話をのぞくと、長いしっぽ・折れた耳・鈴の首輪。三つとも合う猫は一匹だけ。'],
+  'ending': {'who': '見張り番', 'text': 'この子だ。ひげにくずがついている。'},
+  'skill': {'id': 'preview_discrepancy', 'name': '食いちがいの心得（仮）', 'learning': '話が合わないときは、一つずつ外して確かめる。'},
+  'keywords': ['しっぽが長', '折れていた', '鈴', 'しま模様', 'くもったガラス越し'],
+}
+out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats, cats]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))
