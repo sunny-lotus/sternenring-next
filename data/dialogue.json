@@ -9814,9 +9814,9 @@
       "scene": "story.erde.1",
       "title": "村へ続く道",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "source": "production/claude/scenario/第1章_森入口_接続文差替え_v01.md",
       "lines": [
-        "木漏れ日の明るい、踏み固められた道。騎士たちが追った先をたどる。",
+        "木漏れ日の明るい、踏み固められた道。",
         {
           "who": "ヴォルト",
           "actor": "volt",
@@ -9827,9 +9827,9 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "normal",
-          "text": "騎士たちも、そっちへ追ったんだな"
+          "text": "見落とさないように行こう"
         },
-        "道には、いくつもの足跡が先へ続いている。"
+        "道には、いくつもの足跡が残っている。"
       ]
     },
     "story.erde.2": {

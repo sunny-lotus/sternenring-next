@@ -639,3 +639,10 @@ D = json.load(open(dp, encoding='utf-8'))
 D['lines']['story.norn.gate']['lines'] = ['西門。この先は、森へ続く道だ。', {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': 'ルッツさんの話だと、男はこっちへ走っていった'}]
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 # ⑤ の場所をもう少し南（12,12 を中心に左右6・上下1）へ（2026-12-01 自動の回）：④奥の森（16,3）から数歩で始まり、「途切れ途切れの跡を追う」間がなかった。8歩ほど歩くように。後ろは木立だけ（画面で確かめた）
+# 4 探索 ① の差替え（2026-12-01 scenario/第1章_森入口_接続文差替え_v01：シナリオ室、作業キュー229 への返事。担当内部採用 provisional）：
+#  騎士が村への道を追ったことは、主人公が聞いた話ではないので言わない。足跡は見えるものだけ
+D = json.load(open(dp, encoding='utf-8'))
+D['lines']['story.erde.1']['lines'] = ['木漏れ日の明るい、踏み固められた道。', V('この道は、隣の村まで続いてる'), N('見落とさないように行こう'), '道には、いくつもの足跡が残っている。']
+D['lines']['story.erde.1']['source'] = 'production/claude/scenario/第1章_森入口_接続文差替え_v01.md'
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+print('forest-entry ok')
