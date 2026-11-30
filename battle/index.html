@@ -1675,7 +1675,7 @@ body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/ta
 @media (prefers-reduced-motion:reduce){#lionGuide,#lionGuide .lg-lion{animation:none}}body.calm-motion #lionGuide,body.calm-motion #lionGuide .lg-lion{animation:none}
 @media (max-height:400px){#lionBtn span{display:none}#lionBtn{padding:2px 3px}#lionBtn img{width:32px;height:32px}#lionGuide .lg-bubble p{font-size:14px}}
 /* 区画を押すと大きく見える（2026-11-30） */
-#mapBox{position:relative}#mapBox .tm-cell[tabindex]{cursor:pointer;outline:none}#mapBox .tm-cell[tabindex]:hover>rect:last-of-type,#mapBox .tm-cell[tabindex]:focus-visible>rect:last-of-type{stroke:#d9a441;stroke-width:3}
+#mapBox{position:relative}#mapBox .tm-cell[tabindex]{cursor:pointer;outline:none}#mapBox .tm-cell[tabindex]:hover .tm-frame,#mapBox .tm-cell[tabindex]:focus-visible .tm-frame,#mapBox .tm-cell.focus .tm-frame{stroke:#d9a441;stroke-width:3}body.kbd #mapBox .tm-cell.focus .tm-frame{stroke:#fff3c4;stroke-width:4;filter:drop-shadow(0 0 4px #e8b84a)}
 #mapBox .tm-big{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(58,42,28,.5);border-radius:8px;animation:tm-big .16s ease-out}@keyframes tm-big{from{opacity:0}}
 #mapBox .tm-bcard{height:94%;max-width:96%;aspect-ratio:1.6/1.13;display:flex;flex-direction:column;background:#fbf3de;border:2px solid #8a6a3e;border-radius:10px;overflow:hidden;box-shadow:0 6px 22px rgba(40,26,10,.5)}
 #mapBox .tm-bpic{position:relative;flex:1 1 auto;min-height:0}#mapBox .tm-bpic img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
@@ -2050,7 +2050,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
     <li><b>本棚</b>：メニューの「本棚」から（町では B キーでも開く。1〜9 で選ぶ）、短編へ入ったり、本の謎を開いたりできる。どこまで読んだかと、本の謎で覚えた心得もここで見られる。読み終えた短編・本は「はじめから」遊び直せる。（2026-11-30 試作）</li>
     <li><b>会話の記録</b>：いままでに読んだ言葉（60 行まで）を読み返せる。町では L キー、メニューの「会話の記録」からも。会話の途中でも開ける。</li>
     <li><b>冒険の記録の写し</b>：メニューの「設定」で、いまの記録をファイルに保存できる（写しを保存）。ブラウザの保存が消えたときや別の端末では「写しから戻す」でそのファイルを選ぶ（いまの記録は写しの中身に入れかわる）。</li>
-    <li><b>コントローラーで町を歩く</b>：十字キーか左スティックで歩く、A で調べる・話す・決める、B で閉じる、Select で地図、X を押しているあいだ走る、Y で手帳、LB で会話の記録、Select（Back）で本棚、Start でメニュー（もう一度押すと閉じる）。メニューと戦闘の中は、十字で選んで A で決め、B で戻る。手帳と本棚の中も十字で選んで A。ふるえるパッドなら、敵に出会った瞬間に短くふるえる。</li>
+    <li><b>コントローラーで町を歩く</b>：十字キーか左スティックで歩く、A で調べる・話す・決める、B で閉じる、Select で地図、メニューの中では Y でライオンの案内、X を押しているあいだ走る、Y で手帳、LB で会話の記録、Select（Back）で本棚、Start でメニュー（もう一度押すと閉じる）。メニューと戦闘の中は、十字で選んで A で決め、B で戻る。手帳と本棚の中も十字で選んで A。ふるえるパッドなら、敵に出会った瞬間に短くふるえる。</li>
   </ul>
   <p class="credit" style="font-size:11px;color:var(--sub);margin-top:10px">素材：敵イラスト JosephSeraph（opengameart.org, CC BY 3.0・切り出しと拡大の加工あり）／効果音 Little Robot Sound Factory（www.littlerobotsoundfactory.com, CC BY 3.0）・leohpaz（CC BY 4.0）・StarNinjas・rubberduck（CC0）。くわしくは audio/se/CREDITS.txt と img/enemies/CREDITS.txt</p>
     </div>
@@ -2087,7 +2087,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p2g"></script>
+<script src="js/ui.js?v=p2i"></script>
 <script src="js/lion-guide.js?v=a2"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>

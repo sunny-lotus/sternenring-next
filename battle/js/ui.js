@@ -695,8 +695,8 @@
       /* 赤い点：区画の中の割合（u,v）を、見開きの絵の上の位置に直す（区画は絵のまん中） */
       var su = 0.5, sv = 0.5; if (here && T.spot) { su = tile && tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u; sv = tile && tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; }
       var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6), narrow = CW < 150;
-      return '<g class="tm-cell' + (here ? ' here' : '') + '" data-id="' + c.id + '"' + (tile ? ' tabindex="0" role="button" aria-label="' + esc(c.title) + 'を大きく見る"' : '') + '><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
-        '<rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
+      return '<g class="tm-cell' + (here ? ' here' : '') + '" data-id="' + c.id + '"' + (tile ? ' data-nav tabindex="0" role="button" aria-label="' + esc(c.title) + 'を大きく見る"' : '') + '><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
+        '<rect class="tm-frame" x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
         '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (narrow ? 11 : tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
         (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
         (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
@@ -2064,7 +2064,7 @@
       if (best >= 0) { this.idx = best; this.paint(it); }
       else this.move(name === 'up' || name === 'left' ? -1 : 1);
     },
-    press: function () { var el = this.items()[this.idx]; if (el) el.click(); },
+    press: function () { var el = this.items()[this.idx]; if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ },
     back: function () { var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
   };
   // 画面が変わったら最初の項目に合わせる
@@ -2074,6 +2074,10 @@
 
   function input(name) {
     document.body.classList.add('kbd');
+    /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：開いているあいだは A・B（案内は Y も）でとじるだけ。Y（キーは H）で案内を呼ぶ */
+    var lgOv = document.getElementById('lionGuide'); if (lgOv) { if (name === 'a' || name === 'b' || name === 'y') lgOv.click(); return; }
+    var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { if (name === 'a' || name === 'b') tmBig.click(); return; }
+    if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
     if (st.mode === 'play') { if (name === 'a' || name === 'start') speed = 0.25; return; }
     if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) SR.sound.se('tick'); }
     else if (name === 'a') nav.press();
@@ -2087,7 +2091,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a',
-      Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start' };
+      Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start', h: 'y' };
     var n = map[e.key]; if (!n) return;
     e.preventDefault(); input(n);
   });
@@ -2096,7 +2100,7 @@
 
   // ゲームパッド（標準配置：0=A 1=B 2=X 4=L 5=R 9=START 12〜15=十字キー）
   var padPrev = {}, padHold = {}, padWasIdle = true;
-  var padMap = { 0: 'a', 1: 'b', 2: 'x', 4: 'l', 5: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  var padMap = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'l', 5: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   (function poll() {
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     // フィールドのメニュー（?field=1&page=…）は、控え（まだ #battle-overlay として出ていない）の間は読まない（隠れた控えのメニューが、フィールドで押した Start で戦闘を始めていた。2026-11-30）。押し具合だけは覚え、前に出たときに押しっぱなしを「押した」と取りちがえない
