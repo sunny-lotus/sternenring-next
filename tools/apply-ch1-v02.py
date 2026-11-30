@@ -144,11 +144,6 @@ put('story.norn.6b', '路地で見ていた人', [
 put('story.norn.6c-cloth', '路地の盆', [
   {'text': '路地に、木の盆が落ちている。串焼き屋で使っていた盆と同じ形だ。', 'act': [{'emote': 'idea', 'who': 'nacht', 'ms': 2000}]},
 ])
-put('mystery.norn-elze.wrong-hide', '推理：隠れている？', [NS2('隠れただけなら、盆を路地に落としたままにはしないと思う'), VS2('腕をつかまれていた、って話もある')])
-put('mystery.norn-elze.wrong-knight', '推理：騎士が助けた？', [VS2('騎士は男を追っていった。エルゼを連れて戻ったなら、オットーに知らせが来てる')])
-put('mystery.norn-elze.wrong-where', '推理：どこへ？', [N('ヘルガさんは、西門の方と言ってた')])
-put('mystery.norn-elze.missing-tray', '推理：足りない（盆）', [N('まだ、路地を見ていない。エルゼの物が何か残ってないか')])
-put('mystery.norn-elze.missing-merchant', '推理：足りない（荷）', [VS2('男が何者か、まだ分からない。荷車のあたりで、何か騒ぎがなかったか')])
 put('mystery.norn-elze.generic', '推理：足りない', [N('まだ足りない。もう少し話を聞こう')])
 put('mystery.norn-elze.ending', '推理：分かったこと', [NS2('エルゼは、荷を奪った男に人質にされた'), VS2('男は西門から森の道へ。騎士も二人、追っていった'), NS2('オットーに知らせよう')])
 # 3 追跡を託す（キュー194）：盆の確認 → オットー「俺も行く」→ 託す
@@ -293,9 +288,6 @@ put_event('erde-forest-fork', {'id': 'story-erde-trace', 'x': 16, 'y': 24, 'rx':
 put_event('erde-deep', {'id': 'story-erde-deep', 'x': 16, 'y': 3, 'rx': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
   {'when': {'flags': {'story.erde.fought': True, 'story.erde.deep': False}}, 'dialogue': 'story.erde.4', 'set': {'flags': {'story.erde.deep': True}}, 'mark': True},
   {}]})
-put_event('erde-deep', {'id': 'story-erde-catch', 'x': 12, 'y': 12, 'rx': 6, 'ry': 1, 'trigger': 'step', 'note': NOTE, 'pages': [
-  {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'mark': True},
-  {}]})
 print('explore ok')
 
 # 5 決戦（2026-12-01 キュー197）：⑤ 追いつく のあと、そのまま決戦の会話 → ボス戦（今ある「加入期ボス」boss を仮に置く。仕組み・数値は変えない）→ 勝ったら戦闘後の場面（騎士への引き渡し）。
@@ -367,11 +359,6 @@ L_['story.erde.5']['title'] = '追いつく・決戦'
 del L_['story.erde.6']
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 
-BOSS = {'id': 'erde-boss', 'battle': 'ch1man', 'win': {'story.erde.won': True}, 'after': 'story.erde.7'}
-put_event('erde-deep', {'id': 'story-erde-catch', 'x': 12, 'y': 12, 'rx': 6, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
-  {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS, 'mark': True},
-  {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS, 'mark': True},
-  {}]})
 print('showdown ok')
 # 森の奥の戦いの背景：地図の名前（erde-deep）に forest が入っていないので、町の背景になっていた。森の背景を指定（2026-12-01 キュー197 の確認で）
 for mapname in ('erde-deep',):
@@ -494,8 +481,6 @@ open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=F
 Q = json.load(open(qp, encoding='utf-8'))
 TXT = {
   'story.norn.asked': ('オットーの店へ戻る', 'エルゼが、盆を置きに行ったきり戻っていないと聞いた。'),
-  'story.norn.witness': ('町の人に、エルゼの行方を聞く', '路地で、男が盆を持った人の腕をつかんだと聞いた。'),
-  'story.norn.cloth': ('路地を調べる', '路地で、串焼き屋の盆を見つけた。'),
   'story.norn.chase': ('推理の手帳で考えて、オットーに知らせる', 'エルゼは人質に。オットーに追跡を託された。'),
 }
 for s in Q['main']['steps']:
@@ -513,8 +498,6 @@ for c in M['cases']:
     if c['id'] == 'norn-elze': c['answerWhenReady'] = True
 open(mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(M, ensure_ascii=False, indent=2) + '\n')
 D = json.load(open(dp, encoding='utf-8'))
-D['lines']['mystery.norn-elze.wrong-hide']['lines'] = [VS2('ヘルガさんは、盆を持った人が腕をつかまれて連れていかれたのを見てる'), NS2('盆は、その路地に落ちてた。……自分で隠れたんじゃない')]
-D['lines']['mystery.norn-elze.wrong-knight']['lines'] = [NS2('騎士は男を追っていった、とヘルガさんは言ってた'), VS2('エルゼを助けた、とは誰も言ってないな')]
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 I = json.load(open(ip, encoding='utf-8'))
 for e in I.get('events') or []:
@@ -598,12 +581,6 @@ k6a = next(i for i, p in enumerate(ot['pages']) if p.get('dialogue') == 'story.n
 ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'story.norn.cloth': True, 'mys.norn-elze.clue.tray': False, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.6c-tray', 'set': {'flags': {'mys.norn-elze.clue.tray': True}}, 'mark': True})
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 
-Q = json.load(open(qp, encoding='utf-8'))
-for s in Q['main']['steps']:
-    if s['flag'] == 'story.norn.witness': s['goal'], s['done'] = '町の人に、エルゼの行方を聞く', '荷袋を持った男が、盆を持った人を盾にしたと聞いた。'
-    if s['flag'] == 'story.norn.cloth': s['goal'], s['done'] = '路地を調べる', '路地で盆を拾った。'
-    if s['flag'] == 'story.norn.chase': s['goal'], s['done'] = '盆をオットーに確かめ、推理の手帳で考える', 'エルゼは人質に。オットーに追跡を託された。'
-open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
 print('rework ok')
 # 決戦の相手は ch1man（美術室の男の絵 sr-ch1man。数値は加入期ボスと同じ。2026-12-01 ART-CH1-MAN-BATTLE-20261201 の組みこみ）
 # シナリオ室 STORY-CH1-STRUCTURE-NOTE revision7（2026-12-01）：
