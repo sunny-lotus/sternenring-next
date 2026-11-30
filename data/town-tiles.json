@@ -2,77 +2,97 @@
   "format": "sternenring-next-town-tiles",
   "version": 1,
   "status": "provisional",
-  "note": "町の地図の絵（区画のページを、建物をたたんで真上から撮ったもの。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す",
+  "note": "町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す",
   "tiles": {
     "norn-east-street": {
       "image": "assets/maps/town/norn-east-street.webp",
       "w": 420,
-      "h": 140,
+      "h": 262,
       "mw": 48,
-      "mh": 16
+      "mh": 16,
+      "vw": 48.64,
+      "vh": 30.4
     },
     "norn-inn-street": {
       "image": "assets/maps/town/norn-inn-street.webp",
       "w": 420,
-      "h": 172,
+      "h": 262,
       "mw": 44,
-      "mh": 18
+      "mh": 18,
+      "vw": 44.64,
+      "vh": 27.9
     },
     "norn-kingsroad": {
       "image": "assets/maps/town/norn-kingsroad.webp",
       "w": 420,
-      "h": 336,
+      "h": 262,
       "mw": 40,
-      "mh": 32
+      "mh": 32,
+      "vw": 51.84,
+      "vh": 32.4
     },
     "norn-ne": {
       "image": "assets/maps/town/norn-ne.webp",
       "w": 420,
-      "h": 153,
+      "h": 262,
       "mw": 44,
-      "mh": 16
+      "mh": 16,
+      "vw": 44.64,
+      "vh": 27.9
     },
     "norn-north-gate": {
       "image": "assets/maps/town/norn-north-gate.webp",
       "w": 420,
-      "h": 176,
+      "h": 262,
       "mw": 38,
-      "mh": 16
+      "mh": 16,
+      "vw": 38.64,
+      "vh": 24.15
     },
     "norn-nw": {
       "image": "assets/maps/town/norn-nw.webp",
       "w": 420,
-      "h": 153,
+      "h": 262,
       "mw": 44,
-      "mh": 16
+      "mh": 16,
+      "vw": 44.64,
+      "vh": 27.9
     },
     "norn-se": {
       "image": "assets/maps/town/norn-se.webp",
       "w": 420,
-      "h": 152,
+      "h": 262,
       "mw": 44,
-      "mh": 16
+      "mh": 16,
+      "vw": 44.64,
+      "vh": 27.9
     },
     "norn-south-street": {
       "image": "assets/maps/town/norn-south-street.webp",
-      "w": 390,
-      "h": 420,
+      "w": 420,
+      "h": 262,
       "mw": 26,
-      "mh": 28
+      "mh": 28,
+      "vw": 45.44,
+      "vh": 28.4
     },
     "norn-square": {
       "image": "assets/maps/town/norn-square.webp",
       "w": 420,
-      "h": 299,
+      "h": 262,
       "mw": 42,
-      "mh": 30
+      "mh": 30,
+      "vw": 48.64,
+      "vh": 30.4
     },
     "norn-west-street": {
       "image": "assets/maps/town/norn-west-street.webp",
       "w": 420,
-      "h": 153,
+      "h": 262,
       "mw": 44,
-      "mh": 16
+      "mh": 16,
+      "vw": 44.64,
+      "vh": 27.9
     }
   }
 }

@@ -2797,7 +2797,8 @@ export function createThreeStage(canvasEl, assets) {
         eye = we.lerp(eye, zoom); look.copy(wl.lerp(look, zoom));
       }
       if (SHOT && pages) { // 真上から、ページいっぱいに
-        const th = Math.tan(fov * Math.PI / 360), D = Math.max((W / 2 + (SHOT.margin ?? 0.4)) / (th * camera.aspect), (H / 2 + (SHOT.margin ?? 0.4)) / th);
+        const sw = SHOT.book ? BW : W, sh = SHOT.book ? BH : H; // book：本の見開き全体（どの場所も同じ縦横比 1.6。紙の余白ごと）。なければ歩ける広さだけ
+        const th = Math.tan(fov * Math.PI / 360), D = Math.max((sw / 2 + (SHOT.margin ?? 0.4)) / (th * camera.aspect), (sh / 2 + (SHOT.margin ?? 0.4)) / th);
         look.set(W / 2, 0, H / 2); eye = new THREE.Vector3(W / 2, D, H / 2 + 0.001); wideD = D;
       }
       // ブックヌックに入る：外では入口の暗がりへ寄って暗くなり、中では遠く（本棚の前）から額縁の中へ寄る

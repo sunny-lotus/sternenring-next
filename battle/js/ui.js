@@ -668,11 +668,10 @@
     var T = null; try { T = (parent && parent.SR_TOWN_MAP) ? parent.SR_TOWN_MAP() : null; } catch (e) { T = null; }
     if (!T || !T.cells || !T.cells.length) { box.innerHTML = '<p>地図は、まだ描かれていない。</p>'; return; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    /* 枠の大きさ（2026-11-30 サニー「本のページの縦横比と同じサイズの枠にして」）：区画ごとに、その場所のページ（マスの数 mw×mh）と同じ縦横比・同じ縮尺の枠にする。
-       列の幅＝その列でいちばん広い枠、段の高さ＝その段でいちばん高い枠にそろえ、枠はマスのまん中に置く。絵の下に名前の帯（LB）を足す */
+    /* 枠の大きさ（2026-11-30 サニー「本のページの縦横比と同じサイズの枠にして」）：どの区画も、本の見開きと同じ縦横比（1.6：1）の同じ大きさの枠。絵の下に名前の帯（LB）を足す */
     var S = 4, LB = 22, GX = 28, GY = 16, PAD = 132, xs = T.cells.map(function (c) { return c.x; }), ys = T.cells.map(function (c) { return c.y; });
     var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys);
-    var sizeOf = function (c) { var t = (T.tiles || {})[c.id]; return t && t.mw ? { w: t.mw * S, h: t.mh * S + LB } : { w: 44 * S, h: 16 * S + LB }; };
+    var sizeOf = function () { return { w: 44 * S, h: 44 * S / 1.6 + LB }; }; /* どの区画も同じ枠：本の見開きの縦横比（1.6：1）。絵は見開き全体（紙の余白ごと） */
     var colW = {}, rowH = {}; T.cells.forEach(function (c) { var z = sizeOf(c); colW[c.x] = Math.max(colW[c.x] || 0, z.w); rowH[c.y] = Math.max(rowH[c.y] || 0, z.h); });
     var colX = {}, rowY = {}, cx = PAD, cy = 18, i;
     for (i = x0; i <= x1; i++) { colX[i] = cx; cx += (colW[i] || 44 * S) + GX; }
@@ -693,12 +692,14 @@
       if (tile) pic = '<clipPath id="tmc-' + c.id + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9"/></clipPath>' +
         '<g clip-path="url(#tmc-' + c.id + ')"><image href="../' + tile.image + '" x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + (CH - LB) + '" preserveAspectRatio="xMidYMid slice"/>' +
         '<rect x="' + p.x + '" y="' + (p.y + CH - LB) + '" width="' + CW + '" height="' + LB + '" fill="' + (here ? '#fbe9b0' : '#fbf3de') + '"/></g>';
+      /* 赤い点：区画の中の割合（u,v）を、見開きの絵の上の位置に直す（区画は絵のまん中） */
+      var su = 0.5, sv = 0.5; if (here && T.spot) { su = tile && tile.vw ? 0.5 + (T.spot.u - 0.5) * tile.mw / tile.vw : T.spot.u; sv = tile && tile.vh ? 0.5 + (T.spot.v - 0.5) * tile.mh / tile.vh : T.spot.v; }
       var ty = tile ? p.y + CH - 6 : p.y + CH / 2 + (here ? 2 : 6), narrow = CW < 150;
       return '<g class="tm-cell' + (here ? ' here' : '') + '"><rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="' + (out ? '#e6dcc0' : '#fbf3de') + '"/>' + pic +
         '<rect x="' + p.x + '" y="' + p.y + '" width="' + CW + '" height="' + CH + '" rx="9" fill="none" stroke="' + (here ? '#d9a441' : '#8a6a3e') + '" stroke-width="' + (here ? 4 : 1.5) + '"/>' +
         '<text x="' + (p.x + (here && tile ? 8 : CW / 2)) + '" y="' + ty + '" font-size="' + (narrow ? 11 : tile ? 13 : 15) + '" font-weight="700" text-anchor="' + (here && tile ? 'start' : 'middle') + '" fill="#3a2a1c" font-family="\'Shippori Mincho B1\',serif">' + esc(c.title) + '</text>' +
         (here ? '<text x="' + (tile ? p.x + CW - 8 : p.x + CW / 2) + '" y="' + (tile ? ty : p.y + CH / 2 + 22) + '" font-size="11.5" font-weight="700" text-anchor="' + (tile ? 'end' : 'middle') + '" fill="#b8322a">いまここ</text>' : '') +
-        (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + T.spot.u * CW) + '" cy="' + (p.y + T.spot.v * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + T.spot.u * CW) + '" cy="' + (p.y + T.spot.v * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
+        (here && T.spot ? '<g class="tm-spot"><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="9" fill="rgba(184,50,42,.28)"/><circle cx="' + (p.x + su * CW) + '" cy="' + (p.y + sv * (CH - LB)) + '" r="4.5" fill="#d8362c" stroke="#fff8ef" stroke-width="1.6"/></g>' : '') +   /* いま立っている所の赤い点（2026-11-30） */
         (icons && tile ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     box.innerHTML = '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
       '<p class="tm-note">' + (T.inTown ? '' : 'いまは町の外にいる。') + '金の羽根ペン＝メインクエスト、白い羽根ペン＝サブクエストの相手がいる所。</p>';
