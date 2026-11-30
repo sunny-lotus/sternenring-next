@@ -162,7 +162,7 @@
       "rx": 2,
       "ry": 1,
       "trigger": "step",
-      "note": "第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）",
+      "note": "第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）。決戦は今ある「加入期ボス」（boss）を仮に",
       "pages": [
         {
           "when": {
@@ -176,6 +176,32 @@
             "flags": {
               "story.erde.caught": true
             }
+          },
+          "fight": {
+            "id": "erde-boss",
+            "battle": "boss",
+            "win": {
+              "story.erde.won": true
+            },
+            "after": "story.erde.7"
+          },
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
+              "story.erde.caught": true,
+              "story.erde.won": false
+            }
+          },
+          "dialogue": "story.erde.6b",
+          "fight": {
+            "id": "erde-boss",
+            "battle": "boss",
+            "win": {
+              "story.erde.won": true
+            },
+            "after": "story.erde.7"
           },
           "mark": true
         },
@@ -3710,5 +3736,6 @@
       "swarm"
     ],
     "note": "エルデ森林：道（roads）の外だけ。8歩をこえたら1歩ごとに8%（2026-11-26 サニー「エンカウントりつは戻していいや　道はエンカウントしないから」で元の率に。2026-11-26 サニー「道を外れるとモンスターをランダムエンカウントするということの駆け引き」）"
-  }
+  },
+  "battlePlace": "forest"
 }

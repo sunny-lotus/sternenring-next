@@ -664,4 +664,10 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   assert.ok(field.dev.warpTo('erde-deep', 17, 25, 'down')); run(field, input, 1200);
   tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
   assert.equal(record.flags['story.erde.caught'], true);
+  /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
+  assert.equal(field.state.battle?.battle, 'boss');
+  field.endBattle('escape'); assert.equal(field.state.message, null);
+  tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.6b'); assert.equal(field.state.battle?.battle, 'boss');
+  field.endBattle('win'); assert.equal(record.flags['story.erde.won'], true); assert.equal(said(), 'story.erde.7');
+  tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), null, '勝ったあとは、もう戦いにならない');
 });

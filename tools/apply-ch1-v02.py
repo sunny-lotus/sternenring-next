@@ -297,3 +297,84 @@ put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry
   {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'mark': True},
   {}]})
 print('explore ok')
+
+# 5 決戦（2026-12-01 キュー197）：⑤ 追いつく のあと、そのまま決戦の会話 → ボス戦（今ある「加入期ボス」boss を仮に置く。仕組み・数値は変えない）→ 勝ったら戦闘後の場面（騎士への引き渡し）。
+# ボス戦の操作・敵の仕様・エルゼをかばう演出は v02 で未決（GPT との戦いの相談が続いている）。負け・逃げなら、もう一度その場所を踏むと戦い直せる。
+D = json.load(open(dp, encoding='utf-8'))
+L_ = D['lines']
+def put5(k, title, lines): L_[k] = {'scene': k, 'title': title, 'status': 'provisional', 'source': SRC + '（5 決戦。戦いの種類は Claude の仮）', 'lines': lines}
+NS5 = lambda t: {'who': 'ナハト', 'actor': 'nacht', 'face': 'serious', 'text': t}
+VS5 = lambda t: {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': t}
+MAN = lambda t: {'who': '男', 'text': t}
+ELZE = lambda t: {'who': 'エルゼ', 'text': t}
+KN = lambda t: {'who': '騎士', 'text': t}
+put5('story.erde.6', '決戦', [
+  VS5('ナハトが目を引いてくれ。俺がエルゼを'),
+  NS5('頼む'),
+  'ヴォルトが木々の陰を回る。ナハトは、男から見える場所へ出る。',
+  N('探したよ'),
+  '男が振り向き、エルゼの腕をつかむ。',
+  MAN('止まれ！'),
+  'ナハトは足を止める。',
+  N('その子を迎えに来た'),
+  MAN('騎士の仲間か？'),
+  N('串焼き屋の客'),
+  MAN('ふざけるな！'),
+  N('さっきまで、一緒に食べてたんだよ'),
+  'エルゼがナハトを見る。声を出しかけ、口を閉じる。',
+  MAN('近づけば、こいつがどうなるか――'),
+  NS5('分かった。ここにいる'),
+  'ナハトは、刀へ伸ばしかけていた手を離す。',
+  N('でも、その荷物まで抱えて逃げるのは無理だろ'),
+  '男の視線が足元の荷へ落ちる。その隙に、ヴォルトがエルゼへ手を伸ばす。',
+  VS5('エルゼ、こっち！'),
+  'エルゼが身を引く。男がつかみ直そうとした瞬間、ナハトが踏み込み、短刀を持つ腕を弾いて二人の間へ入る。ヴォルトはエルゼと後ろへ下がった。',
+  MAN('この……！'),
+  '男が武器を構え直す。ナハトは刀を抜く。',
+  NS5('ヴォルト、頼んだ'),
+  VS5('分かってる！'),
+])
+put5('story.erde.6b', '決戦（もう一度）', [
+  '男は、まだ武器を構えている。',
+  NS5('ヴォルト、頼んだ'),
+  VS5('分かってる！'),
+])
+put5('story.erde.7', '戦闘後', [
+  '男の武器が地面へ落ちる。拾おうとした手の先へ、ナハトが刃を向ける。',
+  NS5('もうやめよう'),
+  '男は手を引っ込める。ナハトが男を見張る間に、ヴォルトがエルゼへ向き直る。',
+  V('怪我は？'),
+  ELZE('……大丈夫。腕が、少し痛いだけ'),
+  'ヴォルトが手を差し出す。エルゼは手を借りて立つが、膝が揺れる。',
+  V('急がなくていい'),
+  'エルゼはうなずき、息を吐く。',
+  ELZE('オットーさんは？'),
+  N('店で待ってる'),
+  ELZE('怒ってるかな'),
+  N('まずは顔を見せよう。話は、それから'),
+  '遠くで人を呼ぶ声がする。道を引き返してきた騎士たちの声。',
+  V('こっちだ！'),
+  '騎士二人が現れ、男と取り戻された荷を見て足を止める。',
+  KN('無事だったか'),
+  'エルゼが小さくうなずく。一人が男を引き受け、もう一人が周囲を確かめる。',
+  KN('助かった。ここからは我々が'),
+  'ナハトがエルゼたちの方へ戻る。',
+  Ns('帰ろうか'),
+])
+# ⑤ 追いつく の言葉のあと、続けて決戦の言葉（二つの会話を一つにつなぐ：追いつく→決戦が途切れない）
+L_['story.erde.5']['lines'] = [x for x in L_['story.erde.5']['lines']] + [x for x in L_['story.erde.6']['lines']]
+L_['story.erde.5']['title'] = '追いつく・決戦'
+del L_['story.erde.6']
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+
+BOSS = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7'}
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
+  {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS, 'mark': True},
+  {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS, 'mark': True},
+  {}]})
+print('showdown ok')
+# 森の奥の戦いの背景：地図の名前（erde-deep）に forest が入っていないので、町の背景になっていた。森の背景を指定（2026-12-01 キュー197 の確認で）
+for mapname in ('erde-deep',):
+    mp6 = os.path.join(ROOT, 'data', 'maps', mapname + '.json'); M6 = json.load(open(mp6, encoding='utf-8'))
+    M6['battlePlace'] = 'forest'
+    open(mp6, 'w', encoding='utf-8', newline='\n').write(json.dumps(M6, ensure_ascii=False, indent=2) + '\n')
