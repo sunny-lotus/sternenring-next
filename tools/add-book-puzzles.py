@@ -125,6 +125,28 @@ cats = {
   'skill': {'id': 'preview_discrepancy', 'name': '食いちがいの心得（仮）', 'learning': '話が合わないときは、一つずつ外して確かめる。'},
   'keywords': ['しっぽが長', '折れていた', '鈴', 'しま模様', 'くもったガラス越し'],
 }
+# 美術・演出室の場面の絵（2026-11-30 仕分け帳 ART-BOOK-SORTING・帽子帳 ART-BOOK-HATS-CATS。観察帳と同じ形の位置表）：
+# 絵の特徴が問題の表と合うか確かめてから、場面（webp）・拡大（webp）・触れる範囲を本に付ける。依頼の人（clerk など keeper 以外の名前）は keeper として扱う
+def attach_art(bk, folder, slug):
+    art = os.path.join(os.environ.get('USERPROFILE', 'C:/Users/takhy'), 'OneDrive', 'ドキュメント', 'ChatGPT', '物語', 'production', 'claude', 'pixel', '元絵', folder)
+    if not os.path.exists(os.path.join(art, '位置表.json')): return
+    from PIL import Image
+    T = json.load(open(os.path.join(art, '位置表.json'), encoding='utf-8'))
+    out_dir = os.path.join(ROOT, 'assets', 'books', slug); os.makedirs(out_dir, exist_ok=True)
+    Image.open(os.path.join(art, T['scene'])).convert('RGB').save(os.path.join(out_dir, 'scene.webp'), quality=86, method=6)
+    objs = {}
+    for k in T['keys']:
+        o = next(x for x in bk['objects'] if x['id'] == k['id'])
+        for f, v in k['feature'].items(): assert o.get(f) == v, '絵と問題がちがう %s %s' % (k['id'], f)
+        det = None
+        if k.get('detailFile') and os.path.exists(os.path.join(art, k['detailFile'])):
+            Image.open(os.path.join(art, k['detailFile'])).convert('RGBA').save(os.path.join(out_dir, k['id'] + '.webp'), quality=88, method=6, exact=True); det = 'assets/books/%s/%s.webp' % (slug, k['id'])
+        objs[k['id']] = {'rect': k['touchRect'], **({'detail': det} if det else {})}
+    wit = {w['id'] for w in bk['witnesses']}
+    bk['scene'] = {'image': 'assets/books/%s/scene.webp' % slug, 'w': T['width'], 'h': T['height'], 'source': 'pixel/元絵/%s（位置表.json）' % folder,
+                   'people': {(p['id'] if p['id'] in wit else 'keeper'): p['touchRect'] for p in T['persons']}, 'objects': objs}
+attach_art(sorting, '本の謎_仕分け帳_v01', 'sorting')
+attach_art(hats, '本の謎_帽子帳_v01', 'hats')
 out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats, cats]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))

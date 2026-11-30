@@ -80,7 +80,7 @@ export function createBookPuzzle({ books, record, field, onChange }) {
   /** 本物の場面の絵（美術・演出室の絵と位置表）：絵をページに貼り、位置表の触れる範囲を重ねる。名札・番号は字で重ねる（絵には焼きこまない） */
   function artScene() {
     const S = cur.scene, s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
-    const names = /** @type {Record<string, string>} */ ({ keeper: cur.opening.who, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => [w.id, w.who])) });
+    const names = /** @type {Record<string, string>} */ ({ keeper: cur.opening.who, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => [w.id, w.tag || w.who])) }); /* 名札は短い呼び名があればそれ（となりと重ならないように） */
     const tag = (/** @type {number} */ cx, /** @type {number} */ y, /** @type {string} */ t) => { const w = t.length * 30 + 26; return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="40" rx="8" fill="rgba(255,250,240,.92)" stroke="#7a5a36" stroke-width="2"/><text x="${cx}" y="${y + 29}" font-size="28" text-anchor="middle" fill="#3a2c1e">${esc(t)}</text>`; };
     const ppl = Object.entries(S.people).map(([id, r]) => { const [x, y, w, h] = /** @type {number[]} */ (r); const done = heard.has(id); return `<g class="hit" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/>${tag(x + w / 2, y + h - 48, names[id] + (done ? '・済' : ''))}</g>`; }).join('');
     const objs = cur.objects.map((/** @type {any} */ o) => { const r = S.objects[o.id]?.rect; if (!r) return ''; const [x, y, w, h] = r; const on = sel === o.id && !s.solved;

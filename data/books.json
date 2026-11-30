@@ -338,7 +338,95 @@
         "折れて",
         "折れている",
         "十字"
-      ]
+      ],
+      "scene": {
+        "image": "assets/books/sorting/scene.webp",
+        "w": 1200,
+        "h": 900,
+        "source": "pixel/元絵/本の謎_仕分け帳_v01（位置表.json）",
+        "people": {
+          "w1": [
+            40,
+            120,
+            225,
+            335
+          ],
+          "keeper": [
+            280,
+            55,
+            320,
+            400
+          ],
+          "w2": [
+            615,
+            70,
+            265,
+            385
+          ],
+          "w3": [
+            890,
+            60,
+            290,
+            395
+          ]
+        },
+        "objects": {
+          "l1": {
+            "rect": [
+              24,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l1.webp"
+          },
+          "l2": {
+            "rect": [
+              216,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l2.webp"
+          },
+          "l3": {
+            "rect": [
+              408,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l3.webp"
+          },
+          "l4": {
+            "rect": [
+              600,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l4.webp"
+          },
+          "l5": {
+            "rect": [
+              792,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l5.webp"
+          },
+          "l6": {
+            "rect": [
+              984,
+              598,
+              192,
+              150
+            ],
+            "detail": "assets/books/sorting/l6.webp"
+          }
+        }
+      }
     },
     {
       "id": "hats",
@@ -466,7 +554,95 @@
         "羽根は",
         "ついていなかった",
         "花の刺しゅう"
-      ]
+      ],
+      "scene": {
+        "image": "assets/books/hats/scene.webp",
+        "w": 1200,
+        "h": 900,
+        "source": "pixel/元絵/本の謎_帽子帳_v01（位置表.json）",
+        "people": {
+          "w1": [
+            60,
+            115,
+            215,
+            300
+          ],
+          "keeper": [
+            450,
+            60,
+            350,
+            390
+          ],
+          "w2": [
+            850,
+            60,
+            320,
+            390
+          ],
+          "w3": [
+            285,
+            280,
+            160,
+            165
+          ]
+        },
+        "objects": {
+          "h1": {
+            "rect": [
+              24,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h1.webp"
+          },
+          "h2": {
+            "rect": [
+              216,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h2.webp"
+          },
+          "h3": {
+            "rect": [
+              408,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h3.webp"
+          },
+          "h4": {
+            "rect": [
+              600,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h4.webp"
+          },
+          "h5": {
+            "rect": [
+              792,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h5.webp"
+          },
+          "h6": {
+            "rect": [
+              984,
+              560,
+              192,
+              205
+            ],
+            "detail": "assets/books/hats/h6.webp"
+          }
+        }
+      }
     },
     {
       "id": "cats",
