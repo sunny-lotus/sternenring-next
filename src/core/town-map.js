@@ -30,8 +30,9 @@ export function outsideOf(maps, id) {
  * @param {{ center: string, prefix?: string }} o center：まん中に置く区画。prefix：町の区画の id の頭（これで始まる外の地図だけ並べる）
  * @returns {{ cells: { id: string, title: string, x: number, y: number }[], links: [string, string][], gates: { from: string, side: string, to: string, title: string }[] }}
  */
-export function townLayout(maps, { center, prefix = '' }) {
-  const inTown = (/** @type {string} */ id) => isOut(maps[id]) && id.startsWith(prefix);
+export function townLayout(maps, { center, prefix = '', exclude = /** @type {string[]} */ ([]) }) {
+  /* exclude：同じ頭の名前でも、町の壁の外の区画（東門の外の王道）は町のマス目に入れず、門の出口として出す（2026-11-30 サニー「北東と南東の右がない」） */
+  const inTown = (/** @type {string} */ id) => isOut(maps[id]) && id.startsWith(prefix) && !exclude.some((x) => id.startsWith(x));
   /** @type {Map<string, number[]>} */ const pos = new Map([[center, [0, 0]]]);
   const taken = () => new Set([...pos.values()].map((p) => p.join(',')));
   // その区画から見た、となりの区画の向き（自分の出口の辺）

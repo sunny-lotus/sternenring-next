@@ -25,3 +25,15 @@ test('店（shop）を持つのは、店の人のページだけ（町の人に�
   for (const [id, m] of Object.entries(d.maps)) for (const n of [...(m.npcs || []), ...(m.events || [])]) for (const p of n.pages || []) if (p.shop) shops.push(id + ':' + n.id);
   assert.deepEqual(shops, ['norn-room-ea-04:life-keeper-berta']);
 });
+
+test('カウンターごしに話せる：ベルタの前のカウンター（通れないマス）の手前から、上を向いて話しかけられる。何もない床の先の人とは話さない', () => {
+  const d = loadAll(), record = createRecord(), field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
+  const input = new InputState({ buffer: d.world.inputBuffer });
+  assert.ok(field.dev.warpTo('norn-room-ea-04', 3, 5, 'up')); for (let i = 0; i < 240; i++) field.update(50, input);
+  input.pressAction(); field.update(16, input);
+  assert.equal(field.state.message?.event, 'npc:life-keeper-berta', 'カウンター（3,4）ごしに（3,3）のベルタ');
+  field.closeMessage();
+  assert.ok(field.dev.warpTo('norn-room-ea-04', 3, 6, 'up')); for (let i = 0; i < 240; i++) field.update(50, input);
+  input.pressAction(); field.update(16, input);
+  assert.equal(field.state.message, null, '二マス先（間に床）では話さない');
+});

@@ -76,9 +76,10 @@ async function boot() {
   /* 町の地図（メニューの「地図」のページが読む。2026-11-30 サニー「地図を作成したい」）：区画の並び・いまいる区画・区画ごとのしるしの数（金＝メイン、白＝サブ） */
   /* 地方ごとの地図（2026-11-30 サニー「地図いい感じ他の場所もお願い」）：地方＝まん中の区画と、区画の id の頭。並びは出入口のつながりから作る（town-map.js）。
      地方の名前は、いまある地図の名前から取っただけ（正本の地名を決めるものではない）。地図のページは、ふだんはいまいる地方を出し、行ったことのある地方へ切りかえられる */
-  const REGIONS = [{ id: 'norn', name: 'ノルン', center: 'norn-square', prefix: 'norn-' }, { id: 'erde', name: 'エルデ森林', center: 'erde-forest-fork', prefix: 'erde-' }];
+  /* 東門の外の王道は、町（壁の内）のマス目からはずし、別の地方として持つ。町の地図では東門からの出口（→）で出る（2026-11-30 サニー「マップ的に北東と南東の右がない」） */
+  const REGIONS = [{ id: 'norn', name: 'ノルン', center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] }, { id: 'erde', name: 'エルデ森林', center: 'erde-forest-fork', prefix: 'erde-' }, { id: 'kingsroad', name: '王道', center: 'norn-kingsroad', prefix: 'norn-kingsroad' }];
   const townCache = /** @type {Record<string, any>} */ ({});
-  const regionLayout = (/** @type {any} */ r) => townCache[r.id] || (townCache[r.id] = townLayout(d.maps, { center: r.center, prefix: r.prefix }));
+  const regionLayout = (/** @type {any} */ r) => townCache[r.id] || (townCache[r.id] = townLayout(d.maps, { center: r.center, prefix: r.prefix, exclude: r.exclude }));
   /** その区画がある地方 @param {string|null} id */
   const regionOf = (id) => REGIONS.find((r) => regionLayout(r).cells.some((/** @type {any} */ c) => c.id === id)) || null;
   /** @param {string} [want] 見たい地方の id（無ければ、いまいる地方。どこでもなければノルン） */
@@ -721,15 +722,17 @@ async function boot() {
     /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.classList.add('ready'); fr.contentWindow?.focus(); });
   };
-  $('status-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('status-toggle')).blur(); openStatus(); });
-  $('menu-btn').addEventListener('click', () => { /** @type {HTMLElement} */ ($('menu-btn')).blur(); openStatus(); }); // 親指の届く所のメニュー（スマホ）
+  /* メニューは、どの開き方でも紙をめくって開く（2026-11-30 サニー「タブで開くと表紙が出てくるけれどなくして、めくる感じに他のと同じように」）。表紙（putCover）は出さない */
+  const menuOpen = () => { if (!statusUi && !battleUi && !field.state.message) curlOpen(); };
+  $('status-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('status-toggle')).blur(); menuOpen(); });
+  $('menu-btn').addEventListener('click', () => { /** @type {HTMLElement} */ ($('menu-btn')).blur(); menuOpen(); }); // 親指の届く所のメニュー（スマホ）
   // パソコンは Tab でもメニューを開く・閉じる（2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」）。M でも開く。メニューの中で押した Tab・M は、メニューの側から閉じる合図が来る
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else if (!battleUi && !field.state.message) { if (/** @type {any} */ (e).srPad) curlOpen(); else openStatus(); } return; } // コントローラーの Start は、指でめくるのと同じ紙めくりで開く（2026-11-30 サニー「コントローラーでメニューを開くと見え方が違う、めくるようにして欲しい」）
-    if (e.key === 'm' || e.key === 'M') openStatus();
+    if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else menuOpen(); return; } // コントローラーの Start は、指でめくるのと同じ紙めくりで開く（2026-11-30 サニー「コントローラーでメニューを開くと見え方が違う、めくるようにして欲しい」）
+    if (e.key === 'm' || e.key === 'M') menuOpen();
     /* V（コントローラーの Select）：地図を開く（2026-11-30 サニー「セレクトボタンでマップにしよう」）。メニューが開いていれば地図のページへ */
-    if ((e.key === 'v' || e.key === 'V') && !battleUi && !field.state.message) { if (statusUi) goMenuPage('map'); else { openStatus(); const box = statusUi; if (box) { if (box.classList.contains('ready')) setTimeout(() => goMenuPage('map'), 0); else box.dataset.start = 'map'; } } }
+    if ((e.key === 'v' || e.key === 'V') && !battleUi && !field.state.message) { if (statusUi) goMenuPage('map'); else { curlOpen(); const box = statusUi; if (box) { if (box.classList.contains('ready')) setTimeout(() => goMenuPage('map'), 0); else box.dataset.start = 'map'; } } }
   });
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」
   /** メニューの中のページへ移る（メニューのボタンを押したのと同じ） @param {string} page */

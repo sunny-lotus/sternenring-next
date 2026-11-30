@@ -152,7 +152,7 @@ export function createField(data) {
   function examine() {
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], rec = data.record;
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine');
-    const npc = npcAt(p.x + dx, p.y + dy), wk = npc ? null : walkerNear(p.x + dx, p.y + dy), st = npc || wk ? null : seatedAt(p.x + dx, p.y + dy);
+    const npc = npcAt(p.x + dx, p.y + dy) || overCounter(p, dx, dy), wk = npc ? null : walkerNear(p.x + dx, p.y + dy), st = npc || wk ? null : seatedAt(p.x + dx, p.y + dy);
     const ev = (npc && npc.pages ? { id: 'npc:' + npc.id, pages: npc.pages } : null) || (wk && wk.pages ? { id: wk.id, pages: wk.pages } : null) || (st && st.pages ? { id: 'seat:' + Math.floor(st.x) + ',' + Math.floor(st.y ?? st.z), pages: st.pages } : null) || list.find((/** @type {any} */ e) => e.x === p.x + dx && e.y === p.y + dy) || list.find((/** @type {any} */ e) => e.x === p.x && e.y === p.y);
     if (!ev || !rec) return false;
     // party のあるページ（立ち絵の会話など）は、その仲間がみんな隊列にいるときだけ
@@ -180,9 +180,15 @@ export function createField(data) {
   function facing() {
     if (state.message || state.leaving || state.battle) return null;
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
-    if (npcAt(fx, fy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
+    if (npcAt(fx, fy)?.pages || overCounter(p, dx, dy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
     return list.some((/** @type {any} */ e) => (e.x === fx && e.y === fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
+  }
+  /** カウンター・机ごしに話す（2026-11-30 サニー「カウンター越しに話せるように」）：目の前のマスが通れない（カウンターなど）で人がいなければ、その一つ先の人 */
+  function overCounter(/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) {
+    const fx = p.x + dx, fy = p.y + dy;
+    if (queries[state.mapId].passable(fx, fy) || npcAt(fx, fy)) return null;
+    const far = npcAt(fx + dx, fy + dy); return far?.pages ? far : null;
   }
   /** 言葉を閉じる（画面の係が呼ぶ） */
   function closeMessage() { const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; } // 会話が終わったら、演出で出した人や敵も消す

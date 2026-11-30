@@ -19,6 +19,15 @@ test('ノルンの9つの区画が、ぶつからずに 3×3 に並ぶ（中央�
   assert.ok(L.gates.some((g) => g.from === 'norn-west-street' && g.side === 'W'), '西門の外への出口');
 });
 
+test('東門の外の王道は、町のマス目に入れず、商店通りと東門から東への出口にする（2026-11-30 サニー「北東と南東の右がない」）', () => {
+  const L = townLayout(d.maps, { center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] });
+  assert.equal(L.cells.length, 9); assert.ok(!L.cells.some((c) => c.id.startsWith('norn-kingsroad')));
+  assert.ok(Math.max(...L.cells.map((c) => c.x)) === 1, '東のはしは北東・商店通り・南東の列');
+  assert.ok(L.gates.some((g) => g.from === 'norn-east-street' && g.to === 'norn-kingsroad' && g.side === 'E'), '東門の外への出口');
+  const K = townLayout(d.maps, { center: 'norn-kingsroad', prefix: 'norn-kingsroad' });
+  assert.deepEqual(K.cells.map((c) => c.id), ['norn-kingsroad']); assert.ok(K.gates.some((g) => g.to === 'norn-east-street'), '王道からは町へもどる出口');
+});
+
 test('建物の中にいるときは、その建物のある外の区画が分かる', () => {
   assert.equal(outsideOf(d.maps, 'silver-deer-1f'), 'norn-inn-street');
   assert.equal(outsideOf(d.maps, 'norn-square'), 'norn-square');

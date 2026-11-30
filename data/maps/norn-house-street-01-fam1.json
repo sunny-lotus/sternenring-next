@@ -292,11 +292,14 @@
           },
           {
             "asset": "placeholder:furn-shared_pottery",
-            "x": 1,
-            "y": 4,
+            "x": 5,
+            "y": 3,
             "w": 1,
             "h": 1,
-            "standH": 0.48
+            "standH": 0.48,
+            "liftY": 0.95,
+            "nudgeZ": 0.3,
+            "note": "机・カウンターの上（2026-11-30 サニー「ビンや食器が直置きはないかな」。tools/fix-loose-props.py）"
           }
         ]
       },
