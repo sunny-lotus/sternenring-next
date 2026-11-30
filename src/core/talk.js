@@ -13,7 +13,7 @@
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[] }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値
@@ -47,6 +47,7 @@ export function resolveTalk(raw, o = {}) {
     if (x.npc && !x.member) line.npc = x.npc; // 行の npc：その行を話す町の人（何人もいる会話で、吹き出しをその人から出す。2026-11-29 家族の会話）
     if (x.actor) line.actor = x.actor;
     if (x.face) line.face = x.face;
+    if (typeof x.mini === 'string') line.mini = x.mini; // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）
     out.push(line);
   }
