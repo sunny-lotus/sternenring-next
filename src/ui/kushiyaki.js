@@ -51,7 +51,7 @@ export function createKushiyaki({ onDone, sound }) {
       (ok ? `<p class="ks-ok">ナハト「はい、お待たせ」　${esc(ok)}</p>` : '') + `<p class="ks-line"><b>${esc(o.who)}</b>「${esc(o.say)}」</p>` +
       (say ? `<p class="ks-say"><b>${esc(sayWho)}</b>「${esc(say)}」</p>` : (o.practice ? '<p class="ks-rest">光っている包みを、お客さんに渡そう。</p>' : '<p class="ks-rest">注文に合う包みを選んで渡そう。</p>')) +
       `<div class="ks-packs">${[1, 2, 3].map((n) => `<button type="button" class="ks-pack${o.practice && n === o.n ? ' hint' : ''}" data-pack="${n}" aria-label="${n}本の包み">${pack(n)}<span>${['', '一', '二', '三'][n]}本</span></button>`).join('')}</div>` +
-      `<p class="ks-keys">キー：1・2・3 で包みを渡す　のこり ${rest} 組</p></div>`;
+      `<p class="ks-keys"><span class="ks-k">キー：1・2・3 で包みを渡す　</span>のこり ${rest} 組</p></div>`;
   }
   function pick(/** @type {number} */ n) {
     if (done) return;
