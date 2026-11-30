@@ -38,3 +38,17 @@ test('仕分け帳（Claude の自作）：三人の話をそろえて手紙5で
   const r = choose(b, flags, 'l5'); assert.ok(r.ok); assert.ok(r.set['skill.preview_sorting']);
   for (const c of Object.keys(b.traits)) assert.ok(b.objects.filter((o) => fits(b, o, c)).length >= 2, c + ' だけでは決まらない（重ねる意味がある）');
 });
+
+test('帽子帳（追加の新作1・Claude の自作）：二人の話とかばんの刺しゅうで帽子1。手がかりを一つ・二つ重ねただけでは決まらない', () => {
+  const b = B.books.find((x) => x.id === 'hats'), flags = {};
+  assert.ok(b.witnesses.some((w) => w.kind === 'thing'), '手がかりの一つは持ち物から');
+  const clues = Object.keys(b.traits);
+  for (let n = 1; n < clues.length; n++) {
+    const combos = n === 1 ? clues.map((c) => [c]) : clues.map((c) => clues.filter((d) => d !== c));
+    for (const cs of combos) assert.ok(b.objects.filter((o) => cs.every((c) => fits(b, o, c))).length >= 2, cs.join('+') + ' だけでは決まらない');
+  }
+  assert.equal(choose(b, flags, 'h1').say, b.needMore, '手がかりを見る前');
+  for (const w of b.witnesses) flags['book.hats.heard.' + w.id] = true;
+  for (const o of b.objects) if (o.id !== 'h1') assert.equal(choose(b, flags, o.id).say, b.wrong, o.id);
+  const r = choose(b, flags, 'h1'); assert.ok(r.ok); assert.ok(r.set['skill.preview_belongings']);
+});

@@ -69,6 +69,33 @@ sorting = {
 # 朱書きの言葉（2026-11-30 サニー）：証言とふりかえりの中で、手掛かりの言葉を朱色の太字に
 book['keywords'] = ['丸い輪', '三つ', '白い布']
 sorting['keywords'] = ['星の形', '折れて', '折れている', '十字']
-out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting]}
+# 追加3冊の新作1（2026-11-30 BOOK-PUZZLE-PRODUCTION revision4 expansion。仕様：reports/本の謎_仕様_忘れ物係の帽子帳_Claude自作.md）
+# 鍵・手紙と同じ型にしないため：手がかりの一つは人ではなく物（かばんの刺しゅう。kind: thing）、「なかった」という話、三つの値の特徴（花／星／なし）
+hats = {
+  'id': 'hats', 'status': 'provisional', 'author': 'Claude（BOOK-PUZZLE-PRODUCTION revision4 の許可の範囲で自作）',
+  'title': '忘れ物係の帽子帳', 'type': '探し絵＋証言と持ち物', 'draw': 'hats', 'objWord': '帽子', 'shelf': '忘れ物の棚（さわると拡大）',
+  'talkRest': '絵の中の人や持ち物にさわると、手がかりが分かる。',
+  'opening': {'who': '忘れ物係', 'text': '帽子の忘れ物が六つ。あの子のはどれだろう。話と、持ち物を見て、一つ選んでほしい。'},
+  'witnesses': [{'id': 'w1', 'who': '持ち主の女の子', 'text': 'わたしの帽子、つばが広かったの。', 'clue': 'wide'},
+                {'id': 'w2', 'who': '案内係', 'text': 'あの子がかぶっていた帽子に、羽根はついていなかったよ。', 'clue': 'nofeather'},
+                {'id': 'w3', 'who': '女の子のかばん', 'tag': 'かばん', 'kind': 'thing', 'text': 'かばんに、小さな花の刺しゅう。帽子とおそろいだと言っていた。', 'clue': 'flower'}],
+  'traits': {'wide': {'field': 'brim', 'value': 'wide', 'label': 'つばが広い'},
+             'nofeather': {'field': 'feather', 'value': False, 'label': '羽根がついていない'},
+             'flower': {'field': 'mark', 'value': 'flower', 'label': 'リボンに花の刺しゅう'}},
+  'objects': [{'id': 'h1', 'label': '帽子1', 'brim': 'wide', 'feather': False, 'mark': 'flower'},
+              {'id': 'h2', 'label': '帽子2', 'brim': 'wide', 'feather': True, 'mark': 'flower'},
+              {'id': 'h3', 'label': '帽子3', 'brim': 'narrow', 'feather': False, 'mark': 'flower'},
+              {'id': 'h4', 'label': '帽子4', 'brim': 'wide', 'feather': False, 'mark': 'star'},
+              {'id': 'h5', 'label': '帽子5', 'brim': 'narrow', 'feather': True, 'mark': 'star'},
+              {'id': 'h6', 'label': '帽子6', 'brim': 'wide', 'feather': True, 'mark': 'none'}],
+  'answer': {'target': 'h1', 'requiredClues': ['wide', 'nofeather', 'flower']},
+  'wrong': '合っている所もあるけれど、ぜんぶではない。三つの手がかりを一つずつ当ててみよう。',
+  'needMore': 'まだ見ていない手がかりがある。話と持ち物を、ぜんぶ見てから選ぼう。',
+  'hints': ['つば、羽根、刺しゅう。帽子を一つずつ比べよう。', '羽根が「ない」帽子だけを残してみよう。', 'つばが広くて、羽根がなくて、花の刺しゅう。三つとも合う帽子は一つだけ。'],
+  'ending': {'who': '忘れ物係', 'text': '話と持ち物、両方を見たね。あの子もきっと喜ぶよ。'},
+  'skill': {'id': 'preview_belongings', 'name': '持ち物の心得（仮）', 'learning': '人の話だけでなく、持ち物からも手がかりを拾う。'},
+  'keywords': ['つばが広', '羽根は', 'ついていなかった', '花の刺しゅう'],
+}
+out = {'format': 'sternenring-next-books', 'version': 1, 'note': '本の謎（内部試作。正本の世界設定ではない）。src/core/book-puzzle.js・src/ui/book-puzzle.js。旗：book.<本>.heard.<証言>・book.<本>.solved・skill.<技>（試作の本の中だけの習得表示）', 'books': [book, sorting, hats]}
 open(os.path.join(ROOT, 'data', 'books.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('books', len(out['books']), 'objects', len(book['objects']))
