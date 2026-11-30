@@ -1,6 +1,6 @@
 # 町の地図の絵（2026-11-30 サニーの案「その場所のページを建物などを畳んだ状態で真上から撮影して、それを地図の1枚1枚の絵にする」「街の人は入れないで撮影」）。
 # 枠はどの区画も同じ：本の見開きの縦横比（1.6：1。サニー「ほんのサイズ比って同じにしなかったっけ？」）。絵は見開き全体（紙の余白ごと）。
-# 撮り方：8135 を 800×500 の画面で開き、その区画へ行き、window.SR_SHOT = {fold:0, noPeople:true, book:true, margin:0.2} にして撮る（three-stage.js の作るための上書き）。
+# 撮り方：8135 を 800×500 の画面で開き、その区画へ行き、window.SR_SHOT = {fold:0, noPeople:true, book:true, margin:0.2} にして撮る（noPeople のとき、光の輪も消える。サニー「カメラのスポットライト」）（three-stage.js の作るための上書き）。
 # 撮った絵は production/claude/reports/町の地図_20261130/撮影_本の見開き/<区画の id>.jpg。ここでは、1.6：1 にそろえて小さくし、assets/maps/town/<id>.webp に出す。
 # 何度流しても同じ結果。使い方：<python> -I tools/make-town-tiles.py
 import os, json
@@ -20,7 +20,7 @@ for f in sorted(os.listdir(SRC)):
     W, H = m['width'], m['height']; BW, BH = max(W, H * A), max(H, W / A)
     vw = max(BW + M * 2, (BH + M * 2) * A); vh = vw / A  # 絵に写っている広さ（マスの数）
     # mw・mh：区画のマスの数。vw・vh：絵に写っている広さ（赤い点を、絵の上の位置に直すため。区画は絵のまん中）
-    index[mid] = {'image': 'assets/maps/town/%s.webp' % mid, 'w': tw, 'h': th, 'mw': W, 'mh': H, 'vw': round(vw, 2), 'vh': round(vh, 2)}
+    index[mid] = {'image': 'assets/maps/town/%s.webp?v=3' % mid, 'w': tw, 'h': th, 'mw': W, 'mh': H, 'vw': round(vw, 2), 'vh': round(vh, 2)}
     print(mid, tw, 'x', th)
 json.dump({'format': 'sternenring-next-town-tiles', 'version': 1, 'status': 'provisional', 'note': '町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す', 'tiles': index},
           open(os.path.join(ROOT, 'data', 'town-tiles.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=2)

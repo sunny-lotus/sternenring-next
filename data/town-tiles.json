@@ -5,7 +5,7 @@
   "note": "町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す",
   "tiles": {
     "norn-east-street": {
-      "image": "assets/maps/town/norn-east-street.webp",
+      "image": "assets/maps/town/norn-east-street.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 48,
@@ -14,7 +14,7 @@
       "vh": 30.4
     },
     "norn-inn-street": {
-      "image": "assets/maps/town/norn-inn-street.webp",
+      "image": "assets/maps/town/norn-inn-street.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -23,7 +23,7 @@
       "vh": 27.9
     },
     "norn-kingsroad": {
-      "image": "assets/maps/town/norn-kingsroad.webp",
+      "image": "assets/maps/town/norn-kingsroad.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -32,7 +32,7 @@
       "vh": 32.4
     },
     "norn-ne": {
-      "image": "assets/maps/town/norn-ne.webp",
+      "image": "assets/maps/town/norn-ne.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -41,7 +41,7 @@
       "vh": 27.9
     },
     "norn-north-gate": {
-      "image": "assets/maps/town/norn-north-gate.webp",
+      "image": "assets/maps/town/norn-north-gate.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 38,
@@ -50,7 +50,7 @@
       "vh": 24.15
     },
     "norn-nw": {
-      "image": "assets/maps/town/norn-nw.webp",
+      "image": "assets/maps/town/norn-nw.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -59,7 +59,7 @@
       "vh": 27.9
     },
     "norn-se": {
-      "image": "assets/maps/town/norn-se.webp",
+      "image": "assets/maps/town/norn-se.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -68,7 +68,7 @@
       "vh": 27.9
     },
     "norn-south-street": {
-      "image": "assets/maps/town/norn-south-street.webp",
+      "image": "assets/maps/town/norn-south-street.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 26,
@@ -77,7 +77,7 @@
       "vh": 28.4
     },
     "norn-square": {
-      "image": "assets/maps/town/norn-square.webp",
+      "image": "assets/maps/town/norn-square.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 42,
@@ -86,7 +86,7 @@
       "vh": 30.4
     },
     "norn-west-street": {
-      "image": "assets/maps/town/norn-west-street.webp",
+      "image": "assets/maps/town/norn-west-street.webp?v=3",
       "w": 420,
       "h": 262,
       "mw": 44,

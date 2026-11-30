@@ -225,6 +225,8 @@ export function createField(data) {
     if (walkerNear(nx, ny) || seatedAt(nx, ny)) return false; // 歩いている人・座っている人にもぶつかる
     if (closedGateAt(nx, ny)) return false; // 閉じている仕掛けの扉
     if (!queries[state.mapId].passable(nx, ny)) return false;
+    /* 物語のあいだでも、出口のマスに物語の出来事があれば、そこへ進むとそれが起きる（2026-11-30 サニー「脇の通りここじゃないの？」：路地の先へ進むと、足止めの文ではなく終わりの文が出る） */
+    if (lock && queries[state.mapId].exitAt(nx, ny) && (data.maps[state.mapId].events || []).some((/** @type {any} */ e) => e.x === nx && e.y === ny && isStory(lock.L, e.id, null) && pickPage(data.record, e.pages || [])?.when) && examine()) return false;
     if (lock && queries[state.mapId].exitAt(nx, ny)) { if (lock.ph.exit) state.message = { event: 'story-lock', dialogue: lock.ph.exit, notes: [] }; return false; } // 物語のあいだは、ほかの場所へ行かない
     // 高さが1段より大きくちがうマスへは歩けない（2階の通路へは階段からだけ上がれる。2026-11-22）
     if (Math.abs(queries[state.mapId].heightAt(nx, ny) - queries[state.mapId].heightAt(p.x, p.y)) > 1) return false;

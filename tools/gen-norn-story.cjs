@@ -130,11 +130,11 @@ const front = (id, page) => { const e = (m.events || []).find((x) => x.id === id
 front('life-st-cart', { when: flags({ alarm: true, saved: false }), dialogue: F + '5', set: flags({ saved: true }), mark: true }); // 倒れた荷台のそばの人
 front('life-st-woman', { when: flags({ asked: true, witness: false }), dialogue: F + '6b', set: flags({ witness: true }), mark: true }); // 避難を手伝っていた町の人（目撃）
 m.events = (m.events || []).filter((e) => !String(e.id).startsWith('story-'));
-m.events.push({ id: 'story-cloth', x: 23, y: 1, trigger: 'examine', status: 'provisional', sparkle: { flag: F + 'cloth', when: flags({ witness: true }) }, pages: [
+m.events.push({ id: 'story-cloth', x: 13, y: 2, trigger: 'examine', status: 'provisional', sparkle: { flag: F + 'cloth', when: flags({ witness: true }) }, pages: [
   { when: flags({ cloth: true }), dialogue: 'sparkle.empty' },
   { when: flags({ witness: true }), dialogue: F + '6c-cloth', set: flags({ cloth: true }) },
   { dialogue: F + 'alley' }] }); // 脇の通り（路地の奥の樽のそば）に落ちている包み布
-m.events.push({ id: 'story-end', x: 2, y: 1, trigger: 'examine', status: 'provisional', pages: [{ when: flags({ chase: true, ended: false }), dialogue: F + 'end', set: flags({ ended: true }), mark: true }, { when: flags({ chase: true }), dialogue: F + 'end' }, { dialogue: F + 'alley' }] });
+m.events.push({ id: 'story-end', x: 14, y: 0, trigger: 'examine', status: 'provisional', pages: [{ when: flags({ chase: true, ended: false }), dialogue: F + 'end', set: flags({ ended: true }), mark: true }, { when: flags({ chase: true }), dialogue: F + 'end' }, { dialogue: F + 'alley' }] });
 // 物語の一連（field の storyLock）：串焼きの場面を見てから（meal）試作の終わり（ended）まで、ほかの出来事・戦闘・隣のマップへの移動は起きず、町の人は段ごとの言葉を話す
 const mob = (k, n) => Array.from({ length: n }, (_, i) => `${F}mob.${k}-${i + 1}`);
 m.storyLock = {
