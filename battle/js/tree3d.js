@@ -365,7 +365,7 @@ SR.tree3d = (function () {
   function mount(el, m, pickFn) {
     cv = el; ctx = cv.getContext('2d'); model = m; onPick = pickFn; pts = {}; pinch = null;
     // 時期より先は見せない（2026-11-30 サニー「序盤のときは序盤の部分しか見えないように」「中盤終盤は見えないようにしておく」）。連携技は終盤からなので、そのまま
-    if (m.key !== 'link' && m.era && m.era < 3) {
+    if (m.era && m.era < 3) {
       var E = m.era; m.top = E; m.nodes = m.nodes.filter(function (n) { return n.h <= E + 1e-6; });
       ['cap', 'fill'].forEach(function (k) { if (m[k]) Object.keys(m[k]).forEach(function (s) { m[k][s] = Math.min(m[k][s], E); }); });
     }

@@ -680,6 +680,8 @@ async function boot() {
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === 'Tab') { e.preventDefault(); if (statusUi) closeStatus(); else if (!battleUi && !field.state.message) { if (/** @type {any} */ (e).srPad) curlOpen(); else openStatus(); } return; } // コントローラーの Start は、指でめくるのと同じ紙めくりで開く（2026-11-30 サニー「コントローラーでメニューを開くと見え方が違う、めくるようにして欲しい」）
     if (e.key === 'm' || e.key === 'M') openStatus();
+    /* V（コントローラーの Select）：地図を開く（2026-11-30 サニー「セレクトボタンでマップにしよう」）。メニューが開いていれば地図のページへ */
+    if ((e.key === 'v' || e.key === 'V') && !battleUi && !field.state.message) { if (statusUi) goMenuPage('map'); else { openStatus(); const box = statusUi; if (box) { if (box.classList.contains('ready')) setTimeout(() => goMenuPage('map'), 0); else box.dataset.start = 'map'; } } }
   });
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」
   /** メニューの中のページへ移る（メニューのボタンを押したのと同じ） @param {string} page */

@@ -212,7 +212,7 @@
       h += '<div class="bk-side"><div class="row stabs">' + [['detail', '詳細'], ['bond', '親密度'], ['list', '一覧']].map(function (b) {
         return '<button class="btn mini' + (lside === b[0] ? ' sel' : '') + '" data-nav data-lo="lside" data-id="' + b[0] + '">' + b[1] + '</button>';
       }).join('') + unselBtn + '</div><div class="sbody">';
-      if (!open) h += '<div class="lk-note">連携技は終盤に手に入る（上の「時期」を終盤にすると試せる）</div>';
+      if (!open) h += '<div class="lk-note">' + (FIELD ? '連携技は、物語が進むと使えるようになる。' : '連携技は終盤に手に入る（上の「時期」を終盤にすると試せる）') + '</div>';
       function faces(a) { return a.with.map(function (c) { return '<img src="img/' + SR.img[c] + '_face.jpg?v=6" alt="' + SR.names[c] + '">'; }).join(''); }
       if (lside === 'detail') {
         var la = SR.skills[lo.sel];
@@ -318,7 +318,7 @@
       var MATES = SR.LINK_MATES, lk = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s); }), G2 = SR.growth;
       function bh(c) { if (!G2.linkEv(c)) return 0; var v = G2.bond(c); return v >= SR.bondLv[2] ? 3 : v >= SR.bondLv[1] ? 2 + (v - SR.bondLv[1]) / (SR.bondLv[2] - SR.bondLv[1]) : 1 + v / SR.bondLv[1]; }
       var lcnt = {}, lcap = {}, lfil = {}, LBL = {};
-      MATES.forEach(function (c) { var ns = lk.filter(function (s) { return SR.skills[s].with.length === 1 && SR.skills[s].with[0] === c; }); lcnt[c] = ns.filter(function (s) { return G2.hasLink(s); }).length + '/' + ns.length; lcap[c] = G2.linkEv(c) && G2.linkOpen() ? 3 : 0; lfil[c] = G2.linkOpen() ? bh(c) : 0; LBL[c] = SR.names[c]; });
+      MATES.forEach(function (c) { var ns = lk.filter(function (s) { return SR.skills[s].with.length === 1 && SR.skills[s].with[0] === c; }); var eraL = G2.era(); ns = ns.filter(function (s) { return eraL >= 3 || SR.skills[s].need[c] - 0.15 <= eraL + 1e-6; }); /* 数も柱も、魔法と同じく、いまの時期に見えている分だけ（2026-11-30 サニー「ナハトのリンクもほかのキャラの魔法と同じようなスキルツリーにして」） */ lcnt[c] = ns.filter(function (s) { return G2.hasLink(s); }).length + '/' + ns.length; lcap[c] = 3; lfil[c] = G2.linkOpen() ? bh(c) : 0; LBL[c] = SR.names[c]; });
       SR.tree3d.mount(c3, { key: 'link', era: G2.era(), pillars: MATES, label: LBL, colors: { V: [255, 225, 74], F: [255, 122, 58], S: [127, 208, 255], L: [255, 243, 196] }, count: lcnt, cap: lcap, fill: lfil, sel: lo.sel, nodes: lk.map(function (s) {
         var a = SR.skills[s], mx = Math.max.apply(null, a.with.map(function (c) { return a.need[c]; }));
         return { id: s, label: SR.skillName(s), sys: a.with[0], tier: mx, h: mx - 0.15, req: [], combo: a.with.length > 1 ? a.with : null, stat: false, state: G2.hasLink(s) ? 'got' : 'lock' }; }) },
@@ -2096,7 +2096,7 @@
 
   // ゲームパッド（標準配置：0=A 1=B 2=X 4=L 5=R 9=START 12〜15=十字キー）
   var padPrev = {}, padHold = {}, padWasIdle = true;
-  var padMap = { 0: 'a', 1: 'b', 2: 'x', 4: 'l', 5: 'r', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  var padMap = { 0: 'a', 1: 'b', 2: 'x', 4: 'l', 5: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   (function poll() {
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     // フィールドのメニュー（?field=1&page=…）は、控え（まだ #battle-overlay として出ていない）の間は読まない（隠れた控えのメニューが、フィールドで押した Start で戦闘を始めていた。2026-11-30）。押し具合だけは覚え、前に出たときに押しっぱなしを「押した」と取りちがえない
@@ -2112,6 +2112,7 @@
         var key = p + ':' + k, now = performance.now();
         if (on && !padPrev[key] && padIdle) { padHold[key] = now + 400; }
         else if (on && !padPrev[key] && FIELD && fpage && padMap[k] === "start") { try { parent.postMessage({ type: "sr-battle-close" }, location.origin); } catch (er) {} } // メニューでは Start で閉じる（Tab と同じ）
+        else if (on && !padPrev[key] && padMap[k] === 'select') { if (FIELD && fpage) { document.body.classList.add('kbd'); goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); } } /* Select：地図（もう一度で、メニューの最初へ。2026-11-30 サニー「セレクトボタンでマップにしよう」）。戦闘では何もしない */
         else if (on && !padPrev[key]) { input(padMap[k]); padHold[key] = now + 400; }
         else if (on && !padIdle && k >= 12 && now > padHold[key]) { input(padMap[k]); padHold[key] = now + 120; }
         padPrev[key] = on;
@@ -2438,7 +2439,7 @@
     var lastPg = fpage;
     new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg && leafQuiet) { lastPg = p; setTimeout(fitFieldMenu, 0); return; } if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('calm-motion'); document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); if (el && !reduce) { void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
-    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
+    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); lastMode = null; nav.refresh(); /* 開くたび、カーソルは持ち物の札から（2026-11-30 サニー「メニュー開いたらまずアイテムのところにカーソルが合うように」） */ document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
       var sw = null;
       // 本物のスマホでは、横になでるとブラウザがスクロールとして指を取り上げ、pointerup が来なかった（2026-11-26 夜 サニー「なんか反応しない感じする」）。
