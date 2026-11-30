@@ -786,10 +786,13 @@
     var TM = null; try { TM = parent && parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TM = null; }
     var mapBtn = TM && TM.mainAt ? '<button type="button" class="btn mini qmap" data-nav data-help="目当ての相手がいる所を、地図で見るよ。">地図で見る</button>' : '';
     if (mapBtn) main = main.map(function (q) { return q.state === 'done' ? q : Object.assign({}, q, { _map: true }); });
-    var one0 = one; one = function (q) { var h = one0(q); return q._map ? h.replace('</p>', '</p>' + mapBtn) : h; };
+    var one0 = one; one = function (q) { var h = one0(q); if (q._map) h = h.replace('</p>', '</p>' + mapBtn);
+      if (/^book:/.test(q.id || '')) h = h.replace('</p>', '</p><button type="button" class="btn mini qbook" data-nav data-book="' + esc(q.id.slice(5)) + '" data-help="この本を開くよ。続きから読めるよ。">' + (q.state === 'done' ? '読み返す' : '本を開く') + '</button>'); /* 手記から本の謎を開く（2026-11-30） */
+      return h; };
     box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
   }
   /* 持ち物の「地図で見る」：店のある区画を大きく開く。いまと別の地方なら、その地方の地図で（2026-11-30） */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qbook'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-book', id: b.getAttribute('data-book') }, location.origin); } catch (er) {} }); /* 手記の「本を開く」：メニューを閉じて、その本を開く（フィールドの sr-book） */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.itmap'); if (!b) return; var TM = null; try { TM = parent.SR_TOWN_MAP(); } catch (er) {} if (!TM || !TM.shops) return; var id = Object.keys(TM.shops)[0]; if (!id) return;
     var reg = TM.region; ['norn', 'erde', 'kingsroad'].some(function (r) { var X = null; try { X = parent.SR_TOWN_MAP(r); } catch (er) {} if (X && X.region === r && X.cells.some(function (c) { return c.id === id; })) { reg = r; return true; } return false; });
     SR.sound.se('ok'); mapOpen = id; goPage('map'); if (reg !== TM.region) { mapRegion = reg; mapOpen = id; drawTownMap(); } });
