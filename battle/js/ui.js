@@ -2239,7 +2239,17 @@
         var i = +c.getAttribute('data-fm');
         if (sel === null) { sel = i; SR.sound.se('tick'); }
         else if (sel === i) { sel = null; }
-        else { var t = order[sel]; order[sel] = order[i]; order[i] = t; sel = null; try { SRS.setItem(FKEY, JSON.stringify(order)); } catch (e) {} tell(); SR.sound.se('swap'); }
+        else {
+          /* 入れかえの動き（2026-11-30 自動改善：一瞬で切りかわり、だれとだれが入れかわったか分かりにくかった）：2人の札が、もとの場所から新しい場所へすべって入れかわる */
+          var a = sel, row0 = document.getElementById('fmRow'), ca = row0 && row0.querySelector('[data-fm="' + a + '"]'), cb = c, ra = ca && ca.getBoundingClientRect(), rb = cb.getBoundingClientRect();
+          var t = order[sel]; order[sel] = order[i]; order[i] = t; sel = null; try { SRS.setItem(FKEY, JSON.stringify(order)); } catch (e) {} tell(); SR.sound.se('swap');
+          draw(); if (nav && nav.refresh) nav.refresh();
+          var calm = document.body.classList.contains('calm-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (ra && !calm) { var row1 = document.getElementById('fmRow'), na = row1.querySelector('[data-fm="' + a + '"]'), nb = row1.querySelector('[data-fm="' + i + '"]');
+            [[na, rb], [nb, ra]].forEach(function (p) { var el = p[0], from = p[1]; if (!el || !el.animate) return; var to = el.getBoundingClientRect(), dx = from.left - to.left;
+              el.animate([{ transform: 'translateX(' + dx + 'px) skewX(-8deg) translateY(-14px)', zIndex: 2 }, { transform: 'translateX(' + (dx / 2) + 'px) skewX(-8deg) translateY(-22px)', offset: .5 }, { transform: 'skewX(-8deg)' }], { duration: 360, easing: 'cubic-bezier(.3,.7,.3,1)' }); }); }
+          return;
+        }
         draw(); if (nav && nav.refresh) nav.refresh();
       });
       new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'formation') { sel = null; draw(); } }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
