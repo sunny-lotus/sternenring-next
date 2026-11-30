@@ -65,6 +65,12 @@
         "goal": "跡をたどって、森の奥へ",
         "done": "森の奥で、エルゼを連れた男に追いついた。",
         "status": "provisional"
+      },
+      {
+        "flag": "story.norn.ended",
+        "goal": "エルゼを連れて、オットーの店へ帰る",
+        "done": "エルゼを連れて帰り、もう一度みんなで串焼きを食べた。",
+        "status": "provisional"
       }
     ]
   },

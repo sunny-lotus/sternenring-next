@@ -378,3 +378,98 @@ for mapname in ('erde-deep',):
     mp6 = os.path.join(ROOT, 'data', 'maps', mapname + '.json'); M6 = json.load(open(mp6, encoding='utf-8'))
     M6['battlePlace'] = 'forest'
     open(mp6, 'w', encoding='utf-8', newline='\n').write(json.dumps(M6, ensure_ascii=False, indent=2) + '\n')
+
+# 6 結末（2026-12-01 キュー198）：戦闘後の場面を読み終えたら銀鹿亭前（オットーの前）へ戻る → オットーに話すと結末（再会・もう一度の食事・「また、いつでも手伝ってくれていいぞ！」・章の最後のヴォルトとの会話・第1章・終）→ story.norn.ended。
+# 章のあとは、オットーに話すと串焼き屋の手伝いをもう一度できる（はじめに「手伝う／また今度」。参加は任意・報酬なし：v02 で報酬は未決）。
+D = json.load(open(dp, encoding='utf-8'))
+L_ = D['lines']
+def put6(k, title, lines): L_[k] = {'scene': k, 'title': title, 'status': 'provisional', 'source': SRC + '（6 結末）', 'lines': lines}
+NS6 = lambda t: {'who': 'ナハト', 'actor': 'nacht', 'face': 'serious', 'text': t}
+put6('story.norn.back', 'ノルンへ戻る', [
+  'ノルンへ戻る。倒れた露店を起こす人、散らばった品を拾う人。通りには騒ぎの跡が残る。',
+  '串焼き屋の前で、オットーが立っている。',
+])
+put6('story.norn.8', '結末', [
+  E('オットーさん'),
+  'オットーが振り向く。近づいてきたエルゼの顔を確かめる。',
+  O('……怪我は？'),
+  E('大丈夫'),
+  'オットーの手が彼女の腕へ伸びる。エルゼがわずかに顔をしかめると、すぐに力を緩めた。',
+  O('座ってな。今日はもう、片づけなくていい'),
+  E('でも、お店が'),
+  O('明日もある'),
+  'エルゼは腰掛けへ座る。膝の上に置いた手が震えている。オットーは二人へ向き直る。',
+  O('……ありがとな。連れて帰ってくれて'),
+  N('エルゼが、また片づけに行く前に止めてよ'),
+  O('もう行かせねえよ'),
+  Vs('今日は十分働いたな'),
+  Ns('予定より、ずっとね'),
+  'オットーが息を吐く。その顔が少し緩む。',
+  '火を落としかけていた焼き台へ、オットーが串を並べ直す。',
+  N('まだ焼くの？'),
+  O('腹、減っただろ'),
+  N('まあ'),
+  Vs('そこは遠慮しねえんだな'),
+  O('しなくていい。座れ'),
+  '二人もエルゼの隣へ腰を下ろす。',
+  E('……帰ってきたら、匂いがした'),
+  O('何の？'),
+  E('串焼き'),
+  O('そりゃ、ここは串焼き屋だからな'),
+  'エルゼが笑う。肩の力が少し抜けていた。',
+  '食事を終え、二人が立ち上がる。',
+  O('また、いつでも手伝ってくれていいぞ！'),
+  Ns('報酬と串焼き付き？'),
+  O('働いた分は、ちゃんと出す'),
+  Vs('よかったな、次の仕事も決まったぞ'),
+  N('まだ宿も決まってないのに'),
+  'エルゼが笑う。',
+  E('また一緒にやろうね'),
+  O('宿なら銀鹿亭がある。すぐそこだ'),
+  Ns('じゃあ、今日は近くて助かる'),
+  '宿へ向かう途中、ヴォルトが声を落とす。',
+  {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': 'そういえば、星獣の時。何か見たのか？'},
+  'ナハトの足が少し緩む。',
+  NS6('俺を見て、止まった気がした'),
+  {'who': 'ヴォルト', 'actor': 'volt', 'face': 'serious', 'text': '……星獣が？'},
+  NS6('気のせいかもしれない'),
+  'ナハト自身にも、説明はつかなかった。',
+  '振り返ると、店先でオットーがエルゼへ何か話している。エルゼがうなずき、使い終えた盆を彼へ渡した。',
+  'ナハトは向き直り、ヴォルトと宿へ歩いていく。',
+  '――第1章・終――',
+])
+put6('story.norn.help-again', '串焼き屋の手伝い（もう一度）', [
+  O('おう、来たか'),
+  {'text': '（串焼き屋の手伝い）', 'mini': 'kushiyaki-again'},
+  O('いつでも来いよ'),
+])
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+
+# 決戦の戦いに「勝ったら戦闘後 → 読み終えたら銀鹿亭前のオットーの前へ」を足す
+BOSS6 = {'id': 'erde-boss', 'battle': 'boss', 'win': {'story.erde.won': True}, 'after': 'story.erde.7', 'goto': {'map': 'norn-inn-street', 'x': 10, 'y': 11, 'dir': 'left', 'dialogue': 'story.norn.back'}}
+put_event('erde-deep', {'id': 'story-erde-catch', 'x': 17, 'y': 27, 'rx': 2, 'ry': 1, 'trigger': 'step', 'note': NOTE + '。決戦は今ある「加入期ボス」（boss）を仮に', 'pages': [
+  {'when': {'flags': {'story.erde.deep': True, 'story.erde.caught': False}}, 'dialogue': 'story.erde.5', 'set': {'flags': {'story.erde.caught': True}}, 'fight': BOSS6, 'mark': True},
+  {'when': {'flags': {'story.erde.caught': True, 'story.erde.won': False}}, 'dialogue': 'story.erde.6b', 'fight': BOSS6, 'mark': True},
+  {}]})
+
+# オットー：章のあとは手伝いの再プレイ、勝って戻ったら結末
+I = json.load(open(ip, encoding='utf-8'))
+for n in I['npcs']:
+    if n['id'] == 'story-otto':
+        n['pages'] = [p for p in n['pages'] if p.get('dialogue') not in ('story.norn.8', 'story.norn.help-again')]
+        n['pages'][0:0] = [
+            {'when': {'flags': {'story.norn.ended': True}}, 'dialogue': 'story.norn.help-again'},
+            {'when': {'flags': {'story.erde.won': True}}, 'dialogue': 'story.norn.8', 'set': {'flags': {'story.norn.ended': True}}, 'mark': True},
+        ]
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+
+# 手記のメイン：最後の段（章の終わり）
+qp = os.path.join(ROOT, 'data', 'quests.json'); Q = json.load(open(qp, encoding='utf-8'))
+Q['main']['steps'] = [s for s in Q['main']['steps'] if s['flag'] != 'story.norn.ended'] + [{'flag': 'story.norn.ended', 'goal': 'エルゼを連れて、オットーの店へ帰る', 'done': 'エルゼを連れて帰り、もう一度みんなで串焼きを食べた。', 'status': 'provisional'}]
+open(qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(Q, ensure_ascii=False, indent=2) + '\n')
+print('ending ok')
+# 店の手伝い（エルゼの役）：騒ぎのあとは見えなくなり、森から連れて帰ったら（story.erde.won）店先へ戻る（結末でエルゼが話すのに、いないのは変。2026-12-01 キュー198 の確認で）
+I = json.load(open(ip, encoding='utf-8'))
+for n in I['npcs']:
+    if n['id'] == 'story-helper': n['hideWhen'] = {'flags': {'story.norn.alarm': True, 'story.erde.won': False}}
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')

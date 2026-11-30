@@ -183,7 +183,14 @@
             "win": {
               "story.erde.won": true
             },
-            "after": "story.erde.7"
+            "after": "story.erde.7",
+            "goto": {
+              "map": "norn-inn-street",
+              "x": 10,
+              "y": 11,
+              "dir": "left",
+              "dialogue": "story.norn.back"
+            }
           },
           "mark": true
         },
@@ -201,7 +208,14 @@
             "win": {
               "story.erde.won": true
             },
-            "after": "story.erde.7"
+            "after": "story.erde.7",
+            "goto": {
+              "map": "norn-inn-street",
+              "x": 10,
+              "y": 11,
+              "dir": "left",
+              "dialogue": "story.norn.back"
+            }
           },
           "mark": true
         },

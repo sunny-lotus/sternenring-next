@@ -1558,6 +1558,28 @@
         {
           "when": {
             "flags": {
+              "story.norn.ended": true
+            }
+          },
+          "dialogue": "story.norn.help-again"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.erde.won": true
+            }
+          },
+          "dialogue": "story.norn.8",
+          "set": {
+            "flags": {
+              "story.norn.ended": true
+            }
+          },
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
               "story.norn.chase": true
             }
           },
@@ -1645,7 +1667,8 @@
       "status": "provisional",
       "hideWhen": {
         "flags": {
-          "story.norn.alarm": true
+          "story.norn.alarm": true,
+          "story.erde.won": false
         }
       },
       "turn": false,

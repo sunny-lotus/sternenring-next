@@ -32,12 +32,13 @@ export function serve(at, pick) {
 export function createKushiyaki({ onDone, sound }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の手伝い');
   document.body.append(box);
-  let at = 0, say = '', sayWho = '', ok = '', done = false; /* ok：いま渡せたときのひとこと */
+  let at = 0, say = '', sayWho = '', ok = '', done = false, asking = false; /* ok：いま渡せたときのひとこと。asking：再プレイのはじめの「手伝う／また今度」 */
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** 包みの絵（紙に包んだ串の本数を、串の頭の数で見せる） @param {number} n */
   const pack = (n) => `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8,30 L72,22 L74,46 L10,52 Z" fill="#efe1c2" stroke="#7a5a36" stroke-width="2"/>` +
     Array.from({ length: n }, (_, i) => { const x = 22 + i * 16; return `<line x1="${x}" y1="34" x2="${x + 6}" y2="6" stroke="#8a6a3a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="${x + 4}" cy="16" rx="5" ry="7" fill="#9a4f2a" stroke="#5a2e16" stroke-width="1.2"/>`; }).join('') + '</svg>';
   function draw() {
+    if (asking) { box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>オットー</b>「手伝っていくか？」</p><p class="ks-rest">はじめの一組は、エルゼと一緒に。何度でも手伝える。</p><div class="ks-foot"><button type="button" class="go" data-ks="start">手伝う</button> <button type="button" data-ks="end">また今度</button></div></div>`; return; }
     const o = ORDERS[at];
     if (done || !o) {
       box.innerHTML = `<div class="ks-card"><h2>串焼き屋の手伝い</h2><p class="ks-line"><b>エルゼ</b>「助かった。みんなに渡せたよ」</p><p class="ks-rest">${ORDERS.length}組のお客さんに、包みを渡した。</p><div class="ks-foot"><button type="button" class="go" data-ks="end">おわる</button></div></div>`;
@@ -60,15 +61,17 @@ export function createKushiyaki({ onDone, sound }) {
   box.addEventListener('click', (e) => {
     const t = /** @type {Element} */ (e.target), b = t.closest('[data-pack]');
     if (b) { pick(Number(b.getAttribute('data-pack'))); return; }
+    if (t.closest('[data-ks="start"]')) { asking = false; draw(); return; }
     if (t.closest('[data-ks="end"]')) close();
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
+    if (asking) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); asking = false; draw(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } return; }
     if (/^[1-3]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key)); }
     else if ((e.key === 'Enter' || e.key === ' ') && done) { e.preventDefault(); close(); }
   }, true);
-  function open() { at = 0; say = ''; ok = ''; done = false; box.hidden = false; draw(); }
+  function open(/** @type {{ ask?: boolean }} */ opt = {}) { at = 0; say = ''; ok = ''; done = false; asking = !!opt.ask; box.hidden = false; draw(); }
   function close() { box.hidden = true; onDone(); }
   return { open, isOpen: () => !box.hidden };
 }
