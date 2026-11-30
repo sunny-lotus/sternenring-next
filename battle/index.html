@@ -1659,9 +1659,9 @@ body.field-page .rcmd[data-page="help"]{background-image:url(../assets/ui/menu/t
 /* 手記（クエストの手記。2026-11-30 サニー）：札の絵が届くまで、アイテムの札の絵と羽ペンの仮の印（美術・演出室へ依頼） */
 body.field-page .rcmd[data-page="quest"]{background-image:url(../assets/ui/menu/tab_quest_normal.webp)}body.field-page .rcmd[data-page="quest"]:hover,body.field-page .rcmd[data-page="quest"].focus{background-image:url(../assets/ui/menu/tab_quest_selected.webp)}body.field-page .rcmd[data-page="quest"]::before{background-image:url(../assets/ui/menu/quest_quill_main.webp)}
 body:not(.field-page) .rcmd[data-page="quest"],body:not(.field-page) .rcmd[data-page="map"]{display:none}
-/* 地図（2026-11-30 サニー「地図を作成したい」）：札の絵が届くまで、隊列の札の絵（緑）と地図の仮の印 */
-body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/tab_party_normal.webp)}body.field-page .rcmd[data-page="map"]:hover,body.field-page .rcmd[data-page="map"].focus{background-image:url(../assets/ui/menu/tab_party_selected.webp)}body.field-page .rcmd[data-page="map"]::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M4%208%20L12%205%20L20%208%20L28%205%20L28%2024%20L20%2027%20L12%2024%20L4%2027%20Z%27%20fill%3D%27%23f3e3c2%27%20stroke%3D%27%235a3e1e%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%205%20L12%2024%20M20%208%20L20%2027%27%20stroke%3D%27%238a6a3e%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M7%2020%20Q11%2014%2015%2017%20T24%2012%27%20stroke%3D%27%23b8322a%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27%20stroke-dasharray%3D%272%202%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2712%27%20r%3D%272%27%20fill%3D%27%23b8322a%27%2F%3E%3C%2Fsvg%3E")}
-#mapBox{display:flex;flex-direction:column;align-items:center;height:100%}#mapBox .tm{width:100%;max-height:calc(100% - 26px);flex:1 1 auto;min-height:0}#mapBox .tm-note{margin:4px 0 0;font-size:12px;color:#6e5638;text-align:center}#mapBox .tm-cell.here rect{filter:drop-shadow(0 0 5px rgba(230,170,60,.8))}#mapBox .tm-spot circle:first-child{animation:tm-spot 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-spot{50%{transform:scale(1.7);opacity:.2}}@media (prefers-reduced-motion:reduce){#mapBox .tm-spot circle:first-child{animation:none}}body.calm-motion #mapBox .tm-spot circle:first-child{animation:none}
+/* 地図（2026-11-30 サニー「地図を作成したい」）：札・印・紙の下地は美術・演出室の絵（メニュー_地図_v01・provisional） */
+body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/tab_map_normal.webp)}body.field-page .rcmd[data-page="map"]:hover,body.field-page .rcmd[data-page="map"].focus{background-image:url(../assets/ui/menu/tab_map_selected.webp)}body.field-page .rcmd[data-page="map"]::before{background-image:url(../assets/ui/menu/menu_icon_map.webp)}
+#mapBox{display:flex;flex-direction:column;align-items:center;height:100%}#mapBox .tm{background:url(../assets/ui/menu/map_paper_bg.webp) center/cover;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(120,90,50,.45),inset 0 0 26px rgba(150,104,52,.25);width:100%;max-height:calc(100% - 26px);flex:1 1 auto;min-height:0}#mapBox .tm-note{margin:4px 0 0;font-size:12px;color:#6e5638;text-align:center}#mapBox .tm-cell.here rect{filter:drop-shadow(0 0 5px rgba(230,170,60,.8))}#mapBox .tm-spot circle:first-child{animation:tm-spot 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-spot{50%{transform:scale(1.7);opacity:.2}}@media (prefers-reduced-motion:reduce){#mapBox .tm-spot circle:first-child{animation:none}}body.calm-motion #mapBox .tm-spot circle:first-child{animation:none}
 /* 右の札は4枚に（2026-11-30 サニー「右のメニューに余裕を持たせたい」）：ステータスと隊列は左の仲間を押して開く、遊び方は設定の中。札の高さは元の絵の比（384/112）に戻した */
 body.field-page .rcmd[data-page="status"],body.field-page .rcmd[data-page="formation"],body.field-page .rcmd[data-page="help"]{display:none}
 body.field-page .rpg-cmd{gap:8px}
@@ -2061,7 +2061,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p2b"></script>
+<script src="js/ui.js?v=p2c"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
 </html>

@@ -34,12 +34,22 @@ def to_white(r, g, b):  # 藍の羽 → 白い羽（かげは青みのある灰�
         return round(r2 * 255), round(g2 * 255), round(b2 * 255)
     return r, g, b
 
-recolor('quest_quill_main', 'quest_quill_main', to_gold)
-recolor('quest_quill_sub', 'quest_quill_sub', to_white)
+# 金・白で描き直した版（メニュー_手記の札_v02、ART-QUEST-QUILL-GOLDWHITE-20261130、provisional）が届いたら、それをそのまま使う（色変えは、届くまでのつなぎ）
+V2 = os.path.join(os.path.dirname(SRC), 'メニュー_手記の札_v02')
+if os.path.exists(os.path.join(V2, 'quest_quill_main.png')):
+    for n in ('quest_quill_main', 'quest_quill_sub'): Image.open(os.path.join(V2, n + '.png')).convert('RGBA').save(os.path.join(OUT, n + '.webp'), quality=92, method=6, exact=True)
+else:
+    recolor('quest_quill_main', 'quest_quill_main', to_gold)
+    recolor('quest_quill_sub', 'quest_quill_sub', to_white)
+# 地図のメニュー部品（メニュー_地図_v01、ART-MAP-MENU-20261130、provisional）：札 2枚・地図の印・紙の下地
+MAPSRC = os.path.join(os.path.dirname(SRC), 'メニュー_地図_v01')
+if os.path.exists(MAPSRC):
+    for n in ('tab_map_normal', 'tab_map_selected', 'menu_icon_map'): Image.open(os.path.join(MAPSRC, n + '.png')).convert('RGBA').save(os.path.join(OUT, n + '.webp'), quality=92, method=6, exact=True)
+    Image.open(os.path.join(MAPSRC, 'map_paper_bg.png')).convert('RGB').save(os.path.join(OUT, 'map_paper_bg.webp'), quality=82, method=6)
 # 見比べ用（金・白を、明るい紙と夜の色の上に）
 sheet = Image.new('RGBA', (560, 150), (240, 230, 208, 255)); sheet.paste((26, 26, 60, 255), (280, 0, 560, 150))
 for i, n in enumerate(('quest_quill_main', 'quest_quill_sub')):
     q = Image.open(os.path.join(OUT, n + '.webp')).convert('RGBA').resize((120, 120), Image.LANCZOS)
     for ox in (10 + i * 130, 290 + i * 130): sheet.paste(q, (ox, 15), q)
-sheet.save(os.path.join(os.environ.get('TEMP', '.'), 'quill_check.png'))
+sheet.save(os.path.join(os.environ.get('TEMP', '.'), 'quill_check.png'))  # 見比べ用（ゲームには入れない）
 print('ok')
