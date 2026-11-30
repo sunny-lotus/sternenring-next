@@ -648,7 +648,7 @@
   // 2026-11-22 アイテム：持ち物・店で買う・素材から作る（作るほうが安い）
   /* 店（2026-11-30 サニー「店でだけにする」→「お店は作ってね」）：町の店の人と話し終えると、フィールドが sr-shop を送ってくる。そのあいだだけ、持ち物のページが店になって買う・作るが出る */
   var shopOpen = null, popItem = null;
-  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); }); /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
+  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); setTimeout(function () { var it = nav.items(), i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') && !b.hasAttribute('data-off'); }); if (i < 0) i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') || b.hasAttribute('data-itcraft'); }); if (i >= 0) { nav.idx = i; nav.paint(it); } }, 40); }); /* 店を開いたら、カーソルは最初に買える品の「買う」から（2026-11-30 キー・コントローラーで確かめて） */ /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
   function drawItems() {
     var box = $('itemBox'); if (!box || !SR.bag) return;
     var bg = SR.bag, gold = SR.growth.gold(), sell = !FIELD || !!shopOpen;
