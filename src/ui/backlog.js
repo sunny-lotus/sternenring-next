@@ -23,7 +23,7 @@ export function createBacklog({ blocked }) {
   const page = () => /** @type {HTMLElement|null} */ (box.querySelector('.bl-page'));
   function open() {
     box.innerHTML = `<div class="bl-page"><div class="bl-head"><h2>会話の記録</h2><button type="button" data-bl="close">閉じる</button></div>` +
-      (lines.length ? `<ol class="bl-list">${lines.map((l) => l.note ? `<li class="bl-note">${esc(l.text)}</li>` : `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
+      (lines.length ? `<ol class="bl-list">${lines.map((l) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}">${esc(l.text)}</li>` : `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
       `<p class="bl-keys">キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）</p></div>`;
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
