@@ -654,6 +654,10 @@
     var bg = SR.bag, gold = SR.growth.gold(), sell = !FIELD || !!shopOpen;
     var hd = document.querySelector('#pg-items .mhead h2'); if (hd) { hd.textContent = FIELD && shopOpen ? shopOpen.name : '持ち物'; var old = hd.parentNode.querySelector('img.itsign'); if (old) old.remove(); if (FIELD && shopOpen && shopOpen.sign) { var sg = document.createElement('img'); sg.className = 'itsign'; sg.alt = ''; sg.src = '../' + shopOpen.sign; hd.parentNode.insertBefore(sg, hd); } } /* 店の看板（見出しの左に小さく。見出しの外に置く：中に入れると店の名前が切れた。描き直すたびに古い看板を消す） */
     var bk = document.querySelector('#pg-items .mback'); if (bk) bk.hidden = !!(FIELD && shopOpen); /* 店では「戻る」（メニューへ）を出さない。閉じると店を出る */
+    /* 足りないとき：店の人に不足の言葉があれば押せる見た目のまま（うすく）押すとひとこと、無ければ押せない（2026-11-30） */
+    var offLine = function (k) { return !!(shopOpen && shopOpen.lines && shopOpen.lines[k]); };
+    var offCls = function (k) { return offLine(k) ? ' off' : ''; }, offAttr = function (k) { return offLine(k) ? ' data-off="' + k + '" aria-disabled="true"' : ' disabled'; };
+    var matsOk = function (id) { var r = SR.ITEMS[id].recipe; return Object.keys(r).every(function (m) { return bg.m(m) >= r[m]; }); };
     var canBuy = function (id) { return !shopOpen || !shopOpen.buy || shopOpen.buy.indexOf(id) >= 0; }, canMake = function (id) { return !shopOpen || !shopOpen.craft || shopOpen.craft.indexOf(id) >= 0; };
     var anyMake = !shopOpen || !shopOpen.craft || shopOpen.craft.length > 0;
     var h = (FIELD && shopOpen ? '<div class="small itshop">' + (shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : anyMake ? '買う：お金で。作る：素材とお代で（作るほうが安い）。' : '買う：お金で。') + '</div>' : '') + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
@@ -667,8 +671,8 @@
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
       h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
-        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : ' disabled') + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
-        (canMake(id) ? '<button class="btn mini primary" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : ' disabled') + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
+        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? '' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
+        (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? '' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
     /* 素材：1つも持っていないあいだは、一覧を出さない（序盤は情報を少なく。2026-11-30 自動改善）。持っている素材を先に */
     var mats = Object.keys(SR.MATERIALS), haveM = mats.filter(function (m) { return bg.m(m) > 0; });
@@ -681,6 +685,7 @@
   }
   $('title').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-itbuy],[data-itcraft]'); if (!b || !SR.bag) return;
+    if (b.hasAttribute('data-off')) { if (shopOpen) shopOpen.say = (shopOpen.lines || {})[b.getAttribute('data-off')] || ''; SR.sound.se('back'); var keep0 = nav.idx; drawItems(); nav.idx = keep0; nav.refresh(); return; } /* 足りないときは、店の人のひとこと（2026-11-30 シナリオ室の不足の言葉） */
     var isBuy = b.hasAttribute('data-itbuy'), ok = isBuy ? SR.bag.buy(b.getAttribute('data-itbuy')) : SR.bag.craft(b.getAttribute('data-itcraft'));
     if (ok && shopOpen) shopOpen.say = (shopOpen.lines || {})[isBuy ? 'bought' : 'crafted'] || ''; /* 買えた・作れたら、店の人のひとこと（会話で止めない） */
     SR.sound.se(ok ? 'ok' : 'back'); var keep = nav.idx; drawItems(); nav.idx = keep; nav.refresh();
