@@ -76,6 +76,22 @@ function skewerSvg(meat, cook, flavor) {
 const meatIcon = (m) => skewerSvg(m, 0.55, null);
 
 /** @param {{ onDone: () => void, sound?: { play: (k: string, offset?: number, vary?: any) => boolean, stop?: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
+/**
+ * 焼く音のくり返し：鳴らせたときだけ「鳴っている」にする（まだ音を読みかけで鳴らせなかったら、次のコマでまた試す。
+ * 2026-12-01 音楽室の確認 revision4：前は先に印を付けたので、読めたあとも鳴らなかった）。閉じたら試すコマが止まるので、あとから鳴りだすことはない
+ * @param {any} sound @param {() => string} loopId
+ */
+export function makeSizzle(sound, loopId) {
+  let sizzling = false;
+  return (/** @type {boolean} */ on) => {
+    if (on === sizzling) return;
+    try {
+      if (on) sizzling = !!sound?.play(loopId(), 0, { loop: true });
+      else { sizzling = false; sound?.stop?.('sfx.mini.grill.loop'); sound?.stop?.('sfx.mini.grill.loop.b'); }
+    } catch { /* 鳴らせなくても遊べる */ }
+  };
+}
+
 export function createKushiyaki({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
   document.body.append(box);
@@ -89,8 +105,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   const setB = () => { try { return store?.getItem(SFX_KEY) === 'B'; } catch { return false; } };
   const sid = (/** @type {string} */ id) => 'sfx.mini.' + id + (setB() ? '.b' : '');
   const sfx = (/** @type {string} */ id) => { try { sound?.play(sid(id)); } catch { /* 鳴らせなくても遊べる */ } };
-  let sizzling = false;
-  const sizzle = (/** @type {boolean} */ on) => { if (on === sizzling) return; sizzling = on; try { if (on) sound?.play(sid('grill.loop'), 0, { loop: true }); else { sound?.stop?.('sfx.mini.grill.loop'); sound?.stop?.('sfx.mini.grill.loop.b'); } } catch { /* 鳴らせなくても遊べる */ } };
+  const sizzle = makeSizzle(sound, () => sid('grill.loop'));
 
   function newGame() {
     G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? 'エルゼ「肉を選んで、焼き台にのせてみて」' : '', sayT: story ? 99999 : 0, pop: [], newBest: false };

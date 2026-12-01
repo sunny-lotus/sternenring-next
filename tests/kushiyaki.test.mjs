@@ -75,3 +75,19 @@ test('結果のオットーのひとこと：ふつう（約2000点）で「い�
   assert.match(ottoSay(2000), /いい手際/);
   assert.match(ottoSay(4000), /店をまかせたい/);
 });
+
+test('焼く音：まだ読みかけで鳴らせなくても、串があるあいだ次のコマでまた試し、読めたら鳴る。閉じたあとは鳴りださない（2026-12-01 音楽室 revision4）', async () => {
+  const { makeSizzle } = await import('../src/ui/kushiyaki.js');
+  let ready = false; const plays = []; const stops = [];
+  const sound = { play: (id) => { if (!ready) return false; plays.push(id); return true; }, stop: (id) => stops.push(id) };
+  const sizzle = makeSizzle(sound, () => 'sfx.mini.grill.loop');
+  sizzle(true); sizzle(true);
+  assert.equal(plays.length, 0, '読みかけのあいだは鳴らない');
+  ready = true; sizzle(true);
+  assert.deepEqual(plays, ['sfx.mini.grill.loop'], '読めたら、次のコマで鳴りはじめる');
+  sizzle(true); assert.equal(plays.length, 1, '鳴っているあいだは重ねない');
+  sizzle(false); assert.ok(stops.includes('sfx.mini.grill.loop'));
+  ready = false; const s2 = makeSizzle(sound, () => 'sfx.mini.grill.loop');
+  s2(true); s2(false); ready = true;
+  assert.equal(plays.length, 1, '先に閉じたら、読めたあとも鳴りださない（試すのはコマが進むときだけ）');
+});
