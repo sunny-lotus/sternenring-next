@@ -57,5 +57,17 @@ test('1〜3 は一続き：串焼きから、場所を選んで話を聞き、�
 test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#msg.choosing::after { content: none; }'), '選ぶ時は ▼ を出さない');
+  assert.ok(main.includes('if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1))'), 'ノベルの形では、見えない動きを待たない');
   for (const s of ["msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);", 'const goTalk = (', "if (e?.go) { goTalk(e.go);", "if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);", "if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; }"]) assert.ok(main.includes(s), s);
+});
+
+test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車のそば・星獣の通り）。旗は会話のあと（asked＝6a の終わり、chase＝託したあと。シナリオ室 STORY-CH1-NOVEL-QUEST）', () => {
+  const bg = (k) => resolveTalk(D.lines[k], { party: ['nacht', 'volt'] })[0].bg;
+  const NB = 'assets/backdrops/novel/';
+  for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-hub', 'bg_otto_stall'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
+  const end = (k) => { const ls = resolveTalk(D.lines[k], { party: ['nacht', 'volt'] }); return ls[ls.length - 1]; };
+  assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
+  assert.ok(!end('mystery.norn-elze.ending').set?.['story.norn.chase'] && end('story.norn.6c-7').set?.['story.norn.chase']);
+  const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
+  const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、盆の持ち主を確かめる"'));
 });

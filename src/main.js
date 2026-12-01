@@ -546,7 +546,7 @@ async function boot() {
   const closeMsg = () => {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (kushi.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
-    if (Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）
+    if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
     { const e = msgLines[msgAt]; if (e?.set) { for (const [k, v] of Object.entries(e.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } saver.schedule(); }

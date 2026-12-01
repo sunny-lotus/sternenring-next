@@ -6424,7 +6424,7 @@
       "lines": [
         {
           "text": "――串焼きの前で――",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         "ナハトが串焼きをひと口食べる。",
         {
@@ -6683,7 +6683,7 @@
       "lines": [
         {
           "text": "――祭りの音が変わる――",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         "四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。",
         {
@@ -6826,7 +6826,7 @@
       "lines": [
         {
           "text": "――刀と 一瞬の静止――",
-          "bg": "field"
+          "bg": "assets/backdrops/novel/bg_beast_street.webp"
         },
         {
           "text": "ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。",
@@ -6903,12 +6903,7 @@
               "ms": 1500
             }
           ],
-          "go": "story.norn.6a",
-          "set": {
-            "story.norn.asked": true,
-            "mys.norn-elze.open": true,
-            "mys.norn-elze.clue.p1": true
-          }
+          "go": "story.norn.6a"
         }
       ]
     },
@@ -6920,7 +6915,7 @@
       "lines": [
         {
           "text": "――戻ってこない人――",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         "店へ戻ると、オットーが通りを見回している。",
         {
@@ -6943,7 +6938,12 @@
           "actor": "nacht",
           "face": "serious",
           "text": "近くを見てくる",
-          "go": "story.norn.3-hub"
+          "go": "story.norn.3-hub",
+          "set": {
+            "story.norn.asked": true,
+            "mys.norn-elze.open": true,
+            "mys.norn-elze.clue.p1": true
+          }
         }
       ]
     },
@@ -6956,7 +6956,7 @@
         {
           "who": "ヘルガ",
           "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの",
-          "bg": "field"
+          "bg": "assets/backdrops/novel/bg_back_alley.webp"
         },
         {
           "who": "ヘルガ",
@@ -6989,7 +6989,7 @@
               "ms": 2000
             }
           ],
-          "bg": "field"
+          "bg": "assets/backdrops/novel/bg_back_alley.webp"
         },
         {
           "who": "ヴォルト",
@@ -7008,7 +7008,7 @@
         {
           "who": "オットー",
           "text": "俺も行く",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "ナハト",
@@ -7036,7 +7036,10 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "見つけてくる"
+          "text": "見つけてくる",
+          "set": {
+            "story.norn.chase": true
+          }
         }
       ]
     },
@@ -9621,7 +9624,7 @@
       "lines": [
         {
           "text": "荷車のそばで、男の人がしゃがみこんでいる。",
-          "bg": "field"
+          "bg": "assets/backdrops/novel/bg_cart_street.webp"
         },
         {
           "who": "ルッツ",
@@ -9671,7 +9674,7 @@
           "actor": "nacht",
           "face": "serious",
           "text": "あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "ヴォルト",
@@ -9684,10 +9687,7 @@
           "actor": "nacht",
           "face": "normal",
           "text": "オットーに伝えよう",
-          "go": "story.norn.6c-7",
-          "set": {
-            "story.norn.chase": true
-          }
+          "go": "story.norn.6c-7"
         }
       ]
     },
@@ -10272,7 +10272,7 @@
       "lines": [
         {
           "text": "ナハトが拾った盆を見せる。",
-          "bg": "assets/mini/kushiyaki/festival_background.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "オットー",
@@ -10327,7 +10327,7 @@
       "lines": [
         {
           "text": "どこから当たる？",
-          "bg": "assets/mini/kushiyaki/festival_background.webp",
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
           "choose": [
             {
               "label": "荷車のそば（騒ぎで荷が倒れていた）",
@@ -10364,7 +10364,7 @@
       "lines": [
         {
           "text": "店の裏の路地。入り口に、ヘルガが立ちすくんでいる。",
-          "bg": "field"
+          "bg": "assets/backdrops/novel/bg_back_alley.webp"
         },
         {
           "who": "ヘルガ",

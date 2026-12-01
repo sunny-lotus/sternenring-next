@@ -480,7 +480,8 @@ open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=F
 # 手記のメインの文を v02 に合わせる（旗と順番は変えない。2026-12-01 キュー211 の通しで「包み布についてオットーに聞く」が出ていた。v02 では盆と推理の手帳）。文は Claude の仮
 Q = json.load(open(qp, encoding='utf-8'))
 TXT = {
-  'story.norn.asked': ('オットーの店へ戻る', 'エルゼが、盆を置きに行ったきり戻っていないと聞いた。'),
+  'story.norn.asked': ('オットーの話を聞く', # 2026-12-01 シナリオ室 STORY-CH1-NOVEL-QUEST（選んで進む形と歩く形のどちらにも合う文。前は「オットーの店へ戻る」）
+   'エルゼが、盆を置きに行ったきり戻っていないと聞いた。'),
   'story.norn.chase': ('推理の手帳で考えて、オットーに知らせる', 'エルゼは人質に。オットーに追跡を託された。'),
 }
 for s in Q['main']['steps']:
@@ -604,7 +605,7 @@ print('rev7 ok')
 Q = json.load(open(qp, encoding='utf-8'))
 st = [s for s in Q['main']['steps'] if s['flag'] not in ('story.norn.witness', 'story.norn.cloth', 'mys.norn-elze.clue.tray')]
 k = next(i for i, s in enumerate(st) if s['flag'] == 'story.norn.asked') + 1
-st.insert(k, {'flag': 'mys.norn-elze.clue.tray', 'all': ['story.norn.merchant', 'story.norn.witness', 'mys.norn-elze.clue.tray'], 'goal': 'ルッツとヘルガに話を聞き、拾った盆をオットーに確かめる', 'done': 'ルッツとヘルガの話を聞き、盆はエルゼの物と分かった。', 'status': 'provisional'})
+st.insert(k, {'flag': 'mys.norn-elze.clue.tray', 'all': ['story.norn.merchant', 'story.norn.witness', 'mys.norn-elze.clue.tray'], 'goal': '話を聞き、盆の持ち主を確かめる', 'done': 'ルッツとヘルガの話を聞き、盆はエルゼの物と分かった。', 'status': 'provisional'})
 for s in st:
     if s['flag'] == 'story.norn.chase': s['goal'] = '推理の手帳で考えて、オットーに知らせる'
 Q['main']['steps'] = st
@@ -640,12 +641,14 @@ open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=F
 print('cleanup ok', len(dead))
 # 1〜3 をビジュアルノベルの形に（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・v02「1〜3は背景と立ち絵を見せるビジュアルノベル形式」）：
 #  場面のはじめの行に bg（背景の絵）。立ち絵は地の文のあいだも出したまま。町で人や星獣が動く行（act）も絵のまま（サニー「3までは星獣の動きとかは別にいらない」。src/main.js）。
-#  背景の絵は仮：串焼き屋の前は、美術室の屋台の背景（ART-KUSHI-STALL-20261201）。路地・荷車のそば・星獣の場面は、絵がまだ無いので町を暗くする（'field'）。
+#  背景は美術室の第1章ノベルの背景4（串焼き屋の店先・店の裏の路地・荷車のそばの通り・星獣が出た通り）。'field'（町を暗くする）は絵の無い場面のため残してある仕組み
 #  ノベル用の背景と、オットー・エルゼ・ヘルガ・ルッツの立ち絵は美術室へ依頼（依頼_第1章ノベルの背景と立ち絵_美術室.md）
 D = json.load(open(dp, encoding='utf-8'))
-FEST = 'assets/mini/kushiyaki/festival_background.webp'
-VN_BG = {'story.norn.1-3': FEST, 'story.norn.4': FEST, 'story.norn.5': 'field', 'story.norn.6a': FEST, 'story.norn.6b': 'field', 'story.norn.6m': 'field',
-         'story.norn.6c-cloth': 'field', 'story.norn.6c-tray': FEST, 'story.norn.6c-7': FEST}
+# 背景（2026-12-01 美術室 ART-CH1-NOVEL-20261201 の背景4。tools/add-novel-bg.py で assets/backdrops/novel/ へ。前は屋台のミニゲームの背景と、町を暗くした仮）
+NB = 'assets/backdrops/novel/'
+FEST, ALLEY, CART, BEAST = NB + 'bg_otto_stall.webp', NB + 'bg_back_alley.webp', NB + 'bg_cart_street.webp', NB + 'bg_beast_street.webp'
+VN_BG = {'story.norn.1-3': FEST, 'story.norn.4': FEST, 'story.norn.5': BEAST, 'story.norn.6a': FEST, 'story.norn.6b': ALLEY, 'story.norn.6m': CART,
+         'story.norn.6c-cloth': ALLEY, 'story.norn.6c-tray': FEST, 'story.norn.6c-7': FEST}
 for k, bg in VN_BG.items():
     ls = D['lines'][k]['lines']
     ls[0] = {'text': ls[0], 'bg': bg} if isinstance(ls[0], str) else {**ls[0], 'bg': bg}
@@ -667,8 +670,9 @@ def last_set(k, go=None, st=None, then=None):
     ls[-1] = e
 last_set('story.norn.1-3', 'story.norn.4', {'story.norn.alarm': True})
 last_set('story.norn.4', 'story.norn.5', {'story.norn.saved': True})
-last_set('story.norn.5', 'story.norn.6a', {'story.norn.asked': True, 'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
-last_set('story.norn.6a', 'story.norn.3-hub')
+last_set('story.norn.5', 'story.norn.6a')
+# 旗の時（2026-12-01 シナリオ室 STORY-CH1-NOVEL-QUEST-20261201）：asked（と事件の始まり）は 6a でエルゼの不在を聞いたあとに立てる（前は 5 の終わりで、聞く前に手記が進んでいた）
+last_set('story.norn.6a', 'story.norn.3-hub', {'story.norn.asked': True, 'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
 HUB_NEED_DONE = {'story.norn.merchant': True, 'story.norn.witness': True, 'story.norn.cloth': True}
 LN['story.norn.3-hub'] = {'scene': 'NORN-3-HUB', 'title': 'どこから当たる？', 'status': 'provisional', 'source': SRC + '（3 推理。行き先を選ぶ形は Claude の仮。サニー「123まではもっとビジュアルノベルに！」）', 'lines': [
     {'text': 'どこから当たる？', 'bg': FEST, 'choose': [
@@ -680,11 +684,12 @@ last_set('story.norn.6m', 'story.norn.3-hub', {'story.norn.merchant': True, 'mys
 b6 = [l for l in LN['story.norn.6b']['lines']]; c6 = [l for l in LN['story.norn.6c-cloth']['lines']]
 strip = lambda l: {k: v for k, v in l.items() if k not in ('bg', 'go', 'set', 'then')} if isinstance(l, dict) else l
 LN['story.norn.3-alley'] = {'scene': 'NORN-3-ALLEY', 'title': '店の裏の路地', 'status': 'provisional', 'source': SRC + '（3 推理。6b と 6c-cloth を路地の一場面に。つなぎの地の文は Claude の仮）', 'lines':
-    [{'text': '店の裏の路地。入り口に、ヘルガが立ちすくんでいる。', 'bg': 'field'}] + [strip(l) for l in b6] + [strip(l) for l in c6]}
+    [{'text': '店の裏の路地。入り口に、ヘルガが立ちすくんでいる。', 'bg': ALLEY}] + [strip(l) for l in b6] + [strip(l) for l in c6]}
 last_set('story.norn.3-alley', 'story.norn.3-hub', {'story.norn.witness': True, 'mys.norn-elze.clue.witness': True, 'mys.norn-elze.r2.witness': True, 'story.norn.cloth': True})
 last_set('story.norn.6c-tray', None, {'mys.norn-elze.clue.tray': True, 'mys.norn-elze.r2.tray': True}, 'notebook')
 en = LN['mystery.norn-elze.ending']['lines']; en[0] = {**en[0], 'bg': FEST} if isinstance(en[0], dict) else {'text': en[0], 'bg': FEST}
-last_set('mystery.norn-elze.ending', 'story.norn.6c-7', {'story.norn.chase': True})
+last_set('mystery.norn-elze.ending', 'story.norn.6c-7')
+last_set('story.norn.6c-7', None, {'story.norn.chase': True}) # chase は託したあと（前は「分かったこと」の終わりで、託す前に立っていた。シナリオ室の指摘）
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 # 途中で閉じて読み直したとき：オットーに話すと「どこから当たる？」から。盆を拾ったあとは今までどおり盆の確かめ（6c-tray の段が先）
 I = json.load(open(ip, encoding='utf-8'))

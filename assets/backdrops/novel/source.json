@@ -1,0 +1,43 @@
+{
+  "source": "production/claude/pixel/元絵/第1章ノベル_v01（美術室 ART-CH1-NOVEL-20261201、背景4の部分返し）",
+  "status": "provisional",
+  "note": "ゲームの大きさに縮めた WebP。元の PNG は美術室の物のまま",
+  "files": [
+    {
+      "file": "bg_otto_stall.webp",
+      "from": "bg_otto_stall.png",
+      "sha256_from": "257de352f89cc0b7",
+      "size": [
+        1600,
+        900
+      ]
+    },
+    {
+      "file": "bg_back_alley.webp",
+      "from": "bg_back_alley.png",
+      "sha256_from": "c28b617b9e8a31bc",
+      "size": [
+        1600,
+        900
+      ]
+    },
+    {
+      "file": "bg_cart_street.webp",
+      "from": "bg_cart_street.png",
+      "sha256_from": "d07efd1d31aaa3dd",
+      "size": [
+        1600,
+        900
+      ]
+    },
+    {
+      "file": "bg_beast_street.webp",
+      "from": "bg_beast_street.png",
+      "sha256_from": "c0dfee6a54ff7e8d",
+      "size": [
+        1600,
+        900
+      ]
+    }
+  ]
+}
