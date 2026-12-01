@@ -193,7 +193,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 #tip .est td:last-child{white-space:normal;color:#9fe0a8}
 #tip em{color:#ffd27a;font-style:normal;font-weight:700}
 /* 技の書：星座のツリー */
-.bk-br{flex-wrap:wrap;gap:6px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd27a;margin-left:4px;box-shadow:0 0 6px #ffd27a;vertical-align:middle}
 .cbox{background:radial-gradient(ellipse at 50% 40%,#1d2250,#0b0d20);border:1px solid #5a4a2a;border-radius:10px;margin:6px 0;overflow:hidden}
 .cst{display:block;width:100%;height:auto;max-height:300px}
@@ -1141,7 +1140,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd #partyHud .hn .fm{position:absolute;right:4px;top:-8px;margin:0!important;z-index:2;font-size:max(calc(var(--u)*.78),10px)!important;padding:0 6px!important}
 #battle.hd #partyHud .hn{overflow:visible!important;text-overflow:clip}
 /* ===== メニュー（ステータス・アイテム・技の書・設定・遊び方） ===== */
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;max-width:760px;margin:18px auto 0;width:100%}
 /* ステータス */
 .stgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
 .stc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 8px 10px;background:linear-gradient(165deg,rgba(44,36,88,.85),rgba(10,10,28,.92) 62%);border:1px solid rgba(232,195,114,.4);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,240,200,.14),0 6px 16px rgba(0,0,0,.5)}
@@ -1157,8 +1155,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 .stc dt.hp{color:#9fe39a}.stc dt.k{color:#9fe6ff}.stc dt.m{color:#d6b8ff}
 .stc .sp{width:100%;margin-top:4px;font-size:11px;color:#c9cfee;line-height:1.4;border-top:1px solid rgba(232,195,114,.25);padding-top:4px}
 .stc .sp b{color:#f6e2a8;font-weight:700}
-/* アイテム（準備中） */
-.itempty{display:flex;flex-direction:column;align-items:center;gap:8px;margin:40px auto;color:#c9cfee}
 /* 2026-11-22 アイテム：持ち物・店・作る */
 .itmoney{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
 .itmoney>b{font-family:"Shippori Mincho B1",serif;color:#f6e2a8}
@@ -1750,7 +1746,6 @@ body.field-page .bk-side .sbody{--lh:1.75em;font-family:"Klee One","Shippori Min
   background:linear-gradient(90deg,transparent 4px,rgba(176,72,40,.35) 4px,rgba(176,72,40,.35) 5px,transparent 5px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--lh) - 1px),rgba(110,80,44,.16) calc(var(--lh) - 1px),rgba(110,80,44,.16) var(--lh));background-attachment:local}
 @media (max-height:520px){body.field-page .bk-side .sbody{--lh:1.5em}}   /* スマホの横では行を少しつめる（1.75だと説明が下で切れた） */
 body.field-page .bk-side .sbody{gap:0}body.field-page .bk-side .sbody .small,body.field-page .bk-side .sbody>div{line-height:var(--lh)}   /* 行の高さをそろえて、罫線の上に字がのるように */
-body.field-page .bk-side .cdet>b{font-size:1.25em;color:#f6e2a8;text-decoration:underline wavy rgba(242,212,138,.6);text-decoration-thickness:1px;text-underline-offset:4px}
 /* ステータスの立ち絵の後ろに、その人の色の水彩のにじみ（昼の案13・provisional）：紙の上なので光の輪の代わりに絵の具のしみ。ふちに色がたまる */
 body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:radial-gradient(ellipse at 50% 56%,rgba(var(--tc),.2) 0%,rgba(var(--tc),.3) 55%,rgba(var(--tc),.55) 80%,rgba(var(--tc),.62) 100%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mix-blend-mode:multiply}
 /* 技の札（2026-11-29 サニー「技の詳細が分かりづらい」「エクスペディション33を参考にして」・provisional）

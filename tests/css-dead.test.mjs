@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf
 const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
 
 test('消した見た目の決まりが残っていない', () => {
-  for (const c of ['lk-pillars', 'lk-col', 'lk-mgrid', 'lk-mini', 'bk-nodes', 'bk-sys', 'fxbk-core', 'tapagain', 'catlegend', 'cbars', 'csub', 'sticon']) {
+  for (const c of ['lk-pillars', 'lk-col', 'lk-mgrid', 'lk-mini', 'bk-nodes', 'bk-sys', 'fxbk-core', 'tapagain', 'catlegend', 'cbars', 'csub', 'sticon', 'bk-br', 'cdet', 'itempty', 'mgrid']) {
     assert.doesNotMatch(css, new RegExp('\.' + c + '(?![\w-])'), c);
   }
 });
