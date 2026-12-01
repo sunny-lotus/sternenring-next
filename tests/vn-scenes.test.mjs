@@ -233,3 +233,8 @@ test('ミステリーページ：聞いた話の表の行に、話した人の�
   assert.ok(ui.includes('const faceOf = (') && ui.includes('<li class="bp-heard">${faceOf(w.id)}'));
   assert.ok(html.includes('#bookpz .bp-face {'));
 });
+
+test('ミステリーページ：解けたあとの「ふりかえり」の行にも、話した人の顔', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("return `<li class=\"bp-heard${ok ? '' : ' bp-miss'}\">${w ? faceOf(w.id) : ''}<span>"));
+});
