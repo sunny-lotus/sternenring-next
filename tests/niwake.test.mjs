@@ -33,7 +33,7 @@ test('ライオンと練習：決まった5箱（重い箱を1つふくむ）。
 test('本棚のミニゲーム帳に荷分けがあり、絵（荷車のそばの通り）と格が出る。画面の決まり', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(main.includes("id: 'niwake', title: '荷分け'") && main.includes("thumb: 'assets/backdrops/novel/bg_cart_street.webp'") && main.includes('niwake.isOpen()'));
-  for (const r of ['#niwake .nw-card {', '#niwake .nw-shelves button {', '#niwake .nw-rank.r3 {', '@media (max-height: 420px) { #niwake .nw-card']) assert.ok(html.includes(r), r);
+  for (const r of ['#niwake .nw-card {', '#niwake .nw-shelves button {', '#niwake .nw-ladder {', '@media (max-height: 420px) { #niwake .nw-card']) assert.ok(html.includes(r), r);
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(src), '絵文字を使わない');
 });

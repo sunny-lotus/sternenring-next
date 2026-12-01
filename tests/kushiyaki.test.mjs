@@ -258,3 +258,15 @@ test('物語の結果の頁は絵で：格のはしご（3段）・渡した串�
   assert.ok(!src.includes('<p><b>エルゼ</b>「${endSay(false)}」</p>'));
   for (const k of ['#kushi .kb-ladder {', '#kushi .kb-says {']) assert.ok(html.includes(k), k);
 });
+
+test('本棚の屋台の結果も格のはしご。古い札（kb-rank・nw-rank）の決まりは残さない', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<h2>${G.score} 点</h2>${rankLadder(G.score)}${soldRow()}'));
+  for (const k of ['kb-rank', 'nw-rank']) assert.ok(!html.includes(k) && !src.includes(k), k);
+});
+
+test('本棚の屋台の結果：オットーの言葉も顔つきの吹き出し', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<div class="kb-says otto"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
+  assert.ok(html.includes('#kushi .kb-says.otto .face {'));
+});
