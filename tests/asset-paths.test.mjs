@@ -43,3 +43,8 @@ test('バトルのページとプログラムに直接書いた絵・音のフ�
   const paths = [...new Set([...text.matchAll(/['"]((?:img|\.\.\/assets)\/[^'"]+\.(?:png|webp|jpg|mp3|ogg|wav))['"]/g)].map((m) => m[1]))];
   assert.deepEqual(paths.filter((p) => !existsSync(P('battle/' + p))), []);
 });
+
+test('公開ページ（github.io）では、まとめたマップ（maps.all.json、手もとのサーバーだけにある）をたのまない', () => {
+  const html = readFileSync(P('index.html'), 'utf8');
+  assert.match(html, /const all = \/\\.github\\.io\$\/\.test\(location\.hostname\) \? Promise\.resolve\(null\) : fetch\('data\/maps\.all\.json'/);
+});
