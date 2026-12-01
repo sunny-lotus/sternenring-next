@@ -229,3 +229,9 @@ test('見て分かる案内（サニー 2026-12-01「吹き出しがあると分
   assert.ok(nw.includes('<span class="nw-bub">') && nw.includes("G.q[0]?.mark === m ? ' cue' : ''"));
   for (const r of ['#kushi .kb-bub, #niwake .nw-bub {', '#kushi .cue, #niwake .cue {', 'body.calm #kushi .cue, body.calm #niwake .cue { animation: none; }']) assert.ok(html.includes(r), r);
 });
+
+test('合図と吹き出しは、毎コマ描き直しても見える：入る動きに「始まってからの時間」を渡す（渡さないとずっと透明だった。2026-12-01）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<div class="kb-banner" style="animation-delay:-${') && src.includes('<div class="kb-elze" style="animation-delay:-${') && src.includes("el.style.animationDelay = '-' + Math.round(G.t % 1800) + 'ms'"));
+  assert.ok(html.includes('animation: kb-banner-in .25s ease-out both;') && html.includes('animation: kb-elze-in .2s ease-out both;'));
+});

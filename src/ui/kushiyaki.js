@@ -171,7 +171,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
   const levelRow = () => `<div class="kb-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
-  /** 本番のエルゼの声かけ（物語の本番だけ） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 1500) => { if (G && inStory && !story) { G.elze = ELZE[k]; G.elzeT = ms; } };
+  /** 本番のエルゼの声かけ（物語の本番だけ） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 2400) => { if (G && inStory && !story) { G.elze = ELZE[k]; G.elzeT = ms; G.elzeAt = G.t; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
   const setB = () => { try { return store?.getItem(SFX_KEY) === 'B'; } catch { return false; } };
   const sid = (/** @type {string} */ id) => 'sfx.mini.' + id + (setB() ? '.b' : '');
@@ -179,8 +179,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   const sizzle = makeSizzle(sound, () => sid('grill.loop'));
 
   function newGame() {
-    G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? COACH.lion.start : '', sayT: story ? 99999 : 0, cue: story ? 'meat' : '', pop: [], newBest: false, banner: story ? '' : 'はじめ！', bannerT: story ? 0 : 900, over: 0, elze: '', elzeT: 0, lastSaid: false };
-    elze('start', 1800);
+    G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? COACH.lion.start : '', sayT: story ? 99999 : 0, cue: story ? 'meat' : '', pop: [], newBest: false, banner: story ? '' : 'はじめ！', bannerT: story ? 0 : 900, bannerAt: 0, over: 0, elze: '', elzeT: 0, elzeAt: 0, lastSaid: false };
+    elze('start', 2800);
   }
   function spawnCust(/** @type {number} */ i) {
     if (story && G.made >= G.goal) { G.spawn[i] = 99999; return; }
@@ -196,20 +196,20 @@ export function createKushiyaki({ onDone, sound, store }) {
   // ---- 進める ----
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
-    if (G.over > 0) { G.over -= dt; if (G.over <= 0) finish(); return; } /* 「そこまで！」の合図のあいだは止まる */
+    if (G.over > 0) { G.over -= dt; G.overEl = 900 - G.over; if (G.over <= 0) finish(); return; } /* 「そこまで！」の合図のあいだは止まる */
     G.t += dt;
     if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) G.banner = ''; }
     if (G.elzeT > 0) { G.elzeT -= dt; if (G.elzeT <= 0) G.elze = ''; }
     if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
     for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += levelAt(level(), G.t).cook * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
     sizzle(G.grill.some((/** @type {any} */ g) => g));
-    if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); if (!G.lastSaid) { G.lastSaid = true; elze('last', 2000); } } }
+    if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); if (!G.lastSaid) { G.lastSaid = true; elze('last', 2800); } } }
     G.cust.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
       if (!c) { G.spawn[i] -= dt; if (G.spawn[i] <= 0) spawnCust(i); return; }
       if (c.wait) { c.left -= dt; if (c.left <= 0) { G.cust[i] = null; G.spawn[i] = 1500; G.combo = 0; say('お客さん「もういいよ……」'); elze('left'); } }
     });
     G.pop = G.pop.filter((/** @type {any} */ p) => (p.t -= dt) > 0);
-    if (G.limit && G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 900; sizzle(false); sfx('end'); }
+    if (G.limit && G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 900; G.bannerAt = G.t; sizzle(false); sfx('end'); }
     else if (story && G.served >= G.goal) finish();
   }
   /** 練習を途中でやめて、はじめの頁へ */
@@ -289,10 +289,11 @@ export function createKushiyaki({ onDone, sound, store }) {
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
     if (story && G.cue) { /* 練習：次に押す所を光らせる（注文に合う肉・焼けた串・注文の味・お客さん） */
       const c0 = G.cust.find(Boolean), q = G.cue === 'meat' ? (c0 ? `[data-meat="${c0.meat}"]` : '[data-meat]') : G.cue === 'grill' ? '.kb-slot.z-just, .kb-slot.z-done' : G.cue === 'flav' ? (c0 ? `[data-flav="${c0.flavor}"]` : '[data-flav]') : '[data-cust]';
-      for (const el of box.querySelectorAll(q)) el.classList.add('cue');
+      for (const el of /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll(q))) { el.classList.add('cue'); el.style.animationDelay = '-' + Math.round(G.t % 1800) + 'ms'; } /* 光の点滅も、時間を渡して続ける */
     }
-    if (G.banner) box.insertAdjacentHTML('beforeend', `<div class="kb-banner">${esc(G.banner)}</div>`);
-    if (G.elze) box.insertAdjacentHTML('beforeend', `<div class="kb-elze"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${esc(G.elze)}</p></div>`);
+    /* 画面は毎コマ描き直すので、入る動きには「始まってからの時間」を animation-delay の負の値で渡す（渡さないと毎コマ動きの頭にもどり、合図も吹き出しもずっと透明のままだった。2026-12-01 画面写真で見つけた） */
+    if (G.banner) box.insertAdjacentHTML('beforeend', `<div class="kb-banner" style="animation-delay:-${Math.round(G.over > 0 ? (G.overEl || 0) : G.t - (G.bannerAt || 0))}ms">${esc(G.banner)}</div>`);
+    if (G.elze) box.insertAdjacentHTML('beforeend', `<div class="kb-elze" style="animation-delay:-${Math.round(G.t - (G.elzeAt || 0))}ms"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${esc(G.elze)}</p></div>`);
     markCur();
   }
 
