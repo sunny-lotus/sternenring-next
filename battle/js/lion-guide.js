@@ -46,7 +46,7 @@
     if (lo === 'view') return '立体と平面の見え方を切りかえるよ。';
     if (pg === 'formation') return '隊列を変える所へ行くよ。';
     if (pg === 'help') return '遊び方を読むよ。';
-    if (/本棚/.test(txt)) return '本棚だよ。短編や本の謎を、ここから開けるよ。';
+    if (/本棚/.test(txt)) return '本棚だよ。短編やミステリーページを、ここから開けるよ。';
     if (/会話の記録/.test(txt)) return 'これまでの会話を読み返せるよ。';
     return null;
   }

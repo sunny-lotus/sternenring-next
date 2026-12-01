@@ -96,7 +96,7 @@ test('コントローラー・矢印キーでも遊べる：矢印で印を動�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.match(src, /arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down'/);
   assert.match(src, /else if \(key === 'enter' \|\| key === ' '\) \{ const b = playBtns\(\)\.find\(\(x\) => idOf\(x\) === cur\); if \(b\) act\(b\);/);
-  assert.match(src, /else if \(key === 'escape'\) \{ if \(tut\) \{ leaveTut\(\); return; \} if \(!story\) \{ close\(\); return; \} \}/);
+  assert.match(src, /else if \(key === 'escape'\) \{ if \(tut\) \{ leaveTut\(\); return; \} if \(inStory && story\) \{[^}]*\} if \(!story\) \{ close\(\); return; \} \}/);
   assert.match(src, /function act\(b\)/, '指・マウスと同じ働きを使う');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#kushi \.kb-cur \{ outline: 3px solid #c9a34a;/);
@@ -197,4 +197,14 @@ test('結果の数（渡したお客さん・ちょうど・焦がした）は�
   assert.ok(src.includes('<span>焦がした串 ${G.burnt}本</span>'));
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('#kushi .kb-stats span { display: inline-block; white-space: nowrap;'));
+});
+
+test('物語の中の流れ：ライオンの説明の頁 → ライオンと練習 → 本番（はじめ！・そこまで！の合図、エルゼが吹き出しで声かけ）。マリオパーティの説明の画面を参考（サニー 2026-12-01）', async () => {
+  const { BRIEF, ELZE } = await import('../src/ui/kushiyaki.js');
+  assert.equal(BRIEF.steps.length, 4); assert.ok(BRIEF.rule && BRIEF.tip && BRIEF.hello && BRIEF.ready);
+  for (const k of ['start', 'serve', 'combo', 'just', 'burnt', 'miss', 'rush', 'big', 'left', 'last']) assert.ok(ELZE[k], k);
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  for (const s of ["scene = inStory ? 'brief' : again ? 'ask' : 'title'", "if (inStory && story) { story = false; pracDone = true;", "if (G && inStory && !story) { G.elze = ELZE[k];", "G.over = 900; G.banner = 'そこまで！'", "banner: story ? '' : 'はじめ！'", 'data-k="sprac"', 'data-k="sreal"']) assert.ok(src.includes(s), s);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const r of ['#kushi .kb-steps {', '#kushi .kb-banner {', '#kushi .kb-elze {', 'body.calm #kushi .kb-banner, body.calm #kushi .kb-elze { animation: none; }']) assert.ok(html.includes(r), r);
 });

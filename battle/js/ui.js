@@ -2219,7 +2219,7 @@
     document.body.classList.add('field-page'); if (fpage !== 'fdev') goPage(fpage);
     (function () { // 短編（推理短編「返し忘れた灯り」。2026-11-29 MYSTERY-LANTERN）：メニューの札の下に小さく。押すと、いまの場所を覚えて短編の舞台へ（フィールドが行う）
       var side = document.querySelector('#pg-menu .rpg-side'); if (!side || document.getElementById('storyBtn')) return;
-      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.textContent = '本棚'; b.title = '本棚（短編・本の謎）';   // 2026-11-30：短編と本の謎の一覧（どこまで読んだか・覚えた心得）。フィールドが本棚を開く
+      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.textContent = '本棚'; b.title = '本棚（短編・ミステリーページ）';   // 2026-11-30：短編とミステリーページの一覧（どこまで読んだか・覚えた心得）。フィールドが本棚を開く
       b.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-shelf' }, location.origin); } catch (e) {} });
       var row = document.createElement('div'); row.className = 'story-row'; row.style.cssText = 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap'; row.appendChild(b);   // 本棚と会話の記録を横に並べる（縦に積むと小さい画面で下が切れた）
       var lg = document.createElement('button'); lg.id = 'logBtn'; lg.type = 'button'; lg.className = 'btn mini story-btn'; lg.textContent = '会話の記録'; lg.style.marginLeft = '0';   // 2026-11-30：読んだ言葉を読み返す（町では L キー）

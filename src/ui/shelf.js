@@ -17,13 +17,13 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     const F = record.flags; let no = 0; // 段の番号（キーの 1〜9）
     const story = cases.filter((c) => !c.story).map((c) => { /* 物語の中の推理（story: true）は本棚に出さない（2026-12-01） */ const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; return `<li class="sh-row"><button type="button" data-story="${esc(c.id)}"><b><i class="sh-no">${++no}</i>${esc(c.title)}</b><small>短編・${esc(st)}</small></button>${s.solved ? `<button type="button" class="sh-again" data-again="${esc(c.id)}">はじめから</button>` : ''}</li>`; }).join('');
     const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; const th = b.scene?.image ? `<img class="sh-thumb${s.solved ? ' done' : ''}" src="${esc(b.scene.image)}" alt="" loading="lazy">` : ''; /* 本の場面の絵を小さく（2026-11-30 自動改善：4冊とも美術室の絵になった） */
-      return `<li><button type="button" data-book="${esc(b.id)}"${th ? ' class="sh-has"' : ''}>${th}<span class="sh-txt"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></span></button></li>`; }).join('');
+      return `<li><button type="button" data-book="${esc(b.id)}"${th ? ' class="sh-has"' : ''}>${th}<span class="sh-txt"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>ミステリーページ・${esc(st)}</small></span></button></li>`; }).join('');
     /* ミニゲーム帳（2026-12-01 サニー「ミニゲーム帳でもできるように」）：遊んだことのあるミニゲームを、いつでも。いちばんの記録つき */
     const mg = minis().filter((m) => m.ready);
     const mini = mg.length ? `<ul class="sh-list sh-mini">${mg.map((m) => `<li><button type="button" data-mini="${esc(m.id)}"${m.thumb ? ' class="sh-has"' : ''}>${m.thumb ? `<img class="sh-thumb" src="${esc(m.thumb)}" alt="">` : ''}<span class="sh-txt"><b>${esc(m.title)}</b><small>${m.best ? `ミニゲーム帳・いちばんの記録 ${m.best} 点${m.rank ? `<em class="sh-rank r${m.tier || 1}">${esc(m.rank)}</em>` : ''}` : 'ミニゲーム帳・まだ記録なし'}</small></span></button></li>`).join('')}</ul>` : '';
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
-      `${mini}<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
+      `${mini}<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
   function open() { if (field.state.message) return; box.hidden = false; draw(); }
   function close() { box.hidden = true; }

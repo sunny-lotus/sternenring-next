@@ -122,12 +122,26 @@ export const COACH = {
   lion: { start: 'まず注文帳を見てね。同じ肉を押すと、焼き台にのるよ', grill: '焼き色がついて金の印が出たら、焼き台の串を押して取ってね。焦がすと減点だよ', took: '注文の味に合わせて、たれか塩を押してね', season: 'できたら、注文帳のお客さんを押して渡そう', next: '上手！ 次のお客さんも、同じ手順だよ' },
 };
 
+/* 物語の中の流れ（2026-12-01 サニー「いきなりミニゲームが始まるんじゃなくて、ミニゲームの前に説明があるじゃん。それをするのがライオン。チュートリアルもライオン、本番にはエルゼが吹き出しで声掛け」
+   「マリオパーティのミニゲームを調べて参考にしてほしい」）：マリオパーティは、ミニゲームの前にかならず短い説明の画面（ルールを一言・コツ・操作）があり、そこから練習もできて、「スタート」の合図で始まる。
+   ここでも (1) ライオンの説明の頁 → (2) ライオンと練習（3組、時間なし）→ (3) 本番 60秒（「はじめ！」「そこまで！」の合図、エルゼが吹き出しで声をかける）。言葉は Claude の仮 */
+export const BRIEF = {
+  hello: '遊び方を説明するね',
+  rule: '注文どおりの串を焼いて、お客さんへ渡そう。60秒で、たくさん渡すほど点が上がるよ',
+  steps: ['肉を選んで焼き台へ', '金の印が出たら取る', 'たれか塩で味つけ', '注文のお客さんへ渡す'],
+  tip: '焦がすと減点。金の印の「ちょうど」で取ると、点が高いよ',
+  ready: '準備ばっちり！ 本番は、エルゼが声をかけてくれるよ',
+};
+/** 本番のエルゼの声かけ（物語の中の本番だけ。吹き出しで出す） */
+export const ELZE = { start: 'お客さん、来たよ！', serve: 'その調子！', combo: 'いい流れ！', just: '焼き加減、ばっちり', burnt: 'あ、焦げちゃった。次いこう', miss: '注文、もう一度見て', rush: '急ぎのお客さんだよ', big: 'まとめての注文だよ', left: 'ごめん、帰っちゃった', last: 'あと少し！' };
+
 export function createKushiyaki({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
   document.body.append(box);
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
-  /** @type {'ask'|'title'|'play'|'end'} */ let scene = 'title';
+  /** @type {'ask'|'title'|'brief'|'play'|'end'} */ let scene = 'title';
   let story = false, again = false, rng = Math.random, raf = 0, last = 0;
+  let inStory = false, pracDone = false; /* inStory：物語の会話から開いた（説明の頁 → 練習 → 本番）。story は「練習の決まり（時間なし・3組・ライオンの案内）」で遊んでいるあいだだけ true。pracDone：物語の練習を終えた */
   let tut = false, tutDone = false; /* tut：ライオンと練習している（練習のしくみは物語の練習と同じ）。tutDone：練習を終えて、はじめの頁にもどったところ */
   /* 練習の案内は、物語の中でもライオン（2026-12-01 サニー「そもそもライオンは串焼きのミニゲームでチュートリアルとして出てくるようにとお願いした」。前は本棚の練習だけライオンで、物語の中はエルゼだった） */
   const coach = (/** @type {keyof typeof COACH.lion} */ k) => 'ライオン「' + COACH.lion[k] + '」';
@@ -135,6 +149,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   /** @type {any} */ let G = null;
   const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
+  /** 本番のエルゼの声かけ（物語の本番だけ） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 1500) => { if (G && inStory && !story) { G.elze = ELZE[k]; G.elzeT = ms; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
   const setB = () => { try { return store?.getItem(SFX_KEY) === 'B'; } catch { return false; } };
   const sid = (/** @type {string} */ id) => 'sfx.mini.' + id + (setB() ? '.b' : '');
@@ -142,7 +157,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   const sizzle = makeSizzle(sound, () => sid('grill.loop'));
 
   function newGame() {
-    G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? coach('start') : '', sayT: story ? 99999 : 0, pop: [], newBest: false };
+    G = { t: 0, limit: story ? 0 : PLAY_MS, grill: [null, null, null, null], hand: [], cust: [null, null, null], spawn: story ? [0, 99999, 99999] : [0, 700, 1400], score: 0, combo: 0, served: 0, just: 0, burnt: 0, goal: story ? 3 : 0, made: 0, say: story ? coach('start') : '', sayT: story ? 99999 : 0, pop: [], newBest: false, banner: story ? '' : 'はじめ！', bannerT: story ? 0 : 900, over: 0, elze: '', elzeT: 0, lastSaid: false };
+    elze('start', 1800);
   }
   function spawnCust(/** @type {number} */ i) {
     if (story && G.made >= G.goal) { G.spawn[i] = 99999; return; }
@@ -150,32 +166,36 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (sp === 'big') o.n = SPECIAL.big.n;
     const wait = sp === 'rush' ? Math.round(w0 * SPECIAL.rush.wait) : w0;
     G.cust[i] = { ...o, wait, left: wait, sp, no: G.made }; G.made++;
-    if (sp) say(sp === 'rush' ? 'お客さん「急いでるんだ、早めに頼むよ」' : 'お客さん「みんなの分、三本たのむよ」', 1600);
+    if (sp) { say(sp === 'rush' ? 'お客さん「急いでるんだ、早めに頼むよ」' : 'お客さん「みんなの分、三本たのむよ」', 1600); elze(sp === 'rush' ? 'rush' : 'big'); }
   }
 
   // ---- 進める ----
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
+    if (G.over > 0) { G.over -= dt; if (G.over <= 0) finish(); return; } /* 「そこまで！」の合図のあいだは止まる */
     G.t += dt;
+    if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) G.banner = ''; }
+    if (G.elzeT > 0) { G.elzeT -= dt; if (G.elzeT <= 0) G.elze = ''; }
     if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
     for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += COOK_PER_SEC * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
     sizzle(G.grill.some((/** @type {any} */ g) => g));
-    if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); } }
+    if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); if (!G.lastSaid) { G.lastSaid = true; elze('last', 2000); } } }
     G.cust.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
       if (!c) { G.spawn[i] -= dt; if (G.spawn[i] <= 0) spawnCust(i); return; }
-      if (c.wait) { c.left -= dt; if (c.left <= 0) { G.cust[i] = null; G.spawn[i] = 1500; G.combo = 0; say('お客さん「もういいよ……」'); } }
+      if (c.wait) { c.left -= dt; if (c.left <= 0) { G.cust[i] = null; G.spawn[i] = 1500; G.combo = 0; say('お客さん「もういいよ……」'); elze('left'); } }
     });
     G.pop = G.pop.filter((/** @type {any} */ p) => (p.t -= dt) > 0);
-    if (G.limit && G.t >= G.limit) finish();
+    if (G.limit && G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 900; sizzle(false); sfx('end'); }
     else if (story && G.served >= G.goal) finish();
   }
   /** 練習を途中でやめて、はじめの頁へ */
   function leaveTut() { tut = false; story = false; box.classList.remove('story'); sizzle(false); scene = 'title'; draw(); }
   function finish() {
+    if (inStory && story) { story = false; pracDone = true; box.classList.remove('story'); sizzle(false); sfx('end'); scene = 'brief'; draw(); return; } /* 物語の練習を終えたら、ライオンの説明の頁へもどる（次は本番へ） */
     if (tut) { tut = false; story = false; tutDone = true; box.classList.remove('story'); try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sizzle(false); sfx('end'); scene = 'title'; draw(); return; }
     scene = 'end';
-    if (!story) { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ } }
-    sizzle(false); sfx(G.newBest ? 'best' : 'end'); draw();
+    { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ } }
+    sizzle(false); if (G.newBest) sfx('best'); draw();
   }
 
   // ---- 操作 ----
@@ -188,7 +208,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     const g = G.grill[i]; if (!g) return;
     const z = cookZone(g.cook);
     if (z === 'raw') { say('まだ生焼け'); return; }
-    if (z === 'burnt') { G.grill[i] = null; G.burnt++; G.score = Math.max(0, G.score - 20); say('焦げてしまった……'); sfx('burnt'); return; }
+    if (z === 'burnt') { G.grill[i] = null; G.burnt++; G.score = Math.max(0, G.score - 20); say('焦げてしまった……'); elze('burnt'); sfx('burnt'); return; }
     if (G.hand.length >= 3) { say('手元がいっぱい（押すと捨てられる）'); return; }
     G.grill[i] = null; G.hand.push({ meat: g.meat, cook: g.cook, flavor: null }); sfx('take');
     if (story && G.served === 0) say(coach('took'), 99999);
@@ -202,24 +222,31 @@ export function createKushiyaki({ onDone, sound, store }) {
   function serve(/** @type {number} */ i) {
     const c = G.cust[i]; if (!c) return;
     const r = serveCheck(c, G.hand);
-    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; sfx('miss'); return; }
+    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; elze('miss'); sfx('miss'); return; }
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
     G.combo++; const pts = story ? 0 : Math.round(scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo) * (c.sp ? SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].mul : 1));
     G.score += pts; G.served++; G.just += just; (G.sold = G.sold || []).push(...used.map((/** @type {any} */ h) => ({ meat: h.meat, cook: h.cook, flavor: h.flavor }))); if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
     G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (c.sp === 'rush' ? '　急ぎ×1.5' : c.sp === 'big' ? '　大口' : '') + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
-    if (story) say(G.served >= G.goal ? '' : coach('next'), 99999); else say('ナハト「はい、お待たせ」', 1200);
+    if (story) say(G.served >= G.goal ? '' : coach('next'), 99999); else { say('ナハト「はい、お待たせ」', 1200); elze(G.combo >= 3 ? 'combo' : just ? 'just' : 'serve'); }
     sfx(G.combo > 1 && !story ? 'combo' : 'serve');
   }
 
   // ---- 描く ----
   const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
+  const briefCard = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card kb-brief">${inner}</div></div>`; /* 説明の頁は横に広い札（4つの手順が1行にならぶ） */
   function draw() {
     if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
     if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><div class="kb-deco" aria-hidden="true">${['鶏', '豚', '牛'].map((m) => skewerImg(m, 0.85, m === '豚' ? '塩' : 'たれ')).join('')}</div><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p>${tutDone || !tutSeen() ? `<p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt="">「${tutDone ? 'これで準備ばっちり！ 本番は60秒で、たくさん渡すほど点が上がるよ。ときどき「急ぎ」や「大口」のお客さんも来るよ' : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}」</p>` : ''}<div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="kb-keys">十字（矢印）で選ぶ・A（Enter）で押す・B（Esc）でやめる</p><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'brief') { /* ライオンの説明の頁（マリオパーティの説明の画面にならう：ルールを一言・手順・コツ。ここから練習も本番も） */
+      box.innerHTML = briefCard(`<p class="kb-chap">串焼き屋の手伝い</p><h2>あそびかた</h2><p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt="">「${pracDone ? BRIEF.ready : BRIEF.hello}」</p>` +
+        `<p class="kb-rest">${BRIEF.rule}</p><ol class="kb-steps">${BRIEF.steps.map((t, i) => `<li><b>${i + 1}</b>${[meatIcon('鶏'), skewerImg('鶏', 0.85, null), skewerImg('鶏', 0.85, 'たれ'), '<img class="kb-stepimg" src="' + ART + 'customer_regular_01.webp" alt="">'][i]}<span>${t}</span></li>`).join('')}</ol>` +
+        `<p class="kb-rest kb-tip">コツ：${BRIEF.tip}</p><div class="kb-foot"><button type="button" class="${pracDone ? '' : 'go'}" data-k="sprac">ライオンと練習</button><button type="button" class="${pracDone ? 'go' : ''}" data-k="sreal">本番へ</button></div><p class="kb-keys">十字（矢印）で選ぶ・A（Enter）で押す</p>`);
+      return;
+    }
     if (scene === 'end') {
-      box.innerHTML = story
-        ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
+      box.innerHTML = inStory
+        ? card(`<h2>串焼き屋の手伝い</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
         : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
@@ -233,9 +260,11 @@ export function createKushiyaki({ onDone, sound, store }) {
     const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerImg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
     const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerImg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
     box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${story ? ' lion' : ''}">${story ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${esc(G.say || '')}</p></div>` +
-      `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（ライオンと一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : ''}`}</div>` +
+      `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（ライオンと一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : inStory ? '<button type="button" class="kb-quit" data-k="squit">説明にもどる</button>' : ''}`}</div>` +
       `<div class="kb-grill${G.grill.some(Boolean) ? ' hot' : ''}">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
+    if (G.banner) box.insertAdjacentHTML('beforeend', `<div class="kb-banner">${esc(G.banner)}</div>`);
+    if (G.elze) box.insertAdjacentHTML('beforeend', `<div class="kb-elze"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${esc(G.elze)}</p></div>`);
     markCur();
   }
 
@@ -288,10 +317,13 @@ export function createKushiyaki({ onDone, sound, store }) {
     const k = b.getAttribute('data-k');
     if (k === 'start') { tut = false; tutDone = false; story = false; box.classList.remove('story'); start(); return; }
     if (k === 'tutquit') { leaveTut(); return; }
+    if (k === 'sprac') { story = true; box.classList.add('story'); start(); return; } /* 物語：ライオンと練習 */
+    if (k === 'sreal') { story = false; box.classList.remove('story'); start(); return; } /* 物語：本番（エルゼが声をかける） */
+    if (k === 'squit') { story = false; box.classList.remove('story'); sizzle(false); scene = 'brief'; draw(); return; }
     if (k === 'tut') { tut = true; tutDone = false; story = true; box.classList.add('story'); start(); return; }
     if (k === 'end') { close(); return; }
     if (k === 'ab') { try { store?.setItem(SFX_KEY, setB() ? 'A' : 'B'); } catch { /* 切りかえられなくても遊べる */ } sfx('serve'); draw(); return; }
-    if (scene !== 'play') return;
+    if (scene !== 'play' || G.over > 0) return;
     act(b);
     draw();
   });
@@ -299,12 +331,12 @@ export function createKushiyaki({ onDone, sound, store }) {
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
-    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'end' && story) close(); else start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
-    e.preventDefault();
+    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'end' && inStory) close(); else if (scene === 'brief') { story = !pracDone; box.classList.toggle('story', story); start(); } else start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
+    e.preventDefault(); if (G.over > 0) return;
     const arrow = /** @type {Record<string,string>} */ ({ arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down' })[key];
     if (arrow) moveCur(arrow);
     else if (key === 'enter' || key === ' ') { const b = playBtns().find((x) => idOf(x) === cur); if (b) act(b); else moveCur('right'); }
-    else if (key === 'escape') { if (tut) { leaveTut(); return; } if (!story) { close(); return; } } /* B：やめる（練習のときは、やめるボタンと同じく出さない） */
+    else if (key === 'escape') { if (tut) { leaveTut(); return; } if (inStory && story) { story = false; box.classList.remove('story'); sizzle(false); scene = 'brief'; draw(); return; } if (!story) { close(); return; } } /* B：やめる（練習のときは、やめるボタンと同じく出さない） */
     else if (/^[1-3]$/.test(key)) putMeat(MEATS[Number(key) - 1]);
     else if (key.length === 1 && 'qwer'.includes(key)) takeGrill('qwer'.indexOf(key));
     else if (key === 't') season('たれ'); else if (key === 's') season('塩');
@@ -314,12 +346,12 @@ export function createKushiyaki({ onDone, sound, store }) {
 
   /** @param {{ ask?: boolean, story?: boolean, rng?: () => number }} opt */
   function open(opt = {}) {
-    story = !!opt.story; again = !!opt.ask; rng = opt.rng || Math.random; tut = false; tutDone = false;
+    inStory = !!opt.story; pracDone = false; story = false; again = !!opt.ask; rng = opt.rng || Math.random; tut = false; tutDone = false;
     try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ }
     preloadArt(); /* 絵も、開いたときに読む */ /* 屋台の音は、開いたときに読む（起動を軽く） */
-    box.hidden = false; box.classList.toggle('story', story);
-    if (story) start(); else { scene = again ? 'ask' : 'title'; draw(); }
+    box.hidden = false; box.classList.remove('story');
+    scene = inStory ? 'brief' : again ? 'ask' : 'title'; draw(); /* 物語の中：いきなり始めず、ライオンの説明の頁から */
   }
-  function close() { tut = false; tutDone = false; box.hidden = true; sizzle(false); if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
+  function close() { tut = false; tutDone = false; inStory = false; story = false; box.hidden = true; sizzle(false); if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
   return { open, isOpen: () => !box.hidden };
 }
