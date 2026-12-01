@@ -781,11 +781,27 @@ book['asks'][1] = {'q': 'その人を連れていった男の荷袋は、どん�
 book['objWord'] = '部品'
 book['wrong'] = 'その荷袋だと、聞いた話のどれかと合わない。持ち手と白い布を、もう一度組み立ててみよう。'
 book['hints'] = ['ヘルガの言う「盆を持った人」は、だれだろう。盆は、絵のどこかにある。', 'ルッツとヘルガの話に、荷袋の特徴が出てくる。白い布は、持ち手の「片方」だけ。', '肩に掛けられる長い持ち手で、白い布は片方だけ。']
+# 盆は本から外す（2026-12-01 サニー「お盆見つける必要なくないこれ」）：荷袋を組み立てる謎に、盆は関わらない。盆を見つけるのは、本を開く前の会話（story.norn.3-book）で見せる。
+#  本は「ルッツとヘルガの話を聞いて、男の荷袋を組み立てる」だけにする。絵の中の盆は、板の上の飾りとして残る（さわれない）
+book['witnesses'] = [w for w in book['witnesses'] if w['id'] != 'w3']
+book['answer']['requiredClues'] = ['cloth', 'shoulder']
+book['alsoSet'].pop('heard.w3', None)
+book['scene']['people'].pop('w3', None); book['scene'].pop('things', None)
+book.pop('asks', None)
+book['rule'] = '二人の話を聞いて、エルゼを連れていった男の荷袋を組み立てる。'
+book['talkRest'] = '絵の中の人にさわると、話が聞ける。'
+book['needMore'] = 'ちがうみたい。ルッツとヘルガの話を聞くと、分かることがある。'
+book['hints'] = ['ルッツとヘルガの話に、荷袋の特徴が出てくる。', '白い布は、持ち手の「片方」だけ。', '肩に掛けられる長い持ち手で、白い布は片方だけ。']
 B['books'] = [b for b in B['books'] if b['id'] != 'norn-elze'] + [book]
 open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(B, ensure_ascii=False, indent=2) + '\n')
 D = json.load(open(dp, encoding='utf-8')); LN = D['lines']
 LN['story.norn.3-book'] = {'scene': 'NORN-3-BOOK', 'title': 'エルゼの行方を考える', 'status': 'provisional', 'source': SRC + '（3 推理。本の謎の形。サニー「推理ゲームはあの本の中みたいにして欲しい」）',
-  'lines': [{'text': 'エルゼの行方を考える。話を聞いて、確かめよう。', 'bg': FEST, 'then': 'book:norn-elze'}]}
+  'lines': [{'text': strip(c6[0])['text'] if isinstance(c6[0], dict) else c6[0], 'bg': ALLEY},  # 路地に木の盆が落ちている。ナハトが拾い上げる。（6c-cloth の文。動きの印 act は外す）
+            {'text': '店へ戻り、ナハトが拾った盆を見せる。', 'bg': FEST},  # つなぎ（Claude の仮。6c-tray「ナハトが拾った盆を見せる。」から）
+            *[strip(l) for l in LN['story.norn.6c-tray']['lines'][1:]],  # オットー「……うちの盆だ。エルゼが持っていったやつだ」／ヴォルト「店の裏の路地に落ちてた」
+            {'text': '近くにいた人たちに、話を聞こう。'}]}  # つなぎ（Claude の仮）
+LN['story.norn.3-book']['lines'] = [{k: v for k, v in l.items() if k != 'act'} if isinstance(l, dict) else l for l in LN['story.norn.3-book']['lines']]
+last_set('story.norn.3-book', None, {'story.norn.cloth': True, 'mys.norn-elze.clue.tray': True, 'mys.norn-elze.r2.tray': True}, 'book:norn-elze')  # 盆は本の前の会話で見つかる
 for k in ('story.norn.3-hub',): LN.pop(k, None)  # 行き先を選ぶ形は使わない（本の謎へ）
 last_set('story.norn.6a', 'story.norn.3-book', {'story.norn.asked': True, 'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
 for k in ('story.norn.6m', 'story.norn.3-alley'): last_set(k, None, LN[k]['lines'][-1].get('set'))  # 町を歩いて聞いた時は、会話を閉じて町へもどる

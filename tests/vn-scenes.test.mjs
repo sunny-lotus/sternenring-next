@@ -42,7 +42,7 @@ test('1〜3 は一続き：串焼きから戻ってこない人まで町へも�
   assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-book']);
   assert.equal(opened, 'book:norn-elze');
   { const g = choose(b, flags, 'b4'); assert.ok(g.ok && g.guessed && g.set['book.norn-elze.guessed'], '正しい荷袋なら、話を聞く前でも通る（当たり）。サニー「当てずっぽうでできるのに、システム的にできないの違和感」'); assert.equal(choose(b, flags, 'b1').say, b.needMore, 'まちがいで話も足りない時は、話を聞くよう すすめる'); }
-  assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.ok(!b.traits.tray && b.answer.requiredClues.includes('tray'), '盆は聞くことだけが要る（荷袋の見分けには使わない）');
+  assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.deepEqual(b.answer.requiredClues, ['cloth', 'shoulder']); assert.deepEqual(b.witnesses.map((w) => w.who), ['ルッツ', 'ヘルガ'], '盆は本に入れない（サニー「お盆見つける必要なくないこれ」）。本の前の会話で見つかる');
   for (const w of b.witnesses) Object.assign(flags, { ['book.norn-elze.heard.' + w.id]: true }, b.alsoSet['heard.' + w.id]);
   assert.equal(choose(b, flags, 'b2').ok, false, '片方に白い布でも、肩に掛けられない荷袋はちがう');
   const r = choose(b, flags, 'b4'); assert.ok(r.ok && !r.guessed, '話がそろってからなら「解けた」'); Object.assign(flags, r.set, b.alsoSet.solved);
@@ -63,7 +63,7 @@ test('行き先の選択・次の会話へ続ける仕組み（main.js）', () =
 test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車のそば・星獣の通り）。旗は会話のあと（asked＝6a の終わり、chase＝託したあと。シナリオ室 STORY-CH1-NOVEL-QUEST）', () => {
   const bg = (k) => resolveTalk(D.lines[k], { party: ['nacht', 'volt'] })[0].bg;
   const NB = 'assets/backdrops/novel/';
-  for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-book', 'bg_otto_stall'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
+  for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-book', 'bg_back_alley'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
   const end = (k) => { const ls = resolveTalk(D.lines[k], { party: ['nacht', 'volt'] }); return ls[ls.length - 1]; };
   assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
   assert.ok(!end('mystery.norn-elze.ending').set?.['story.norn.chase'] && end('story.norn.6c-7').set?.['story.norn.chase']);
@@ -113,13 +113,13 @@ test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベル�
   assert.ok(html.includes('<div class="seat npc empty" data-side="center">') && html.includes('#novel.vn .seat.npc { display: block;'));
 });
 
-test('ミステリーページ「エルゼはどこへ」：絵は美術室の本物（場面・荷袋6つ・盆）。盆は「見つけた物」（話を聞く相手にしない）。まだの人は光る', () => {
+test('ミステリーページ「エルゼはどこへ」：絵は美術室の本物（場面・荷袋6つ）。盆は本に入れず、本の前の会話で見つかる。まだ話を聞いていない人は光る', () => {
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
-  for (const f of [b.scene.image, b.scene.things.w3, ...Object.values(b.scene.objects).map((o) => o.detail)]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
+  for (const f of [b.scene.image, ...Object.values(b.scene.objects).map((o) => o.detail)]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
   assert.ok(!Object.values(b.scene.objects).some((o) => o.svg), 'コードの絵は使わない');
-  /* 盆は、かくれた手がかり（名札・光なし）。盆で「盆を持っていた人＝エルゼ」が分かる、が なぞの一つ（サニー 2026-12-01「盆は名札とか無しであってタップして、手がかりを見つける」「盆を見る必要性は今感じられない」） */
-  const tray = b.witnesses.find((w) => w.id === 'w3'); assert.ok(tray.hidden && tray.kind === 'thing' && tray.found);
-  assert.equal(b.asks.length, 2); assert.equal(b.asks[0].need, 'w3'); assert.equal(b.asks[1].need, 'solved'); assert.ok(b.talkRest.includes('かくれている'));
+  /* 盆は本から外した（サニー 2026-12-01「お盆見つける必要なくないこれ」）：荷袋を組み立てる謎に関わらないので、本を開く前の会話（story.norn.3-book）でナハトが拾い、オットーが確かめる */
+  assert.ok(!b.witnesses.some((w) => w.kind === 'thing') && !b.asks && !b.scene.things && !b.scene.people.w3);
+  { const pre = resolveTalk(D.lines['story.norn.3-book'], { party: ['nacht', 'volt'] }); assert.ok(pre[0].text.includes('木の盆が落ちている') && pre.some((l) => l.who === 'オットー' && l.text.includes('うちの盆だ'))); const e = pre[pre.length - 1]; assert.equal(e.then, 'book:norn-elze'); assert.ok(e.set['mys.norn-elze.clue.tray'] && e.set['story.norn.cloth']); }
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('<h3>見つけた物</h3>') && ui.includes("' bp-new' : ''") && ui.includes("const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');"));
   assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));

@@ -10439,8 +10439,32 @@
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。本の謎の形。サニー「推理ゲームはあの本の中みたいにして欲しい」）",
       "lines": [
         {
-          "text": "エルゼの行方を考える。話を聞いて、確かめよう。",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
+          "bg": "assets/backdrops/novel/bg_back_alley.webp"
+        },
+        {
+          "text": "店へ戻り、ナハトが拾った盆を見せる。",
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
+        },
+        {
+          "who": "オットー",
+          "text": "……うちの盆だ。エルゼが持っていったやつだ",
+          "actor": "otto",
+          "face": "troubled"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "店の裏の路地に落ちてた"
+        },
+        {
+          "text": "近くにいた人たちに、話を聞こう。",
+          "set": {
+            "story.norn.cloth": true,
+            "mys.norn-elze.clue.tray": true,
+            "mys.norn-elze.r2.tray": true
+          },
           "then": "book:norn-elze"
         }
       ]
