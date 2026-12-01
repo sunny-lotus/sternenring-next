@@ -238,3 +238,9 @@ test('ミステリーページ：解けたあとの「ふりかえり」の行�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes("return `<li class=\"bp-heard${ok ? '' : ' bp-miss'}\">${w ? faceOf(w.id) : ''}<span>"));
 });
+
+test('ミステリーページ：ふりかえりの印は札（合う／思いちがい）。物語の本のふりかえりにも顔', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<em class="bp-yn y">合う</em>') && ui.includes('<em class="bp-yn n">思いちがい</em>') && !ui.includes("'✗ 思いちがい'"));
+  assert.ok(ui.includes("if (!cur.traits[c]) return `<li class=\"bp-heard\">${w ? faceOf(w.id) : ''}<span>"));
+});
