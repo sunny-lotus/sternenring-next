@@ -456,7 +456,7 @@ async function boot() {
   const portraitOf = (/** @type {string} */ id) => d.ledger.assets.find((/** @type {any} */ a) => a.id === 'portrait.' + id && a.kind === 'portrait');
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
-     町で人や星獣が動く行（act）だけは、絵を下げて町の様子を見せる */
+     町で人や星獣が動く行（act）も絵のまま（2026-12-01 サニー「3までは星獣の動きとかは別にいらない」。動きは裏の町で進むだけ） */
   const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg'));
   let vnOn = false;
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
@@ -488,7 +488,7 @@ async function boot() {
   const closeNovel = () => { novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
-    novel.classList.toggle('away', vnOn ? !!l?.act : !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
+    novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
       if (speak) setFace(seat, portraitOf(id), l?.face);

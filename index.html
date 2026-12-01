@@ -203,12 +203,11 @@
   #novel .seat.empty { opacity: 0; }
   #novel.away .seat { opacity: 0; transform: translateY(8%); } /* 地の文・演出の行は立ち絵を下げて、町の様子を見せる（2026-11-25） */
   #novel.away { background: none; }
-  /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を画面いっぱいに。下を少し暗くして文を読みやすく。'field' は町を暗くぼかす。町で動きのある行（.away）は絵を下げる */
+  /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を画面いっぱいに。下を少し暗くして文を読みやすく。'field' は町を暗くぼかす。町で人や星獣が動く行も絵のまま（サニー「3までは星獣の動きとかは別にいらない」） */
   #novel .vnbg { position: absolute; inset: 0; background: #120c06 center / cover no-repeat; opacity: 0; transition: opacity .45s, backdrop-filter .45s; }
   #novel .vnbg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,2,0) 45%, rgba(10,6,2,.5)); }
   #novel.vn .vnbg { opacity: 1; }
   #novel.vn.vn-field .vnbg { background: rgba(14,9,4,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-  #novel.vn.away .vnbg { opacity: 0; }
   /* プロローグ（2026-11-25 サニー「演出のあるテキストプロローグ」）：表紙を押したあと、本がひらく前。町の絵をぼかして暗くし、ゆっくり寄る。提灯の光の粒が昇る。文は1行ずつにじんで浮かぶ */
   #prologue { position: fixed; inset: 0; z-index: 70; background: #07060c; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; opacity: 0; transition: opacity 1s ease; }
   #prologue.on { opacity: 1; }

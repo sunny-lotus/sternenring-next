@@ -23,11 +23,12 @@ test('4 探索（森）からは歩く形のまま（背景を敷かない）', 
   }
 });
 
-test('ノベルの形：仲間は話さなくてもその場にいる・地の文で立ち絵を下げない・町で動く行（act）だけ町を見せる', () => {
+test('ノベルの形：仲間は話さなくてもその場にいる・地の文でも町で動く行（act）でも立ち絵と絵を下げない（サニー「3までは星獣の動きとかは別にいらない」）', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("...(vnOn ? order : [])"));
-  assert.ok(main.includes("novel.classList.toggle('away', vnOn ? !!l?.act : "));
+  assert.ok(main.includes("novel.classList.toggle('away', !vnOn && "));
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div>'));
-  for (const r of ['#novel.vn .vnbg { opacity: 1; }', '#novel.vn.vn-field .vnbg {', '#novel.vn.away .vnbg { opacity: 0; }']) assert.ok(html.includes(r), r);
+  for (const r of ['#novel.vn .vnbg { opacity: 1; }', '#novel.vn.vn-field .vnbg {']) assert.ok(html.includes(r), r);
+  assert.ok(!html.includes('#novel.vn.away'), '絵を下げる決まりは消した');
 });
