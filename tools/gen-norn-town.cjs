@@ -755,7 +755,7 @@ function district(id, title, seed, opt) {
   const busy = new Set([...(m.npcs || []).map((n) => n.x + ',' + n.y), ...(m.events || []).map((e) => e.x + ',' + e.y)]);
   for (let y = 1; y < C.length; y++) for (let x = 0; x < C[y].length; x++) if (C[y - 1][x] === 'D') busy.add(x + ',' + y); // 扉の前（出てきて着くマス）はあける
   const free = (x, y, w) => { for (let i = 0; i < w; i++) if (C[y]?.[x + i] !== '.' || busy.has((x + i) + ',' + y) || busy.has((x + i) + ',' + (y + 1))) return false; return true; };
-  for (const [a, x, y, w, s] of [['sw_travel_gear', 37, 5, 2, 2.2], ['sw_table_chairs', 4, 9, 3, 1.6], ['sw_bench', 33, 5, 2, 1.0]]) if (free(x, y, w)) { mid.items.push({ asset: 'placeholder:' + a, x, y, w, h: 1, standH: s, showH: s, zOffset: 0.04, sw: true }); for (let i = 0; i < w; i++) C[y][x + i] = '#'; }
+  for (const [a, x, y, w, s] of [['sw_travel_gear', 37, 5, 2, 2.2], ['sw_table_chairs', 4, 9, 3, 1.6], ['sw_bench', 31, 5, 2, 1.0] /* 33 だと路地（x=33）の口をふさいだ。2026-12-01 */]) if (free(x, y, w)) { mid.items.push({ asset: 'placeholder:' + a, x, y, w, h: 1, standH: s, showH: s, zOffset: 0.04, sw: true }); for (let i = 0; i < w; i++) C[y][x + i] = '#'; }
   backL.items.push({ asset: 'placeholder:sw_boot_sign_landmark', x: 38, y: 4, w: 2, h: 1, standH: 5.2, zOffset: 0.27, sw: true }); // 目印：靴の看板（旅支度）
   m.collision = C.map((r) => r.join('')); write(m);
 }

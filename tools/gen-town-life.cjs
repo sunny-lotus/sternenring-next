@@ -156,7 +156,7 @@ const houses = {};
     if (i % 3 === 1) {
       const tb = items.find((it) => it.region === 'table');
       // 民家の食卓の絵（table_home）は、食卓の左右に椅子が描いてある：座る人はその椅子の所（食卓のまんなかから 1.13 マス）に、自分の椅子なしで座る（noChair）
-      const side = tb && [[tb.x + tb.w, 'left', tb.x + tb.w / 2 + 1.13], [tb.x - 1, 'right', tb.x + tb.w / 2 - 1.13]].find(([cx]) => free(cx, tb.y) && free(cx, tb.y + 1) && !npcs.some((p) => Math.abs(p.x - cx) <= 1 && p.y >= tb.y - 1 && p.y <= tb.y + 2));
+      const side = tb && [[tb.x + tb.w, 'left', tb.x + tb.w / 2 + 1.13], [tb.x - 1, 'right', tb.x + tb.w / 2 - 1.13]].find(([cx]) => free(cx, tb.y) && free(cx, tb.y + 1) && !(!free(cx - 1, tb.y + Math.floor(tb.h / 2)) && !free(cx + 1, tb.y + Math.floor(tb.h / 2)) && free(cx, tb.y + Math.floor(tb.h / 2) - 1) && free(cx, tb.y + Math.floor(tb.h / 2) + 1)) /* 1マス幅の通り道には座らせない（奥へ行けなくなる。2026-12-01 広場05・11） */ && !npcs.some((p) => Math.abs(p.x - cx) <= 1 && p.y >= tb.y - 1 && p.y <= tb.y + 2));
       if (side) seats.push({ x: side[2], z: tb.y + tb.h / 2, pose: 'sit', noChair: true, facing: side[1], sprite: ['mob01', 'mob02', 'mob03', 'mob04'][((i - 1) / 3) % 4], life: true, note: '2026-11-25 サニー「民家でも座らせて」：食卓に座る住人（仮・status provisional）' });
     }
     houses[id] = { events, npcs, seats };

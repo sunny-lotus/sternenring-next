@@ -298,11 +298,11 @@
     ],
     "npcs": [
       {
-        "x": 5.13,
+        "x": 2.87,
         "z": 4,
         "pose": "sit",
         "noChair": true,
-        "facing": "left",
+        "facing": "right",
         "sprite": "mob01",
         "life": true,
         "note": "2026-11-25 サニー「民家でも座らせて」：食卓に座る住人（仮・status provisional）",
