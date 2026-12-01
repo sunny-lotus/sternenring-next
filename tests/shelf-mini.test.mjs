@@ -11,7 +11,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 test('本棚のミニゲーム帳：絵・格のはんこ・まだ記録なし', () => {
   assert.ok(shelf.includes('<img class="sh-thumb" src="${esc(m.thumb)}" alt="">'));
   assert.ok(shelf.includes('<em class="sh-rank r${m.tier || 1}">'));
-  assert.ok(shelf.includes("'ミニゲーム帳・まだ記録なし'"));
+  assert.ok(shelf.includes("'まだ記録なし'"));
   assert.ok(main.includes("thumb: 'assets/mini/kushiyaki/grill_bright.webp'")); assert.ok(main.includes("rank: best ? rankOf(best) : ''"));
   assert.ok(main.includes("tier: best >= 5200 ? 3 : best >= 2700 ? 2 : 1"));
   for (const r of ['#shelf .sh-rank {', '#shelf .sh-rank.r2 {', '#shelf .sh-rank.r3 {']) assert.ok(html.includes(r), r);
@@ -39,4 +39,9 @@ test('本棚の進み具合は色つきの札（まだ・途中・終わり）',
   const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(shelf.includes("stChip(st, s.closed ? 'done' : s.solved || s.open ? 'mid' : 'new')") && shelf.includes("stChip(st, s.solved ? 'done' : s.heard.length ? 'mid' : 'new')"));
   for (const k of ['#shelf .sh-st {', '#shelf .sh-st.mid {', '#shelf .sh-st.done {']) assert.ok(html.includes(k), k);
+});
+
+test('本棚は見出しで分ける（ミニゲーム帳／謎解きの本／覚えた心得）。行ごとに「ミニゲーム帳・」をくり返さない', () => {
+  const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
+  assert.ok(shelf.includes("${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本</h3>") && !shelf.includes('ミニゲーム帳・'));
 });
