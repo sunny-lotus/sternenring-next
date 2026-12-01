@@ -343,6 +343,10 @@
   #bookpz .bp-book { display: flex; width: min(1500px, 100%, 185vh); /* 2026-12-01 サニー「もうすこし大きい本にしてほしいミステリーページ」：広い画面では大きく（前は 980px まで）。字も画面に合わせて大きく */ max-height: 100%; box-sizing: border-box; background: #f6efdf; border-radius: 6px; box-shadow: 0 10px 34px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,90,50,.35); color: #3a2c1e; font: clamp(14px, 1.2vw, 21px)/1.65 'Klee One', 'Shippori Mincho B1', serif; overflow: hidden; }
   #bookpz .bp-page { flex: 1 1 50%; padding: 10px 14px 12px; overflow-y: auto; min-width: 0; } #bookpz .bp-left { border-right: 1px solid rgba(120,90,50,.35); box-shadow: inset -12px 0 18px -14px rgba(60,40,20,.5); display: flex; flex-direction: column; }
   #bookpz h2 { margin: 0 0 4px; font-size: 1.15em; letter-spacing: .1em; } #bookpz h3 { margin: 8px 0 2px; font-size: .93em; color: #7a5a36; } #bookpz .bp-scene { width: 100%; height: auto; max-height: calc(100vh - 80px); border-radius: 4px; } #bookpz .hit { cursor: pointer; }
+  /* かくれた手がかり（名札も光もなし。指の形にもしない）と、なぞの表（2026-12-01 サニー「盆は名札とか無しであってタップして、手がかりを見つける」「盆を見る必要性は今感じられない」） */
+  #bookpz .bp-hidden { cursor: default; }
+  #bookpz .bp-asks { list-style: none; margin: 6px 0; padding: 0; } #bookpz .bp-asks li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed rgba(120,90,50,.3); }
+  #bookpz .bp-asks i { flex: none; font-style: normal; font-size: .78em; padding: 0 8px; border-radius: 10px; border: 1px solid #a5462c; color: #a5462c; } #bookpz .bp-asks li.ok i { background: #b8862a; border-color: #b8862a; color: #fff6e0; } #bookpz .bp-asks b { color: #7a5a1c; }
   /* まだ話を聞いていない人・見ていない物を、金の輪でそっと光らせる（2026-12-01 サニー「テキストだけでは情報はキャッチできない。視覚的な効果を大切に」）。動き：少なくでは点滅しない */
   #bookpz .hit.bp-new rect:first-child { stroke: #e8a92a; stroke-width: 7; animation: bp-new-pulse 1.1s ease-in-out infinite alternate; }
   @keyframes bp-new-pulse { from { stroke-opacity: .95; } to { stroke-opacity: .25; } }

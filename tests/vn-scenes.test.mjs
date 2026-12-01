@@ -116,8 +116,16 @@ test('ミステリーページ「エルゼはどこへ」：絵は美術室の�
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
   for (const f of [b.scene.image, b.scene.things.w3, ...Object.values(b.scene.objects).map((o) => o.detail)]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
   assert.ok(!Object.values(b.scene.objects).some((o) => o.svg), 'コードの絵は使わない');
-  assert.ok(b.talkRest.includes('盆にさわると、よく見られる'));
+  /* 盆は、かくれた手がかり（名札・光なし）。盆で「盆を持っていた人＝エルゼ」が分かる、が なぞの一つ（サニー 2026-12-01「盆は名札とか無しであってタップして、手がかりを見つける」「盆を見る必要性は今感じられない」） */
+  const tray = b.witnesses.find((w) => w.id === 'w3'); assert.ok(tray.hidden && tray.kind === 'thing' && tray.found);
+  assert.equal(b.asks.length, 2); assert.equal(b.asks[0].need, 'w3'); assert.equal(b.asks[1].need, 'solved'); assert.ok(b.talkRest.includes('かくれている'));
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('<h3>見つけた物</h3>') && ui.includes("' bp-new' : ''") && ui.includes("const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');"));
   assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));
+});
+
+test('ミステリーページ：かくれた手がかりは名札も光も出さない。物語の本では、拡大に はい・いいえ の表を出さない（自分の目で見くらべる）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('if (hid && !done) return `<g class="bp-hidden" data-who="${esc(id)}">') && ui.includes("(cur.story ? '' : Object.keys(cur.traits).map(") && ui.includes('<ul class="bp-asks">') && ui.includes("cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]"));
+  assert.ok(html.includes('#bookpz .bp-hidden { cursor: default; }') && html.includes('#bookpz .bp-asks li.ok i {'));
 });
