@@ -345,6 +345,8 @@
   #bookpz h2 { margin: 0 0 4px; font-size: 1.15em; letter-spacing: .1em; } #bookpz h3 { margin: 8px 0 2px; font-size: .93em; color: #7a5a36; } #bookpz .bp-scene { width: 100%; height: auto; max-height: calc(100vh - 80px); border-radius: 4px; } #bookpz .hit { cursor: pointer; }
   /* かくれた手がかり（名札も光もなし。指の形にもしない）と、なぞの表（2026-12-01 サニー「盆は名札とか無しであってタップして、手がかりを見つける」「盆を見る必要性は今感じられない」） */
   #bookpz .bp-hidden { cursor: default; }
+  /* 当たり（話がそろう前に正解した時）：はんこは茶色、聞いていなかった話には「あとで分かった」の札（2026-12-01 サニー「当てずっぽうでできるのに、システム的にできないの違和感」） */
+  #bookpz .bp-seal.guess { filter: sepia(1) saturate(.6) hue-rotate(-12deg); } #bookpz .bp-late { font-style: normal; font-size: .78em; margin-right: 6px; padding: 0 6px; border-radius: 8px; background: rgba(120,90,50,.18); color: #7a5a36; }
   #bookpz .bp-asks { list-style: none; margin: 6px 0; padding: 0; } #bookpz .bp-asks li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed rgba(120,90,50,.3); }
   #bookpz .bp-asks i { flex: none; font-style: normal; font-size: .78em; padding: 0 8px; border-radius: 10px; border: 1px solid #a5462c; color: #a5462c; } #bookpz .bp-asks li.ok i { background: #b8862a; border-color: #b8862a; color: #fff6e0; } #bookpz .bp-asks b { color: #7a5a1c; }
   /* まだ話を聞いていない人・見ていない物を、金の輪でそっと光らせる（2026-12-01 サニー「テキストだけでは情報はキャッチできない。視覚的な効果を大切に」）。動き：少なくでは点滅しない */

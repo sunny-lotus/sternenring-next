@@ -41,11 +41,11 @@ test('1〜3 は一続き：串焼きから戻ってこない人まで町へも�
   for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || null; }
   assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-book']);
   assert.equal(opened, 'book:norn-elze');
-  assert.equal(choose(b, flags, 'b4').ok, false, '話を聞く前は解けない');
+  { const g = choose(b, flags, 'b4'); assert.ok(g.ok && g.guessed && g.set['book.norn-elze.guessed'], '正しい荷袋なら、話を聞く前でも通る（当たり）。サニー「当てずっぽうでできるのに、システム的にできないの違和感」'); assert.equal(choose(b, flags, 'b1').say, b.needMore, 'まちがいで話も足りない時は、話を聞くよう すすめる'); }
   assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.ok(!b.traits.tray && b.answer.requiredClues.includes('tray'), '盆は聞くことだけが要る（荷袋の見分けには使わない）');
   for (const w of b.witnesses) Object.assign(flags, { ['book.norn-elze.heard.' + w.id]: true }, b.alsoSet['heard.' + w.id]);
   assert.equal(choose(b, flags, 'b2').ok, false, '片方に白い布でも、肩に掛けられない荷袋はちがう');
-  const r = choose(b, flags, 'b4'); assert.ok(r.ok); Object.assign(flags, r.set, b.alsoSet.solved);
+  const r = choose(b, flags, 'b4'); assert.ok(r.ok && !r.guessed, '話がそろってからなら「解けた」'); Object.assign(flags, r.set, b.alsoSet.solved);
   assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'], '物語の旗もそろう（手記・オットー）');
   assert.ok(bookState(b, flags).solved);
   assert.equal(b.after, 'mystery.norn-elze.ending');
