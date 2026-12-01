@@ -13,6 +13,8 @@ export const TUT_KEY = 'sr-mini-niwake-tut';
 export const STUN_MS = 600;
 /** 急ぎの箱：前に来てからこの時間までにしまうと2倍 */
 export const RUSH_MS = 1300;
+/** 後半の波が始まる時（「ここから大いそがし！」の合図。屋台と同じ作り。2026-12-02） */
+export const BUSY_AT = 30000;
 
 /**
  * 箱を1つ作る。kind：'' ふつう／'heavy' 重い箱（同じ棚を2回）／'rush' 急ぎの箱（すぐしまうと2倍）。はじめの8秒はふつうの箱だけ
@@ -20,7 +22,7 @@ export const RUSH_MS = 1300;
  */
 export function makeCrate(rng, t) {
   const mark = MARKS[Math.floor(rng() * 3) % 3], r = rng();
-  const kind = t < 8000 ? '' : r < 0.15 ? 'heavy' : r < 0.27 ? 'rush' : '';
+  const kind = t < 8000 ? '' : t < BUSY_AT ? (r < 0.15 ? 'heavy' : r < 0.27 ? 'rush' : '') : (r < 0.22 ? 'heavy' : r < 0.42 ? 'rush' : ''); /* 後半は、重い箱と急ぎの箱が増える（点も上がる） */
   return { mark, kind, left: kind === 'heavy' ? 2 : 1 };
 }
 /**
@@ -63,18 +65,18 @@ export function createNiwake({ onDone, sound, store }) {
   const LION = '<img class="nw-lion" src="assets/ui/guide/lion_face.webp" alt="">';
 
   function newGame() {
-    G = { t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
+    G = { t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, banner: tut ? '' : 'はじめ！', bannerT: tut ? 0 : 900, busySaid: false, over: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
     fill();
   }
   function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t)); } }
   function finish() {
     if (tut) { tut = false; tutDone = true; try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sfx('end'); scene = 'title'; draw(); return; }
     scene = 'end'; const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ }
-    sfx(G.newBest ? 'best' : 'end'); draw();
+    if (G.newBest) sfx('best'); draw();
   }
   /** 棚を押した @param {number} i 0〜2 */
   function shelf(i) {
-    if (scene !== 'play' || !G || G.stun > 0) return;
+    if (scene !== 'play' || !G || G.stun > 0 || G.over > 0) return;
     const c = G.q[0]; if (!c) return;
     G.flash = i; G.flashT = 220;
     if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = STUN_MS; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; sfx('miss'); draw(); return; }
@@ -89,6 +91,9 @@ export function createNiwake({ onDone, sound, store }) {
   }
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
+    if (G.over > 0) { G.over -= dt; if (G.over <= 0) finish(); return; } /* 「そこまで！」のあいだは止まる */
+    if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) { G.banner = ''; draw(); } }
+    if (G.limit && !G.busySaid && G.t >= BUSY_AT) { G.busySaid = true; G.banner = 'ここから大いそがし！'; G.bannerT = 1300; sfx('combo'); draw(); }
     G.t += dt; if (G.stun > 0) { G.stun -= dt; if (G.stun <= 0) draw(); }
     if (G.popT > 0) { G.popT -= dt; if (G.popT <= 0) { G.pop = ''; draw(); } }
     if (G.flashT > 0) { G.flashT -= dt; if (G.flashT <= 0) { G.flash = -1; draw(); } }
@@ -96,7 +101,7 @@ export function createNiwake({ onDone, sound, store }) {
       const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); }
       const bar = /** @type {HTMLElement|null} */ (box.querySelector('.nw-time i')); if (bar) bar.style.width = Math.max(0, 100 - G.t / G.limit * 100) + '%';
       const rush = /** @type {HTMLElement|null} */ (box.querySelector('.nw-rush i')); if (rush) rush.style.width = Math.max(0, 100 - (G.t - G.frontAt) / RUSH_MS * 100) + '%';
-      if (G.t >= G.limit) finish();
+      if (G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 0; sfx('end'); draw(); }
     }
   }
   const crateHtml = (/** @type {any} */ c, /** @type {boolean} */ front) => `<div class="nw-crate${front ? ' front' : ''}${c.kind ? ' k-' + c.kind : ''}">${markSvg(c.mark, front ? 54 : 30)}${c.kind === 'heavy' ? `<em>重 ×${c.left}</em>` : c.kind === 'rush' ? `<em>急ぎ</em>${front ? '<span class="nw-rush"><i></i></span>' : ''}` : ''}</div>`;
@@ -104,7 +109,7 @@ export function createNiwake({ onDone, sound, store }) {
   function draw() {
     if (scene === 'title') {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。いちばんの記録 <b>${best()}</b> 点</p>` +
-        `<p class="nw-how">${MARKS.map((m) => markSvg(m, 26)).join('')}　箱の印と同じ棚を押す。「重」は2回、金の「急ぎ」はすぐしまうと2倍。</p>` +
+        `<ol class="nw-steps"><li><b>1</b>${crateHtml({ mark: '肉', kind: '', left: 1 }, false)}<span>前の箱の印を見る</span></li><li><b>2</b><i class="nw-shelfpic">${markSvg('肉', 30)}</i><span>同じ印の棚を押す</span></li><li><b>3</b>${crateHtml({ mark: '炭', kind: 'heavy', left: 2 }, false)}<span>「重」は2回押す</span></li><li><b>4</b>${crateHtml({ mark: '野菜', kind: 'rush', left: 1 }, false)}<span>金の「急ぎ」はすぐしまうと2倍</span></li></ol>` + /* 文より絵で（サニー「テキストだけでは情報はキャッチできない」） */
         (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
         `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
       return;
@@ -116,7 +121,7 @@ export function createNiwake({ onDone, sound, store }) {
     }
     const q = G.q.slice(0, 5);
     box.innerHTML = card(`<div class="nw-top"><b>${tut ? '練習（ライオンと一緒に）' : '荷分け'}</b>${tut ? '<button type="button" data-k="tutquit">練習をやめる</button>' : `<span class="nw-time"><i style="width:${Math.max(0, 100 - G.t / G.limit * 100)}%"></i></span>`}<span class="nw-score">${G.score} 点${G.combo >= 2 ? `　${G.combo}連続` : ''}</span></div>` +
-      `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span></div>` +
+      `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span>${G.banner ? `<span class="nw-banner">${esc(G.banner)}</span>` : ''}</div>` +
       (tut ? `<p class="nw-say">${LION}<span class="nw-bub">${esc(G.say || '')}</span></p>` : '') +
       `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}${tut && G.stun <= 0 && G.q[0]?.mark === m ? ' cue' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
   }

@@ -37,3 +37,12 @@ test('本棚のミニゲーム帳に荷分けがあり、絵（荷車のそば�
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(src), '絵文字を使わない');
 });
+
+test('荷分けも屋台と同じ作り（2026-12-02）：はじめ！・ここから大いそがし！・そこまで！の合図、後半は重い箱と急ぎが増える、はじめの頁は絵つきの手順', async () => {
+  const { BUSY_AT } = await import('../src/ui/niwake.js'); assert.equal(BUSY_AT, 30000);
+  const r = seq(9); let a = 0, b = 0; for (let i = 0; i < 4000; i++) { if (makeCrate(r, 20000).kind) a++; if (makeCrate(r, 50000).kind) b++; }
+  assert.ok(b > a * 1.3, a + ' → ' + b);
+  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const k of ["banner: tut ? '' : 'はじめ！'", "G.banner = 'ここから大いそがし！'", "G.over = 900; G.banner = 'そこまで！'", '<ol class="nw-steps">', "|| G.over > 0) return;"]) assert.ok(src.includes(k), k);
+  for (const k of ['#niwake .nw-banner {', '#niwake .nw-steps {']) assert.ok(html.includes(k), k);
+});
