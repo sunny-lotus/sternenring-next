@@ -477,7 +477,7 @@ SR.encounters = {
     config: { hp: 150, maxHp: 150, k: 45, maxK: 45, regen: 12 } },
   boss: { era: 1, img: 'js-prince', name: '加入期ボス', note: 'HP14500・ブレイクゲージ240（緊張感ありはHP2.5倍の36250）。3ターンごとに全体攻撃', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66 } },
   // 2026-12-01 第1章の決戦（男）：絵だけ美術室の男（sr-ch1man）に。数値・動き・弱点は加入期ボスと同じ（バトルの数値の相談は GPT と続いているので、ここでは変えない）
-  ch1man: { era: 1, img: 'sr-ch1man', foeName: '男', name: '男', note: '第1章の決戦（仮）。絵だけ男。数値は加入期ボスと同じ', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66 } },
+  ch1man: { era: 1, img: 'sr-ch1man', foeName: '男', name: '男', note: '第1章の決戦。はじめての物語の戦いなので、Lv1 のナハト・ヴォルトで勝てる強さ（2026-12-01 サニー「はじめてだから勝てるようにしたい」）。ブレイクゲージ80・回復8・攻撃の強さ0.12・HP900（緊張感ありで1575）。自動でも100回に99回勝ち、残りHP半分ほど（tools/sim-battle.mjs）', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66, hp: 900, maxHp: 900, k: 80, maxK: 80, regen: 8, dgs: 0.12 } },
   aoe: { era: 3, img: 'js-lord', name: '全体攻撃ボス', note: 'HP16000・ブレイクゲージ260（緊張感ありはHP2.5倍の40000）。毎ターン全体攻撃の耐久戦', engine: '単体ボス',
     config: { hp: 1600, maxHp: 1600, k: 260, maxK: 260, alwaysAoe: true, weak: 'freeze', aff: { 冷気: 0.7, 光: 1.3 }, kPhen: { 光: 1.3 }, speed: 63 } },
   fireResist: { era: 2, img: 'js-demon', name: '炎に強いボス', note: '炎の技のHPダメージが0.55倍。フレア以外の現象で削る（緊張感ありはHP2.5倍の36250）', engine: '炎耐性ボス', config: { weak: 'freeze', weak2: 'bleed', kPhen: { 貫通: 1.3 }, atk: 0.96, speed: 66 } },
