@@ -188,3 +188,9 @@ test('係の人にさわった時も、どの本でも吹き出し', () => {
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes("else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); }"));
 });
+
+test('ミステリーページのヒントは、ライオンの顔つきの吹き出し', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<p class="bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">'));
+  assert.ok(html.includes('#bookpz .bp-hintbub {') && existsSync(new URL('../assets/ui/guide/lion_face.webp', import.meta.url)));
+});
