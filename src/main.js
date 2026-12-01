@@ -213,7 +213,9 @@ async function boot() {
   // 曲（rev3）：効果音とは別の経路・別の音量。マップの割当（data/audio.json の bgmByMap）どおりに流し、開始演出のあいだは流さない
   /** @type {() => void} */ let firstDrawn = () => {};
   const afterFirstDraw = new Promise((res) => { firstDrawn = () => res(undefined); setTimeout(res, 4000); }); // 描けなくても4秒で読みはじめる
-  const bgm = createBgm(ledger, { level: startLevel, after: afterFirstDraw });
+  /* 設定で曲を「なし」にしているときも、はじめから「なし」で作る（曲のファイルを読まない。上げたら読む） */
+  const bgmStart = startLevel ?? (() => { try { return JSON.parse(record.store['sr-settings-v1'] || '{}')?.bgm === 'off' ? 'off' : undefined; } catch { return undefined; } })();
+  const bgm = createBgm(ledger, { level: bgmStart, after: afterFirstDraw });
   const bgmByMap = ledger.bgmByMap || {};
   for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => { sound.unlock(ev); bgm.unlock(ev); }, { capture: true, passive: true });
   const soundBtn = $('sound-toggle');

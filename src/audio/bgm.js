@@ -114,10 +114,14 @@ export function createBgm(ledger, opts = {}) {
     starts++;
   };
 
+  /* 曲が「なし」のあいだは、曲（町の曲は約1.4MB）を読まない。大きさを上げたときに読みはじめる（2026-12-01 サニー「読み込みがいろいろ遅い」「夜は音消してくれ」：音を消して遊ぶときに通信を使わない） */
+  /** @type {(() => void) | null} */ let wakeLoad = null;
+  const loadGate = level === 'off' ? new Promise((r) => { wakeLoad = () => r(undefined); }) : null;
   const ready = (async () => {
     if (!ctx) return;
     try {
-      if (opts.after) await opts.after; // 曲（大きいファイル）は、最初の絵が出てから読む（2026-11-23 作者「公開サイトの読み込みを早くする方法」）
+      if (opts.after) await opts.after;
+      if (loadGate) await loadGate; // 曲（大きいファイル）は、最初の絵が出てから読む（2026-11-23 作者「公開サイトの読み込みを早くする方法」）
       await Promise.all(tracks.map(async (t) => {
         const r = await fetch(t.path, { cache: 'no-cache' });
         if (!r.ok) throw Error(`${t.path} を読めません (${r.status})`);
@@ -164,6 +168,7 @@ export function createBgm(ledger, opts = {}) {
       if (!SOUND_LEVELS.some((l) => l.id === id)) return;
       level = id;
       if (ctx && master) master.gain.setValueAtTime(gainOf(id), ctx.currentTime);
+      if (id !== 'off' && wakeLoad) { const w = wakeLoad; wakeLoad = null; w(); } /* 曲を読みはじめる（読めたら tryStart で流れる） */
     },
     /** 確認口用（読むだけ） */
     snapshot() {
