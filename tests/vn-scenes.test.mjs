@@ -130,3 +130,13 @@ test('ミステリーページ：かくれた手がかりは名札も光も出�
   assert.ok(ui.includes('if (hid && !done) return `<g class="bp-hidden" data-who="${esc(id)}">') && ui.includes("(cur.story ? '' : Object.keys(cur.traits).map(") && ui.includes('<ul class="bp-asks">') && ui.includes("cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]"));
   assert.ok(html.includes('#bookpz .bp-hidden { cursor: default; }') && html.includes('#bookpz .bp-asks li.ok i {'));
 });
+
+test('ミステリーページ「エルゼはどこへ」：できあがった物から選ぶのでなく、部品を選んで荷袋を組み立てる（試作。サニー「パズルみたいに組み合わせるとかは？」）。どの組み合わせにも荷袋の絵があり、正解は一つ', () => {
+  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
+  const [carry, cloth] = b.build.parts; assert.equal(carry.id, 'carry'); assert.equal(cloth.id, 'cloth');
+  let n = 0, hit = 0;
+  for (const c of carry.options) for (const k of cloth.options) { const o = b.objects.filter((x) => x.carry === c.v && x.cloth === k.v); assert.equal(o.length, 1, c.v + '+' + k.v); assert.ok(b.scene.objects[o[0].id].detail); n++; if (o[0].id === b.answer.target) hit++; }
+  assert.equal(n, 6); assert.equal(hit, 1);
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  for (const s of ['function buildPanel(solved)', "if (cur.build) return `<svg viewBox", "built[pid] = opt.v; sel = builtObj()?.id || null;", "cur = b; built = {}; sel = null;"]) assert.ok(ui.includes(s), s);
+});
