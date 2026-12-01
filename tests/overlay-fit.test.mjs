@@ -23,3 +23,7 @@ test('指で押す画面では、屋台の肉・やめる、手帳のボタン�
 test('指で押す画面では、本棚と会話の記録の「閉じる」も44px', () => {
   assert.match(html, /body\.touch-ui #backlog \.bl-head button, body\.touch-ui #shelf \.sh-head button \{ min-height: 44px; min-width: 72px; \}/);
 });
+
+test('指で押す画面では、本の謎のヒント・閉じるも44px', () => {
+  assert.match(html, /body\.touch-ui #bookpz button \{ min-height: 44px; \}/);
+});
