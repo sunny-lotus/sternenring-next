@@ -34,3 +34,9 @@ test('本棚の短編の行にも小さい絵（その話の絵の1枚目）', (
   const c = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((x) => x.id === 'lantern');
   assert.ok(existsSync(new URL('../' + Object.values(c.images)[0], import.meta.url)));
 });
+
+test('本棚の進み具合は色つきの札（まだ・途中・終わり）', () => {
+  const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(shelf.includes("stChip(st, s.closed ? 'done' : s.solved || s.open ? 'mid' : 'new')") && shelf.includes("stChip(st, s.solved ? 'done' : s.heard.length ? 'mid' : 'new')"));
+  for (const k of ['#shelf .sh-st {', '#shelf .sh-st.mid {', '#shelf .sh-st.done {']) assert.ok(html.includes(k), k);
+});
