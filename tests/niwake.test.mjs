@@ -71,3 +71,11 @@ test('荷分けのむずかしさ（2026-12-02）：やさしいは前半ふつ�
   for (const k of ["BEST_KEY + '-' + pickLevel()", 'levelRow() + `<div class="nw-foot">', "b.hasAttribute('data-lv')"]) assert.ok(src.includes(k), k);
   assert.ok(main.includes("['', '-easy', '-hard'].map((k) => Number(record.store[NIWAKE_BEST + k] || 0) || 0)"));
 });
+
+test('荷分けの本番：オットーが顔つきの吹き出しで声をかける（はじめ・重い箱・急ぎ・連続・後半・まちがい・あと少し）', async () => {
+  const { OTTO } = await import('../src/ui/niwake.js');
+  assert.deepEqual(Object.keys(OTTO), ['start', 'heavy', 'rush', 'combo', 'busy', 'wrong', 'last']);
+  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const k of ["otto('start', 1800)", "otto('wrong', 1500)", "otto('busy')", "otto('last')", '<div class="nw-says nw-cheer${G.otto ? \'\' : \' off\'}">', 'if (!G || tut) return;']) assert.ok(src.includes(k), k);
+  assert.ok(html.includes('#niwake .nw-cheer.off { visibility: hidden; }'));
+});

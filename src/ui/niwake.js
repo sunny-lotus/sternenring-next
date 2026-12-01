@@ -53,6 +53,8 @@ export const tierOf = (/** @type {number} */ score) => (score >= 14000 ? 3 : sco
 export const ottoSay = (score) => (score >= 14000 ? '倉庫ごとまかせたいくらいだ' : score >= 8000 ? '手が早いな。助かる' : '助かった。またいつでも来いよ');
 /** ライオンの練習の言葉（メニューの案内役と同じ話し方） */
 export const COACH = { start: 'いちばん前の箱の印を見てね。同じ印の棚を押すと、しまえるよ', ok: '上手！ 続けて当てると、点がふえるよ', heavy: '「重」の箱は、同じ棚を2回押してね', wrong: 'ちがう棚だよ。箱の印を、もう一度見てね', done: 'これで準備ばっちり！ 本番は60秒。金の「急ぎ」の箱は、すぐしまうと2倍だよ' };
+/** 本番のオットーの声かけ（2026-12-02。顔つきの吹き出しで。サニー「ライオンやエルゼから吹き出しがあると言ってること分かりやすい」。言葉は Claude の仮） */
+export const OTTO = { start: 'たのむぞ', heavy: '重いのは2回だ', rush: 'それは急ぎだ！', combo: 'いい調子だ', busy: '荷が増えてきたぞ！', wrong: '落ちつけ。印を見ろ', last: 'あと少しだ！' };
 /** 練習で出す箱（決まった順） */
 export const TUT_CRATES = [{ mark: '肉', kind: '', left: 1 }, { mark: '炭', kind: '', left: 1 }, { mark: '野菜', kind: '', left: 1 }, { mark: '肉', kind: 'heavy', left: 2 }, { mark: '炭', kind: '', left: 1 }];
 
@@ -81,10 +83,12 @@ export function createNiwake({ onDone, sound, store }) {
   const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
   const LION = '<img class="nw-lion" src="assets/ui/guide/lion_face.webp" alt="">';
 
+  /** オットーの声かけを出す（本番だけ。heavy・rush は1回ずつ） @param {keyof typeof OTTO} k */
+  function otto(k, ms = 2200) { if (!G || tut) return; if ((k === 'heavy' || k === 'rush') && G.told[k]) return; G.told[k] = true; G.otto = OTTO[k]; G.ottoT = ms; }
   function newGame() {
     const lv = tut ? 'normal' : pickLevel(), L = levelCfg(lv);
-    G = { level: lv, rushMs: L.rushMs, stunMs: L.stun, t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, banner: tut ? '' : 'はじめ！', bannerT: tut ? 0 : 900, busySaid: false, over: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
-    fill();
+    G = { level: lv, rushMs: L.rushMs, stunMs: L.stun, t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, banner: tut ? '' : 'はじめ！', bannerT: tut ? 0 : 900, busySaid: false, over: 0, otto: '', ottoT: 0, told: /** @type {Record<string, boolean>} */ ({}), tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
+    fill(); otto('start', 1800);
   }
   function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t, G.level)); } }
   function finish() {
@@ -97,7 +101,7 @@ export function createNiwake({ onDone, sound, store }) {
     if (scene !== 'play' || !G || G.stun > 0 || G.over > 0) return;
     const c = G.q[0]; if (!c) return;
     G.flash = i; G.flashT = 220;
-    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; sfx('miss'); draw(); return; }
+    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); return; }
     c.left--;
     if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
     G.combo++; G.n++;
@@ -105,18 +109,20 @@ export function createNiwake({ onDone, sound, store }) {
     G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : G.combo >= 3 ? '　' + G.combo + '連続' : ''); G.popT = 700;
     G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
     if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { finish(); return; } }
+    if (G.q[0]?.kind === 'heavy') otto('heavy'); else if (G.q[0]?.kind === 'rush') otto('rush'); else if (G.combo > 0 && G.combo % 5 === 0) otto('combo', 1500);
     draw();
   }
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
     if (G.over > 0) { G.over -= dt; if (G.over <= 0) finish(); return; } /* 「そこまで！」のあいだは止まる */
     if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) { G.banner = ''; draw(); } }
-    if (G.limit && !G.busySaid && G.t >= BUSY_AT) { G.busySaid = true; G.banner = 'ここから大いそがし！'; G.bannerT = 1300; sfx('combo'); draw(); }
+    if (G.limit && !G.busySaid && G.t >= BUSY_AT) { G.busySaid = true; G.banner = 'ここから大いそがし！'; G.bannerT = 1300; otto('busy'); sfx('combo'); draw(); }
     G.t += dt; if (G.stun > 0) { G.stun -= dt; if (G.stun <= 0) draw(); }
+    if (G.ottoT > 0) { G.ottoT -= dt; if (G.ottoT <= 0) { G.otto = ''; draw(); } }
     if (G.popT > 0) { G.popT -= dt; if (G.popT <= 0) { G.pop = ''; draw(); } }
     if (G.flashT > 0) { G.flashT -= dt; if (G.flashT <= 0) { G.flash = -1; draw(); } }
     if (G.limit) {
-      const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); }
+      const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); if (sec === 10) { otto('last'); draw(); } }
       const bar = /** @type {HTMLElement|null} */ (box.querySelector('.nw-time i')); if (bar) bar.style.width = Math.max(0, 100 - G.t / G.limit * 100) + '%';
       const rush = /** @type {HTMLElement|null} */ (box.querySelector('.nw-rush i')); if (rush) rush.style.width = Math.max(0, 100 - (G.t - G.frontAt) / G.rushMs * 100) + '%';
       if (G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 0; sfx('end'); draw(); }
@@ -140,7 +146,7 @@ export function createNiwake({ onDone, sound, store }) {
     const q = G.q.slice(0, 5);
     box.innerHTML = card(`<div class="nw-top"><b>${tut ? '練習（ライオンと一緒に）' : '荷分け'}</b>${tut ? '<button type="button" data-k="tutquit">練習をやめる</button>' : `<span class="nw-time"><i style="width:${Math.max(0, 100 - G.t / G.limit * 100)}%"></i></span>`}<span class="nw-score">${G.score} 点${G.combo >= 2 ? `　${G.combo}連続` : ''}</span></div>` +
       `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span>${G.banner ? `<span class="nw-banner">${esc(G.banner)}</span>` : ''}</div>` +
-      (tut ? `<p class="nw-say">${LION}<span class="nw-bub">${esc(G.say || '')}</span></p>` : '') +
+      (tut ? `<p class="nw-say">${LION}<span class="nw-bub">${esc(G.say || '')}</span></p>` : `<div class="nw-says nw-cheer${G.otto ? '' : ' off'}"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${esc(G.otto || '　')}</p></div>`) + /* 本番：オットーの声かけの行（無い時も高さは取っておく。札がゆれない） */
       `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}${tut && G.stun <= 0 && G.q[0]?.mark === m ? ' cue' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
   }
   function loop(/** @type {number} */ now) {
