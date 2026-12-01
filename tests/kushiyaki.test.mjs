@@ -96,7 +96,7 @@ test('コントローラー・矢印キーでも遊べる：矢印で印を動�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.match(src, /arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down'/);
   assert.match(src, /else if \(key === 'enter' \|\| key === ' '\) \{ const b = playBtns\(\)\.find\(\(x\) => idOf\(x\) === cur\); if \(b\) act\(b\);/);
-  assert.match(src, /else if \(key === 'escape'\) \{ if \(!story\) \{ close\(\); return; \} \}/);
+  assert.match(src, /else if \(key === 'escape'\) \{ if \(tut\) \{ leaveTut\(\); return; \} if \(!story\) \{ close\(\); return; \} \}/);
   assert.match(src, /function act\(b\)/, '指・マウスと同じ働きを使う');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#kushi \.kb-cur \{ outline: 3px solid #c9a34a;/);
@@ -113,4 +113,16 @@ test('屋台の音の聞き比べボタン（音：A/B）は、公開ページ�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /if \(\/\\.github\\.io\$\/\.test\(location\.hostname\)\) document\.documentElement\.classList\.add\('on-public'\);/);
   assert.match(html, /\.on-public #kushi \.kb-ab \{ display: none; \}/);
+});
+
+test('ライオンと練習（2026-12-01 サニー「らいおんの説明かチュートリアル簡単なのあるといいかな」）：はじめの頁にボタン、案内はライオン、終えたらはじめの頁へ', async () => {
+  const { COACH, TUT_KEY } = await import('../src/ui/kushiyaki.js');
+  assert.equal(TUT_KEY, 'sr-mini-kushiyaki-tut');
+  for (const k of ['start', 'grill', 'took', 'season', 'next']) { assert.ok(COACH.lion[k] && COACH.else[k], k); }
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.match(src, /data-k="tut">ライオンと練習<\/button>/);
+  const fin = src.slice(src.indexOf('function finish()'), src.indexOf("scene = 'end';", src.indexOf('function finish()')));
+  assert.ok(fin.includes('if (tut) { tut = false; story = false; tutDone = true;') && fin.includes("store?.setItem(TUT_KEY, '1')") && fin.includes("scene = 'title'; draw(); return;"), '練習を終えたら、覚えて、はじめの頁へ');
+  assert.match(src, /assets\/ui\/guide\/lion_face\.webp/);
+  assert.ok(COACH.else.start === '肉を選んで、焼き台にのせてみて', '物語の中のエルゼの言葉は前と同じ');
 });
