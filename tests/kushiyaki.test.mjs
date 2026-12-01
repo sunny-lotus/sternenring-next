@@ -221,3 +221,11 @@ test('むずかしさ：物語は やさしい だけ。あとからは3つか�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   for (const s of ["const level = () => (inStory || story ? 'easy' : pickLevel());", "if (!story && i >= L.slots) { G.spawn[i] = 1000; return; }", 'data-lv="${k}"']) assert.ok(src.includes(s), s);
 });
+
+test('見て分かる案内（サニー 2026-12-01「吹き出しがあると分かりやすい。テキストだけでは情報はキャッチできない」）：ライオンの言葉は顔からの吹き出し、練習では次に押す所が光る。動き：少なくでは点滅しない', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), nw = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<span class="kb-bub">${esc(G.say)}</span>') && src.includes("const CUE = /** @type {Record<string, string>} */ ({ start: 'meat', grill: 'grill', took: 'flav', season: 'cust', next: 'meat' });") && src.includes("el.classList.add('cue')"));
+  assert.ok(!src.includes("'ライオン「' +"), '名前とかぎかっこの文にしない');
+  assert.ok(nw.includes('<span class="nw-bub">') && nw.includes("G.q[0]?.mark === m ? ' cue' : ''"));
+  for (const r of ['#kushi .kb-bub, #niwake .nw-bub {', '#kushi .cue, #niwake .cue {', 'body.calm #kushi .cue, body.calm #niwake .cue { animation: none; }']) assert.ok(html.includes(r), r);
+});

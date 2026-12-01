@@ -210,6 +210,15 @@
   /* 屋台のむずかしさの行（2026-12-01 サニー「あとから挑戦するのはレベルを選べたりしたらいいなあ」） */
   #kushi .kb-levels { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; color: var(--ink2); } #kushi .kb-levels button { min-height: 36px; padding: 2px 12px; border-radius: 18px; border: 1px solid rgba(120,90,50,.5); background: transparent; font-size: 13px; }
   #kushi .kb-levels button.on { background: #6e3a22; color: #fff6e0; border-color: #4a2414; } body.touch-ui #kushi .kb-levels button { min-height: 44px; } #kushi .kb-lvname { margin-left: 4px; color: var(--ink2); font-size: 12px; }
+  /* 吹き出しと、押す所の光（2026-12-01 サニー「ライオンやエルゼから吹き出しがあると言ってること分かりやすい。テキストだけで見せられても情報はキャッチできないので視覚的な効果を大切に」）：
+     ライオンの言葉は、顔から出る吹き出しに。練習のあいだ、次に押す所を金の輪で光らせる。動き：少なくでは、輪は出すが点滅しない */
+  #kushi .kb-bub, #niwake .nw-bub { position: relative; display: inline-block; padding: 5px 12px; border-radius: 12px; background: #fffaf0; color: #3a2a1c; border: 2px solid #6e3a22; box-shadow: 0 2px 5px rgba(0,0,0,.2); text-align: left; }
+  #kushi .kb-bub::before, #niwake .nw-bub::before { content: ''; position: absolute; left: -9px; top: 50%; width: 12px; height: 12px; background: #fffaf0; border-left: 2px solid #6e3a22; border-bottom: 2px solid #6e3a22; transform: translateY(-50%) rotate(45deg); }
+  #kushi .kb-lion { gap: 14px; justify-content: center; } #kushi .kb-say.lion { gap: 12px; } #kushi .kb-lionface { width: 40px; height: 40px; } #niwake .nw-say { gap: 14px; }
+  #kushi .kb-elze p::before { content: ''; position: absolute; left: -9px; bottom: 10px; width: 12px; height: 12px; background: #fffaf0; border-left: 2px solid #6e3a22; border-bottom: 2px solid #6e3a22; transform: rotate(45deg); } #kushi .kb-elze { gap: 12px; }
+  #kushi .cue, #niwake .cue { outline: 3px solid #e8a92a; outline-offset: 2px; animation: cue-pulse .9s ease-in-out infinite alternate; }
+  @keyframes cue-pulse { from { box-shadow: 0 0 0 0 rgba(232,169,42,.7); } to { box-shadow: 0 0 0 9px rgba(232,169,42,0); } }
+  @media (prefers-reduced-motion: reduce) { #kushi .cue, #niwake .cue { animation: none; } } body.calm #kushi .cue, body.calm #niwake .cue { animation: none; }
   /* ミニゲーム帳「荷分け」（2026-12-01 サニー「もっと、ミニゲームやりたい」。src/ui/niwake.js）：紙の札の上に、箱の列と3つの棚。印は形と字で分ける。背景は美術室の「荷車のそばの通り」 */
   #niwake { position: fixed; inset: 0; z-index: 73; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; background: linear-gradient(rgba(20,12,8,.42), rgba(20,12,8,.42)), url(assets/backdrops/novel/bg_cart_street.webp) center / cover no-repeat, #1b1626; font: 15px/1.6 'Klee One', 'Shippori Mincho B1', serif; color: #3a2a1c; touch-action: manipulation; user-select: none; }
   #niwake[hidden] { display: none; }

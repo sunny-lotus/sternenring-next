@@ -105,7 +105,7 @@ export function createNiwake({ onDone, sound, store }) {
     if (scene === 'title') {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。いちばんの記録 <b>${best()}</b> 点</p>` +
         `<p class="nw-how">${MARKS.map((m) => markSvg(m, 26)).join('')}　箱の印と同じ棚を押す。「重」は2回、金の「急ぎ」はすぐしまうと2倍。</p>` +
-        (tutDone || !tutSeen() ? `<p class="nw-say">${LION}「${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}」</p>` : '') +
+        (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
         `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
       return;
     }
@@ -117,8 +117,8 @@ export function createNiwake({ onDone, sound, store }) {
     const q = G.q.slice(0, 5);
     box.innerHTML = card(`<div class="nw-top"><b>${tut ? '練習（ライオンと一緒に）' : '荷分け'}</b>${tut ? '<button type="button" data-k="tutquit">練習をやめる</button>' : `<span class="nw-time"><i style="width:${Math.max(0, 100 - G.t / G.limit * 100)}%"></i></span>`}<span class="nw-score">${G.score} 点${G.combo >= 2 ? `　${G.combo}連続` : ''}</span></div>` +
       `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span></div>` +
-      (tut ? `<p class="nw-say">${LION}「${esc(G.say || '')}」</p>` : '') +
-      `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
+      (tut ? `<p class="nw-say">${LION}<span class="nw-bub">${esc(G.say || '')}</span></p>` : '') +
+      `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}${tut && G.stun <= 0 && G.q[0]?.mark === m ? ' cue' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
   }
   function loop(/** @type {number} */ now) {
     if (box.hidden) { raf = 0; return; }
