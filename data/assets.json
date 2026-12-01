@@ -95,7 +95,8 @@
       "source": "相談チャットでドット絵化（2026-11-22、pixel/nacht-chibi、道具 walk12.ps1）",
       "sourceArt": "pixel/元絵/nacht_walk12_source_v01.png（美術・演出室の元絵、作者が採用した見本に合わせた12ポーズ）",
       "equipmentSide": "刀は左の腰",
-      "sha256": "64048a1761b119f3f50886f16d455a37af7e5e9da948a5ecb15cd8eb0edd7824"
+      "sha256": "64048a1761b119f3f50886f16d455a37af7e5e9da948a5ecb15cd8eb0edd7824",
+      "art": "assets/characters/nacht/art-walk.webp"
     },
     {
       "id": "chara.nacht.chibi.idle",
@@ -123,7 +124,8 @@
       "source": "相談チャットでドット絵化（2026-11-22、pixel/nacht-chibi、道具 walk12.ps1）",
       "sourceArt": "pixel/元絵/nacht_walk12_source_v01.png（美術・演出室の元絵、作者が採用した見本に合わせた12ポーズ）",
       "equipmentSide": "刀は左の腰",
-      "sha256": "d9684ae0ce2623eebad0c3a32b6b8063ea7954a7e93b48edbd117f76d8c34d1e"
+      "sha256": "d9684ae0ce2623eebad0c3a32b6b8063ea7954a7e93b48edbd117f76d8c34d1e",
+      "art": "assets/characters/nacht/art-idle.webp"
     },
     {
       "id": "chara.volt.walk",
@@ -203,7 +205,8 @@
       "source": "相談チャットでドット絵化（2026-11-22、pixel/volt-chibi、道具 walk12.ps1・eyes.ps1）",
       "sourceArt": "pixel/元絵/volt_walk12_source_v01.png（美術・演出室の元絵、作者が『いいね』と答えた見本に合わせた12ポーズ）",
       "equipmentSide": "杖は右手・右脚は義足（長ズボンとブーツで隠す）",
-      "sha256": "f75b9bf1ba3182cc0a2a0a11fdbab98058b021d0d6db4b38ba383d422bad5e90"
+      "sha256": "f75b9bf1ba3182cc0a2a0a11fdbab98058b021d0d6db4b38ba383d422bad5e90",
+      "art": "assets/characters/volt/art-walk.webp"
     },
     {
       "id": "chara.volt.chibi.idle",
@@ -231,7 +234,8 @@
       "source": "相談チャットでドット絵化（2026-11-22、pixel/volt-chibi、道具 walk12.ps1・eyes.ps1）",
       "sourceArt": "pixel/元絵/volt_walk12_source_v01.png（美術・演出室の元絵、作者が『いいね』と答えた見本に合わせた12ポーズ）",
       "equipmentSide": "杖は右手・右脚は義足（長ズボンとブーツで隠す）",
-      "sha256": "30595b30e9a62c8fc83a7a5daee770f5221287929b0259aaca6aa2e81cd5e84c"
+      "sha256": "30595b30e9a62c8fc83a7a5daee770f5221287929b0259aaca6aa2e81cd5e84c",
+      "art": "assets/characters/volt/art-idle.webp"
     },
     {
       "id": "chara.nacht.chibi.faces",
@@ -475,7 +479,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "72113bd2df586bcece75767801bbbdd95de56526bc0c2783608d5e460ed9963a"
+      "sha256": "72113bd2df586bcece75767801bbbdd95de56526bc0c2783608d5e460ed9963a",
+      "art": "assets/characters/flare/art-walk.webp"
     },
     {
       "id": "chara.flare.chibi.idle",
@@ -503,7 +508,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "280dae62d835ca513adf1f4a889032614772f741fd81f648d6bb453a8e36589b"
+      "sha256": "280dae62d835ca513adf1f4a889032614772f741fd81f648d6bb453a8e36589b",
+      "art": "assets/characters/flare/art-idle.webp"
     },
     {
       "id": "chara.flare.chibi.faces",
@@ -639,7 +645,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "2b163eac9739d7fbd25d7b11e92f0f40f061587daeb03bcaff3d5a932a0693cd"
+      "sha256": "2b163eac9739d7fbd25d7b11e92f0f40f061587daeb03bcaff3d5a932a0693cd",
+      "art": "assets/characters/serena/art-walk.webp"
     },
     {
       "id": "chara.serena.chibi.idle",
@@ -667,7 +674,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "e3b12f813fd913a8495875f7f9f406930643eab4470a77c9b9778611183118d6"
+      "sha256": "e3b12f813fd913a8495875f7f9f406930643eab4470a77c9b9778611183118d6",
+      "art": "assets/characters/serena/art-idle.webp"
     },
     {
       "id": "chara.serena.chibi.faces",
@@ -803,7 +811,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "da667a184f63a883c18347499cc143cc93470de595394be496b86a86192395c0"
+      "sha256": "da667a184f63a883c18347499cc143cc93470de595394be496b86a86192395c0",
+      "art": "assets/characters/licht/art-walk.webp"
     },
     {
       "id": "chara.licht.chibi.idle",
@@ -831,7 +840,8 @@
       "equipmentSide": "フランベルジュは鞘に収めて左の腰（両手は空ける）",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "b950dace51ddb6c98497b8629997939ae08c8b83c4879b269348b4b560d9f8be"
+      "sha256": "b950dace51ddb6c98497b8629997939ae08c8b83c4879b269348b4b560d9f8be",
+      "art": "assets/characters/licht/art-idle.webp"
     },
     {
       "id": "chara.licht.chibi.faces",
@@ -967,7 +977,8 @@
       "equipmentSide": "腰の小さな革袋は本人の右腰",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "7a98fe967426babba1608764db2396cbd9b5220440d85e78fad61f4baa8e4353"
+      "sha256": "7a98fe967426babba1608764db2396cbd9b5220440d85e78fad61f4baa8e4353",
+      "art": "assets/characters/mob01/art-walk.webp"
     },
     {
       "id": "chara.mob01.chibi.idle",
@@ -995,7 +1006,8 @@
       "equipmentSide": "腰の小さな革袋は本人の右腰",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "25d421c3155e75cf41e811edb461f2a5bedc76e08ee12903bbbc86f4a335ac6b"
+      "sha256": "25d421c3155e75cf41e811edb461f2a5bedc76e08ee12903bbbc86f4a335ac6b",
+      "art": "assets/characters/mob01/art-idle.webp"
     },
     {
       "id": "chara.mob02.chibi.walk",
@@ -1023,7 +1035,8 @@
       "equipmentSide": "買い物かごは本人の右手",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "67d841abab67e771c7d58db375de133e8909e8d3d278a0a181e084919a7621c4"
+      "sha256": "67d841abab67e771c7d58db375de133e8909e8d3d278a0a181e084919a7621c4",
+      "art": "assets/characters/mob02/art-walk.webp"
     },
     {
       "id": "chara.mob02.chibi.idle",
@@ -1051,7 +1064,8 @@
       "equipmentSide": "買い物かごは本人の右手",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "cfc690c66e3f0cc9667957ae86daf0e0c2699048e6b36221d20d6085c103d415"
+      "sha256": "cfc690c66e3f0cc9667957ae86daf0e0c2699048e6b36221d20d6085c103d415",
+      "art": "assets/characters/mob02/art-idle.webp"
     },
     {
       "id": "chara.mob03.chibi.walk",
@@ -1079,7 +1093,8 @@
       "equipmentSide": "持ち物なし（大人の約0.85倍の背）",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "665c556b6df6b94135b7e0f26021f163ee4b986244247bf881742780dda3a897"
+      "sha256": "665c556b6df6b94135b7e0f26021f163ee4b986244247bf881742780dda3a897",
+      "art": "assets/characters/mob03/art-walk.webp"
     },
     {
       "id": "chara.mob03.chibi.idle",
@@ -1107,7 +1122,8 @@
       "equipmentSide": "持ち物なし（大人の約0.85倍の背）",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "0b09ebbf433fe1750cd50614896f47e294ca3369fb016cceb1b43938ba08528a"
+      "sha256": "0b09ebbf433fe1750cd50614896f47e294ca3369fb016cceb1b43938ba08528a",
+      "art": "assets/characters/mob03/art-idle.webp"
     },
     {
       "id": "chara.mob04.chibi.walk",
@@ -1135,7 +1151,8 @@
       "equipmentSide": "持ち物なし",
       "frames": 4,
       "frameMs": 160,
-      "sha256": "3c8db9503748ececdfa8e3747ff57e25a35bf32e99b95d1bb6d925bcefe35bfb"
+      "sha256": "3c8db9503748ececdfa8e3747ff57e25a35bf32e99b95d1bb6d925bcefe35bfb",
+      "art": "assets/characters/mob04/art-walk.webp"
     },
     {
       "id": "chara.mob04.chibi.idle",
@@ -1163,7 +1180,8 @@
       "equipmentSide": "持ち物なし",
       "frames": 1,
       "frameMs": 400,
-      "sha256": "98a1b8ec7a620ce56f4b3c8fcdec3df994a4540b0b9eb9e8b4b800e256038804"
+      "sha256": "98a1b8ec7a620ce56f4b3c8fcdec3df994a4540b0b9eb9e8b4b800e256038804",
+      "art": "assets/characters/mob04/art-idle.webp"
     },
     {
       "id": "chara.nacht.chibi.sit",
@@ -1198,7 +1216,8 @@
       "source": "相談チャット（2026-11-24、pixel/nacht-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/nacht_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "刀は左の腰（納刀）",
-      "sha256": "6aceeb595095606d9d1774e2d9552ebde76e3796705b9478f0ffbf269f6d68ae"
+      "sha256": "6aceeb595095606d9d1774e2d9552ebde76e3796705b9478f0ffbf269f6d68ae",
+      "art": "assets/characters/nacht/art-sit.webp"
     },
     {
       "id": "chara.volt.chibi.sit",
@@ -1233,7 +1252,8 @@
       "source": "相談チャット（2026-11-24、pixel/volt-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/volt_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "杖は右手で床に立てる",
-      "sha256": "9ea584c0d88a430bcfc06790b7e9f805b4e6597b7f4b118678ebc0cb4e196947"
+      "sha256": "9ea584c0d88a430bcfc06790b7e9f805b4e6597b7f4b118678ebc0cb4e196947",
+      "art": "assets/characters/volt/art-sit.webp"
     },
     {
       "id": "chara.serena.chibi.sit",
@@ -1268,7 +1288,8 @@
       "source": "相談チャット（2026-11-24、pixel/serena-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/serena_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "剣は左の腰（納刀）",
-      "sha256": "c5947a34b95ede9f5c57a5818de64af8fd4c21e26ff6cbc000d5ecd355ece01f"
+      "sha256": "c5947a34b95ede9f5c57a5818de64af8fd4c21e26ff6cbc000d5ecd355ece01f",
+      "art": "assets/characters/serena/art-sit.webp"
     },
     {
       "id": "chara.flare.chibi.sit",
@@ -1303,7 +1324,8 @@
       "source": "相談チャット（2026-11-24、pixel/flare-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/flare_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "剣は左の腰（納刀）",
-      "sha256": "1bca725e73418515b438651ea9fb1732037876b71c2f6e5e536f4fd0cc6a243f"
+      "sha256": "1bca725e73418515b438651ea9fb1732037876b71c2f6e5e536f4fd0cc6a243f",
+      "art": "assets/characters/flare/art-sit.webp"
     },
     {
       "id": "chara.licht.chibi.sit",
@@ -1338,7 +1360,8 @@
       "source": "相談チャット（2026-11-24、pixel/licht-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/licht_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "鞘はマントの内で背負う",
-      "sha256": "f84f62feea48a4b528246575d79ecaa7dcd50133dd9782ea2c90523c83a1f866"
+      "sha256": "f84f62feea48a4b528246575d79ecaa7dcd50133dd9782ea2c90523c83a1f866",
+      "art": "assets/characters/licht/art-sit.webp"
     },
     {
       "id": "chara.mob01.chibi.sit",
@@ -1373,7 +1396,8 @@
       "source": "相談チャット（2026-11-24、pixel/mob01-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/モブ_v01/mob01_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "袋は右の腰",
-      "sha256": "faf4010f7fb7631a4b7ff3d65bca510a57f38b3357c778b83cd53b9d22757852"
+      "sha256": "faf4010f7fb7631a4b7ff3d65bca510a57f38b3357c778b83cd53b9d22757852",
+      "art": "assets/characters/mob01/art-sit.webp"
     },
     {
       "id": "chara.mob02.chibi.sit",
@@ -1408,7 +1432,8 @@
       "source": "相談チャット（2026-11-24、pixel/mob02-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/モブ_v01/mob02_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "かごは右手でひざの上",
-      "sha256": "6dbd5d316090e4366d3797869815e081f1f62d9c2f72b5db89e255f4d26fe01f"
+      "sha256": "6dbd5d316090e4366d3797869815e081f1f62d9c2f72b5db89e255f4d26fe01f",
+      "art": "assets/characters/mob02/art-sit.webp"
     },
     {
       "id": "chara.mob03.chibi.sit",
@@ -1443,7 +1468,8 @@
       "source": "相談チャット（2026-11-24、pixel/mob03-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/モブ_v01/mob03_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "持ち物なし",
-      "sha256": "bdda4ef25138fa6014f6a3aad1f3f10d6c513864833ab4f5d367284c7ad415e8"
+      "sha256": "bdda4ef25138fa6014f6a3aad1f3f10d6c513864833ab4f5d367284c7ad415e8",
+      "art": "assets/characters/mob03/art-sit.webp"
     },
     {
       "id": "chara.mob04.chibi.sit",
@@ -1478,7 +1504,8 @@
       "source": "相談チャット（2026-11-24、pixel/mob04-sit、道具 sit4.ps1、歩きと同じ縮尺・色）",
       "sourceArt": "pixel/元絵/モブ_v01/mob04_sit4_source.png（美術・演出室、座り姿_制作資料_v01）",
       "equipmentSide": "持ち物なし",
-      "sha256": "144fea05e2a6bc96b1b00827fb45029e082c4709ce038f609cfca42be4d5fe6d"
+      "sha256": "144fea05e2a6bc96b1b00827fb45029e082c4709ce038f609cfca42be4d5fe6d",
+      "art": "assets/characters/mob04/art-sit.webp"
     },
     {
       "id": "portrait.nacht",
