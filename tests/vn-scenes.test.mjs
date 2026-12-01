@@ -227,3 +227,9 @@ test('ミステリーページ：物の特徴の「はい／いいえ」は、�
   assert.ok(ui.includes('<em class="bp-yn y">はい</em>') && ui.includes('<em class="bp-yn n">いいえ</em>'));
   for (const k of ['#bookpz .bp-yn.y {', '#bookpz .bp-yn.n {']) assert.ok(html.includes(k), k);
 });
+
+test('ミステリーページ：聞いた話の表の行に、話した人の顔（場面の絵から切り出す）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('const faceOf = (') && ui.includes('<li class="bp-heard">${faceOf(w.id)}'));
+  assert.ok(html.includes('#bookpz .bp-face {'));
+});
