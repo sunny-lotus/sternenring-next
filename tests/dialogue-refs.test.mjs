@@ -62,3 +62,31 @@ test('会話の行の立ち絵（actor・face）、話す町の人（npc）、�
   assert.deepEqual(bad, []);
   assert.ok(n > 250, '拾えている（' + n + '）');
 });
+
+test('会話の行は、どの形（ならび・lines・pick・need/say）でも、字が空でなく、作りかけの印（undefined・TODO など）が無い', () => {
+  const party = new Set(['nacht', 'volt', 'flare', 'serena', 'licht']);
+  const groups = (v) => {
+    if (Array.isArray(v)) return [v];
+    if (v && typeof v === 'object') {
+      if (Array.isArray(v.pick)) return v.pick.map((g) => (Array.isArray(g) ? g : g && Array.isArray(g.say) ? g.say : [g]));
+      if (Array.isArray(v.lines)) return [v.lines];
+    }
+    return [[v]];
+  };
+  const bad = []; let n = 0;
+  for (const [k, v] of Object.entries(D)) {
+    for (const g of (v && Array.isArray(v.pick) ? v.pick : [])) if (g && !Array.isArray(g) && g.need) for (const id of g.need) if (!party.has(id)) bad.push(`${k}：need の ${id} は仲間にいない`);
+    for (const g of groups(v)) {
+      if (!g.length) bad.push(`${k}：行の無い組`);
+      for (const l of g) {
+        n++;
+        const t = typeof l === 'string' ? l : l?.text;
+        if (l && typeof l === 'object' && l.mini) continue;
+        if (typeof t !== 'string' || !t.trim()) bad.push(`${k}：字の無い行`);
+        else if (/undefined|null|TODO|\?\?|\{[a-z]+\}/.test(t)) bad.push(`${k}：あやしい字「${t.slice(0, 20)}」`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(n > 1500, '拾えている（' + n + '）');
+});
