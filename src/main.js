@@ -208,6 +208,7 @@ async function boot() {
   // 効果音（DEV-BOOK-001 rev2）。最初の操作で音を有効にする。有効でないあいだの音は捨てる（あとから遅れて鳴らさない）
   // ?mute=1：曲・効果音を「なし」で始める（作者・確認用。あとから右上のボタンで上げられる）
   const startLevel = params.get('mute') === '1' ? 'off' : undefined;
+  const muteQ = params.get('mute') === '1' ? '&mute=1' : ''; /* 戦い・メニュー（battle/）にも ?mute=1 をそのまま渡す（battle/js/sound.js が読む。共通設定のなし見せとの二重の守り。2026-12-01） */
   const ledger = await audioLedger;
   const sound = createSound(ledger, { level: startLevel });
   let openCue = '';
@@ -677,7 +678,7 @@ async function boot() {
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる（試し）</button>`;
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる（試し）</button>`;
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);
@@ -740,7 +741,7 @@ async function boot() {
   const makeSpare = () => {
     if (spareMenu || statusUi || battleUi || field.state.battle) return;
     const box = document.createElement('div'); box.id = 'menu-spare'; box.className = 'status'; box.style.cssText = 'position:fixed;inset:0;opacity:0.004;pointer-events:none;z-index:1'; /* 見えないくらい薄く。visibility:hidden だとスマホのブラウザが描くのを後回しにし、めくったときに遅れて出た（2026-11-26 夜 サニー「ゆっくりめくってみるとわかるけど、まだあとから出る」） */
-    box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu&members=' + menuMembers() + '"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
+    box.innerHTML = '<iframe title="メニュー" src="battle/index.html?field=1&page=menu&members=' + menuMembers() + muteQ + '"></iframe><button type="button" id="battle-back" class="done">閉じる</button>';
     document.body.appendChild(box); spareMenu = box;
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
   };
@@ -758,7 +759,7 @@ async function boot() {
     const box = document.createElement('div'); box.id = 'battle-overlay'; box.className = 'status';
     const win = startPage === 'fdev'; // 開発者は、うしろの画面が見える半透明の窓
     if (win) box.classList.add('devwin');
-    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}&members=${menuMembers()}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`;
+    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}&members=${menuMembers()}${muteQ}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`;
     if (startPage && !win) box.dataset.start = startPage;
     document.body.appendChild(box); statusUi = box; if (!silent && !win && !calmMenu()) putCover(box);
     /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());

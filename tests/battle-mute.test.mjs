@@ -21,3 +21,10 @@ test('?mute=1 なら、曲も効果音も鳴らさない（直接開いても、
   assert.equal(s2.se, false); assert.equal(s2.bgm, false);
   assert.equal(s0.bgm, true, 'ふだんは鳴る');
 });
+
+test('フィールドを ?mute=1 で開いたら、戦い・メニューの iframe にも mute=1 を付ける', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const muteQ = params\.get\('mute'\) === '1' \? '&mute=1' : '';/);
+  assert.equal((main.match(/\$\{muteQ\}|\+ muteQ \+/g) || []).length, 3, '戦い・予備のメニュー・メニューの3つ');
+  assert.equal((main.match(/battle\/index\.html\?field=1/g) || []).length, 3, 'battle/ を開く所は3つだけ');
+});
