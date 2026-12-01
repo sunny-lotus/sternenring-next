@@ -46,3 +46,9 @@ test('荷分けも屋台と同じ作り（2026-12-02）：はじめ！・ここ�
   for (const k of ["banner: tut ? '' : 'はじめ！'", "G.banner = 'ここから大いそがし！'", "G.over = 900; G.banner = 'そこまで！'", '<ol class="nw-steps">', "|| G.over > 0) return;"]) assert.ok(src.includes(k), k);
   for (const k of ['#niwake .nw-banner {', '#niwake .nw-steps {']) assert.ok(html.includes(k), k);
 });
+
+test('広い画面（PC）では、荷分けと屋台の札が大きくなる（スマホ横は変えない）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 620px) { #niwake .nw-card { zoom: 1.5; } }'));
+  assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 660px) { #kushi .kb-card { zoom: 1.3; } }'));
+});
