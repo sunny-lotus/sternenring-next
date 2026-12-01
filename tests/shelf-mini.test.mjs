@@ -21,3 +21,8 @@ test('格の目安は結果の頁（rankOf）とそろっている', async () =>
   const tier = (best) => (best >= 5200 ? 3 : best >= 2700 ? 2 : 1);
   for (const b of [1, 2699, 2700, 5199, 5200, 9000]) assert.equal(['見習い', '一人前', '屋台の名人'][tier(b) - 1], rankOf(b));
 });
+
+test('本棚のミニゲームの行：格の札のとなりに、3つのひし形で段を見せる（上の段があるのが絵で分かる）', () => {
+  const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(shelf.includes('<i class="sh-pips" aria-hidden="true">') && html.includes('#shelf .sh-pips i.on {'));
+});
