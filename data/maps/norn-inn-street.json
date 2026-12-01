@@ -515,7 +515,8 @@
           "dialogue": "story.norn.6c-cloth",
           "set": {
             "flags": {
-              "story.norn.cloth": true
+              "story.norn.cloth": true,
+              "book.norn-elze.heard.w3": true
             }
           }
         },
@@ -1373,7 +1374,8 @@
               "story.norn.merchant": true,
               "mys.norn-elze.clue.merchant": true,
               "mys.norn-elze.clue.gate": true,
-              "mys.norn-elze.r2.merchant": true
+              "mys.norn-elze.r2.merchant": true,
+              "book.norn-elze.heard.w1": true
             }
           },
           "mark": true
@@ -1416,7 +1418,8 @@
             "flags": {
               "story.norn.witness": true,
               "mys.norn-elze.clue.witness": true,
-              "mys.norn-elze.r2.witness": true
+              "mys.norn-elze.r2.witness": true,
+              "book.norn-elze.heard.w2": true
             }
           },
           "mark": true
@@ -1623,12 +1626,11 @@
           "when": {
             "flags": {
               "story.norn.asked": true,
-              "mys.norn-elze.clue.tray": false,
               "mys.norn-elze.solved": false,
               "story.norn.chase": false
             }
           },
-          "dialogue": "story.norn.3-hub"
+          "dialogue": "story.norn.3-book"
         },
         {
           "when": {

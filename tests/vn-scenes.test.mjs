@@ -33,25 +33,22 @@ test('ノベルの形：仲間は話さなくてもその場にいる・地の�
   assert.ok(!html.includes('#novel.vn.away'), '絵を下げる決まりは消した');
 });
 
-test('1〜3 は一続き：串焼きから、場所を選んで話を聞き、推理の手帳 → 分かったこと → 追跡を託すまで、町を歩かずに進める（2026-12-01 サニーが送った記事のポートピアの形）', async () => {
-  const { caseState } = await import('../src/core/mystery.js');
-  const M = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8'));
-  const c = M.cases.find((x) => x.id === 'norn-elze');
-  const flags = { 'story.norn.meal': true }, seen = [];
-  const ok = (need) => !need || Object.entries(need).every(([k, v]) => !!flags[k] === !!v);
-  let key = 'story.norn.1-3';
-  for (let guard = 0; guard < 40 && key; guard++) {
-    seen.push(key);
-    const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }); assert.ok(ls.length, key);
-    const ch = ls.find((l) => l.choose);
-    if (ch) { const opts = ch.choose.filter((o) => ok(o.need)); assert.ok(opts.length, key + ' に選べる場所がある'); key = opts[0].go; continue; }
-    const e = ls[ls.length - 1];
-    for (const [k, v] of Object.entries(e.set || {})) flags[k] = v;
-    if (e.then === 'notebook') { const s = caseState(c, flags); assert.equal(s.found.length, s.total, '手帳を開く時には手掛かりがそろっている'); flags['mys.norn-elze.solved'] = true; key = c.ending; continue; }
-    key = e.go || null;
-  }
-  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-hub', 'story.norn.6m', 'story.norn.3-hub', 'story.norn.3-alley', 'story.norn.3-hub', 'story.norn.6c-tray', 'mystery.norn-elze.ending', 'story.norn.6c-7']);
-  assert.ok(flags['story.norn.chase'], '託したあとは西門から探索へ');
+test('1〜3 は一続き：串焼きから戻ってこない人まで町へもどらず、本の謎「エルゼはどこへ」が開く。解いて閉じると、分かったこと → 追跡を託す（サニー「推理ゲームはあの本の中みたいにして欲しい」）', async () => {
+  const { bookState, choose, uniqueAnswer } = await import('../src/core/book-puzzle.js');
+  const books = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books, b = books.find((x) => x.id === 'norn-elze');
+  assert.ok(b && b.story && !b.skill && uniqueAnswer(b), '物語の本・技なし・正解は一つ');
+  const flags = { 'story.norn.meal': true }, seen = []; let key = 'story.norn.1-3', opened = null;
+  for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || null; }
+  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-book']);
+  assert.equal(opened, 'book:norn-elze');
+  assert.equal(choose(b, flags, 'west').ok, false, '話を聞く前は解けない');
+  for (const w of b.witnesses) Object.assign(flags, { ['book.norn-elze.heard.' + w.id]: true }, b.alsoSet['heard.' + w.id]);
+  const r = choose(b, flags, 'west'); assert.ok(r.ok); Object.assign(flags, r.set, b.alsoSet.solved);
+  assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'], '物語の旗もそろう（手記・オットー）');
+  assert.ok(bookState(b, flags).solved);
+  assert.equal(b.after, 'mystery.norn-elze.ending');
+  const en = resolveTalk(D.lines[b.after], { party: ['nacht', 'volt'] }); assert.equal(en[en.length - 1].go, 'story.norn.6c-7');
+  assert.ok(!D.lines['story.norn.3-hub'], '行き先を選ぶ形は使わない');
 });
 
 test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {
@@ -64,7 +61,7 @@ test('行き先の選択・次の会話へ続ける仕組み（main.js）', () =
 test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車のそば・星獣の通り）。旗は会話のあと（asked＝6a の終わり、chase＝託したあと。シナリオ室 STORY-CH1-NOVEL-QUEST）', () => {
   const bg = (k) => resolveTalk(D.lines[k], { party: ['nacht', 'volt'] })[0].bg;
   const NB = 'assets/backdrops/novel/';
-  for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-hub', 'bg_otto_stall'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
+  for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-book', 'bg_otto_stall'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
   const end = (k) => { const ls = resolveTalk(D.lines[k], { party: ['nacht', 'volt'] }); return ls[ls.length - 1]; };
   assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
   assert.ok(!end('mystery.norn-elze.ending').set?.['story.norn.chase'] && end('story.norn.6c-7').set?.['story.norn.chase']);
@@ -91,4 +88,10 @@ test('ノベルの形：キャラをアップに・動き（左右から入る�
   assert.ok(!/@keyframes vn-[a-z-]+ \{[^}]*transform/.test(html), '動きは translate・scale で（暗くする transform とぶつけない）');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop')") && main.includes("seat.classList.add('enter')"));
+});
+
+test('物語の本は本棚・手記の本の一覧に出さない。答えの札は字で書き、拡大ではい・いいえの表を出さない（答えが見えるので）', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(main.includes('bookList = allBooks.filter((b) => !b.story)') && main.includes("if (String(e?.then || '').startsWith('book:'))"));
+  assert.ok(ui.includes('const zoom = k && k.text ?') && ui.includes("o.text ? cardText(o.text, x, y, w)") && ui.includes("cur.alsoSet?.['heard.' + who]"));
 });

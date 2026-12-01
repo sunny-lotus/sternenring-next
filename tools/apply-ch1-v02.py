@@ -695,9 +695,9 @@ open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=F
 I = json.load(open(ip, encoding='utf-8'))
 byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
 ot = byid['story-otto']
-ot['pages'] = [p for p in ot['pages'] if p.get('dialogue') != 'story.norn.3-hub']
+ot['pages'] = [p for p in ot['pages'] if p.get('dialogue') not in ('story.norn.3-hub', 'story.norn.3-book')]
 k6a = next(i for i, p in enumerate(ot['pages']) if p.get('dialogue') == 'story.norn.6a')
-ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'mys.norn-elze.clue.tray': False, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.3-hub'}) # しるしは付けない（町を歩いて調べる人には、手掛かりの所にしるしがある）
+ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.3-hub'}) # 解くまでは何度でも（話をぜんぶ聞いて閉じても、また本が開く） # しるしは付けない（町を歩いて調べる人には、手掛かりの所にしるしがある）
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('vn chain ok')
 # 星獣の場面（刀と一瞬の静止）に、まん中の絵として星獣（2026-12-01 サニー「星獣の立ち絵は？」→「仮で、ドットではなく」）：
@@ -711,3 +711,56 @@ ls[i_in] = {**(ls[i_in] if isinstance(ls[i_in], dict) else {'text': ls[i_in]}), 
 ls[i_out] = {**(ls[i_out] if isinstance(ls[i_out], dict) else {'text': ls[i_out]}), 'fig': ''}
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('beast fig ok', i_in, i_out)
+# 3 推理を「本の謎」の形に（2026-12-01 サニー「推理ゲームはあの本の中みたいにして欲しい」「これのこと、これでやるんじゃなかったの」＋郵便係の仕分け帳の画面写真）：
+#  戻ってこない人(6a) → 「エルゼの行方を考える」→ 本が開く（左の頁＝店先の絵。ルッツ・ヘルガ・落ちた盆に触れて話を聞く。右の頁＝話・答えの札・ふりかえり）
+#  → 正しい札を選んで本を閉じると「分かったこと」→ 追跡を託す。前の「どこから当たる？」（行き先を選ぶ）と推理の手帳は使わない。
+#  本の中の言葉は、推理の事件 norn-elze（シナリオ室 CH1-REASON-02・03）の文をそのまま使う。絵は仮（tools/make-ch1-book.py）。町を歩いて聞く道（ルッツ・ヘルガ・盆）も残し、聞いたら本にも「済」が付く
+bp = os.path.join(ROOT, 'data', 'books.json'); B = json.load(open(bp, encoding='utf-8'))
+M = json.load(open(mp, encoding='utf-8')); C = next(c for c in M['cases'] if c['id'] == 'norn-elze'); CL = {c['id']: c['text'] for c in C['clues']}
+OPT = {o['id']: o['label'] for o in C['questions'][0]['options']}
+book = {'id': 'norn-elze', 'story': True, 'status': 'provisional', 'author': 'Claude（第1章 3 推理を本の謎の形に。文はシナリオ室の推理の事件 norn-elze から）', 'title': 'エルゼはどこへ', 'type': '物語の推理',
+  'objWord': '札', 'talkRest': '絵の中の人や盆にさわると、話が聞ける。', 'after': 'mystery.norn-elze.ending',
+  'opening': {'who': 'オットー', 'text': CL['p1'].replace('エルゼは', 'エルゼが、').replace('、戻ってこない。', '。まだ戻ってこない。')},
+  'witnesses': [
+    {'id': 'w1', 'who': 'ルッツ', 'text': CL['merchant'].replace('\n', '') + CL['gate'], 'clue': 'thief'},
+    {'id': 'w2', 'who': 'ヘルガ', 'text': CL['witness'].replace('\n', ''), 'clue': 'hostage'},
+    {'id': 'w3', 'who': '路地の盆', 'tag': '盆', 'kind': 'thing', 'text': CL['tray'], 'clue': 'tray'}],
+  'traits': {'thief': {'field': 'thief', 'value': True, 'label': '荷を奪った男の出来事とつながる'},
+             'hostage': {'field': 'taken', 'value': 'man', 'label': '盆を持った人は、男に連れていかれた'},
+             'tray': {'field': 'else', 'value': True, 'label': '盆を持っていたのはエルゼ'}},
+  'objects': [{'id': 'plaza', 'label': '札1', 'text': OPT['plaza'], 'thief': False, 'taken': 'none', 'else': True},
+              {'id': 'west', 'label': '札2', 'text': OPT['west'], 'thief': True, 'taken': 'man', 'else': True},
+              {'id': 'inn', 'label': '札3', 'text': OPT['inn'], 'thief': True, 'taken': 'knight', 'else': True}],
+  'answer': {'target': 'west', 'requiredClues': ['thief', 'hostage', 'tray']},
+  'wrong': 'その札だと、聞いた話のどれかと合わない。ルッツ・ヘルガ・盆を、一つずつ当ててみよう。',
+  'needMore': 'まだ聞いていない話がある。ルッツ、ヘルガ、盆をぜんぶ見てから選ぼう。',
+  'hints': ['話を聞き、見つけた物の持ち主も確かめよう。', 'ヘルガが見た「盆を持った人」は、だれだろう。', '盆はエルゼの物。エルゼは、荷を奪った男に連れていかれた。'],
+  'ending': {'who': 'ナハト', 'text': '……つながった'}, # 仮（Claude）。本を閉じたあとの「分かったこと」の1行目と同じ文にしない
+  'keywords': C.get('keywords', []),
+  # 本の旗と、物語の旗（手記・オットー・地図の会話が読む）をそろえる
+  'alsoSet': {'heard.w1': {'story.norn.merchant': True, 'mys.norn-elze.clue.merchant': True, 'mys.norn-elze.clue.gate': True, 'mys.norn-elze.r2.merchant': True},
+              'heard.w2': {'story.norn.witness': True, 'mys.norn-elze.clue.witness': True, 'mys.norn-elze.r2.witness': True},
+              'heard.w3': {'story.norn.cloth': True, 'mys.norn-elze.clue.tray': True, 'mys.norn-elze.r2.tray': True},
+              'solved': {'mys.norn-elze.solved': True, 'mys.norn-elze.q.where': True}},
+  'scene': {'image': 'assets/books/norn-elze/scene.webp', 'w': 1200, 'h': 900, 'source': 'tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋屋台の木の板）',
+            'people': {'w1': [87, 120, 226, 470], 'keeper': [495, 120, 210, 440], 'w2': [878, 120, 245, 470], 'w3': [360, 495, 230, 95]},
+            'objects': {'plaza': {'rect': [50, 625, 338, 238]}, 'west': {'rect': [425, 625, 338, 238]}, 'inn': {'rect': [800, 625, 338, 238]}},
+            'things': {'w3': 'assets/books/norn-elze/tray.webp'}}}
+B['books'] = [b for b in B['books'] if b['id'] != 'norn-elze'] + [book]
+open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(B, ensure_ascii=False, indent=2) + '\n')
+D = json.load(open(dp, encoding='utf-8')); LN = D['lines']
+LN['story.norn.3-book'] = {'scene': 'NORN-3-BOOK', 'title': 'エルゼの行方を考える', 'status': 'provisional', 'source': SRC + '（3 推理。本の謎の形。サニー「推理ゲームはあの本の中みたいにして欲しい」）',
+  'lines': [{'text': 'エルゼの行方を考える。話を聞いて、確かめよう。', 'bg': FEST, 'then': 'book:norn-elze'}]}
+for k in ('story.norn.3-hub',): LN.pop(k, None)  # 行き先を選ぶ形は使わない（本の謎へ）
+last_set('story.norn.6a', 'story.norn.3-book', {'story.norn.asked': True, 'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
+for k in ('story.norn.6m', 'story.norn.3-alley'): last_set(k, None, LN[k]['lines'][-1].get('set'))  # 町を歩いて聞いた時は、会話を閉じて町へもどる
+last_set('story.norn.6c-tray', None, LN['story.norn.6c-tray']['lines'][-1].get('set'), 'book:norn-elze')  # 町を歩いて盆を確かめた時も、推理の手帳ではなく本を開く
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+I = json.load(open(ip, encoding='utf-8')); byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
+for pg in byid['story-otto']['pages']:
+    if pg.get('dialogue') == 'story.norn.3-hub': pg['dialogue'] = 'story.norn.3-book'
+for nid, dlg, w in (('life-st-merchant', 'story.norn.6m', 'w1'), ('life-st-woman', 'story.norn.6b', 'w2'), ('story-cloth', 'story.norn.6c-cloth', 'w3')):
+    for pg in byid[nid]['pages']:
+        if pg.get('dialogue') == dlg: pg.setdefault('set', {}).setdefault('flags', {})['book.norn-elze.heard.' + w] = True
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('ch1 book ok')

@@ -13,7 +13,7 @@
  */
 export function bookState(b, flags) {
   const heard = b.witnesses.filter((w) => flags['book.' + b.id + '.heard.' + w.id]);
-  return { heard, clues: heard.map((w) => w.clue), solved: !!flags['book.' + b.id + '.solved'], learned: !!flags['skill.' + b.skill.id] };
+  return { heard, clues: heard.map((w) => w.clue), solved: !!flags['book.' + b.id + '.solved'], learned: !!(b.skill && flags['skill.' + b.skill.id]) }; // 物語の本（story）は技を覚えない
 }
 
 /**
@@ -43,7 +43,7 @@ export function choose(b, flags, objectId) {
   const s = bookState(b, flags);
   if (objectId !== b.answer.target) return { ok: false, say: b.wrong };
   if (!b.answer.requiredClues.every((c) => s.clues.includes(c))) return { ok: false, say: b.needMore };
-  return { ok: true, set: { ['book.' + b.id + '.solved']: true, ...(s.learned ? {} : { ['skill.' + b.skill.id]: true }) } }; // 技は一度だけ
+  return { ok: true, set: { ['book.' + b.id + '.solved']: true, ...(s.learned || !b.skill ? {} : { ['skill.' + b.skill.id]: true }) } }; // 技は一度だけ
 }
 
 /**

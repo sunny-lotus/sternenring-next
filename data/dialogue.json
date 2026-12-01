@@ -6940,7 +6940,7 @@
           "actor": "nacht",
           "face": "serious",
           "text": "近くを見てくる",
-          "go": "story.norn.3-hub",
+          "go": "story.norn.3-book",
           "set": {
             "story.norn.asked": true,
             "mys.norn-elze.open": true,
@@ -9641,7 +9641,6 @@
         {
           "who": "ルッツ",
           "text": "片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった",
-          "go": "story.norn.3-hub",
           "set": {
             "story.norn.merchant": true,
             "mys.norn-elze.clue.merchant": true,
@@ -10289,7 +10288,7 @@
             "mys.norn-elze.clue.tray": true,
             "mys.norn-elze.r2.tray": true
           },
-          "then": "notebook"
+          "then": "book:norn-elze"
         }
       ]
     },
@@ -10318,43 +10317,6 @@
           "actor": "volt",
           "face": "serious",
           "text": "騎士に会ったあと、男は盆の人をどうした？"
-        }
-      ]
-    },
-    "story.norn.3-hub": {
-      "scene": "NORN-3-HUB",
-      "title": "どこから当たる？",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。行き先を選ぶ形は Claude の仮。サニー「123まではもっとビジュアルノベルに！」）",
-      "lines": [
-        {
-          "text": "どこから当たる？",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
-          "choose": [
-            {
-              "label": "荷車のそば（騒ぎで荷が倒れていた）",
-              "go": "story.norn.6m",
-              "need": {
-                "story.norn.merchant": false
-              }
-            },
-            {
-              "label": "店の裏の路地（エルゼが盆を置きに行った）",
-              "go": "story.norn.3-alley",
-              "need": {
-                "story.norn.witness": false
-              }
-            },
-            {
-              "label": "オットーの店へ戻る（分かったことを確かめる）",
-              "go": "story.norn.6c-tray",
-              "need": {
-                "story.norn.merchant": true,
-                "story.norn.witness": true,
-                "story.norn.cloth": true
-              }
-            }
-          ]
         }
       ]
     },
@@ -10401,13 +10363,25 @@
           "actor": "volt",
           "face": "serious",
           "text": "オットーに確かめよう",
-          "go": "story.norn.3-hub",
           "set": {
             "story.norn.witness": true,
             "mys.norn-elze.clue.witness": true,
             "mys.norn-elze.r2.witness": true,
             "story.norn.cloth": true
           }
+        }
+      ]
+    },
+    "story.norn.3-book": {
+      "scene": "NORN-3-BOOK",
+      "title": "エルゼの行方を考える",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。本の謎の形。サニー「推理ゲームはあの本の中みたいにして欲しい」）",
+      "lines": [
+        {
+          "text": "エルゼの行方を考える。話を聞いて、確かめよう。",
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "then": "book:norn-elze"
         }
       ]
     }

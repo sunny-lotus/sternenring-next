@@ -7,10 +7,12 @@ import { bookState, choose, fits } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
 
+// 物語の本（story: true。2026-12-01 第1章の推理。サニー「推理ゲームはあの本の中みたいにして欲しい」）：本棚には出さない・技は覚えない・はじめから読むは出さない。
+//   答えの札（objects の text）は、札の上に字で書く。alsoSet：聞いた・解けた時に、物語の旗（手記・地図の会話が読む）もそろえる。解けて本を閉じたら after の会話へ（onAfter）
 /**
- * @param {{ books: import('../core/book-puzzle.js').Book[], record: any, field: any, onChange: () => void }} o
+ * @param {{ books: import('../core/book-puzzle.js').Book[], record: any, field: any, onChange: () => void, onAfter?: (key: string) => void }} o
  */
-export function createBookPuzzle({ books, record, field, onChange }) {
+export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
   /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1; /** @type {string|null} */ let seen = null; /* seen：いま見ている物の手がかり（かばんなど。拡大の絵を出す） */
@@ -77,6 +79,8 @@ export function createBookPuzzle({ books, record, field, onChange }) {
   const person = (id, name, x, y, col, done, tw = ((name.length + (done ? 2 : 0)) * 11.2 + 10)) => `<g class="hit" data-who="${esc(id)}" transform="translate(${x},${y})"><rect x="-26" y="-34" width="52" height="92" fill="transparent"/>` +
     `<circle cx="0" cy="-18" r="12" fill="#e9d6bd" stroke="#3a2c1e" stroke-width="1.5"/><path d="M-17,40 L-12,-4 Q0,-9 12,-4 L17,40 Z" fill="${col}" stroke="#3a2c1e" stroke-width="1.5"/>` +
     `<rect x="${-tw / 2}" y="44" width="${tw}" height="17" rx="3" fill="#fffaf0" stroke="#7a5a36" stroke-width="1"/><text x="0" y="56" font-size="11" text-anchor="middle" fill="#3a2c1e">${esc(name)}${done ? '・済' : ''}</text></g>`;
+  /** 答えの札の字（紙の札の上に、行を分けて書く。字は絵に焼きこまない） @param {string} t @param {number} x @param {number} y @param {number} w */
+  const cardText = (t, x, y, w) => { const n = Math.max(6, Math.floor((w - 40) / 31)), ls = []; for (let i = 0; i < t.length; i += n) ls.push(t.slice(i, i + n)); return `<text x="${x + 22}" y="${y + 52}" font-size="29" fill="#3a2c1e">${ls.map((l, i) => `<tspan x="${x + 22}" dy="${i ? 36 : 0}">${esc(l)}</tspan>`).join('')}</text>`; };
   /** 本物の場面の絵（美術・演出室の絵と位置表）：絵をページに貼り、位置表の触れる範囲を重ねる。名札・番号は字で重ねる（絵には焼きこまない） */
   function artScene() {
     const S = cur.scene, s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
@@ -84,8 +88,8 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     const tag = (/** @type {number} */ cx, /** @type {number} */ y, /** @type {string} */ t) => { const w = t.length * 30 + 26; return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="40" rx="8" fill="rgba(255,250,240,.92)" stroke="#7a5a36" stroke-width="2"/><text x="${cx}" y="${y + 29}" font-size="28" text-anchor="middle" fill="#3a2c1e">${esc(t)}</text>`; };
     const ppl = Object.entries(S.people).map(([id, r]) => { const [x, y, w, h] = /** @type {number[]} */ (r); const done = heard.has(id); return `<g class="hit" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/>${tag(x + w / 2, y + h - 48, names[id] + (done ? '・済' : ''))}</g>`; }).join('');
     const objs = cur.objects.map((/** @type {any} */ o) => { const r = S.objects[o.id]?.rect; if (!r) return ''; const [x, y, w, h] = r; const on = sel === o.id && !s.solved;
-      if (s.solved) return o.id === cur.answer.target ? `<g class="bp-win"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="16" fill="rgba(255,214,120,.3)" stroke="#f2b33d" stroke-width="12" filter="url(#bp-glow)"/>${tag(x + w / 2, y + h - 34, o.label)}</g>` : `<rect class="bp-dim" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(246,239,223,.55)"/>`; // 解けたら：正解に金のふち、ほかは薄く（2026-11-30）
-      return `<g class="hit${on ? ' sel' : ''}" data-key="${esc(o.id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${on ? 'rgba(201,162,94,.28)' : 'transparent'}" stroke="${on ? '#b3743a' : 'none'}" stroke-width="5"/>${tag(x + w / 2, y + h - 34, o.label)}</g>`; }).join('');
+      if (s.solved) return o.id === cur.answer.target ? `<g class="bp-win"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="16" fill="rgba(255,214,120,.3)" stroke="#f2b33d" stroke-width="12" filter="url(#bp-glow)"/>${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label)}</g>` : `<rect class="bp-dim" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(246,239,223,.55)"/>`; // 解けたら：正解に金のふち、ほかは薄く（2026-11-30）
+      return `<g class="hit${on ? ' sel' : ''}" data-key="${esc(o.id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${on ? 'rgba(201,162,94,.28)' : 'transparent'}" stroke="${on ? '#b3743a' : 'none'}" stroke-width="5"/>${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label)}</g>`; }).join('');
     return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵">${s.solved ? '<defs><filter id="bp-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' : ''}<image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${objs}</svg>`;
   }
   function scene() {
@@ -103,14 +107,14 @@ export function createBookPuzzle({ books, record, field, onChange }) {
     if (s.solved) {
       const k = cur.objects.find((/** @type {any} */ o) => o.id === cur.answer.target);
       const why = cur.answer.requiredClues.map((/** @type {string} */ c) => { const w = cur.witnesses.find((/** @type {any} */ x) => x.clue === c); const ok = fits(cur, k, c); return `<li${ok ? '' : ' class="bp-miss"'}>${esc(cur.traits[c].label)}　${ok ? '✓' : '✗ 思いちがい'}　<small>（${esc(w?.who)}「${markKeys(esc(w?.text), cur.keywords)}」）</small></li>`; }).join('');
-      return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>ふりかえり：${esc(k?.label)}</h3><ul class="bp-list">${why}</ul>` +
-        `<div class="bp-skill"><b>${esc(cur.skill.name)}</b>を覚えた<br><small>${esc(cur.skill.learning)}（この本の中だけの試作）</small></div><div class="bp-foot"><span class="bp-seal" aria-hidden="true"><i>解けた</i></span><button type="button" data-bp="again">はじめから読む</button><button type="button" class="go" data-bp="close">本を閉じる</button></div>`;
+      return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>ふりかえり：${esc(k?.text || k?.label)}</h3><ul class="bp-list">${why}</ul>` +
+        (cur.skill ? `<div class="bp-skill"><b>${esc(cur.skill.name)}</b>を覚えた<br><small>${esc(cur.skill.learning)}（この本の中だけの試作）</small></div>` : '') + `<div class="bp-foot"><span class="bp-seal" aria-hidden="true"><i>解けた</i></span>${cur.story ? '' : '<button type="button" data-bp="again">はじめから読む</button>'}<button type="button" class="go" data-bp="close">本を閉じる</button></div>`;
     }
     const talk = `<p class="bp-line"><b>${esc(cur.opening.who)}</b>「${esc(cur.opening.text)}」</p>` + (cur.rule ? `<p class="bp-rule">決まり：${esc(cur.rule)}</p>` : '') + (s.heard.length ? `<h3>聞いた話 <small class="bp-count${s.heard.length >= cur.witnesses.length ? ' all' : ''}">${s.heard.length}／${cur.witnesses.length}${s.heard.length >= cur.witnesses.length ? '　そろった' : ''}</small></h3><ul class="bp-list">${s.heard.map((w) => `<li><b>${esc(w.who)}</b>「${markKeys(esc(w.text), cur.keywords)}」</li>`).join('')}</ul>` : `<p class="bp-rest">${esc(cur.talkRest || '絵の中の人にさわると、話が聞ける。')}</p>`);
     const k = sel && cur.objects.find((/** @type {any} */ o) => o.id === sel);
     const th = !k && seen && cur.scene?.things?.[seen] ? cur.witnesses.find((/** @type {any} */ w) => w.id === seen) : null; /* 物の手がかりを大きく（帽子帳のかばん） */
     const thing = th ? `<h3>${esc(th.tag || th.who)}</h3><div class="bp-zoom"><img class="bp-detail" src="${esc(cur.scene.things[seen])}" alt=""><p class="bp-line">${markKeys(esc(th.text), cur.keywords)}</p></div>` : '';
-    const zoom = k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
+    const zoom = k && k.text ? `<h3>${esc(k.label)}</h3><p class="bp-line">${esc(k.text)}</p><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('') + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${bookState(cur, F()).heard.length >= cur.witnesses.length ? '手がかりがそろった。' + esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわって、話に合うものを選ぼう。' : esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわると、大きく見られる。'}</p>`;
     return talk + thing + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント ${hint % cur.hints.length + 1}／${cur.hints.length}：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') /* 何番目のヒントか（2026-11-30。最後まで見たら、また1から） */ +
       '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
@@ -118,18 +122,18 @@ export function createBookPuzzle({ books, record, field, onChange }) {
   function draw() { if (!cur) return; const st0 = bookState(cur, F()); box.classList.toggle('bp-ready', !st0.solved && st0.heard.length >= cur.witnesses.length); /* 手がかりがそろったら、品をそっと光らせる（2026-11-30） */ box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2>${scene()}</div><div class="bp-page bp-right">${side()}</div></div>`; }
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
-  function close() { box.hidden = true; }
+  function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
     const t = /** @type {Element} */ (e.target); if (!cur) return;
     const who = t.closest('[data-who]')?.getAttribute('data-who'), key = t.closest('[data-key]')?.getAttribute('data-key'), bp = t.closest('[data-bp]')?.getAttribute('data-bp');
-    if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true } }); onChange(); say = ''; seen = cur.scene?.things?.[who] ? who : null; if (seen) sel = null; draw(); }
+    if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true, ...(cur.alsoSet?.['heard.' + who] || {}) } }); onChange(); say = ''; seen = cur.scene?.things?.[who] ? who : null; if (seen) sel = null; draw(); }
     else if (who === 'keeper') { say = cur.opening.text; draw(); }
     else if (key) { sel = key; say = ''; seen = null; draw(); }
     else if (bp === 'hint') { hint++; draw(); }
     else if (bp === 'close') close();
     else if (bp === 'again') { applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
-    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: r.set }); onChange(); say = ''; } else say = r.say || ''; draw(); }
+    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}) } }); onChange(); say = ''; } else say = r.say || ''; draw(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
