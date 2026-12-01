@@ -215,3 +215,9 @@ test('ミステリーページの返事（ちがう・まだ足りない）も�
   assert.ok(ui.includes('<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>'));
   assert.ok(html.includes('@keyframes bp-say-in') && !html.includes('#bookpz .bp-say { margin: 8px 0 0; padding: 6px 10px;'));
 });
+
+test('ミステリーページ：ちがう時は、選んだ物が小さくゆれる（動きをおさえる設定では止まる）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes("box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600);"));
+  assert.ok(html.includes('@keyframes bp-miss {') && html.includes('body.calm #bookpz.bp-miss * { animation: none !important; }'));
+});
