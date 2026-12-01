@@ -275,3 +275,8 @@ test('本棚の屋台のはじめの頁も、文ではなく絵つきの手順�
   assert.equal(src.split('${stepsHtml()}').length - 1, 2);
   assert.ok(src.includes("if (scene === 'title') { box.innerHTML = briefCard(`") && !src.includes('金の印が出たら取って、たれか塩。注文どおりに'));
 });
+
+test('屋台：スマホ横では、注文の札の下にエルゼの吹き出しの場所をあける', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('@media (max-height: 460px) { #kushi .kb-custs { padding-bottom: 26px; } }'));
+});
