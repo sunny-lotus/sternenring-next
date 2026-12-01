@@ -13,11 +13,12 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'maps', '*.json'))):
     loose = [it for it in items if LOOSE.search(str(it.get('asset', '')))]
     surfs = [it for it in items if SURF.search(str(it.get('asset', ''))) and not it.get('liftY')]
     if not loose or not surfs: continue
-    t = surfs[0]; spots = [t['x'] + (t.get('w') or 1) - 1, t['x']]
+    t = surfs[0]; tw = t.get('w') or 1
     drop = []
     for i, it in enumerate(loose):
-        if i >= len(spots): drop.append(it); continue
-        it['x'] = spots[i]; it['y'] = t['y']; it['liftY'] = round((t.get('standH') or 1.2) * 0.72, 2); it['nudgeZ'] = 0.3
+        if i >= 2: drop.append(it); continue
+        iw = it.get('w') or 1  # 物の幅も見る（2つ幅のビンが机のはしからはみ出していた。2026-12-01）
+        it['x'] = max(t['x'], t['x'] + tw - iw) if i == 0 else t['x']; it['y'] = t['y']; it['liftY'] = round((t.get('standH') or 1.2) * 0.72, 2); it['nudgeZ'] = 0.3
         it['note'] = '机・カウンターの上（2026-11-30 サニー「ビンや食器が直置きはないかな」。tools/fix-loose-props.py）'
     for l in layers: l['items'] = [it for it in l.get('items', []) if not any(it is x for x in drop)]
     out = json.dumps(d, ensure_ascii=False, indent=2) + '\n'
