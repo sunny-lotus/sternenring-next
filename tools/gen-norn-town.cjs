@@ -175,7 +175,7 @@ const GATE_NOTE = 'map.norn.gate-permit', SOUTH_NOTE = 'map.norn.gate-south', RO
   M.exit('north', 20, 0, 3, 'up', 'dive', { map: 'norn-ne', exit: 'south', arrive: { x: 20, y: 14, dir: 'up' } });
   M.exit('south', 21, 15, 3, 'down', 'emerge', { map: 'norn-se', exit: 'north', arrive: { x: 20, y: 1, dir: 'down' } });
   M.exit('east-gate', 47, 7, 3, 'right', 'page', { map: 'norn-kingsroad', exit: 'east-gate', arrive: { x: 1, y: 15, dir: 'right' } }); // 東門の塔のあいだを右へ抜けて、王道へ
-  M.walkers.push({ id: 'es-a', sprite: 'mob02', path: [[7, 8], [34, 8]], speed: 1 }, { id: 'es-b', sprite: 'mob03', path: [[30, 10], [9, 10]], speed: 0.8, wait: 1600 });
+  M.walkers.push({ id: 'es-a', sprite: 'mob02', path: [[7, 9], [34, 9]], speed: 1 } /* y=8 だと (9,8) に立つ町の人を通りぬけた。2026-12-01 */, { id: 'es-b', sprite: 'mob03', path: [[30, 10], [9, 10]], speed: 0.8, wait: 1600 });
   finish(M, { x: 24, y: 8, dir: 'right' });
 }
 // ---------- 東門の外・王道（2026-11-26 サニー「王道はもっと広く壮大に」「門はカルディア行きの大門と、ガステル行きの大門がある」）。

@@ -83,3 +83,23 @@ test('歩く町の人（walkers）の道は、みな通れるマスの上（ま�
   assert.deepEqual(bad, []);
   assert.ok(n >= 20, '歩く人を拾えている（' + n + '）');
 });
+
+test('歩く町の人の道は、立っている町の人・座っている人のマスを通らない', () => {
+  const bad = [];
+  for (const m of Object.values(maps)) {
+    const occ = new Map();
+    for (const n of m.npcs || []) if (Number.isInteger(n.x) && Number.isInteger(n.y)) occ.set(n.x + ',' + n.y, n.id);
+    for (const n of m.stage?.npcs || []) occ.set(Math.floor(n.x) + ',' + Math.floor(n.y ?? n.z), 'seat:' + (n.sprite || ''));
+    for (const w of m.walkers || []) {
+      const p = w.path || [];
+      for (let i = 0; i + 1 < p.length; i++) {
+        const [x0, y0] = p[i], [x1, y1] = p[i + 1], sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);
+        for (let x = x0, y = y0; ; x += sx, y += sy) {
+          if (occ.has(x + ',' + y)) bad.push(`${m.id}：${w.id} が ${occ.get(x + ',' + y)}（${x},${y}）を通る`);
+          if ((x === x1 && y === y1) || (sx && sy) || (!sx && !sy)) break;
+        }
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
