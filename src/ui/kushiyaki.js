@@ -72,21 +72,19 @@ export const endSay = (again) => (again ? '助かった。みんなに渡せた�
 /** 結果のオットーのひとこと。目安は tools/sim-kushiyaki.mjs（1回の操作 1.0秒でまん中 約2000点、0.6秒で約4000点）から（2026-12-01） @param {number} score */
 export const ottoSay = (score) => (score >= 3500 ? '店をまかせたいくらいだ' : score >= 1800 ? 'いい手際だ' : '助かった。またいつでも来いよ');
 
-/** @type {Record<string, string[]>} */
-const MEAT_COL = { 鶏: ['#f0d7b4', '#d79a58'], 豚: ['#f0c0b2', '#c58456'], 牛: ['#c4645a', '#7a4028'] };
-/** 串の絵（焼け具合で色が変わる。たれはつや、塩は白い粒。ちょうどの時は金の印） @param {string} meat @param {number} cook @param {string|null} flavor */
-function skewerSvg(meat, cook, flavor) {
-  const z = cookZone(cook), [r, d] = MEAT_COL[meat] || ['#cccccc', '#888888'];
-  const k = Math.max(0, Math.min(1, cook)), hex = (/** @type {string} */ x) => parseInt(x.slice(1), 16);
-  const mix = [16, 8, 0].map((s) => Math.round(((hex(r) >> s) & 255) * (1 - k) + ((hex(d) >> s) & 255) * k).toString(16).padStart(2, '0')).join('');
-  const fill = z === 'burnt' ? '#3a2a22' : '#' + mix;
-  const chunks = [0, 1, 2].map((i) => `<rect x="${14 + i * 16}" y="9" width="13" height="14" rx="4" fill="${fill}" stroke="#5a3a1e" stroke-width="1"/>` +
-    (flavor === 'たれ' ? `<rect x="${15 + i * 16}" y="10" width="11" height="5" rx="2" fill="#7a2e10" opacity=".6"/>` : '') +
-    (flavor === '塩' ? `<circle cx="${18 + i * 16}" cy="13" r="1.1" fill="#fff"/><circle cx="${23 + i * 16}" cy="18" r="1.1" fill="#fff"/><circle cx="${20 + i * 16}" cy="20" r="1" fill="#fff"/>` : '')).join('');
-  return `<svg viewBox="0 0 66 32" aria-hidden="true"><line x1="2" y1="16" x2="64" y2="16" stroke="#b08a52" stroke-width="2.2" stroke-linecap="round"/>${chunks}${z === 'just' ? '<circle cx="60" cy="6" r="3.6" fill="#f2c85a" stroke="#8a5a14" stroke-width=".9"/>' : ''}</svg>`;
+/* 絵（2026-12-01 美術室 ART-KUSHI-STALL-20261201。tools/add-kushiyaki-art.py で assets/mini/kushiyaki/ へ縮めて写した。前はコードで描いた仮の串だった） */
+const ART = 'assets/mini/kushiyaki/';
+const MEAT_EN = /** @type {Record<string, string>} */ ({ 鶏: 'chicken', 豚: 'pork', 牛: 'beef' });
+/** 焼け具合の名前 → 絵の名前 */ export const ZONE_ART = /** @type {Record<string, string>} */ ({ raw: 'under', just: 'just', done: 'well', burnt: 'burnt' });
+/** 串の絵（焼け具合で絵が変わる。味がついていれば、たれのつや・塩の粒を重ねる） @param {string} meat @param {number} cook @param {string|null} flavor */
+function skewerImg(meat, cook, flavor) {
+  const fl = flavor === 'たれ' ? 'sauce' : flavor === '塩' ? 'salt' : '';
+  return `<span class="kb-sk"><img src="${ART}skewer_${MEAT_EN[meat]}_${ZONE_ART[cookZone(cook)]}.webp" alt="">${fl ? `<img class="fl" src="${ART}flavor_${fl}.webp" alt="">` : ''}</span>`;
 }
 /** 肉の札の小さい絵 @param {string} m */
-const meatIcon = (m) => skewerSvg(m, 0.55, null);
+const meatIcon = (m) => `<img class="kb-meat" src="${ART}meat_${MEAT_EN[m]}.webp" alt="">`;
+/** お客さんの顔（急ぎ・大口はその人の絵。ふつうのお客さんは3人を順に） @param {any} c */
+const faceOf = (c) => `<img class="kb-face" src="${ART}customer_${c.sp === 'rush' ? 'hurry' : c.sp === 'big' ? 'bulk' : 'regular_0' + (1 + ((c.no || 0) % 3))}.webp" alt="">`;
 
 /** @param {{ onDone: () => void, sound?: { play: (k: string, offset?: number, vary?: any) => boolean, stop?: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
 /**
@@ -139,7 +137,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     const o = makeOrder(rng, story), sp = specialOf(rng, G.t, story), w0 = story ? 0 : Math.max(14000, 24000 - G.t / 6);
     if (sp === 'big') o.n = SPECIAL.big.n;
     const wait = sp === 'rush' ? Math.round(w0 * SPECIAL.rush.wait) : w0;
-    G.cust[i] = { ...o, wait, left: wait, sp }; G.made++;
+    G.cust[i] = { ...o, wait, left: wait, sp, no: G.made }; G.made++;
     if (sp) say(sp === 'rush' ? 'お客さん「急いでるんだ、早めに頼むよ」' : 'お客さん「みんなの分、三本たのむよ」', 1600);
   }
 
@@ -218,13 +216,13 @@ export function createKushiyaki({ onDone, sound, store }) {
       const pop = G.pop.find((/** @type {any} */ p) => p.i === i);
       if (!c) return `<div class="kb-cust empty">${pop ? `<span class="kb-pop">${esc(pop.txt)}</span>` : '<span class="kb-wait">……</span>'}</div>`;
       const w = c.wait ? Math.max(0, c.left / c.wait) : 1;
-      return `<button type="button" class="kb-cust${c.sp ? ' sp-' + c.sp : ''}" data-cust="${i}">${c.sp ? `<em class="kb-sp">${SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].name}</em>` : ''}<span class="kb-ord">${meatIcon(c.meat)}<b>${c.meat}・${c.flavor}</b><i>×${c.n}</i></span>${c.wait ? `<span class="kb-pat"><i style="width:${(w * 100).toFixed(0)}%;background:${w < 0.3 ? '#c0503a' : '#7a9a4a'}"></i></span>` : ''}<em class="kb-key">${'ZXC'[i]}</em></button>`;
+      return `<button type="button" class="kb-cust${c.sp ? ' sp-' + c.sp : ''}" data-cust="${i}">${faceOf(c)}${c.sp ? `<em class="kb-sp">${SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].name}</em>` : ''}<span class="kb-ord">${meatIcon(c.meat)}<b>${c.meat}・${c.flavor}</b><i>×${c.n}</i></span>${c.wait ? `<span class="kb-pat"><i style="width:${(w * 100).toFixed(0)}%;background:${w < 0.3 ? '#c0503a' : '#7a9a4a'}"></i></span>` : ''}<em class="kb-key">${'ZXC'[i]}</em></button>`;
     }).join('');
-    const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerSvg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
-    const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerSvg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
+    const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerImg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
+    const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerImg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
     box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${tut ? ' lion' : ''}">${tut ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${esc(G.say || '')}</p></div>` +
       `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（${tut ? 'ライオン' : 'エルゼ'}と一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : ''}`}</div>` +
-      `<div class="kb-grill">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
+      `<div class="kb-grill${G.grill.some(Boolean) ? ' hot' : ''}">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
     markCur();
   }

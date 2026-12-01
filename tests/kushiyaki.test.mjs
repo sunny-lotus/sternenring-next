@@ -150,3 +150,15 @@ test('結果に、渡した急ぎ・大口のお客さんの数も出す（い�
   assert.ok(src.includes("if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1;"));
   assert.ok(src.includes("G.rushN ? '急ぎ ' + G.rushN + '組' : ''"));
 });
+
+test('屋台の絵（美術室 2026-12-01）：串（肉3×焼け具合4）・味の重ね・肉の印・お客さん5人・焼き台2つ・板・背景が assets/mini/kushiyaki にある', async () => {
+  const { existsSync } = await import('node:fs');
+  const { ZONE_ART } = await import('../src/ui/kushiyaki.js');
+  const A = (f) => existsSync(new URL('../assets/mini/kushiyaki/' + f, import.meta.url));
+  const miss = [];
+  for (const m of ['chicken', 'pork', 'beef']) { for (const z of Object.values(ZONE_ART)) if (!A(`skewer_${m}_${z}.webp`)) miss.push(`skewer_${m}_${z}`); if (!A(`meat_${m}.webp`)) miss.push('meat_' + m); }
+  for (const f of ['flavor_sauce', 'flavor_salt', 'customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_hurry', 'customer_bulk', 'grill_normal', 'grill_bright', 'serving_board', 'festival_background']) if (!A(f + '.webp')) miss.push(f);
+  assert.deepEqual(miss, []);
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(!src.includes('skewerSvg'), 'コードで描いていた仮の串は消した');
+});

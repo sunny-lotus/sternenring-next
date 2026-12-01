@@ -1,0 +1,241 @@
+{
+  "source": "production/claude/pixel/元絵/串焼き屋の屋台_v01（美術室 ART-KUSHI-STALL-20261201）",
+  "status": "provisional",
+  "note": "ゲームの大きさに縮めた WebP。元の PNG は美術室の物のまま",
+  "files": [
+    {
+      "file": "skewer_chicken_under.webp",
+      "from": "skewer_chicken_under.png",
+      "sha256_from": "223a46f03bbf6948",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_chicken_just.webp",
+      "from": "skewer_chicken_just.png",
+      "sha256_from": "d6cbe701fc3658f2",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_chicken_well.webp",
+      "from": "skewer_chicken_well.png",
+      "sha256_from": "926d8235f5b3cfaf",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_chicken_burnt.webp",
+      "from": "skewer_chicken_burnt.png",
+      "sha256_from": "924a9a12572f5420",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "meat_chicken.webp",
+      "from": "meat_icon_chicken.png",
+      "sha256_from": "0fc07c634e028b29",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "skewer_pork_under.webp",
+      "from": "skewer_pork_under.png",
+      "sha256_from": "c3d905d863583a0e",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_pork_just.webp",
+      "from": "skewer_pork_just.png",
+      "sha256_from": "d673aa1222d2291c",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_pork_well.webp",
+      "from": "skewer_pork_well.png",
+      "sha256_from": "b785eab98439c3d2",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_pork_burnt.webp",
+      "from": "skewer_pork_burnt.png",
+      "sha256_from": "4a8eda6cbeba9342",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "meat_pork.webp",
+      "from": "meat_icon_pork.png",
+      "sha256_from": "3b2a6269d9779102",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "skewer_beef_under.webp",
+      "from": "skewer_beef_under.png",
+      "sha256_from": "7ac5bf5903ca6a1f",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_beef_just.webp",
+      "from": "skewer_beef_just.png",
+      "sha256_from": "9261d530fa410a5d",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_beef_well.webp",
+      "from": "skewer_beef_well.png",
+      "sha256_from": "c42b3799d6775567",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "skewer_beef_burnt.webp",
+      "from": "skewer_beef_burnt.png",
+      "sha256_from": "95ab60e2329c44ff",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "meat_beef.webp",
+      "from": "meat_icon_beef.png",
+      "sha256_from": "545431efce0e7a77",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "file": "flavor_sauce.webp",
+      "from": "flavor_sauce.png",
+      "sha256_from": "973ff324d98b121b",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "flavor_salt.webp",
+      "from": "flavor_salt.png",
+      "sha256_from": "861545ed83204f5b",
+      "size": [
+        80,
+        180
+      ]
+    },
+    {
+      "file": "customer_regular_01.webp",
+      "from": "customer_regular_01.png",
+      "sha256_from": "487ea1e9e16b4a1a",
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "customer_regular_02.webp",
+      "from": "customer_regular_02.png",
+      "sha256_from": "e5c027ea7b068678",
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "customer_regular_03.webp",
+      "from": "customer_regular_03.png",
+      "sha256_from": "0347317072012edf",
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "customer_hurry.webp",
+      "from": "customer_hurry.png",
+      "sha256_from": "e4be30d19de145ee",
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "customer_bulk.webp",
+      "from": "customer_bulk.png",
+      "sha256_from": "05f9459e0d4d5d10",
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "file": "grill_normal.webp",
+      "from": "grill_normal.png",
+      "sha256_from": "f4649f24a0895601",
+      "size": [
+        900,
+        270
+      ]
+    },
+    {
+      "file": "grill_bright.webp",
+      "from": "grill_bright.png",
+      "sha256_from": "f4e94f78f0667999",
+      "size": [
+        900,
+        270
+      ]
+    },
+    {
+      "file": "serving_board.webp",
+      "from": "serving_board.png",
+      "sha256_from": "6ecdda54619c96f0",
+      "size": [
+        360,
+        120
+      ]
+    },
+    {
+      "file": "festival_background.webp",
+      "from": "festival_background.png",
+      "sha256_from": "918d122c5eac693a",
+      "size": [
+        1600,
+        900
+      ]
+    }
+  ]
+}
