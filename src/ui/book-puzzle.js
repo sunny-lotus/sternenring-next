@@ -181,7 +181,9 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   }
   function draw() { if (!cur) return; const st0 = bookState(cur, F()); box.classList.toggle('bp-ready', !st0.solved && st0.heard.length >= cur.witnesses.length); /* 手がかりがそろったら、品をそっと光らせる（2026-11-30） */ box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2><div class="bp-scenewrap">${scene()}${talkBubble()}</div></div><div class="bp-page bp-right">${side()}</div></div>`;
     /* 返事（まちがい・まだ足りない）やヒントが出た時は、それが見える所まで右の頁を送る（2026-12-02 スマホ横で、押しても返事が頁の下にかくれていた） */
-    if (say || hint >= 0) { const m = box.querySelector('.bp-hint') || box.querySelector('.bp-say'), pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')); if (m && pg) pg.scrollTop = pg.scrollHeight; } }
+    if (say || hint >= 0) { const m = box.querySelector('.bp-hint') || box.querySelector('.bp-say'), pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')); if (m && pg) pg.scrollTop = pg.scrollHeight; }
+    /* 物を選んだ時は、「これにする」のボタンが見える所まで右の頁を送る（2026-12-02 スマホ横：聞いた話が4つあると、選んだ物の表とボタンが頁の下にかくれた）。上は選んだ物の見出しまで */
+    else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp="choose"]')); if (pg && b) { const need = b.getBoundingClientRect().bottom - pg.getBoundingClientRect().bottom + 10; if (need > 0) pg.scrollTop += need; } } }
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */

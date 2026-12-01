@@ -263,3 +263,9 @@ test('ミステリーページ：足りない返事の時、まだ聞いてい�
   assert.ok(ui.includes('<g class="bp-q" aria-hidden="true">') && ui.includes("box.classList.add('bp-askwho');"));
   assert.ok(html.includes('#bookpz.bp-askwho .bp-q {') && html.includes('#bookpz .bp-q { opacity: 0;'));
 });
+
+test('ミステリーページ：物を選んだ時、「これにする」が見える所まで右の頁を送る', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp=\"choose\"]'));"));
+  assert.ok(ui.includes('if (need > 0) pg.scrollTop += need;'));
+});
