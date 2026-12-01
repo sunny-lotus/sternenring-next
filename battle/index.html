@@ -651,6 +651,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #pg-settings .row{margin:0}
 /* 遊び方：ページめくり */
 #pg-help .rules{flex:1;min-height:0;overflow:hidden;margin:0}
+#pg-help .rules li.credit{font-size:11px;color:var(--sub)} /* 素材の名前（前は本の下にいつも出ていて、字の入る所をせばめていた。2026-12-01 最後の項目に） */
 .hpager{flex:none;display:flex;gap:8px;align-items:center;justify-content:center}
 /* 遊び方の目次（昼の案15・provisional）：二段に並べ、押すとそのページへ */
 .htoc{flex:1 1 auto;min-height:0;overflow:auto;margin:4px 0;padding:8px 12px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;align-content:start;background:linear-gradient(170deg,rgba(255,249,234,.9),rgba(236,218,182,.92));border:1px solid #a8865a;border-radius:6px}
@@ -662,7 +663,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
   #encChoices .choice.enc .th{width:40px;height:40px}
   .bk-side .sbody,.crow{font-size:11px}
   #pg-help .rules{font-size:12px;line-height:1.5}
+  /* 横向きのスマホ（2026-12-01）：遊び方の本の字の入る所が 108px しかなく 26 ページになっていた。見出しの飾りを小さく詰める（素材の名前は本の最後の項目に入れた） */
+  body.field-page #title #pg-help .mbody h3{padding-bottom:3px;margin:0 0 3px;font-size:15px}
+  body.field-page #title #pg-help .mbody h3::after{height:12px;bottom:-3px}
 }
+/* フィールドから開いた遊び方の本では、作る人向けの覚え書き（試算モデルの名前・仮の値）を出さない（2026-12-01 サニー「はじめは情報を少なく」） */
+body.field-page #pg-help .mbody>.small:first-child{display:none}
 /* ===== 2026-11-21 HD-2D風の戦闘画面（3Dの舞台の上に、名札・行動順・カットイン・吹き出しを重ねる） ===== */
 #battle.hd{position:fixed!important;inset:0!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;height:auto!important;overflow:hidden!important;background:#05060f;--u:min(1vw,1.9vh)}
 #battle.hd.hidden{display:none!important}
@@ -2050,8 +2056,8 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
     <li><b>会話の記録</b>：いままでに読んだ言葉（60 行まで）を読み返せる。町では L キー、メニューの「会話の記録」からも。会話の途中でも開ける。</li>
     <li><b>冒険の記録の写し</b>：メニューの「設定」で、いまの記録をファイルに保存できる（写しを保存）。ブラウザの保存が消えたときや別の端末では「写しから戻す」でそのファイルを選ぶ（いまの記録は写しの中身に入れかわる）。</li>
     <li><b>コントローラーで町を歩く</b>：十字キーか左スティックで歩く、A で調べる・話す・決める、B で閉じる、Select で地図、メニューの中では Y でライオンの案内（合わせた項目を教えてくれる）、X を押しているあいだ走る、Y で手帳、LB で会話の記録、Select（Back）で本棚、Start でメニュー（もう一度押すと閉じる）。メニューと戦闘の中は、十字で選んで A で決め、B で戻る。手帳と本棚の中も十字で選んで A。ふるえるパッドなら、敵に出会った瞬間に短くふるえる。</li>
+  <li class="credit"><b>素材</b>：敵イラスト JosephSeraph（opengameart.org, CC BY 3.0・切り出しと拡大の加工あり）／効果音 Little Robot Sound Factory（www.littlerobotsoundfactory.com, CC BY 3.0）・leohpaz（CC BY 4.0）・StarNinjas・rubberduck（CC0）。くわしくは audio/se/CREDITS.txt と img/enemies/CREDITS.txt</li>
   </ul>
-  <p class="credit" style="font-size:11px;color:var(--sub);margin-top:10px">素材：敵イラスト JosephSeraph（opengameart.org, CC BY 3.0・切り出しと拡大の加工あり）／効果音 Little Robot Sound Factory（www.littlerobotsoundfactory.com, CC BY 3.0）・leohpaz（CC BY 4.0）・StarNinjas・rubberduck（CC0）。くわしくは audio/se/CREDITS.txt と img/enemies/CREDITS.txt</p>
     </div>
   </div>
 </section>
@@ -2086,7 +2092,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p57"></script>
+<script src="js/ui.js?v=p58"></script>
 <script src="js/lion-guide.js?v=b5"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
