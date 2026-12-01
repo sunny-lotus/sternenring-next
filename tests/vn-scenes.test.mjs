@@ -200,3 +200,12 @@ test('ミステリーページ：返事やヒントが出たら、右の頁を�
   assert.ok(ui.includes("if (say || hint >= 0) {") && ui.includes('pg.scrollTop = pg.scrollHeight;'));
   assert.ok(html.includes('@media (max-height: 460px) { #bookpz .bp-zoom .bp-detail { width: 56px; height: 84px; }'));
 });
+
+test('エルゼの本：足りない時の返事は、まだ聞いていない人の名前だけを言う', async () => {
+  const { choose } = await import('../src/core/book-puzzle.js');
+  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
+  const wrong = b.objects.find((o) => o.id !== b.answer.target).id;
+  assert.equal(choose(b, {}, wrong).say, 'まだ確かめていない手がかりがある。ルッツとヘルガの話を聞いてみよう。');
+  assert.equal(choose(b, { 'book.norn-elze.heard.w2': true }, wrong).say, 'まだ確かめていない手がかりがある。ルッツの話を聞いてみよう。');
+  assert.equal(choose(b, { 'book.norn-elze.heard.w1': true }, wrong).say, 'まだ確かめていない手がかりがある。ヘルガの話を聞いてみよう。');
+});

@@ -44,9 +44,12 @@ export function choose(b, flags, objectId) {
   const all = b.answer.requiredClues.every((c) => s.clues.includes(c));
   /* 物語の本（story）：正しい物なら、話がそろっていなくても通す（2026-12-01 サニー「当てずっぽうでできるのに、システム的にできないの違和感」）。
      そろっていなかった時は guessed の印（「当たり」。聞いていなかった話は、ふりかえりであとから出る）。まちがいで話が足りない時は、話を聞くよう すすめる */
-  if (objectId !== b.answer.target) return { ok: false, say: b.story && !all ? b.needMore : b.wrong };
+  /* まだ聞いていない人の名前だけを言う（needMoreWho に {who} がある本。2026-12-02：ヘルガの話を聞いたあとも「ルッツとヘルガの話を…」と出ていた） */
+  const heardIds = new Set(s.heard.map((/** @type {any} */ w) => w.id)), left = b.witnesses.filter((/** @type {any} */ w) => !heardIds.has(w.id)).map((/** @type {any} */ w) => w.tag || w.who);
+  const more = /** @type {any} */ (b).needMoreWho && left.length ? /** @type {any} */ (b).needMoreWho.replace('{who}', left.join('と')) : b.needMore;
+  if (objectId !== b.answer.target) return { ok: false, say: b.story && !all ? more : b.wrong };
   if (!all && b.story) return { ok: true, guessed: true, set: { ['book.' + b.id + '.solved']: true, ['book.' + b.id + '.guessed']: true } };
-  if (!all) return { ok: false, say: b.needMore };
+  if (!all) return { ok: false, say: more };
   return { ok: true, set: { ['book.' + b.id + '.solved']: true, ...(s.learned || !b.skill ? {} : { ['skill.' + b.skill.id]: true }) } }; // 技は一度だけ
 }
 

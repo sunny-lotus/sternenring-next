@@ -1145,7 +1145,8 @@
           }
         ]
       },
-      "talkBubbles": true
+      "talkBubbles": true,
+      "needMoreWho": "まだ確かめていない手がかりがある。{who}の話を聞いてみよう。"
     }
   ]
 }
