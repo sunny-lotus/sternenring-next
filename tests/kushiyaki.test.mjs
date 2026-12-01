@@ -144,3 +144,9 @@ test('ライオンの練習のあとのひとことで、特別なお客さん�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(src.includes('ときどき「急ぎ」や「大口」のお客さんも来るよ'));
 });
+
+test('結果に、渡した急ぎ・大口のお客さんの数も出す（いたときだけ）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1;"));
+  assert.ok(src.includes("G.rushN ? '急ぎ ' + G.rushN + '組' : ''"));
+});
