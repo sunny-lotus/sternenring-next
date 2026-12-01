@@ -162,3 +162,12 @@ test('屋台の絵（美術室 2026-12-01）：串（肉3×焼け具合4）・�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(!src.includes('skewerSvg'), 'コードで描いていた仮の串は消した');
 });
+
+test('屋台を開いたら、絵を全部（26枚）先に読む。その名前はみなファイルがある', async () => {
+  const { existsSync } = await import('node:fs');
+  const { ART_FILES } = await import('../src/ui/kushiyaki.js');
+  assert.equal(ART_FILES.length, 26);
+  assert.deepEqual(ART_FILES.filter((f) => !existsSync(new URL('../assets/mini/kushiyaki/' + f, import.meta.url))), []);
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('preloadArt(); /* 絵も、開いたときに読む */'));
+});

@@ -83,6 +83,14 @@ function skewerImg(meat, cook, flavor) {
 }
 /** 肉の札の小さい絵 @param {string} m */
 const meatIcon = (m) => `<img class="kb-meat" src="${ART}meat_${MEAT_EN[m]}.webp" alt="">`;
+/** 屋台の絵の名前を全部（開いたときに先に読んでおく。焼けるにつれて変わる串の絵が、遊んでいる途中で遅れて出ないように） */
+export const ART_FILES = [
+  ...Object.values(MEAT_EN).flatMap((m) => [...Object.values(ZONE_ART).map((z) => `skewer_${m}_${z}.webp`), `meat_${m}.webp`]),
+  'flavor_sauce.webp', 'flavor_salt.webp', 'customer_regular_01.webp', 'customer_regular_02.webp', 'customer_regular_03.webp', 'customer_hurry.webp', 'customer_bulk.webp',
+  'grill_normal.webp', 'grill_bright.webp', 'serving_board.webp', 'festival_background.webp',
+];
+/** @type {HTMLImageElement[]} */ const artKeep = [];
+function preloadArt() { if (artKeep.length || typeof Image === 'undefined') return; for (const f of ART_FILES) { const im = new Image(); im.src = ART + f; artKeep.push(im); } }
 /** お客さんの顔（急ぎ・大口はその人の絵。ふつうのお客さんは3人を順に） @param {any} c */
 const faceOf = (c) => `<img class="kb-face" src="${ART}customer_${c.sp === 'rush' ? 'hurry' : c.sp === 'big' ? 'bulk' : 'regular_0' + (1 + ((c.no || 0) % 3))}.webp" alt="">`;
 
@@ -303,7 +311,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   /** @param {{ ask?: boolean, story?: boolean, rng?: () => number }} opt */
   function open(opt = {}) {
     story = !!opt.story; again = !!opt.ask; rng = opt.rng || Math.random; tut = false; tutDone = false;
-    try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は、開いたときに読む（起動を軽く） */
+    try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ }
+    preloadArt(); /* 絵も、開いたときに読む */ /* 屋台の音は、開いたときに読む（起動を軽く） */
     box.hidden = false; box.classList.toggle('story', story);
     if (story) start(); else { scene = again ? 'ask' : 'title'; draw(); }
   }
