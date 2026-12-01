@@ -1,0 +1,46 @@
+{
+  "source": "production/claude/pixel/元絵/本の謎_エルゼはどこへ_v01（美術室）",
+  "status": "provisional",
+  "files": [
+    {
+      "file": "scene.webp",
+      "from": "場面.png",
+      "sha256_from": "d5071646bf6d8fab"
+    },
+    {
+      "file": "b1.webp",
+      "from": "荷袋1.png",
+      "sha256_from": "1c72413072f3201a"
+    },
+    {
+      "file": "b2.webp",
+      "from": "荷袋2.png",
+      "sha256_from": "b2a1abd9ce167076"
+    },
+    {
+      "file": "b3.webp",
+      "from": "荷袋3.png",
+      "sha256_from": "07d3f93f33a0ea5f"
+    },
+    {
+      "file": "b4.webp",
+      "from": "荷袋4.png",
+      "sha256_from": "880c2f1e06e97ce7"
+    },
+    {
+      "file": "b5.webp",
+      "from": "荷袋5.png",
+      "sha256_from": "15717c54ff924d23"
+    },
+    {
+      "file": "b6.webp",
+      "from": "荷袋6.png",
+      "sha256_from": "8e158cefa809b56a"
+    },
+    {
+      "file": "tray.webp",
+      "from": "盆.png",
+      "sha256_from": "c91eb1816307b82d"
+    }
+  ]
+}

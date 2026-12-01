@@ -900,7 +900,7 @@
       "title": "エルゼはどこへ",
       "type": "探し絵＋人物の証言",
       "objWord": "荷袋",
-      "talkRest": "絵の中の人や盆にさわると、話が聞ける。",
+      "talkRest": "絵の中の人にさわると、話が聞ける。盆にさわると、よく見られる。",
       "after": "mystery.norn-elze.ending",
       "opening": {
         "who": "オットー",
@@ -987,7 +987,7 @@
         ]
       },
       "wrong": "その荷袋だと、聞いた話のどれかと合わない。持ち手と白い布を、一つずつ当ててみよう。",
-      "needMore": "まだ聞いていない話がある。ルッツ、ヘルガ、盆をぜんぶ見てから選ぼう。",
+      "needMore": "まだ聞いていない話や、見ていない物がある。ルッツ、ヘルガ、盆をぜんぶ確かめてから選ぼう。",
       "hints": [
         "ルッツとヘルガの話に、荷袋の特徴が出てくる。",
         "白い布は、持ち手の「片方」だけに巻いてある。",
@@ -1029,87 +1029,87 @@
         "image": "assets/books/norn-elze/scene.webp",
         "w": 1200,
         "h": 900,
-        "source": "tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋木の板。荷袋はコードの絵）",
+        "source": "pixel/元絵/本の謎_エルゼはどこへ_v01（美術室。位置は Claude が絵から測った仮）",
         "people": {
           "w1": [
-            42,
-            70,
-            337,
-            450
+            93,
+            128,
+            270,
+            292
           ],
           "keeper": [
-            438,
-            90,
-            325,
-            430
+            447,
+            135,
+            285,
+            285
           ],
           "w2": [
-            807,
-            70,
-            366,
-            450
+            860,
+            128,
+            231,
+            292
           ],
           "w3": [
-            340,
-            400,
-            270,
-            115
+            700,
+            445,
+            156,
+            110
           ]
         },
         "objects": {
           "b1": {
             "rect": [
-              24,
+              34,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b1.webp"
           },
           "b2": {
             "rect": [
-              216,
+              224,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b2.webp"
           },
           "b3": {
             "rect": [
-              408,
+              416,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b3.webp"
           },
           "b4": {
             "rect": [
-              600,
+              608,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b4.webp"
           },
           "b5": {
             "rect": [
-              792,
+              800,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b5.webp"
           },
           "b6": {
             "rect": [
-              984,
+              992,
               560,
-              192,
-              250
+              172,
+              285
             ],
-            "svg": true
+            "detail": "assets/books/norn-elze/b6.webp"
           }
         },
         "things": {

@@ -759,9 +759,13 @@ book.update({'type': '探し絵＋人物の証言', 'draw': 'bags', 'objWord': '
   'needMore': 'まだ聞いていない話がある。ルッツ、ヘルガ、盆をぜんぶ見てから選ぼう。',
   'hints': ['ルッツとヘルガの話に、荷袋の特徴が出てくる。', '白い布は、持ち手の「片方」だけに巻いてある。', '肩に掛けられて、片方の持ち手に白い布。合う荷袋は一つだけ。']})
 book['witnesses'][0]['clue'] = 'cloth'; book['witnesses'][1]['clue'] = 'shoulder'
-book['scene'].update({'source': 'tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋木の板。荷袋はコードの絵）',
-  'people': {'w1': [42, 70, 337, 450], 'keeper': [438, 90, 325, 430], 'w2': [807, 70, 366, 450], 'w3': [340, 400, 270, 115]},
-  'objects': {('b%d' % (i + 1)): {'rect': [24 + i * 192, 560, 192, 250], 'svg': True} for i in range(6)}})
+# 絵は美術室の本物（2026-12-01 pixel/元絵/本の謎_エルゼはどこへ_v01。tools/make-ch1-book.py で assets/books/norn-elze/ へ）。位置表が届くまでは、絵から Claude が測った範囲
+book['scene'].update({'source': 'pixel/元絵/本の謎_エルゼはどこへ_v01（美術室。位置は Claude が絵から測った仮）',
+  'people': {'w1': [93, 128, 270, 292], 'keeper': [447, 135, 285, 285], 'w2': [860, 128, 231, 292], 'w3': [700, 445, 156, 110]},
+  'objects': {('b%d' % (i + 1)): {'rect': [x - 8, 560, 172, 285], 'detail': 'assets/books/norn-elze/b%d.webp' % (i + 1)} for i, x in enumerate([42, 232, 424, 616, 808, 1000])}})
+# 盆は「話を聞く」ではなく「見る」物（2026-12-01 サニー「盆に話を聞くのは変では？」。美術室の絵でも、盆は板の上の物）。右の頁では「見つけた物」として、人の話と分けて出す（src/ui/book-puzzle.js）
+book['talkRest'] = '絵の中の人にさわると、話が聞ける。盆にさわると、よく見られる。'
+book['needMore'] = 'まだ聞いていない話や、見ていない物がある。ルッツ、ヘルガ、盆をぜんぶ確かめてから選ぼう。'
 B['books'] = [b for b in B['books'] if b['id'] != 'norn-elze'] + [book]
 open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(B, ensure_ascii=False, indent=2) + '\n')
 D = json.load(open(dp, encoding='utf-8')); LN = D['lines']

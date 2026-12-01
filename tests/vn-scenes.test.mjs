@@ -111,3 +111,13 @@ test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベル�
   assert.ok(main.includes("filter((id) => order.includes(id) && portraitOf(id))") && main.includes("npcOn = a; novel.classList.add('trio');"));
   assert.ok(html.includes('<div class="seat npc empty" data-side="center">') && html.includes('#novel.vn .seat.npc { display: block;'));
 });
+
+test('ミステリーページ「エルゼはどこへ」：絵は美術室の本物（場面・荷袋6つ・盆）。盆は「見つけた物」（話を聞く相手にしない）。まだの人は光る', () => {
+  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
+  for (const f of [b.scene.image, b.scene.things.w3, ...Object.values(b.scene.objects).map((o) => o.detail)]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
+  assert.ok(!Object.values(b.scene.objects).some((o) => o.svg), 'コードの絵は使わない');
+  assert.ok(b.talkRest.includes('盆にさわると、よく見られる'));
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<h3>見つけた物</h3>') && ui.includes("' bp-new' : ''") && ui.includes("const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');"));
+  assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));
+});
