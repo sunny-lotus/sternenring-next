@@ -183,3 +183,8 @@ test('本棚のミステリーページでも、さわった人から吹き出�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes("if (!cur?.scene || !spoke) return '';") && !ui.includes("if (!cur?.talkBubbles || !cur.scene || !spoke)"));
 });
+
+test('係の人にさわった時も、どの本でも吹き出し', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); }"));
+});

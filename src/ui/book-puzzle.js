@@ -185,7 +185,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     const t = /** @type {Element} */ (e.target); if (!cur) return;
     const who = t.closest('[data-who]')?.getAttribute('data-who'), key = t.closest('[data-key]')?.getAttribute('data-key'), bp = t.closest('[data-bp]')?.getAttribute('data-bp');
     if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true, ...(cur.alsoSet?.['heard.' + who] || {}) } }); onChange(); const w0 = cur.witnesses.find((/** @type {any} */ w) => w.id === who); say = w0?.hidden && w0.found ? w0.found : ''; seen = cur.scene?.things?.[who] ? who : null; if (seen) sel = null; spoke = who; draw(); }
-    else if (who === 'keeper') { if (cur.talkBubbles) { spoke = 'keeper'; say = ''; } else say = cur.opening.text; draw(); }
+    else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); } /* 係の人も、どの本でも吹き出しで（2026-12-02。前は本棚の本だけ右の頁の字に出していた。はじめの言葉は右の頁の上にいつも出ている） */
     else if (key) { sel = key; say = ''; seen = null; spoke = null; draw(); }
     else if (t.closest('[data-part]')) { const g = /** @type {Element} */ (t.closest('[data-part]')), pid = String(g.getAttribute('data-part')), raw = String(g.getAttribute('data-v')), opt = cur.build.parts.find((/** @type {any} */ p) => p.id === pid)?.options.find((/** @type {any} */ o) => String(o.v) === raw); if (opt) { built[pid] = opt.v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; draw(); } } /* 部品を選ぶ：そろったら、できた荷袋が答えの候補（sel）になる */
     else if (bp === 'hint') { hint++; draw(); }
