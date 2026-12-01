@@ -180,10 +180,12 @@ test('はじめの頁：串の絵のならび（背の低い画面では出さ�
   assert.match(html, /#kushi \.kb-ab \{ position: absolute; right: 12px; top: 10px;/);
 });
 
-test('結果の格（オットーのひとことと同じ目安）と、渡した串のならび（12本まで）', async () => {
-  const { rankOf, ottoSay } = await import('../src/ui/kushiyaki.js');
+test('結果の格（オットーのひとことと同じ目安）と、渡した串のならび（8本まで。12本だとスマホ横で折り返した 2026-12-01）', async () => {
+  const { rankOf, ottoSay, SOLD_SHOW } = await import('../src/ui/kushiyaki.js');
   assert.equal(rankOf(0), '見習い'); assert.equal(rankOf(1800), '一人前'); assert.equal(rankOf(3500), '屋台の名人');
   for (const sc of [0, 1799, 1800, 3499, 3500, 9000]) assert.equal(rankOf(sc) === '屋台の名人', ottoSay(sc) === '店をまかせたいくらいだ');
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
-  assert.ok(src.includes('G.sold.slice(0, 12).map('));
+  assert.ok(src.includes('G.sold.slice(0, SOLD_SHOW).map(')); assert.equal(SOLD_SHOW, 8);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /#kushi .kb-sold { display: flex; flex-wrap: nowrap;/); /* 折り返さない（片寄らない） */
 });
