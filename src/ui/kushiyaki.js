@@ -152,7 +152,7 @@ export const BRIEF = {
   ready: '準備ばっちり！ 本番は、エルゼが声をかけてくれるよ',
 };
 /** 本番のエルゼの声かけ（物語の中の本番だけ。吹き出しで出す） */
-export const ELZE = { start: 'お客さん、来たよ！', serve: 'その調子！', combo: 'いい流れ！', just: '焼き加減、ばっちり', burnt: 'あ、焦げちゃった。次いこう', miss: '注文、もう一度見て', rush: '急ぎのお客さんだよ', big: 'まとめての注文だよ', left: 'ごめん、帰っちゃった', busy: 'お客さん、増えてきた！', last: 'あと少し！' };
+export const ELZE = { start: 'お客さん、来たよ！', serve: 'その調子！', combo: 'いい流れ！', just: '焼き加減、ばっちり', burnt: 'あ、焦げちゃった。次いこう', rush: '急ぎのお客さんだよ', big: 'まとめての注文だよ', left: 'ごめん、帰っちゃった', busy: 'お客さん、増えてきた！', last: 'あと少し！' };
 
 export function createKushiyaki({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
@@ -250,7 +250,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   function serve(/** @type {number} */ i) {
     const c = G.cust[i]; if (!c) return;
     const r = serveCheck(c, G.hand);
-    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; elze('miss'); sfx('miss'); return; }
+    if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; if (G) G.elze = ''; sfx('miss'); return; } /* まちがえた時は、お客さんの言葉（何がちがうか）を見せる。エルゼの吹き出しは同じ所に出るので、出さない・出ていたら消す（2026-12-02 スマホ横で重なっていた） */
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
     G.combo++; const pts = story ? 0 : Math.round(scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo) * (c.sp ? SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].mul : 1));
@@ -287,7 +287,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     }).join('');
     const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerImg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
     const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerImg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
-    box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${story ? ' lion' : ''}">${story ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${story ? (G.say ? `<span class="kb-bub">${esc(G.say)}</span>` : '') : esc(G.say || '')}</p></div>` +
+    box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${story ? ' lion' : ''}">${story ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${story ? (G.say ? `<span class="kb-bub">${esc(G.say)}</span>` : '') : G.elze ? '' : esc(G.say || '')}</p></div>` /* エルゼの吹き出しが出ているあいだは、同じ所の一言は出さない（重ならないように） */ +
       `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（ライオンと一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : inStory ? '<button type="button" class="kb-quit" data-k="squit">説明にもどる</button>' : ''}`}</div>` +
       `<div class="kb-grill${G.grill.some(Boolean) ? ' hot' : ''}">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;

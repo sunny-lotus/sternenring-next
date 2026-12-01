@@ -202,7 +202,8 @@ test('結果の数（渡したお客さん・ちょうど・焦がした）は�
 test('物語の中の流れ：ライオンの説明の頁 → ライオンと練習 → 本番（はじめ！・そこまで！の合図、エルゼが吹き出しで声かけ）。マリオパーティの説明の画面を参考（サニー 2026-12-01）', async () => {
   const { BRIEF, ELZE } = await import('../src/ui/kushiyaki.js');
   assert.equal(BRIEF.steps.length, 4); assert.ok(BRIEF.rule && BRIEF.tip && BRIEF.hello && BRIEF.ready);
-  for (const k of ['start', 'serve', 'combo', 'just', 'burnt', 'miss', 'rush', 'big', 'left', 'last']) assert.ok(ELZE[k], k);
+  for (const k of ['start', 'serve', 'combo', 'just', 'burnt', 'rush', 'big', 'left', 'last']) assert.ok(ELZE[k], k);
+  assert.ok(!ELZE.miss, 'まちがえた時はお客さんの言葉を見せる（エルゼの吹き出しと同じ所なので）');
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   for (const s of ["scene = inStory ? 'brief' : again ? 'ask' : 'title'", "if (inStory && story) { story = false; pracDone = true;", "if (G && inStory && !story) { G.elze = ELZE[k];", "G.over = 900; G.banner = 'そこまで！'", "banner: story ? '' : 'はじめ！'", 'data-k="sprac"', 'data-k="sreal"']) assert.ok(src.includes(s), s);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -244,4 +245,9 @@ test('屋台は90秒・3つの波（サニー 2026-12-02「ミニゲーム短い
   assert.equal(levelAt('easy', 80000).rush + levelAt('easy', 80000).big, 0, 'やさしいに特別なお客さんは来ない');
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(src.includes("G.banner = 'ここから大いそがし！'") && !src.includes('60秒'));
+});
+
+test('エルゼの吹き出しと、お客さんの一言は重ならない：吹き出しが出ているあいだ一言は出さず、まちがえた時は吹き出しを消してお客さんの言葉を見せる', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(src.includes(": G.elze ? '' : esc(G.say || '')}</p></div>`") && src.includes("G.combo = 0; if (G) G.elze = ''; sfx('miss'); return; }"));
 });
