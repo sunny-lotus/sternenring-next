@@ -497,7 +497,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "焼く"
+      "label": "焼く",
+      "lazy": true
     },
     {
       "id": "sfx.mini.grill.put",
@@ -512,7 +513,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "のせる"
+      "label": "のせる",
+      "lazy": true
     },
     {
       "id": "sfx.mini.take",
@@ -527,7 +529,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "取る"
+      "label": "取る",
+      "lazy": true
     },
     {
       "id": "sfx.mini.just",
@@ -542,7 +545,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "ちょうど"
+      "label": "ちょうど",
+      "lazy": true
     },
     {
       "id": "sfx.mini.tare",
@@ -557,7 +561,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "たれ"
+      "label": "たれ",
+      "lazy": true
     },
     {
       "id": "sfx.mini.salt",
@@ -572,7 +577,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "塩"
+      "label": "塩",
+      "lazy": true
     },
     {
       "id": "sfx.mini.serve",
@@ -587,7 +593,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "渡す"
+      "label": "渡す",
+      "lazy": true
     },
     {
       "id": "sfx.mini.combo",
@@ -602,7 +609,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "連続"
+      "label": "連続",
+      "lazy": true
     },
     {
       "id": "sfx.mini.miss",
@@ -617,7 +625,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "違う"
+      "label": "違う",
+      "lazy": true
     },
     {
       "id": "sfx.mini.burnt",
@@ -632,7 +641,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "焦げ"
+      "label": "焦げ",
+      "lazy": true
     },
     {
       "id": "sfx.mini.tick",
@@ -647,7 +657,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "残り10秒"
+      "label": "残り10秒",
+      "lazy": true
     },
     {
       "id": "sfx.mini.end",
@@ -662,7 +673,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "結果"
+      "label": "結果",
+      "lazy": true
     },
     {
       "id": "sfx.mini.best",
@@ -677,7 +689,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
       "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
-      "label": "最高記録"
+      "label": "最高記録",
+      "lazy": true
     },
     {
       "id": "sfx.mini.grill.loop.b",
@@ -692,7 +705,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "焼く"
+      "label": "焼く",
+      "lazy": true
     },
     {
       "id": "sfx.mini.grill.put.b",
@@ -707,7 +721,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "のせる"
+      "label": "のせる",
+      "lazy": true
     },
     {
       "id": "sfx.mini.take.b",
@@ -722,7 +737,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "取る"
+      "label": "取る",
+      "lazy": true
     },
     {
       "id": "sfx.mini.just.b",
@@ -737,7 +753,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "ちょうど"
+      "label": "ちょうど",
+      "lazy": true
     },
     {
       "id": "sfx.mini.tare.b",
@@ -752,7 +769,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "たれ"
+      "label": "たれ",
+      "lazy": true
     },
     {
       "id": "sfx.mini.salt.b",
@@ -767,7 +785,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "塩"
+      "label": "塩",
+      "lazy": true
     },
     {
       "id": "sfx.mini.serve.b",
@@ -782,7 +801,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "渡す"
+      "label": "渡す",
+      "lazy": true
     },
     {
       "id": "sfx.mini.combo.b",
@@ -797,7 +817,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "連続"
+      "label": "連続",
+      "lazy": true
     },
     {
       "id": "sfx.mini.miss.b",
@@ -812,7 +833,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "違う"
+      "label": "違う",
+      "lazy": true
     },
     {
       "id": "sfx.mini.burnt.b",
@@ -827,7 +849,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "焦げ"
+      "label": "焦げ",
+      "lazy": true
     },
     {
       "id": "sfx.mini.tick.b",
@@ -842,7 +865,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "残り10秒"
+      "label": "残り10秒",
+      "lazy": true
     },
     {
       "id": "sfx.mini.end.b",
@@ -857,7 +881,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "結果"
+      "label": "結果",
+      "lazy": true
     },
     {
       "id": "sfx.mini.best.b",
@@ -872,7 +897,8 @@
       "status": "provisional",
       "assignedTo": "mini.kushiyaki（聞き比べ用 B）",
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
-      "label": "最高記録"
+      "label": "最高記録",
+      "lazy": true
     }
   ],
   "bgmNote": "曲（DEV-BOOK-001 rev3）。作者指定の完成版ケルト街BGM v30（production/claude/assets/BGM-TOWN-CELTIC-V30.json、作者「音楽はケルトのやつ」）。原WAV outputs/SR_街BGM_ケルト_完成版_v30.wav をそのまま写した（再合成・切詰め・速度変更なし。sha256 照合済み、元のファイルは変えていない）。ループは音源全体 [0, 3024000) フレーム、導入2小節も毎周。bgmByMap は今の仮の試験区画だけの割当で、正式な他マップや物語場面への割当は確定しない。",

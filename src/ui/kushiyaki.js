@@ -224,6 +224,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   /** @param {{ ask?: boolean, story?: boolean, rng?: () => number }} opt */
   function open(opt = {}) {
     story = !!opt.story; again = !!opt.ask; rng = opt.rng || Math.random;
+    try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は、開いたときに読む（起動を軽く） */
     box.hidden = false; box.classList.toggle('story', story);
     if (story) start(); else { scene = again ? 'ask' : 'title'; draw(); }
   }

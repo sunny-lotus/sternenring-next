@@ -78,20 +78,26 @@ export function createSound(ledger, opts = {}) {
     master.connect(ctx.destination);
   } catch (e) { error = /** @type {Error} */ (e).message; ctx = null; }
 
+  /** 1つ読む（読みかけ・読んだものは二度読まない） @type {Record<string, Promise<void>>} */ const loading = {};
+  const loadOne = (/** @type {any} */ s) => (loading[s.id] ||= (async () => {
+    if (!ctx) return;
+    const r = await fetch(s.path, { cache: 'no-cache' });
+    if (!r.ok) throw Error(`${s.path} を読めません (${r.status})`);
+    buffers[s.id] = await ctx.decodeAudioData(await r.arrayBuffer());
+  })());
+  /* lazy の音（ミニゲームの音など）は、はじめには読まない（起動を軽く。2026-12-01）。使う場面で preload する */
   const ready = (async () => {
     if (!ctx) return;
     try {
-      await Promise.all(ledger.sounds.map(async (s) => {
-        const r = await fetch(s.path, { cache: 'no-cache' });
-        if (!r.ok) throw Error(`${s.path} を読めません (${r.status})`);
-        buffers[s.id] = await ctx.decodeAudioData(await r.arrayBuffer());
-      }));
+      await Promise.all(ledger.sounds.filter((/** @type {any} */ s) => !s.lazy).map(loadOne));
       loaded = true;
     } catch (e) { error = /** @type {Error} */ (e).message; }
   })();
 
   return {
     ready,
+    /** あとから読む音（lazy）を、名前のはじめで選んで読む。読めなくても遊べる（鳴らないだけ） @param {string} prefix */
+    preload(prefix) { return Promise.all(ledger.sounds.filter((/** @type {any} */ s) => s.lazy && s.id.startsWith(prefix)).map((/** @type {any} */ s) => loadOne(s).catch(() => {}))).then(() => true); },
     get state() { return ctx ? ctx.state : 'unavailable'; },
     get loaded() { return loaded; },
     get level() { return level; },
