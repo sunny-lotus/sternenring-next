@@ -456,6 +456,8 @@
     if (p === 'help') paginateHelp();
     var need = b.scrollHeight, have = b.clientHeight;
     if (need > have + 2) {
+      /* 指で押す画面では縮めずにスクロール（2026-12-01：667×375 で設定の切りかえが 0.72 倍に縮んで 17px になり、押しにくかった） */
+      if (p !== 'help' && window.matchMedia && matchMedia('(pointer: coarse)').matches) { b.classList.add('scroll'); return; }
       var z = Math.max(0.72, have / need); b.style.zoom = z;
       if (b.scrollHeight * z > b.clientHeight * z + 2 && z === 0.72) b.classList.add('scroll');
     }

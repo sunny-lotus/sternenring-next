@@ -669,6 +669,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 }
 /* フィールドから開いた遊び方の本では、作る人向けの覚え書き（試算モデルの名前・仮の値）を出さない（2026-12-01 サニー「はじめは情報を少なく」） */
 body.field-page #pg-help .mbody>.small:first-child{display:none}
+/* 指で押す画面のメニューでは、ボタンを高さ40px以上に（2026-12-01：667×375 で設定の切りかえ・本を開くなどが 24px、縮めると 17px だった。縮めずにスクロールする：ui.js fitPage） */
+@media (pointer:coarse){body.field-page #title .btn{min-height:40px}}
 /* ===== 2026-11-21 HD-2D風の戦闘画面（3Dの舞台の上に、名札・行動順・カットイン・吹き出しを重ねる） ===== */
 #battle.hd{position:fixed!important;inset:0!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;height:auto!important;overflow:hidden!important;background:#05060f;--u:min(1vw,1.9vh)}
 #battle.hd.hidden{display:none!important}
@@ -2092,7 +2094,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p58"></script>
+<script src="js/ui.js?v=p59"></script>
 <script src="js/lion-guide.js?v=b5"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
