@@ -101,3 +101,10 @@ test('コントローラー・矢印キーでも遊べる：矢印で印を動�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#kushi \.kb-cur \{ outline: 3px solid #c9a34a;/);
 });
+
+test('屋台のはじめの頁に、コントローラー・キーの案内（指の画面では出さない）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.match(src, /<p class="kb-keys">十字（矢印）で選ぶ・A（Enter）で押す・B（Esc）でやめる<\/p>/);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /body\.touch-ui #kushi \.kb-keys \{ display: none; \}/);
+});
