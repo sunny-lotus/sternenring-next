@@ -501,7 +501,7 @@
     var room = ul.clientHeight - 12, pages = [[]], hsum = 0;
     var top0 = items.length ? items[0].offsetTop : 0;
     items.forEach(function (li) { var bottom = li.offsetTop + li.offsetHeight - top0; if (pages[pages.length - 1].length && bottom > room) { pages.push([]); top0 = li.offsetTop; } pages[pages.length - 1].push(li); });
-    helpPage = Math.max(0, Math.min(helpPage, pages.length - 1));
+    helpPage = Math.max(0, Math.min(helpPage || 0, pages.length - 1));   /* 数でないページは1ページ目に */
     items.forEach(function (li) { li.style.display = pages[helpPage].indexOf(li) >= 0 ? '' : 'none'; });
     // 目次：ページごとに、そのページの項目の名前（各項目の最初の太字）を並べ、押すとそのページへ
     var toc = document.getElementById('htoc');
@@ -516,7 +516,7 @@
     var helpLeaf = function (back) { var calm = document.body.classList.contains('calm-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!calm && SR.leafTurn) SR.leafTurn('pg-help', 'pg-help', back); };
     var t = ev.target.closest('[data-htoc]'); if (t) { var to = +t.getAttribute('data-htoc'); helpLeaf(false); helpPage = to; helpToc = false; paginateHelp(); nav.refresh(); return; }
     if (ev.target.closest('[data-htocbtn]')) { helpToc = !helpToc; paginateHelp(); nav.refresh(); return; }
-    var b = ev.target.closest('[data-help]'); if (!b || b.disabled) return; var dv = +b.getAttribute('data-help'); helpLeaf(dv < 0); helpPage += dv; paginateHelp(); nav.refresh(); });
+    var b = ev.target.closest('#hpager [data-help]'); if (!b || b.disabled) return; var dv = +b.getAttribute('data-help');   /* 遊び方の本の「前へ・次へ」だけ（町の地図も data-help に説明の字を持つので、前は「地図で見る」を押すとページが NaN になって止まった。2026-12-01） */ helpLeaf(dv < 0); helpPage += dv; paginateHelp(); nav.refresh(); });
   window.addEventListener('resize', function () { if (!$('title').classList.contains('hidden')) fitPage(); });
   // ---- メニュー画面：ページの切り替え ----
   // ---- 開発者設定：レベル・お金・スキルの経験値・親密度 ----

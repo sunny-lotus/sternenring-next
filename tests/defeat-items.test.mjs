@@ -26,3 +26,9 @@ test('負けの知らせは「使った持ち物は戻り」と書く（「そ�
   assert.match(ui, /使った持ち物は戻り/);
   assert.doesNotMatch(card + ui, /使った物はそのまま/);
 });
+
+test('遊び方の本の「前へ・次へ」は、本の中のボタンだけに反応する（町の地図の data-help＝説明の字で、ページが NaN になって止まっていた）', () => {
+  assert.match(ui, /ev\.target\.closest\('#hpager \[data-help\]'\)/);
+  assert.doesNotMatch(ui, /ev\.target\.closest\('\[data-help\]'\)/);
+  assert.match(ui, /helpPage = Math\.max\(0, Math\.min\(helpPage \|\| 0, pages\.length - 1\)\)/);
+});
