@@ -14,3 +14,10 @@ test('素材の名前（ライセンスの表示）は、遊び方の本の項�
 test('フィールドから開いた本では、試算モデルの覚え書きを出さない', () => {
   assert.match(html, /body\.field-page #pg-help \.mbody>\.small:first-child\{display:none\}/);
 });
+
+test('遊び方の本に、HP・MPの引きつぎと負けたときの決まりがある（素材の前）', () => {
+  const i = html.indexOf('<b>HP・MPの引きつぎ</b>'), c = html.indexOf('<li class="credit">');
+  assert.ok(i > 0 && i < c);
+  assert.match(html.slice(i, c), /ステータス/);
+  assert.match(html.slice(i, c), /戦う前にもどる/);
+});
