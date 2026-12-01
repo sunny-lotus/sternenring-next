@@ -52,3 +52,9 @@ test('広い画面（PC）では、荷分けと屋台の札が大きくなる（
   assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 620px) { #niwake .nw-card { zoom: 1.5; } }'));
   assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 660px) { #kushi .kb-card { zoom: 1.3; } }'));
 });
+
+test('荷分けの結果の頁も絵で：格のはしご（3段）・オットーの顔つきの吹き出し（2026-12-02）', () => {
+  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<ol class="nw-ladder"') && src.includes('<div class="nw-says"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
+  for (const k of ['#niwake .nw-ladder {', '#niwake .nw-says {', 'assets/portraits/otto/body.png) -98px -17px']) assert.ok(html.includes(k), k);
+});

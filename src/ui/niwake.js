@@ -115,8 +115,8 @@ export function createNiwake({ onDone, sound, store }) {
       return;
     }
     if (scene === 'end') {
-      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><p class="nw-rank r${tierOf(G.score)}">${rankOf(G.score)}</p><p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
-        `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ `<p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
+        `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><div class="nw-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${ottoSay(G.score)}</p></div><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
       return;
     }
     const q = G.q.slice(0, 5);
