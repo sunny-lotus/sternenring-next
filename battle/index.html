@@ -29,7 +29,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .btn:disabled{opacity:.4;cursor:default}
 body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
-
 /* タイトル */
 #title{max-width:980px;margin:0 auto;padding:12px 16px 24px}
 #title h1{font-size:24px;margin:8px 0 2px;letter-spacing:.08em}
@@ -95,7 +94,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .sk.fixed{opacity:1;cursor:default;background:#2a2340}
 .sk.on{border-color:var(--gold);background:#3a3420}
 .rules{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 30px;font-size:14px;line-height:1.75}
-
 /* バトル */
 #battle{max-width:1280px;margin:0 auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;height:100vh;height:100dvh}
 #field{position:relative;flex:1 1 auto;min-height:330px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
@@ -110,12 +108,10 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .chip.warn{background:#7a1f1f;border-color:#ff8a8a;color:#fff;font-weight:700}
 .chip.hot{animation:blink .8s infinite}
 @keyframes blink{50%{opacity:.55}}
-
 #enemyArea{position:absolute;left:2%;top:44px;bottom:8px;width:40%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;align-content:center}
 #partyArea{position:absolute;left:41%;top:40px;bottom:8px;width:43%}
 #reserveArea{position:absolute;right:8px;top:44px;bottom:8px;width:14%;min-width:120px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;background:#0005}
 #reserveArea .lbl{font-size:13px;color:var(--sub);text-align:center}
-
 .unit{position:relative;border-radius:12px;border:2px solid transparent;transition:transform .2s,border-color .2s,opacity .3s}
 .enemy{width:31%;max-width:220px;text-align:center;padding:4px}
 .enemy.boss{width:100%;max-width:380px}
@@ -133,7 +129,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .enemy.many .nm{font-size:14px}
 .enemy.charging svg{filter:drop-shadow(0 0 10px #ffcc55) drop-shadow(0 0 22px #ff7a3a);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
-
 .hero{position:absolute;width:31.5%;background:#1a2042e8;border-color:var(--line);padding:6px 8px}
 .hero[data-pos="0"]{left:0;top:2%}
 .hero[data-pos="1"]{left:34%;top:11%}
@@ -156,7 +151,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .unit.acting{box-shadow:0 0 22px #fffa;border-color:#fff;z-index:3}
 .cmd{font-size:13px;min-height:18px;margin-top:2px}
 .cmd.done{color:var(--gold)} .cmd.todo{color:var(--sub)}
-
 .bar{height:10px;border-radius:5px;background:#0007;overflow:hidden;margin-top:3px}
 .bar>i{display:block;height:100%;transition:width .25s}
 .bar.k>i{background:var(--k)}
@@ -183,10 +177,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .book{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.03)}
 .book>summary{cursor:pointer;font-size:15px;padding:4px 0}
 .bk-era .btn{padding:4px 12px}
-.bk-sys{margin:6px 0}
-.bk-sys.adv{opacity:.5}
-.bk-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:6px 0 4px}
-.bk-nodes{display:flex;flex-wrap:wrap;gap:6px}
 .node{display:flex;flex-direction:column;gap:2px;min-width:132px;flex:1 1 132px;max-width:220px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
 .node.got{border-color:#4f8a5a;background:rgba(80,160,100,.12)}
 .node.can{border-color:var(--gold)}
@@ -204,8 +194,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 #tip em{color:#ffd27a;font-style:normal;font-weight:700}
 /* 技の書：星座のツリー */
 .bk-br{flex-wrap:wrap;gap:6px}
-.bk-br .btn{display:flex;flex-direction:column;align-items:center;min-width:72px}
-.bk-br small{font-size:11px;color:var(--sub)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd27a;margin-left:4px;box-shadow:0 0 6px #ffd27a;vertical-align:middle}
 .cbox{background:radial-gradient(ellipse at 50% 40%,#1d2250,#0b0d20);border:1px solid #5a4a2a;border-radius:10px;margin:6px 0;overflow:hidden}
 .cst{display:block;width:100%;height:auto;max-height:300px}
@@ -253,16 +241,11 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .cn .cring{fill:none;stroke:#8fe0d0;stroke-width:1.2;opacity:.8}
 .cn.got .cring{stroke:#f2d48a}
 @keyframes twinkle{50%{stroke:#ffd27a;filter:drop-shadow(0 0 6px #ffd27a)}}
-.cdet{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px}
-.cdet .d{flex-basis:100%;color:#dfe3ff}
-.cdet .st{color:#9fe0a8}.cdet .why{color:#ffb38a}
 .mbtn.new small::after{content:"　買える本あり";color:#ffd27a}
 .b-charge{background:#6b4a0c;color:#ffe08a}
 .b-charge.hot{background:#c23a2a;color:#fff;animation:blink .8s infinite}
-
 #banner{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;background:#000c;border:1px solid var(--gold);
   border-radius:12px;padding:10px 18px;font-size:19px;font-weight:700;max-width:90%;text-align:center;pointer-events:none}
-
 /* 技の枠の色：攻撃＝赤／守備＝青／回復・補助＝緑 */
 :root{--catAtk:#e8615f;--catDef:#5b9cf0;--catSup:#4fc27e}
 .sk.t-atk,.big.t-atk{border:2px solid var(--catAtk)}
@@ -272,8 +255,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .sk.t-atk:not(:disabled):hover,.big.t-atk:hover{box-shadow:0 0 0 2px var(--catAtk)}
 .sk.t-def:not(:disabled):hover,.big.t-def:hover{box-shadow:0 0 0 2px var(--catDef)}
 .sk.t-sup:not(:disabled):hover{box-shadow:0 0 0 2px var(--catSup)}
-.catlegend{display:flex;gap:10px;font-size:12px;color:var(--sub);margin:2px 0 6px}
-.catlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
 /* 状態アイコン */
 .sti{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:middle;margin:0 1px}
 .sti svg{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 1px #000a)}
@@ -328,7 +309,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .boostrow .bbtn.on{background:#5a4512;border-color:#ffd76a;color:#fff3c4}
 .bnote{color:#ffd76a;font-size:.85em}
 @keyframes pop{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-26px}}
-
 #bottom{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;height:265px}
 #panel,#log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:auto}
 #panel h3{margin:0 0 8px;font-size:17px}
@@ -338,7 +318,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 #log{font-size:14px;line-height:1.6}
 #log .t{color:var(--gold);font-weight:700;margin-top:4px}
 #log .e{color:#ffb4b4} #log .b{color:var(--brk);font-weight:700} #log .g{color:#9fe8b4} #log .s{color:var(--sub)}
-
 .menu4{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media (max-width:640px){.menu4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .badge.b-weak.unk{color:#b8b0d8}
 .big{font-size:18px;font-weight:700;padding:12px 14px;text-align:left;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
@@ -365,7 +344,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .result{text-align:center;padding:6px}
 .result h2{font-size:30px;margin:0 0 6px;color:var(--gold)}
 .result .maxhit{font-size:18px;margin:0 0 8px}.result .maxhit b{font-size:30px;color:#ffd27a;letter-spacing:.02em}.result .newbest{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#ffd27a;color:#2b2350;font-weight:700;font-size:14px}
-
 /* スマホ・縦長 */
 @media (max-width:820px), (orientation:portrait) and (max-width:1000px){
   #battle{height:auto;min-height:100dvh;padding:6px 8px}
@@ -415,7 +393,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
   .big .d{font-size:11px}
   #bottom{gap:6px}
 }
-
 /* ===== 枠なし：状態は輪郭の光で示す ===== */
 .unit{border-color:transparent!important;box-shadow:none!important;background:none!important}
 .unit .nm,.unit .nums,.unit .cmd{text-shadow:0 1px 2px #000,0 0 5px #000}
@@ -428,7 +405,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .unit.aura1 .pic img{filter:drop-shadow(0 0 4px #ffd76a) drop-shadow(0 0 14px #ffb300)}
 .unit.aura2 .pic img{filter:drop-shadow(0 0 4px #ff7af0) drop-shadow(0 0 16px #ff3ad6)}
 .unit.down .pic img{filter:grayscale(1) brightness(.45)}
-
 /* ===== ゲージ：太く、減った分が遅れて消える ===== */
 .bar{position:relative;height:12px;border-radius:6px;box-shadow:0 0 0 1px #000a}
 .bar.k{height:8px}
@@ -436,15 +412,12 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .bar>.ghost{position:absolute;left:0;top:0;height:100%;background:#fff;border-radius:inherit;transition:width .5s ease-in .3s}
 .bar.k>.ghost{background:#d6ecff}
 .nums{font-weight:700}
-
 /* ===== 行動順：大技の位置を赤く ===== */
 .oc.hotc .oi{border-color:#ff3a2a;box-shadow:0 0 10px 2px #ff3a2a;animation:blink .8s infinite}
-
 /* ===== 警告と札 ===== */
 .warnbox{background:#5a1616;border:1px solid #ff8a8a;border-radius:10px;padding:5px 10px;margin:0 0 8px;font-size:13px;font-weight:700;color:#ffe1e1;line-height:1.5}
 .badge.b-hit{background:#f2c86b;color:#2b1c00}
 .badge.b-risk{background:#7a1f1f;color:#ffd0d0}
-
 /* ===== タイトルの相手カード ===== */
 .choice.enc{display:flex;gap:10px;align-items:center}
 .choice.enc .th{flex:none;width:60px;height:60px;object-fit:contain;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--sub)}
@@ -469,10 +442,8 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .colosel .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .colohead{text-align:center;font-family:"Shippori Mincho B1",serif;color:#f6e2a8;margin:8px 0 4px}
 .lab .nm .elv{font-style:normal;font-size:.78em;margin-left:.35em;color:#ffd9a0;opacity:.9}
-
 #battle[data-log=shut] #log{display:none}
 #battle[data-log=shut] #bottom{grid-template-columns:1fr}
-
 /* ===== スマホ横向き：左に戦場、右にコマンド。スクロールなし ===== */
 @media (orientation:landscape) and (max-height:540px){
   #battle{position:fixed;inset:0;max-width:none;height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:auto minmax(0,1fr);gap:4px;
@@ -519,7 +490,7 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
   .list{grid-template-columns:1fr 1fr;gap:4px}
   .sk{padding:5px 7px}.sk b{font-size:13px}.sk .d{font-size:10px;line-height:1.3}.sk .c{font-size:11px}
   .meter{font-size:10px;margin-top:2px}
-  .boostrow{margin:2px 0 4px}.boostrow .small,.hint,.catlegend{display:none}
+  .boostrow{margin:2px 0 4px}.boostrow .small,.hint{display:none}
   .who .btn{min-width:0;flex:1 1 30%}
   .warnbox{font-size:11px;padding:3px 8px;margin-bottom:4px}
   .plan{font-size:11px;margin-top:4px}
@@ -528,7 +499,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
   #battle:not([data-log=open]) #log{display:none}
   .result h2{font-size:22px;margin:0}.result{font-size:12px}
 }
-
 /* ===== 行動順：同じ形の斜めの枠に、顔を大きく ===== */
 .otrack::before{display:none}
 .otrack{gap:0;padding:3px 10px 2px;align-items:flex-start}
@@ -545,7 +515,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .oc.hotc .oi{border-color:#ff3a2a;box-shadow:0 0 10px 2px #ff3a2a}
 .ot{font-size:11px;margin-top:3px}
 .oc.o-hero .ot{color:#bfe0ff}
-
 /* ===== 右側だけで人を切り替える札 ===== */
 .atabs{display:flex;gap:5px;margin-bottom:6px}
 .atab{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:3px 6px 3px 3px;border-radius:10px;border:2px solid var(--line);background:#141936;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -559,7 +528,6 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .atab.focus{outline:2px solid #fff}
 .go .sh{display:none}
 .nums em{font-style:normal}
-
 @media (max-width:480px){
   .oc{width:44px}.oi,.oc.o-support .oi{width:40px;height:34px;border-width:2px;border-bottom-width:4px;margin-top:0}
   .atab img{width:30px;height:30px}.atab b{font-size:12px}
@@ -633,7 +601,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .bk-side{flex:0 0 38%;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;background:rgba(22,22,50,.88);border:1px solid #5a4a2a;border-radius:10px;padding:6px 8px}
 .bk-side .stabs{margin:0;gap:4px;flex:none}
 .bk-side .sbody{flex:1;min-height:0;overflow:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.bk-side .cdet{border:none;padding:0}
 .bk-side .fsel{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bk-side .btn.fx{min-width:0}
 .bk-side .shop{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bk-side .shopi{min-width:0}
 .clist{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;align-content:start}
@@ -744,11 +711,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd #cutin .band{position:absolute;right:-2%;bottom:16%;width:36%;height:12%;transform:skewX(-18deg);background:linear-gradient(90deg,rgba(14,12,34,0) 0%,rgba(14,12,34,.75) 22%,rgba(14,12,34,.92) 100%);border-top:2px solid #f2d48a;border-bottom:1px solid rgba(232,195,114,.55)}
 #battle.hd #cutin .band::after{content:"";position:absolute;left:18%;top:0;bottom:0;width:calc(var(--u)*.5);background:#f2d48a;opacity:.8}
 #battle.hd #cutin .cname{position:absolute;right:4.5%;bottom:19.5%;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:calc(var(--u)*3.4);letter-spacing:.25em;color:#f6e2a8;text-shadow:0 0 1vw rgba(0,0,0,.9),0 3px 0 #3a2808}
-#battle.hd #cutin .csub{position:absolute;right:5%;bottom:16.8%;font-size:calc(var(--u)*1);color:#c9cfee;text-shadow:0 1px 3px #000}
-#battle.hd #cutin .cbars{position:absolute;right:4%;bottom:3.5%;width:calc(var(--u)*16)}
-#battle.hd #cutin .cbars .bar{height:calc(var(--u)*.75);margin-top:3px}
-#battle.hd #cutin .cbars .nums{font-size:calc(var(--u)*.95);color:#c9cfee;text-shadow:0 1px 3px #000;display:flex;gap:8px;justify-content:flex-end}
-#battle.hd #cutin .cbars .nums em{font-style:normal;color:#9aa0c8}
 /* 右の操作：吹き出し・技の札 */
 #battle.hd #bottom{position:absolute!important;right:0;left:auto!important;top:11%;bottom:27%;width:44%;height:auto!important;display:block!important;z-index:4;background:none!important;border:none!important;padding:0!important;margin:0!important;grid-template-columns:none!important;grid-column:auto!important;grid-row:auto!important}
 #battle.hd #panel{height:100%!important;background:none!important;border:none!important;padding:0 1% 0 0!important;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;align-items:flex-end;gap:4px;box-shadow:none!important}
@@ -777,7 +739,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd #panel .sk .meter .m{flex:1;height:calc(var(--u)*.5)}
 #battle.hd #panel .grp{align-self:stretch;text-align:right;color:#e8c372;font-size:calc(var(--u)*.9);margin:0}
 #battle.hd #panel .row{justify-content:flex-end;margin:0}
-#battle.hd #panel .catlegend{display:none}
 #battle.hd #panel h3{color:#f6e2a8;text-shadow:0 1px 3px #000;text-align:right;font-size:calc(var(--u)*1.3);margin:0}
 #battle.hd #panel .who{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 #battle.hd #panel .who .btn{min-width:40%;background:rgba(16,14,36,.85)}
@@ -801,14 +762,14 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd.m-list #bottom{bottom:2%!important;top:9%!important}
 #battle.hd.m-list #cutin{display:none!important}
 /* 小さいスマホの横（高さ400以下。2026-12-01 自動の回）：構えの絵が仲間（ヴォルト）を隠し、コマンドの下（調べる・防御）が名前の帯のための空きで切れていた。絵を少し小さく右へ・うすく、名前の帯を下へ、コマンドの欄を下まで。PC・大きい画面は今まで通り */
-@media (orientation:landscape) and (max-height:400px){#battle.hd #cutin img{height:88%;right:9%;bottom:-16%;opacity:.7}#battle.hd #cutin .band{bottom:1.5%;height:9%}#battle.hd #cutin .cname{bottom:3.5%;font-size:calc(var(--u)*2.6)}#battle.hd #cutin .csub{bottom:2%}#battle.hd #bottom{bottom:46px}}
+@media (orientation:landscape) and (max-height:400px){#battle.hd #cutin img{height:88%;right:9%;bottom:-16%;opacity:.7}#battle.hd #cutin .band{bottom:1.5%;height:9%}#battle.hd #cutin .cname{bottom:3.5%;font-size:calc(var(--u)*2.6)}#battle.hd #bottom{bottom:46px}}
 #battle.hd #panel .row .btn,#battle.hd #panel .cattabs .btn,#battle.hd #panel .bbtn{font-size:calc(var(--u)*.95)!important;padding:2px 9px!important;min-height:0!important;background:rgba(8,10,26,.75)}
 #battle.hd #panel .sk{font-size:calc(var(--u)*.85)!important;padding:3px 6px!important;min-height:0!important;border-radius:6px}
 #battle.hd #panel .sk b{font-size:calc(var(--u)*1.05)!important}
 #battle.hd #panel .sk .c{font-size:calc(var(--u)*.75)!important}
 #battle.hd #panel .sk .badge{font-size:calc(var(--u)*.68)!important;padding:0 3px!important}
 #battle.hd #panel .sk .stl{font-size:calc(var(--u)*.72)!important;margin:1px 0}
-#battle.hd #panel .sk .stl .sticon,#battle.hd #panel .sk .stl svg{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important}
+#battle.hd #panel .sk .stl svg{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important}
 #battle.hd #panel .boostrow .bbtn{width:auto!important;height:auto!important}
 /* 味方のバーは画面下の帯にまとめる */
 #battle.hd #partyHud{position:absolute;left:calc(var(--u)*17);bottom:1.5%;display:flex;gap:calc(var(--u)*.6);z-index:3;pointer-events:none}
@@ -1047,7 +1008,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd #panel .sk .mki{display:none}
 #battle.hd #panel .sk .mki.b-hit,#battle.hd #panel .sk .mki.b-risk{display:inline-grid}
 #battle.hd #panel .sk .phi,#battle.hd #panel .sk .mki{width:max(calc(var(--u)*1.7),17px);height:max(calc(var(--u)*1.7),17px)}
-.tapagain{margin-top:6px;padding-top:5px;border-top:1px solid rgba(232,195,114,.4);text-align:center;color:#ffd27a;font-weight:800;letter-spacing:.08em}
 #battle.hd .armed{outline:2px solid #fff3c4;outline-offset:1px;animation:armed .9s ease-in-out infinite}
 @keyframes armed{50%{outline-color:#ffb43c}}
 #battle.hd .bub.armed{background:linear-gradient(90deg,rgba(138,100,32,.45) 0%,rgba(168,120,40,.85) 50%,rgba(70,48,10,.95) 100%)!important;color:#fff6dc}
@@ -1063,10 +1023,8 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #tip.hdtip .tk{color:#c9cfee}
 #tip.hdtip .tl{color:#eef0ff}
 #tip.hdtip .est td{border-top-color:rgba(232,195,114,.18)}
-#tip.hdtip .tapagain{border-top-color:rgba(232,195,114,.4)}
 @keyframes tipin{from{opacity:0;transform:translateX(-12px)}}
 #tip.hdtip{background:linear-gradient(160deg,rgba(40,34,84,.5),rgba(10,10,28,.62) 65%)!important;line-height:1.5}
-#tip.hdtip .tapagain{position:sticky;bottom:-12px;margin:6px -16px -12px -18px;padding:6px 0;background:linear-gradient(180deg,rgba(30,24,60,.85),rgba(14,12,34,.95))}
 /* ===== 技の説明（戦闘中）：バーとアイコン ===== */
 #tip.hdtip{padding:10px 14px 12px 16px}
 #tip.hdtip .tbh{display:flex;align-items:center;gap:10px;padding-bottom:5px;margin-bottom:6px;background:linear-gradient(90deg,rgba(232,195,114,.7),transparent) left bottom/100% 1px no-repeat}
@@ -1138,43 +1096,14 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #tip.hdtip .tbi{gap:0!important;margin-left:4px}
 /* ===== 技の書：ナハトの連携技（仲間4人の柱） ===== */
 .lk-note{margin:4px 0 8px;padding:6px 12px;border-left:3px solid #e8c372;background:rgba(232,195,114,.12);color:#f6e2a8}
-.lk-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
-.lk-col{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:linear-gradient(165deg,rgba(44,36,88,.6),rgba(10,10,28,.75));border:1px solid rgba(232,195,114,.35);border-radius:3px;--pc:#e8c372}
-.lk-col.c-V{--pc:#ffe14a}.lk-col.c-F{--pc:#ff7a3a}.lk-col.c-S{--pc:#7fd0ff}.lk-col.c-L{--pc:#fff3c4}
-.lk-col.off{opacity:.6}
-.lk-face{width:44px;height:44px;transform:rotate(45deg);overflow:hidden;border:1.5px solid var(--pc);border-radius:3px;margin:6px 0}
-.lk-face img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:rotate(-45deg) scale(1.45)}
-.lk-nm{font-family:"Shippori Mincho B1",serif;font-weight:800;color:#f6e2a8}
-.lk-p{position:relative;width:34px;height:150px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.25);transform:skewY(-8deg);margin:6px 0}
-.lk-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--pc),rgba(255,255,255,.85));box-shadow:0 0 14px var(--pc);opacity:.85;transition:height .4s}
-.lk-t{position:absolute;left:-8px;right:-8px;height:0;border-top:1px dashed rgba(255,255,255,.45)}
-.lk-t b{position:absolute;right:-16px;top:-8px;font-size:11px;color:#9aa0c8}
-.lk-t.on{border-top:2px solid #fff}.lk-t.on b{color:#ffd27a}
-.lk-v{font-size:12px;color:#c9cfee}
-.lk-col .btn.mini{font-size:11px;padding:2px 6px;width:100%}
-.lk-list .lk-n{display:flex;flex-direction:column;gap:2px}
 .lk-f{display:flex;gap:2px}
 .lk-f img{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid rgba(232,195,114,.6)}
-.lk-k{font-size:11px;color:#ffd27a}
 /* 戦闘：連携技の札に仲間の顔 */
 #battle.hd #panel .sk .lkf{display:inline-flex;gap:1px;margin-left:4px;vertical-align:middle}
 #battle.hd #panel .sk .lkf img{width:max(calc(var(--u)*1.7),17px);height:max(calc(var(--u)*1.7),17px);border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid #f2d48a}
 #battle.hd #panel .sk.t-lnk{--sc:#ffd27a}
 #tip.hdtip .tchip .lkf img{width:1.4em;height:1.4em;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid #f2d48a;margin-right:1px}
-.lk-pillars{gap:8px;margin-bottom:8px}.lk-col{padding:5px 6px;gap:3px}.lk-face{width:32px;height:32px;margin:4px 0}.lk-p{height:78px;width:28px;margin:4px 0}.lk-col .btn.mini{padding:1px 6px}
-.lk-list{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important}.lk-list .lk-n{padding:4px 6px!important}.lk-list .lk-n b{font-size:13px}.lk-list .lk-n .small{font-size:10px;line-height:1.3}
-.lk-list{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}.lk-list .lk-n{padding:3px 5px!important}.lk-list .lk-n b{font-size:12px}.lk-f img{width:18px;height:18px}.lk-k{font-size:10px}
-.lk-mini{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:3px}
-.lk-s{display:grid;grid-template-columns:1.2em 1fr auto;align-items:center;gap:4px;padding:1px 6px;font-size:11px;background:rgba(0,0,0,.35);border-left:2px solid rgba(255,255,255,.2);opacity:.6;cursor:help}
-.lk-s.got{opacity:1;border-left-color:var(--pc);background:rgba(255,255,255,.07)}
-.lk-s i{font-style:normal;color:#9aa0c8;font-size:10px}.lk-s b{font-weight:700;color:#eef0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk-s span{color:#ffd27a;font-size:10px}
-.lk-mh{font-family:'Shippori Mincho B1',serif;font-weight:800;color:#f6e2a8;margin:2px 0 3px}
-.lk-list{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-.lk-col{justify-content:flex-start}
-.lk-mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
-.lk-m{grid-template-columns:2em 1fr auto;--pc:#ffd27a}.lk-m .lk-f img{width:15px;height:15px}
-.lk-face{width:26px;height:26px;margin:3px 0}.lk-p{height:56px;width:24px;margin:3px 0}.lk-col{padding:4px 5px;gap:2px}.lk-nm{font-size:13px}.lk-v{font-size:11px}
-.lk-col .btn.mini{font-size:10px;padding:1px 4px;line-height:1.3}.lk-pillars{margin-bottom:4px}.lk-mh{margin:0 0 2px;font-size:13px}
+.lk-f img{width:18px;height:18px}
 /* ===== 遊び方：アイコンの説明一覧 ===== */
 .ichelp .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 10px;margin-top:5px}
 .ichelp .ic{display:grid;grid-template-columns:28px auto 1fr;align-items:center;gap:6px;padding:3px 6px;background:rgba(255,255,255,.04);border-left:2px solid rgba(232,195,114,.4)}
@@ -1203,7 +1132,7 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 .lk-b b{font-family:'Shippori Mincho B1',serif;color:#f6e2a8}.lk-b .lk-lv{font-size:11px;color:#ffd27a}
 .lk-b .xb{position:relative;height:7px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.lk-b .xb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8862a,#ffe08a)}.lk-b .xb s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.6}
 .lk-b small{grid-column:2 / span 2;font-size:11px;color:#c9cfee}.lk-b .btn.mini{grid-column:4;font-size:10px;padding:1px 5px;justify-self:end}
-.cdet .lk-f img,.crow .lk-f img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid #f2d48a;margin-right:1px}.crow .lk-f{display:inline-flex}
+.crow .lk-f img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid #f2d48a;margin-right:1px}.crow .lk-f{display:inline-flex}
 #battle.hd .bub .n{display:none!important}
 #battle.hd #panel .sk b{white-space:nowrap}#battle.hd #panel .sk b.nlong{font-size:max(calc(var(--u)*1.0),10.5px)!important;letter-spacing:-.03em}
 /* 見切れ直し：前中後は顔の左上、フォームは帯の右上に浮かせる */
@@ -1213,8 +1142,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 #battle.hd #partyHud .hn{overflow:visible!important;text-overflow:clip}
 /* ===== メニュー（ステータス・アイテム・技の書・設定・遊び方） ===== */
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;max-width:760px;margin:18px auto 0;width:100%}
-.mgrid .mbtn{width:100%;box-sizing:border-box}
-@media (orientation:landscape) and (max-height:520px){.mgrid{gap:8px 22px;margin-top:6px}.mgrid .mbtn{padding:7px 16px}.mgrid .mbtn b{font-size:17px}.mgrid .mbtn svg{width:26px;height:26px}}
 /* ステータス */
 .stgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px}
 .stc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 8px 10px;background:linear-gradient(165deg,rgba(44,36,88,.85),rgba(10,10,28,.92) 62%);border:1px solid rgba(232,195,114,.4);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,240,200,.14),0 6px 16px rgba(0,0,0,.5)}
@@ -1232,8 +1159,6 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}
 .stc .sp b{color:#f6e2a8;font-weight:700}
 /* アイテム（準備中） */
 .itempty{display:flex;flex-direction:column;align-items:center;gap:8px;margin:40px auto;color:#c9cfee}
-.itempty svg{width:56px;height:56px;fill:none;stroke:#e8c372;stroke-width:1.4}
-.itempty b{font-family:"Shippori Mincho B1",serif;font-size:20px;color:#f6e2a8}
 /* 2026-11-22 アイテム：持ち物・店・作る */
 .itmoney{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
 .itmoney>b{font-family:"Shippori Mincho B1",serif;color:#f6e2a8}
@@ -1546,7 +1471,6 @@ body.calm-motion .strune i,body.calm-motion .stmotes i,body.calm-motion .stfig::
 /* 2026-11-22 サニー：BREAK と「大技を止めた」をかっこよく（光・輪・ガラスの破片・中央から開く文字） */
 #fxLayer .fxbk-dim{inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,20,50,0) 30%,rgba(4,8,24,.72) 100%);animation:fxbkdim 1.3s ease-out forwards}
 @keyframes fxbkdim{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
-#fxLayer .fxbk-core{width:calc(var(--fs,1)*200px);height:calc(var(--fs,1)*200px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(190,236,255,.95) 18%,rgba(90,170,255,.45) 42%,rgba(60,120,255,0) 70%);mix-blend-mode:screen;animation:fxbkcore .7s ease-out forwards}
 @keyframes fxbkcore{0%{opacity:1;scale:.2}25%{opacity:1;scale:1.1}100%{opacity:0;scale:1.6}}
 #fxLayer .fxbk-ring{width:calc(var(--fs,1)*90px);height:calc(var(--fs,1)*90px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #e8f8ff;box-shadow:0 0 12px #7fd0ff,inset 0 0 12px #7fd0ff;animation:fxbkring .85s cubic-bezier(.15,.7,.3,1) forwards}
 #fxLayer .fxbk-ring.r2{border-width:1px;animation-duration:1.05s;animation-delay:.07s;opacity:0}
@@ -1648,7 +1572,6 @@ body.calm-motion .strune i,body.calm-motion .stmotes i,body.calm-motion .stfig::
 #title[data-page="home"] .sky .stars circle:nth-child(3n){animation-duration:4.6s;animation-delay:-1.2s}#title[data-page="home"] .sky .stars circle:nth-child(4n){animation-duration:2.6s;animation-delay:-2s}
 @keyframes twk{0%,100%{opacity:.08}50%{opacity:.75}}
 #title[data-page="home"] .mhero{background:radial-gradient(ellipse at center,rgba(8,10,30,.5) 0%,rgba(8,10,30,0) 70%)}
-
 /* フィールドから開いたメニューの色を、めくる紙と本に合わせる（2026-11-26 夜 サニー「メニューの色も合わせて欲しい」）：紺・紫 → 革の茶と紙の生成り */
 body.field-page{--bg:#1e150e;--panel:#3a2a1c;--panel2:#4a3624;--line:#7a5a36;--ink:#f5ead6;--sub:#d8c6a4;--res:#5a4630}
 body.field-page .mbtn{background:linear-gradient(180deg,rgba(98,68,42,.96),rgba(58,38,22,.96));box-shadow:inset 0 0 0 3px rgba(30,20,12,.9),inset 0 0 0 4px rgba(232,195,114,.4),0 4px 14px rgba(0,0,0,.55)}
@@ -1711,11 +1634,9 @@ body.field-page .mhead .fm-go{margin-left:auto}body.field-page #title .mhead .fm
 #questBox .qe h4 i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px;background:#e8d4ac;color:#5a3e1e;letter-spacing:.1em}#questBox .qe.main h4 i{background:#c99a3a;color:#2a1c08}#questBox .qe.done h4 i{background:#c9c4a8}
 #questBox .qg{margin:2px 0;color:#3a2a1c}#questBox .qg b{color:#a8322a;margin-right:4px}
 #questBox .qd{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:#6e5638}#questBox .qd li::before{content:"\2713  ";color:#7a8a4a}
-
 body.field-page .rpg-info{background:rgba(30,20,12,.65)}
 body.field-page .rpn span,body.field-page .rpl em,body.field-page .rps,body.field-page .rpg-info span,body.field-page .rpx small{color:#d8c6a4}
 body.field-page .rps b{color:#f8eed8}body.field-page .rpm.res{border-left-color:#9a8060}body.field-page .rpm.res .rpf{border-color:#9a8060}
-
 /* ===== メニューの中のページを明るい羊皮紙に（2026-11-27 朝 サニー「明るい紙にする」。美術・演出室の見本＝明るい羊皮紙の本。紙・角飾りはメニュー_v01・provisional）：まわりは革の表紙のまま、中のページは生成りの紙・墨の文字・こげ茶の線 ===== */
 body.field-page{--panel:#f1e2c0;--panel2:#e8d4ac;--line:#a8865a;--ink:#3a2a1c;--sub:#6e5638;--res:#c9b48e;--paper-ink:#3a2a1c;--paper-sub:#6e5638;--paper-line:rgba(110,80,44,.45)}
 body.field-page #title .mpage .mbody{color:var(--paper-ink);
@@ -1828,12 +1749,8 @@ body.calm-motion .rcmd,body.calm-motion #title .mbody .btn{transition:none!impor
 body.field-page .bk-side .sbody{--lh:1.75em;font-family:"Klee One","Shippori Mincho B1",serif;font-weight:600;line-height:var(--lh);padding-left:12px;position:relative;overflow-y:auto;
   background:linear-gradient(90deg,transparent 4px,rgba(176,72,40,.35) 4px,rgba(176,72,40,.35) 5px,transparent 5px),repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--lh) - 1px),rgba(110,80,44,.16) calc(var(--lh) - 1px),rgba(110,80,44,.16) var(--lh));background-attachment:local}
 @media (max-height:520px){body.field-page .bk-side .sbody{--lh:1.5em}}   /* スマホの横では行を少しつめる（1.75だと説明が下で切れた） */
-body.field-page .bk-side .sbody{gap:0}body.field-page .bk-side .sbody .small,body.field-page .bk-side .sbody>div{line-height:var(--lh)}body.field-page .bk-side .cdet{position:relative;padding-right:56px;row-gap:0;line-height:var(--lh)}body.field-page .bk-side .cdet>*{line-height:var(--lh)}body.field-page .bk-side .cdet .badge{line-height:1.2;align-self:center}   /* 行の高さをそろえて、罫線の上に字がのるように */
+body.field-page .bk-side .sbody{gap:0}body.field-page .bk-side .sbody .small,body.field-page .bk-side .sbody>div{line-height:var(--lh)}   /* 行の高さをそろえて、罫線の上に字がのるように */
 body.field-page .bk-side .cdet>b{font-size:1.25em;color:#f6e2a8;text-decoration:underline wavy rgba(242,212,138,.6);text-decoration-thickness:1px;text-underline-offset:4px}
-body.field-page .bk-side .cdet .d{color:#e6e8f6}
-body.field-page .bk-side .cdet .why{color:#b9bdd6;font-weight:400}
-body.field-page .bk-side .cdet .why::before{content:'※ ';color:#9a9fc0}
-body.field-page .bk-side .cdet .st{position:absolute;right:2px;top:-2px;width:46px;height:46px;display:grid;place-items:center;border:2px solid rgba(178,52,34,.82);border-radius:50%;color:rgba(178,52,34,.9);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:12px;letter-spacing:.05em;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px rgba(178,52,34,.18);mix-blend-mode:multiply}
 /* ステータスの立ち絵の後ろに、その人の色の水彩のにじみ（昼の案13・provisional）：紙の上なので光の輪の代わりに絵の具のしみ。ふちに色がたまる */
 body.field-page .stfig::before{left:6%;right:6%;bottom:2%;height:88%;background:radial-gradient(ellipse at 50% 56%,rgba(var(--tc),.2) 0%,rgba(var(--tc),.3) 55%,rgba(var(--tc),.55) 80%,rgba(var(--tc),.62) 100%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20500%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%22-25%25%22%20y%3D%22-25%25%22%20width%3D%22150%25%22%20height%3D%22150%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.016%22%20numOctaves%3D%224%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%2280%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cg%20filter%3D%22url(%23f)%22%20fill%3D%22%23fff%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22280%22%20rx%3D%22138%22%20ry%3D%22178%22%2F%3E%3Cellipse%20cx%3D%22138%22%20cy%3D%22190%22%20rx%3D%2278%22%20ry%3D%2286%22%20opacity%3D%22.75%22%2F%3E%3Cellipse%20cx%3D%22268%22%20cy%3D%22350%22%20rx%3D%2286%22%20ry%3D%2276%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%22402%22%20r%3D%2218%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22150%22%20r%3D%2212%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mix-blend-mode:multiply}
 /* 技の札（2026-11-29 サニー「技の詳細が分かりづらい」「エクスペディション33を参考にして」・provisional）
