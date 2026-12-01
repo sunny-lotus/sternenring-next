@@ -455,7 +455,8 @@ async function boot() {
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] || c);
   // 立ち絵の会話（2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」・2026-11-25 美術・演出室の立ち絵_v01）：
   // 行に actor があれば、画面の左右に立ち絵を出す（隊列の順に左から）。話す人は明るく、聞く人は暗く。顔は行の face（絵が無ければ normal＝体の絵のまま）
-  const novel = $('novel'), seats = /** @type {HTMLElement[]} */ ([...novel.querySelectorAll('.seat')]);
+  const novel = $('novel'), seats = /** @type {HTMLElement[]} */ ([...novel.querySelectorAll('.seat:not(.npc)')]), npcSeat = /** @type {HTMLElement} */ (novel.querySelector('.seat.npc')); /* npcSeat：町の人のまん中の席（ノベルの形のときだけ） */
+  let npcOn = ''; /* いま まん中の席にいる町の人 */
   const portraitOf = (/** @type {string} */ id) => d.ledger.assets.find((/** @type {any} */ a) => a.id === 'portrait.' + id && a.kind === 'portrait');
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
@@ -479,7 +480,7 @@ async function boot() {
     const order = field.state.actors.map((/** @type {any} */ a) => a.id);
     setFig('');
     const bg0 = msgLines.find((l) => l.bg)?.bg; vnOn = !!bg0; novel.classList.toggle('vn', vnOn); if (bg0) setVnBg(bg0);
-    const ids = [...new Set([...msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)), ...(vnOn ? order : [])])].filter((id) => portraitOf(id)) /* ノベルの形では、話さない仲間もその場にいる */
+    const ids = [...new Set([...msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)), ...(vnOn ? order : [])])].filter((id) => order.includes(id) && portraitOf(id)) /* ノベルの形では、話さない仲間もその場にいる。町の人（隊列にいない人）は左右の席に入れない */
       .sort((a, b) => order.indexOf(a) - order.indexOf(b)).slice(0, seats.length);
     seatOf = {};
     seats.forEach((seat, i) => {
@@ -489,14 +490,24 @@ async function boot() {
       setFace(seat, p, 'normal');
     });
     if (vnOn) for (const seat of seats) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; if (!seat.classList.contains('empty')) seat.classList.add('enter'); } /* 左右から入る */
-    vnSpk = '';
+    vnSpk = ''; npcOn = ''; npcSeat.classList.add('empty'); npcSeat.classList.remove('enter', 'hop', 'jump'); novel.classList.remove('trio');
     novel.hidden = false; msgBox.classList.add('novel');
   };
-  const closeNovel = () => { setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
+  const closeNovel = () => { npcOn = ''; npcSeat.classList.add('empty'); novel.classList.remove('trio'); setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
     if (vnOn && typeof l?.fig === 'string') setFig(l.fig);
     const prevSpk = vnSpk; if (vnOn) vnSpk = l?.actor || ''; /* 地の文やほかの人の行をはさんだら、また話す時にはずむ */
+    if (vnOn) { /* 町の人：話す行でまん中の席に出て明るく、ほかの行では暗く残る。別の町の人が話したら入れかわる */
+      const a = l?.actor, p = a && !seatOf[a] ? portraitOf(a) : null;
+      if (p && a) {
+        const body = /** @type {HTMLImageElement} */ (npcSeat.querySelector('img.body')); if (body.getAttribute('src') !== p.body) body.src = p.body;
+        setFace(npcSeat, p, l?.face); npcSeat.classList.remove('empty', 'dim');
+        if (npcOn !== a) { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add('enter'); }
+        else if (prevSpk !== a || l?.face === 'surprise') { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); }
+        npcOn = a; novel.classList.add('trio');
+      } else if (npcOn) npcSeat.classList.add('dim');
+    }
     novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);

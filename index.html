@@ -256,6 +256,12 @@
      胸から上が画面に入る大きさ（足もとは画面の下へ）。出てくる時は左右から入り、話しはじめに小さくはずむ（驚いた顔は大きく）。立っているあいだは、ゆっくり息をする。
      動きは translate・scale の別の決まりで付ける（暗くする transform とぶつからない）。動き：少なく（body.calm）と OS の設定では止める */
   #novel.vn .seat { height: 170vh; bottom: -78vh; }
+  /* 町の人の立ち絵（まん中の席。2026-12-01 美術室 ART-CH1-NOVEL のエルゼ・ヘルガ）：ノベルの形のときだけ。話すあいだ明るく、まん中に出る。出ているあいだ、ナハトとヴォルトは少し外へ寄る */
+  #novel .seat.npc { display: none; } #novel.vn .seat.npc { display: block; left: calc(50% - 56.67vh); z-index: 1; }
+  #novel.vn.trio .seat[data-side="left"] { margin-right: 19vw; } #novel.vn.trio .seat[data-side="right"] { margin-left: 19vw; }
+  #novel.vn .seat[data-side="left"], #novel.vn .seat[data-side="right"] { transition: filter .22s, transform .22s, opacity .22s, margin .35s; }
+  #novel.vn .seat.enter[data-side="center"] { animation: vn-in-c .4s ease-out, vn-breathe 3.8s ease-in-out .4s infinite alternate; }
+  @keyframes vn-in-c { from { translate: 0 4%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
   #novel.vn .seat:not(.empty) { animation: vn-breathe 3.8s ease-in-out infinite alternate; }
   #novel.vn .seat.enter[data-side="left"] { animation: vn-in-l .45s ease-out, vn-breathe 3.8s ease-in-out .45s infinite alternate; }
   #novel.vn .seat.enter[data-side="right"] { animation: vn-in-r .45s ease-out, vn-breathe 3.8s ease-in-out .45s infinite alternate; }
@@ -447,7 +453,7 @@ window.SR_PRE = (() => {
 <div id="topright"><button type="button" id="sound-toggle">音：中</button><button type="button" id="bgm-toggle">曲：中</button><button type="button" id="room-toggle" hidden>内装：絵</button><button type="button" id="fs-toggle" hidden>全画面</button><button type="button" id="dev-toggle" aria-keyshortcuts="F2" title="開発者メニュー（F2）">開発</button><button type="button" id="status-toggle" aria-keyshortcuts="Tab M" title="メニュー（Tab・M）">メニュー</button><button type="button" id="cam-toggle">カメラ</button><button type="button" id="render-toggle">表示：紙の舞台</button></div>
 <div id="perf" hidden></div>
 <div id="dev-pos" hidden></div>
-<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
+<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>
 <div id="pageturn" hidden aria-hidden="true"><div class="under"></div><div class="flapwrap"><div class="flap"></div></div></div>
