@@ -172,3 +172,9 @@ test('組み立て台の部品の絵は美術室の絵（持ち手 長い／短�
   assert.ok(readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8').includes('(o.img ? (o.crop ? `<svg'));
   for (const o of b.build.parts.find((p) => p.id === 'cloth').options) assert.equal(o.crop, '30 84 132 132', '白い布は結び目のあたりだけを大きく');
 });
+
+test('ミステリーページの吹き出し：名前はふちに乗せた札（1行ぶん低い）、顔をかくさないよう胸から下へのびる', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('#bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em;'));
+  assert.ok(ui.includes('top = (r[1] + r[3] * 0.7) / S.h * 100;') && !ui.includes('style="bottom:'));
+});

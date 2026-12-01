@@ -141,7 +141,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     if (!cur?.talkBubbles || !cur.scene || !spoke) return '';
     const S = cur.scene, r = S.people[spoke]; if (!r) return '';
     const w = spoke === 'keeper' ? { who: cur.opening.who, text: cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
-    const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.62) / S.h * 100; /* その人の胸のあたりから下へ */
+    const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.7) / S.h * 100; /* その人の胸のあたりから下へ。顔はかくさない（2026-12-02 絵の下はしに合わせて上へのばす形も試したが、顔がかくれて、だれの言葉か分からなくなったのでやめた） */
     return `<div class="bp-talk" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
   }
   function scene() {
