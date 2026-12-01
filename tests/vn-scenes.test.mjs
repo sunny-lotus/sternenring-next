@@ -209,3 +209,9 @@ test('エルゼの本：足りない時の返事は、まだ聞いていない�
   assert.equal(choose(b, { 'book.norn-elze.heard.w2': true }, wrong).say, 'まだ確かめていない手がかりがある。ルッツの話を聞いてみよう。');
   assert.equal(choose(b, { 'book.norn-elze.heard.w1': true }, wrong).say, 'まだ確かめていない手がかりがある。ヘルガの話を聞いてみよう。');
 });
+
+test('ミステリーページの返事（ちがう・まだ足りない）も、ライオンの顔つきの吹き出し', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>'));
+  assert.ok(html.includes('@keyframes bp-say-in') && !html.includes('#bookpz .bp-say { margin: 8px 0 0; padding: 6px 10px;'));
+});
