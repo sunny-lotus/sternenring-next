@@ -194,3 +194,9 @@ test('ミステリーページのヒントは、ライオンの顔つきの吹�
   assert.ok(ui.includes('<p class="bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">'));
   assert.ok(html.includes('#bookpz .bp-hintbub {') && existsSync(new URL('../assets/ui/guide/lion_face.webp', import.meta.url)));
 });
+
+test('ミステリーページ：返事やヒントが出たら、右の頁をそこまで送る。スマホ横では組み立てた物の絵を小さく', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes("if (say || hint >= 0) {") && ui.includes('pg.scrollTop = pg.scrollHeight;'));
+  assert.ok(html.includes('@media (max-height: 460px) { #bookpz .bp-zoom .bp-detail { width: 56px; height: 84px; }'));
+});
