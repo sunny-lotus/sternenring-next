@@ -12,13 +12,14 @@
 // 行の {actor: 'nacht', face: 'troubled'}：立ち絵の人と表情（会話の画面が使う。顔の絵が無ければ normal）
 // 行の {bg: '絵のパス' | 'field'}：ビジュアルノベルの形（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・第1章 v02「1〜3は背景と立ち絵を見せるビジュアルノベル形式」）。
 // 行の {go: '次の会話', set: {旗: true}}：その行（会話の終わりの行）を読み終えたら旗を立て、町へもどらずに次の会話へ続ける（1〜3 を一続きのノベルに。2026-12-01）
+// 行の {fig: '絵のパス' | ''}：ノベルのまん中に出す絵（星獣など。'' で消す。2026-12-01 サニー「仮で、ドットではなく」＝なめらかに大きくする）
 // 行の {then: 'notebook'}：読み終えて会話を閉じたら、推理の手帳を開く
 // 行の {choose: [{label, go, need: {旗: true/false}}]}：行き先を選ぶ（ポートピアのように、選ぶとその場所の会話へ。途中の道は歩かない。サニーが送った記事 GameBusiness 2019-07-24）。need に合う物だけ出す
 //   その行から背景の絵を画面いっぱいに敷き、仲間の立ち絵を地の文のあいだも出したままにする。'field' は絵の代わりに町を暗くする（背景の絵がまだ無い場所）
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string, go?: string, set?: Record<string, boolean>, then?: string, choose?: { label: string, go: string, need?: Record<string, boolean> }[] }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string, fig?: string, go?: string, set?: Record<string, boolean>, then?: string, choose?: { label: string, go: string, need?: Record<string, boolean> }[] }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値
@@ -53,6 +54,7 @@ export function resolveTalk(raw, o = {}) {
     if (x.actor) line.actor = x.actor;
     if (x.face) line.face = x.face;
     if (typeof x.bg === 'string') line.bg = x.bg;
+    if (typeof x.fig === 'string') line.fig = x.fig;
     if (typeof x.go === 'string') line.go = x.go;
     if (x.set && typeof x.set === 'object') line.set = x.set;
     if (typeof x.then === 'string') line.then = x.then;

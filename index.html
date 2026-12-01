@@ -213,6 +213,9 @@
   #novel .vnbg { position: absolute; inset: 0; background: #120c06 center / cover no-repeat; opacity: 0; transition: opacity .45s, backdrop-filter .45s; }
   #novel .vnbg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,2,0) 45%, rgba(10,6,2,.5)); }
   #novel.vn .vnbg { opacity: 1; }
+  /* まん中の絵（行の fig。星獣など。2026-12-01 サニー「仮で、ドットではなく」＝なめらかに拡大する。立ち絵の後ろ、背景の前。左右反転しない） */
+  #novel .vnfig { position: absolute; left: 50%; bottom: 30%; height: min(46vh, 40vw); width: auto; transform: translateX(-50%); image-rendering: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: vnfig-in .5s ease-out; pointer-events: none; user-select: none; }
+  @keyframes vnfig-in { from { opacity: 0; transform: translate(-50%, 6%); } to { opacity: 1; transform: translateX(-50%); } }
   #novel.vn.vn-field .vnbg { background: rgba(14,9,4,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   /* プロローグ（2026-11-25 サニー「演出のあるテキストプロローグ」）：表紙を押したあと、本がひらく前。町の絵をぼかして暗くし、ゆっくり寄る。提灯の光の粒が昇る。文は1行ずつにじんで浮かぶ */
   #prologue { position: fixed; inset: 0; z-index: 70; background: #07060c; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; opacity: 0; transition: opacity 1s ease; }
@@ -389,7 +392,7 @@ window.SR_PRE = (() => {
 <div id="topright"><button type="button" id="sound-toggle">音：中</button><button type="button" id="bgm-toggle">曲：中</button><button type="button" id="room-toggle" hidden>内装：絵</button><button type="button" id="fs-toggle" hidden>全画面</button><button type="button" id="dev-toggle" aria-keyshortcuts="F2" title="開発者メニュー（F2）">開発</button><button type="button" id="status-toggle" aria-keyshortcuts="Tab M" title="メニュー（Tab・M）">メニュー</button><button type="button" id="cam-toggle">カメラ</button><button type="button" id="render-toggle">表示：紙の舞台</button></div>
 <div id="perf" hidden></div>
 <div id="dev-pos" hidden></div>
-<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
+<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>
 <div id="pageturn" hidden aria-hidden="true"><div class="under"></div><div class="flapwrap"><div class="flap"></div></div></div>

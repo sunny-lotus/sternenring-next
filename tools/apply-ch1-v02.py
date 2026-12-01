@@ -700,3 +700,14 @@ k6a = next(i for i, p in enumerate(ot['pages']) if p.get('dialogue') == 'story.n
 ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'mys.norn-elze.clue.tray': False, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.3-hub'}) # しるしは付けない（町を歩いて調べる人には、手掛かりの所にしるしがある）
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('vn chain ok')
+# 星獣の場面（刀と一瞬の静止）に、まん中の絵として星獣（2026-12-01 サニー「星獣の立ち絵は？」→「仮で、ドットではなく」）：
+#  ノベル用の星獣の絵はまだ無いので、戦いの絵（battle/img/enemies/sr-beast.png）をなめらかに大きくして仮に出す。ナハトが前へ出る行から、姿を消す行まで
+D = json.load(open(dp, encoding='utf-8'))
+ls = D['lines']['story.norn.5']['lines']
+BEAST_FIG = 'battle/img/enemies/sr-beast.png'
+i_in = next(i for i, l in enumerate(ls) if '星獣の前へ出る' in (l['text'] if isinstance(l, dict) else l))
+i_out = next(i for i, l in enumerate(ls) if '姿を消した' in (l['text'] if isinstance(l, dict) else l))
+ls[i_in] = {**(ls[i_in] if isinstance(ls[i_in], dict) else {'text': ls[i_in]}), 'fig': BEAST_FIG}
+ls[i_out] = {**(ls[i_out] if isinstance(ls[i_out], dict) else {'text': ls[i_out]}), 'fig': ''}
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+print('beast fig ok', i_in, i_out)

@@ -71,3 +71,14 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
   const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
   const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、盆の持ち主を確かめる"'));
 });
+
+test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめらかに大きく。サニー「仮で、ドットではなく」）。姿を消す行で消える', () => {
+  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  const on = ls.findIndex((l) => l.fig), off = ls.findIndex((l) => l.fig === '');
+  assert.ok(on > 0 && off > on && ls[off].text.includes('姿を消した'));
+  assert.ok(existsSync(new URL('../' + ls[on].fig, import.meta.url)));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<img class="vnfig" alt="" hidden>') && /#novel \.vnfig \{[^}]*image-rendering: auto;/.test(html), 'なめらかに拡大（ドットにしない）');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes("if (vnOn && typeof l?.fig === 'string') setFig(l.fig);") && main.includes('const closeNovel = () => { setFig(\'\');'));
+});

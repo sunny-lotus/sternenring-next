@@ -457,7 +457,8 @@ async function boot() {
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
      町で人や星獣が動く行（act）も絵のまま（2026-12-01 サニー「3までは星獣の動きとかは別にいらない」。動きは裏の町で進むだけ） */
-  const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg'));
+  const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg')), vnFig = /** @type {HTMLImageElement} */ (novel.querySelector('.vnfig'));
+  const setFig = (/** @type {string} */ src) => { vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) vnFig.src = src; }; /* まん中の絵（行の fig。星獣など） */
   let vnOn = false;
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
@@ -473,6 +474,7 @@ async function boot() {
   };
   const openNovel = () => {
     const order = field.state.actors.map((/** @type {any} */ a) => a.id);
+    setFig('');
     const bg0 = msgLines.find((l) => l.bg)?.bg; vnOn = !!bg0; novel.classList.toggle('vn', vnOn); if (bg0) setVnBg(bg0);
     const ids = [...new Set([...msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)), ...(vnOn ? order : [])])].filter((id) => portraitOf(id)) /* ノベルの形では、話さない仲間もその場にいる */
       .sort((a, b) => order.indexOf(a) - order.indexOf(b)).slice(0, seats.length);
@@ -485,9 +487,10 @@ async function boot() {
     });
     novel.hidden = false; msgBox.classList.add('novel');
   };
-  const closeNovel = () => { novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
-  const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string}|undefined} */ l) => {
+  const closeNovel = () => { setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
+  const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
+    if (vnOn && typeof l?.fig === 'string') setFig(l.fig);
     novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
