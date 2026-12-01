@@ -1767,7 +1767,7 @@
             if (SR.coloBest.put(colo.key, colo.wins)) { res.learned.push('コロシアム「' + CC.name + '」の記録を更新！ ' + colo.wins + '勝'); res.notes.push('記録更新！ ' + colo.wins + '勝'); }
           }
         } else if (SR.party) {   // 2026-11-22 連戦：勝ったら今のHP・MPを次へ引きつぐ。負けたら町に戻って全回復
-          if (B.outcome === 'win') { SR.party.keep(B.heroes); res.learned.push('HP・MPは次の通常戦へ引きつぐ（出撃画面の「休む」で全回復）'); res.notes.push('HP・MPは次の通常戦へ引きつぐ'); }
+          if (B.outcome === 'win') { SR.party.keep(B.heroes); res.learned.push(FIELD ? 'HP・MPは次の戦いへ引きつぐ' : 'HP・MPは次の通常戦へ引きつぐ（出撃画面の「休む」で全回復）');   /* フィールドには出撃画面が無いので、その案内は出さない（2026-12-01） */ res.notes.push('HP・MPは次の通常戦へ引きつぐ'); }
           else if (rewind) { res.learned.push('戦う前にもどった（使った持ち物は戻り、HP・MP も戦う前のまま。経験値はなし。見つけた弱点は覚えている）'); res.notes.push('戦う前にもどった'); }   // HP・MP は前の引きつぎのまま（全回復しない）
           else { SR.party.rest(); res.learned.push('町に戻って休んだ（全回復）'); res.notes.push('町に戻って休んだ（全回復）'); }
         }

@@ -37,3 +37,7 @@ test('負けの札のボタンは、指で押す画面では高さ44px（667×37
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /body\.touch-ui #defeat \.df-foot button \{ min-height: 44px;/);
 });
+
+test('フィールドの戦いの勝ちの知らせに、フィールドに無い「出撃画面」の案内を出さない', () => {
+  assert.match(ui, /res\.learned\.push\(FIELD \? 'HP・MPは次の戦いへ引きつぐ' : 'HP・MPは次の通常戦へ引きつぐ（出撃画面の「休む」で全回復）'\)/);
+});
