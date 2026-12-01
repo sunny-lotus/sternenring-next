@@ -46,3 +46,8 @@ test('ステータスの HP は、引きつぎ中なら「いま / 最大」（�
   assert.match(ui, /var carried = null; try \{ carried = JSON\.parse\(SRS\.getItem\('sr-battle-party-v1'\)\); \}/);
   assert.match(ui, /'<dl><dt class="hp">HP<\/dt><dd>' \+ hpNow\(u\) \+ '<\/dd>/);
 });
+
+test('ステータスの MP も、引きつぎ中なら「いま / 最大」', () => {
+  assert.ok(ui.includes("<dt class=\"m\">MP</dt><dd>' + mpNow(u) + '</dd>"));
+  assert.ok(ui.includes('var mpNow = function (u)'));
+});
