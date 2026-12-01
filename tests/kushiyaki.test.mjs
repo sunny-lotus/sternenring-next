@@ -175,8 +175,7 @@ test('屋台を開いたら、絵を全部（26枚）先に読む。その名前
 test('はじめの頁：串の絵のならび（背の低い画面では出さない）、聞き比べの札は右上（キーの案内に重ならない）', () => {
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(src.includes('<div class="kb-deco" aria-hidden="true">'));
-  assert.match(html, /@media \(max-height: 520px\) \{ #kushi \.kb-deco \{ display: none; \} \}/);
+  assert.ok(!src.includes('kb-deco') && !html.includes('kb-deco'), '串のかざりは、絵つきの手順に替えた（2026-12-02）');
   assert.match(html, /#kushi \.kb-ab \{ position: absolute; right: 12px; top: 10px;/);
 });
 
@@ -269,4 +268,10 @@ test('本棚の屋台の結果：オットーの言葉も顔つきの吹き出�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(src.includes('<div class="kb-says otto"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
   assert.ok(html.includes('#kushi .kb-says.otto .face {'));
+});
+
+test('本棚の屋台のはじめの頁も、文ではなく絵つきの手順（物語の説明の頁と同じ物）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.equal(src.split('${stepsHtml()}').length - 1, 2);
+  assert.ok(src.includes("if (scene === 'title') { box.innerHTML = briefCard(`") && !src.includes('金の印が出たら取って、たれか塩。注文どおりに'));
 });
