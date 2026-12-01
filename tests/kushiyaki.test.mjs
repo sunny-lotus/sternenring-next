@@ -104,7 +104,7 @@ test('コントローラー・矢印キーでも遊べる：矢印で印を動�
 
 test('屋台のはじめの頁に、コントローラー・キーの案内（指の画面では出さない）', () => {
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
-  assert.match(src, /<p class="kb-keys">十字（矢印）で選ぶ・A（Enter）で押す・B（Esc）でやめる<\/p>/);
+  assert.ok(src.includes('<p class="kb-keys">←→ でむずかしさ・A（Enter）ではじめる・B（Esc）で閉じる</p>'));
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /body\.touch-ui #kushi \.kb-keys \{ display: none; \}/);
 });
@@ -207,4 +207,17 @@ test('物語の中の流れ：ライオンの説明の頁 → ライオンと練
   for (const s of ["scene = inStory ? 'brief' : again ? 'ask' : 'title'", "if (inStory && story) { story = false; pracDone = true;", "if (G && inStory && !story) { G.elze = ELZE[k];", "G.over = 900; G.banner = 'そこまで！'", "banner: story ? '' : 'はじめ！'", 'data-k="sprac"', 'data-k="sreal"']) assert.ok(src.includes(s), s);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const r of ['#kushi .kb-steps {', '#kushi .kb-banner {', '#kushi .kb-elze {', 'body.calm #kushi .kb-banner, body.calm #kushi .kb-elze { animation: none; }']) assert.ok(html.includes(r), r);
+});
+
+test('むずかしさ：物語は やさしい だけ。あとからは3つから選べる。どのレベルも、はじめはゆっくりで、だんだん忙しくなる（サニー 2026-12-01）', async () => {
+  const { levelAt, LEVEL_NAME, specialOf } = await import('../src/ui/kushiyaki.js');
+  assert.deepEqual(Object.keys(LEVEL_NAME), ['easy', 'normal', 'hard']);
+  const e0 = levelAt('easy', 0), e1 = levelAt('easy', 40000), n0 = levelAt('normal', 0), n1 = levelAt('normal', 20000), n2 = levelAt('normal', 50000), h = levelAt('hard', 30000);
+  assert.equal(e0.slots, 1); assert.equal(e1.slots, 2); assert.equal(e1.two, 0); assert.equal(e1.rush + e1.big, 0); assert.ok(e1.cook < n0.cook && e1.wait > n2.wait, 'やさしい：ゆっくり焼けて、長く待ってくれる');
+  assert.ok(n0.slots < n1.slots && n0.two < n1.two && n1.two <= n2.two && n0.wait >= n1.wait && n1.wait >= n2.wait, 'ふつう：だんだん忙しく');
+  assert.equal(n0.rush + n0.big, 0, 'はじめは特別なお客さんが来ない');
+  assert.ok(h.cook > n2.cook && h.wait < n2.wait && h.two > n2.two);
+  assert.equal(specialOf(() => 0, 20000, false, e1), null); assert.equal(specialOf(() => 0.05, 20000, false, n1), 'rush');
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  for (const s of ["const level = () => (inStory || story ? 'easy' : pickLevel());", "if (!story && i >= L.slots) { G.spawn[i] = 1000; return; }", 'data-lv="${k}"']) assert.ok(src.includes(s), s);
 });

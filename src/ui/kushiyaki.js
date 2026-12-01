@@ -27,8 +27,24 @@ export const SFX_KEY = 'sr-mini-kushiyaki-sfx';
  * @param {() => number} rng @param {boolean} story 練習は1本ずつ
  * @returns {{ meat: string, flavor: string, n: number }}
  */
-export function makeOrder(rng, story) {
-  return { meat: MEATS[Math.floor(rng() * 3)], flavor: FLAVORS[Math.floor(rng() * 2)], n: story ? 1 : (rng() < 0.35 ? 2 : 1) };
+export function makeOrder(rng, story, two = 0.35) {
+  return { meat: MEATS[Math.floor(rng() * 3)], flavor: FLAVORS[Math.floor(rng() * 2)], n: story ? 1 : (rng() < two ? 2 : 1) };
+}
+
+/* むずかしさ（2026-12-01 サニー「初めてだと難しい、だんだん難しくして欲しい、それかものがたりでは簡単なやつだけであとから挑戦するのはレベルを選べたりしたらいいなあ」）：
+   物語の中の本番は「やさしい」だけ。本棚・オットーの再プレイは、やさしい／ふつう／むずかしい を選べる（はじめは やさしい）。どのレベルも、はじめはゆっくりで、時間がたつと少しずつ忙しくなる */
+export const LEVEL_KEY = 'sr-mini-kushiyaki-level';
+export const LEVEL_NAME = /** @type {Record<string, string>} */ ({ easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' });
+/**
+ * その時のむずかしさ。slots＝お客さんの席の数、two＝2本たのむ割合、wait＝待ってくれる長さ（ms）、rush・big＝特別なお客さんの割合、cook＝焼ける速さ（1秒あたり）、respawn＝渡したあと次の人が来るまで（ms）
+ * @param {string} level @param {number} t はじまってからの時間（ms）
+ */
+export function levelAt(level, t) {
+  if (level === 'easy') return { slots: t < 20000 ? 1 : 2, two: 0, wait: 30000, rush: 0, big: 0, cook: 0.2, respawn: 1500 };
+  if (level === 'hard') return { slots: 3, two: t < 10000 ? 0.3 : 0.5, wait: Math.max(10000, 18000 - t / 5), rush: t < 5000 ? 0 : 0.2, big: t < 5000 ? 0 : 0.15, cook: 0.3, respawn: 700 };
+  if (t < 15000) return { slots: 2, two: 0, wait: 26000, rush: 0, big: 0, cook: COOK_PER_SEC, respawn: 900 };
+  if (t < 35000) return { slots: 3, two: 0.25, wait: 22000, rush: 0.1, big: 0.07, cook: COOK_PER_SEC, respawn: 900 };
+  return { slots: 3, two: 0.35, wait: Math.max(14000, 24000 - t / 6), rush: 0.15, big: 0.1, cook: COOK_PER_SEC, respawn: 900 };
 }
 
 /**
@@ -37,10 +53,10 @@ export function makeOrder(rng, story) {
  * @param {() => number} rng @param {number} t はじまってからの時間（ミリ秒） @param {boolean} story
  * @returns {'rush'|'big'|null}
  */
-export function specialOf(rng, t, story) {
-  if (story || t < 8000) return null;
+export function specialOf(rng, t, story, rate = t < 8000 ? { rush: 0, big: 0 } : { rush: 0.15, big: 0.1 }) {
+  if (story || !(rate.rush + rate.big)) return null;
   const r = rng();
-  return r < 0.15 ? 'rush' : r < 0.25 ? 'big' : null;
+  return r < rate.rush ? 'rush' : r < rate.rush + rate.big ? 'big' : null;
 }
 export const SPECIAL = { rush: { name: '急ぎ', wait: 0.55, mul: 1.5 }, big: { name: '大口', n: 3, mul: 1 } };
 
@@ -147,7 +163,12 @@ export function createKushiyaki({ onDone, sound, store }) {
   const coach = (/** @type {keyof typeof COACH.lion} */ k) => 'ライオン「' + COACH.lion[k] + '」';
   const tutSeen = () => { try { return store?.getItem(TUT_KEY) === '1'; } catch { return false; } };
   /** @type {any} */ let G = null;
-  const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
+  /* むずかしさ：物語の本番は やさしい。ほかは選んだ物（覚えておく） */
+  const pickLevel = () => { try { const v = store?.getItem(LEVEL_KEY); return v && LEVEL_NAME[v] ? v : 'easy'; } catch { return 'easy'; } };
+  const level = () => (inStory || story ? 'easy' : pickLevel());
+  const bestKey = () => BEST_KEY + (level() === 'normal' ? '' : '-' + level());
+  const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
+  const levelRow = () => `<div class="kb-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
   /** 本番のエルゼの声かけ（物語の本番だけ） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 1500) => { if (G && inStory && !story) { G.elze = ELZE[k]; G.elzeT = ms; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
@@ -162,7 +183,9 @@ export function createKushiyaki({ onDone, sound, store }) {
   }
   function spawnCust(/** @type {number} */ i) {
     if (story && G.made >= G.goal) { G.spawn[i] = 99999; return; }
-    const o = makeOrder(rng, story), sp = specialOf(rng, G.t, story), w0 = story ? 0 : Math.max(14000, 24000 - G.t / 6);
+    const L = levelAt(level(), G.t);
+    if (!story && i >= L.slots) { G.spawn[i] = 1000; return; } /* まだ開いていない席（はじめは少ない席で、だんだん増える） */
+    const o = makeOrder(rng, story, L.two), sp = specialOf(rng, G.t, story, L), w0 = story ? 0 : L.wait;
     if (sp === 'big') o.n = SPECIAL.big.n;
     const wait = sp === 'rush' ? Math.round(w0 * SPECIAL.rush.wait) : w0;
     G.cust[i] = { ...o, wait, left: wait, sp, no: G.made }; G.made++;
@@ -177,7 +200,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) G.banner = ''; }
     if (G.elzeT > 0) { G.elzeT -= dt; if (G.elzeT <= 0) G.elze = ''; }
     if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
-    for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += COOK_PER_SEC * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
+    for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += levelAt(level(), G.t).cook * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
     sizzle(G.grill.some((/** @type {any} */ g) => g));
     if (G.limit) { const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); if (!G.lastSaid) { G.lastSaid = true; elze('last', 2000); } } }
     G.cust.forEach((/** @type {any} */ c, /** @type {number} */ i) => {
@@ -194,7 +217,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (inStory && story) { story = false; pracDone = true; box.classList.remove('story'); sizzle(false); sfx('end'); scene = 'brief'; draw(); return; } /* 物語の練習を終えたら、ライオンの説明の頁へもどる（次は本番へ） */
     if (tut) { tut = false; story = false; tutDone = true; box.classList.remove('story'); try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sizzle(false); sfx('end'); scene = 'title'; draw(); return; }
     scene = 'end';
-    { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ } }
+    { const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(bestKey(), String(G.score)); } catch { /* 記録できなくても遊べる */ } }
     sizzle(false); if (G.newBest) sfx('best'); draw();
   }
 
@@ -226,7 +249,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
     G.combo++; const pts = story ? 0 : Math.round(scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo) * (c.sp ? SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].mul : 1));
-    G.score += pts; G.served++; G.just += just; (G.sold = G.sold || []).push(...used.map((/** @type {any} */ h) => ({ meat: h.meat, cook: h.cook, flavor: h.flavor }))); if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
+    G.score += pts; G.served++; G.just += just; (G.sold = G.sold || []).push(...used.map((/** @type {any} */ h) => ({ meat: h.meat, cook: h.cook, flavor: h.flavor }))); if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1; G.cust[i] = null; G.spawn[i] = story ? 500 : levelAt(level(), G.t).respawn;
     G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (c.sp === 'rush' ? '　急ぎ×1.5' : c.sp === 'big' ? '　大口' : '') + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
     if (story) say(G.served >= G.goal ? '' : coach('next'), 99999); else { say('ナハト「はい、お待たせ」', 1200); elze(G.combo >= 3 ? 'combo' : just ? 'just' : 'serve'); }
     sfx(G.combo > 1 && !story ? 'combo' : 'serve');
@@ -236,8 +259,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
   const briefCard = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card kb-brief">${inner}</div></div>`; /* 説明の頁は横に広い札（4つの手順が1行にならぶ） */
   function draw() {
-    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p><div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
-    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><div class="kb-deco" aria-hidden="true">${['鶏', '豚', '牛'].map((m) => skewerImg(m, 0.85, m === '豚' ? '塩' : 'たれ')).join('')}</div><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p>${tutDone || !tutSeen() ? `<p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt="">「${tutDone ? 'これで準備ばっちり！ 本番は60秒で、たくさん渡すほど点が上がるよ。ときどき「急ぎ」や「大口」のお客さんも来るよ' : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}」</p>` : ''}<div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="kb-keys">十字（矢印）で選ぶ・A（Enter）で押す・B（Esc）でやめる</p><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p>${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><div class="kb-deco" aria-hidden="true">${['鶏', '豚', '牛'].map((m) => skewerImg(m, 0.85, m === '豚' ? '塩' : 'たれ')).join('')}</div><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p>${tutDone || !tutSeen() ? `<p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt="">「${tutDone ? 'これで準備ばっちり！ 本番は60秒で、たくさん渡すほど点が上がるよ。ときどき「急ぎ」や「大口」のお客さんも来るよ' : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}」</p>` : ''}${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="kb-keys">←→ でむずかしさ・A（Enter）ではじめる・B（Esc）で閉じる</p><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
     if (scene === 'brief') { /* ライオンの説明の頁（マリオパーティの説明の画面にならう：ルールを一言・手順・コツ。ここから練習も本番も） */
       box.innerHTML = briefCard(`<p class="kb-chap">串焼き屋の手伝い</p><h2>あそびかた</h2><p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt="">「${pracDone ? BRIEF.ready : BRIEF.hello}」</p>` +
         `<p class="kb-rest">${BRIEF.rule}</p><ol class="kb-steps">${BRIEF.steps.map((t, i) => `<li><b>${i + 1}</b>${[meatIcon('鶏'), skewerImg('鶏', 0.85, null), skewerImg('鶏', 0.85, 'たれ'), '<img class="kb-stepimg" src="' + ART + 'customer_regular_01.webp" alt="">'][i]}<span>${t}</span></li>`).join('')}</ol>` +
@@ -247,7 +270,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (scene === 'end') {
       box.innerHTML = inStory
         ? card(`<h2>串焼き屋の手伝い</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
-        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="kb-lvname">（${LEVEL_NAME[level()]}）</small></p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
     const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;
@@ -316,6 +339,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     e.preventDefault();
     const k = b.getAttribute('data-k');
     if (k === 'start') { tut = false; tutDone = false; story = false; box.classList.remove('story'); start(); return; }
+    if (b.hasAttribute('data-lv')) { try { store?.setItem(LEVEL_KEY, String(b.getAttribute('data-lv'))); } catch { /* 覚えられなくても遊べる */ } draw(); return; }
     if (k === 'tutquit') { leaveTut(); return; }
     if (k === 'sprac') { story = true; box.classList.add('story'); start(); return; } /* 物語：ライオンと練習 */
     if (k === 'sreal') { story = false; box.classList.remove('story'); start(); return; } /* 物語：本番（エルゼが声をかける） */
@@ -331,6 +355,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
+    if ((scene === 'title' || scene === 'ask') && (key === 'arrowleft' || key === 'arrowright')) { e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); try { store?.setItem(LEVEL_KEY, ks[Math.max(0, Math.min(ks.length - 1, n))]); } catch { /* 覚えられなくても遊べる */ } draw(); return; } /* ←→ でむずかしさ */
     if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'end' && inStory) close(); else if (scene === 'brief') { story = !pracDone; box.classList.toggle('story', story); start(); } else start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault(); if (G.over > 0) return;
     const arrow = /** @type {Record<string,string>} */ ({ arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down' })[key];
