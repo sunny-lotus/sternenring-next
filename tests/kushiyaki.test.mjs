@@ -251,3 +251,10 @@ test('エルゼの吹き出しと、お客さんの一言は重ならない：�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(src.includes(": G.elze ? '' : esc(G.say || '')}</p></div>`") && src.includes("G.combo = 0; if (G) G.elze = ''; sfx('miss'); return; }"));
 });
+
+test('物語の結果の頁は絵で：格のはしご（3段）・渡した串・エルゼの顔つきの吹き出し（2026-12-02）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('${rankLadder(G.score)}${soldRow()}<div class="kb-says"><span class="face"'));
+  assert.ok(!src.includes('<p><b>エルゼ</b>「${endSay(false)}」</p>'));
+  for (const k of ['#kushi .kb-ladder {', '#kushi .kb-says {']) assert.ok(html.includes(k), k);
+});

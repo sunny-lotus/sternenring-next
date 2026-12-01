@@ -218,6 +218,10 @@ export function createKushiyaki({ onDone, sound, store }) {
   }
   /** 練習を途中でやめて、はじめの頁へ */
   function leaveTut() { tut = false; story = false; box.classList.remove('story'); sizzle(false); scene = 'title'; draw(); }
+  /* 結果の頁を絵で（2026-12-02 サニー「テキストだけで見せられても情報はキャッチできない」）：
+     格は3段のはしご（見習い → 一人前 → 屋台の名人。いまの段までが光る）、渡した串をならべる、エルゼの言葉は顔つきの吹き出し */
+  const rankLadder = (/** @type {number} */ score) => { const n = score >= 5200 ? 3 : score >= 2700 ? 2 : 1; return `<ol class="kb-ladder" aria-label="${rankOf(score)}">${['見習い', '一人前', '屋台の名人'].map((t, i) => `<li class="${i + 1 < n ? 'got' : i + 1 === n ? 'now' : ''}">${t}</li>`).join('')}</ol>`; };
+  const soldRow = () => (G?.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : '';
   function finish() {
     if (inStory && story) { story = false; pracDone = true; box.classList.remove('story'); sizzle(false); sfx('end'); scene = 'brief'; draw(); return; } /* 物語の練習を終えたら、ライオンの説明の頁へもどる（次は本番へ） */
     if (tut) { tut = false; story = false; tutDone = true; box.classList.remove('story'); try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sizzle(false); sfx('end'); scene = 'title'; draw(); return; }
@@ -274,7 +278,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     }
     if (scene === 'end') {
       box.innerHTML = inStory
-        ? card(`<h2>串焼き屋の手伝い</h2><p class="kb-rank r${G.score >= 5200 ? 3 : G.score >= 2700 ? 2 : 1}">${rankOf(G.score)}</p><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
+        ? card(`<h2>串焼き屋の手伝い</h2>${rankLadder(G.score)}${soldRow()}<div class="kb-says"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${endSay(false)}</p></div><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
         : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 5200 ? 3 : G.score >= 2700 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="kb-lvname">（${LEVEL_NAME[level()]}）</small></p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
