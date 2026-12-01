@@ -91,3 +91,13 @@ test('焼く音：まだ読みかけで鳴らせなくても、串があるあ�
   s2(true); s2(false); ready = true;
   assert.equal(plays.length, 1, '先に閉じたら、読めたあとも鳴りださない（試すのはコマが進むときだけ）');
 });
+
+test('コントローラー・矢印キーでも遊べる：矢印で印を動かし、Enter（A）で押し、Escape（B）でやめる（練習ではやめない）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.match(src, /arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down'/);
+  assert.match(src, /else if \(key === 'enter' \|\| key === ' '\) \{ const b = playBtns\(\)\.find\(\(x\) => idOf\(x\) === cur\); if \(b\) act\(b\);/);
+  assert.match(src, /else if \(key === 'escape'\) \{ if \(!story\) \{ close\(\); return; \} \}/);
+  assert.match(src, /function act\(b\)/, '指・マウスと同じ働きを使う');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /#kushi \.kb-cur \{ outline: 3px solid #c9a34a;/);
+});

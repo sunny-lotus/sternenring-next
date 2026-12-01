@@ -196,6 +196,40 @@ export function createKushiyaki({ onDone, sound, store }) {
       `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（エルゼと一緒に）　${G.served}／${G.goal}</span>`}</div>` +
       `<div class="kb-grill">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
+    markCur();
+  }
+
+  /* コントローラー・矢印キーで遊ぶ（2026-12-01：コントローラーは矢印・Enter（A）・Escape（B）しか送らないので、遊ぶ場面で何もできなかった）。
+     矢印で、押せる物（客・焼き台・肉・手元・たれ／塩）のあいだを、向きにいちばん近い物へ動く。A で押す。印は矢印を使ってから出す（指で遊ぶときは出さない） */
+  let cur = '';
+  const idOf = (/** @type {Element} */ b) => { for (const a of ['meat', 'grill', 'flav', 'hand', 'cust']) if (b.hasAttribute('data-' + a)) return a + ':' + b.getAttribute('data-' + a); return ''; };
+  const playBtns = () => [.../** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('button'))].filter((b) => idOf(b) && b.getBoundingClientRect().width > 0);
+  function markCur() {
+    if (!cur || scene !== 'play') return;
+    const b = playBtns().find((x) => idOf(x) === cur); if (b) b.classList.add('kb-cur'); else cur = '';
+  }
+  function moveCur(/** @type {string} */ dir) {
+    const bs = playBtns(); if (!bs.length) return;
+    const now = bs.find((x) => idOf(x) === cur);
+    if (!now) { cur = idOf(bs.find((x) => x.hasAttribute('data-meat')) || bs[0]); return; }
+    const c = (/** @type {Element} */ e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const [x0, y0] = c(now), [vx, vy] = ({ left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] })[dir] || [0, 0];
+    let best = null, bestS = Infinity;
+    for (const b of bs) {
+      if (b === now) continue;
+      const [x, y] = c(b), along = (x - x0) * vx + (y - y0) * vy, side = Math.abs((x - x0) * vy) + Math.abs((y - y0) * vx);
+      if (along <= 4) continue;
+      const s = along + side * 2; if (s < bestS) { bestS = s; best = b; }
+    }
+    if (best) cur = idOf(best);
+  }
+  /** 押した物の働き（指・マウス・A ボタンで同じ） @param {Element} b */
+  function act(b) {
+    if (b.hasAttribute('data-meat')) putMeat(String(b.getAttribute('data-meat')));
+    else if (b.hasAttribute('data-grill')) takeGrill(Number(b.getAttribute('data-grill')));
+    else if (b.hasAttribute('data-flav')) season(String(b.getAttribute('data-flav')));
+    else if (b.hasAttribute('data-hand')) dropHand(Number(b.getAttribute('data-hand')));
+    else if (b.hasAttribute('data-cust')) serve(Number(b.getAttribute('data-cust')));
   }
 
   function loop(/** @type {number} */ now) {
@@ -204,7 +238,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     step(dt); if (scene === 'play') draw();
     raf = requestAnimationFrame(loop);
   }
-  function start() { newGame(); scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
+  function start() { newGame(); cur = ''; scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
 
   /* 押した瞬間に動かす（pointerdown）。毎フレーム描き直すので click だと押した場所が消えて届かないことがある */
   box.addEventListener('pointerdown', (e) => {
@@ -216,11 +250,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (k === 'end') { close(); return; }
     if (k === 'ab') { try { store?.setItem(SFX_KEY, setB() ? 'A' : 'B'); } catch { /* 切りかえられなくても遊べる */ } sfx('serve'); draw(); return; }
     if (scene !== 'play') return;
-    if (b.hasAttribute('data-meat')) putMeat(String(b.getAttribute('data-meat')));
-    else if (b.hasAttribute('data-grill')) takeGrill(Number(b.getAttribute('data-grill')));
-    else if (b.hasAttribute('data-flav')) season(String(b.getAttribute('data-flav')));
-    else if (b.hasAttribute('data-hand')) dropHand(Number(b.getAttribute('data-hand')));
-    else if (b.hasAttribute('data-cust')) serve(Number(b.getAttribute('data-cust')));
+    act(b);
     draw();
   });
   for (const ev of ['pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
@@ -229,7 +259,11 @@ export function createKushiyaki({ onDone, sound, store }) {
     const key = e.key.toLowerCase();
     if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'end' && story) close(); else start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault();
-    if (/^[1-3]$/.test(key)) putMeat(MEATS[Number(key) - 1]);
+    const arrow = /** @type {Record<string,string>} */ ({ arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down' })[key];
+    if (arrow) moveCur(arrow);
+    else if (key === 'enter' || key === ' ') { const b = playBtns().find((x) => idOf(x) === cur); if (b) act(b); else moveCur('right'); }
+    else if (key === 'escape') { if (!story) { close(); return; } } /* B：やめる（練習のときは、やめるボタンと同じく出さない） */
+    else if (/^[1-3]$/.test(key)) putMeat(MEATS[Number(key) - 1]);
     else if (key.length === 1 && 'qwer'.includes(key)) takeGrill('qwer'.indexOf(key));
     else if (key === 't') season('たれ'); else if (key === 's') season('塩');
     else if (key.length === 1 && 'zxc'.includes(key)) serve('zxc'.indexOf(key));
