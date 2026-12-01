@@ -1,0 +1,16 @@
+// 重ねて開く紙（手帳・本棚・会話の記録・本の謎）は、余白をふくめて画面に収める（2026-12-01：667×375 で手帳の紙が余白 30px ぶん画面からはみ出していた）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('max-height: 100% の紙は、みな box-sizing: border-box（余白を高さに入れる）', () => {
+  const rules = html.match(/#[a-z-]+ [^{]*\{[^}]*max-height: *100%[^}]*\}/g) || [];
+  assert.ok(rules.length >= 4, '紙の決まりを拾えている（' + rules.length + '）');
+  for (const r of rules) assert.match(r, /box-sizing: border-box/, r.slice(0, 60));
+});
+
+test('指で押す画面では、手帳のボタンも高さ44px', () => {
+  assert.match(html, /body\.touch-ui #notebook button \{ min-height: 44px; \}/);
+});
