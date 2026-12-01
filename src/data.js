@@ -6,11 +6,16 @@ import { readStyle } from './render/paper-math.js';
 /** @param {string} path */
 async function getJson(path) {
   const pre = /** @type {any} */ (globalThis).SR_PRE?.take(path); // index.html が先に読みはじめていれば、それを使う
-  if (pre) return pre;
+  if (pre) { try { return await pre; } catch { /* 先読みがしくじったら、下でもう一度読む */ } }
   // no-cache：毎回あたらしいかを確かめるが、変わっていなければ届いている物を使う（no-store だと毎回ぜんぶ取り直していた。2026-11-22 作者「まだ時間かかるなあ」）
-  const r = await fetch(path, { cache: 'no-cache' });
-  if (!r.ok) throw Error(`${path} を読めません (${r.status})`);
-  return r.json();
+  /* サーバーの一時的なしくじり（5xx・つながらない）は、少し待って2回まで読み直す（2026-12-01：公開の入れかえの途中に 503 が1つ返り、起動できなかった）。404 などはすぐ止める */
+  for (let i = 0; ; i++) {
+    let r = null;
+    try { r = await fetch(path, { cache: 'no-cache' }); } catch (e) { if (i >= 2) throw Error(`${path} を読めません（つながらない）`); }
+    if (r && r.ok) return r.json();
+    if (r && (r.status < 500 || i >= 2)) throw Error(`${path} を読めません (${r.status})`);
+    await new Promise((res) => setTimeout(res, 500 * (i + 1)));
+  }
 }
 
 /** @param {string} path */
