@@ -27,3 +27,7 @@ test('指で押す画面では、本棚と会話の記録の「閉じる」も44
 test('指で押す画面では、本の謎のヒント・閉じるも44px', () => {
   assert.match(html, /body\.touch-ui #bookpz button \{ min-height: 44px; \}/);
 });
+
+test('会話の窓（#msg）は余白をふくめて画面の幅に収まる（box-sizing: border-box）', () => {
+  assert.match(html, /#msg \{ position: fixed; left: 50%;[^}]*width: min\(720px, calc\(100% - 32px\)\); box-sizing: border-box;/);
+});
