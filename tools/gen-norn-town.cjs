@@ -148,7 +148,7 @@ const GATE_NOTE = 'map.norn.gate-permit', SOUTH_NOTE = 'map.norn.gate-south', RO
     const side = e.dir === 'left' || e.dir === 'right' ? [[e.x + (e.dir === 'left' ? 1 : -1), e.y - 1], [e.x + (e.dir === 'left' ? 1 : -1), e.y + (e.span || 1)]] : [[e.x - 1, e.y + (e.dir === 'up' ? 1 : -1)], [e.x + (e.span || 1), e.y + (e.dir === 'up' ? 1 : -1)]];
     for (const [x, y] of side) if (M.free(x, y, 1, 1)) M.put('mid', 'lamp', x, y, 1, 1, 3.8, 0.05);
   }
-  M.walkers.push({ id: 'sq-a', sprite: 'mob01', path: [[8, 13], [16, 13]], speed: 0.9 }, { id: 'sq-b', sprite: 'mob02', path: [[24, 17], [34, 17]], speed: 1 }, { id: 'sq-c', sprite: 'mob03', path: [[14, 11], [14, 21]], speed: 0.8, wait: 1800 }, { id: 'sq-d', sprite: 'mob04', path: [[27, 12], [27, 18]], speed: 1.1 });
+  M.walkers.push({ id: 'sq-a', sprite: 'mob01', path: [[8, 13], [16, 13]], speed: 0.9 }, { id: 'sq-b', sprite: 'mob02', path: [[24, 17], [32, 17]] /* 34 だと家の正面に入りこんだ。2026-12-01 */, speed: 1 }, { id: 'sq-c', sprite: 'mob03', path: [[14, 11], [14, 21]], speed: 0.8, wait: 1800 }, { id: 'sq-d', sprite: 'mob04', path: [[27, 12], [27, 18]], speed: 1.1 });
   finish(M, { x: 20, y: 18, dir: 'up' });
 }
 // ---------- 商店通り・東門（東門が町の主な入口。門寄りに旅支度・荷物、広場寄りに食べ物・日用品の案） ----------

@@ -53,3 +53,33 @@ test('話せる人・調べる物・踏む出来事に、歩いて届く', () =>
   assert.deepEqual(bad, []);
   assert.ok(checked > 300, '拾えている（' + checked + '）');
 });
+
+test('見えている敵（encounters）に、歩いてぶつかりに行ける', () => {
+  const bad = []; let n = 0;
+  for (const m of Object.values(maps)) {
+    const { seen } = reachOf(m);
+    for (const e of m.encounters || []) { n++; if (!N4.some(([dx, dy]) => seen.has((e.x + dx) + ',' + (e.y + dy)))) bad.push(`${m.id}：敵 ${e.id}（${e.x},${e.y}）`); }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(n >= 1, '敵を拾えている（' + n + '）');
+});
+
+test('歩く町の人（walkers）の道は、みな通れるマスの上（まっすぐ進む区間ごと）', () => {
+  const bad = []; let n = 0;
+  for (const m of Object.values(maps)) {
+    const q = mapQuery(m, collision);
+    for (const w of m.walkers || []) {
+      const path = w.path || []; n++;
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [x0, y0] = path[i], [x1, y1] = path[i + 1], sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);
+        for (let x = x0, y = y0; ; x += sx, y += sy) {
+          if (!q.passable(Math.round(x), Math.round(y))) { bad.push(`${m.id}：${w.id} の道（${Math.round(x)},${Math.round(y)}）`); break; }
+          if (x === x1 && y === y1) break;
+          if ((sx && sy) || (!sx && !sy)) break; /* ななめ・同じ点は、端だけ見る */
+        }
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(n >= 20, '歩く人を拾えている（' + n + '）');
+});

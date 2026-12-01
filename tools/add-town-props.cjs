@@ -71,7 +71,7 @@ const WALKERS = {
   ],
   'norn-plaza': [
     { id: 'pl-a', sprite: 'mob01', path: [[6, 11], [30, 11]], speed: 1 }, { id: 'pl-b', sprite: 'mob02', path: [[48, 10], [24, 10]], speed: 0.9 },
-    { id: 'pl-c', sprite: 'mob03', path: [[5, 6], [5, 12], [12, 12]], speed: 1.5, wait: 500 }, { id: 'pl-d', sprite: 'mob04', path: [[12, 30], [12, 16]], speed: 0.8, wait: 2000 },
+    { id: 'pl-c', sprite: 'mob03', path: [[6, 6], [6, 12], [12, 12]] /* x=5 は屋台を通りぬけていた。2026-12-01 */, speed: 1.5, wait: 500 }, { id: 'pl-d', sprite: 'mob04', path: [[12, 30], [12, 16]], speed: 0.8, wait: 2000 },
     { id: 'pl-e', sprite: 'mob02', path: [[38, 30], [38, 15]], speed: 1 },
   ],
 };
