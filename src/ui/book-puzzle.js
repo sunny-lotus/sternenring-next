@@ -96,6 +96,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   /** @type {Record<string, any>} */ let built = {};
   /** 組み立て台：矢印キー・コントローラーの十字で選んでいる段（-1＝キーをまだ使っていない。使ってから印を出す。指の時は出さない） */ let bRow = -1;
   /** 「？」の印を消す時計 @type {any} */ let askT = 0;
+  /** まだ話を聞いていない人がいたら、その人の頭の上に「？」を3秒ほど出す */
+  function askWho() { if (!cur || bookState(cur, F()).heard.length >= cur.witnesses.length) return; box.classList.add('bp-askwho'); clearTimeout(askT); askT = setTimeout(() => box.classList.remove('bp-askwho'), 3200); }
   /** いま吹き出しを出している人（talkBubbles の本。ほかの人をさわると入れかわる） @type {string|null} */ let spoke = null;
   const builtObj = () => (cur?.build && cur.build.parts.every((/** @type {any} */ p) => built[p.id] !== undefined) ? cur.objects.find((/** @type {any} */ o) => cur.build.parts.every((/** @type {any} */ p) => o[p.id] === built[p.id])) : null);
   /** @param {boolean} solved */
@@ -195,10 +197,10 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); } /* 係の人も、どの本でも吹き出しで（2026-12-02。前は本棚の本だけ右の頁の字に出していた。はじめの言葉は右の頁の上にいつも出ている） */
     else if (key) { sel = key; say = ''; seen = null; spoke = null; draw(); }
     else if (t.closest('[data-part]')) { const g = /** @type {Element} */ (t.closest('[data-part]')), pid = String(g.getAttribute('data-part')), raw = String(g.getAttribute('data-v')), opt = cur.build.parts.find((/** @type {any} */ p) => p.id === pid)?.options.find((/** @type {any} */ o) => String(o.v) === raw); if (opt) { built[pid] = opt.v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; draw(); } } /* 部品を選ぶ：そろったら、できた荷袋が答えの候補（sel）になる */
-    else if (bp === 'hint') { hint++; say = ''; /* ライオンは一度に1つだけ話す（返事とヒントを重ねない） */ draw(); }
+    else if (bp === 'hint') { hint++; say = ''; /* ライオンは一度に1つだけ話す（返事とヒントを重ねない） */ askWho(); /* ヒントを見た時も、まだ聞いていない人に「？」（2026-12-02） */ draw(); }
     else if (bp === 'close') close();
     else if (bp === 'again') { built = {}; applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
-    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}), ...(r.guessed ? Object.assign({}, ...Object.entries(cur.alsoSet || {}).filter(([k]) => k.startsWith('heard.')).map(([, v]) => v)) : {}) } }); onChange(); say = ''; } /* 当たり（話がそろう前に正解）でも、物語は先へ進めるよう旗をそろえる */ else { say = r.say || ''; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); if (bookState(cur, F()).heard.length < cur.witnesses.length) { box.classList.add('bp-askwho'); clearTimeout(askT); askT = setTimeout(() => box.classList.remove('bp-askwho'), 3200); } /* ちがう時：選んだ物（絵の中の物・組み立てた物）が小さく横にゆれる。字を読む前に「ちがった」が分かる（2026-12-02） */ } draw(); }
+    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}), ...(r.guessed ? Object.assign({}, ...Object.entries(cur.alsoSet || {}).filter(([k]) => k.startsWith('heard.')).map(([, v]) => v)) : {}) } }); onChange(); say = ''; } /* 当たり（話がそろう前に正解）でも、物語は先へ進めるよう旗をそろえる */ else { say = r.say || ''; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); askWho(); /* ちがう時：選んだ物（絵の中の物・組み立てた物）が小さく横にゆれる。字を読む前に「ちがった」が分かる（2026-12-02） */ } draw(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる

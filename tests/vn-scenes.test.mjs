@@ -260,7 +260,7 @@ test('会話のあとに本・手帳を開く時、開くまでのあいだは�
 
 test('ミステリーページ：足りない返事の時、まだ聞いていない人の頭の上に「？」が出る', () => {
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<g class="bp-q" aria-hidden="true">') && ui.includes("box.classList.add('bp-askwho');"));
+  assert.ok(ui.includes('<g class="bp-q" aria-hidden="true">') && ui.includes("box.classList.add('bp-askwho');") && ui.includes('function askWho()') && ui.includes("askWho(); /* ヒントを見た時も"));
   assert.ok(html.includes('#bookpz.bp-askwho .bp-q {') && html.includes('#bookpz .bp-q { opacity: 0;'));
 });
 
