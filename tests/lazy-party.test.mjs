@@ -23,3 +23,12 @@ test('起動の決め方：仲間に入っていない人だけあとに回し�
   assert.match(main, /loadGameData\(\{ day, charaArt, later \}\)/);
   assert.match(data, /laterPeople\.has\(n\?\.sprite\)/, '地図にいる（宿の部屋など）ときは、入る前に読む');
 });
+
+test('話の途中で仲間に入ったら（旗が変わったら）、その場で隊列を組み直す', () => {
+  assert.match(main, /onRecordChange: \(\) => \{ saver\.schedule\(\); onJoinCheck\(\); \}/);
+  assert.match(main, /onJoinCheck = \(\) => \{ const s = joinedIds\(\)\.join\(\); if \(s === joinedSig\) return; joinedSig = s; onPartyMode\?\.\(\); \}/);
+  const field = readFileSync(new URL('../src/core/field.js', import.meta.url), 'utf8');
+  const sets = field.split('\n').filter((l) => /applyEffects\((data\.)?rec(ord)?,/.test(l)).length;
+  const calls = (field.match(/data\.onRecordChange\?\.\(\)/g) || []).length;
+  assert.ok(sets >= 3 && calls >= sets, `旗を書く所（${sets}）のあとに、みな知らせがある（${calls}）`);
+});

@@ -82,7 +82,8 @@ async function boot() {
     return next ? '手記：' + stepGoal(next, flags) : null;
   };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => saver.schedule(), flagNote });
+  /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const bookList = (await booksP).books || [];
@@ -716,6 +717,9 @@ async function boot() {
   // 前は保存した並びが無いと台帳の2人だけだった。仲間に入る時期を作るときに、仲間になった人だけに変える）
   applyFormation(formationOf(record) ?? ['nacht', 'volt', 'flare', 'serena', 'licht']);
   onPartyMode = () => applyFormation(formationOf(record) ?? ['nacht', 'volt', 'flare', 'serena', 'licht']);
+  /* 話の途中で仲間に入ったら（旗 join.<id>）、その場で隊列に加える。絵はあとから読む人なので、読み終えてから並ぶ（2026-12-01） */
+  let joinedSig = joinedIds().join();
+  onJoinCheck = () => { const s = joinedIds().join(); if (s === joinedSig) return; joinedSig = s; onPartyMode?.(); };
   /** @type {HTMLElement | null} */
   let statusUi = null;
   // 本のページをめくるように開く・閉じる（2026-11-22 作者「本をめくるみたいな演出を入れてほしい、メニューでも」）
