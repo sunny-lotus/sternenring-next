@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 // 本棚のミニゲーム帳（2026-12-01）：屋台の絵を小さく出し、いちばんの記録には結果の頁と同じ格のはんこ。まだ遊んでいなければ「まだ記録なし」
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,4 +26,11 @@ test('格の目安は結果の頁（rankOf）とそろっている', async () =>
 test('本棚のミニゲームの行：格の札のとなりに、3つのひし形で段を見せる（上の段があるのが絵で分かる）', () => {
   const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(shelf.includes('<i class="sh-pips" aria-hidden="true">') && html.includes('#shelf .sh-pips i.on {'));
+});
+
+test('本棚の短編の行にも小さい絵（その話の絵の1枚目）', () => {
+  const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
+  assert.ok(shelf.includes("const img = c.thumb || Object.values(c.images || {})[0] || '';"));
+  const c = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((x) => x.id === 'lantern');
+  assert.ok(existsSync(new URL('../' + Object.values(c.images)[0], import.meta.url)));
 });
