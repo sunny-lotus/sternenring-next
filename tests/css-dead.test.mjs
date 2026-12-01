@@ -19,3 +19,11 @@ test('まだ使う連携技の顔（lk-f）は残っている', () => {
 test('見た目の決まりの { と } の数がそろっている（消しかたで壊していない）', () => {
   assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length);
 });
+
+test('使われなくなったプログラム（前の浮くスティック bindFloatStick・hasFlag）が戻っていない', () => {
+  const controls = readFileSync(new URL('../src/ui/controls.js', import.meta.url), 'utf8');
+  const record = readFileSync(new URL('../src/core/record.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(controls, /bindFloatStick/);
+  assert.doesNotMatch(record, /export const hasFlag/);
+  assert.match(controls, /export function bindTouchGestures/, '今の指の操作は残っている');
+});

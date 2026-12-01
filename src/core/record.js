@@ -147,8 +147,6 @@ export function formationOf(rec) {
   return Array.isArray(f) && f.length && f.every((x) => MEMBERS.includes(x)) ? f : null;
 }
 
-/** @param {AdventureRecord} rec @param {string} flag */
-export const hasFlag = (rec, flag) => !!rec.flags[flag];
 
 /**
  * 出来事の結果をまとめて記録に書く（マップの出来事の pages[].set・give から）。
