@@ -138,7 +138,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   /* 吹き出し（cur.talkBubbles。2026-12-02 サニー「それぞれをタップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えてその人のセリフが見えるみたいにして欲しい」）：
      さわった人の言葉を、絵の中のその人から出る吹き出しで見せる。一度に一人だけ。右の頁には証言をならべない（開いた時に、前に聞いた話がはじめから出ない） */
   function talkBubble() {
-    if (!cur?.talkBubbles || !cur.scene || !spoke) return '';
+    if (!cur?.scene || !spoke) return ''; /* 2026-12-02：本棚の本でも、さわった人から吹き出しが出る（聞いた話の表は右の頁に残る。talkBubbles の本は表を出さない） */
     const S = cur.scene, r = S.people[spoke]; if (!r) return '';
     const w = spoke === 'keeper' ? { who: cur.opening.who, text: cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
     const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.7) / S.h * 100; /* その人の胸のあたりから下へ。顔はかくさない（2026-12-02 絵の下はしに合わせて上へのばす形も試したが、顔がかくれて、だれの言葉か分からなくなったのでやめた） */

@@ -145,7 +145,7 @@ test('ミステリーページ「エルゼはどこへ」：証言は、さわ�
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
   assert.equal(b.talkBubbles, true);
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const s of ['function talkBubble()', "if (!cur?.talkBubbles || !cur.scene || !spoke) return '';", 'spoke = who; draw(); }', "+ (cur.talkBubbles ? `<p class=\"bp-rest\">", '<div class="bp-scenewrap">${scene()}${talkBubble()}</div>']) assert.ok(ui.includes(s), s);
+  for (const s of ['function talkBubble()', "if (!cur?.scene || !spoke) return '';", 'spoke = who; draw(); }', "+ (cur.talkBubbles ? `<p class=\"bp-rest\">", '<div class="bp-scenewrap">${scene()}${talkBubble()}</div>']) assert.ok(ui.includes(s), s);
   for (const r of ['#bookpz .bp-talk {', '#bookpz .bp-talk::before {', 'body.calm #bookpz .bp-talk { animation: none; }']) assert.ok(html.includes(r), r);
 });
 
@@ -177,4 +177,9 @@ test('ミステリーページの吹き出し：名前はふちに乗せた札�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(html.includes('#bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em;'));
   assert.ok(ui.includes('top = (r[1] + r[3] * 0.7) / S.h * 100;') && !ui.includes('style="bottom:'));
+});
+
+test('本棚のミステリーページでも、さわった人から吹き出しが出る（表は残る）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("if (!cur?.scene || !spoke) return '';") && !ui.includes("if (!cur?.talkBubbles || !cur.scene || !spoke)"));
 });
