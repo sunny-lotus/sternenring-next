@@ -189,3 +189,12 @@ test('結果の格（オットーのひとことと同じ目安）と、渡し�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#kushi .kb-sold { display: flex; flex-wrap: nowrap;/); /* 折り返さない（片寄らない） */
 });
+
+test('結果の数（渡したお客さん・ちょうど・焦がした）は項目ごとに折り返す。言葉のまん中で切れない（2026-12-01 PC で「焦がした／串1本」と切れていた）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('<p class="kb-rest kb-stats"><span>渡したお客さん'));
+  assert.ok(src.includes('<span>ちょうど焼けた串 ${G.just}本</span>'));
+  assert.ok(src.includes('<span>焦がした串 ${G.burnt}本</span>'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#kushi .kb-stats span { display: inline-block; white-space: nowrap;'));
+});
