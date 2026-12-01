@@ -159,3 +159,8 @@ test('PC の大きさで見て直した所（2026-12-02）：三人ならぶ時�
   assert.ok(html.includes('#novel.vn.trio .seat[data-side="left"] { margin-right: max(0px, calc(34vw - 56.67vh)); }') && html.includes('#novel.vn.trio .seat[data-side="right"] { margin-left: max(0px, calc(34vw - 56.67vh)); }'));
   assert.ok(html.includes("font: clamp(14px, 1.45vw, 22px)/1.65 'Klee One'") && /#bookpz \.bp-list small \{[^}]*font-size: \.89em/.test(html));
 });
+
+test('物語のミステリーページ：解けたあとのボタンは「つづきへ」（押すと物語の続きへ。読んだあとに開き直した時は「本を閉じる」）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'"));
+});
