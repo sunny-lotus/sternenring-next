@@ -98,15 +98,16 @@ test('物語の本は本棚・手記の本の一覧に出さない。作りは�
   assert.ok(ui.includes('function bagSvg(') && ui.includes("S.objects[o.id]?.svg ? objSvg(") && ui.includes("cur.alsoSet?.['heard.' + who]"));
 });
 
-test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベルの場面の行に actor と顔があり、絵が台帳にある。まん中の席に出る。オットー・ルッツは絵柄の直し待ちで付けない', () => {
+test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベルの場面の行に actor と顔があり、絵が台帳にある。まん中の席に出る。オットー・ルッツは絵柄を直した v02', () => {
   const A = JSON.parse(readFileSync(new URL('../data/assets.json', import.meta.url), 'utf8')).assets;
   for (const id of ['elze', 'helga']) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)), id); for (const f of Object.values(p.faces)) assert.ok(existsSync(new URL('../' + f.file, import.meta.url)), f.file); }
-  assert.ok(!A.some((a) => a.id === 'portrait.otto' || a.id === 'portrait.lutz'));
+  for (const id of ['otto', 'lutz']) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)) && p.sourceArt.includes('v02_絵柄調整'), id + '：絵柄を直した v02 を使う'); }
   const ls = resolveTalk(D.lines['story.norn.1-3'], { party: ['nacht', 'volt'] });
   const el = ls.filter((l) => l.who === 'エルゼ'); assert.ok(el.length >= 5 && el.every((l) => l.actor === 'elze'));
   assert.equal(el.find((l) => l.text === 'あつっ').face, 'surprise'); assert.ok(el.filter((l) => l.face === 'smile').length <= 2, '笑いっぱなしにしない');
   assert.ok(resolveTalk(D.lines['story.norn.3-alley'], { party: ['nacht', 'volt'] }).filter((l) => l.who === 'ヘルガ').every((l) => l.actor === 'helga' && l.face === 'troubled'));
-  assert.ok(!ls.some((l) => l.who === 'オットー' && l.actor));
+  const ot = ls.filter((l) => l.who === 'オットー'); assert.ok(ot.length >= 5 && ot.every((l) => l.actor === 'otto')); assert.ok(ot.filter((l) => l.face === 'smile').length <= 2);
+  assert.equal(resolveTalk(D.lines['story.norn.6c-7'], { party: ['nacht', 'volt'] }).find((l) => l.text === '俺も行く').face, 'serious');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(main.includes("filter((id) => order.includes(id) && portraitOf(id))") && main.includes("npcOn = a; novel.classList.add('trio');"));
   assert.ok(html.includes('<div class="seat npc empty" data-side="center">') && html.includes('#novel.vn .seat.npc { display: block;'));

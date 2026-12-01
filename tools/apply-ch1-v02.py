@@ -791,9 +791,10 @@ for nid, dlg, w in (('life-st-merchant', 'story.norn.6m', 'w1'), ('life-st-woman
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('ch1 book ok')
 # 町の人の立ち絵（2026-12-01 美術室 ART-CH1-NOVEL-20261201 のエルゼ4表情・ヘルガ2表情。tools/add-ch1-npc-portraits.py）：ノベルの場面（bg のある場面）のエルゼ・ヘルガの行に actor と顔。
-#  顔は落ち着いた顔をふつうに（笑いっぱなしにしない）。オットー・ルッツは絵柄の直し（v02）待ちなので付けない
+#  顔は落ち着いた顔をふつうに（笑いっぱなしにしない）
 D = json.load(open(dp, encoding='utf-8'))
 ELZE_FACE = {'座って食べる？': 'smile', '助かった。今日は': 'smile', 'あつっ': 'surprise'}
+OTTO_FACE = {'ほらな。': 'smile', '二人とも、ありがとな': 'smile', 'エルゼを見なかったか': 'troubled', '盆を置きに行ったきり': 'troubled', '……うちの盆だ': 'troubled', '俺も行く': 'serious', '……分かった。': 'troubled', '頼む。エルゼを': 'serious'}
 for k, v in D['lines'].items():
     ls = v.get('lines') if isinstance(v, dict) else None
     if not ls or not any(isinstance(l, dict) and l.get('bg') for l in ls): continue
@@ -801,5 +802,8 @@ for k, v in D['lines'].items():
         if not isinstance(l, dict): continue
         if l.get('who') == 'エルゼ': l['actor'] = 'elze'; l['face'] = next((f for t, f in ELZE_FACE.items() if l['text'].startswith(t)), 'normal')
         if l.get('who') == 'ヘルガ': l['actor'] = 'helga'; l['face'] = 'troubled'
+        # オットー・ルッツ（2026-12-01 美術室の v02 絵柄調整が届いた）。オットーは ふつうが基本。エルゼをさがす所は心配、託す所は真剣、はじめの軽口とお礼で笑う
+        if l.get('who') == 'オットー': l['actor'] = 'otto'; l['face'] = next((f for t, f in OTTO_FACE.items() if l['text'].startswith(t)), 'normal')
+        if l.get('who') == 'ルッツ': l['actor'] = 'lutz'; l['face'] = 'troubled'
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('npc portraits ok')

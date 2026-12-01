@@ -7064,34 +7064,34 @@
         "smile": {
           "file": "assets/portraits/elze/face_smile.png",
           "rect": [
-            315,
-            172,
-            146,
-            109
+            348,
+            176,
+            93,
+            86
           ],
-          "sha256": "f06aa42117cfa9d00543462515cf7691cff6acda7890863007166e9b22755710",
+          "sha256": "cefdee22e5a3b6137ef57be9e4016ac811f10042244a735c6902c6bb31981a9e",
           "from": "elze_poseA_smile.png"
         },
         "surprise": {
           "file": "assets/portraits/elze/face_surprise.png",
           "rect": [
-            315,
-            172,
-            146,
-            109
+            348,
+            176,
+            93,
+            86
           ],
-          "sha256": "a01b5a2b79cde8bf2c9208f88626afab0c2c6a8f6ee63468a8497aa4fd7aa500",
+          "sha256": "2ea4fc5dd3a300ac89d45bddac6b6345cfab8d4bcfb7047f3b71463c0dfbdcde",
           "from": "elze_poseA_surprise.png"
         },
         "troubled": {
           "file": "assets/portraits/elze/face_troubled.png",
           "rect": [
-            315,
-            172,
-            146,
-            109
+            348,
+            176,
+            93,
+            86
           ],
-          "sha256": "a094015bea792f97a9858bb79da139f7cf143f00bcec30055b13de40c50f7a10",
+          "sha256": "33673f2a61c5fbb3e36a94b61beabadcc576d316567ae7565dc8bb2197c40a78",
           "from": "elze_poseA_afraid.png"
         }
       },
@@ -7100,7 +7100,7 @@
       "npc": "story-helper",
       "name": "エルゼ",
       "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
-      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、manifest の faceRect を切り出し）",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
       "sourceArt": "pixel/元絵/第1章ノベル_v01/elze_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
       "sha256": "c76fec31134a6bb4dcff92386db4068de7c542f44b12abb210a1b71f2af60fca"
     },
@@ -7117,12 +7117,12 @@
         "troubled": {
           "file": "assets/portraits/helga/face_troubled.png",
           "rect": [
-            308,
-            188,
-            146,
-            109
+            333,
+            197,
+            86,
+            79
           ],
-          "sha256": "40db6af6ed84d23de496f6ca41605b0afa07a3ecd5b48cd84154a96c5831a049",
+          "sha256": "995cfb33d7c28f80a9cbb6d48ba1ddbd45b740035ab139a406c24fd99dc3ba3b",
           "from": "helga_poseA_worried.png"
         }
       },
@@ -7131,9 +7131,93 @@
       "npc": "life-st-woman",
       "name": "ヘルガ",
       "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
-      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、manifest の faceRect を切り出し）",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
       "sourceArt": "pixel/元絵/第1章ノベル_v01/helga_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
       "sha256": "f6ae7374d7267a96710299be10396067654654a56ecd62c055c0c5fd21516f76"
+    },
+    {
+      "id": "portrait.otto",
+      "kind": "portrait",
+      "path": null,
+      "body": "assets/portraits/otto/body.png",
+      "size": [
+        768,
+        1152
+      ],
+      "faces": {
+        "smile": {
+          "file": "assets/portraits/otto/face_smile.png",
+          "rect": [
+            331,
+            92,
+            107,
+            91
+          ],
+          "sha256": "8fa21676d6bd051e9a974d60492febbf496c3c2b351ca8bfe6452eb0f73130b8",
+          "from": "otto_poseA_smile.png"
+        },
+        "troubled": {
+          "file": "assets/portraits/otto/face_troubled.png",
+          "rect": [
+            331,
+            92,
+            107,
+            91
+          ],
+          "sha256": "49b5e4e4c7df0f1fadc88b5aa485d226766af237ec43c6d73e9b4d7a5d345522",
+          "from": "otto_poseA_worried.png"
+        },
+        "serious": {
+          "file": "assets/portraits/otto/face_serious.png",
+          "rect": [
+            331,
+            92,
+            107,
+            91
+          ],
+          "sha256": "cdfc0926bf66d842f173d410ebf79df0bb5367cf591968f6cc9c6399916b79c9",
+          "from": "otto_poseA_serious.png"
+        }
+      },
+      "noFlip": true,
+      "status": "provisional",
+      "npc": "story-otto",
+      "name": "オットー",
+      "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
+      "sourceArt": "pixel/元絵/第1章ノベル_v02_絵柄調整/otto_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
+      "sha256": "4e7ed36e3164fbcbe9db522e06363330a96f26a684f6432f2686a934da2ce7c1"
+    },
+    {
+      "id": "portrait.lutz",
+      "kind": "portrait",
+      "path": null,
+      "body": "assets/portraits/lutz/body.png",
+      "size": [
+        768,
+        1152
+      ],
+      "faces": {
+        "troubled": {
+          "file": "assets/portraits/lutz/face_troubled.png",
+          "rect": [
+            329,
+            106,
+            111,
+            100
+          ],
+          "sha256": "967ddf6dddd7a587d63967674b686abb320620c6ee2b19825cc64c82ca009fe2",
+          "from": "lutz_poseA_troubled.png"
+        }
+      },
+      "noFlip": true,
+      "status": "provisional",
+      "npc": "life-st-merchant",
+      "name": "ルッツ",
+      "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
+      "sourceArt": "pixel/元絵/第1章ノベル_v02_絵柄調整/lutz_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
+      "sha256": "a569a8f44f81f6901938a12a505aca8a907b40f21eea1785a7664db9a55bdeb4"
     }
   ],
   "party": [
