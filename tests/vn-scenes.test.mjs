@@ -221,3 +221,9 @@ test('ミステリーページ：ちがう時は、選んだ物が小さくゆ�
   assert.ok(ui.includes("box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600);"));
   assert.ok(html.includes('@keyframes bp-miss {') && html.includes('body.calm #bookpz.bp-miss * { animation: none !important; }'));
 });
+
+test('ミステリーページ：物の特徴の「はい／いいえ」は、色と形の札', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<em class="bp-yn y">はい</em>') && ui.includes('<em class="bp-yn n">いいえ</em>'));
+  for (const k of ['#bookpz .bp-yn.y {', '#bookpz .bp-yn.n {']) assert.ok(html.includes(k), k);
+});
