@@ -28,7 +28,7 @@ export function fits(b, obj, clue) { const t = b.traits[clue]; return !!t && obj
  * @param {Book} b @param {any} obj
  */
 export function matchesAnswer(b, obj) {
-  const miss = b.answer.requiredClues.filter((c) => !fits(b, obj, c)).length;
+  const miss = b.answer.requiredClues.filter((c) => b.traits[c] && !fits(b, obj, c)).length; // 特徴を持たない手掛かり（物語の本の盆：聞くことだけが要る）は、物の見分けに使わない
   return b.answer.mode === 'oneWrong' ? miss === 1 : miss === 0;
 }
 

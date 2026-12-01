@@ -118,13 +118,13 @@ test('屋台の音の聞き比べボタン（音：A/B）は、公開ページ�
 test('ライオンと練習（2026-12-01 サニー「らいおんの説明かチュートリアル簡単なのあるといいかな」）：はじめの頁にボタン、案内はライオン、終えたらはじめの頁へ', async () => {
   const { COACH, TUT_KEY } = await import('../src/ui/kushiyaki.js');
   assert.equal(TUT_KEY, 'sr-mini-kushiyaki-tut');
-  for (const k of ['start', 'grill', 'took', 'season', 'next']) { assert.ok(COACH.lion[k] && COACH.else[k], k); }
+  for (const k of ['start', 'grill', 'took', 'season', 'next']) { assert.ok(COACH.lion[k], k); }
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.match(src, /data-k="tut">ライオンと練習<\/button>/);
   const fin = src.slice(src.indexOf('function finish()'), src.indexOf("scene = 'end';", src.indexOf('function finish()')));
   assert.ok(fin.includes('if (tut) { tut = false; story = false; tutDone = true;') && fin.includes("store?.setItem(TUT_KEY, '1')") && fin.includes("scene = 'title'; draw(); return;"), '練習を終えたら、覚えて、はじめの頁へ');
   assert.match(src, /assets\/ui\/guide\/lion_face\.webp/);
-  assert.ok(COACH.else.start === '肉を選んで、焼き台にのせてみて', '物語の中のエルゼの言葉は前と同じ');
+  assert.ok(!COACH.else, '物語の中の練習もライオンが教える（2026-12-01 サニー「ライオンは串焼きのミニゲームでチュートリアルとして出てくるように」）');
 });
 
 test('特別なお客さん（2026-12-01 サニー「もう少し楽しみたい」）：本番だけ、8秒たってから、急ぎ約15%・大口約10%', async () => {

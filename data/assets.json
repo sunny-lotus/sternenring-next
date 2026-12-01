@@ -7050,6 +7050,90 @@
       "npc50": true,
       "source": "Claude の自動ドット化（2026-11-29 サニー「勝手にやっといて」、pixel/npc50/night-town-village-01-chibi・-sit、道具 walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術・演出室 ART-NPC-50-ANIMATION-20261126",
       "art": "assets/characters/night-town-village-01/art-sit.webp"
+    },
+    {
+      "id": "portrait.elze",
+      "kind": "portrait",
+      "path": null,
+      "body": "assets/portraits/elze/body.png",
+      "size": [
+        768,
+        1152
+      ],
+      "faces": {
+        "smile": {
+          "file": "assets/portraits/elze/face_smile.png",
+          "rect": [
+            315,
+            172,
+            146,
+            109
+          ],
+          "sha256": "f06aa42117cfa9d00543462515cf7691cff6acda7890863007166e9b22755710",
+          "from": "elze_poseA_smile.png"
+        },
+        "surprise": {
+          "file": "assets/portraits/elze/face_surprise.png",
+          "rect": [
+            315,
+            172,
+            146,
+            109
+          ],
+          "sha256": "a01b5a2b79cde8bf2c9208f88626afab0c2c6a8f6ee63468a8497aa4fd7aa500",
+          "from": "elze_poseA_surprise.png"
+        },
+        "troubled": {
+          "file": "assets/portraits/elze/face_troubled.png",
+          "rect": [
+            315,
+            172,
+            146,
+            109
+          ],
+          "sha256": "a094015bea792f97a9858bb79da139f7cf143f00bcec30055b13de40c50f7a10",
+          "from": "elze_poseA_afraid.png"
+        }
+      },
+      "noFlip": true,
+      "status": "provisional",
+      "npc": "story-helper",
+      "name": "エルゼ",
+      "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、manifest の faceRect を切り出し）",
+      "sourceArt": "pixel/元絵/第1章ノベル_v01/elze_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
+      "sha256": "c76fec31134a6bb4dcff92386db4068de7c542f44b12abb210a1b71f2af60fca"
+    },
+    {
+      "id": "portrait.helga",
+      "kind": "portrait",
+      "path": null,
+      "body": "assets/portraits/helga/body.png",
+      "size": [
+        768,
+        1152
+      ],
+      "faces": {
+        "troubled": {
+          "file": "assets/portraits/helga/face_troubled.png",
+          "rect": [
+            308,
+            188,
+            146,
+            109
+          ],
+          "sha256": "40db6af6ed84d23de496f6ca41605b0afa07a3ecd5b48cd84154a96c5831a049",
+          "from": "helga_poseA_worried.png"
+        }
+      },
+      "noFlip": true,
+      "status": "provisional",
+      "npc": "life-st-woman",
+      "name": "ヘルガ",
+      "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
+      "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、manifest の faceRect を切り出し）",
+      "sourceArt": "pixel/元絵/第1章ノベル_v01/helga_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
+      "sha256": "f6ae7374d7267a96710299be10396067654654a56ecd62c055c0c5fd21516f76"
     }
   ],
   "party": [

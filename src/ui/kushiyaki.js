@@ -119,7 +119,6 @@ export function makeSizzle(sound, loopId) {
 export const TUT_KEY = 'sr-mini-kushiyaki-tut';
 /* 練習の案内（2026-12-01 サニー「らいおんの説明かチュートリアル簡単なのあるといいかな」）：物語の中はエルゼ、ミニゲーム帳の練習はメニューの案内役のライオン（話し方も同じ「〜だよ」） */
 export const COACH = {
-  else: { start: '肉を選んで、焼き台にのせてみて', grill: '焼き色がついて、金の印が出たら取って', took: '注文の味に。たれか塩を選んで', season: 'できたら、注文帳のお客さんに渡して', next: 'その調子。次のお客さんも' },
   lion: { start: 'まず注文帳を見てね。同じ肉を押すと、焼き台にのるよ', grill: '焼き色がついて金の印が出たら、焼き台の串を押して取ってね。焦がすと減点だよ', took: '注文の味に合わせて、たれか塩を押してね', season: 'できたら、注文帳のお客さんを押して渡そう', next: '上手！ 次のお客さんも、同じ手順だよ' },
 };
 
@@ -130,7 +129,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   /** @type {'ask'|'title'|'play'|'end'} */ let scene = 'title';
   let story = false, again = false, rng = Math.random, raf = 0, last = 0;
   let tut = false, tutDone = false; /* tut：ライオンと練習している（練習のしくみは物語の練習と同じ）。tutDone：練習を終えて、はじめの頁にもどったところ */
-  const coach = (/** @type {keyof typeof COACH.else} */ k) => tut ? 'ライオン「' + COACH.lion[k] + '」' : 'エルゼ「' + COACH.else[k] + '」';
+  /* 練習の案内は、物語の中でもライオン（2026-12-01 サニー「そもそもライオンは串焼きのミニゲームでチュートリアルとして出てくるようにとお願いした」。前は本棚の練習だけライオンで、物語の中はエルゼだった） */
+  const coach = (/** @type {keyof typeof COACH.lion} */ k) => 'ライオン「' + COACH.lion[k] + '」';
   const tutSeen = () => { try { return store?.getItem(TUT_KEY) === '1'; } catch { return false; } };
   /** @type {any} */ let G = null;
   const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
@@ -232,8 +232,8 @@ export function createKushiyaki({ onDone, sound, store }) {
     }).join('');
     const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerImg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
     const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerImg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');
-    box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${tut ? ' lion' : ''}">${tut ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${esc(G.say || '')}</p></div>` +
-      `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（${tut ? 'ライオン' : 'エルゼ'}と一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : ''}`}</div>` +
+    box.innerHTML = `<div class="kb-book"><div class="kb-page kb-left"><h3>注文帳</h3><div class="kb-custs">${cust}</div><p class="kb-say${story ? ' lion' : ''}">${story ? '<img class="kb-lionface" src="assets/ui/guide/lion_face.webp" alt="">' : ''}${esc(G.say || '')}</p></div>` +
+      `<div class="kb-page kb-right"><div class="kb-top">${left !== null ? `<span class="kb-time${left <= 10 ? ' hurry' : ''}">のこり ${left} 秒</span><span class="kb-score">${G.score} 点${G.combo > 1 ? `　<small>${G.combo}組つづけて</small>` : ''}</span><button type="button" class="kb-quit" data-k="end">やめる</button>` : `<span class="kb-score">練習（ライオンと一緒に）　${G.served}／${G.goal}</span>${tut ? '<button type="button" class="kb-quit" data-k="tutquit">やめる</button>' : ''}`}</div>` +
       `<div class="kb-grill${G.grill.some(Boolean) ? ' hot' : ''}">${grill}</div><div class="kb-meats">${MEATS.map((m, k) => `<button type="button" data-meat="${m}">${meatIcon(m)}<span>${m}</span><em class="kb-key">${k + 1}</em></button>`).join('')}</div>` +
       `<div class="kb-row"><div class="kb-hands"><span class="kb-lbl">手元</span>${hand}</div><div class="kb-flav">${FLAVORS.map((f, k) => `<button type="button" data-flav="${f}" class="f${k}">${f}<em class="kb-key">${k ? 'S' : 'T'}</em></button>`).join('')}</div></div></div></div>`;
     markCur();

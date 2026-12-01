@@ -746,6 +746,22 @@ book = {'id': 'norn-elze', 'story': True, 'status': 'provisional', 'author': 'Cl
             'people': {'w1': [87, 120, 226, 470], 'keeper': [495, 120, 210, 440], 'w2': [878, 120, 245, 470], 'w3': [360, 495, 230, 95]},
             'objects': {'plaza': {'rect': [50, 625, 338, 238]}, 'west': {'rect': [425, 625, 338, 238]}, 'inn': {'rect': [800, 625, 338, 238]}},
             'things': {'w3': 'assets/books/norn-elze/tray.webp'}}}
+# 作りを「見習い鍵番の観察帳」と同じに（2026-12-01 サニー「写真みたいに推理部分をしてほしいんだけれど作り方同じにして」）：上に人（オットー・ルッツ・ヘルガ）と盆、下の板に荷袋6つ。
+#  話を聞いて、エルゼを連れていった男の荷袋を一つ選ぶ（特徴はシナリオ室の文にある物だけ：片方の持ち手に白い布・肩に掛けた）。盆は、聞くことだけが要る手掛かり（荷袋の見分けには使わない）。
+#  解けて本を閉じると「分かったこと」（ナハト「あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う」）へ。前の「答えの文の札3枚」は使わない。荷袋の絵は仮（コードの絵）
+book.update({'type': '探し絵＋人物の証言', 'draw': 'bags', 'objWord': '荷袋', 'shelf': '見つかった荷袋（さわると拡大）',
+  'rule': '話を聞いて、エルゼを連れていった男の荷袋を一つ選ぶ。',
+  'traits': {'cloth': {'field': 'cloth', 'value': 'one', 'label': '片方の持ち手に白い布'}, 'shoulder': {'field': 'carry', 'value': 'shoulder', 'label': '肩に掛けられる長い持ち手'}},
+  'objects': [{'id': 'b1', 'label': '荷袋1', 'carry': 'shoulder', 'cloth': 'none'}, {'id': 'b2', 'label': '荷袋2', 'carry': 'hand', 'cloth': 'one'}, {'id': 'b3', 'label': '荷袋3', 'carry': 'shoulder', 'cloth': 'both'},
+              {'id': 'b4', 'label': '荷袋4', 'carry': 'shoulder', 'cloth': 'one'}, {'id': 'b5', 'label': '荷袋5', 'carry': 'hand', 'cloth': 'both'}, {'id': 'b6', 'label': '荷袋6', 'carry': 'hand', 'cloth': 'none'}],
+  'answer': {'target': 'b4', 'requiredClues': ['cloth', 'shoulder', 'tray']},
+  'wrong': 'その荷袋だと、聞いた話のどれかと合わない。持ち手と白い布を、一つずつ当ててみよう。',
+  'needMore': 'まだ聞いていない話がある。ルッツ、ヘルガ、盆をぜんぶ見てから選ぼう。',
+  'hints': ['ルッツとヘルガの話に、荷袋の特徴が出てくる。', '白い布は、持ち手の「片方」だけに巻いてある。', '肩に掛けられて、片方の持ち手に白い布。合う荷袋は一つだけ。']})
+book['witnesses'][0]['clue'] = 'cloth'; book['witnesses'][1]['clue'] = 'shoulder'
+book['scene'].update({'source': 'tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋木の板。荷袋はコードの絵）',
+  'people': {'w1': [42, 70, 337, 450], 'keeper': [438, 90, 325, 430], 'w2': [807, 70, 366, 450], 'w3': [340, 400, 270, 115]},
+  'objects': {('b%d' % (i + 1)): {'rect': [24 + i * 192, 560, 192, 250], 'svg': True} for i in range(6)}})
 B['books'] = [b for b in B['books'] if b['id'] != 'norn-elze'] + [book]
 open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(B, ensure_ascii=False, indent=2) + '\n')
 D = json.load(open(dp, encoding='utf-8')); LN = D['lines']

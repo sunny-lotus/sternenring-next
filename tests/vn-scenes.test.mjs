@@ -33,7 +33,7 @@ test('ノベルの形：仲間は話さなくてもその場にいる・地の�
   assert.ok(!html.includes('#novel.vn.away'), '絵を下げる決まりは消した');
 });
 
-test('1〜3 は一続き：串焼きから戻ってこない人まで町へもどらず、本の謎「エルゼはどこへ」が開く。解いて閉じると、分かったこと → 追跡を託す（サニー「推理ゲームはあの本の中みたいにして欲しい」）', async () => {
+test('1〜3 は一続き：串焼きから戻ってこない人まで町へもどらず、本の謎「エルゼはどこへ」（荷袋を一つ選ぶ）が開く。解いて閉じると、分かったこと → 追跡を託す（サニー「推理ゲームはあの本の中みたいにして欲しい」）', async () => {
   const { bookState, choose, uniqueAnswer } = await import('../src/core/book-puzzle.js');
   const books = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books, b = books.find((x) => x.id === 'norn-elze');
   assert.ok(b && b.story && !b.skill && uniqueAnswer(b), '物語の本・技なし・正解は一つ');
@@ -41,9 +41,11 @@ test('1〜3 は一続き：串焼きから戻ってこない人まで町へも�
   for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || null; }
   assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-book']);
   assert.equal(opened, 'book:norn-elze');
-  assert.equal(choose(b, flags, 'west').ok, false, '話を聞く前は解けない');
+  assert.equal(choose(b, flags, 'b4').ok, false, '話を聞く前は解けない');
+  assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.ok(!b.traits.tray && b.answer.requiredClues.includes('tray'), '盆は聞くことだけが要る（荷袋の見分けには使わない）');
   for (const w of b.witnesses) Object.assign(flags, { ['book.norn-elze.heard.' + w.id]: true }, b.alsoSet['heard.' + w.id]);
-  const r = choose(b, flags, 'west'); assert.ok(r.ok); Object.assign(flags, r.set, b.alsoSet.solved);
+  assert.equal(choose(b, flags, 'b2').ok, false, '片方に白い布でも、肩に掛けられない荷袋はちがう');
+  const r = choose(b, flags, 'b4'); assert.ok(r.ok); Object.assign(flags, r.set, b.alsoSet.solved);
   assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'], '物語の旗もそろう（手記・オットー）');
   assert.ok(bookState(b, flags).solved);
   assert.equal(b.after, 'mystery.norn-elze.ending');
@@ -90,8 +92,8 @@ test('ノベルの形：キャラをアップに・動き（左右から入る�
   assert.ok(main.includes("seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop')") && main.includes("seat.classList.add('enter')"));
 });
 
-test('物語の本は本棚・手記の本の一覧に出さない。答えの札は字で書き、拡大ではい・いいえの表を出さない（答えが見えるので）', () => {
+test('物語の本は本棚・手記の本の一覧に出さない。作りは鍵番の観察帳と同じ（上に人、下の板に荷袋6つ。荷袋はコードの絵を重ねる）', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(main.includes('bookList = allBooks.filter((b) => !b.story)') && main.includes("if (String(e?.then || '').startsWith('book:'))"));
-  assert.ok(ui.includes('const zoom = k && k.text ?') && ui.includes("o.text ? cardText(o.text, x, y, w)") && ui.includes("cur.alsoSet?.['heard.' + who]"));
+  assert.ok(ui.includes('function bagSvg(') && ui.includes("S.objects[o.id]?.svg ? objSvg(") && ui.includes("cur.alsoSet?.['heard.' + who]"));
 });

@@ -9,7 +9,7 @@ const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url)
 test('本の謎の定義：正解はひとつ、どの手掛かりも特徴の表にある', () => {
   for (const b of B.books) {
     assert.ok(uniqueAnswer(b), b.id + '：三つの特徴がそろう物がひとつだけ');
-    for (const w of b.witnesses) assert.ok(b.traits[w.clue], b.id + ' ' + w.id);
+    for (const w of b.witnesses) assert.ok(b.traits[w.clue] || (b.story && w.kind === 'thing'), b.id + ' ' + w.id); /* 物語の本の「物」（盆）は、聞くことだけが要る手掛かり（特徴の表に無くてよい。2026-12-01） */
     for (const c of b.answer.requiredClues) assert.ok(b.witnesses.some((w) => w.clue === c), b.id + '：' + c + ' を話す人がいる');
   }
 });

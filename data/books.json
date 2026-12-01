@@ -898,8 +898,8 @@
       "status": "provisional",
       "author": "Claude（第1章 3 推理を本の謎の形に。文はシナリオ室の推理の事件 norn-elze から）",
       "title": "エルゼはどこへ",
-      "type": "物語の推理",
-      "objWord": "札",
+      "type": "探し絵＋人物の証言",
+      "objWord": "荷袋",
       "talkRest": "絵の中の人や盆にさわると、話が聞ける。",
       "after": "mystery.norn-elze.ending",
       "opening": {
@@ -911,13 +911,13 @@
           "id": "w1",
           "who": "ルッツ",
           "text": "「騒ぎの中で、荷袋を取られたんだ。高い品が入ってた」「片方の持ち手に、白い布を巻いてある」「叫んだが、男は西門の方へ走っていった」",
-          "clue": "thief"
+          "clue": "cloth"
         },
         {
           "id": "w2",
           "who": "ヘルガ",
           "text": "「荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの」「近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ」「持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった」",
-          "clue": "hostage"
+          "clue": "shoulder"
         },
         {
           "id": "w3",
@@ -929,62 +929,69 @@
         }
       ],
       "traits": {
-        "thief": {
-          "field": "thief",
-          "value": true,
-          "label": "荷を奪った男の出来事とつながる"
+        "cloth": {
+          "field": "cloth",
+          "value": "one",
+          "label": "片方の持ち手に白い布"
         },
-        "hostage": {
-          "field": "taken",
-          "value": "man",
-          "label": "盆を持った人は、男に連れていかれた"
-        },
-        "tray": {
-          "field": "else",
-          "value": true,
-          "label": "盆を持っていたのはエルゼ"
+        "shoulder": {
+          "field": "carry",
+          "value": "shoulder",
+          "label": "肩に掛けられる長い持ち手"
         }
       },
       "objects": [
         {
-          "id": "plaza",
-          "label": "札1",
-          "text": "荷の盗難とは別の出来事で、エルゼは近くに隠れている",
-          "thief": false,
-          "taken": "none",
-          "else": true
+          "id": "b1",
+          "label": "荷袋1",
+          "carry": "shoulder",
+          "cloth": "none"
         },
         {
-          "id": "west",
-          "label": "札2",
-          "text": "荷を奪った男に人質にされた。まず西門の方を確かめる",
-          "thief": true,
-          "taken": "man",
-          "else": true
+          "id": "b2",
+          "label": "荷袋2",
+          "carry": "hand",
+          "cloth": "one"
         },
         {
-          "id": "inn",
-          "label": "札3",
-          "text": "騎士がエルゼを保護して、西門の方へ連れていった",
-          "thief": true,
-          "taken": "knight",
-          "else": true
+          "id": "b3",
+          "label": "荷袋3",
+          "carry": "shoulder",
+          "cloth": "both"
+        },
+        {
+          "id": "b4",
+          "label": "荷袋4",
+          "carry": "shoulder",
+          "cloth": "one"
+        },
+        {
+          "id": "b5",
+          "label": "荷袋5",
+          "carry": "hand",
+          "cloth": "both"
+        },
+        {
+          "id": "b6",
+          "label": "荷袋6",
+          "carry": "hand",
+          "cloth": "none"
         }
       ],
       "answer": {
-        "target": "west",
+        "target": "b4",
         "requiredClues": [
-          "thief",
-          "hostage",
+          "cloth",
+          "shoulder",
           "tray"
         ]
       },
-      "wrong": "その札だと、聞いた話のどれかと合わない。ルッツ・ヘルガ・盆を、一つずつ当ててみよう。",
+      "wrong": "その荷袋だと、聞いた話のどれかと合わない。持ち手と白い布を、一つずつ当ててみよう。",
       "needMore": "まだ聞いていない話がある。ルッツ、ヘルガ、盆をぜんぶ見てから選ぼう。",
       "hints": [
-        "話を聞き、見つけた物の持ち主も確かめよう。",
-        "ヘルガが見た「盆を持った人」は、だれだろう。",
-        "盆はエルゼの物。エルゼは、荷を奪った男に連れていかれた。"
+        "ルッツとヘルガの話に、荷袋の特徴が出てくる。",
+        "白い布は、持ち手の「片方」だけに巻いてある。",
+        "肩に掛けられて、片方の持ち手に白い布。合う荷袋は一つだけ。"
       ],
       "ending": {
         "who": "ナハト",
@@ -1022,63 +1029,96 @@
         "image": "assets/books/norn-elze/scene.webp",
         "w": 1200,
         "h": 900,
-        "source": "tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋屋台の木の板）",
+        "source": "tools/make-ch1-book.py（仮：美術室の店先の背景＋町の人の水彩＋木の板。荷袋はコードの絵）",
         "people": {
           "w1": [
-            87,
-            120,
-            226,
-            470
+            42,
+            70,
+            337,
+            450
           ],
           "keeper": [
-            495,
-            120,
-            210,
-            440
+            438,
+            90,
+            325,
+            430
           ],
           "w2": [
-            878,
-            120,
-            245,
-            470
+            807,
+            70,
+            366,
+            450
           ],
           "w3": [
-            360,
-            495,
-            230,
-            95
+            340,
+            400,
+            270,
+            115
           ]
         },
         "objects": {
-          "plaza": {
+          "b1": {
             "rect": [
-              50,
-              625,
-              338,
-              238
-            ]
+              24,
+              560,
+              192,
+              250
+            ],
+            "svg": true
           },
-          "west": {
+          "b2": {
             "rect": [
-              425,
-              625,
-              338,
-              238
-            ]
+              216,
+              560,
+              192,
+              250
+            ],
+            "svg": true
           },
-          "inn": {
+          "b3": {
             "rect": [
-              800,
-              625,
-              338,
-              238
-            ]
+              408,
+              560,
+              192,
+              250
+            ],
+            "svg": true
+          },
+          "b4": {
+            "rect": [
+              600,
+              560,
+              192,
+              250
+            ],
+            "svg": true
+          },
+          "b5": {
+            "rect": [
+              792,
+              560,
+              192,
+              250
+            ],
+            "svg": true
+          },
+          "b6": {
+            "rect": [
+              984,
+              560,
+              192,
+              250
+            ],
+            "svg": true
           }
         },
         "things": {
           "w3": "assets/books/norn-elze/tray.webp"
         }
-      }
+      },
+      "draw": "bags",
+      "shelf": "見つかった荷袋（さわると拡大）",
+      "rule": "話を聞いて、エルゼを連れていった男の荷袋を一つ選ぶ。"
     }
   ]
 }
