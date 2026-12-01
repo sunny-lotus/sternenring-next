@@ -108,3 +108,9 @@ test('屋台のはじめの頁に、コントローラー・キーの案内（�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /body\.touch-ui #kushi \.kb-keys \{ display: none; \}/);
 });
+
+test('屋台の音の聞き比べボタン（音：A/B）は、公開ページ（github.io）では出さない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /if \(\/\\.github\\.io\$\/\.test\(location\.hostname\)\) document\.documentElement\.classList\.add\('on-public'\);/);
+  assert.match(html, /\.on-public #kushi \.kb-ab \{ display: none; \}/);
+});
