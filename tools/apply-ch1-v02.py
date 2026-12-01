@@ -638,3 +638,16 @@ for who, m in (L.get('variants') or {}).items():
     for k in [k for k in m if k.startswith('story.norn.mob.chase-')]: del m[k]
 open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
 print('cleanup ok', len(dead))
+# 1〜3 をビジュアルノベルの形に（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・v02「1〜3は背景と立ち絵を見せるビジュアルノベル形式」）：
+#  場面のはじめの行に bg（背景の絵）。立ち絵は地の文のあいだも出したまま。町で人や星獣が動く行（act）だけ町を見せる（src/main.js）。
+#  背景の絵は仮：串焼き屋の前は、美術室の屋台の背景（ART-KUSHI-STALL-20261201）。路地・荷車のそば・星獣の場面は、絵がまだ無いので町を暗くする（'field'）。
+#  ノベル用の背景と、オットー・エルゼ・ヘルガ・ルッツの立ち絵は美術室へ依頼（依頼_第1章ノベルの背景と立ち絵_美術室.md）
+D = json.load(open(dp, encoding='utf-8'))
+FEST = 'assets/mini/kushiyaki/festival_background.webp'
+VN_BG = {'story.norn.1-3': FEST, 'story.norn.4': FEST, 'story.norn.5': 'field', 'story.norn.6a': FEST, 'story.norn.6b': 'field', 'story.norn.6m': 'field',
+         'story.norn.6c-cloth': 'field', 'story.norn.6c-tray': FEST, 'story.norn.6c-7': FEST}
+for k, bg in VN_BG.items():
+    ls = D['lines'][k]['lines']
+    ls[0] = {'text': ls[0], 'bg': bg} if isinstance(ls[0], str) else {**ls[0], 'bg': bg}
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+print('vn ok', len(VN_BG))

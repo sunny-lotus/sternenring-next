@@ -455,6 +455,11 @@ async function boot() {
   const novel = $('novel'), seats = /** @type {HTMLElement[]} */ ([...novel.querySelectorAll('.seat')]);
   const portraitOf = (/** @type {string} */ id) => d.ledger.assets.find((/** @type {any} */ a) => a.id === 'portrait.' + id && a.kind === 'portrait');
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
+  /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
+     町で人や星獣が動く行（act）だけは、絵を下げて町の様子を見せる */
+  const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg'));
+  let vnOn = false;
+  const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
     // 2つ目のポーズ（poseB）：気持ちが大きく動く顔（serious・surprise）は、poseB の体と顔に切りかえる（2026-11-25 美術・演出室 poseB）
     const B = face && p.poseB?.faces?.[face] ? p.poseB : null, body = /** @type {HTMLImageElement} */ (seat.querySelector('img.body')), want = B ? B.body : p.body;
@@ -468,7 +473,8 @@ async function boot() {
   };
   const openNovel = () => {
     const order = field.state.actors.map((/** @type {any} */ a) => a.id);
-    const ids = [...new Set(msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)))].filter((id) => portraitOf(id))
+    const bg0 = msgLines.find((l) => l.bg)?.bg; vnOn = !!bg0; novel.classList.toggle('vn', vnOn); if (bg0) setVnBg(bg0);
+    const ids = [...new Set([...msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)), ...(vnOn ? order : [])])].filter((id) => portraitOf(id)) /* ノベルの形では、話さない仲間もその場にいる */
       .sort((a, b) => order.indexOf(a) - order.indexOf(b)).slice(0, seats.length);
     seatOf = {};
     seats.forEach((seat, i) => {
@@ -479,9 +485,10 @@ async function boot() {
     });
     novel.hidden = false; msgBox.classList.add('novel');
   };
-  const closeNovel = () => { novel.hidden = true; msgBox.classList.remove('novel'); };
-  const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[]}|undefined} */ l) => {
-    novel.classList.toggle('away', !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
+  const closeNovel = () => { novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
+  const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string}|undefined} */ l) => {
+    if (vnOn && l?.bg) setVnBg(l.bg);
+    novel.classList.toggle('away', vnOn ? !!l?.act : !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
       if (speak) setFace(seat, portraitOf(id), l?.face);

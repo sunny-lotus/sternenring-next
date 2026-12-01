@@ -10,10 +10,12 @@
 // 行の {member: 'volt', text}：仲間の言葉。その仲間が隊列にいるときだけ出る（名前は自動で付く）
 // 行の {who, text, npc: 町の人の id}：その行を話す町の人（吹き出しをその人から出す）
 // 行の {actor: 'nacht', face: 'troubled'}：立ち絵の人と表情（会話の画面が使う。顔の絵が無ければ normal）
+// 行の {bg: '絵のパス' | 'field'}：ビジュアルノベルの形（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・第1章 v02「1〜3は背景と立ち絵を見せるビジュアルノベル形式」）。
+//   その行から背景の絵を画面いっぱいに敷き、仲間の立ち絵を地の文のあいだも出したままにする。'field' は絵の代わりに町を暗くする（背景の絵がまだ無い場所）
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値
@@ -47,6 +49,7 @@ export function resolveTalk(raw, o = {}) {
     if (x.npc && !x.member) line.npc = x.npc; // 行の npc：その行を話す町の人（何人もいる会話で、吹き出しをその人から出す。2026-11-29 家族の会話）
     if (x.actor) line.actor = x.actor;
     if (x.face) line.face = x.face;
+    if (typeof x.bg === 'string') line.bg = x.bg;
     if (typeof x.mini === 'string') line.mini = x.mini;
     if (typeof x.chapter === 'string') line.chapter = x.chapter; if (typeof x.title === 'string') line.title = x.title; /* 章の終わりの札の文字（2026-12-01） */ // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）
@@ -56,4 +59,4 @@ export function resolveTalk(raw, o = {}) {
 }
 
 /** 立ち絵の会話か（どれかの行に actor がある） */
-export const isScene = (/** @type {TalkLine[]} */ lines) => lines.some((l) => !!l.actor);
+export const isScene = (/** @type {TalkLine[]} */ lines) => lines.some((l) => !!l.actor || !!l.bg);

@@ -6422,7 +6422,10 @@
       "scene": "NORN-1-3",
       "title": "串焼きの前で／少しだけ働く／働いた分の食事",
       "lines": [
-        "――串焼きの前で――",
+        {
+          "text": "――串焼きの前で――",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
+        },
         "ナハトが串焼きをひと口食べる。",
         {
           "who": "ナハト",
@@ -6672,7 +6675,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
-        "――祭りの音が変わる――",
+        {
+          "text": "――祭りの音が変わる――",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
+        },
         "四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。",
         {
           "who": "エルゼ",
@@ -6808,7 +6814,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
-        "――刀と 一瞬の静止――",
+        {
+          "text": "――刀と 一瞬の静止――",
+          "bg": "field"
+        },
         {
           "text": "ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。",
           "act": [
@@ -6893,7 +6902,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
-        "――戻ってこない人――",
+        {
+          "text": "――戻ってこない人――",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
+        },
         "店へ戻ると、オットーが通りを見回している。",
         {
           "who": "オットー",
@@ -6926,7 +6938,8 @@
       "lines": [
         {
           "who": "ヘルガ",
-          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの"
+          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの",
+          "bg": "field"
         },
         {
           "who": "ヘルガ",
@@ -6958,7 +6971,8 @@
               "who": "nacht",
               "ms": 2000
             }
-          ]
+          ],
+          "bg": "field"
         },
         {
           "who": "ヴォルト",
@@ -6976,7 +6990,8 @@
       "lines": [
         {
           "who": "オットー",
-          "text": "俺も行く"
+          "text": "俺も行く",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
         },
         {
           "who": "ナハト",
@@ -9587,7 +9602,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
-        "荷車のそばで、男の人がしゃがみこんでいる。",
+        {
+          "text": "荷車のそばで、男の人がしゃがみこんでいる。",
+          "bg": "field"
+        },
         {
           "who": "ルッツ",
           "text": "騒ぎの中で、荷袋を取られたんだ。高い品が入ってた"
@@ -10223,7 +10241,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
-        "ナハトが拾った盆を見せる。",
+        {
+          "text": "ナハトが拾った盆を見せる。",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
+        },
         {
           "who": "オットー",
           "text": "……うちの盆だ。エルゼが持っていったやつだ"
