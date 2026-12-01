@@ -7,7 +7,7 @@ import { applyEffects } from '../core/record.js';
 import { arrowNav } from './keynav.js';
 
 /**
- * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void, minis?: () => { id: string, title: string, best: number, open: () => void, ready: boolean }[] }} o
+ * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void, minis?: () => { id: string, title: string, best: number, open: () => void, ready: boolean, thumb?: string, rank?: string, tier?: number }[] }} o
  */
 export function createShelf({ cases, books, record, field, enterStory, openBook, onChange, minis = () => [] }) {
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
@@ -20,7 +20,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
       return `<li><button type="button" data-book="${esc(b.id)}"${th ? ' class="sh-has"' : ''}>${th}<span class="sh-txt"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>本の謎・${esc(st)}</small></span></button></li>`; }).join('');
     /* ミニゲーム帳（2026-12-01 サニー「ミニゲーム帳でもできるように」）：遊んだことのあるミニゲームを、いつでも。いちばんの記録つき */
     const mg = minis().filter((m) => m.ready);
-    const mini = mg.length ? `<ul class="sh-list sh-mini">${mg.map((m) => `<li><button type="button" data-mini="${esc(m.id)}"><span class="sh-txt"><b>${esc(m.title)}</b><small>ミニゲーム帳・いちばんの記録 ${m.best} 点</small></span></button></li>`).join('')}</ul>` : '';
+    const mini = mg.length ? `<ul class="sh-list sh-mini">${mg.map((m) => `<li><button type="button" data-mini="${esc(m.id)}"${m.thumb ? ' class="sh-has"' : ''}>${m.thumb ? `<img class="sh-thumb" src="${esc(m.thumb)}" alt="">` : ''}<span class="sh-txt"><b>${esc(m.title)}</b><small>${m.best ? `ミニゲーム帳・いちばんの記録 ${m.best} 点${m.rank ? `<em class="sh-rank r${m.tier || 1}">${esc(m.rank)}</em>` : ''}` : 'ミニゲーム帳・まだ記録なし'}</small></span></button></li>`).join('')}</ul>` : '';
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
       `${mini}<ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">本の謎を解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;

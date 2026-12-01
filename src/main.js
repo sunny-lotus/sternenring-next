@@ -20,7 +20,7 @@ import { createMinimap } from './ui/minimap.js';
 import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
-import { createKushiyaki } from './ui/kushiyaki.js';
+import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
 import { createChapterEnd } from './ui/chapter-end.js';
 import { symbolSvg } from './ui/symbol.js';
 import { createDefeat } from './ui/defeat.js';
@@ -127,7 +127,7 @@ async function boot() {
     const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });
     saver.schedule(); field.dev.warp(c.map);
   };
-  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule(), minis: () => [{ id: 'kushiyaki', title: '串焼き屋の屋台', best: Number(record.store['sr-mini-kushiyaki-best'] || 0) || 0, ready: !!record.flags['story.norn.meal'], open: () => kushi.open() }] }); // 本棚（短編と本の謎の一覧。2026-11-30）
+  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule(), minis: () => { const best = Number(record.store['sr-mini-kushiyaki-best'] || 0) || 0; return [{ id: 'kushiyaki', title: '串焼き屋の屋台', best, ready: !!record.flags['story.norn.meal'], open: () => kushi.open(), thumb: 'assets/mini/kushiyaki/grill_bright.webp' /* 背景の絵はまん中が暗く、小さくすると夜空だけになった */, rank: best ? rankOf(best) : '', tier: best >= 3500 ? 3 : best >= 1800 ? 2 : 1 }]; } }); /* 2026-12-01：本棚にも屋台の絵と、いちばんの記録の格（結果の頁と同じはんこ） */ // 本棚（短編と本の謎の一覧。2026-11-30）
   const backlog = createBacklog({ blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
