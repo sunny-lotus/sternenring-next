@@ -204,7 +204,7 @@ test('物語の中の流れ：ライオンの説明の頁 → ライオンと練
   for (const k of ['start', 'serve', 'combo', 'just', 'burnt', 'rush', 'big', 'left', 'last']) assert.ok(ELZE[k], k);
   assert.ok(!ELZE.miss, 'まちがえた時はお客さんの言葉を見せる（エルゼの吹き出しと同じ所なので）');
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
-  for (const s of ["scene = inStory ? 'brief' : again ? 'ask' : 'title'", "if (inStory && story) { story = false; pracDone = true;", "if (G && inStory && !story) { G.elze = ELZE[k];", "G.over = 900; G.banner = 'そこまで！'", "banner: story ? '' : 'はじめ！'", 'data-k="sprac"', 'data-k="sreal"']) assert.ok(src.includes(s), s);
+  for (const s of ["scene = inStory ? 'brief' : again ? 'ask' : 'title'", "if (inStory && story) { story = false; pracDone = true;", "if (G && !story && !tut) { G.elze = ELZE[k];", "G.over = 900; G.banner = 'そこまで！'", "banner: story ? '' : 'はじめ！'", 'data-k="sprac"', 'data-k="sreal"']) assert.ok(src.includes(s), s);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const r of ['#kushi .kb-steps {', '#kushi .kb-banner {', '#kushi .kb-elze {', 'body.calm #kushi .kb-banner, body.calm #kushi .kb-elze { animation: none; }']) assert.ok(html.includes(r), r);
 });

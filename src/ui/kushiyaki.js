@@ -174,7 +174,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
   const levelRow = () => `<div class="kb-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
-  /** 本番のエルゼの声かけ（物語の本番だけ） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 2400) => { if (G && inStory && !story) { G.elze = ELZE[k]; G.elzeT = ms; G.elzeAt = G.t; } };
+  /** 本番のエルゼの声かけ（物語の本番と、本棚から遊ぶ本番。練習では出さない。2026-12-02：前は物語の本番だけだった。荷分けのオットーとそろえた） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 2400) => { if (G && !story && !tut) { G.elze = ELZE[k]; G.elzeT = ms; G.elzeAt = G.t; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */
   const setB = () => { try { return store?.getItem(SFX_KEY) === 'B'; } catch { return false; } };
   const sid = (/** @type {string} */ id) => 'sfx.mini.' + id + (setB() ? '.b' : '');
