@@ -70,6 +70,8 @@ export function scoreFor(n, just, waitLeft, combo) {
 export const endSay = (again) => (again ? '助かった。みんなに渡せたよ' : 'いい調子。このまま一緒に回そう');
 
 /** 結果のオットーのひとこと。目安は tools/sim-kushiyaki.mjs（1回の操作 1.0秒でまん中 約2000点、0.6秒で約4000点）から（2026-12-01） @param {number} score */
+/** 結果の格（オットーのひとことと同じ目安） @param {number} score */
+export const rankOf = (score) => (score >= 3500 ? '屋台の名人' : score >= 1800 ? '一人前' : '見習い');
 export const ottoSay = (score) => (score >= 3500 ? '店をまかせたいくらいだ' : score >= 1800 ? 'いい手際だ' : '助かった。またいつでも来いよ');
 
 /* 絵（2026-12-01 美術室 ART-KUSHI-STALL-20261201。tools/add-kushiyaki-art.py で assets/mini/kushiyaki/ へ縮めて写した。前はコードで描いた仮の串だった） */
@@ -202,7 +204,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
     G.combo++; const pts = story ? 0 : Math.round(scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo) * (c.sp ? SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].mul : 1));
-    G.score += pts; G.served++; G.just += just; if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
+    G.score += pts; G.served++; G.just += just; (G.sold = G.sold || []).push(...used.map((/** @type {any} */ h) => ({ meat: h.meat, cook: h.cook, flavor: h.flavor }))); if (c.sp === 'rush') G.rushN = (G.rushN || 0) + 1; else if (c.sp === 'big') G.bigN = (G.bigN || 0) + 1; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
     G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (c.sp === 'rush' ? '　急ぎ×1.5' : c.sp === 'big' ? '　大口' : '') + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
     if (story) say(G.served >= G.goal ? '' : coach('next'), 99999); else say('ナハト「はい、お待たせ」', 1200);
     sfx(G.combo > 1 && !story ? 'combo' : 'serve');
@@ -216,7 +218,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (scene === 'end') {
       box.innerHTML = story
         ? card(`<h2>串焼き屋の手伝い</h2><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest">${G.served}組のお客さんに、串を渡した。</p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
-        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rest">渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, 12).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > 12 ? `<span>＋${G.sold.length - 12}</span>` : ''}</div>` : ''}<p class="kb-rest">渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}　ちょうど焼けた串 ${G.just}本${G.burnt ? `　焦がした串 ${G.burnt}本` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
     const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;
