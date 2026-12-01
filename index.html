@@ -194,6 +194,32 @@
   #paper, #stage { touch-action: none; }
   #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 32px)); box-sizing: border-box; /* 余白を幅に入れる（2026-12-01：667px の画面で左右5pxずつ画面の外に出ていた） */ z-index: 60; background: linear-gradient(180deg, rgba(34,24,14,.94), rgba(20,14,8,.96)); border: 1px solid #c9a050; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5), inset 0 0 0 3px rgba(201,160,80,.18); padding: 14px 20px; color: #f3e6c4; font: 16px/1.7 "Shippori Mincho B1", serif; animation: msg-in .22s ease-out; }
   #msg p { margin: 0; } #msg p.who { color: #e8c47a; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; } #msg p.note { color: #ffd77a; font-weight: 700; margin-top: 4px; }
+  /* ミニゲーム帳「荷分け」（2026-12-01 サニー「もっと、ミニゲームやりたい」。src/ui/niwake.js）：紙の札の上に、箱の列と3つの棚。印は形と字で分ける。背景は美術室の「荷車のそばの通り」 */
+  #niwake { position: fixed; inset: 0; z-index: 73; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; background: linear-gradient(rgba(20,12,8,.42), rgba(20,12,8,.42)), url(assets/backdrops/novel/bg_cart_street.webp) center / cover no-repeat, #1b1626; font: 15px/1.6 'Klee One', 'Shippori Mincho B1', serif; color: #3a2a1c; touch-action: manipulation; user-select: none; }
+  #niwake[hidden] { display: none; }
+  #niwake .nw-card { position: relative; box-sizing: border-box; width: min(600px, 100%); max-height: 100%; overflow: hidden; padding: 14px 16px 12px; text-align: center; background: #f3e7cc; border-radius: 6px 14px 14px 6px; box-shadow: 0 2px 0 #e8d6b0, 0 14px 30px rgba(0,0,0,.45), inset 0 0 40px rgba(140,100,40,.18); }
+  #niwake h2 { margin: 2px 0 4px; font-size: 24px; letter-spacing: .12em; } #niwake p { margin: 3px 0; } #niwake .nw-chap { font-size: 12px; letter-spacing: .3em; color: #6b5238; }
+  #niwake .nw-rest { color: #6b5238; font-size: 14px; } #niwake .nw-rest span { display: inline-block; white-space: nowrap; margin: 0 .5em; } #niwake .nw-keys { font-size: 11px; color: #9a8468; } body.touch-ui #niwake .nw-keys { display: none; }
+  #niwake .nw-how { font-size: 13px; } #niwake .nw-mark { vertical-align: middle; margin: 0 2px; }
+  #niwake .nw-say { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; font-size: 14px; } #niwake .nw-lion { width: 40px; height: 40px; flex: none; }
+  #niwake button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } #niwake button:active { transform: translateY(1px); }
+  #niwake .nw-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; } #niwake .nw-foot button, #niwake .nw-top button { min-height: 44px; padding: 6px 18px; border-radius: 22px; border: 1px solid rgba(120,90,50,.55); background: #fffaf0; }
+  #niwake .nw-foot button.go { background: #6e3a22; color: #fff6e0; border-color: #4a2414; }
+  #niwake .nw-top { display: flex; align-items: center; gap: 10px; } #niwake .nw-top b { white-space: nowrap; } #niwake .nw-score { margin-left: auto; white-space: nowrap; font-weight: 700; }
+  #niwake .nw-time { flex: 1 1 auto; height: 10px; border-radius: 5px; background: rgba(120,90,50,.25); overflow: hidden; } #niwake .nw-time i { display: block; height: 100%; background: #b3743a; }
+  #niwake .nw-lane { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 104px; margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: linear-gradient(#c9a77a, #b8956a); box-shadow: inset 0 0 0 2px #7a5a36; }
+  #niwake .nw-lane.stun { filter: saturate(.5) brightness(.9); }
+  #niwake .nw-crate { position: relative; flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: #d9b98a; border: 2px solid #5a3a22; border-radius: 4px; box-shadow: inset 0 0 0 3px rgba(90,58,34,.25); }
+  #niwake .nw-crate.front { width: 88px; height: 88px; margin-right: 10px; box-shadow: inset 0 0 0 4px rgba(90,58,34,.25), 0 0 0 3px #fff6e0; }
+  #niwake .nw-crate.k-heavy { background: #a98a62; } #niwake .nw-crate.k-rush { background: #ecd28a; border-color: #b8862a; }
+  #niwake .nw-crate em { position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 50%); font-style: normal; font-size: 11px; font-weight: 700; white-space: nowrap; padding: 0 6px; border-radius: 8px; background: #3a2a1c; color: #fff6e0; }
+  #niwake .nw-rush { position: absolute; left: 6px; right: 6px; top: 4px; height: 5px; border-radius: 3px; background: rgba(90,58,34,.3); overflow: hidden; } #niwake .nw-rush i { display: block; height: 100%; background: #b8862a; }
+  #niwake .nw-pop { position: absolute; right: 12px; top: 8px; font-weight: 700; color: #fff6e0; text-shadow: 0 1px 2px #3a2a1c, 0 0 6px #3a2a1c; }
+  #niwake .nw-shelves { display: flex; gap: 10px; } #niwake .nw-shelves button { flex: 1 1 0; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; border: 2px solid #5a3a22; background: #fffaf0; box-shadow: 0 3px 0 #b8956a; }
+  #niwake .nw-shelves button.on { background: #f2d99a; } #niwake .nw-shelves small { color: #9a8468; } body.touch-ui #niwake .nw-shelves small { display: none; }
+  #niwake .nw-rank { display: inline-block; margin: 0 0 4px; padding: 2px 14px; border: 2px solid #a5462c; border-radius: 4px; color: #a5462c; font-weight: 700; letter-spacing: .2em; transform: rotate(-3deg); } #niwake .nw-rank.r2 { border-color: #7a5a1c; color: #7a5a1c; } #niwake .nw-rank.r3 { border-color: #b8862a; color: #fff6e0; background: #b8862a; }
+  #niwake .nw-new { color: #a5462c; }
+  @media (max-height: 420px) { #niwake .nw-card { padding: 8px 14px; } #niwake .nw-lane { height: 92px; margin: 5px 0; } #niwake .nw-crate.front { width: 76px; height: 76px; } #niwake .nw-shelves button { min-height: 54px; } #niwake h2 { font-size: 20px; margin: 0; } #niwake .nw-lion { width: 32px; height: 32px; } }
   /* 行き先の選択（2026-12-01 一続きのノベル）：文の下に、選べる場所をならべる */
   #msg.choosing::after { content: none; } /* 選ぶまで先へ進めないので「▼（次へ）」を出さない。2つ目の選択肢に重なっていた（2026-12-01 画面写真） */
   #msg .choose { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

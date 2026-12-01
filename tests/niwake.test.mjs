@@ -1,0 +1,39 @@
+// ミニゲーム帳「荷分け」（2026-12-01 サニー「もっと、ミニゲームやりたい」）：描画に依存しない決まり
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MARKS, makeCrate, crateScore, rankOf, tierOf, ottoSay, TUT_CRATES, COACH } from '../src/ui/niwake.js';
+import { simulate } from '../tools/sim-niwake.mjs';
+
+const seq = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+
+test('箱：印は3つのどれか。はじめの8秒はふつうの箱だけ、そのあと重い箱 約15%・急ぎ 約12%', () => {
+  const r = seq(5); for (let i = 0; i < 200; i++) { const c = makeCrate(r, 3000); assert.ok(MARKS.includes(c.mark)); assert.equal(c.kind, ''); assert.equal(c.left, 1); }
+  let heavy = 0, rush = 0; for (let i = 0; i < 4000; i++) { const c = makeCrate(r, 20000); if (c.kind === 'heavy') { heavy++; assert.equal(c.left, 2); } else if (c.kind === 'rush') rush++; }
+  assert.ok(heavy > 480 && heavy < 720, 'heavy ' + heavy); assert.ok(rush > 360 && rush < 600, 'rush ' + rush);
+});
+
+test('点：ふつう100・重い箱250・急ぎは間に合えば200。続けると1割ずつ（6つ目まで）', () => {
+  assert.equal(crateScore('', 1, false), 100); assert.equal(crateScore('heavy', 1, false), 250);
+  assert.equal(crateScore('rush', 1, true), 200); assert.equal(crateScore('rush', 1, false), 100);
+  assert.equal(crateScore('', 3, false), 120); assert.equal(crateScore('', 6, false), 150); assert.equal(crateScore('', 30, false), 150);
+});
+
+test('格とオットーのひとことは同じ目安（8000・14000）。ゆっくりでも見習い、速い人は名人に届く', () => {
+  for (const sc of [0, 7999, 8000, 13999, 14000, 30000]) { assert.equal(tierOf(sc), ['見習い', '一人前', '荷分けの名人'].indexOf(rankOf(sc)) + 1); assert.equal(rankOf(sc) === '荷分けの名人', ottoSay(sc) === '倉庫ごとまかせたいくらいだ'); }
+  const mid = (ms, miss) => Array.from({ length: 60 }, (_, i) => simulate(ms, miss, i + 1).score).sort((a, b) => a - b)[30];
+  assert.equal(rankOf(mid(1200, 0.1)), '見習い'); assert.equal(rankOf(mid(800, 0.07)), '一人前'); assert.equal(rankOf(mid(520, 0.05)), '荷分けの名人');
+});
+
+test('ライオンと練習：決まった5箱（重い箱を1つふくむ）。言葉はライオンの話し方', () => {
+  assert.equal(TUT_CRATES.length, 5); assert.equal(TUT_CRATES.filter((c) => c.kind === 'heavy').length, 1);
+  for (const t of Object.values(COACH)) assert.match(t, /[ねよ]！?$|だよ$|2倍だよ$/);
+});
+
+test('本棚のミニゲーム帳に荷分けがあり、絵（荷車のそばの通り）と格が出る。画面の決まり', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(main.includes("id: 'niwake', title: '荷分け'") && main.includes("thumb: 'assets/backdrops/novel/bg_cart_street.webp'") && main.includes('niwake.isOpen()'));
+  for (const r of ['#niwake .nw-card {', '#niwake .nw-shelves button {', '#niwake .nw-rank.r3 {', '@media (max-height: 420px) { #niwake .nw-card']) assert.ok(html.includes(r), r);
+  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
+  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(src), '絵文字を使わない');
+});

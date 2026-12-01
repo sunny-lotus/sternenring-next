@@ -21,6 +21,7 @@ import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
+import { createNiwake, rankOf as niwakeRank, tierOf as niwakeTier, BEST_KEY as NIWAKE_BEST } from './ui/niwake.js';
 import { createChapterEnd } from './ui/chapter-end.js';
 import { symbolSvg } from './ui/symbol.js';
 import { createDefeat } from './ui/defeat.js';
@@ -127,7 +128,8 @@ async function boot() {
     const v = field.view(), a = v.actors[0]; if (v.mapId !== c.map) record.store['sr-story-return'] = JSON.stringify({ map: v.mapId, x: a.tileX ?? a.x, y: a.tileY ?? a.y, dir: a.dir });
     saver.schedule(); field.dev.warp(c.map);
   };
-  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule(), minis: () => { const best = Number(record.store['sr-mini-kushiyaki-best'] || 0) || 0; return [{ id: 'kushiyaki', title: '串焼き屋の屋台', best, ready: !!record.flags['story.norn.meal'], open: () => kushi.open(), thumb: 'assets/mini/kushiyaki/grill_bright.webp' /* 背景の絵はまん中が暗く、小さくすると夜空だけになった */, rank: best ? rankOf(best) : '', tier: best >= 3500 ? 3 : best >= 1800 ? 2 : 1 }]; } }); /* 2026-12-01：本棚にも屋台の絵と、いちばんの記録の格（結果の頁と同じはんこ） */ // 本棚（短編と本の謎の一覧。2026-11-30）
+  const shelf = createShelf({ cases: mysteryCases, books: bookList, record, field, enterStory, openBook: (id) => bookPuzzle.open(id), onChange: () => saver.schedule(), minis: () => { const best = Number(record.store['sr-mini-kushiyaki-best'] || 0) || 0; return [{ id: 'kushiyaki', title: '串焼き屋の屋台', best, ready: !!record.flags['story.norn.meal'], open: () => kushi.open(), thumb: 'assets/mini/kushiyaki/grill_bright.webp' /* 背景の絵はまん中が暗く、小さくすると夜空だけになった */, rank: best ? rankOf(best) : '', tier: best >= 3500 ? 3 : best >= 1800 ? 2 : 1 },
+      (() => { const b2 = Number(record.store[NIWAKE_BEST] || 0) || 0; return { id: 'niwake', title: '荷分け', best: b2, ready: !!record.flags['story.norn.meal'], open: () => niwake.open(), thumb: 'assets/backdrops/novel/bg_cart_street.webp', rank: b2 ? niwakeRank(b2) : '', tier: niwakeTier(b2) }; })()]; } }); /* 荷分け（2026-12-01 サニー「もっと、ミニゲームやりたい」）：屋台と同じく、オットーの店を手伝ったあとから */ /* 2026-12-01：本棚にも屋台の絵と、いちばんの記録の格（結果の頁と同じはんこ） */ // 本棚（短編と本の謎の一覧。2026-11-30）
   const backlog = createBacklog({ blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
@@ -446,6 +448,7 @@ async function boot() {
   const msgActed = new Set(); // この会話で演出をすませた行
   /* 会話の途中のミニゲーム（2026-12-01 第1章 v02 の串焼き屋の手伝い）：行に mini があると開き、終わると次の行へ */
   const miniDone = () => { msgActed.add('minidone' + msgAt); if (!field.state.message) return; if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); } else closeMsg(); }; /* ミニゲーム・章の終わりの札が終わったら、会話の次の行へ（最後の行なら会話を閉じる） */
+  const niwake = createNiwake({ sound, onDone: () => saver.schedule(), store: /** @type {any} */ (window).SR_RECORD_STORE });
   const kushi = createKushiyaki({ sound, onDone: miniDone, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
@@ -552,7 +555,7 @@ async function boot() {
   };
   const closeMsg = () => {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
-    if (kushi.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
+    if (kushi.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ

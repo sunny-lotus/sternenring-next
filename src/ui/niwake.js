@@ -1,0 +1,161 @@
+// @ts-check
+// ミニゲーム帳「荷分け」（2026-12-01 サニー「もっと、ミニゲームやりたい」）：オットーの店に届いた木箱を、印（肉・炭・野菜）の合う棚へしまう。60秒で点数を競う。
+// 第1章 2 交流の「置かれた木箱が通りにはみ出している」「ヴォルト『これ、どこか寄せようか？』」の場面から（遊びの決まり・点・言葉は Claude の仮。正本の設定は足さない）。
+// 絵はコードで描いた仮（印は色だけでなく形と字で分ける）。背景だけ美術室の第1章ノベルの「荷車のそばの通り」。音は屋台の候補（sfx.mini.*）を仮に使う。
+// 描画に依存しない決まり（箱の出方・点・格）は上の export。画面はその下。キー：← ↓ →（または 1 2 3）で棚、Esc でやめる。指・パッドの十字と A でも同じ
+
+export const MARKS = /** @type {const} */ (['肉', '炭', '野菜']);
+export const PLAY_MS = 60000;
+export const BEST_KEY = 'sr-mini-niwake-best';
+/** ライオンと練習を一度でもしたか */
+export const TUT_KEY = 'sr-mini-niwake-tut';
+/** まちがえたあと、手が止まる長さ */
+export const STUN_MS = 600;
+/** 急ぎの箱：前に来てからこの時間までにしまうと2倍 */
+export const RUSH_MS = 1300;
+
+/**
+ * 箱を1つ作る。kind：'' ふつう／'heavy' 重い箱（同じ棚を2回）／'rush' 急ぎの箱（すぐしまうと2倍）。はじめの8秒はふつうの箱だけ
+ * @param {() => number} rng @param {number} t いままでの時間（ms）
+ */
+export function makeCrate(rng, t) {
+  const mark = MARKS[Math.floor(rng() * 3) % 3], r = rng();
+  const kind = t < 8000 ? '' : r < 0.15 ? 'heavy' : r < 0.27 ? 'rush' : '';
+  return { mark, kind, left: kind === 'heavy' ? 2 : 1 };
+}
+/**
+ * しまったときの点：ふつう100・重い箱250・急ぎは間に合えば2倍。続けて当てると1割ずつ増える（6つ目まで）
+ * @param {string} kind @param {number} combo この箱を入れて何個続けたか @param {boolean} quick 急ぎの箱に間に合ったか
+ */
+export function crateScore(kind, combo, quick) {
+  const base = kind === 'heavy' ? 250 : kind === 'rush' && quick ? 200 : 100;
+  return Math.round(base * (1 + 0.1 * Math.min(5, Math.max(0, combo - 1))));
+}
+/** 結果の格。目安は tools/sim-niwake.mjs（1回押すのに 1.2秒で約6400点、0.9秒で約8900点、0.55秒で約15600点） @param {number} score */
+export const rankOf = (score) => (score >= 14000 ? '荷分けの名人' : score >= 8000 ? '一人前' : '見習い');
+export const tierOf = (/** @type {number} */ score) => (score >= 14000 ? 3 : score >= 8000 ? 2 : 1);
+/** 結果のオットーのひとこと（格と同じ目安） @param {number} score */
+export const ottoSay = (score) => (score >= 14000 ? '倉庫ごとまかせたいくらいだ' : score >= 8000 ? '手が早いな。助かる' : '助かった。またいつでも来いよ');
+/** ライオンの練習の言葉（メニューの案内役と同じ話し方） */
+export const COACH = { start: 'いちばん前の箱の印を見てね。同じ印の棚を押すと、しまえるよ', ok: '上手！ 続けて当てると、点がふえるよ', heavy: '「重」の箱は、同じ棚を2回押してね', wrong: 'ちがう棚だよ。箱の印を、もう一度見てね', done: 'これで準備ばっちり！ 本番は60秒。金の「急ぎ」の箱は、すぐしまうと2倍だよ' };
+/** 練習で出す箱（決まった順） */
+export const TUT_CRATES = [{ mark: '肉', kind: '', left: 1 }, { mark: '炭', kind: '', left: 1 }, { mark: '野菜', kind: '', left: 1 }, { mark: '肉', kind: 'heavy', left: 2 }, { mark: '炭', kind: '', left: 1 }];
+
+/** 印の絵（形と字で分ける。肉＝丸・炭＝四角・野菜＝三角） @param {string} m @param {number} s */
+function markSvg(m, s) {
+  const ink = '#3a2c1e', shape = m === '肉' ? `<circle cx="20" cy="20" r="16" fill="#b8553f" stroke="${ink}" stroke-width="2"/>` : m === '炭' ? `<rect x="5" y="5" width="30" height="30" rx="3" fill="#4a4540" stroke="${ink}" stroke-width="2"/>` : `<path d="M20,3 L37,35 L3,35 Z" fill="#6f9a4c" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<svg class="nw-mark" viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true">${shape}<text x="20" y="${m === '野菜' ? 30 : 26}" font-size="${m === '野菜' ? 11 : 15}" text-anchor="middle" fill="#fff8e8" font-weight="700">${m}</text></svg>`;
+}
+
+/**
+ * @param {{ onDone: () => void, sound?: any, store?: any }} o
+ */
+export function createNiwake({ onDone, sound, store }) {
+  const box = document.createElement('div'); box.id = 'niwake'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '荷分け');
+  document.body.append(box);
+  const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
+  /** @type {'title'|'play'|'end'} */ let scene = 'title';
+  let tut = false, tutDone = false, rng = Math.random, raf = 0, last = 0;
+  /** @type {any} */ let G = null;
+  const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
+  const tutSeen = () => { try { return store?.getItem(TUT_KEY) === '1'; } catch { return false; } };
+  const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
+  const LION = '<img class="nw-lion" src="assets/ui/guide/lion_face.webp" alt="">';
+
+  function newGame() {
+    G = { t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
+    fill();
+  }
+  function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t)); } }
+  function finish() {
+    if (tut) { tut = false; tutDone = true; try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sfx('end'); scene = 'title'; draw(); return; }
+    scene = 'end'; const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ }
+    sfx(G.newBest ? 'best' : 'end'); draw();
+  }
+  /** 棚を押した @param {number} i 0〜2 */
+  function shelf(i) {
+    if (scene !== 'play' || !G || G.stun > 0) return;
+    const c = G.q[0]; if (!c) return;
+    G.flash = i; G.flashT = 220;
+    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = STUN_MS; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; sfx('miss'); draw(); return; }
+    c.left--;
+    if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
+    G.combo++; G.n++;
+    const quick = c.kind === 'rush' && G.t - G.frontAt <= RUSH_MS, pts = crateScore(c.kind, G.combo, quick);
+    G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : G.combo >= 3 ? '　' + G.combo + '連続' : ''); G.popT = 700;
+    G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
+    if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { finish(); return; } }
+    draw();
+  }
+  function step(/** @type {number} */ dt) {
+    if (scene !== 'play' || !G) return;
+    G.t += dt; if (G.stun > 0) { G.stun -= dt; if (G.stun <= 0) draw(); }
+    if (G.popT > 0) { G.popT -= dt; if (G.popT <= 0) { G.pop = ''; draw(); } }
+    if (G.flashT > 0) { G.flashT -= dt; if (G.flashT <= 0) { G.flash = -1; draw(); } }
+    if (G.limit) {
+      const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); }
+      const bar = /** @type {HTMLElement|null} */ (box.querySelector('.nw-time i')); if (bar) bar.style.width = Math.max(0, 100 - G.t / G.limit * 100) + '%';
+      const rush = /** @type {HTMLElement|null} */ (box.querySelector('.nw-rush i')); if (rush) rush.style.width = Math.max(0, 100 - (G.t - G.frontAt) / RUSH_MS * 100) + '%';
+      if (G.t >= G.limit) finish();
+    }
+  }
+  const crateHtml = (/** @type {any} */ c, /** @type {boolean} */ front) => `<div class="nw-crate${front ? ' front' : ''}${c.kind ? ' k-' + c.kind : ''}">${markSvg(c.mark, front ? 54 : 30)}${c.kind === 'heavy' ? `<em>重 ×${c.left}</em>` : c.kind === 'rush' ? `<em>急ぎ</em>${front ? '<span class="nw-rush"><i></i></span>' : ''}` : ''}</div>`;
+  const card = (/** @type {string} */ inner) => `<div class="nw-card">${inner}</div>`;
+  function draw() {
+    if (scene === 'title') {
+      box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。いちばんの記録 <b>${best()}</b> 点</p>` +
+        `<p class="nw-how">${MARKS.map((m) => markSvg(m, 26)).join('')}　箱の印と同じ棚を押す。「重」は2回、金の「急ぎ」はすぐしまうと2倍。</p>` +
+        (tutDone || !tutSeen() ? `<p class="nw-say">${LION}「${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}」</p>` : '') +
+        `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
+      return;
+    }
+    if (scene === 'end') {
+      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><p class="nw-rank r${tierOf(G.score)}">${rankOf(G.score)}</p><p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
+        `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+      return;
+    }
+    const q = G.q.slice(0, 5);
+    box.innerHTML = card(`<div class="nw-top"><b>${tut ? '練習（ライオンと一緒に）' : '荷分け'}</b>${tut ? '<button type="button" data-k="tutquit">練習をやめる</button>' : `<span class="nw-time"><i style="width:${Math.max(0, 100 - G.t / G.limit * 100)}%"></i></span>`}<span class="nw-score">${G.score} 点${G.combo >= 2 ? `　${G.combo}連続` : ''}</span></div>` +
+      `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span></div>` +
+      (tut ? `<p class="nw-say">${LION}「${esc(G.say || '')}」</p>` : '') +
+      `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
+  }
+  function loop(/** @type {number} */ now) {
+    if (box.hidden) { raf = 0; return; }
+    const dt = Math.min(100, now - (last || now)); last = now; step(dt);
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { newGame(); scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
+  function close() { tut = false; tutDone = false; box.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
+
+  /* 押した瞬間に動かす（pointerdown） */
+  box.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    const b = /** @type {Element} */ (e.target).closest('button'); if (!b) return;
+    e.preventDefault();
+    const k = b.getAttribute('data-k');
+    if (k === 'start') { tut = false; tutDone = false; start(); }
+    else if (k === 'tut') { tut = true; tutDone = false; start(); }
+    else if (k === 'tutquit') { tut = false; scene = 'title'; draw(); }
+    else if (k === 'end') close();
+    else if (b.hasAttribute('data-shelf')) shelf(Number(b.getAttribute('data-shelf')));
+  });
+  for (const ev of ['pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
+  window.addEventListener('keydown', (e) => {
+    if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
+    const key = e.key.toLowerCase();
+    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
+    e.preventDefault();
+    const i = /** @type {Record<string, number>} */ ({ arrowleft: 0, arrowdown: 1, arrowright: 2, 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2 })[key];
+    if (i !== undefined) shelf(i);
+    else if (key === 'escape') { if (tut) { tut = false; scene = 'title'; draw(); } else close(); }
+  }, true);
+
+  /** @param {{ rng?: () => number }} opt */
+  function open(opt = {}) {
+    rng = opt.rng || Math.random; tut = false; tutDone = false;
+    try { sound?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ }
+    box.hidden = false; scene = 'title'; draw();
+  }
+  return { open, isOpen: () => !box.hidden };
+}
