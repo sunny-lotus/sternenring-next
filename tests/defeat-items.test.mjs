@@ -1,0 +1,28 @@
+// 負けたときの持ち物（2026-12-01 敗北の試し SR.LOSE_RULE='rewind'）：フィールドから開いた戦いで負けたら、戦いの中で使った持ち物は減らさない（戻る）。
+// 8135 ?mute=1 で、戦いの中で薬草を2つ使った（3→1）あとに負けて、持ち物が3のままだったことを確かめた（2026-12-01）。その決まりが崩れないように見張る
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const ui = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+const data = readFileSync(new URL('../battle/js/data.js', import.meta.url), 'utf8');
+const card = readFileSync(new URL('../src/ui/defeat.js', import.meta.url), 'utf8');
+
+test('負けのきまりは rewind', () => {
+  assert.match(data, /^SR\.LOSE_RULE = 'rewind';/m);
+});
+
+test('rewind で負けたら、使った持ち物を持ち物から減らさない（減らすのは rewind でないときだけ）', () => {
+  const line = ui.split('\n').find((l) => l.includes('var usedI ='));
+  assert.ok(line, '使った持ち物を数える行がある');
+  assert.match(line, /var usedI = rewind \? \[\] :/);
+  const adds = ui.split('\n').filter((l) => /SR\.bag\.add\(k, -n\)/.test(l));
+  assert.equal(adds.length, 1, '持ち物を減らす所は1か所だけ');
+  assert.equal(adds[0], line, 'それは rewind で飛ばす行の中');
+});
+
+test('負けの知らせは「使った持ち物は戻り」と書く（「そのまま」だと、減ったままに読めた）', () => {
+  assert.match(card, /使った持ち物は戻り/);
+  assert.match(ui, /使った持ち物は戻り/);
+  assert.doesNotMatch(card + ui, /使った物はそのまま/);
+});
