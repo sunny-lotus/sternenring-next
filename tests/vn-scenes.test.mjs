@@ -56,5 +56,6 @@ test('1〜3 は一続き：串焼きから、場所を選んで話を聞き、�
 
 test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  for (const s of ['const goTalk = (', "if (e?.go) { goTalk(e.go);", "if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);", "if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; }"]) assert.ok(main.includes(s), s);
+  assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#msg.choosing::after { content: none; }'), '選ぶ時は ▼ を出さない');
+  for (const s of ["msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);", 'const goTalk = (', "if (e?.go) { goTalk(e.go);", "if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);", "if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; }"]) assert.ok(main.includes(s), s);
 });

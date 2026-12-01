@@ -195,6 +195,7 @@
   #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 32px)); box-sizing: border-box; /* 余白を幅に入れる（2026-12-01：667px の画面で左右5pxずつ画面の外に出ていた） */ z-index: 60; background: linear-gradient(180deg, rgba(34,24,14,.94), rgba(20,14,8,.96)); border: 1px solid #c9a050; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5), inset 0 0 0 3px rgba(201,160,80,.18); padding: 14px 20px; color: #f3e6c4; font: 16px/1.7 "Shippori Mincho B1", serif; animation: msg-in .22s ease-out; }
   #msg p { margin: 0; } #msg p.who { color: #e8c47a; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; } #msg p.note { color: #ffd77a; font-weight: 700; margin-top: 4px; }
   /* 行き先の選択（2026-12-01 一続きのノベル）：文の下に、選べる場所をならべる */
+  #msg.choosing::after { content: none; } /* 選ぶまで先へ進めないので「▼（次へ）」を出さない。2つ目の選択肢に重なっていた（2026-12-01 画面写真） */
   #msg .choose { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   #msg .choose button { flex: 1 1 180px; min-height: 44px; padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(232,196,122,.6); background: rgba(40,26,12,.85); color: #f3e6c8; font: inherit; text-align: left; cursor: pointer; }
   #msg .choose button:hover, #msg .choose button:focus-visible { background: rgba(110,70,30,.9); outline: 2px solid #e8c47a; }
