@@ -1136,7 +1136,8 @@
             ]
           }
         ]
-      }
+      },
+      "talkBubbles": true
     }
   ]
 }

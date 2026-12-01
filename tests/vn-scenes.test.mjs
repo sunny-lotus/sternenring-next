@@ -138,5 +138,13 @@ test('ミステリーページ「エルゼはどこへ」：できあがった�
   for (const c of carry.options) for (const k of cloth.options) { const o = b.objects.filter((x) => x.carry === c.v && x.cloth === k.v); assert.equal(o.length, 1, c.v + '+' + k.v); assert.ok(b.scene.objects[o[0].id].detail); n++; if (o[0].id === b.answer.target) hit++; }
   assert.equal(n, 6); assert.equal(hit, 1);
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  for (const s of ['function buildPanel(solved)', "if (cur.build) return `<svg viewBox", "built[pid] = opt.v; sel = builtObj()?.id || null;", "cur = b; built = {}; sel = null;"]) assert.ok(ui.includes(s), s);
+  for (const s of ['function buildPanel(solved)', "if (cur.build) return `<svg viewBox", "built[pid] = opt.v; sel = builtObj()?.id || null;", "cur = b; built = {}; spoke = null; sel = null;"]) assert.ok(ui.includes(s), s);
+});
+
+test('ミステリーページ「エルゼはどこへ」：証言は、さわった人から出る吹き出しで一人ずつ（サニー 2026-12-02「タップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えて…」）。右の頁に証言をならべない', () => {
+  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
+  assert.equal(b.talkBubbles, true);
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const s of ['function talkBubble()', "if (!cur?.talkBubbles || !cur.scene || !spoke) return '';", 'spoke = who; draw(); }', "+ (cur.talkBubbles ? `<p class=\"bp-rest\">", '<div class="bp-scenewrap">${scene()}${talkBubble()}</div>']) assert.ok(ui.includes(s), s);
+  for (const r of ['#bookpz .bp-talk {', '#bookpz .bp-talk::before {', 'body.calm #bookpz .bp-talk { animation: none; }']) assert.ok(html.includes(r), r);
 });

@@ -3,7 +3,7 @@ import { symbolSvg } from './symbol.js';
 // 串焼き屋の屋台（2026-12-01 作り直し。サニー「イメージこんな感じに本にしていってほしい（頁あそび）。オットーに話しかけても、ミニゲーム帳でもできるように。
 // スコアとかが出るような面白いのに。料理ゲームみたいに何の肉、たれ塩選ぶみたいなゲーム」）。
 // 開いた本の見開き：左の頁＝注文帳（お客さん）、右の頁＝焼き台。肉（鶏・豚・牛）を選んで焼き台へ → ちょうどよく焼けたら取る → たれか塩 → お客さんに渡す。
-// 物語の中（第1章「2 交流」）：練習。お客さん3組・時間なし・エルゼが手順を教える。章のあと（オットー・ミニゲーム帳）：60秒でスコア。いちばんの記録は冒険の記録に残す。
+// 物語の中（第1章「2 交流」）：練習。お客さん3組・時間なし・エルゼが手順を教える。章のあと（オットー・ミニゲーム帳）：90秒でスコア。いちばんの記録は冒険の記録に残す。
 // 決まり（焼ける速さ・点数・お客さんの待つ長さ）と、遊びの中の短い言葉は Claude の仮（provisional）。報酬（お金など）は v02 で未決なので付けない。
 // 会話の行に { mini: 'kushiyaki' }（練習）／{ mini: 'kushiyaki-again' }（オットーで「手伝っていくか？」）があると開き、終わると会話の次の行へ（src/main.js）。
 
@@ -15,7 +15,9 @@ export const COOK_PER_SEC = 0.25;
 export const cookZone = (c) => (c < 0.7 ? 'raw' : c <= 1.0 ? 'just' : c <= 1.6 ? 'done' : 'burnt'); /* ちょうど約1.2秒、よく焼け約2.4秒のあいだに取れば渡せる */
 /** @type {Record<string, string>} */
 export const ZONE_NAME = { raw: '生焼け', just: 'ちょうど', done: 'よく焼け', burnt: '焦げ' };
-export const PLAY_MS = 60000;
+export const PLAY_MS = 90000; /* 2026-12-02 サニー「ミニゲーム短いのかな……ちょっと物足りない」：90秒→90秒。前半・まん中・後半の3つの波で、だんだん忙しくなる（levelAt） */
+/** 後半の波が始まる時（ここで「ここから大いそがし！」の合図） */
+export const RUSH_AT = 45000;
 /** 結果の頁にならべる串の数（12本だとスマホ横で折り返すか、縮んで1本の棒に見えた。2026-12-01） */
 export const SOLD_SHOW = 8;
 export const BEST_KEY = 'sr-mini-kushiyaki-best';
@@ -40,12 +42,13 @@ export const LEVEL_NAME = /** @type {Record<string, string>} */ ({ easy: 'やさ
  * @param {string} level @param {number} t はじまってからの時間（ms）
  */
 export function levelAt(level, t) {
-  if (level === 'easy') return { slots: t < 20000 ? 1 : 2, two: 0, wait: 30000, rush: 0, big: 0, cook: 0.2, respawn: 1500 };
-  if (level === 'hard') return { slots: 3, two: t < 10000 ? 0.3 : 0.5, wait: Math.max(10000, 18000 - t / 5), rush: t < 5000 ? 0 : 0.2, big: t < 5000 ? 0 : 0.15, cook: 0.3, respawn: 700 };
-  if (t < 15000) return { slots: 2, two: 0, wait: 26000, rush: 0, big: 0, cook: COOK_PER_SEC, respawn: 900 };
-  if (t < 35000) return { slots: 3, two: 0.25, wait: 22000, rush: 0.1, big: 0.07, cook: COOK_PER_SEC, respawn: 900 };
-  return { slots: 3, two: 0.35, wait: Math.max(14000, 24000 - t / 6), rush: 0.15, big: 0.1, cook: COOK_PER_SEC, respawn: 900 };
+  /* どのレベルも3つの波：はじめ（〜15秒）ならし → まん中（〜45秒）→ 後半（45秒〜、合図のあと）いちばん忙しい */
+  const w = t < 15000 ? 0 : t < RUSH_AT ? 1 : 2;
+  if (level === 'easy') return [{ slots: 1, two: 0, wait: 30000, rush: 0, big: 0, cook: 0.22, respawn: 1200 }, { slots: 2, two: 0, wait: 30000, rush: 0, big: 0, cook: 0.22, respawn: 1100 }, { slots: 3, two: 0.2, wait: 28000, rush: 0, big: 0, cook: 0.22, respawn: 900 }][w];
+  if (level === 'hard') return [{ slots: 3, two: 0.3, wait: 18000, rush: 0, big: 0, cook: 0.3, respawn: 700 }, { slots: 3, two: 0.5, wait: 15000, rush: 0.2, big: 0.15, cook: 0.3, respawn: 700 }, { slots: 3, two: 0.6, wait: Math.max(9000, 14000 - (t - RUSH_AT) / 9), rush: 0.25, big: 0.2, cook: 0.3, respawn: 600 }][w];
+  return [{ slots: 2, two: 0, wait: 26000, rush: 0, big: 0, cook: COOK_PER_SEC, respawn: 900 }, { slots: 3, two: 0.25, wait: 22000, rush: 0.1, big: 0.07, cook: COOK_PER_SEC, respawn: 900 }, { slots: 3, two: 0.35, wait: Math.max(13000, 20000 - (t - RUSH_AT) / 7), rush: 0.15, big: 0.1, cook: COOK_PER_SEC, respawn: 800 }][w];
 }
+
 
 /**
  * 特別なお客さん（2026-12-01 サニー「もう少し楽しみたい」）：本番だけ、はじまって8秒たってから、ときどき来る。
@@ -89,8 +92,8 @@ export const endSay = (again) => (again ? '助かった。みんなに渡せた�
 
 /** 結果のオットーのひとこと。目安は tools/sim-kushiyaki.mjs（1回の操作 1.0秒でまん中 約2000点、0.6秒で約4000点）から（2026-12-01） @param {number} score */
 /** 結果の格（オットーのひとことと同じ目安） @param {number} score */
-export const rankOf = (score) => (score >= 3500 ? '屋台の名人' : score >= 1800 ? '一人前' : '見習い');
-export const ottoSay = (score) => (score >= 3500 ? '店をまかせたいくらいだ' : score >= 1800 ? 'いい手際だ' : '助かった。またいつでも来いよ');
+export const rankOf = (score) => (score >= 5200 ? '屋台の名人' : score >= 2700 ? '一人前' : '見習い');
+export const ottoSay = (score) => (score >= 5200 ? '店をまかせたいくらいだ' : score >= 2700 ? 'いい手際だ' : '助かった。またいつでも来いよ');
 
 /* 絵（2026-12-01 美術室 ART-KUSHI-STALL-20261201。tools/add-kushiyaki-art.py で assets/mini/kushiyaki/ へ縮めて写した。前はコードで描いた仮の串だった） */
 const ART = 'assets/mini/kushiyaki/';
@@ -140,16 +143,16 @@ export const COACH = {
 
 /* 物語の中の流れ（2026-12-01 サニー「いきなりミニゲームが始まるんじゃなくて、ミニゲームの前に説明があるじゃん。それをするのがライオン。チュートリアルもライオン、本番にはエルゼが吹き出しで声掛け」
    「マリオパーティのミニゲームを調べて参考にしてほしい」）：マリオパーティは、ミニゲームの前にかならず短い説明の画面（ルールを一言・コツ・操作）があり、そこから練習もできて、「スタート」の合図で始まる。
-   ここでも (1) ライオンの説明の頁 → (2) ライオンと練習（3組、時間なし）→ (3) 本番 60秒（「はじめ！」「そこまで！」の合図、エルゼが吹き出しで声をかける）。言葉は Claude の仮 */
+   ここでも (1) ライオンの説明の頁 → (2) ライオンと練習（3組、時間なし）→ (3) 本番 90秒（「はじめ！」「そこまで！」の合図、エルゼが吹き出しで声をかける）。言葉は Claude の仮 */
 export const BRIEF = {
   hello: '遊び方を説明するね',
-  rule: '注文どおりの串を焼いて、お客さんへ渡そう。制限時間は60秒。たくさん渡して、高得点を目指そう。', /* シナリオ室 TXT-010 */
+  rule: '注文どおりの串を焼いて、お客さんへ渡そう。制限時間は90秒。たくさん渡して、高得点を目指そう。', /* シナリオ室 TXT-010 */
   steps: ['肉を選んで焼き台へ', '金の印が出たら取る', 'たれか塩で味つけ', '注文のお客さんへ渡す'],
   tip: '焦がすと減点。金の印の「ちょうど」で取ると、点が高いよ',
   ready: '準備ばっちり！ 本番は、エルゼが声をかけてくれるよ',
 };
 /** 本番のエルゼの声かけ（物語の中の本番だけ。吹き出しで出す） */
-export const ELZE = { start: 'お客さん、来たよ！', serve: 'その調子！', combo: 'いい流れ！', just: '焼き加減、ばっちり', burnt: 'あ、焦げちゃった。次いこう', miss: '注文、もう一度見て', rush: '急ぎのお客さんだよ', big: 'まとめての注文だよ', left: 'ごめん、帰っちゃった', last: 'あと少し！' };
+export const ELZE = { start: 'お客さん、来たよ！', serve: 'その調子！', combo: 'いい流れ！', just: '焼き加減、ばっちり', burnt: 'あ、焦げちゃった。次いこう', miss: '注文、もう一度見て', rush: '急ぎのお客さんだよ', big: 'まとめての注文だよ', left: 'ごめん、帰っちゃった', busy: 'お客さん、増えてきた！', last: 'あと少し！' };
 
 export function createKushiyaki({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'kushi'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '串焼き屋の屋台');
@@ -199,6 +202,7 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (G.over > 0) { G.over -= dt; G.overEl = 900 - G.over; if (G.over <= 0) finish(); return; } /* 「そこまで！」の合図のあいだは止まる */
     G.t += dt;
     if (G.bannerT > 0) { G.bannerT -= dt; if (G.bannerT <= 0) G.banner = ''; }
+    if (G.limit && !G.rushSaid && G.t >= RUSH_AT) { G.rushSaid = true; G.banner = 'ここから大いそがし！'; G.bannerT = 1300; G.bannerAt = G.t; elze('busy', 2600); sfx('combo'); } /* 後半の波の合図 */
     if (G.elzeT > 0) { G.elzeT -= dt; if (G.elzeT <= 0) G.elze = ''; }
     if (G.sayT > 0) { G.sayT -= dt; if (G.sayT <= 0) G.say = ''; }
     for (const g of G.grill) if (g) { const z0 = cookZone(g.cook); g.cook += levelAt(level(), G.t).cook * dt / 1000; if (z0 === 'raw' && cookZone(g.cook) === 'just') sfx('just'); }
@@ -260,8 +264,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   const card = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card">${inner}</div></div>`;
   const briefCard = (/** @type {string} */ inner) => `<div class="kb-panel"><div class="kb-card kb-brief">${inner}</div></div>`; /* 説明の頁は横に広い札（4つの手順が1行にならぶ） */
   function draw() {
-    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">60秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p>${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
-    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><div class="kb-deco" aria-hidden="true">${['鶏', '豚', '牛'].map((m) => skewerImg(m, 0.85, m === '豚' ? '塩' : 'たれ')).join('')}</div><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。60秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p>${tutDone || !tutSeen() ? `<p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="kb-bub">${tutDone ? 'これで準備ばっちり！ 本番は60秒で、たくさん渡すほど点が上がるよ。ときどき「急ぎ」や「大口」のお客さんも来るよ' : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : ''}${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="kb-keys">←→ でむずかしさ・A（Enter）ではじめる・B（Esc）で閉じる</p><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'ask') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><p><b>オットー</b>「手伝っていくか？」</p><p class="kb-rest">90秒で、注文どおりに串を渡す。いちばんの記録 <b>${best()}</b> 点</p>${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">手伝う</button><button type="button" data-k="end">また今度</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
+    if (scene === 'title') { box.innerHTML = card(`<p class="kb-chap">${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}ミニゲーム帳${symbolSvg({ ring: false, size: 12, cls: 'kb-star' })}</p><h2>串焼き屋の屋台</h2><div class="kb-deco" aria-hidden="true">${['鶏', '豚', '牛'].map((m) => skewerImg(m, 0.85, m === '豚' ? '塩' : 'たれ')).join('')}</div><p class="kb-rest">肉を選んで焼き、金の印が出たら取って、たれか塩。注文どおりにお客さんへ渡そう。90秒で点数を競う。</p><p class="kb-rest">いちばんの記録 <b>${best()}</b> 点</p>${tutDone || !tutSeen() ? `<p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="kb-bub">${tutDone ? 'これで準備ばっちり！ 本番は90秒で、たくさん渡すほど点が上がるよ。ときどき「急ぎ」や「大口」のお客さんも来るよ' : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : ''}${levelRow()}<div class="kb-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="kb-keys">←→ でむずかしさ・A（Enter）ではじめる・B（Esc）で閉じる</p><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`); return; }
     if (scene === 'brief') { /* ライオンの説明の頁（マリオパーティの説明の画面にならう：ルールを一言・手順・コツ。ここから練習も本番も） */
       box.innerHTML = briefCard(`<p class="kb-chap">串焼き屋の手伝い</p><h2>あそびかた</h2><p class="kb-lion"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="kb-bub">${pracDone ? BRIEF.ready : BRIEF.hello}</span></p>` +
         `<p class="kb-rest">${BRIEF.rule}</p><ol class="kb-steps">${BRIEF.steps.map((t, i) => `<li><b>${i + 1}</b>${[meatIcon('鶏'), skewerImg('鶏', 0.85, null), skewerImg('鶏', 0.85, 'たれ'), '<img class="kb-stepimg" src="' + ART + 'customer_regular_01.webp" alt="">'][i]}<span>${t}</span></li>`).join('')}</ol>` +
@@ -270,8 +274,8 @@ export function createKushiyaki({ onDone, sound, store }) {
     }
     if (scene === 'end') {
       box.innerHTML = inStory
-        ? card(`<h2>串焼き屋の手伝い</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
-        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 3500 ? 3 : G.score >= 1800 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="kb-lvname">（${LEVEL_NAME[level()]}）</small></p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
+        ? card(`<h2>串焼き屋の手伝い</h2><p class="kb-rank r${G.score >= 5200 ? 3 : G.score >= 2700 ? 2 : 1}">${rankOf(G.score)}</p><p><b>エルゼ</b>「${endSay(false)}」</p><p class="kb-rest kb-stats"><span>${G.score} 点</span><span>${G.served}組のお客さんに、串を渡した</span></p><div class="kb-foot"><button type="button" class="go" data-k="end">つづける</button></div>`)
+        : card(`<p class="kb-chap">串焼き屋の屋台</p><h2>${G.score} 点</h2><p class="kb-rank r${G.score >= 5200 ? 3 : G.score >= 2700 ? 2 : 1}">${rankOf(G.score)}</p>${(G.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : ''}<p class="kb-rest kb-stats"><span>渡したお客さん ${G.served}組${G.rushN || G.bigN ? `（${[G.rushN ? '急ぎ ' + G.rushN + '組' : '', G.bigN ? '大口 ' + G.bigN + '組' : ''].filter(Boolean).join('・')}）` : ''}</span><span>ちょうど焼けた串 ${G.just}本</span>${G.burnt ? `<span>焦がした串 ${G.burnt}本</span>` : ''}</p><p>${G.newBest ? '<b class="kb-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="kb-lvname">（${LEVEL_NAME[level()]}）</small></p><p><b>オットー</b>「${ottoSay(G.score)}」</p><div class="kb-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div><button type="button" class="kb-ab" data-k="ab" title="音の候補を切りかえる（聞き比べ用）">音：${setB() ? 'B' : 'A'}</button>`);
       return;
     }
     const left = G.limit ? Math.max(0, Math.ceil((G.limit - G.t) / 1000)) : null;

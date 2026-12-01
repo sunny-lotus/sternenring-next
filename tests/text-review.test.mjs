@@ -21,7 +21,7 @@ test('文の直し：表の新しい文が、データの同じ場所に入っ�
 
 test('文の直し：屋台の説明の文（TXT-010）と、情報が足りない時の文（TXT-009 の考え方）', async () => {
   const { BRIEF } = await import('../src/ui/kushiyaki.js');
-  assert.equal(BRIEF.rule, RV.find((p) => p.id === 'TXT-010').new);
+  assert.equal(BRIEF.rule, RV.find((p) => p.id === 'TXT-010').new.replace('60秒', '90秒'), '文はシナリオ室の直し。秒数だけ、長くした今の長さ（90秒）');
   const b = J('data/books.json').books.find((x) => x.id === 'norn-elze');
   assert.ok(b.needMore.startsWith('まだ確かめていない手がかりがある。') && !b.needMore.includes('ちがう'), '足りない時に「ちがう」と決めつけない');
   for (const w of b.witnesses) assert.ok(!w.text.startsWith('「') && w.text.includes('\n'), '証言は外のかぎを付けず、行を分ける');

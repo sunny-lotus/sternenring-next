@@ -784,6 +784,7 @@ book['hints'] = ['ヘルガの言う「盆を持った人」は、だれだろ�
 # 盆は本から外す（2026-12-01 サニー「お盆見つける必要なくないこれ」）：荷袋を組み立てる謎に、盆は関わらない。盆を見つけるのは、本を開く前の会話（story.norn.3-book）で見せる。
 #  本は「ルッツとヘルガの話を聞いて、男の荷袋を組み立てる」だけにする。絵の中の盆は、板の上の飾りとして残る（さわれない）
 book['witnesses'] = [w for w in book['witnesses'] if w['id'] != 'w3']
+book['talkBubbles'] = True  # 証言は、絵の中の人から出る吹き出しで（2026-12-02 サニー「それぞれをタップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えて…」。右の頁には証言をならべない）
 book['answer']['requiredClues'] = ['cloth', 'shoulder']
 book['alsoSet'].pop('heard.w3', None)
 book['scene']['people'].pop('w3', None); book['scene'].pop('things', None)

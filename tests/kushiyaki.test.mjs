@@ -69,11 +69,11 @@ test('屋台の音（音楽室の候補 A・仮）：遊びの中で鳴らす音
   assert.equal([...ids].filter((x) => !x.endsWith('.b')).length, 13); assert.equal([...ids].filter((x) => x.endsWith('.b')).length, 13, '聞き比べ用の B もそろっている'); for (const x of ids) if (!x.endsWith('.b')) assert.ok(ids.has(x + '.b'), x + '.b');
 });
 
-test('結果のオットーのひとこと：ふつう（約2000点）で「いい手際だ」、上手（約4000点）で「店をまかせたい」（tools/sim-kushiyaki.mjs の目安）', async () => {
+test('結果のオットーのひとこと：ふつう（約3000点）で「いい手際だ」、上手（約6000点）で「店をまかせたい」（90秒にした分、目安も1.5倍）（tools/sim-kushiyaki.mjs の目安）', async () => {
   const { ottoSay } = await import('../src/ui/kushiyaki.js');
-  assert.match(ottoSay(1100), /助かった/);
-  assert.match(ottoSay(2000), /いい手際/);
-  assert.match(ottoSay(4000), /店をまかせたい/);
+  assert.match(ottoSay(1600), /助かった/);
+  assert.match(ottoSay(3000), /いい手際/);
+  assert.match(ottoSay(6000), /店をまかせたい/);
 });
 
 test('焼く音：まだ読みかけで鳴らせなくても、串があるあいだ次のコマでまた試し、読めたら鳴る。閉じたあとは鳴りださない（2026-12-01 音楽室 revision4）', async () => {
@@ -182,8 +182,8 @@ test('はじめの頁：串の絵のならび（背の低い画面では出さ�
 
 test('結果の格（オットーのひとことと同じ目安）と、渡した串のならび（8本まで。12本だとスマホ横で折り返した 2026-12-01）', async () => {
   const { rankOf, ottoSay, SOLD_SHOW } = await import('../src/ui/kushiyaki.js');
-  assert.equal(rankOf(0), '見習い'); assert.equal(rankOf(1800), '一人前'); assert.equal(rankOf(3500), '屋台の名人');
-  for (const sc of [0, 1799, 1800, 3499, 3500, 9000]) assert.equal(rankOf(sc) === '屋台の名人', ottoSay(sc) === '店をまかせたいくらいだ');
+  assert.equal(rankOf(0), '見習い'); assert.equal(rankOf(2700), '一人前'); assert.equal(rankOf(5200), '屋台の名人');
+  for (const sc of [0, 2699, 2700, 5199, 5200, 9000]) assert.equal(rankOf(sc) === '屋台の名人', ottoSay(sc) === '店をまかせたいくらいだ');
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(src.includes('G.sold.slice(0, SOLD_SHOW).map(')); assert.equal(SOLD_SHOW, 8);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -234,4 +234,14 @@ test('合図と吹き出しは、毎コマ描き直しても見える：入る�
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(src.includes('<div class="kb-banner" style="animation-delay:-${') && src.includes('<div class="kb-elze" style="animation-delay:-${') && src.includes("el.style.animationDelay = '-' + Math.round(G.t % 1800) + 'ms'"));
   assert.ok(html.includes('animation: kb-banner-in .25s ease-out both;') && html.includes('animation: kb-elze-in .2s ease-out both;'));
+});
+
+test('屋台は90秒・3つの波（サニー 2026-12-02「ミニゲーム短いのかな……ちょっと物足りない」）：はじめはならし、まん中、後半（合図のあと）がいちばん忙しい。やさしいでも後半は3人', async () => {
+  const { PLAY_MS, RUSH_AT, levelAt, ELZE, BRIEF } = await import('../src/ui/kushiyaki.js');
+  assert.equal(PLAY_MS, 90000); assert.equal(RUSH_AT, 45000); assert.ok(BRIEF.rule.includes('90秒') && ELZE.busy);
+  for (const lv of ['easy', 'normal', 'hard']) { const a = levelAt(lv, 5000), b = levelAt(lv, 30000), c = levelAt(lv, 80000); assert.ok(a.slots <= b.slots && b.slots <= c.slots && a.two <= b.two && b.two <= c.two && a.wait >= b.wait && b.wait >= c.wait, lv + '：だんだん忙しく'); }
+  assert.deepEqual([levelAt('easy', 5000).slots, levelAt('easy', 30000).slots, levelAt('easy', 60000).slots], [1, 2, 3]);
+  assert.equal(levelAt('easy', 80000).rush + levelAt('easy', 80000).big, 0, 'やさしいに特別なお客さんは来ない');
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("G.banner = 'ここから大いそがし！'") && !src.includes('60秒'));
 });
