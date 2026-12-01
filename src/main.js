@@ -459,7 +459,7 @@ async function boot() {
      町で人や星獣が動く行（act）も絵のまま（2026-12-01 サニー「3までは星獣の動きとかは別にいらない」。動きは裏の町で進むだけ） */
   const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg')), vnFig = /** @type {HTMLImageElement} */ (novel.querySelector('.vnfig'));
   const setFig = (/** @type {string} */ src) => { vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) vnFig.src = src; }; /* まん中の絵（行の fig。星獣など） */
-  let vnOn = false;
+  let vnOn = false, vnSpk = ''; /* vnSpk：いま話している人（話す人が変わったら、はずむ） */
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
     // 2つ目のポーズ（poseB）：気持ちが大きく動く顔（serious・surprise）は、poseB の体と顔に切りかえる（2026-11-25 美術・演出室 poseB）
@@ -485,15 +485,19 @@ async function boot() {
       seatOf[id] = seat; const body = /** @type {HTMLImageElement} */ (seat.querySelector('img.body')); if (body.getAttribute('src') !== p.body) body.src = p.body;
       setFace(seat, p, 'normal');
     });
+    if (vnOn) for (const seat of seats) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; if (!seat.classList.contains('empty')) seat.classList.add('enter'); } /* 左右から入る */
+    vnSpk = '';
     novel.hidden = false; msgBox.classList.add('novel');
   };
   const closeNovel = () => { setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
     if (vnOn && typeof l?.fig === 'string') setFig(l.fig);
+    const prevSpk = vnSpk; if (vnOn) vnSpk = l?.actor || ''; /* 地の文やほかの人の行をはさんだら、また話す時にはずむ */
     novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
+      if (vnOn && speak && (prevSpk !== id || l?.face === 'surprise')) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); } /* 話しはじめに小さくはずむ。驚いた顔は大きく */
       if (speak) setFace(seat, portraitOf(id), l?.face);
     }
   };

@@ -213,8 +213,24 @@
   #novel .vnbg { position: absolute; inset: 0; background: #120c06 center / cover no-repeat; opacity: 0; transition: opacity .45s, backdrop-filter .45s; }
   #novel .vnbg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,2,0) 45%, rgba(10,6,2,.5)); }
   #novel.vn .vnbg { opacity: 1; }
+  /* ノベルの形：キャラをアップに・動きを（2026-12-01 サニー「あともう少しキャラをアップにするのと、動きをつけて欲しい」）。
+     胸から上が画面に入る大きさ（足もとは画面の下へ）。出てくる時は左右から入り、話しはじめに小さくはずむ（驚いた顔は大きく）。立っているあいだは、ゆっくり息をする。
+     動きは translate・scale の別の決まりで付ける（暗くする transform とぶつからない）。動き：少なく（body.calm）と OS の設定では止める */
+  #novel.vn .seat { height: 170vh; bottom: -78vh; }
+  #novel.vn .seat:not(.empty) { animation: vn-breathe 3.8s ease-in-out infinite alternate; }
+  #novel.vn .seat.enter[data-side="left"] { animation: vn-in-l .45s ease-out, vn-breathe 3.8s ease-in-out .45s infinite alternate; }
+  #novel.vn .seat.enter[data-side="right"] { animation: vn-in-r .45s ease-out, vn-breathe 3.8s ease-in-out .45s infinite alternate; }
+  #novel.vn .seat.hop { animation: vn-hop .34s ease-out, vn-breathe 3.8s ease-in-out .34s infinite alternate; }
+  #novel.vn .seat.jump { animation: vn-jump .5s ease-out, vn-breathe 3.8s ease-in-out .5s infinite alternate; }
+  @keyframes vn-breathe { from { scale: 1 1; } to { scale: 1.004 1.012; } }
+  @keyframes vn-in-l { from { translate: -18% 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+  @keyframes vn-in-r { from { translate: 18% 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+  @keyframes vn-hop { 0% { translate: 0 0; } 40% { translate: 0 -1.6%; } 100% { translate: 0 0; } }
+  @keyframes vn-jump { 0% { translate: 0 0; } 25% { translate: 0 -3.4%; } 50% { translate: 0 0; } 70% { translate: 0 -1.4%; } 100% { translate: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { #novel.vn .seat, #novel.vn .seat.enter, #novel.vn .seat.hop, #novel.vn .seat.jump { animation: none; } }
+  body.calm #novel.vn .seat, body.calm #novel.vn .seat.enter, body.calm #novel.vn .seat.hop, body.calm #novel.vn .seat.jump { animation: none; }
   /* まん中の絵（行の fig。星獣など。2026-12-01 サニー「仮で、ドットではなく」＝なめらかに拡大する。立ち絵の後ろ、背景の前。左右反転しない） */
-  #novel .vnfig { position: absolute; left: 50%; bottom: 30%; height: min(46vh, 40vw); width: auto; transform: translateX(-50%); image-rendering: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: vnfig-in .5s ease-out; pointer-events: none; user-select: none; }
+  #novel .vnfig { position: absolute; z-index: 1; /* アップの二人に隠れないよう前へ */ left: 50%; bottom: 30%; height: min(46vh, 40vw); width: auto; transform: translateX(-50%); image-rendering: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: vnfig-in .5s ease-out; pointer-events: none; user-select: none; }
   @keyframes vnfig-in { from { opacity: 0; transform: translate(-50%, 6%); } to { opacity: 1; transform: translateX(-50%); } }
   #novel.vn.vn-field .vnbg { background: rgba(14,9,4,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   /* プロローグ（2026-11-25 サニー「演出のあるテキストプロローグ」）：表紙を押したあと、本がひらく前。町の絵をぼかして暗くし、ゆっくり寄る。提灯の光の粒が昇る。文は1行ずつにじんで浮かぶ */

@@ -82,3 +82,13 @@ test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめ�
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("if (vnOn && typeof l?.fig === 'string') setFig(l.fig);") && main.includes('const closeNovel = () => { setFig(\'\');'));
 });
+
+test('ノベルの形：キャラをアップに・動き（左右から入る・話しはじめにはずむ・驚くと大きく・息）。動き：少なくでは止める（サニー「もう少しキャラをアップにするのと、動きをつけて欲しい」）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const r of ['#novel.vn .seat { height: 170vh; bottom: -78vh; }', '@keyframes vn-hop', '@keyframes vn-jump', '@keyframes vn-in-l', '@keyframes vn-breathe',
+    '@media (prefers-reduced-motion: reduce) { #novel.vn .seat, #novel.vn .seat.enter, #novel.vn .seat.hop, #novel.vn .seat.jump { animation: none; } }',
+    'body.calm #novel.vn .seat, body.calm #novel.vn .seat.enter, body.calm #novel.vn .seat.hop, body.calm #novel.vn .seat.jump { animation: none; }']) assert.ok(html.includes(r), r);
+  assert.ok(!/@keyframes vn-[a-z-]+ \{[^}]*transform/.test(html), '動きは translate・scale で（暗くする transform とぶつけない）');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes("seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop')") && main.includes("seat.classList.add('enter')"));
+});
