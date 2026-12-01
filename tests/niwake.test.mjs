@@ -58,3 +58,16 @@ test('荷分けの結果の頁も絵で：格のはしご（3段）・オット�
   assert.ok(src.includes('<ol class="nw-ladder"') && src.includes('<div class="nw-says"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
   for (const k of ['#niwake .nw-ladder {', '#niwake .nw-says {', 'assets/portraits/otto/body.png) -98px -17px']) assert.ok(html.includes(k), k);
 });
+
+test('荷分けのむずかしさ（2026-12-02）：やさしいは前半ふつうの箱だけ、むずかしいは早くから特別な箱が多い。ふつうは前と同じ', async () => {
+  const { levelCfg, LEVEL_NAME, BUSY_AT, RUSH_MS, STUN_MS } = await import('../src/ui/niwake.js');
+  assert.deepEqual(Object.keys(LEVEL_NAME), ['easy', 'normal', 'hard']);
+  assert.deepEqual(levelCfg('normal'), { from: 8000, a: [0.15, 0.27], b: [0.22, 0.42], rushMs: RUSH_MS, stun: STUN_MS });
+  const count = (lv, t) => { const r = seq(5); let n = 0; for (let i = 0; i < 3000; i++) if (makeCrate(r, t, lv).kind) n++; return n; };
+  assert.equal(count('easy', 20000), 0); assert.ok(count('easy', BUSY_AT + 5000) > 0);
+  assert.ok(count('hard', 5000) > 0 && count('normal', 5000) === 0);
+  assert.ok(count('hard', 50000) > count('normal', 50000) && count('normal', 50000) > count('easy', 50000));
+  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  for (const k of ["BEST_KEY + '-' + pickLevel()", 'levelRow() + `<div class="nw-foot">', "b.hasAttribute('data-lv')"]) assert.ok(src.includes(k), k);
+  assert.ok(main.includes("['', '-easy', '-hard'].map((k) => Number(record.store[NIWAKE_BEST + k] || 0) || 0)"));
+});

@@ -15,14 +15,27 @@ export const STUN_MS = 600;
 export const RUSH_MS = 1300;
 /** 後半の波が始まる時（「ここから大いそがし！」の合図。屋台と同じ作り。2026-12-02） */
 export const BUSY_AT = 30000;
+/** むずかしさ（2026-12-02。屋台と同じ3つ。サニー「あとから挑戦するのはレベルを選べたりしたらいいなあ」）。ふつう＝これまでの決まり */
+export const LEVEL_KEY = 'sr-mini-niwake-level';
+export const LEVEL_NAME = /** @type {Record<string, string>} */ ({ easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' });
+/**
+ * むずかしさごとの決まり。from：特別な箱（重・急ぎ）が出はじめる時／a・b：前半・後半の [重い箱の割合, 重＋急ぎの割合]／rushMs：急ぎの箱の時間／stun：まちがえた時に手が止まる長さ
+ * @param {string} level
+ */
+export function levelCfg(level) {
+  if (level === 'easy') return { from: BUSY_AT, a: [0, 0], b: [0.1, 0.2], rushMs: 1800, stun: 400 }; /* 前半はふつうの箱だけ。後半に少しだけ */
+  if (level === 'hard') return { from: 3000, a: [0.22, 0.42], b: [0.3, 0.6], rushMs: 1000, stun: 800 };
+  return { from: 8000, a: [0.15, 0.27], b: [0.22, 0.42], rushMs: RUSH_MS, stun: STUN_MS };
+}
 
 /**
  * 箱を1つ作る。kind：'' ふつう／'heavy' 重い箱（同じ棚を2回）／'rush' 急ぎの箱（すぐしまうと2倍）。はじめの8秒はふつうの箱だけ
- * @param {() => number} rng @param {number} t いままでの時間（ms）
+ * @param {() => number} rng @param {number} t いままでの時間（ms） @param {string} [level] むずかしさ（無ければ ふつう）
  */
-export function makeCrate(rng, t) {
+export function makeCrate(rng, t, level = 'normal') {
   const mark = MARKS[Math.floor(rng() * 3) % 3], r = rng();
-  const kind = t < 8000 ? '' : t < BUSY_AT ? (r < 0.15 ? 'heavy' : r < 0.27 ? 'rush' : '') : (r < 0.22 ? 'heavy' : r < 0.42 ? 'rush' : ''); /* 後半は、重い箱と急ぎの箱が増える（点も上がる） */
+  const L = levelCfg(level), [h, hr] = t < BUSY_AT ? L.a : L.b;
+  const kind = t < L.from ? '' : r < h ? 'heavy' : r < hr ? 'rush' : ''; /* 後半は、重い箱と急ぎの箱が増える（点も上がる） */
   return { mark, kind, left: kind === 'heavy' ? 2 : 1 };
 }
 /**
@@ -59,19 +72,24 @@ export function createNiwake({ onDone, sound, store }) {
   /** @type {'title'|'play'|'end'} */ let scene = 'title';
   let tut = false, tutDone = false, rng = Math.random, raf = 0, last = 0;
   /** @type {any} */ let G = null;
-  const best = () => { try { return Number(store?.getItem(BEST_KEY) || 0) || 0; } catch { return 0; } };
+  const pickLevel = () => { try { const v = store?.getItem(LEVEL_KEY); return v && LEVEL_NAME[v] ? v : 'easy'; } catch { return 'easy'; } }; /* はじめは やさしい（屋台と同じ） */
+  const bestKey = () => (pickLevel() === 'normal' ? BEST_KEY : BEST_KEY + '-' + pickLevel()); /* いちばんの記録は、むずかしさごと（ふつう＝前からの記録） */
+  const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
+  const levelRow = () => `<div class="nw-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
+  const setLevel = (/** @type {string} */ v) => { try { store?.setItem(LEVEL_KEY, v); } catch { /* 覚えられなくても遊べる */ } };
   const tutSeen = () => { try { return store?.getItem(TUT_KEY) === '1'; } catch { return false; } };
   const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
   const LION = '<img class="nw-lion" src="assets/ui/guide/lion_face.webp" alt="">';
 
   function newGame() {
-    G = { t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, banner: tut ? '' : 'はじめ！', bannerT: tut ? 0 : 900, busySaid: false, over: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
+    const lv = tut ? 'normal' : pickLevel(), L = levelCfg(lv);
+    G = { level: lv, rushMs: L.rushMs, stunMs: L.stun, t: 0, limit: tut ? 0 : PLAY_MS, q: [], score: 0, combo: 0, n: 0, miss: 0, stun: 0, frontAt: 0, say: tut ? COACH.start : '', pop: '', popT: 0, flash: -1, flashT: 0, tickAt: 0, banner: tut ? '' : 'はじめ！', bannerT: tut ? 0 : 900, busySaid: false, over: 0, tutLeft: tut ? TUT_CRATES.map((c) => ({ ...c })) : null };
     fill();
   }
-  function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t)); } }
+  function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t, G.level)); } }
   function finish() {
     if (tut) { tut = false; tutDone = true; try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sfx('end'); scene = 'title'; draw(); return; }
-    scene = 'end'; const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(BEST_KEY, String(G.score)); } catch { /* 記録できなくても遊べる */ }
+    scene = 'end'; const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(bestKey(), String(G.score)); } catch { /* 記録できなくても遊べる */ }
     if (G.newBest) sfx('best'); draw();
   }
   /** 棚を押した @param {number} i 0〜2 */
@@ -79,11 +97,11 @@ export function createNiwake({ onDone, sound, store }) {
     if (scene !== 'play' || !G || G.stun > 0 || G.over > 0) return;
     const c = G.q[0]; if (!c) return;
     G.flash = i; G.flashT = 220;
-    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = STUN_MS; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; sfx('miss'); draw(); return; }
+    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; sfx('miss'); draw(); return; }
     c.left--;
     if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
     G.combo++; G.n++;
-    const quick = c.kind === 'rush' && G.t - G.frontAt <= RUSH_MS, pts = crateScore(c.kind, G.combo, quick);
+    const quick = c.kind === 'rush' && G.t - G.frontAt <= G.rushMs, pts = crateScore(c.kind, G.combo, quick);
     G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : G.combo >= 3 ? '　' + G.combo + '連続' : ''); G.popT = 700;
     G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
     if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { finish(); return; } }
@@ -100,7 +118,7 @@ export function createNiwake({ onDone, sound, store }) {
     if (G.limit) {
       const sec = Math.ceil((G.limit - G.t) / 1000); if (sec <= 10 && sec > 0 && sec !== G.tickAt) { G.tickAt = sec; sfx('tick'); }
       const bar = /** @type {HTMLElement|null} */ (box.querySelector('.nw-time i')); if (bar) bar.style.width = Math.max(0, 100 - G.t / G.limit * 100) + '%';
-      const rush = /** @type {HTMLElement|null} */ (box.querySelector('.nw-rush i')); if (rush) rush.style.width = Math.max(0, 100 - (G.t - G.frontAt) / RUSH_MS * 100) + '%';
+      const rush = /** @type {HTMLElement|null} */ (box.querySelector('.nw-rush i')); if (rush) rush.style.width = Math.max(0, 100 - (G.t - G.frontAt) / G.rushMs * 100) + '%';
       if (G.t >= G.limit) { G.over = 900; G.banner = 'そこまで！'; G.bannerT = 0; sfx('end'); draw(); }
     }
   }
@@ -111,12 +129,12 @@ export function createNiwake({ onDone, sound, store }) {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。いちばんの記録 <b>${best()}</b> 点</p>` +
         `<ol class="nw-steps"><li><b>1</b>${crateHtml({ mark: '肉', kind: '', left: 1 }, false)}<span>前の箱の印を見る</span></li><li><b>2</b><i class="nw-shelfpic">${markSvg('肉', 30)}</i><span>同じ印の棚を押す</span></li><li><b>3</b>${crateHtml({ mark: '炭', kind: 'heavy', left: 2 }, false)}<span>「重」は2回押す</span></li><li><b>4</b>${crateHtml({ mark: '野菜', kind: 'rush', left: 1 }, false)}<span>金の「急ぎ」はすぐしまうと2倍</span></li></ol>` + /* 文より絵で（サニー「テキストだけでは情報はキャッチできない」） */
         (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
-        `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
+        levelRow() + `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
       return;
     }
     if (scene === 'end') {
       box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ `<p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
-        `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}</p><div class="nw-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${ottoSay(G.score)}</p></div><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
+        `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="nw-lvname">（${LEVEL_NAME[G.level]}）</small></p><div class="nw-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${ottoSay(G.score)}</p></div><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
       return;
     }
     const q = G.q.slice(0, 5);
@@ -143,12 +161,14 @@ export function createNiwake({ onDone, sound, store }) {
     else if (k === 'tut') { tut = true; tutDone = false; start(); }
     else if (k === 'tutquit') { tut = false; scene = 'title'; draw(); }
     else if (k === 'end') close();
+    else if (b.hasAttribute('data-lv')) { setLevel(String(b.getAttribute('data-lv'))); draw(); }
     else if (b.hasAttribute('data-shelf')) shelf(Number(b.getAttribute('data-shelf')));
   });
   for (const ev of ['pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
+    if (scene === 'title' && (key === 'arrowleft' || key === 'arrowright')) { e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); setLevel(ks[Math.max(0, Math.min(ks.length - 1, n))]); draw(); return; } /* ←→ でむずかしさ（屋台と同じ） */
     if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault();
     const i = /** @type {Record<string, number>} */ ({ arrowleft: 0, arrowdown: 1, arrowright: 2, 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2 })[key];
