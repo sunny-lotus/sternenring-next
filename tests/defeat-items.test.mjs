@@ -41,3 +41,8 @@ test('負けの札のボタンは、指で押す画面では高さ44px（667×37
 test('フィールドの戦いの勝ちの知らせに、フィールドに無い「出撃画面」の案内を出さない', () => {
   assert.match(ui, /res\.learned\.push\(FIELD \? 'HP・MPは次の戦いへ引きつぐ' : 'HP・MPは次の通常戦へ引きつぐ（出撃画面の「休む」で全回復）'\)/);
 });
+
+test('ステータスの HP は、引きつぎ中なら「いま / 最大」（保存から毎回読み直す）', () => {
+  assert.match(ui, /var carried = null; try \{ carried = JSON\.parse\(SRS\.getItem\('sr-battle-party-v1'\)\); \}/);
+  assert.match(ui, /'<dl><dt class="hp">HP<\/dt><dd>' \+ hpNow\(u\) \+ '<\/dd>/);
+});

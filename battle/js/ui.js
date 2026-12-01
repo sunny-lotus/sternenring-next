@@ -621,6 +621,9 @@
   }
   // ステータス：今の育ち・装備で戦いを始めたときの数字を見せる
   function drawStatus() {
+    /* いまのHP（2026-12-01）：ふつうの戦いは HP を引きつぐのに、ここは最大HPだけで、減っているのが見えなかった。引きつぎ中は「いま / 最大」、倒れていれば 0 */
+    var carried = null; try { carried = JSON.parse(SRS.getItem('sr-battle-party-v1')); } catch (e) { carried = SR.party && SR.party.carry(); }   /* 保存から読み直す（先に読んでおいたメニューでは、SR.party が戦う前のままだった） */
+    var hpNow = function (u) { var x = carried && carried[u.id]; return x ? (x.down ? 0 : Math.round(x.hp * u.maxHp)) + ' / ' + Math.round(u.maxHp) : String(Math.round(u.maxHp)); };
     var box = $('statusBox'); if (!box) return;
     var key = Object.keys(SR.encounters).find(function (k) { return !SR.encounters[k].random; });
     var T; try { T = new SR.Battle({ kit: pick.kit, encounter: key, tune: pick.tune, seed: 1 }); } catch (e) { box.innerHTML = '<div class="small">読み込めなかった</div>'; return; }
@@ -645,7 +648,7 @@
       var pas = T.passivesOf(u).map(SR.skillName); if (u.limitBreak) pas.push(SR.LIMIT_BREAK.name);
       return '<div class="stc stinfo"><div class="sn">' + u.name + '</div>' +
         '<div class="slv"><em>Lv</em><b>' + (u.lv || 1) + '</b></div><div class="sxp">' + lvBar(u.id) + '</div><div class="sw">' + (w ? w.name + '・' + w.phen : '') + '</div><div class="sk2">' + SR.uniqueName(u.id) + '</div>' +
-        '<dl><dt class="hp">HP</dt><dd>' + Math.round(u.maxHp) + '</dd><dt class="k">ブレイクゲージ</dt><dd>' + Math.round(u.maxK) + '</dd><dt class="m">MP</dt><dd>' + Math.round(u.maxMp) + '</dd><dt>素早さ</dt><dd>' + Math.round(u.speed || 0) + '</dd></dl>' +
+        '<dl><dt class="hp">HP</dt><dd>' + hpNow(u) + '</dd><dt class="k">ブレイクゲージ</dt><dd>' + Math.round(u.maxK) + '</dd><dt class="m">MP</dt><dd>' + Math.round(u.maxMp) + '</dd><dt>素早さ</dt><dd>' + Math.round(u.speed || 0) + '</dd></dl>' +
         '<div class="sp"><b>' + SR.uniqueName(u.id) + '</b> ' + nU + '／' + own.length + (u.id === 'N' ? '　<b>' + SR.LINK_NAME + '</b> ' + nL : '　<b>' + SR.COMMON_NAME + '</b> ' + nM) + '<br><b>パッシブ</b> ' + (pas.length ? pas.join('・') : 'なし') + '</div>' + (!FIELD || document.body.classList.contains('fdev-win') ? '<button class="btn mini" data-nav data-lvup="' + u.id + '">Lv+1（試し）</button>' : '') + '</div>'; /* 試しの Lv+1 は開発者だけ（2026-11-30 サニー「開発者だけに出す」に合わせて） */
     }).join('');
   }
