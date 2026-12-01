@@ -32,3 +32,8 @@ test('遊び方の本の「前へ・次へ」は、本の中のボタンだけ�
   assert.doesNotMatch(ui, /ev\.target\.closest\('\[data-help\]'\)/);
   assert.match(ui, /helpPage = Math\.max\(0, Math\.min\(helpPage \|\| 0, pages\.length - 1\)\)/);
 });
+
+test('負けの札のボタンは、指で押す画面では高さ44px（667×375 で 36px だった）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /body\.touch-ui #defeat \.df-foot button \{ min-height: 44px;/);
+});
