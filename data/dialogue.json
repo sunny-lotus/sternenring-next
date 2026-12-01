@@ -6713,7 +6713,7 @@
           "text": "――祭りの音が変わる――",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
-        "四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。",
+        "四人の食事が終わり、エルゼが届け物の包みを抱えて、通りへ出ていく。",
         {
           "who": "エルゼ",
           "text": "片づけてくるね",
@@ -6966,7 +6966,7 @@
         },
         {
           "who": "オットー",
-          "text": "盆を置きに行ったきりだ",
+          "text": "届け物に出たきりだ",
           "actor": "otto",
           "face": "troubled"
         },
@@ -7000,7 +7000,7 @@
         },
         {
           "who": "ヘルガ",
-          "text": "近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ",
+          "text": "近くにいた、包みを抱えた人をつかんで。『近づくな』って、その人を前に立たせたのよ",
           "actor": "helga",
           "face": "troubled"
         },
@@ -7020,12 +7020,12 @@
     },
     "story.norn.6c-cloth": {
       "scene": "story.norn.6c-cloth",
-      "title": "路地の盆",
+      "title": "路地の包み",
       "status": "provisional",
       "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
-          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
+          "text": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
           "act": [
             {
               "emote": "idea",
@@ -9726,7 +9726,7 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う",
+          "text": "あの包みを持っていたのはエルゼ。荷の特徴も、盗まれた物と合う",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
@@ -10319,17 +10319,17 @@
     },
     "story.norn.6c-tray": {
       "scene": "story.norn.6c-tray",
-      "title": "盆を確かめる",
+      "title": "包みを確かめる",
       "status": "provisional",
       "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
       "lines": [
         {
-          "text": "ナハトが拾った盆を見せる。",
+          "text": "ナハトが拾った包みを見せる。",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "オットー",
-          "text": "……うちの盆だ。エルゼが持っていったやつだ",
+          "text": "……うちの包みだ。エルゼに持たせたやつだ",
           "actor": "otto",
           "face": "troubled"
         },
@@ -10370,7 +10370,7 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "騎士に会ったあと、男は盆の人をどうした？"
+          "text": "騎士に会ったあと、男は包みの人をどうした？"
         }
       ]
     },
@@ -10392,7 +10392,7 @@
         },
         {
           "who": "ヘルガ",
-          "text": "近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ",
+          "text": "近くにいた、包みを抱えた人をつかんで。『近づくな』って、その人を前に立たせたのよ",
           "actor": "helga",
           "face": "troubled"
         },
@@ -10409,7 +10409,7 @@
           "face": "troubled"
         },
         {
-          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
+          "text": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
           "act": [
             {
               "emote": "idea",
@@ -10439,16 +10439,16 @@
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。本の謎の形。サニー「推理ゲームはあの本の中みたいにして欲しい」）",
       "lines": [
         {
-          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
+          "text": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
           "bg": "assets/backdrops/novel/bg_back_alley.webp"
         },
         {
-          "text": "店へ戻り、ナハトが拾った盆を見せる。",
+          "text": "店へ戻り、ナハトが拾った包みを見せる。",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "オットー",
-          "text": "……うちの盆だ。エルゼが持っていったやつだ",
+          "text": "……うちの包みだ。エルゼに持たせたやつだ",
           "actor": "otto",
           "face": "troubled"
         },

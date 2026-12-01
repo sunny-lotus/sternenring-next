@@ -68,7 +68,7 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
   assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
   assert.ok(!end('mystery.norn-elze.ending').set?.['story.norn.chase'] && end('story.norn.6c-7').set?.['story.norn.chase']);
   const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
-  const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、盆の持ち主を確かめる"'));
+  const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、包みの持ち主を確かめる"'));
 });
 
 test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめらかに大きく。サニー「仮で、ドットではなく」）。姿を消す行で消える', () => {
@@ -119,7 +119,7 @@ test('ミステリーページ「エルゼはどこへ」：絵は美術室の�
   assert.ok(!Object.values(b.scene.objects).some((o) => o.svg), 'コードの絵は使わない');
   /* 盆は本から外した（サニー 2026-12-01「お盆見つける必要なくないこれ」）：荷袋を組み立てる謎に関わらないので、本を開く前の会話（story.norn.3-book）でナハトが拾い、オットーが確かめる */
   assert.ok(!b.witnesses.some((w) => w.kind === 'thing') && !b.asks && !b.scene.things && !b.scene.people.w3);
-  { const pre = resolveTalk(D.lines['story.norn.3-book'], { party: ['nacht', 'volt'] }); assert.ok(pre[0].text.includes('木の盆が落ちている') && pre.some((l) => l.who === 'オットー' && l.text.includes('うちの盆だ'))); const e = pre[pre.length - 1]; assert.equal(e.then, 'book:norn-elze'); assert.ok(e.set['mys.norn-elze.clue.tray'] && e.set['story.norn.cloth']); }
+  { const pre = resolveTalk(D.lines['story.norn.3-book'], { party: ['nacht', 'volt'] }); assert.ok(pre[0].text.includes('布の包みが落ちている') && pre.some((l) => l.who === 'オットー' && l.text.includes('うちの包みだ'))); const e = pre[pre.length - 1]; assert.equal(e.then, 'book:norn-elze'); assert.ok(e.set['mys.norn-elze.clue.tray'] && e.set['story.norn.cloth']); }
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('<h3>見つけた物</h3>') && ui.includes("' bp-new' : ''") && ui.includes("const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');"));
   assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));
@@ -243,4 +243,11 @@ test('ミステリーページ：ふりかえりの印は札（合う／思い�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes('<em class="bp-yn y">合う</em>') && ui.includes('<em class="bp-yn n">思いちがい</em>') && !ui.includes("'✗ 思いちがい'"));
   assert.ok(ui.includes("if (!cur.traits[c]) return `<li class=\"bp-heard\">${w ? faceOf(w.id) : ''}<span>"));
+});
+
+test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないものがいいなあ」→「届け物の包み」）。屋台のふだんの盆だけ残る', () => {
+  const all = ['data/dialogue.json', 'data/mysteries.json', 'data/quests.json', 'data/books.json'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const left = all.split('\n').filter((l) => l.includes('盆'));
+  assert.equal(left.length, 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
+  for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', '……うちの包みだ。エルゼに持たせたやつだ', '包みの持ち主を確かめる']) assert.ok(all.includes(k), k);
 });

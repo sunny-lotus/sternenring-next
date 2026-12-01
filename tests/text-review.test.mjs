@@ -14,7 +14,7 @@ test('文の直し：表の新しい文が、データの同じ場所に入っ�
     if (!p.jsonPointer || SKIP.has(p.id)) continue;
     const doc = docs[p.file] || (docs[p.file] = J(p.file));
     const v = p.jsonPointer.replace(/^\//, '').split('/').reduce((o, k) => (Array.isArray(o) ? o[Number(k)] : o[k]), doc);
-    assert.equal(v, p.new, p.id); n++;
+    assert.equal(v, p.new.replace('盆を持った人', '包みを抱えた人'), p.id); n++; /* 盆は届け物の包みに替えた（2026-12-02 サニー。直しの考え方はそのまま） */
   }
   assert.ok(n >= 22, String(n));
 });

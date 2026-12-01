@@ -855,3 +855,34 @@ for pt in RV:
     else: print('  文の直し：旧い文が合わない', pt['id']); skip += 1
 for fp, doc in docs.items(): open(fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
 print('text review ok', done, 'skip', skip)
+
+
+# ---- 盆 → 届け物の包み（2026-12-02 サニー「盆を片付けにいくとか、盆で判断したり、なんか盆が手がかりになってるのが違和感。盆じゃないものがいいなあ」→ えらんだのは「届け物の包み」） ----
+# エルゼは、店の裏へ盆を片づけに行くのではなく、届け物の包みを持って通りへ出る。路地に落ちているのも、その包み。
+# 文は Claude の仮（シナリオ室へ依頼：依頼_盆を届け物の包みへ_シナリオ室.md）。屋台で使う盆そのもの（空の盆を置く・使い終えた盆を渡す）は、手がかりではないので残す。
+# いちばん最後に、出来上がった data の文を置きかえる（上の節は盆のまま作るので、何度流しても同じ結果になる）。
+TSUTSUMI = [
+  ('エルゼが、盆を持って店の裏へ片づけに行ったきり。まだ戻ってこない。', 'エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。'),
+  ('エルゼは盆を持って店の裏へ片づけに行ったきり、戻ってこない。', 'エルゼは届け物の包みを持って出たきり、戻ってこない。'),
+  ('四人の食事が終わり、エルゼが盆を持って店の裏へ向かう。', '四人の食事が終わり、エルゼが届け物の包みを抱えて、通りへ出ていく。'),
+  ('盆を置きに行ったきり', '届け物に出たきり'),
+  ('盆を持った人', '包みを抱えた人'),
+  ('路地に木の盆が落ちている。', '路地に、布の包みが落ちている。'),
+  ('路地に落ちていた木の盆。', '路地に落ちていた布の包み。'),
+  ('エルゼが持っていったやつだ', 'エルゼに持たせたやつだ'),
+  ('盆の人', '包みの人'),
+]
+TSUTSUMI_KEEP = ('空の盆を置く', '使い終えた盆を彼へ渡した')  # 屋台のふだんの道具としての盆
+def _tsutsumi(v):
+    if isinstance(v, str):
+        if '盆' not in v or any(k in v for k in TSUTSUMI_KEEP): return v
+        for a, b in TSUTSUMI: v = v.replace(a, b)
+        return v.replace('盆', '包み')
+    if isinstance(v, list): return [_tsutsumi(x) for x in v]
+    if isinstance(v, dict): return {k: _tsutsumi(x) for k, x in v.items()}
+    return v
+_n = 0
+for _rel in ('data/dialogue.json', 'data/mysteries.json', 'data/quests.json', 'data/books.json', 'data/maps/norn-inn-street.json'):
+    _fp = os.path.join(ROOT, *_rel.split('/')); _doc = json.load(open(_fp, encoding='utf-8')); _new = _tsutsumi(_doc)
+    if _new != _doc: _n += 1; open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_new, ensure_ascii=False, indent=2) + '\n')
+print('tsutsumi files changed', _n)

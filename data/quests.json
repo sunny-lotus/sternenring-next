@@ -25,7 +25,7 @@
       {
         "flag": "story.norn.asked",
         "goal": "オットーの話を聞く",
-        "done": "エルゼが、盆を置きに行ったきり戻っていないと聞いた。",
+        "done": "エルゼが、届け物に出たきり戻っていないと聞いた。",
         "status": "provisional"
       },
       {
@@ -35,8 +35,8 @@
           "story.norn.witness",
           "mys.norn-elze.clue.tray"
         ],
-        "goal": "話を聞き、盆の持ち主を確かめる",
-        "done": "ルッツとヘルガの話を聞き、盆はエルゼの物と分かった。",
+        "goal": "話を聞き、包みの持ち主を確かめる",
+        "done": "ルッツとヘルガの話を聞き、包みはエルゼの物と分かった。",
         "status": "provisional"
       },
       {
