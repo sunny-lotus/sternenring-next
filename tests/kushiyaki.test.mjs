@@ -171,3 +171,11 @@ test('屋台を開いたら、絵を全部（26枚）先に読む。その名前
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(src.includes('preloadArt(); /* 絵も、開いたときに読む */'));
 });
+
+test('はじめの頁：串の絵のならび（背の低い画面では出さない）、聞き比べの札は右上（キーの案内に重ならない）', () => {
+  const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(src.includes('<div class="kb-deco" aria-hidden="true">'));
+  assert.match(html, /@media \(max-height: 520px\) \{ #kushi \.kb-deco \{ display: none; \} \}/);
+  assert.match(html, /#kushi \.kb-ab \{ position: absolute; right: 12px; top: 10px;/);
+});
