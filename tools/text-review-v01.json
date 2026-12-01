@@ -1,0 +1,198 @@
+{
+  "source": "production/claude/scenario/ゲームの文の確認_v01.json（シナリオ室 STORY-GAME-TEXT-REVIEW-20261201 revision1）",
+  "note": "ゲームの文の直し。tools/apply-ch1-v02.py の最後で、旧い文が合う時だけ入れる（生成し直しても戻らないように）",
+  "patches": [
+    {
+      "id": "TXT-001",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/story.erde.2/lines/4/text",
+      "expectedOld": "荷を持って、こんなところを通ったのか",
+      "new": "道から隠れるなら、こっちかもしれないね",
+      "reason": "荷を持った男本人が通ったと確定する前に、ナハトが断定している。可能性として述べる"
+    },
+    {
+      "id": "TXT-002",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/story.erde.2/lines/6",
+      "expectedOld": "騎士の跡は村への道へ。男とエルゼの跡は、南の森へ。",
+      "new": "踏み荒らされた跡が、南の森へ続いている。二人はそちらを確かめる。",
+      "reason": "複数の跡だけで騎士/男/エルゼ本人の足跡と断定する先出しを除く。制作側の騎士の筋は維持"
+    },
+    {
+      "id": "TXT-003",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/story.norn.go-west/lines/0",
+      "expectedOld": "（エルゼは西門の方へ。西の通りから、門を出よう。）",
+      "new": "（西門の方を確かめよう。西の通りから、門へ向かう。）",
+      "reason": "男の人質化後の方向が目撃済みとはまだ言えない。エルゼが西門へ行ったという断定に戻さない"
+    },
+    {
+      "id": "TXT-004",
+      "file": "data/quests.json",
+      "jsonPointer": "/main/steps/6/done",
+      "expectedOld": "騎士たちの跡を追って、村への道に入った。",
+      "new": "村へ続く森の道に入った。",
+      "reason": "手記でも未同定の足跡を騎士のものと記録しない。旗/順序は不変"
+    },
+    {
+      "id": "TXT-005",
+      "file": "data/books.json",
+      "jsonPointer": "/books/4/witnesses/0/text",
+      "expectedOld": "「騒ぎの中で、荷袋を取られたんだ。高い品が入ってた」「片方の持ち手に、白い布を巻いてある」「叫んだが、男は西門の方へ走っていった」",
+      "new": "騒ぎの中で、荷袋を取られたんだ。高い品が入ってた。\n片方の持ち手に、白い布を巻いてある。\n叫んだが、男は西門の方へ走っていった。",
+      "reason": "証言全体の外かぎと、各短文のかぎが連続して二重表示される。情報を変えず本文を改行でつなぐ"
+    },
+    {
+      "id": "TXT-006",
+      "file": "data/books.json",
+      "jsonPointer": "/books/4/witnesses/1/text",
+      "expectedOld": "「荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの」「近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ」「持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった」",
+      "new": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの。\n近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ。\n持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった。",
+      "reason": "外側の連続したかぎを除き、発言内引用は二重かぎへ。証言の内容/特徴/結論は不変"
+    },
+    {
+      "id": "TXT-007",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/story.norn.6b/lines/1/text",
+      "expectedOld": "近くにいた、盆を持った人をつかんで。「近づくな」って、その人を前に立たせたのよ",
+      "new": "近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ",
+      "reason": "台詞中の台詞引用は『』で区別する"
+    },
+    {
+      "id": "TXT-008",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/story.norn.3-alley/lines/2/text",
+      "expectedOld": "近くにいた、盆を持った人をつかんで。「近づくな」って、その人を前に立たせたのよ",
+      "new": "近くにいた、盆を持った人をつかんで。『近づくな』って、その人を前に立たせたのよ",
+      "reason": "同じヘルガ証言のノベル用コピーも整合させる"
+    },
+    {
+      "id": "TXT-009",
+      "file": "data/books.json",
+      "jsonPointer": "/books/4/needMore",
+      "expectedOld": "ちがうみたい。話を聞いたり、絵の中をさがしたりすると、分かることがある。",
+      "new": "まだ確かめていない手がかりがある。話を聞いたり、絵の中を探したりしてみよう。",
+      "reason": "情報不足の時に「ちがう」と不正解を断定せず、調査へ戻す。盆の話者案や新証拠は決めない"
+    },
+    {
+      "id": "TXT-010",
+      "file": "src/ui/kushiyaki.js",
+      "symbol": "BRIEF.rule",
+      "expectedOld": "注文どおりの串を焼いて、お客さんへ渡そう。60秒で、たくさん渡すほど点が上がるよ",
+      "new": "注文どおりの串を焼いて、お客さんへ渡そう。制限時間は60秒。たくさん渡して、高得点を目指そう。",
+      "reason": "一文を短く区切り、60秒が制限時間だと分かるようにする。点数/秒数/操作は変えない"
+    },
+    {
+      "id": "TXT-011",
+      "file": "data/books.json",
+      "jsonPointer": "/books/0/wrong",
+      "expectedOld": "丸い輪の鍵はほかにもある。聞いた特徴を、もう一つ重ねてみよう。",
+      "new": "持ち手、歯の数、白い布。聞いた特徴を、一つずつ比べてみよう。",
+      "reason": "四角い持ち手を選んでも「丸い輪の鍵はほかにも」と返すのは選択内容と噛み合わない。どの誤答にも成立する再考文へ"
+    },
+    {
+      "id": "TXT-012",
+      "file": "data/books.json",
+      "jsonPointer": "/books/3/wrong",
+      "expectedOld": "その猫だと、二人の話が合わなくなる。思いちがいは一人だけだよ。",
+      "new": "その猫だと、合わない話が一つでは済まない。思いちがいは一人だけだよ。",
+      "reason": "不一致数を常に二人と固定すると、もっと多く食い違う猫に合わない。規則の一人だけを保って汎用化"
+    },
+    {
+      "id": "TXT-013",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-woman.again/pick/3/0/text",
+      "expectedOld": "布を買うお金、今年は町からも少し出るらしいの。",
+      "new": "飾りの布、少し多めに用意してあるの。",
+      "reason": "町が布購入費を出すという未確認の補助制度を生活上の用意へ戻す"
+    },
+    {
+      "id": "TXT-014",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-woman.again/pick/3/1/text",
+      "expectedOld": "町からのお金は、どうやって分けるんですか？",
+      "new": "使う場所ごとに、分けておくんですか？",
+      "reason": "補助金分配を尋ねる前提を除き、目の前の段取りを尋ねるリヒトの質問にする"
+    },
+    {
+      "id": "TXT-015",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-woman.again/pick/3/2/text",
+      "expectedOld": "通りごとに世話役がいてね。そこで決めるのよ。",
+      "new": "ええ。足りなくなったときの分も、少し残しておくのよ。",
+      "reason": "通りごとの世話役が金を決める制度説明を除き、布の準備の話で返す"
+    },
+    {
+      "id": "TXT-016",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-woman.first/0/text",
+      "expectedOld": "そろそろ星環祭の支度ね。縫うものを、頭の中で並べていたの。",
+      "new": "星環祭の飾り、今日もあちこちで揺れているでしょう。",
+      "reason": "開催中のノルンで「そろそろ星環祭の支度」では時期がずれる"
+    },
+    {
+      "id": "TXT-017",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-woman.first/1/text",
+      "expectedOld": "飾りの布を縫わなくちゃ。毎年、気づくと間に合わないのよ。",
+      "new": "あの布を縫ったの。毎年、気づくとぎりぎりになるのよ。",
+      "reason": "TXT-016に合わせ、縫わなくちゃという未来の用事を準備時の回想にする"
+    },
+    {
+      "id": "TXT-018",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.st-lamp/pick/1/1/text",
+      "expectedOld": "芯の焼け具合、ちょうどいい。手入れが行き届いてる。",
+      "new": "汚れが少ないな。手入れが行き届いてる。",
+      "reason": "導機灯に燃焼する芯があると未確認の構造を断定せず、見た手入れから語る"
+    },
+    {
+      "id": "TXT-019",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.inn-guest6.again/pick/1/1/text",
+      "expectedOld": "点灯の仕組みがそうなってるんだ。手前の柱からつながってる。",
+      "new": "窓からだと、灯りのともる順番がよく分かるな。",
+      "reason": "柱が順につながる点灯方式を断定せず、客の観察を受ける。ヴォルトの関心は残す"
+    },
+    {
+      "id": "TXT-020",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-child2.first/3/text",
+      "expectedOld": "出てたのは、お前の顔だよ。",
+      "new": "出てたのは、ヴォルトの顔だよ。",
+      "reason": "二人の冗談は維持し、呼称を作者希望の名前中心へ寄せる"
+    },
+    {
+      "id": "TXT-021",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-traveler.again/pick/2/2/text",
+      "expectedOld": "お前の工具袋のほうが重いでしょ。",
+      "new": "ヴォルトの工具袋のほうが重いでしょ。",
+      "reason": "同上。相棒との気安い荷物のからかいは維持"
+    },
+    {
+      "id": "TXT-022",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.st-flowerbed/pick/1/1/text",
+      "expectedOld": "つやつやの土！",
+      "new": "土がしっとりしてる。よく世話されてるね。",
+      "reason": "フレアの反応を単語の感嘆から、森や暮らしを知る具体的な観察へ少し寄せる"
+    },
+    {
+      "id": "TXT-023",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.pl-planter1/pick/1/1/text",
+      "expectedOld": "白いお花、かわいい！",
+      "new": "小さな白い花。近くで見ると、形がよく分かるね。",
+      "reason": "幼児的な感嘆だけに偏る分を少数調整。他の喜びは残す"
+    },
+    {
+      "id": "TXT-024",
+      "file": "data/dialogue.json",
+      "jsonPointer": "/lines/life.st-traveler.again/pick/1/1/text",
+      "expectedOld": "通りの靴の看板の店。値は張るけど、長もちする。",
+      "new": "修理の店で、相談してみるといい。直せるかもしれない。",
+      "reason": "現行8店にない靴看板の店と高価格/耐久の断定を避け、既存修理店に相談する候補へ"
+    }
+  ]
+}

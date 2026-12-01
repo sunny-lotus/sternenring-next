@@ -790,7 +790,7 @@ book['scene']['people'].pop('w3', None); book['scene'].pop('things', None)
 book.pop('asks', None)
 book['rule'] = '二人の話を聞いて、エルゼを連れていった男の荷袋を組み立てる。'
 book['talkRest'] = '絵の中の人にさわると、話が聞ける。'
-book['needMore'] = 'ちがうみたい。ルッツとヘルガの話を聞くと、分かることがある。'
+book['needMore'] = 'まだ確かめていない手がかりがある。ルッツとヘルガの話を聞いてみよう。' # シナリオ室 TXT-009（情報が足りない時に「ちがう」と決めつけず、調べる方へもどす）。盆を本から外したので「絵の中を探す」は入れない
 book['hints'] = ['ルッツとヘルガの話に、荷袋の特徴が出てくる。', '白い布は、持ち手の「片方」だけ。', '肩に掛けられる長い持ち手で、白い布は片方だけ。']
 B['books'] = [b for b in B['books'] if b['id'] != 'norn-elze'] + [book]
 open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(B, ensure_ascii=False, indent=2) + '\n')
@@ -832,3 +832,22 @@ for k, v in D['lines'].items():
         if l.get('who') == 'ルッツ': l['actor'] = 'lutz'; l['face'] = 'troubled'
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('npc portraits ok')
+# シナリオ室の「ゲームの文の確認」（2026-12-01 サニー「会話などのテキストを1回起こして、chatgptに変なところがないか確認してもらってシナリオ室に」→ scenario/ゲームの文の確認_v01）：
+#  直しの表（tools/text-review-v01.json）を、旧い文が合う時だけ入れる。もう新しい文なら何もしない。合わない時は飛ばして知らせる（版がちがう）。
+#  いちばん最後に流す（上の段がデータを作り直しても、ここで直しが入る）。src のファイルの直し（symbol）は、ここでは扱わない（そのファイルを直接直す）
+RV = json.load(open(os.path.join(ROOT, 'tools', 'text-review-v01.json'), encoding='utf-8'))['patches']
+docs = {}; done = skip = 0
+for pt in RV:
+    if not pt.get('jsonPointer'): continue
+    fp = os.path.join(ROOT, *pt['file'].split('/'))
+    if fp not in docs: docs[fp] = json.load(open(fp, encoding='utf-8'))
+    node = docs[fp]; keys = pt['jsonPointer'].strip('/').split('/')
+    try:
+        for k in keys[:-1]: node = node[int(k)] if isinstance(node, list) else node[k]
+        last = int(keys[-1]) if isinstance(node, list) else keys[-1]; cur = node[last]
+    except (KeyError, IndexError, ValueError): print('  文の直し：場所が無い', pt['id']); skip += 1; continue
+    if cur == pt['new']: done += 1
+    elif cur == pt['expectedOld']: node[last] = pt['new']; done += 1
+    else: print('  文の直し：旧い文が合わない', pt['id']); skip += 1
+for fp, doc in docs.items(): open(fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+print('text review ok', done, 'skip', skip)

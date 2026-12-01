@@ -48,7 +48,7 @@
       {
         "flag": "story.erde.road",
         "goal": "西門を出て、森の道で跡を追う",
-        "done": "騎士たちの跡を追って、村への道に入った。",
+        "done": "村へ続く森の道に入った。",
         "status": "provisional"
       },
       {
