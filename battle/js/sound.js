@@ -16,6 +16,9 @@ SR.sound = (function () {
     on.se = se !== 'off'; on.bgm = bg !== 'off'; volSe = VOLK[se] != null ? VOLK[se] : 1; volBgm = VOLK[bg] != null ? VOLK[bg] : 1;
   }
   readShared();
+  /* ?mute=1：戦いのページを直接開いたときも鳴らさない（2026-12-01 サニー「夜は音消してくれ」：前はフィールドの ?mute=1 しか効かず、直接開くと曲が鳴った）。保存はしない */
+  var MUTE = /[?&]mute=1(&|$)/.test(location.search);
+  if (MUTE) { on.se = false; on.bgm = false; }
   function save() { try { SRS.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
 
   // BGM の繰り返し方（ゲーム音楽/制作メモ/各曲ループ仕様/各曲の繰り返し方_AI引き継ぎ.md）
