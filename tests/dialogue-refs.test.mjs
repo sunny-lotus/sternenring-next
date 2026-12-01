@@ -43,3 +43,22 @@ test('推理の事件が呼ぶ会話（まちがい・足りない・汎用・�
   }
   assert.deepEqual(missing, []);
 });
+
+test('会話の行の立ち絵（actor・face）、話す町の人（npc）、仲間（member）は、みな行き先がある', () => {
+  const A = J('../data/assets.json'), faces = Object.fromEntries(A.assets.filter((a) => a.kind === 'portrait').map((a) => [a.id.split('.')[1], new Set(['normal', ...(Array.isArray(a.faces) ? a.faces : Object.keys(a.faces || {}))])]));
+  const ids = new Set();
+  for (const f of readdirSync(new URL('../data/maps/', import.meta.url))) { const m = J('../data/maps/' + f); for (const n of [...(m.npcs || []), ...(m.walkers || []), ...(m.stage?.npcs || [])]) if (n.id) ids.add(n.id); }
+  const party = new Set(['nacht', 'volt', 'flare', 'serena', 'licht']);
+  const bad = []; let n = 0;
+  for (const [k, v] of Object.entries(D)) {
+    const ls = Array.isArray(v) ? v : Array.isArray(v?.lines) ? v.lines : [];
+    for (const l of ls) {
+      if (!l || typeof l !== 'object') continue;
+      if (l.actor) { n++; if (!faces[l.actor]) bad.push(`${k}：立ち絵 ${l.actor} が無い`); else if (l.face && !faces[l.actor].has(l.face)) bad.push(`${k}：${l.actor} の顔 ${l.face} が無い`); }
+      if (l.npc) { n++; if (!ids.has(l.npc)) bad.push(`${k}：町の人 ${l.npc} がどの地図にもいない`); }
+      if (l.member) { n++; if (!party.has(l.member)) bad.push(`${k}：仲間 ${l.member} がいない`); }
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(n > 250, '拾えている（' + n + '）');
+});
