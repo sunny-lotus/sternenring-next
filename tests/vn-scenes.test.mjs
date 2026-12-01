@@ -153,3 +153,9 @@ test('組み立て台は矢印キー・コントローラーの十字でも：�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   for (const k of ["else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key))", "let bRow = -1;", "(cur.build ? '↑↓ 段・←→ 部品' : '←→ 選ぶ')"]) assert.ok(ui.includes(k), k);
 });
+
+test('PC の大きさで見て直した所（2026-12-02）：三人ならぶ時、左右の人は画面の比にかかわらず中に入る。ミステリーページの字は画面の幅に合わせて大きく', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#novel.vn.trio .seat[data-side="left"] { margin-right: max(0px, calc(34vw - 56.67vh)); }') && html.includes('#novel.vn.trio .seat[data-side="right"] { margin-left: max(0px, calc(34vw - 56.67vh)); }'));
+  assert.ok(html.includes("font: clamp(14px, 1.45vw, 22px)/1.65 'Klee One'") && /#bookpz \.bp-list small \{[^}]*font-size: \.89em/.test(html));
+});
