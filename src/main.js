@@ -564,7 +564,9 @@ async function boot() {
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
     } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
   };
+  /** 会話の終わりに本や手帳を開く時、開くまでのあいだ（約0.35秒）は「話す」を受けない時刻（2026-12-02：早く何度も押すと、本が開く前にオットーへもう一度話しかけ、同じ会話がくり返された） */ let thenHold = 0;
   const closeMsg = () => {
+    if (performance.now() < thenHold) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (kushi.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
@@ -572,6 +574,7 @@ async function boot() {
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
     { const e = msgLines[msgAt]; if (e?.set) { for (const [k, v] of Object.entries(e.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } saver.schedule(); }
       if (e?.go) { goTalk(e.go); input.takeAction(); return true; } /* 一続きのノベル：町へもどらずに次の会話へ */
+      if (e?.then === 'notebook' || String(e?.then || '').startsWith('book:')) thenHold = performance.now() + 700;
       if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);
       if (String(e?.then || '').startsWith('book:')) { const id = String(e?.then).slice(5); setTimeout(() => bookPuzzle.open(id), 350); } } /* 物語の本（第1章の推理）を開く */
     const closedEv = field.state.message?.event || '', closedShop = /** @type {any} */ (field.state.message)?.shop || null;

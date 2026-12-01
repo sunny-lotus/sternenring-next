@@ -251,3 +251,9 @@ test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないもの
   assert.equal(left.length, 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
   for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', '……うちの包みだ。エルゼに持たせたやつだ', '包みの持ち主を確かめる']) assert.ok(all.includes(k), k);
 });
+
+test('会話のあとに本・手帳を開く時、開くまでのあいだは「話す」を受けない（早押しで同じ会話がくり返さない）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes('if (performance.now() < thenHold) { input.takeAction(); return true; }'));
+  assert.ok(m.includes("if (e?.then === 'notebook' || String(e?.then || '').startsWith('book:')) thenHold = performance.now() + 700;"));
+});
