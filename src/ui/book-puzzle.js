@@ -94,6 +94,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
      下の板を「組み立て台」にして、部品（持ち手・白い布）を一つずつ選ぶと、左に荷袋の絵ができあがる。できた荷袋が sel になり、右の頁の「これにする」で答える。
      部品の絵はコードの絵（bagSvg）、できあがりは美術室の荷袋の絵（scene.objects の detail） */
   /** @type {Record<string, any>} */ let built = {};
+  /** 組み立て台：矢印キー・コントローラーの十字で選んでいる段（-1＝キーをまだ使っていない。使ってから印を出す。指の時は出さない） */ let bRow = -1;
   /** いま吹き出しを出している人（talkBubbles の本。ほかの人をさわると入れかわる） @type {string|null} */ let spoke = null;
   const builtObj = () => (cur?.build && cur.build.parts.every((/** @type {any} */ p) => built[p.id] !== undefined) ? cur.objects.find((/** @type {any} */ o) => cur.build.parts.every((/** @type {any} */ p) => o[p.id] === built[p.id])) : null);
   /** @param {boolean} solved */
@@ -109,7 +110,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     /* 部品の段（右）：段ごとに、選べる部品をならべる。選んだ部品は金のふち */
     B.parts.forEach((/** @type {any} */ p, /** @type {number} */ r) => {
       const y = top + 34 + r * 172, n = p.options.length, w = Math.floor((S.w - 400 - (n - 1) * 14) / n);
-      g.push(`<text x="372" y="${y + 30}" font-size="38" fill="${ink}" font-weight="700">${esc(p.label)}</text>`);
+      g.push(`<text x="372" y="${y + 30}" font-size="38" fill="${!solved && bRow === r ? '#a5462c' : ink}" font-weight="700">${!solved && bRow === r ? '▶ ' : ''}${esc(p.label)}${!solved && bRow === r ? '　←→' : ''}</text>`);
       p.options.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
         const x = 372 + i * (w + 14), on = pick[p.id] === o.v;
         g.push(`<g class="${solved ? '' : 'hit'}${on ? ' sel' : ''}" ${solved ? '' : `data-part="${esc(p.id)}" data-v="${esc(String(o.v))}"`}><rect x="${x}" y="${y + 38}" width="${w}" height="118" rx="12" fill="${on ? '#fbe7b4' : '#fffaf0'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 7 : 2.5}"/>` +
@@ -173,11 +174,11 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     const zoom = k && cur.build ? `<h3>${esc(cur.build.made || '組み立てた物')}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : ''}<p class="bp-line">${cur.build.parts.map((/** @type {any} */ p) => esc(p.label) + '：' + esc(p.options.find((/** @type {any} */ o) => o.v === k[p.id])?.label || '')).join('／')}</p></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k && k.text ? `<h3>${esc(k.label)}</h3><p class="bp-line">${esc(k.text)}</p><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       (cur.story ? '' : Object.keys(cur.traits).map((c) => `<li>${esc(cur.traits[c].label)}：${fits(cur, k, c) ? 'はい' : 'いいえ'}</li>`).join('')) /* 物語の本では出さない：自分の目で見くらべる（サニー「謎解き感がない」） */ + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.build ? esc(cur.build.rest || '下の台で、部品を選んで組み立てよう。') : bookState(cur, F()).heard.length >= cur.witnesses.length ? '手がかりがそろった。' + esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわって、話に合うものを選ぼう。' : esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわると、大きく見られる。'}</p>`;
     return talk + thing + zoom + (say ? `<p class="bp-say">${esc(say)}</p>` : '') + (hint >= 0 ? `<p class="bp-hint">ヒント ${hint % cur.hints.length + 1}／${cur.hints.length}：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') /* 何番目のヒントか（2026-11-30。最後まで見たら、また1から） */ +
-      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：←→ 選ぶ・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
+      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：' + (cur.build ? '↑↓ 段・←→ 部品' : '←→ 選ぶ') + '・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
   }
   function draw() { if (!cur) return; const st0 = bookState(cur, F()); box.classList.toggle('bp-ready', !st0.solved && st0.heard.length >= cur.witnesses.length); /* 手がかりがそろったら、品をそっと光らせる（2026-11-30） */ box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2><div class="bp-scenewrap">${scene()}${talkBubble()}</div></div><div class="bp-page bp-right">${side()}</div></div>`; }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
@@ -199,6 +200,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     if (box.hidden) return; e.stopPropagation(); if (!cur || e.repeat) return;
     const solved = bookState(cur, F()).solved, ids = cur.objects.map((/** @type {any} */ o) => o.id);
     if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { /* 組み立て台：↑↓ で段、←→ でその段の部品を切りかえる（2026-12-02 コントローラーの十字でも） */
+      e.preventDefault(); const ps = cur.build.parts;
+      if (bRow < 0) bRow = 0; else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') bRow = (bRow + (e.key === 'ArrowDown' ? 1 : ps.length - 1)) % ps.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const pt = ps[bRow], n = pt.options.length, i = pt.options.findIndex((/** @type {any} */ o) => o.v === built[pt.id]); built[pt.id] = pt.options[i < 0 ? (e.key === 'ArrowRight' ? 0 : n - 1) : (i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; }
+      draw();
+    }
     else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (e.key === 'ArrowRight' ? -1 : 0) : k) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : 'choose'); }
     else if ((e.key === 'h' || e.key === 'H') && !solved) { e.preventDefault(); press('hint'); }
