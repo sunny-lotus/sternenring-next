@@ -65,7 +65,11 @@ export async function loadGameData(opt = {}) {
   // lazy の絵（50人のちび絵）は、始まりの地図にいる人の分だけ先に読み、ほかはあとから少しずつ（スマホの起動を重くしない）。読めるまでは借りた絵で描く（three-stage の actorMesh）
   const sm = maps[world.start?.map], startIds = new Set(sm ? [...(sm.npcs || []), ...(sm.walkers || []), ...(sm.stage?.npcs || [])].map((/** @type {any} */ n) => n.sprite) : []);
   const castOf = (/** @type {string} */ aid) => (ledger.cast || []).find((/** @type {any} */ c) => c.walk === aid || c.idle === aid || c.sit === aid);
-  const isLater = (/** @type {any} */ a) => a.lazy && !startIds.has(castOf(a.id)?.id);
+  /* まだ仲間でない人（opt.later。第1章のフレア・セレナ・リヒト）の歩き・立ち・座りの絵も、あとから読む（2026-12-01 サニー「読み込みがいろいろ遅い」：元の絵は1人あたり約3MB。始まりの地図にいれば先に読む） */
+  const laterPeople = new Set((opt.later || []).filter((/** @type {string} */ id) => !startIds.has(id)));
+  const people = [...(ledger.party || []), ...(ledger.cast || [])]; /* フレアたちは台帳の cast にいる（仲間に入るまで） */
+  const laterAssets = new Set(people.filter((/** @type {any} */ p) => laterPeople.has(p.id)).flatMap((/** @type {any} */ p) => [p.walk, p.idle, p.sit]).filter(Boolean));
+  const isLater = (/** @type {any} */ a) => laterAssets.has(a.id) || (a.lazy && !startIds.has(castOf(a.id)?.id));
   const artMode = !!(opt.charaArt || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chara') === 'art'));
   // ?chara=art（ふつうの設定も元の絵）：キャラを元の絵（水彩の歩きの元絵を、ドット絵と同じ並びにしたもの。tools/make-art-walk.py・make-art-npc50.py）で（2026-11-25 サニー「元の絵だったらどうなるか試したい」）。
   // 絵は大きさが artScale 倍なので、コマの大きさと足の位置も同じ倍にする（画面での背の高さは変わらない）。台帳に art があればそのパス（50人は軽い WebP）
@@ -83,23 +87,31 @@ export async function loadGameData(opt = {}) {
   /** @type {Record<string, number>} 読めなかった回数（2026-11-29 ChatGPT キュー案5：一度通信がつまっただけで、ずっと借りた絵のままにならないように） */
   const castFails = {};
   const loadCast = (/** @type {string} */ cid) => castLoads[cid] || (castLoads[cid] = (async () => {
-    const c = (ledger.cast || []).find((/** @type {any} */ x) => x.id === cid); if (!c) return;
+    const c = people.find((/** @type {any} */ x) => x.id === cid); if (!c) return;
     const as = [c.walk, c.idle, c.sit].map((/** @type {string} */ id) => ledger.assets.find((/** @type {any} */ a) => a.id === id)).filter((/** @type {any} */ a) => a && !images[a.id]);
-    try { for (const a of as) { if (artMode && a.art && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } }
+    try { for (const a of as) { if (artMode && (a.art || artable(a)) && await useArt(a)) continue; images[a.id] = await loadImage(a.path); } }
     catch { // 読めなければ借りた絵のまま。少し待ってから、次にその人のいる地図（かとなり）に入ったとき読み直す。3回までで、毎コマ頼みなおしはしない（読めた分の絵はそのまま。元の絵／ドット絵の選びも変えない）
       const n = castFails[cid] = (castFails[cid] || 0) + 1;
       if (n < 3) setTimeout(() => { delete castLoads[cid]; }, 3000 * n);
     }
   })());
   /** その地図の人の絵を読み終えるまで待つ（遅くても waitMs まで） @param {any} m @param {number} [waitMs] */
-  const castIn = (/** @type {any} */ m) => [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite).map((/** @type {any} */ n) => n.sprite))];
+  const castIn = (/** @type {any} */ m) => [...new Set([...(m?.npcs || []), ...(m?.walkers || []), ...(m?.stage?.npcs || [])].filter((/** @type {any} */ n) => n?.ownSprite || laterPeople.has(n?.sprite)).map((/** @type {any} */ n) => n.sprite))];
   // となりの地図（出入口の行き先）の人の絵を、あとから少しずつ読んでおく（2026-11-29：前は50人ぶん全部＝12MBほどを読んでいた。スマホの通信を少なく）
   const prefetchNear = (/** @type {any} */ m) => setTimeout(async () => { for (const ex of m?.exits || []) for (const id of castIn(maps[ex.to?.map])) await loadCast(id); }, 1200);
   const ensureCast = (/** @type {any} */ m, waitMs = 1500) => {
     prefetchNear(m);
     const ids = castIn(m);
     if (!ids.length) return Promise.resolve();
-    return Promise.race([Promise.all(ids.map(loadCast)), new Promise((r) => setTimeout(r, waitMs))]);
+    /* まだ仲間でない人には借りる絵が無いので、読み終えるまで待つ（50人は waitMs まで） */
+    const must = ids.filter((id) => laterPeople.has(id));
+    return Promise.all([Promise.all(must.map(loadCast)), Promise.race([Promise.all(ids.map(loadCast)), new Promise((r) => setTimeout(r, waitMs))])]);
   };
-  return { errors, world, collision, ledger, maps, regions, images, style, ensureCast };
+  /** 仲間に入った人の絵を読み終えるまで待つ（隊列に並べる前に） @param {string[]} ids */
+  const ensurePeople = (ids) => {
+    const ready = (/** @type {string} */ id) => { const p = people.find((/** @type {any} */ x) => x.id === id); return !p || !!(images[p.walk] && images[p.idle]); };
+    const need = ids.filter((id) => laterPeople.has(id) && !ready(id));
+    return need.length ? Promise.all(need.map(loadCast)) : null;
+  };
+  return { errors, world, collision, ledger, maps, regions, images, style, ensureCast, ensurePeople };
 }

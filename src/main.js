@@ -44,7 +44,11 @@ async function boot() {
   let day = false, charaArt = true; try { const s0 = JSON.parse(loadRecord().store['sr-settings-v1'] || '{}') || {}; day = s0.time === 'day'; charaArt = s0.chara !== 'pixel'; } catch { day = false; } // 昼の設定なら昼の背景を先に読む // キャラの絵柄は、はじめは元の絵（2026-11-26 夜 サニー「元の絵がデフォルトにしたい、ドットではなく」）
   // キャラの絵柄（2026-11-25 サニー「つけなくても開発の設定でできるように」）：開発者の窓の「キャラの絵柄」が元の絵なら、?chara=art と同じ
   if (params.get('chara') === 'art') charaArt = true; else if (params.get('chara') === 'pixel') charaArt = false;
-  const d = await loadGameData({ day, charaArt });
+  /* まだ仲間でない人の絵は、あとから読む（下の joinedIds と同じ決め方。?party・?lead・?only で確かめるときは全員先に） */
+  let later = ['flare', 'serena', 'licht'];
+  try { const r0 = loadRecord(), s1 = JSON.parse(r0.store['sr-settings-v1'] || '{}') || {}; later = later.filter((id) => !r0.flags['join.' + id]); if (s1.party === 'all') later = []; } catch { later = []; }
+  if (params.get('party') || params.get('lead') || params.get('only')) later = [];
+  const d = await loadGameData({ day, charaArt, later });
   const boot = { data: performance.now(), stage: 0, map: 0, draw: 0 }; // 起動にかかった時間（?perf=1 で右上に出す。2026-11-23 作者「はじめの読み込みが遅い　クロームでやると」）
   if (d.errors.length) { $('status').textContent = `データに問題があるため起動しません：\n${d.errors.join('\n')}`; $('status').classList.add('error'); return; }
   const input = new InputState({ buffer: d.world.inputBuffer });
@@ -59,6 +63,7 @@ async function boot() {
   const partyIds = (params.get('party') || '').split(',').map((s) => s.trim()).filter(Boolean);
   const picked = partyIds.map((id) => people.find((/** @type {any} */ p) => p.id === id)).filter(Boolean);
   if (picked.length) party.splice(0, party.length, ...picked);
+  if (later.length) party.splice(0, party.length, ...party.filter((/** @type {any} */ p) => !later.includes(p.id))); /* 絵をまだ読んでいない人は、はじめの並びに入れない */
   // 冒険の記録（2026-11-22）：起動したときに読み、戦闘・メニュー（battle/）にはブラウザの保存の代わりにこれを渡す（window.SR_RECORD_STORE）。書きかえたら少しあとに保存
   const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
   if (migrateNornElze(record.flags)) saver.schedule(); /* 第1章の推理：前の版の途中の記録を今の版へ（聞き直し・確かめ直し。解けた記録はそのまま。一度だけ。2026-12-01 シナリオ室 revision7） */
@@ -701,7 +706,9 @@ async function boot() {
   const applyFormation = (/** @type {unknown} */ order) => {
     if (onlyId || (params.get('party') && params.get('party') !== 'all') || !Array.isArray(order)) return;
     const joined = joinedIds(), list = [...order.filter((id) => joined.includes(/** @type {string} */ (id))), ...joined.filter((id) => !order.includes(id))].map((id) => people.find((/** @type {any} */ p) => p.id === id)).filter(Boolean);
-    if (list.length) field.setParty(list);
+    if (!list.length) return;
+    const wait = d.ensurePeople(list.map((/** @type {any} */ p) => p.id)); /* あとから仲間に入った人は、絵を読んでから並べる（2026-12-01） */
+    if (wait) wait.then(() => field.setParty(list)); else field.setParty(list);
   };
   // 隊列をまだ並べかえていないときも、メニューの「隊列」と同じ5人の並びで歩く（2026-11-24 作者「隊列5人いるじゃん、その並びにならないの？」：
   // 前は保存した並びが無いと台帳の2人だけだった。仲間に入る時期を作るときに、仲間になった人だけに変える）
