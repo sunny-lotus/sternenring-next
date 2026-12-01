@@ -1622,6 +1622,17 @@
         {
           "when": {
             "flags": {
+              "story.norn.asked": true,
+              "mys.norn-elze.clue.tray": false,
+              "mys.norn-elze.solved": false,
+              "story.norn.chase": false
+            }
+          },
+          "dialogue": "story.norn.3-hub"
+        },
+        {
+          "when": {
+            "flags": {
               "story.norn.saved": true,
               "story.norn.asked": false
             }

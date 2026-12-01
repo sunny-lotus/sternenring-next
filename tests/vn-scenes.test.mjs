@@ -32,3 +32,29 @@ test('ノベルの形：仲間は話さなくてもその場にいる・地の�
   for (const r of ['#novel.vn .vnbg { opacity: 1; }', '#novel.vn.vn-field .vnbg {']) assert.ok(html.includes(r), r);
   assert.ok(!html.includes('#novel.vn.away'), '絵を下げる決まりは消した');
 });
+
+test('1〜3 は一続き：串焼きから、場所を選んで話を聞き、推理の手帳 → 分かったこと → 追跡を託すまで、町を歩かずに進める（2026-12-01 サニーが送った記事のポートピアの形）', async () => {
+  const { caseState } = await import('../src/core/mystery.js');
+  const M = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8'));
+  const c = M.cases.find((x) => x.id === 'norn-elze');
+  const flags = { 'story.norn.meal': true }, seen = [];
+  const ok = (need) => !need || Object.entries(need).every(([k, v]) => !!flags[k] === !!v);
+  let key = 'story.norn.1-3';
+  for (let guard = 0; guard < 40 && key; guard++) {
+    seen.push(key);
+    const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }); assert.ok(ls.length, key);
+    const ch = ls.find((l) => l.choose);
+    if (ch) { const opts = ch.choose.filter((o) => ok(o.need)); assert.ok(opts.length, key + ' に選べる場所がある'); key = opts[0].go; continue; }
+    const e = ls[ls.length - 1];
+    for (const [k, v] of Object.entries(e.set || {})) flags[k] = v;
+    if (e.then === 'notebook') { const s = caseState(c, flags); assert.equal(s.found.length, s.total, '手帳を開く時には手掛かりがそろっている'); flags['mys.norn-elze.solved'] = true; key = c.ending; continue; }
+    key = e.go || null;
+  }
+  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-hub', 'story.norn.6m', 'story.norn.3-hub', 'story.norn.3-alley', 'story.norn.3-hub', 'story.norn.6c-tray', 'mystery.norn-elze.ending', 'story.norn.6c-7']);
+  assert.ok(flags['story.norn.chase'], '託したあとは西門から探索へ');
+});
+
+test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  for (const s of ['const goTalk = (', "if (e?.go) { goTalk(e.go);", "if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);", "if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; }"]) assert.ok(main.includes(s), s);
+});

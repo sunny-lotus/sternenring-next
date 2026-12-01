@@ -651,3 +651,47 @@ for k, bg in VN_BG.items():
     ls[0] = {'text': ls[0], 'bg': bg} if isinstance(ls[0], str) else {**ls[0], 'bg': bg}
 open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
 print('vn ok', len(VN_BG))
+# 1〜3 を一続きのノベルに（2026-12-01 サニー「123まではもっとビジュアルノベルに！」と送ってくれた記事 GameBusiness 2019-07-24：
+#  ポートピアのように、行き先を選ぶとその場所の会話へ。途中の道は歩かない）。
+#  串焼き(1-3) → 祭りの音が変わる(4) → 刀と一瞬の静止(5) → 戻ってこない人(6a) → 「どこから当たる？」(3-hub) で場所を選ぶ
+#  → 荷車のそば(6m)・店の裏の路地(3-alley＝ヘルガの話＋盆) → 手掛かりがそろったら「オットーの店へ戻る」(6c-tray) → 推理の手帳 → 分かったこと → 追跡を託す(6c-7)。
+#  そのあとは町（銀鹿亭前）にいて、西門から 4 探索を歩く。旗は地図の物と同じ（途中で閉じても、オットーに話すと続きから）
+D = json.load(open(dp, encoding='utf-8'))
+LN = D['lines']
+def last_set(k, go=None, st=None, then=None):
+    ls = LN[k]['lines']; e = ls[-1]; e = {'text': e} if isinstance(e, str) else dict(e)
+    for kk in ('go', 'set', 'then'): e.pop(kk, None)
+    if go: e['go'] = go
+    if st: e['set'] = st
+    if then: e['then'] = then
+    ls[-1] = e
+last_set('story.norn.1-3', 'story.norn.4', {'story.norn.alarm': True})
+last_set('story.norn.4', 'story.norn.5', {'story.norn.saved': True})
+last_set('story.norn.5', 'story.norn.6a', {'story.norn.asked': True, 'mys.norn-elze.open': True, 'mys.norn-elze.clue.p1': True})
+last_set('story.norn.6a', 'story.norn.3-hub')
+HUB_NEED_DONE = {'story.norn.merchant': True, 'story.norn.witness': True, 'story.norn.cloth': True}
+LN['story.norn.3-hub'] = {'scene': 'NORN-3-HUB', 'title': 'どこから当たる？', 'status': 'provisional', 'source': SRC + '（3 推理。行き先を選ぶ形は Claude の仮。サニー「123まではもっとビジュアルノベルに！」）', 'lines': [
+    {'text': 'どこから当たる？', 'bg': FEST, 'choose': [
+        {'label': '荷車のそば（騒ぎで荷が倒れていた）', 'go': 'story.norn.6m', 'need': {'story.norn.merchant': False}},
+        {'label': '店の裏の路地（エルゼが盆を置きに行った）', 'go': 'story.norn.3-alley', 'need': {'story.norn.witness': False}},
+        {'label': 'オットーの店へ戻る（分かったことを確かめる）', 'go': 'story.norn.6c-tray', 'need': HUB_NEED_DONE}]}]}
+last_set('story.norn.6m', 'story.norn.3-hub', {'story.norn.merchant': True, 'mys.norn-elze.clue.merchant': True, 'mys.norn-elze.clue.gate': True, 'mys.norn-elze.r2.merchant': True})
+# 路地：ヘルガの話（6b）と、落ちていた盆（6c-cloth）を一つの場所に
+b6 = [l for l in LN['story.norn.6b']['lines']]; c6 = [l for l in LN['story.norn.6c-cloth']['lines']]
+strip = lambda l: {k: v for k, v in l.items() if k not in ('bg', 'go', 'set', 'then')} if isinstance(l, dict) else l
+LN['story.norn.3-alley'] = {'scene': 'NORN-3-ALLEY', 'title': '店の裏の路地', 'status': 'provisional', 'source': SRC + '（3 推理。6b と 6c-cloth を路地の一場面に。つなぎの地の文は Claude の仮）', 'lines':
+    [{'text': '店の裏の路地。入り口に、ヘルガが立ちすくんでいる。', 'bg': 'field'}] + [strip(l) for l in b6] + [strip(l) for l in c6]}
+last_set('story.norn.3-alley', 'story.norn.3-hub', {'story.norn.witness': True, 'mys.norn-elze.clue.witness': True, 'mys.norn-elze.r2.witness': True, 'story.norn.cloth': True})
+last_set('story.norn.6c-tray', None, {'mys.norn-elze.clue.tray': True, 'mys.norn-elze.r2.tray': True}, 'notebook')
+en = LN['mystery.norn-elze.ending']['lines']; en[0] = {**en[0], 'bg': FEST} if isinstance(en[0], dict) else {'text': en[0], 'bg': FEST}
+last_set('mystery.norn-elze.ending', 'story.norn.6c-7', {'story.norn.chase': True})
+open(dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, ensure_ascii=False, indent=2) + '\n')
+# 途中で閉じて読み直したとき：オットーに話すと「どこから当たる？」から。盆を拾ったあとは今までどおり盆の確かめ（6c-tray の段が先）
+I = json.load(open(ip, encoding='utf-8'))
+byid = {n['id']: n for n in (I.get('npcs') or []) + (I.get('events') or [])}
+ot = byid['story-otto']
+ot['pages'] = [p for p in ot['pages'] if p.get('dialogue') != 'story.norn.3-hub']
+k6a = next(i for i, p in enumerate(ot['pages']) if p.get('dialogue') == 'story.norn.6a')
+ot['pages'].insert(k6a, {'when': {'flags': {'story.norn.asked': True, 'mys.norn-elze.clue.tray': False, 'mys.norn-elze.solved': False, 'story.norn.chase': False}}, 'dialogue': 'story.norn.3-hub'}) # しるしは付けない（町を歩いて調べる人には、手掛かりの所にしるしがある）
+open(ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(I, ensure_ascii=False, indent=2) + '\n')
+print('vn chain ok')

@@ -6664,7 +6664,13 @@
           "text": "毎日見てるだろうが"
         },
         "ヴォルトが笑う。ナハトも串を口へ運ぶ。",
-        "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。"
+        {
+          "text": "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
+          "go": "story.norn.4",
+          "set": {
+            "story.norn.alarm": true
+          }
+        }
       ],
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（1 導入・2 交流）"
@@ -6804,7 +6810,11 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "そっちを頼む"
+          "text": "そっちを頼む",
+          "go": "story.norn.5",
+          "set": {
+            "story.norn.saved": true
+          }
         }
       ]
     },
@@ -6892,7 +6902,13 @@
               ],
               "ms": 1500
             }
-          ]
+          ],
+          "go": "story.norn.6a",
+          "set": {
+            "story.norn.asked": true,
+            "mys.norn-elze.open": true,
+            "mys.norn-elze.clue.p1": true
+          }
         }
       ]
     },
@@ -6926,7 +6942,8 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "近くを見てくる"
+          "text": "近くを見てくる",
+          "go": "story.norn.3-hub"
         }
       ]
     },
@@ -9618,7 +9635,14 @@
         },
         {
           "who": "ルッツ",
-          "text": "片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった"
+          "text": "片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった",
+          "go": "story.norn.3-hub",
+          "set": {
+            "story.norn.merchant": true,
+            "mys.norn-elze.clue.merchant": true,
+            "mys.norn-elze.clue.gate": true,
+            "mys.norn-elze.r2.merchant": true
+          }
         }
       ]
     },
@@ -9646,7 +9670,8 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う"
+          "text": "あの盆を持っていたのはエルゼ。荷の特徴も、盗まれた物と合う",
+          "bg": "assets/mini/kushiyaki/festival_background.webp"
         },
         {
           "who": "ヴォルト",
@@ -9658,7 +9683,11 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "normal",
-          "text": "オットーに伝えよう"
+          "text": "オットーに伝えよう",
+          "go": "story.norn.6c-7",
+          "set": {
+            "story.norn.chase": true
+          }
         }
       ]
     },
@@ -10253,7 +10282,12 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "店の裏の路地に落ちてた"
+          "text": "店の裏の路地に落ちてた",
+          "set": {
+            "mys.norn-elze.clue.tray": true,
+            "mys.norn-elze.r2.tray": true
+          },
+          "then": "notebook"
         }
       ]
     },
@@ -10282,6 +10316,96 @@
           "actor": "volt",
           "face": "serious",
           "text": "騎士に会ったあと、男は盆の人をどうした？"
+        }
+      ]
+    },
+    "story.norn.3-hub": {
+      "scene": "NORN-3-HUB",
+      "title": "どこから当たる？",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。行き先を選ぶ形は Claude の仮。サニー「123まではもっとビジュアルノベルに！」）",
+      "lines": [
+        {
+          "text": "どこから当たる？",
+          "bg": "assets/mini/kushiyaki/festival_background.webp",
+          "choose": [
+            {
+              "label": "荷車のそば（騒ぎで荷が倒れていた）",
+              "go": "story.norn.6m",
+              "need": {
+                "story.norn.merchant": false
+              }
+            },
+            {
+              "label": "店の裏の路地（エルゼが盆を置きに行った）",
+              "go": "story.norn.3-alley",
+              "need": {
+                "story.norn.witness": false
+              }
+            },
+            {
+              "label": "オットーの店へ戻る（分かったことを確かめる）",
+              "go": "story.norn.6c-tray",
+              "need": {
+                "story.norn.merchant": true,
+                "story.norn.witness": true,
+                "story.norn.cloth": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "story.norn.3-alley": {
+      "scene": "NORN-3-ALLEY",
+      "title": "店の裏の路地",
+      "status": "provisional",
+      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 推理。6b と 6c-cloth を路地の一場面に。つなぎの地の文は Claude の仮）",
+      "lines": [
+        {
+          "text": "店の裏の路地。入り口に、ヘルガが立ちすくんでいる。",
+          "bg": "field"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "近くにいた、盆を持った人をつかんで。「近づくな」って、その人を前に立たせたのよ"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "男は、どんな荷を？"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった"
+        },
+        {
+          "text": "路地に木の盆が落ちている。ナハトが拾い上げる。",
+          "act": [
+            {
+              "emote": "idea",
+              "who": "nacht",
+              "ms": 2000
+            }
+          ]
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "オットーに確かめよう",
+          "go": "story.norn.3-hub",
+          "set": {
+            "story.norn.witness": true,
+            "mys.norn-elze.clue.witness": true,
+            "mys.norn-elze.r2.witness": true,
+            "story.norn.cloth": true
+          }
         }
       ]
     }

@@ -11,11 +11,14 @@
 // 行の {who, text, npc: 町の人の id}：その行を話す町の人（吹き出しをその人から出す）
 // 行の {actor: 'nacht', face: 'troubled'}：立ち絵の人と表情（会話の画面が使う。顔の絵が無ければ normal）
 // 行の {bg: '絵のパス' | 'field'}：ビジュアルノベルの形（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・第1章 v02「1〜3は背景と立ち絵を見せるビジュアルノベル形式」）。
+// 行の {go: '次の会話', set: {旗: true}}：その行（会話の終わりの行）を読み終えたら旗を立て、町へもどらずに次の会話へ続ける（1〜3 を一続きのノベルに。2026-12-01）
+// 行の {then: 'notebook'}：読み終えて会話を閉じたら、推理の手帳を開く
+// 行の {choose: [{label, go, need: {旗: true/false}}]}：行き先を選ぶ（ポートピアのように、選ぶとその場所の会話へ。途中の道は歩かない。サニーが送った記事 GameBusiness 2019-07-24）。need に合う物だけ出す
 //   その行から背景の絵を画面いっぱいに敷き、仲間の立ち絵を地の文のあいだも出したままにする。'field' は絵の代わりに町を暗くする（背景の絵がまだ無い場所）
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string, go?: string, set?: Record<string, boolean>, then?: string, choose?: { label: string, go: string, need?: Record<string, boolean> }[] }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値
@@ -50,6 +53,10 @@ export function resolveTalk(raw, o = {}) {
     if (x.actor) line.actor = x.actor;
     if (x.face) line.face = x.face;
     if (typeof x.bg === 'string') line.bg = x.bg;
+    if (typeof x.go === 'string') line.go = x.go;
+    if (x.set && typeof x.set === 'object') line.set = x.set;
+    if (typeof x.then === 'string') line.then = x.then;
+    if (Array.isArray(x.choose)) line.choose = x.choose.filter((/** @type {any} */ c) => c && typeof c.label === 'string' && typeof c.go === 'string');
     if (typeof x.mini === 'string') line.mini = x.mini;
     if (typeof x.chapter === 'string') line.chapter = x.chapter; if (typeof x.title === 'string') line.title = x.title; /* 章の終わりの札の文字（2026-12-01） */ // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）

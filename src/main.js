@@ -516,10 +516,20 @@ async function boot() {
     if (sceneOn) drawNovel(l);
     if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (last ? msgNotes.map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
+    if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
     backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
     if (last) msgNotes.forEach((n, i) => backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも
   };
+  /* 一続きのノベル（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・送ってくれた記事のポートピアの形）：
+     行の go＝読み終えたら次の会話へ（町へもどらない）、choose＝行き先を選ぶ、set＝旗、then: 'notebook'＝閉じたら推理の手帳 */
+  const flagsOk = (/** @type {Record<string, boolean>|undefined} */ need) => !need || Object.entries(need).every(([k, v]) => !!record.flags[k] === !!v);
+  const chooseOf = (/** @type {any} */ l) => (l.choose || []).filter((/** @type {any} */ c) => flagsOk(c.need));
+  const goTalk = (/** @type {string} */ key) => {
+    msgActed.clear(); msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
+    msgAt = 0; msgSerial++; msgNotes = []; const sc = isScene(msgLines); if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; drawMsg();
+  };
+  const pickGo = (/** @type {string} */ key) => { sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); goTalk(key); };
   const syncMsg = () => {
     const m = field.state.message;
     if (m && msgBox.hidden) {
@@ -536,7 +546,11 @@ async function boot() {
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (kushi.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）
+    if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
+    { const e = msgLines[msgAt]; if (e?.set) { for (const [k, v] of Object.entries(e.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } saver.schedule(); }
+      if (e?.go) { goTalk(e.go); input.takeAction(); return true; } /* 一続きのノベル：町へもどらずに次の会話へ */
+      if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350); }
     const closedEv = field.state.message?.event || '', closedShop = /** @type {any} */ (field.state.message)?.shop || null;
     field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel();
     if (closedShop) setTimeout(() => openShop(closedShop), 120); /* 店の人と話し終えたら、店（持ち物のページで買う・作る）を開く */
@@ -544,7 +558,14 @@ async function boot() {
     chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
-  msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
+  msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); const b = /** @type {HTMLElement} */ (e.target).closest('[data-go]'); if (b) { e.stopPropagation(); pickGo(String(b.getAttribute('data-go'))); input.takeAction(); return; } closeMsg(); });
+  window.addEventListener('keydown', (e) => { /* 行き先の選択：数字キー・矢印（パッドの十字）で選んで Enter */
+    if (msgBox.hidden || !msgLines[msgAt]?.choose) return; const bs = /** @type {HTMLElement[]} */ ([...msgBox.querySelectorAll('[data-go]')]); if (!bs.length) return;
+    const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1; if (n >= 0 && bs[n]) { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String(bs[n].getAttribute('data-go'))); return; }
+    const i = bs.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
+    else if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String((bs[i] || bs[0]).getAttribute('data-go'))); }
+  }, true);
   $('act-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!closeMsg()) input.pressAction(); });
 
   // 重さの計測（?perf=1 のときだけ表示）
