@@ -5,7 +5,7 @@
     {
       "file": "scene.webp",
       "from": "場面.png",
-      "sha256_from": "d5071646bf6d8fab"
+      "sha256_from": "5bbfb27612dfe254"
     },
     {
       "file": "b1.webp",
@@ -15,7 +15,7 @@
     {
       "file": "b2.webp",
       "from": "荷袋2.png",
-      "sha256_from": "b2a1abd9ce167076"
+      "sha256_from": "9df70b18cc089cb8"
     },
     {
       "file": "b3.webp",
@@ -30,17 +30,42 @@
     {
       "file": "b5.webp",
       "from": "荷袋5.png",
-      "sha256_from": "15717c54ff924d23"
+      "sha256_from": "a3dd60ac7260ea25"
     },
     {
       "file": "b6.webp",
       "from": "荷袋6.png",
-      "sha256_from": "8e158cefa809b56a"
+      "sha256_from": "97956e539ec592c0"
     },
     {
       "file": "tray.webp",
       "from": "盆.png",
       "sha256_from": "c91eb1816307b82d"
+    },
+    {
+      "file": "part_handle_long.webp",
+      "from": "部品\\part_handle_long.png",
+      "sha256_from": "f9c3d3e66e434004"
+    },
+    {
+      "file": "part_handle_short.webp",
+      "from": "部品\\part_handle_short.png",
+      "sha256_from": "12af722daa5b365e"
+    },
+    {
+      "file": "part_cloth_none.webp",
+      "from": "部品\\part_cloth_none.png",
+      "sha256_from": "89e0fcfc0e44b949"
+    },
+    {
+      "file": "part_cloth_one.webp",
+      "from": "部品\\part_cloth_one.png",
+      "sha256_from": "85c33cfdf5f618f0"
+    },
+    {
+      "file": "part_cloth_both.webp",
+      "from": "部品\\part_cloth_both.png",
+      "sha256_from": "a797efb082ba5b65"
     }
   ]
 }

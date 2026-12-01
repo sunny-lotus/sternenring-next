@@ -164,3 +164,11 @@ test('物語のミステリーページ：解けたあとのボタンは「つ�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes("cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'"));
 });
+
+test('組み立て台の部品の絵は美術室の絵（持ち手 長い／短い、白い布 なし／片方／両方）', () => {
+  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
+  const imgs = b.build.parts.flatMap((p) => p.options.map((o) => o.img)); assert.equal(imgs.length, 5);
+  for (const f of imgs) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
+  assert.ok(readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8').includes('(o.img ? (o.crop ? `<svg'));
+  for (const o of b.build.parts.find((p) => p.id === 'cloth').options) assert.equal(o.crop, '30 84 132 132', '白い布は結び目のあたりだけを大きく');
+});

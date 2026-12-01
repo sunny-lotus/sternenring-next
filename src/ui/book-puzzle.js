@@ -114,8 +114,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
       p.options.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
         const x = 372 + i * (w + 14), on = pick[p.id] === o.v;
         g.push(`<g class="${solved ? '' : 'hit'}${on ? ' sel' : ''}" ${solved ? '' : `data-part="${esc(p.id)}" data-v="${esc(String(o.v))}"`}><rect x="${x}" y="${y + 38}" width="${w}" height="118" rx="12" fill="${on ? '#fbe7b4' : '#fffaf0'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 7 : 2.5}"/>` +
-          bagSvg({ carry: 'hand', cloth: 'none', ...Object.fromEntries(B.parts.map((/** @type {any} */ q) => [q.id, q.id === p.id ? o.v : q.preview])) }, x + 58, y + 70, 1.55) +
-          `<text x="${x + 112}" y="${y + 112}" font-size="42" fill="${ink}">${esc(o.label)}</text></g>`);
+          (o.img ? (o.crop ? `<svg x="${x + 6}" y="${y + 41}" width="112" height="112" viewBox="${esc(o.crop)}"><image href="${esc(o.img)}" width="192" height="192"/></svg><rect x="${x + 6}" y="${y + 41}" width="112" height="112" rx="14" fill="none" stroke="#7a4c28" stroke-width="3"/>` /* crop：見分ける所（結び目）だけを大きく */ : `<image href="${esc(o.img)}" x="${x + 6}" y="${y + 41}" width="112" height="112"/>`) /* 部品の絵（美術室）。無ければコードの線の絵 */ : bagSvg({ carry: 'hand', cloth: 'none', ...Object.fromEntries(B.parts.map((/** @type {any} */ q) => [q.id, q.id === p.id ? o.v : q.preview])) }, x + 58, y + 70, 1.55)) +
+          `<text x="${x + (o.img ? 128 : 112)}" y="${y + 112}" font-size="42" fill="${ink}">${esc(o.label)}</text></g>`);
       });
     });
     return g.join('');

@@ -773,9 +773,11 @@ book['talkRest'] = '絵の中の人にさわると、話が聞ける。絵の中
 book['needMore'] = 'ちがうみたい。話を聞いたり、絵の中をさがしたりすると、分かることがある。' # 正しい荷袋なら、話がそろう前でも通る（サニー「当てずっぽうでできるのに、システム的にできないの違和感」）。この文は、まちがえて話も足りない時
 # 組み立てる形の試作（2026-12-01 サニー「できあがってるものを選ぶんじゃなくてパズルみたいに組み合わせるとかは？」）：
 #  下の板を組み立て台にして、持ち手（長い／短い）と白い布（なし／片方／両方）を選ぶと、荷袋の絵ができあがる。できあがった荷袋で答える。絵の中の6つの荷袋は台でかくす
+CLOTH_CROP = '30 84 132 132'  # 白い布の部品は、結び目のあたりだけを大きく出す（192×192 の絵の中の範囲。スマホ横で結び目が小さかった）
+PARTS = 'assets/books/norn-elze/part_'  # 部品の絵（美術室 2026-12-02。前はコードの線の絵）
 book['build'] = {'made': '組み立てた荷袋', 'empty': '部品を選ぼう', 'top': 505, 'parts': [
-    {'id': 'carry', 'label': '持ち手', 'preview': 'hand', 'options': [{'v': 'shoulder', 'label': '長い'}, {'v': 'hand', 'label': '短い'}]},
-    {'id': 'cloth', 'label': '白い布', 'preview': 'none', 'options': [{'v': 'none', 'label': 'なし'}, {'v': 'one', 'label': '片方'}, {'v': 'both', 'label': '両方'}]}]}
+    {'id': 'carry', 'label': '持ち手', 'preview': 'hand', 'options': [{'v': 'shoulder', 'label': '長い', 'img': PARTS + 'handle_long.webp'}, {'v': 'hand', 'label': '短い', 'img': PARTS + 'handle_short.webp'}]},
+    {'id': 'cloth', 'label': '白い布', 'preview': 'none', 'options': [{'v': 'none', 'label': 'なし', 'img': PARTS + 'cloth_none.webp', 'crop': CLOTH_CROP}, {'v': 'one', 'label': '片方', 'img': PARTS + 'cloth_one.webp', 'crop': CLOTH_CROP}, {'v': 'both', 'label': '両方', 'img': PARTS + 'cloth_both.webp', 'crop': CLOTH_CROP}]}]}
 book['rule'] = '話を聞き、絵の中の手がかりもさがして、男の荷袋を組み立てる。'
 book['asks'][1] = {'q': 'その人を連れていった男の荷袋は、どんな荷袋？', 'need': 'solved', 'a': '長い持ち手・白い布は片方'}
 book['objWord'] = '部品'

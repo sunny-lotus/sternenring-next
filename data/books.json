@@ -1108,11 +1108,13 @@
             "options": [
               {
                 "v": "shoulder",
-                "label": "長い"
+                "label": "長い",
+                "img": "assets/books/norn-elze/part_handle_long.webp"
               },
               {
                 "v": "hand",
-                "label": "短い"
+                "label": "短い",
+                "img": "assets/books/norn-elze/part_handle_short.webp"
               }
             ]
           },
@@ -1123,15 +1125,21 @@
             "options": [
               {
                 "v": "none",
-                "label": "なし"
+                "label": "なし",
+                "img": "assets/books/norn-elze/part_cloth_none.webp",
+                "crop": "30 84 132 132"
               },
               {
                 "v": "one",
-                "label": "片方"
+                "label": "片方",
+                "img": "assets/books/norn-elze/part_cloth_one.webp",
+                "crop": "30 84 132 132"
               },
               {
                 "v": "both",
-                "label": "両方"
+                "label": "両方",
+                "img": "assets/books/norn-elze/part_cloth_both.webp",
+                "crop": "30 84 132 132"
               }
             ]
           }
