@@ -30,6 +30,19 @@ export function makeOrder(rng, story) {
 }
 
 /**
+ * 特別なお客さん（2026-12-01 サニー「もう少し楽しみたい」）：本番だけ、はじまって8秒たってから、ときどき来る。
+ * rush＝急ぎ（待てる時間が半分ほど・点数1.5倍）、big＝大口（3本たのむ）。練習（物語・ライオン）では来ない
+ * @param {() => number} rng @param {number} t はじまってからの時間（ミリ秒） @param {boolean} story
+ * @returns {'rush'|'big'|null}
+ */
+export function specialOf(rng, t, story) {
+  if (story || t < 8000) return null;
+  const r = rng();
+  return r < 0.15 ? 'rush' : r < 0.25 ? 'big' : null;
+}
+export const SPECIAL = { rush: { name: '急ぎ', wait: 0.55, mul: 1.5 }, big: { name: '大口', n: 3, mul: 1 } };
+
+/**
  * 手元の串で、その注文に渡せるか（描画に依存しない。テスト用）
  * @param {{ meat: string, flavor: string, n: number }} order
  * @param {{ meat: string, cook: number, flavor: string|null }[]} hand
@@ -123,8 +136,11 @@ export function createKushiyaki({ onDone, sound, store }) {
   }
   function spawnCust(/** @type {number} */ i) {
     if (story && G.made >= G.goal) { G.spawn[i] = 99999; return; }
-    const o = makeOrder(rng, story), wait = story ? 0 : Math.max(14000, 24000 - G.t / 6);
-    G.cust[i] = { ...o, wait, left: wait }; G.made++;
+    const o = makeOrder(rng, story), sp = specialOf(rng, G.t, story), w0 = story ? 0 : Math.max(14000, 24000 - G.t / 6);
+    if (sp === 'big') o.n = SPECIAL.big.n;
+    const wait = sp === 'rush' ? Math.round(w0 * SPECIAL.rush.wait) : w0;
+    G.cust[i] = { ...o, wait, left: wait, sp }; G.made++;
+    if (sp) say(sp === 'rush' ? 'お客さん「急いでるんだ、早めに頼むよ」' : 'お客さん「みんなの分、三本たのむよ」', 1600);
   }
 
   // ---- 進める ----
@@ -179,9 +195,9 @@ export function createKushiyaki({ onDone, sound, store }) {
     if (!r.ok) { say('お客さん「' + r.why + '」'); G.combo = 0; sfx('miss'); return; }
     const used = r.use.map((k) => G.hand[k]), just = used.filter((/** @type {any} */ h) => cookZone(h.cook) === 'just').length;
     G.hand = G.hand.filter((/** @type {any} */ _, /** @type {number} */ k) => !r.use.includes(k));
-    G.combo++; const pts = story ? 0 : scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo);
+    G.combo++; const pts = story ? 0 : Math.round(scoreFor(c.n, just, c.wait ? c.left / c.wait : 1, G.combo) * (c.sp ? SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].mul : 1));
     G.score += pts; G.served++; G.just += just; G.cust[i] = null; G.spawn[i] = story ? 500 : 900;
-    G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
+    G.pop.push({ i, txt: story ? 'ありがとう！' : '+' + pts + (c.sp === 'rush' ? '　急ぎ×1.5' : c.sp === 'big' ? '　大口' : '') + (just ? '　ちょうど！' : '') + (G.combo > 1 ? `　${G.combo}組つづけて` : ''), t: 1500 });
     if (story) say(G.served >= G.goal ? '' : coach('next'), 99999); else say('ナハト「はい、お待たせ」', 1200);
     sfx(G.combo > 1 && !story ? 'combo' : 'serve');
   }
@@ -202,7 +218,7 @@ export function createKushiyaki({ onDone, sound, store }) {
       const pop = G.pop.find((/** @type {any} */ p) => p.i === i);
       if (!c) return `<div class="kb-cust empty">${pop ? `<span class="kb-pop">${esc(pop.txt)}</span>` : '<span class="kb-wait">……</span>'}</div>`;
       const w = c.wait ? Math.max(0, c.left / c.wait) : 1;
-      return `<button type="button" class="kb-cust" data-cust="${i}"><span class="kb-ord">${meatIcon(c.meat)}<b>${c.meat}・${c.flavor}</b><i>×${c.n}</i></span>${c.wait ? `<span class="kb-pat"><i style="width:${(w * 100).toFixed(0)}%;background:${w < 0.3 ? '#c0503a' : '#7a9a4a'}"></i></span>` : ''}<em class="kb-key">${'ZXC'[i]}</em></button>`;
+      return `<button type="button" class="kb-cust${c.sp ? ' sp-' + c.sp : ''}" data-cust="${i}">${c.sp ? `<em class="kb-sp">${SPECIAL[/** @type {'rush'|'big'} */ (c.sp)].name}</em>` : ''}<span class="kb-ord">${meatIcon(c.meat)}<b>${c.meat}・${c.flavor}</b><i>×${c.n}</i></span>${c.wait ? `<span class="kb-pat"><i style="width:${(w * 100).toFixed(0)}%;background:${w < 0.3 ? '#c0503a' : '#7a9a4a'}"></i></span>` : ''}<em class="kb-key">${'ZXC'[i]}</em></button>`;
     }).join('');
     const grill = G.grill.map((/** @type {any} */ g, /** @type {number} */ i) => g ? `<button type="button" class="kb-slot z-${cookZone(g.cook)}" data-grill="${i}">${skewerSvg(g.meat, g.cook, null)}<small>${g.meat}・${ZONE_NAME[cookZone(g.cook)]}</small><span class="kb-cook"><i style="width:${Math.min(100, g.cook / 1.9 * 100).toFixed(0)}%"></i></span><em class="kb-key">${'QWER'[i]}</em></button>` : '<div class="kb-slot empty"><small>あき</small></div>').join('');
     const hand = [0, 1, 2].map((i) => { const h = G.hand[i]; return h ? `<button type="button" class="kb-hand" data-hand="${i}" title="押すと下げる">${skewerSvg(h.meat, h.cook, h.flavor)}<small>${h.meat}・${h.flavor || '味なし'}</small></button>` : '<span class="kb-hand empty"></span>'; }).join('');

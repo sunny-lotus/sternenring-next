@@ -126,3 +126,16 @@ test('ライオンと練習（2026-12-01 サニー「らいおんの説明かチ
   assert.match(src, /assets\/ui\/guide\/lion_face\.webp/);
   assert.ok(COACH.else.start === '肉を選んで、焼き台にのせてみて', '物語の中のエルゼの言葉は前と同じ');
 });
+
+test('特別なお客さん（2026-12-01 サニー「もう少し楽しみたい」）：本番だけ、8秒たってから、急ぎ約15%・大口約10%', async () => {
+  const { specialOf, SPECIAL } = await import('../src/ui/kushiyaki.js');
+  assert.equal(specialOf(() => 0, 20000, true), null, '練習には来ない');
+  assert.equal(specialOf(() => 0, 5000, false), null, 'はじまってすぐは来ない');
+  assert.equal(specialOf(() => 0.1, 20000, false), 'rush');
+  assert.equal(specialOf(() => 0.2, 20000, false), 'big');
+  assert.equal(specialOf(() => 0.5, 20000, false), null);
+  let seed = 7; const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const c = { rush: 0, big: 0, none: 0 }; for (let i = 0; i < 4000; i++) c[specialOf(rng, 20000, false) || 'none']++;
+  assert.ok(c.rush > 450 && c.rush < 750 && c.big > 250 && c.big < 550, JSON.stringify(c));
+  assert.equal(SPECIAL.rush.mul, 1.5); assert.equal(SPECIAL.big.n, 3);
+});
