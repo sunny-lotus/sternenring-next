@@ -106,3 +106,10 @@ test('「いちばんの記録！」は、はんこ（屋台・荷分け。動�
   assert.ok(html.includes('#niwake .nw-new, #kushi .kb-new { display: inline-block;') && html.includes('@keyframes new-stamp {'));
   assert.ok(!html.includes('#niwake .nw-new { color: #a5462c; }') && !html.includes('#kushi .kb-new { color: #a8321e;'));
 });
+
+test('むずかしさのボタンの下に、そのむずかしさのいちばんの記録（屋台・荷分け）', () => {
+  for (const f of ['../src/ui/kushiyaki.js', '../src/ui/niwake.js']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.ok(src.includes("const bestOf = (k) => { try { return Number(store?.getItem(BEST_KEY + (k === 'normal' ? '' : '-' + k)) || 0) || 0; }") && src.includes('${bestOf(k) ? `<small>${bestOf(k)}</small>` : \'\'}'), f);
+  }
+});

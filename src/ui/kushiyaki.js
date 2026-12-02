@@ -173,7 +173,8 @@ export function createKushiyaki({ onDone, sound, store }) {
   const level = () => (inStory || story ? 'easy' : pickLevel());
   const bestKey = () => BEST_KEY + (level() === 'normal' ? '' : '-' + level());
   const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
-  const levelRow = () => `<div class="kb-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
+  /** そのむずかしさのいちばんの記録 @param {string} k */ const bestOf = (k) => { try { return Number(store?.getItem(BEST_KEY + (k === 'normal' ? '' : '-' + k)) || 0) || 0; } catch { return 0; } };
+  const levelRow = () => `<div class="kb-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}${bestOf(k) ? `<small>${bestOf(k)}</small>` : ''}</button>`).join('')}</div>`; /* ボタンの下に、そのむずかしさのいちばんの記録（まだなら出さない。2026-12-02） */
   const say = (/** @type {string} */ t, ms = 1800) => { if (G) { G.say = t; G.sayT = ms; } };
   /** 本番のエルゼの声かけ（物語の本番と、本棚から遊ぶ本番。練習では出さない。2026-12-02：前は物語の本番だけだった。荷分けのオットーとそろえた） */ const elze = (/** @type {keyof typeof ELZE} */ k, ms = 2400) => { if (G && !story && !tut) { G.elze = ELZE[k]; G.elzeT = ms; G.elzeAt = G.t; } };
   /* 音（2026-12-01 音楽室の候補 A。data/audio.json の sfx.mini.*）。焼き台に串があるあいだだけ焼ける音をくり返す */

@@ -87,7 +87,8 @@ export function createNiwake({ onDone, sound, store }) {
   const pickLevel = () => { try { const v = store?.getItem(LEVEL_KEY); return v && LEVEL_NAME[v] ? v : 'easy'; } catch { return 'easy'; } }; /* はじめは やさしい（屋台と同じ） */
   const bestKey = () => (pickLevel() === 'normal' ? BEST_KEY : BEST_KEY + '-' + pickLevel()); /* いちばんの記録は、むずかしさごと（ふつう＝前からの記録） */
   const best = () => { try { return Number(store?.getItem(bestKey()) || 0) || 0; } catch { return 0; } };
-  const levelRow = () => `<div class="nw-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}</button>`).join('')}</div>`;
+  /** そのむずかしさのいちばんの記録 @param {string} k */ const bestOf = (k) => { try { return Number(store?.getItem(BEST_KEY + (k === 'normal' ? '' : '-' + k)) || 0) || 0; } catch { return 0; } };
+  const levelRow = () => `<div class="nw-levels" role="group" aria-label="むずかしさ"><span>むずかしさ</span>${Object.keys(LEVEL_NAME).map((k) => `<button type="button" data-lv="${k}" class="${pickLevel() === k ? 'on' : ''}">${LEVEL_NAME[k]}${bestOf(k) ? `<small>${bestOf(k)}</small>` : ''}</button>`).join('')}</div>`; /* ボタンの下に、そのむずかしさのいちばんの記録（まだなら出さない。2026-12-02） */
   const setLevel = (/** @type {string} */ v) => { try { store?.setItem(LEVEL_KEY, v); } catch { /* 覚えられなくても遊べる */ } };
   const tutSeen = () => { try { return store?.getItem(TUT_KEY) === '1'; } catch { return false; } };
   const sfx = (/** @type {string} */ id) => { try { sound?.play('sfx.mini.' + id); } catch { /* 鳴らせなくても遊べる */ } };
