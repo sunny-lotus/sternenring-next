@@ -291,7 +291,7 @@ test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」
 test('自動で進む会話（go でつながる）の途中には、手記の通知を出さない。続きの終わりで、いまの段の案内を出す', () => {
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes('last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go);'));
-  assert.ok(m.includes("const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n)));") && m.includes('const questNow = () =>'));
+  assert.ok(m.includes("const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n)));") && m.includes('const questNow = ('));
 });
 
 test('路地の包みの絵（美術室）：拾う行で会話のまん中に出し、オットーが確かめたあとで消す', () => {
@@ -356,4 +356,10 @@ test('推理の手帳「エルゼはどこへ」：調べたもの（包み）�
 test('使わなくなった盆の絵（tray.webp）は、写さない・残さない', () => {
   assert.ok(!existsSync(new URL('../assets/books/norn-elze/tray.webp', import.meta.url)));
   assert.ok(!readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8').includes('tray.webp'));
+});
+
+test('最後の行に旗（set）がある時、手記の知らせは、その旗も数えた目当てで出す（「（0／3）」と古い数で出ない）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }"));
+  assert.ok(m.includes("/^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n"));
 });
