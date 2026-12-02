@@ -287,3 +287,9 @@ test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」
   const Q = JSON.stringify(JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8')));
   for (const k of ['オットーたちと食事をする', '手伝いのお礼に、四人で串焼きを食べた。', '星獣から、荷車のそばに取り残された人を助けた。']) assert.ok(Q.includes(k), k);
 });
+
+test('自動で進む会話（go でつながる）の途中には、手記の通知を出さない。続きの終わりで、いまの段の案内を出す', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes('last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go);'));
+  assert.ok(m.includes("const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n)));") && m.includes('const questNow = () =>'));
+});

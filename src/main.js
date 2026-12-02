@@ -82,6 +82,7 @@ async function boot() {
     const flags = { ...record.flags, [k]: true }, next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); /* 旗を書いた直後に呼ばれるので、いま立つ旗も足して数える。どの順でもよい段（all）は「（2／3）」 */
     return next ? '手記：' + stepGoal(next, flags) : null;
   };
+  /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = () => { const steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, record.flags)); return next ? '手記：' + stepGoal(next, record.flags) : null; };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
@@ -527,7 +528,7 @@ async function boot() {
   }, 8000);
   const msgKeys = () => mysteryCases.filter((c) => c.map === field.state.mapId).flatMap((c) => c.keywords || []); // 推理の短編の店では、手掛かりの言葉を朱書きに（2026-11-30 サニー）
   const drawMsg = () => {
-    const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1;
+    const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
     if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open(ask ? { ask: true } : { story: true }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
@@ -549,7 +550,8 @@ async function boot() {
   const chooseOf = (/** @type {any} */ l) => (l.choose || []).filter((/** @type {any} */ c) => flagsOk(c.need));
   const goTalk = (/** @type {string} */ key) => {
     msgActed.clear(); msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
-    msgAt = 0; msgSerial++; msgNotes = []; const sc = isScene(msgLines); if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; drawMsg();
+    const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n))); msgNotes = msgNotes.filter((n) => !/^手記：/.test(String(n))); if (hadQuest) { const q = questNow(); if (q) msgNotes.push(q); } /* お知らせは続きの終わりへ持ちこす。手記の案内は、いまの段で作り直す */
+    msgAt = 0; msgSerial++; const sc = isScene(msgLines); if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; drawMsg();
   };
   const pickGo = (/** @type {string} */ key) => { sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); goTalk(key); };
   const syncMsg = () => {
