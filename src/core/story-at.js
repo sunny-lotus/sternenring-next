@@ -6,10 +6,19 @@ export const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth
 /** 開発者メニューの札と同じ呼び名（読み直した後の知らせに使う） */
 export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', chase: '追いかける', ended: '終わったあと' };
 
-/** 区切りより後で立つ旗（どの場面で立つかは data の set から。区切りの番号より前に戻したら消す） */
+/** 区切りより後で立つ旗と、その旗が立つ区切り（その区切りより前に戻したら消す）。
+ *  data の set から決めた（同じ set に区切りの旗があればその区切り、無ければ「立つ条件の区切り」の次）。tests/story-at.test.mjs が data と食い違わないか見る（2026-12-02） */
+export const FLAG_STEP = {
+  'mys.norn-elze.open': 'asked', 'mys.norn-elze.clue.p1': 'asked', // 話を聞いて謎が始まる
+  'book.norn-elze.heard.w1': 'witness', 'book.norn-elze.heard.w2': 'witness', 'mys.norn-elze.clue.witness': 'witness', 'mys.norn-elze.r2.witness': 'witness', // 聞き込み（目撃）
+  'mys.norn-elze.clue.gate': 'witness', 'mys.norn-elze.clue.merchant': 'witness', 'mys.norn-elze.r2.merchant': 'witness', 'story.norn.merchant': 'witness', // 聞き込み（商人・門）
+  'book.norn-elze.heard.w3': 'cloth', 'mys.norn-elze.clue.tray': 'cloth', 'mys.norn-elze.r2.tray': 'cloth', // 布・包み
+  'story.norn.gate': 'ended', // 追いかけた後の門
+};
+/** data の set に無い旗（謎の画面・手帳・戦いが立てる）は、名前の形で */
 const LATER = [
-  { before: 'asked', re: /^(mys\.norn-elze\.(?!migrated)|book\.norn-elze\.|story\.norn\.merchant$)/ }, // 謎の始まり・聞き込み・手掛かり（「聞いた」より前には無い）
-  { before: 'chase', re: /^(mys\.norn-elze\.(q\.|solved$|closed$)|story\.norn\.gate$)/ }, // 謎が解けた・答えた問い・門（追跡より前には無い）
+  { before: 'asked', re: /^(mys\.norn-elze\.(?!migrated)|book\.norn-elze\.)/ }, // 謎の旗の残り（「話を聞く」より前には無い）
+  { before: 'chase', re: /^mys\.norn-elze\.(q\.|solved$|closed$)/ }, // 謎が解けた・答えた問い（追跡より前には無い）
   { before: 'ended', re: /^story\.erde\./ }, // 西の道・エルデ（終わりより前には無い）
 ];
 
@@ -28,5 +37,6 @@ export function setStoryAt(flags, at) {
   if (k < -1 || (k === -1 && at !== 'before')) return false;
   STORY_STEPS.forEach((s, i) => { if (i <= k) flags['story.norn.' + s] = true; else delete flags['story.norn.' + s]; });
   for (const l of LATER) if (k < STORY_STEPS.indexOf(l.before)) for (const f of Object.keys(flags)) if (l.re.test(f)) delete flags[f];
+  for (const [f, st] of Object.entries(FLAG_STEP)) if (k < STORY_STEPS.indexOf(st)) delete flags[f];
   return true;
 }

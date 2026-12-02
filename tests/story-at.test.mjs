@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setStoryAt, storyNow, STORY_STEPS, STORY_LABELS } from '../src/core/story-at.js';
-import { readFileSync } from 'node:fs';
+import { setStoryAt, storyNow, STORY_STEPS, STORY_LABELS, FLAG_STEP } from '../src/core/story-at.js';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const done = () => ({ 'story.norn.meal': true, 'story.norn.alarm': true, 'story.norn.saved': true, 'story.norn.asked': true, 'story.norn.witness': true, 'story.norn.cloth': true, 'story.norn.chase': true, 'story.norn.merchant': true, 'story.norn.gate': true,
   'mys.norn-elze.open': true, 'mys.norn-elze.clue.p1': true, 'mys.norn-elze.q.who': true, 'mys.norn-elze.solved': true, 'mys.norn-elze.migrated2': true, 'book.norn-elze.heard.w1': true, 'story.erde.road': true, 'story.erde.won': true, 'prologue.seen': true });
@@ -11,15 +11,15 @@ test('物語の初めに戻すと、謎を解いた旗も消える（オット�
   assert.deepEqual(Object.keys(f).sort(), ['mys.norn-elze.migrated2', 'prologue.seen']);
 });
 
-test('「聞いた」に戻すと、手掛かりは残し、解けた・答えた問い・門・西の道は消える', () => {
+test('「布を見つけた」に戻すと、それまでの手掛かりは残し、解けた・答えた問い・門・西の道は消える', () => {
   const f = done(); setStoryAt(f, 'cloth');
   assert.ok(f['mys.norn-elze.clue.p1'] && f['book.norn-elze.heard.w1'] && f['story.norn.cloth']);
   assert.ok(!f['mys.norn-elze.solved'] && !f['mys.norn-elze.q.who'] && !f['story.norn.gate'] && !f['story.norn.chase'] && !f['story.erde.road']);
 });
 
-test('「追跡」に戻すと、謎は解けたまま、エルデの旗だけ消える', () => {
+test('「追跡」に戻すと、謎は解けたまま、門（追いかけた後）とエルデの旗は消える', () => {
   const f = done(); setStoryAt(f, 'chase');
-  assert.ok(f['mys.norn-elze.solved'] && f['story.norn.gate'] && f['story.norn.chase'] && !f['story.norn.ended']);
+  assert.ok(f['mys.norn-elze.solved'] && f['story.norn.chase'] && !f['story.norn.gate'] && !f['story.norn.ended']);
   assert.ok(!f['story.erde.road'] && !f['story.erde.won']);
 });
 
@@ -38,4 +38,33 @@ test('物語の時を変えて読み直した後、「物語の時：〜にし�
   const ui = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   for (const [k, v] of Object.entries(STORY_LABELS)) assert.ok(ui.includes("['" + k + "', '" + v + "']"), k);
   assert.ok(m.includes("record.store['sr-dev-story-note'] = String(m.value)") && m.includes("delete record.store['sr-dev-story-note']"));
+});
+
+test('「話を聞く」に戻すと、謎は始まったまま、聞き込みの手掛かり（目撃・商人・門・包み）は消える', () => {
+  const f = { ...done(), 'mys.norn-elze.clue.witness': true, 'mys.norn-elze.clue.tray': true, 'mys.norn-elze.clue.gate': true };
+  setStoryAt(f, 'asked');
+  assert.ok(f['mys.norn-elze.open'] && f['mys.norn-elze.clue.p1'] && f['story.norn.asked']);
+  for (const k of ['mys.norn-elze.clue.witness', 'mys.norn-elze.clue.tray', 'mys.norn-elze.clue.gate', 'story.norn.merchant', 'book.norn-elze.heard.w1', 'story.norn.witness']) assert.ok(!f[k], k);
+});
+
+test('どの旗がどの区切りで立つか（FLAG_STEP）が、data の set と食い違わない', () => {
+  const S = STORY_STEPS, own = {};
+  const files = ['dialogue.json', ...readdirSync(new URL('../data/maps/', import.meta.url)).filter((n) => n.endsWith('.json')).map((n) => 'maps/' + n)];
+  const step = (k) => k.startsWith('story.norn.') && S.includes(k.slice(11)) ? k.slice(11) : null;
+  const walk = (o) => {
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    if (!o || typeof o !== 'object') return;
+    const w = (o.when && o.when.flags) || {}, set = o.set && (o.set.flags || o.set);
+    if (set && typeof set === 'object') {
+      const steps = Object.keys(set).filter((k) => set[k] && step(k)).map(step), gates = Object.keys(w).filter((k) => w[k] && step(k)).map(step);
+      for (const [k, v] of Object.entries(set)) {
+        if (!v || step(k) || !/^(story\.norn\.|mys\.norn-elze\.|book\.norn-elze\.)/.test(k)) continue;
+        const o2 = steps.length ? steps.sort((a, b) => S.indexOf(b) - S.indexOf(a))[0] : gates.length ? S[Math.min(S.indexOf(gates.sort((a, b) => S.indexOf(b) - S.indexOf(a))[0]) + 1, S.length - 1)] : null;
+        if (o2 && (!own[k] || S.indexOf(o2) < S.indexOf(own[k]))) own[k] = o2;
+      }
+    }
+    Object.values(o).forEach(walk);
+  };
+  for (const f of files) walk(JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8')));
+  assert.deepEqual(own, FLAG_STEP);
 });
