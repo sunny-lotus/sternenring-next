@@ -1048,3 +1048,12 @@ open(_ip, 'w', encoding='utf-8', newline='
 ').write(json.dumps(_I3, ensure_ascii=False, indent=2) + '
 ')
 print('3-book mark ok')
+
+# ---- プロローグ（2026-12-02 orders/DEV-CH1-OPENING-STALL-20261202。scenario/第1章_導入と屋台ミニゲーム_相談記録_20261202.md の 1）：
+# 歴史と出典・章題・町と祭りの情景まで。ナハトが足を止める所から本編なので、前の最後の行「旅の途中の〜足を止めていた。」は外す ----
+_pp = os.path.join(ROOT, 'data', 'prologue.json'); _PR = json.load(open(_pp, encoding='utf-8'))
+_PR['lines'] = [{"text": "人々は、災いから世界を守るため、空に星環を築いた。", "mood": "dark"}, {"text": "——『アストラル正史』第１章「星環の誕生」", "mood": "dark"}, {"text": "ノルンの星環祭", "style": "title", "mood": "bright"}, {"text": "大きな城壁に囲まれた町。", "mood": "bright"}, {"text": "石畳の通りを、旅人と荷車が行き交う。", "mood": "bright"}, {"text": "城壁の町、ノルン。", "mood": "bright"}, {"text": "今日はその通りを、祭りを楽しむ人々が埋めている。", "mood": "bright"}, {"text": "白と銀の旗が、風にはためき、", "mood": "bright"}, {"text": "笛の音に、屋台の呼び声が重なる。", "mood": "bright"}]
+_PR['source'] = "production/claude/scenario/第1章_導入と屋台ミニゲーム_相談記録_20261202.md（1 プロローグ。orders/DEV-CH1-OPENING-STALL-20261202）"
+_PR['note'] = "2026-12-02 DEV-CH1-OPENING-STALL-20261202：歴史の一文と出典・章題・町と祭りの情景まで（作者と一文ずつ確認した相談稿）。ナハトが足を止める所から本編（プロローグには入れない）。「白と銀の旗が〜／笛の音に〜」は一続きの二行を二つの行に分けて流す。tools/apply-ch1-v02.py の最後の節が書く。mood：dark＝歴史の語り、bright＝町と祭り"
+open(_pp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_PR, ensure_ascii=False, indent=2) + '\n')
+print('prologue 20261202 ok')

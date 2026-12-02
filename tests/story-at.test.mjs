@@ -118,3 +118,12 @@ test('どの物語の時でも（終わったあと以外）、物語の羽根�
     assert.ok(marks.length > 0, at + ' に物語の印が無い');
   }
 });
+
+test('プロローグは歴史・出典・章題・町と祭りの情景まで（2026-12-02 相談稿。ナハトが足を止める所は本編）', () => {
+  const p = JSON.parse(readFileSync(new URL('../data/prologue.json', import.meta.url), 'utf8'));
+  const t = p.lines.map((l) => l.text);
+  assert.equal(t[0], '人々は、災いから世界を守るため、空に星環を築いた。');
+  assert.equal(t[2], 'ノルンの星環祭'); assert.equal(p.lines[2].style, 'title');
+  assert.equal(t[t.length - 1], '笛の音に、屋台の呼び声が重なる。');
+  assert.ok(!t.some((x) => /ナハト|ヴォルト|足を止め/.test(x)));
+});

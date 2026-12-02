@@ -2,8 +2,8 @@
   "format": "sternenring-next-prologue",
   "version": 1,
   "status": "provisional",
-  "note": "2026-12-01 第1章 v02（サニー「第1章の全体決めました」）：歴史の一文（作者指定）と祭りの短い文。tools/apply-ch1-v02.py が書く。はじめての冒険で、表紙を押したあと本がひらく前に流し、最後の行のあと本がひらいてノルン導入の場面1（串焼きを一口食べる所から）につなぐ。mood：dark＝歴史の語り、bright＝祭りの昼",
-  "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md",
+  "note": "2026-12-02 DEV-CH1-OPENING-STALL-20261202：歴史の一文と出典・章題・町と祭りの情景まで（作者と一文ずつ確認した相談稿）。ナハトが足を止める所から本編（プロローグには入れない）。「白と銀の旗が〜／笛の音に〜」は一続きの二行を二つの行に分けて流す。tools/apply-ch1-v02.py の最後の節が書く。mood：dark＝歴史の語り、bright＝町と祭り",
+  "source": "production/claude/scenario/第1章_導入と屋台ミニゲーム_相談記録_20261202.md（1 プロローグ。orders/DEV-CH1-OPENING-STALL-20261202）",
   "backdrop": "assets/backdrops/norn_day_v02.jpg",
   "lines": [
     {
@@ -20,15 +20,27 @@
       "mood": "bright"
     },
     {
-      "text": "白と銀の飾りが、風に揺れる。",
+      "text": "大きな城壁に囲まれた町。",
       "mood": "bright"
     },
     {
-      "text": "通りには音楽と、肉の焼けるいい匂い。",
+      "text": "石畳の通りを、旅人と荷車が行き交う。",
       "mood": "bright"
     },
     {
-      "text": "旅の途中のナハトとヴォルトは、串焼きの店で足を止めていた。",
+      "text": "城壁の町、ノルン。",
+      "mood": "bright"
+    },
+    {
+      "text": "今日はその通りを、祭りを楽しむ人々が埋めている。",
+      "mood": "bright"
+    },
+    {
+      "text": "白と銀の旗が、風にはためき、",
+      "mood": "bright"
+    },
+    {
+      "text": "笛の音に、屋台の呼び声が重なる。",
       "mood": "bright"
     }
   ]
