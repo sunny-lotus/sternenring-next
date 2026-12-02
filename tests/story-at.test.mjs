@@ -158,3 +158,10 @@ test('名前を知る前の手記の目当てに「オットー」「エルゼ�
   const m = questList(f, q, [], []).find((e) => e.kind === 'main');
   assert.ok(!/オットー|エルゼ/.test(m.goal), m.goal); assert.equal(m.goal, '串焼きの屋台の店主に話しかける');
 });
+
+test('プロローグ：読点で終わる行は、次の行と一続き（次が出ても薄くしない）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("x.classList.toggle('age1', k === 1 && !/、$/.test((x.textContent || '').trim()));"));
+  const p = JSON.parse(readFileSync(new URL('../data/prologue.json', import.meta.url), 'utf8')).lines.map((l) => l.text);
+  assert.ok(p.some((t) => t.endsWith('、')), '読点で終わる行がある（白と銀の旗が、風にはためき、）');
+});
