@@ -442,6 +442,7 @@
   @media (prefers-reduced-motion: reduce) { #bookpz .bp-seal, #bookpz .bp-win rect, #bookpz .bp-skill { animation: none; } } body.calm #bookpz .bp-seal, body.calm #bookpz .bp-win rect, body.calm #bookpz .bp-skill { animation: none; }
   #bookpz .bp-skill { margin: 10px 0; padding: 8px 12px; border: 2px solid #b3743a; border-radius: 6px; background: #fffaf0; text-align: center; }
   #bookpz .bp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; } #bookpz button { font: inherit; font-size: .93em; padding: 5px 12px; border-radius: 14px; border: 1px solid rgba(120,90,50,.55); background: #fffaf0; color: #3a2c1e; cursor: pointer; } #bookpz button.go { background: #7a4e28; color: #fff6e6; border-color: #7a4e28; } body.touch-ui #bookpz button { min-height: 44px; } /* 指で押す画面では、本の謎のヒント・閉じるも44px（2026-12-01：667×375 で 32px だった） */
+  @media (max-height: 430px) and (min-width: 700px) { #bookpz .bp-book { width: min(1500px, 100%, 215vh); } } /* スマホ横：本を画面いっぱいに（前は 185vh の幅で止まり、722×294 と小さかった。2026-12-03） */
   @media (max-height: 430px) { #bookpz { padding: 4px 6px; } #bookpz .bp-page { padding: 6px 10px 8px; } #bookpz .bp-book { font-size: 13px; line-height: 1.5; } #bookpz h2 { font-size: 14px; } } /* スマホの横向き：本の中の余白をつめて、下の「本を閉じる」まで見えるように */
   /* 本棚（2026-11-30）：短編と本の謎の一覧 */
   #shelf { position: fixed; inset: 0; z-index: 72; background: rgba(12,9,6,.55); display: flex; align-items: center; justify-content: center; padding: 10px; } #shelf[hidden] { display: none; }
