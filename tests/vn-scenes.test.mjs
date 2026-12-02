@@ -384,7 +384,7 @@ test('メニュー・戦いのページの枠も、左右の切り欠きをよ�
 
 test('スマホ横（背の低い横長）：本棚は2列・ミステリーページは画面いっぱい（2026-12-03）。広い画面の決まりは前のまま', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('@media (max-height: 480px) and (min-width: 700px) {') && html.includes('#shelf ul.sh-list { display: grid; grid-template-columns: 1fr 1fr;'));
+  assert.ok(html.includes('@media (max-height: 480px) and (min-width: 700px), (min-width: 900px) {') && html.includes('#shelf ul.sh-list { display: grid; grid-template-columns: 1fr 1fr;'));
   assert.ok(html.includes('@media (max-height: 430px) and (min-width: 700px) { #bookpz .bp-book { width: min(1500px, 100%, 215vh); } }'));
   assert.ok(html.includes('#bookpz .bp-book { display: flex; width: min(1500px, 100%, 185vh);'), '広い画面は 185vh のまま');
 });
