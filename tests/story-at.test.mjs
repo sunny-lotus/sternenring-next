@@ -127,3 +127,19 @@ test('プロローグは歴史・出典・章題・町と祭りの情景まで�
   assert.equal(t[t.length - 1], '笛の音に、屋台の呼び声が重なる。');
   assert.ok(!t.some((x) => /ナハト|ヴォルト|足を止め/.test(x)));
 });
+
+test('本編導入（2026-12-02 相談稿）：ナハトが足を止める所から。名前は呼ばれた後から。箱を寄せる→客が並ぶ→手伝いの依頼→見本→ミニゲーム。見出しだけの行は無い', () => {
+  const L = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8')).lines['story.norn.1-3'].lines;
+  const mi = L.findIndex((l) => l && l.mini); const pre = L.slice(0, mi); const T = (l) => (typeof l === 'string' ? l : l.text);
+  assert.equal(T(pre[0]), '石畳を歩いていたナハトが、ふと足を止めた。');
+  assert.ok(!pre.some((l) => /^――/.test(T(l))), '見出しだけの行');
+  const who = (t) => pre.find((l) => typeof l === 'object' && l.text === t)?.who;
+  assert.equal(who('二本だな。ちょうど焼けたところだ'), '店主'); assert.equal(who('エルゼの分も焼いてるよ。もうちょい待ちな'), '店主');
+  assert.equal(who('私も、そろそろ一本食べたいな'), '娘'); assert.equal(who('ありがとう、オットーさん'), 'エルゼ');
+  assert.equal(who('台の横へ頼む。悪いな、手が離せなくて'), 'オットー');
+  const at = (t) => pre.findIndex((l) => T(l) === t);
+  assert.ok(at('男が店先に下ろした木箱を、通りを歩く人がよけていく。') < at('二人が木箱を台の横へ運ぶ間に、店先には新たな客が並び始めていた。'));
+  assert.ok(at('二人が木箱を台の横へ運ぶ間に、店先には新たな客が並び始めていた。') < at('兄さんたち、客に串を渡すのを手伝ってくれないか？　手間賃は出す'));
+  assert.ok(pre.find((l) => T(l) === '二人が木箱を台の横へ運ぶ間に、店先には新たな客が並び始めていた。').act?.length, '客が並ぶ動き');
+  assert.ok(L.slice(mi).some((l) => T(l) === '店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。'), 'ミニゲームの後は前のまま');
+});
