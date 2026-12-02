@@ -201,6 +201,7 @@ async function boot() {
   const intro = createIntro(shouldPlayIntro({ param: params.get('intro'), reducedMotion, mode }), INTRO_TIMING, { cover: true });
   const skipBtn = $('intro-skip'), coverBtn = $('intro-cover');
   if (window.matchMedia?.('(pointer: coarse)').matches) $('cover-label').textContent = 'タップしてはじめる';
+  { const h = document.querySelector('#prologue .hint'); if (h) h.textContent = window.matchMedia?.('(pointer: coarse)').matches ? 'タップで進む' : 'クリック・Enter で進む'; } /* プロローグの下の案内も、使っている画面に合わせて（前は「タップ・クリックで進む」。2026-12-03） */
   const syncIntroUi = () => {
     skipBtn.hidden = intro.phase !== 'playing'; coverBtn.hidden = intro.phase !== 'cover';
     document.body.classList.toggle('intro', intro.blocking);
