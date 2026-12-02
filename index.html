@@ -455,6 +455,10 @@
   #battle-overlay.status.devwin { inset: auto; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 44px); width: min(460px, calc(100vw - 20px)); height: min(76vh, 720px); background: transparent; perspective: none; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
   #battle-overlay.status.devwin iframe { background: transparent; animation: none; box-shadow: none; }
   #battle-overlay.status.devwin #battle-back { top: auto; bottom: 8px; }
+  /* iPhone を横にしてホーム画面から開いた時、左右の切り欠き（ノッチ）に本・ミニゲーム・本棚・手帳・記録の端が入らないように（2026-12-02。前は上だけ守っていた） */
+  /* いちばん最後に置く（前の padding の書き方に上書きされないように） */
+  #bookpz, #kushi, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); box-sizing: border-box; }
+  #msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
 </style>
 <script>
 // データ（JSON）も、プログラムが届くのを待たずに、ここで読みはじめる。src/data.js・src/main.js が SR_PRE.take で受け取る（1回だけ。受け取らなければふつうに読む）
