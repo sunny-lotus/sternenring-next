@@ -15,7 +15,7 @@ export function createYatai({ onDone, sound }) {
   const box = document.createElement('div'); box.id = 'yatai'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '屋台の手伝い');
   document.body.append(box);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let ended = false, shake = '';
+  let ended = false, shake = '', popWrap = false;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const icons = (/** @type {{sauce:number,salt:number}} */ o) => [...Array(o.sauce)].map(() => '<i class="chip sauce">タレ</i>').join('') + [...Array(o.salt)].map(() => '<i class="chip salt">塩</i>').join(''); /* 一本ずつの札（タレ＝茶・塩＝白）。味の絵 flavor_*.webp は小さな粒の絵で、札には向かなかった */
@@ -23,7 +23,7 @@ export function createYatai({ onDone, sound }) {
   function draw() {
     const o = front(S), c = handCount(S), g = guide(S);
     const queue = S.orders.slice(S.at, S.at + 2).map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `${S.at === 0 && q.salt === 1 && !q.sauce ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
-    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}stall_skewer_${k.flavor || 'plain'}_${S.wrapped ? 'paper' : 'no_paper'}.webp" alt="">${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
+    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}${S.wrapped && popWrap ? ' pop' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}stall_skewer_${k.flavor || 'plain'}_${S.wrapped ? 'paper' : 'no_paper'}.webp" alt="">${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     const ok = !!o && c.total === o.sauce + o.salt && !c.plain && c.sauce === o.sauce;
     const cue = (/** @type {string} */ k) => (S.at < GUIDED && !S.done && cueOf() === k ? ' cue' : '');
     box.innerHTML = `<div class="yt-book">
@@ -54,11 +54,12 @@ export function createYatai({ onDone, sound }) {
   }
   function act(/** @type {string} */ k) {
     if (ended) { if (k === 'close') close(); return; }
-    shake = '';
+    shake = ''; popWrap = false;
     const who = CUSTOMERS[S.at % CUSTOMERS.length];
     const r = k === 'take' ? take(S) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'wrap' ? wrap(S) : k === 'serve' ? serve(S) : false;
     if (!r && S.msg) { shake = '1'; play('sfx.ui.cancel'); } else if (r) play(k === 'serve' ? 'sfx.ui.confirm' : 'sfx.ui.select');
     if (S.done) ended = true;
+    if (r && k === 'wrap') popWrap = true; /* 巻けた時、串が順にぽんとはねる（2026-12-03） */
     draw();
     if (r && k === 'serve') thanks(who);
   }
