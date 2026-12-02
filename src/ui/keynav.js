@@ -24,7 +24,26 @@ export function arrowNav(box, e, list = navButtons) {
   e.preventDefault();
   const bs = list(box); if (!bs.length) return true;
   const i = bs.indexOf(/** @type {any} */ (document.activeElement));
-  const n = i < 0 ? (step > 0 ? 0 : bs.length - 1) : (i + step + bs.length) % bs.length;
+  const g = i >= 0 ? spatial(bs, i, k) : -1; /* 2列などで並んでいる時は、見たままの向き（上下＝縦、左右＝同じ行）へ。向きに無ければ前後の順（2026-12-03 本棚の2列） */
+  const n = g >= 0 ? g : i < 0 ? (step > 0 ? 0 : bs.length - 1) : (i + step + bs.length) % bs.length;
   bs[n].focus(); bs[n].scrollIntoView?.({ block: 'nearest' });
   return true;
+}
+
+/** 見たままの向きにある、いちばん近いボタン（無ければ -1。位置が取れない時も -1） @param {HTMLElement[]} bs @param {number} i @param {string} k */
+export function spatial(bs, i, k) {
+  const R = (/** @type {any} */ b) => (typeof b.getBoundingClientRect === 'function' ? b.getBoundingClientRect() : null);
+  const a = R(bs[i]); if (!a || !a.width) return -1;
+  const cx = a.left + a.width / 2, cy = a.top + a.height / 2;
+  let best = -1, bd = Infinity;
+  bs.forEach((b, j) => {
+    if (j === i) return; const r = R(b); if (!r || !r.width) return;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy;
+    const sameRow = Math.abs(dy) < Math.min(a.height, r.height) / 2;
+    const ok = k === 'ArrowDown' ? dy > a.height / 2 : k === 'ArrowUp' ? dy < -a.height / 2 : k === 'ArrowRight' ? sameRow && dx > 4 : k === 'ArrowLeft' ? sameRow && dx < -4 : false;
+    if (!ok) return;
+    const d = (k === 'ArrowDown' || k === 'ArrowUp') ? Math.abs(dy) * 1000 + Math.abs(dx) : Math.abs(dx);
+    if (d < bd) { bd = d; best = j; }
+  });
+  return best;
 }

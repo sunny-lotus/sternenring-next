@@ -23,3 +23,14 @@ test('Enter：選んだボタンを一度だけ押す。押しっぱなしのく
   assert.ok(arrowNav(box, key('Enter'), list)); arrowNav(box, key('Enter', true), list); assert.equal(bs[1].clicked, 1);
   document.activeElement = null; assert.equal(arrowNav(box, key('Enter'), list), false);
 });
+
+test('2列に並んだ時（本棚・スマホ横）：上下は縦に、左右は同じ行の隣へ。端から先は前後の順', async () => {
+  const { spatial } = await import('../src/ui/keynav.js');
+  const at = (x, y) => ({ getBoundingClientRect: () => ({ left: x, top: y, width: 100, height: 40 }) });
+  const g = [at(0, 0), at(120, 0), at(0, 50), at(120, 50), at(0, 100)]; /* 0 1 / 2 3 / 4 */
+  assert.equal(spatial(g, 0, 'ArrowDown'), 2); assert.equal(spatial(g, 0, 'ArrowRight'), 1);
+  assert.equal(spatial(g, 3, 'ArrowUp'), 1); assert.equal(spatial(g, 3, 'ArrowLeft'), 2);
+  assert.equal(spatial(g, 3, 'ArrowDown'), 4, '下の行に一つだけなら、それへ');
+  assert.equal(spatial(g, 1, 'ArrowRight'), -1, '右に無ければ -1（前後の順にまかせる）');
+  assert.equal(spatial([{}, {}], 0, 'ArrowDown'), -1, '位置が取れない時は -1');
+});
