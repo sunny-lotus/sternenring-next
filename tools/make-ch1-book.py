@@ -16,6 +16,8 @@ def put(src, name, size, q, mode):
 put('場面.png', 'scene.webp', None, 86, 'RGB')
 for i in range(1, 7): put(f'荷袋{i}.png', f'b{i}.webp', (256, 320), 90, 'RGBA')
 put('盆.png', 'tray.webp', (384, 240), 90, 'RGBA')
+# 路地の包み（2026-12-02 美術室 ART-CH1-PARCEL-20261202。生成りの布に赤茶の二本線、上で一つ結び。768×480 の原寸から、会話のまん中の絵の大きさへ）
+put('包み.png', 'parcel.webp', (384, 240), 92, 'RGBA')
 # 組み立て台の部品の絵（2026-12-02 美術室 部品/part_*.png。丸い木の地に、持ち手・白い布。小さくても形で分かる）
 for n in ('handle_long', 'handle_short', 'cloth_none', 'cloth_one', 'cloth_both'): put(os.path.join('部品', f'part_{n}.png'), f'part_{n}.webp', (192, 192), 92, 'RGBA')
 json.dump({'source': 'production/claude/pixel/元絵/本の謎_エルゼはどこへ_v01（美術室）', 'status': 'provisional', 'files': out}, open(os.path.join(DST, 'source.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

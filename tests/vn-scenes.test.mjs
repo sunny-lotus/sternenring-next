@@ -293,3 +293,11 @@ test('自動で進む会話（go でつながる）の途中には、手記の�
   assert.ok(m.includes('last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go);'));
   assert.ok(m.includes("const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n)));") && m.includes('const questNow = () =>'));
 });
+
+test('路地の包みの絵（美術室）：拾う行で会話のまん中に出し、オットーが確かめたあとで消す', () => {
+  const PF = 'assets/books/norn-elze/parcel.webp'; assert.ok(existsSync(new URL('../' + PF, import.meta.url)));
+  const L = D.lines['story.norn.3-book'].lines;
+  assert.equal(L[0].fig, PF); assert.equal(L[1].fig, PF);
+  assert.equal(L.find((l) => l.text === '店の裏の路地に落ちてた').fig, '');
+  assert.equal(D.lines['story.norn.6c-cloth'].lines[0].fig, PF);
+});

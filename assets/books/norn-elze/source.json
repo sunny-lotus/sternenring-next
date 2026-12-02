@@ -43,6 +43,11 @@
       "sha256_from": "c91eb1816307b82d"
     },
     {
+      "file": "parcel.webp",
+      "from": "包み.png",
+      "sha256_from": "aa2eb4d14c54c3ce"
+    },
+    {
       "file": "part_handle_long.webp",
       "from": "部品\\part_handle_long.png",
       "sha256_from": "f9c3d3e66e434004"
@@ -55,17 +60,17 @@
     {
       "file": "part_cloth_none.webp",
       "from": "部品\\part_cloth_none.png",
-      "sha256_from": "89e0fcfc0e44b949"
+      "sha256_from": "f1b38ea29726d879"
     },
     {
       "file": "part_cloth_one.webp",
       "from": "部品\\part_cloth_one.png",
-      "sha256_from": "85c33cfdf5f618f0"
+      "sha256_from": "f7c909431ddf6bb5"
     },
     {
       "file": "part_cloth_both.webp",
       "from": "部品\\part_cloth_both.png",
-      "sha256_from": "a797efb082ba5b65"
+      "sha256_from": "dfaa7cadc9a504e1"
     }
   ]
 }

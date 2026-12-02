@@ -969,3 +969,26 @@ for _j in _R['journal']:
     else: print('  手記：旧い文が合わない', _flag, _field); _skip += 1
 for _fp, _doc in ((_dp, _D), (_qp, _Q)): open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_doc, ensure_ascii=False, indent=2) + '\n')
 print('rescue text ok', _ok, 'skip', _skip)
+
+
+# ---- 路地の包みの絵（美術室 2026-12-02。tools/make-ch1-book.py が assets/books/norn-elze/parcel.webp に写す） ----
+# 拾う行で、会話のまん中に包みの絵を出し、オットーが確かめ終えた次の行（または「オットーに確かめよう」）で消す。
+_PF = 'assets/books/norn-elze/parcel.webp'
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D = json.load(open(_dp, encoding='utf-8'))
+_pick = '路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。'
+def _set_fig(key, on_texts, off_text):
+    L = _D['lines'][key]['lines']
+    for i, l in enumerate(L):
+        t = l if isinstance(l, str) else l.get('text')
+        if t in on_texts:
+            if isinstance(l, str): L[i] = l = {'text': l}
+            l['fig'] = _PF
+        elif t == off_text:
+            if isinstance(l, str): L[i] = l = {'text': l}
+            l['fig'] = ''
+_set_fig('story.norn.3-book', (_pick, '店へ戻り、ナハトが拾った包みを見せる。'), '店の裏の路地に落ちてた')
+_set_fig('story.norn.3-alley', (_pick,), 'オットーに確かめよう')
+_set_fig('story.norn.6c-cloth', (_pick,), 'オットーに確かめよう')
+_set_fig('story.norn.6c-tray', ('ナハトが拾った包みを見せる。',), '店の裏の路地に落ちてた')
+open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D, ensure_ascii=False, indent=2) + '\n')
+print('parcel fig ok')

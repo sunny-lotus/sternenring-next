@@ -7066,13 +7066,15 @@
               "ms": 2000
             }
           ],
-          "bg": "assets/backdrops/novel/bg_back_alley.webp"
+          "bg": "assets/backdrops/novel/bg_back_alley.webp",
+          "fig": "assets/books/norn-elze/parcel.webp"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "オットーに確かめよう"
+          "text": "オットーに確かめよう",
+          "fig": ""
         }
       ]
     },
@@ -10358,7 +10360,8 @@
       "lines": [
         {
           "text": "ナハトが拾った包みを見せる。",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "fig": "assets/books/norn-elze/parcel.webp"
         },
         {
           "who": "オットー",
@@ -10375,7 +10378,8 @@
             "mys.norn-elze.clue.tray": true,
             "mys.norn-elze.r2.tray": true
           },
-          "then": "book:norn-elze"
+          "then": "book:norn-elze",
+          "fig": ""
         }
       ]
     },
@@ -10449,7 +10453,8 @@
               "who": "nacht",
               "ms": 2000
             }
-          ]
+          ],
+          "fig": "assets/books/norn-elze/parcel.webp"
         },
         {
           "who": "ヴォルト",
@@ -10461,7 +10466,8 @@
             "mys.norn-elze.clue.witness": true,
             "mys.norn-elze.r2.witness": true,
             "story.norn.cloth": true
-          }
+          },
+          "fig": ""
         }
       ]
     },
@@ -10473,11 +10479,13 @@
       "lines": [
         {
           "text": "路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。",
-          "bg": "assets/backdrops/novel/bg_back_alley.webp"
+          "bg": "assets/backdrops/novel/bg_back_alley.webp",
+          "fig": "assets/books/norn-elze/parcel.webp"
         },
         {
           "text": "店へ戻り、ナハトが拾った包みを見せる。",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "fig": "assets/books/norn-elze/parcel.webp"
         },
         {
           "who": "オットー",
@@ -10489,7 +10497,8 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "店の裏の路地に落ちてた"
+          "text": "店の裏の路地に落ちてた",
+          "fig": ""
         },
         {
           "text": "近くにいた人たちに、話を聞こう。",
