@@ -498,6 +498,7 @@ async function boot() {
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
     if (vnOn && typeof l?.fig === 'string') setFig(l.fig);
+    if (vnOn) { const fx = /** @type {any} */ (l)?.figFx; if (fx || /** @type {any} */ (l)?.fig === '') vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave'); if (fx) { void vnFig.offsetWidth; vnFig.classList.add('fx-' + fx); } } /* 動きは、次の動きの行か絵を消す行まで続く（止まった星獣は、ナハトの「……なんだ？」のあいだも光ったまま） */ /* まん中の絵の動き（figFx：still＝ぴたりと止まる／lunge＝飛びかかる／leave＝走り去る。2026-12-02 救助の場面を、字だけでなく絵の動きでも） */
     const prevSpk = vnSpk; if (vnOn) vnSpk = l?.actor || ''; /* 地の文やほかの人の行をはさんだら、また話す時にはずむ */
     if (vnOn) { /* 町の人：話す行でまん中の席に出て明るく、ほかの行では暗く残る。別の町の人が話したら入れかわる */
       const a = l?.actor, p = a && !seatOf[a] ? portraitOf(a) : null;

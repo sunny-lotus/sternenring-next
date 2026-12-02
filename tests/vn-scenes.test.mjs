@@ -307,3 +307,16 @@ test('ミステリーページ：長い話の吹き出しは字を少し小さ�
   assert.ok(ui.includes("String(w.text).length > 50 ? ' long' : ''") && ui.includes("t.style.top = Math.max(head, now - over) + 'px';"));
   assert.ok(html.includes('#bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; }'));
 });
+
+test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光って止まり、爪を振る行で前へ飛びかかる（figFx）', () => {
+  const L5 = D.lines['story.norn.5'].lines;
+  assert.equal(L5.find((l) => String(l.text).includes('ぴたりと止まる')).figFx, 'still');
+  assert.equal(L5.find((l) => String(l.text).includes('爪を振り下ろした')).figFx, 'lunge');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(m.includes("vnFig.classList.add('fx-' + fx);") && html.includes('@keyframes fx-still') && html.includes('@keyframes fx-lunge'));
+});
+
+test('会話を読みこむ時、figFx（まん中の絵の動き）も行に渡す', () => {
+  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  assert.ok(ls.some((l) => l.figFx === 'still') && ls.some((l) => l.figFx === 'lunge'));
+});
