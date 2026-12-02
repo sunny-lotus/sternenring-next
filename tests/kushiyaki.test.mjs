@@ -46,7 +46,7 @@ test('練習の終わりは「まだ続く」言葉（すぐあとの台本の�
 test('第1章の交流の会話に、練習の行がある（会話の途中で開く）。オットーの章のあとの会話には「手伝っていくか？」の行', () => {
   const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
   const lines = resolveTalk(D.lines['story.norn.1-3']);
-  const i = lines.findIndex((l) => l.mini === 'kushiyaki');
+  const i = lines.findIndex((l) => l.mini === 'yatai'); /* 2026-12-02：物語の手伝いは新しい屋台（src/ui/yatai.js）。焼き台ゲームは本棚・オットーの再プレイで */
   assert.ok(i > 0 && i < lines.length - 1);
   assert.ok(resolveTalk(D.lines['story.norn.help-again']).some((l) => l.mini === 'kushiyaki-again'));
 });

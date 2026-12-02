@@ -1071,3 +1071,10 @@ if not any(isinstance(l, dict) and l.get('text') == '石畳を歩いていたナ
     _D5['lines']['story.norn.1-3']['source'] = _SRC; _D5['lines']['story.norn.1-3']['title'] = '串焼きの前で／屋台の手伝い／働いた分の食事'
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D5, ensure_ascii=False, indent=2) + '\n')
 print('opening 20261202 ok')
+
+# ---- 物語の手伝いは、新しい屋台（mini: yatai。2026-12-02 DEV-CH1-OPENING-STALL-20261202）。本棚・オットーの再プレイ（kushiyaki-again）は焼き台ゲームのまま ----
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D6 = json.load(open(_dp, encoding='utf-8'))
+for _l in _D6['lines']['story.norn.1-3']['lines']:
+    if isinstance(_l, dict) and _l.get('mini') == 'kushiyaki': _l['mini'] = 'yatai'; _l['text'] = '（屋台の手伝い）'
+open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D6, ensure_ascii=False, indent=2) + '\n')
+print('yatai mini ok')

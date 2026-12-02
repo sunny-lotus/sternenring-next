@@ -22,6 +22,7 @@ import { createBacklog } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
+import { createYatai } from './ui/yatai.js';
 import { createNiwake, rankOf as niwakeRank, tierOf as niwakeTier, BEST_KEY as NIWAKE_BEST } from './ui/niwake.js';
 import { createChapterEnd } from './ui/chapter-end.js';
 import { symbolSvg } from './ui/symbol.js';
@@ -469,6 +470,7 @@ async function boot() {
   const niwake = createNiwake({ sound, onDone: () => saver.schedule(), store: /** @type {any} */ (window).SR_RECORD_STORE });
   const kushi = createKushiyaki({ sound, onDone: miniDone, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
+  const yatai = createYatai({ sound, onDone: miniDone }); /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] || c);
   // 立ち絵の会話（2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」・2026-11-25 美術・演出室の立ち絵_v01）：
@@ -551,6 +553,7 @@ async function boot() {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
+    if (l?.mini === 'yatai' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); setTimeout(() => yatai.open(), 250); }
     if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open(ask ? { ask: true } : { story: true }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
     { const ev = field.state.message?.event || '', spk = l?.member || l?.actor || l?.npc || (l?.who && ev.startsWith('npc:') ? ev.slice(4) : null); if (spk) field.sceneAct([{ look: spk }]);
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
@@ -590,7 +593,7 @@ async function boot() {
   const closeMsg = () => {
     if (performance.now() < thenHold) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
-    if (kushi.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
+    if (kushi.isOpen() || yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
