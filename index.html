@@ -385,6 +385,7 @@
   @media (max-height: 430px) { #prologue .lines { top: 58%; } #prologue .ln { font-size: 21px; line-height: 1.75; } #prologue .ln.title { font-size: 30px; } #prologue .ln-sym { margin-bottom: 2px; } #prologue .ln-sym svg { width: 34px; height: 34px; } } /* スマホ横：上へ積んだいちばん古い行（歴史の一文）が画面の上で切れていた（2026-12-03） */
   @media (max-width: 520px) { #prologue .ln { font-size: 16px; letter-spacing: .04em; } #prologue .ln.title { font-size: 26px; letter-spacing: .12em; } }
   #prologue .hint { position: absolute; right: 18px; bottom: 14px; color: rgba(243,234,210,.55); font-size: 13px; letter-spacing: .1em; }
+  body.touch-ui #prologue .skip { min-width: 76px; min-height: 44px; font-size: 15px; } /* 指で押す画面：プロローグの「とばす」も本の「とばす」(#intro-skip) と同じ 44px の高さに（前は 65×33。2026-12-03） */
   #prologue .skip { position: absolute; right: 16px; top: 14px; background: rgba(0,0,0,.35); color: #f3ead2; border: 1px solid rgba(243,212,139,.5); border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
   #novel .seat img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
   #novel .seat img.body { inset: 0; width: 100%; height: 100%; }
