@@ -352,3 +352,8 @@ test('推理の手帳「エルゼはどこへ」：調べたもの（包み）�
   const c = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((x) => x.id === 'norn-elze');
   assert.equal(c.images.look, 'assets/books/norn-elze/parcel.webp'); assert.equal(c.clues.find((x) => x.id === 'tray').kind, 'look');
 });
+
+test('使わなくなった盆の絵（tray.webp）は、写さない・残さない', () => {
+  assert.ok(!existsSync(new URL('../assets/books/norn-elze/tray.webp', import.meta.url)));
+  assert.ok(!readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8').includes('tray.webp'));
+});
