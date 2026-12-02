@@ -347,3 +347,8 @@ test('エルゼが出ていく所でも同じ包みの絵：手に取る行で�
   assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(L4.find((l) => t(l) === '頼まれてた届け物、行ってくるね').fig, undefined); assert.equal(go.fig, ''); assert.equal(go.figFx, 'leave');
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#novel.vn.trio .vnfig { z-index: 3; height: min(24vh, 21vw); bottom: 31%; }'), '町の人がまん中の時は、胸の前に小さく');
 });
+
+test('推理の手帳「エルゼはどこへ」：調べたもの（包み）の見出しの下に、包みの絵', () => {
+  const c = JSON.parse(readFileSync(new URL('../data/mysteries.json', import.meta.url), 'utf8')).cases.find((x) => x.id === 'norn-elze');
+  assert.equal(c.images.look, 'assets/books/norn-elze/parcel.webp'); assert.equal(c.clues.find((x) => x.id === 'tray').kind, 'look');
+});

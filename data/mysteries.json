@@ -248,7 +248,10 @@
         "西門の方",
         "前に立たせた"
       ],
-      "answerWhenReady": true
+      "answerWhenReady": true,
+      "images": {
+        "look": "assets/books/norn-elze/parcel.webp"
+      }
     }
   ]
 }

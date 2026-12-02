@@ -1017,3 +1017,10 @@ for _l in _L5:
     if isinstance(_l, dict) and str(_l.get('text', '')).startswith('次の瞬間、星獣が爪を振り下ろした。'): _l['seatFx'] = {'nacht': 'parry'}  # 星獣が飛びかかる行で、ナハトが受け流す
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D, ensure_ascii=False, indent=2) + '\n')
 print('fig fx ok')
+
+
+# ---- 推理の手帳：「調べたもの」に包みの絵（2026-12-02。手帳の見出しの下に絵が出るしくみ images.look を使う。新しい絵は足さない） ----
+_mp = os.path.join(ROOT, 'data', 'mysteries.json'); _M2 = json.load(open(_mp, encoding='utf-8'))
+_MC = next(c for c in _M2['cases'] if c['id'] == 'norn-elze'); _MC['images'] = {'look': 'assets/books/norn-elze/parcel.webp'}
+open(_mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_M2, ensure_ascii=False, indent=2) + '\n')
+print('notebook image ok')
