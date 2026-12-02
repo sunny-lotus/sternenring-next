@@ -301,3 +301,9 @@ test('路地の包みの絵（美術室）：拾う行で会話のまん中に�
   assert.equal(L.find((l) => l.text === '店の裏の路地に落ちてた').fig, '');
   assert.equal(D.lines['story.norn.6c-cloth'].lines[0].fig, PF);
 });
+
+test('ミステリーページ：長い話の吹き出しは字を少し小さく、組み立て台にかかるなら頭の高さまで上へずらす', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes("String(w.text).length > 50 ? ' long' : ''") && ui.includes("t.style.top = Math.max(head, now - over) + 'px';"));
+  assert.ok(html.includes('#bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; }'));
+});

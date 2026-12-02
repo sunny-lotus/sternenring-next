@@ -363,7 +363,7 @@
   /* 絵の中の人から出る吹き出し（2026-12-02 サニー「タップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えて…」）。しっぽ（--tail）は話す人の位置を指す */
   #bookpz .bp-scenewrap { position: relative; } #bookpz .bp-scenewrap .bp-scene { display: block; }
   #bookpz .bp-talk { position: absolute; left: 1.5%; right: 1.5%; padding: .6em .8em .35em; border-radius: 12px; background: #fffaf0; color: #3a2a1c; border: 2px solid #6e3a22; box-shadow: 0 3px 8px rgba(0,0,0,.35); font-size: .92em; line-height: 1.5; white-space: pre-line; pointer-events: none; animation: bp-talk-in .18s ease-out; z-index: 2; }
-  #bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em; padding: 0 .6em; border-radius: 999px; background: #6e3a22; color: #fff6e0; font-size: .78em; line-height: 1.6; letter-spacing: .1em; } /* 名前は、ふちに乗せた札（1行ぶん低くして、顔をかくさない） */
+  #bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; } /* 長い話は字を少し小さく（行の分け方はそのまま） */ #bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em; padding: 0 .6em; border-radius: 999px; background: #6e3a22; color: #fff6e0; font-size: .78em; line-height: 1.6; letter-spacing: .1em; } /* 名前は、ふちに乗せた札（1行ぶん低くして、顔をかくさない） */
   #bookpz .bp-talk::before { content: ''; position: absolute; left: calc(var(--tail) - 1.5% - 8px); top: -9px; width: 14px; height: 14px; background: #fffaf0; border-left: 2px solid #6e3a22; border-top: 2px solid #6e3a22; transform: rotate(45deg); }
   @keyframes bp-talk-in { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) { #bookpz .bp-talk { animation: none; } } body.calm #bookpz .bp-talk { animation: none; }

@@ -145,7 +145,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     const S = cur.scene, r = S.people[spoke]; if (!r) return '';
     const w = spoke === 'keeper' ? { who: cur.opening.who, text: cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
     const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.7) / S.h * 100; /* その人の胸のあたりから下へ。顔はかくさない（2026-12-02 絵の下はしに合わせて上へのばす形も試したが、顔がかくれて、だれの言葉か分からなくなったのでやめた） */
-    return `<div class="bp-talk" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
+    return `<div class="bp-talk${String(w.text).length > 50 ? ' long' : ''}" data-head="${((r[1] + r[3] * 0.45) / S.h * 100).toFixed(1)}" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
   }
   function scene() {
     if (cur.scene) return artScene();
@@ -187,7 +187,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     /* 返事（まちがい・まだ足りない）やヒントが出た時は、それが見える所まで右の頁を送る（2026-12-02 スマホ横で、押しても返事が頁の下にかくれていた） */
     if (say || hint >= 0) { const m = box.querySelector('.bp-hint') || box.querySelector('.bp-say'), pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')); if (m && pg) pg.scrollTop = pg.scrollHeight; }
     /* 物を選んだ時は、「これにする」のボタンが見える所まで右の頁を送る（2026-12-02 スマホ横：聞いた話が4つあると、選んだ物の表とボタンが頁の下にかくれた）。上は選んだ物の見出しまで */
-    else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp="choose"]')); if (pg && b) { const need = b.getBoundingClientRect().bottom - pg.getBoundingClientRect().bottom + 10; if (need > 0) pg.scrollTop += need; } } }
+    else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp="choose"]')); if (pg && b) { const need = b.getBoundingClientRect().bottom - pg.getBoundingClientRect().bottom + 10; if (need > 0) pg.scrollTop += need; } }
+    /* 吹き出しが下の組み立て台（部品のボタン）にかかるなら、上へずらす。ただし話す人の頭より上へは出さない（2026-12-02 ヘルガの長い話が「持ち手」の段をかくしていた） */
+    { const t = /** @type {HTMLElement|null} */ (box.querySelector('.bp-talk')), wrap = /** @type {HTMLElement|null} */ (box.querySelector('.bp-scenewrap')), parts = [...box.querySelectorAll('[data-part]')];
+      if (t && wrap && parts.length) { const top = Math.min(...parts.map((e) => e.getBoundingClientRect().top)), over = t.getBoundingClientRect().bottom - (top - 4);
+        if (over > 0) { const wr = wrap.getBoundingClientRect(), head = Number(t.dataset.head || 0) / 100 * wr.height, now = t.getBoundingClientRect().top - wr.top; t.style.top = Math.max(head, now - over) + 'px'; } } }
+  }
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
