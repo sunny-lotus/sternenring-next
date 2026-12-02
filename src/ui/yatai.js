@@ -4,7 +4,7 @@
 // 役割（2026-12-02 作者「つつむのがナハトわたすのはエルゼ」）：取る・味・紙巻き＝ナハト、客へ渡すのはエルゼ。
 // タップ／クリックだけ（ドラッグなし）。時間切れなし。最初の3注文はエルゼが次の手を案内する。まちがいは短い理由を出し、客列は飛ばさない。
 // 会話の行に { mini: 'yatai' } があると開き、6注文を渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
-// 紙を巻いた串の絵はまだ無いので、串の持ち手に紙の帯を CSS で描く仮（美術室への依頼：作業キュー 447）。
+// 手元の串の絵：美術室の紙巻き串焼き6枚（2026-12-02 ART-STALL-WRAPPED-SKEWERS-20261202。味なし・タレ・塩 × 紙なし・紙あり。tools/copy-stall-skewers.py）。
 import { newStall, take, select, flavor, putBack, wrap, serve, guide, front, orderText, handCount, FLAVOR_NAME, GUIDED, FIRST_CALL } from '../core/stall-serve.js';
 
 const IMG = 'assets/mini/kushiyaki/';
@@ -23,7 +23,7 @@ export function createYatai({ onDone, sound }) {
   function draw() {
     const o = front(S), c = handCount(S), g = guide(S);
     const queue = S.orders.slice(S.at, S.at + 2).map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `${S.at === 0 && q.salt === 1 && !q.sauce ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
-    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}skewer_pork_just.webp" alt=""><i class="paper"></i>${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
+    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}stall_skewer_${k.flavor || 'plain'}_${S.wrapped ? 'paper' : 'no_paper'}.webp" alt="">${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     const ok = !!o && c.total === o.sauce + o.salt && !c.plain && c.sauce === o.sauce;
     const cue = (/** @type {string} */ k) => (S.at < GUIDED && !S.done && cueOf() === k ? ' cue' : '');
     box.innerHTML = `<div class="yt-book">

@@ -55,3 +55,11 @@ test('6注文を順に渡すと終わる。見本の3注文はエルゼが次の
   }
   assert.equal(s.done, true); assert.equal(s.served, 6); assert.equal(s.mistakes, 0);
 });
+
+test('手元の串は美術室の6枚（味なし・タレ・塩 × 紙なし・紙あり）。CSS の仮の紙の帯・塩の点は消した', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  for (const f of ['plain', 'sauce', 'salt']) for (const p of ['paper', 'no_paper']) assert.ok(existsSync(new URL(`../assets/mini/kushiyaki/stall_skewer_${f}_${p}.webp`, import.meta.url)), f + p);
+  const ui = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('stall_skewer_${k.flavor || \'plain\'}_${S.wrapped ? \'paper\' : \'no_paper\'}.webp'));
+  assert.ok(!html.includes('.yt-sk .paper') && !html.includes('.yt-sk.salt::after'));
+});
