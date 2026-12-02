@@ -146,7 +146,7 @@ export function createNiwake({ onDone, sound, store }) {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。</p>` +
         `<ol class="nw-steps"><li><b>1</b>${crateHtml({ mark: '肉', kind: '', left: 1 }, false)}<span>前の箱の印を見る</span></li><li><b>2</b><i class="nw-shelfpic">${markSvg('肉', 30)}</i><span>同じ印の棚を押す</span></li><li><b>3</b>${crateHtml({ mark: '炭', kind: 'heavy', left: 2 }, false)}<span>「重」は2回押す</span></li><li><b>4</b>${crateHtml({ mark: '野菜', kind: 'rush', left: 1 }, false)}<span>金の「急ぎ」はすぐしまうと2倍</span></li></ol>` + /* 文より絵で（サニー「テキストだけでは情報はキャッチできない」） */
         (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
-        levelRow() + `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">キー：← ↓ →（または 1 2 3）で棚・Enter はじめる・Esc 閉じる</p>`);
+        levelRow() + `<div class="nw-foot"><button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button><button type="button" data-k="end">閉じる</button></div><p class="nw-keys">←→ でむずかしさ・Enter ではじめる・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>`);
       return;
     }
     if (scene === 'end') {
