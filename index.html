@@ -382,6 +382,7 @@
   #prologue .ln.in.age1 { opacity: .45; }
   #prologue .ln.in.age2 { opacity: .18; }
   #prologue .ln.gone { opacity: 0; filter: blur(6px); transform: translateY(calc(var(--y, 0px) - 12px)); }
+  @media (max-height: 430px) { #prologue .lines { top: 58%; } #prologue .ln { font-size: 21px; line-height: 1.75; } #prologue .ln.title { font-size: 30px; } #prologue .ln-sym { margin-bottom: 2px; } #prologue .ln-sym svg { width: 34px; height: 34px; } } /* スマホ横：上へ積んだいちばん古い行（歴史の一文）が画面の上で切れていた（2026-12-03） */
   @media (max-width: 520px) { #prologue .ln { font-size: 16px; letter-spacing: .04em; } #prologue .ln.title { font-size: 26px; letter-spacing: .12em; } }
   #prologue .hint { position: absolute; right: 18px; bottom: 14px; color: rgba(243,234,210,.55); font-size: 13px; letter-spacing: .1em; }
   #prologue .skip { position: absolute; right: 16px; top: 14px; background: rgba(0,0,0,.35); color: #f3ead2; border: 1px solid rgba(243,212,139,.5); border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
