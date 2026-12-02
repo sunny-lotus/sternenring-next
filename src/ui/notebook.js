@@ -28,7 +28,8 @@ export function createNotebook({ cases, record, field, onChange }) {
     const s = caseState(cur, record.flags), rest = s.total - s.found.length; /* answerWhenReady：手掛かりが全部そろうまで「答える」を押せない（物語の推理。まだ聞いていない話が、まちがいの言葉で先に出ないように。2026-12-01 シナリオ室の確認 CH1-REASON-01） */
     const head = `<div class="nb-head"><h2>${esc(cur.title)}</h2>${mode === 'last' ? '' : '<button type="button" class="nb-x" data-nb="close">閉じる</button>'}</div>`; // 結びの選択は、選ぶまで閉じない（閉じるを出さない）
     if (mode === 'last' && cur.last) {
-      box.innerHTML = `<div class="nb-page">${head}<h3>${esc(cur.last.prompt)}</h3><div class="nb-people">${cur.last.options.map((t, i) => `<button type="button" data-last="${i}">${esc(t)}</button>`).join('')}</div></div>`;
+      const pic = Object.values(cur.images || {})[0]; // 結びにも、調べた物の絵を小さく（何について書くのかを絵で。2026-12-03）
+      box.innerHTML = `<div class="nb-page">${head}${pic ? `<img class="nb-last-img" src="${esc(pic)}" alt="">` : ""}<h3>${esc(cur.last.prompt)}</h3><div class="nb-people">${cur.last.options.map((t, i) => `<button type="button" data-last="${i}">${esc(t)}</button>`).join('')}</div></div>`;
       return;
     }
     if (mode === 'ask') {
