@@ -34,7 +34,7 @@ test('いまの物語の時（開発者メニューで印をつける所）', ()
 });
 
 test('物語の時を変えて読み直した後、「物語の時：〜にしました」と知らせる（呼び名は開発者メニューの札と同じ）', () => {
-  for (const k of ['before', ...STORY_STEPS]) assert.ok(STORY_LABELS[k], k);
+  for (const k of ['before', ...STORY_STEPS, 'solved']) assert.ok(STORY_LABELS[k], k);
   const ui = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   for (const [k, v] of Object.entries(STORY_LABELS)) assert.ok(ui.includes("['" + k + "', '" + v + "']"), k);
   assert.ok(m.includes("record.store['sr-dev-story-note'] = String(m.value)") && m.includes("delete record.store['sr-dev-story-note']"));
@@ -67,4 +67,12 @@ test('どの旗がどの区切りで立つか（FLAG_STEP）が、data の set �
   };
   for (const f of files) walk(JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8')));
   assert.deepEqual(own, FLAG_STEP);
+});
+
+test('「謎を解いた」（布の後・追跡の前）：手掛かりがそろい、謎が解けている。オットーに話すと追跡が始まる所', () => {
+  const f = {}; assert.equal(setStoryAt(f, 'solved'), true);
+  assert.ok(f['story.norn.cloth'] && !f['story.norn.chase'] && f['mys.norn-elze.solved'] && f['mys.norn-elze.clue.tray'] && f['story.norn.merchant'] && !f['story.norn.gate']);
+  assert.equal(storyNow(f), 'solved');
+  setStoryAt(f, 'cloth'); assert.ok(!f['mys.norn-elze.solved'] && f['mys.norn-elze.clue.tray']); assert.equal(storyNow(f), 'cloth');
+  const g = done(); setStoryAt(g, 'solved'); assert.ok(!g['story.erde.road'] && !g['story.norn.chase']);
 });

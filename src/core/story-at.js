@@ -4,7 +4,7 @@
 
 export const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
 /** 開発者メニューの札と同じ呼び名（読み直した後の知らせに使う） */
-export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', chase: '追いかける', ended: '終わったあと' };
+export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', solved: '謎を解いた', chase: '追いかける', ended: '終わったあと' };
 
 /** 区切りより後で立つ旗と、その旗が立つ区切り（その区切りより前に戻したら消す）。
  *  data の set から決めた（同じ set に区切りの旗があればその区切り、無ければ「立つ条件の区切り」の次）。tests/story-at.test.mjs が data と食い違わないか見る（2026-12-02） */
@@ -24,15 +24,21 @@ const LATER = [
 
 /** いまの物語の時：立っているいちばん後の区切り（無ければ 'before'）。開発者メニューの「物語の時」で、いまの所に印をつける（2026-12-02） */
 export function storyNow(/** @type {Record<string, any>} */ flags) {
-  let at = 'before'; STORY_STEPS.forEach((s) => { if (flags['story.norn.' + s]) at = s; }); return at;
+  let at = 'before'; STORY_STEPS.forEach((s) => { if (flags['story.norn.' + s]) at = s; });
+  return at === 'cloth' && flags['mys.norn-elze.solved'] ? 'solved' : at;
 }
 
 /**
  * @param {Record<string, any>} flags 冒険の記録の旗（書きかえる）
- * @param {string} at 'before' か STORY_STEPS のどれか
+ * @param {string} at 'before'・STORY_STEPS のどれか・'solved'（布の後、追跡の前）
  * @returns {boolean} 決められたら true
  */
 export function setStoryAt(flags, at) {
+  if (at === 'solved') { // 「謎を解いた」：布を見つけたところまでの手掛かりをみなそろえ、謎を解いた（オットーに話すと追跡が始まる所。2026-12-02 確かめ用）
+    setStoryAt(flags, 'cloth');
+    for (const [f, st] of Object.entries(FLAG_STEP)) if (STORY_STEPS.indexOf(st) <= STORY_STEPS.indexOf('cloth')) flags[f] = true;
+    flags['mys.norn-elze.solved'] = true; return true;
+  }
   const k = at === 'before' ? -1 : STORY_STEPS.indexOf(at);
   if (k < -1 || (k === -1 && at !== 'before')) return false;
   STORY_STEPS.forEach((s, i) => { if (i <= k) flags['story.norn.' + s] = true; else delete flags['story.norn.' + s]; });
