@@ -34,3 +34,13 @@ test('2列に並んだ時（本棚・スマホ横）：上下は縦に、左右�
   assert.equal(spatial(g, 1, 'ArrowRight'), -1, '右に無ければ -1（前後の順にまかせる）');
   assert.equal(spatial([{}, {}], 0, 'ArrowDown'), -1, '位置が取れない時は -1');
 });
+
+test('1列の一覧（手帳の聞き込み・本棚の縦長など）は前と同じ：上下は一つ前後、左右は向きに無いので前後の順', async () => {
+  const { spatial } = await import('../src/ui/keynav.js');
+  const at = (y) => ({ getBoundingClientRect: () => ({ left: 0, top: y, width: 300, height: 40 }) });
+  const col = [at(0), at(50), at(100)];
+  assert.equal(spatial(col, 0, 'ArrowDown'), 1); assert.equal(spatial(col, 1, 'ArrowDown'), 2); assert.equal(spatial(col, 2, 'ArrowUp'), 1);
+  assert.equal(spatial(col, 1, 'ArrowRight'), -1); assert.equal(spatial(col, 2, 'ArrowDown'), -1, '端は -1 → 前の決まりで回る');
+  const row = [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 60, height: 30 }) }, { getBoundingClientRect: () => ({ left: 70, top: 0, width: 60, height: 30 }) }, { getBoundingClientRect: () => ({ left: 0, top: 60, width: 200, height: 40 }) }];
+  assert.equal(spatial(row, 0, 'ArrowRight'), 1, '横に並んだ札（手帳の人の札）は左右で隣'); assert.equal(spatial(row, 1, 'ArrowDown'), 2, '下の段の大きいボタンへ');
+});
