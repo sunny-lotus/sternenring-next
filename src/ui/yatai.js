@@ -44,7 +44,7 @@ export function createYatai({ onDone, sound }) {
       </section>
       ${S.msg ? `<p class="yt-why" role="alert">${esc(S.msg)}</p>` : ''}
       ${g || ended ? `<div class="yt-elze"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${esc(ended ? '全部渡せた！　ありがとう、助かったよ' : g)}</p></div>` : ''}
-      ${ended ? '<button type="button" data-y="close" class="yt-btn serve ready yt-close">おわる</button>' : ''}
+      ${ended ? '<button type="button" data-y="close" class="yt-btn serve ready yt-close cue">おわる</button>' : ''}
     </div>`;
   }
   /** 見本の間、次に押す所（エルゼの案内と同じ順） */
