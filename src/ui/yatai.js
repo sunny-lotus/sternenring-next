@@ -27,8 +27,8 @@ export function createYatai({ onDone, sound }) {
     const ok = !!o && c.total === o.sauce + o.salt && !c.plain && c.sauce === o.sauce;
     const cue = (/** @type {string} */ k) => (S.at < GUIDED && !S.done && cueOf() === k ? ' cue' : '');
     box.innerHTML = `<div class="yt-book">
-      <section class="yt-page left"><h2>屋台の手伝い <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : i === S.served ? 'now' : ''}"></i>`).join('')}</span></h2><div class="yt-queue">${queue}</div></section>
-      <section class="yt-page right">
+      <section class="yt-page left"><h2>屋台の手伝い <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : i === S.served ? 'now' : ''}"></i>`).join('')}</span></h2><div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><small>${esc(orderText(q))}</small></span>`).join('')}</div>` : queue}</div></section>
+      <section class="yt-page right${ended ? ' over' : ''}">
         <div class="yt-tray"><img src="${IMG}serving_board.webp" alt=""><button type="button" data-y="take" class="yt-btn take${cue('take')}">串を取る</button></div>
         <div class="yt-hand${shake ? ' shake' : ''}" aria-label="手元">${hand}</div>
         <div class="yt-count">手元 ${c.total}本${o ? `（注文 ${o.sauce + o.salt}本）` : ''}${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>
