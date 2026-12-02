@@ -79,3 +79,8 @@ test('荷分けの本番：オットーが顔つきの吹き出しで声をか�
   for (const k of ["otto('start', 1800)", "otto('wrong', 1500)", "otto('busy')", "otto('last')", '<div class="nw-says nw-cheer${G.otto ? \'\' : \' off\'}">', 'if (!G || tut) return;']) assert.ok(src.includes(k), k);
   assert.ok(html.includes('#niwake .nw-cheer.off { visibility: hidden; }'));
 });
+
+test('格のはしご：いまの段の札は、となりの矢印にかからないよう左右をあける（屋台・荷分け）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const k of ['#kushi .kb-ladder li.now { margin: 0 10px;', '#niwake .nw-ladder li.now { margin: 0 10px;']) assert.ok(html.includes(k), k);
+});
