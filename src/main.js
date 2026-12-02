@@ -471,7 +471,7 @@ async function boot() {
   const niwake = createNiwake({ sound, onDone: () => saver.schedule(), store: /** @type {any} */ (window).SR_RECORD_STORE });
   const kushi = createKushiyaki({ sound, onDone: miniDone, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
-  const yatai = createYatai({ sound, onDone: miniDone }); /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
+  const yatai = createYatai({ sound, onDone: () => { backlog.add({ text: '屋台の手伝い：' + yatai.state().served + '人に渡した', key: msgSerial + ':yatai', note: true }); miniDone(); } }); /* 終えたら、会話の記録に一行（2026-12-03） */ /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] || c);
   // 立ち絵の会話（2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」・2026-11-25 美術・演出室の立ち絵_v01）：
