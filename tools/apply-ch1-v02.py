@@ -923,3 +923,49 @@ if not any((l if isinstance(l, str) else l.get('text')) == _go for l in _L4):
     _L4.insert(_i + 1, _go)
 for _fp, _doc in ((_dp, _D), (_qp, _Q), (_mp, _M)): open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_doc, ensure_ascii=False, indent=2) + '\n')
 print('parcel text ok', _ok, 'skip', _skip)
+
+
+# ---- シナリオ室の救助場面と手記（2026-12-02 scenario/第1章_救助場面と手記_文差分_v01。サニーが画像3枚で指摘して「そうしてほしい」。tools/rescue-text-v01.json に写した） ----
+# 行の番号ではなく、旧い文（expected）で場所を探す（包みの文で行が1つ増えているため）。旧い文が見つからなければ上書きしない。
+# 旗：alarm は食事の終わりから「星獣だ！」へ、saved は救助の前から 5 の最後の退避の行へ移す（事件の前に事件を、救助の前に救助を記録しない）。
+_R = json.load(open(os.path.join(ROOT, 'tools', 'rescue-text-v01.json'), encoding='utf-8'))
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D = json.load(open(_dp, encoding='utf-8'))
+_qp = os.path.join(ROOT, 'data', 'quests.json'); _Q = json.load(open(_qp, encoding='utf-8'))
+_txt = lambda l: l if isinstance(l, str) else l.get('text')
+_ok = _skip = 0
+_pt = {p['target']: p for p in _R['patches']}
+# 1) 食事の終わり：1行を4行に（go は新しい最後の行へ。alarm はここから外す）
+_L = _D['lines']['story.norn.1-3']['lines']; _p = _pt['data/dialogue.json lines[story.norn.1-3].lines[42]']; _new = _p['replacement']
+if any(_txt(l) == _txt(_new[1]) for l in _L): _ok += 1
+else:
+    _i = next((i for i, l in enumerate(_L) if isinstance(l, dict) and _txt(l) == _p['expected']['text'] and l.get('go') == 'story.norn.4'), None)
+    if _i is None: print('  救助の文：食事の終わりが見つからない'); _skip += 1
+    else: _L[_i:_i + 1] = [dict(x) if isinstance(x, dict) else x for x in _new]; _ok += 1
+# 2) 4 のヴォルトとナハトの一言（saved はここから外す）
+_L4 = _D['lines']['story.norn.4']['lines']
+for _key in ('data/dialogue.json lines[story.norn.4].lines[7].text', 'data/dialogue.json lines[story.norn.4].lines[8].text'):
+    _p = _pt[_key]; _hit = [l for l in _L4 if isinstance(l, dict) and l.get('text') in (_p['expected'], _p['replacement'])]
+    if not _hit: print('  救助の文：見つからない', _p['expected']); _skip += 1; continue
+    _hit[0]['text'] = _p['replacement']; _hit[0].get('set', {}).pop('story.norn.saved', None)
+    if 'set' in _hit[0] and not _hit[0]['set']: del _hit[0]['set']
+    _ok += 1
+# alarm は「星獣だ！」を見た時に立てる
+_cry = next((l for l in _L4 if isinstance(l, dict) and l.get('text') == '星獣だ！'), None)
+if _cry is not None: _cry.setdefault('set', {})['story.norn.alarm'] = True
+# 3) 5 の場面を差しかえる（題も）。saved は最後の退避の行で立てる
+_p = _pt['data/dialogue.json lines[story.norn.5]']; _S5 = _D['lines']['story.norn.5']
+if _S5.get('title') == _p['replacementTitle']: _ok += 1
+elif _S5.get('title') == _p['expected']['title']:
+    _S5['title'] = _p['replacementTitle']; _S5['lines'] = [dict(x) for x in _p['replacementLines']]; _S5['source'] = 'production/claude/scenario/第1章_救助場面と手記_文差分_v01（シナリオ室 2026-12-02）'; _ok += 1
+else: print('  救助の文：5 の題が合わない'); _skip += 1
+_last = _S5['lines'][-1]; _last.setdefault('set', {})['story.norn.saved'] = True
+# 4) 手記の3つ
+for _j in _R['journal']:
+    _flag = _j['target'].split('flag=')[1].split(' ')[0]; _field = _j['target'].rsplit(' ', 1)[1]
+    _st = next((x for x in _Q['main']['steps'] if x.get('flag') == _flag), None)
+    if _st is None: print('  手記：段が無い', _flag); _skip += 1; continue
+    if _st.get(_field) == _j['replacement']: _ok += 1
+    elif _st.get(_field) == _j['expected']: _st[_field] = _j['replacement']; _ok += 1
+    else: print('  手記：旧い文が合わない', _flag, _field); _skip += 1
+for _fp, _doc in ((_dp, _D), (_qp, _Q)): open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_doc, ensure_ascii=False, indent=2) + '\n')
+print('rescue text ok', _ok, 'skip', _skip)

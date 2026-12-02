@@ -74,7 +74,7 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
 test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめらかに大きく。サニー「仮で、ドットではなく」）。姿を消す行で消える', () => {
   const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
   const on = ls.findIndex((l) => l.fig), off = ls.findIndex((l) => l.fig === '');
-  assert.ok(on > 0 && off > on && ls[off].text.includes('姿を消した'));
+  assert.ok(on >= 0 && off > on && ls[off].text.includes('走り去った'), 'シナリオ室の救助の文（2026-12-02）：はじめの行から星獣、最後の退避の行で消える');
   assert.ok(existsSync(new URL('../' + ls[on].fig, import.meta.url)));
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('<img class="vnfig" alt="" hidden>') && /#novel \.vnfig \{[^}]*image-rendering: auto;/.test(html), 'なめらかに拡大（ドットにしない）');
@@ -274,4 +274,16 @@ test('物語のミステリーページ：聞いた話の数のとなりに、�
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('const whoRow = (s, ppl) => `<span class="bp-who" aria-hidden="true">${ppl.map(') && ui.includes("${pHeard < ppl.length ? whoRow(s, ppl) : ''}</h3>"), '本棚の本も、そろうまでは顔をならべる');
   assert.ok(html.includes('#bookpz .bp-who .bp-face.off { filter: grayscale(1); opacity: .45; }'));
+});
+
+test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」、saved は 5 の最後の退避の行で立つ。食事の終わりは4行、手記の文も', () => {
+  const L13 = D.lines['story.norn.1-3'].lines, L4 = D.lines['story.norn.4'].lines, L5 = D.lines['story.norn.5'].lines;
+  const t = (l) => (typeof l === 'string' ? l : l.text);
+  const end = L13.findIndex((l) => t(l) === '食べ終えた串を置き、ヴォルトがひと息ついた。'); assert.ok(end > 0);
+  assert.equal(L13[end + 2].go, 'story.norn.4'); assert.ok(!JSON.stringify(L13).includes('story.norn.alarm'));
+  assert.equal(L4.find((l) => t(l) === '星獣だ！').set['story.norn.alarm'], true);
+  assert.ok(!JSON.stringify(L4).includes('story.norn.saved') && L4.some((l) => t(l) === 'ナハト、星獣を頼む！') && L4.some((l) => t(l) === '任せろ'));
+  assert.equal(D.lines['story.norn.5'].title, '星獣の前へ'); assert.equal(L5.at(-1).set['story.norn.saved'], true); assert.equal(L5.at(-1).go, 'story.norn.6a');
+  const Q = JSON.stringify(JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8')));
+  for (const k of ['オットーたちと食事をする', '手伝いのお礼に、四人で串焼きを食べた。', '星獣から、荷車のそばに取り残された人を助けた。']) assert.ok(Q.includes(k), k);
 });

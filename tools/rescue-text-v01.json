@@ -1,0 +1,303 @@
+{
+  "id": "STORY-CH1-RESCUE-JOURNAL-20261202",
+  "status": "内部差替え採用・ゲーム未反映",
+  "authorization": "作者が画像3点についての具体案に「そうしてほしい」と直接指示。既存の制作・保存・プロデュース室への報告委任に基づく。",
+  "scope": "食事の終わり／星獣の救助／この連続場面の手記表示のみ。包み差分の別依頼は維持。",
+  "sources": [
+    "作者提示9366.jpg・9364.jpg・9362.jpg",
+    "第1章_構成と台本_相談稿_v02_20261201.md",
+    "口調ガイド_v01.md",
+    "data/dialogue.json",
+    "data/quests.json",
+    "src/main.js questNote/flagNote"
+  ],
+  "patches": [
+    {
+      "target": "data/dialogue.json lines[story.norn.1-3].lines[42]",
+      "expected": {
+        "text": "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
+        "go": "story.norn.4",
+        "set": {
+          "story.norn.alarm": true
+        }
+      },
+      "replacement": [
+        "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
+        "食べ終えた串を置き、ヴォルトがひと息ついた。",
+        {
+          "who": "ヴォルト",
+          "text": "ごちそうさん。よく食ったな",
+          "face": "smile",
+          "actor": "volt"
+        },
+        {
+          "go": "story.norn.4",
+          "who": "ナハト",
+          "text": "働いたからな",
+          "face": "smile",
+          "actor": "nacht"
+        }
+      ],
+      "note": "既存のgoは新しい最終行へ。alarmをここで立てると事件前に事件を知った扱いとなるため、下記timingへ移す。追加の食事操作・店主への再会話操作なし。"
+    },
+    {
+      "target": "data/dialogue.json lines[story.norn.4].lines[7].text",
+      "expected": "ナハト、あそこ！",
+      "replacement": "ナハト、星獣を頼む！",
+      "note": "直前の荷車のそばの人を受け、ヴォルト自身は救助へ向かう。既存actor/face/actを保持。"
+    },
+    {
+      "target": "data/dialogue.json lines[story.norn.4].lines[8].text",
+      "expected": "そっちを頼む",
+      "replacement": "任せろ",
+      "note": "go story.norn.5保持。savedはまだ救助前のため下記timingへ移す。"
+    },
+    {
+      "target": "data/dialogue.json lines[story.norn.5]",
+      "expected": {
+        "scene": "NORN-5",
+        "title": "刀と 一瞬の静止",
+        "status": "provisional",
+        "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
+        "lines": [
+          {
+            "text": "――刀と 一瞬の静止――",
+            "bg": "assets/backdrops/novel/bg_beast_street.webp"
+          },
+          {
+            "text": "ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。",
+            "act": [
+              {
+                "spawn": "p",
+                "sprite": "mob02",
+                "x": 40,
+                "y": 10,
+                "dir": "left"
+              },
+              {
+                "spawn": "beast",
+                "img": "battle/img/enemies/sr-beast.png",
+                "h": 2.6,
+                "x": 33,
+                "y": 7,
+                "dir": "right"
+              },
+              {
+                "move": "beast",
+                "to": [
+                  37,
+                  9
+                ],
+                "ms": 1800
+              }
+            ],
+            "fig": "battle/img/enemies/sr-beast.png"
+          },
+          {
+            "text": "星獣がナハトを見て、一瞬だけ動きを止める。だが、すぐに爪を振り上げた。ナハトは刀で受け流し、人から引き離す。",
+            "act": [
+              {
+                "move": "p",
+                "to": [
+                  42,
+                  7
+                ],
+                "ms": 2000
+              },
+              {
+                "move": "beast",
+                "to": [
+                  36,
+                  8
+                ],
+                "ms": 600
+              }
+            ]
+          },
+          {
+            "who": "ヴォルト",
+            "actor": "volt",
+            "face": "serious",
+            "text": "逃がした！　こっちへ！"
+          },
+          {
+            "text": "二人は危険な場所を離れる。星獣は人波とは別の方へ姿を消した。",
+            "act": [
+              {
+                "move": "beast",
+                "to": [
+                  28,
+                  6
+                ],
+                "ms": 2200
+              },
+              {
+                "move": "p",
+                "to": [
+                  42,
+                  5
+                ],
+                "ms": 1500
+              }
+            ],
+            "go": "story.norn.6a",
+            "fig": ""
+          }
+        ]
+      },
+      "replacementTitle": "星獣の前へ",
+      "replacementLines": [
+        {
+          "bg": "assets/backdrops/novel/bg_beast_street.webp",
+          "text": "ヴォルトが荷車へ駆け寄る。ナハトは星獣との間に入り、刀を抜いた。",
+          "act": [
+            {
+              "spawn": "p",
+              "sprite": "mob02",
+              "x": 40,
+              "y": 10,
+              "dir": "left"
+            },
+            {
+              "spawn": "beast",
+              "img": "battle/img/enemies/sr-beast.png",
+              "h": 2.6,
+              "x": 33,
+              "y": 7,
+              "dir": "right"
+            },
+            {
+              "move": "beast",
+              "to": [
+                37,
+                9
+              ],
+              "ms": 1800
+            }
+          ],
+          "fig": "battle/img/enemies/sr-beast.png"
+        },
+        {
+          "who": "ヴォルト",
+          "text": "動けるか？　俺につかまれ！",
+          "face": "serious",
+          "actor": "volt"
+        },
+        {
+          "text": "星獣がナハトを見た。飛びかかろうとした姿勢のまま、ぴたりと止まる。"
+        },
+        {
+          "who": "ナハト",
+          "text": "……なんだ？",
+          "face": "surprise",
+          "actor": "nacht"
+        },
+        {
+          "act": [
+            {
+              "move": "p",
+              "to": [
+                42,
+                7
+              ],
+              "ms": 2000
+            },
+            {
+              "move": "beast",
+              "to": [
+                36,
+                8
+              ],
+              "ms": 600
+            }
+          ],
+          "text": "次の瞬間、星獣が爪を振り下ろした。ナハトは刀で受け流し、荷車から遠ざかる。星獣がその後を追う。"
+        },
+        {
+          "who": "ヴォルト",
+          "text": "もう大丈夫だ。ここから離れてくれ！",
+          "face": "serious",
+          "actor": "volt"
+        },
+        {
+          "text": "ヴォルトは助け出した人を逃がし、ナハトへ声を上げた。"
+        },
+        {
+          "who": "ヴォルト",
+          "text": "ナハト、こっちだ！",
+          "face": "serious",
+          "actor": "volt"
+        },
+        {
+          "go": "story.norn.6a",
+          "act": [
+            {
+              "move": "beast",
+              "to": [
+                28,
+                6
+              ],
+              "ms": 2200
+            },
+            {
+              "move": "p",
+              "to": [
+                42,
+                5
+              ],
+              "ms": 1500
+            }
+          ],
+          "text": "ナハトは星獣から距離を取り、ヴォルトと通りを離れる。星獣は人のいない方へ走り去った。",
+          "fig": ""
+        }
+      ],
+      "note": "画面に出る見出しだけの1送りを廃止。背景は新しい最初の地の文へ移す。静止→再攻撃→受け流す→誘導→救助完了→退避の順。actは旧1/2/4から対応箇所へ移すが実映像との同期はClaudeで確認。savedは下記timingへ。"
+    }
+  ],
+  "journal": [
+    {
+      "target": "data/quests.json main.steps flag=story.norn.alarm goal",
+      "expected": "食事を終え、オットーに声をかける",
+      "replacement": "オットーたちと食事をする",
+      "note": "メニューで食事中の現在地として成立させる。ノベル途中の指示通知には出さない。"
+    },
+    {
+      "target": "data/quests.json main.steps flag=story.norn.meal done",
+      "expected": "店を手伝い、串焼きをごちそうになった。",
+      "replacement": "手伝いのお礼に、四人で串焼きを食べた。",
+      "note": "その内容まで見終えた時点で記録。食事操作は新設しない。"
+    },
+    {
+      "target": "data/quests.json main.steps flag=story.norn.saved done",
+      "expected": "星獣から、荷台のそばの人を逃がした。",
+      "replacement": "星獣から、荷車のそばに取り残された人を助けた。",
+      "note": "地の文に合わせ荷台を荷車へ統一。"
+    }
+  ],
+  "timing": {
+    "transition": "go=story.norn.4→story.norn.5→story.norn.6aを保持。全体のロックを独断解除しない。",
+    "saved": "現行story.norn.4最終行のsaved:trueを除き、story.norn.5最後の退避行へ移す。救助前に完了扱いにしない。新しい旗は作らない。",
+    "alarm": "現行1-3末尾のalarm:trueを除き、story.norn.4の「星獣だ！」を見た時点へ移す。途中セーブ・既存進行条件への影響を技術担当が確認する。",
+    "notice": "この自動進行区間では、meal/alarm/saved更新に伴う次の目当ての通知を本文末へ差し込まない。メニューの手記自体は残す。自動会話が終わり実際にプレイヤーの操作・選択が必要になる箇所で、現行段に即した案内を出す。全ゲームの通知を止める指示ではない。",
+    "meal": "現行の設定箇所をClaudeが確認し、食べ終えた後に食事完了となるよう調整。食事中に完了記録を先出ししない。"
+  },
+  "adoption": {
+    "room": "上記の短い台詞と分割・見出し削除・荷車の呼称統一。元の救助対象は既存匿名人物を継続し、新しい人物を足さない。",
+    "author": "動作と会話で具体的に示し、この場面の操作不要な手記案内を挟まない方針。",
+    "unchanged": "星獣は一瞬止まった後に再攻撃し、ナハトが受け流して救助を成立させ、走り去る。倒した／殺したとはしない。止まる理由、力の正体、犯人との関係は明かさない。"
+  },
+  "verification": {
+    "gameEdited": false,
+    "kind": "現物の静的読取と台本確認のみ",
+    "published": false,
+    "runtimeChecked": false,
+    "remaining": [
+      "技術担当による生成元と生成済みデータ双方の更新",
+      "旗移動に伴う途中セーブ・接続・通知の確認",
+      "立ち絵・星獣・救助対象・actと台詞の実画面同期。地の文の動きが画面で見えるかも確認",
+      "顔素材の実参照は未確認。必要ならnormalで代替"
+    ],
+    "testsRun": false
+  }
+}

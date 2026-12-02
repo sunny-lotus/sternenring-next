@@ -6692,12 +6692,20 @@
           "face": "normal"
         },
         "ヴォルトが笑う。ナハトも串を口へ運ぶ。",
+        "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
+        "食べ終えた串を置き、ヴォルトがひと息ついた。",
         {
-          "text": "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
+          "who": "ヴォルト",
+          "text": "ごちそうさん。よく食ったな",
+          "face": "smile",
+          "actor": "volt"
+        },
+        {
           "go": "story.norn.4",
-          "set": {
-            "story.norn.alarm": true
-          }
+          "who": "ナハト",
+          "text": "働いたからな",
+          "face": "smile",
+          "actor": "nacht"
         }
       ],
       "status": "provisional",
@@ -6820,14 +6828,17 @@
         },
         {
           "who": "町の人",
-          "text": "星獣だ！"
+          "text": "星獣だ！",
+          "set": {
+            "story.norn.alarm": true
+          }
         },
         "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "ナハト、あそこ！",
+          "text": "ナハト、星獣を頼む！",
           "act": [
             {
               "move": "beast",
@@ -6843,26 +6854,20 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "そっちを頼む",
-          "go": "story.norn.5",
-          "set": {
-            "story.norn.saved": true
-          }
+          "text": "任せろ",
+          "go": "story.norn.5"
         }
       ]
     },
     "story.norn.5": {
       "scene": "NORN-5",
-      "title": "刀と 一瞬の静止",
+      "title": "星獣の前へ",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
+      "source": "production/claude/scenario/第1章_救助場面と手記_文差分_v01（シナリオ室 2026-12-02）",
       "lines": [
         {
-          "text": "――刀と 一瞬の静止――",
-          "bg": "assets/backdrops/novel/bg_beast_street.webp"
-        },
-        {
-          "text": "ヴォルトが救助へ向かい、ナハトが星獣の前へ出る。",
+          "bg": "assets/backdrops/novel/bg_beast_street.webp",
+          "text": "ヴォルトが荷車へ駆け寄る。ナハトは星獣との間に入り、刀を抜いた。",
           "act": [
             {
               "spawn": "p",
@@ -6891,7 +6896,21 @@
           "fig": "battle/img/enemies/sr-beast.png"
         },
         {
-          "text": "星獣がナハトを見て、一瞬だけ動きを止める。だが、すぐに爪を振り上げた。ナハトは刀で受け流し、人から引き離す。",
+          "who": "ヴォルト",
+          "text": "動けるか？　俺につかまれ！",
+          "face": "serious",
+          "actor": "volt"
+        },
+        {
+          "text": "星獣がナハトを見た。飛びかかろうとした姿勢のまま、ぴたりと止まる。"
+        },
+        {
+          "who": "ナハト",
+          "text": "……なんだ？",
+          "face": "surprise",
+          "actor": "nacht"
+        },
+        {
           "act": [
             {
               "move": "p",
@@ -6909,16 +6928,26 @@
               ],
               "ms": 600
             }
-          ]
+          ],
+          "text": "次の瞬間、星獣が爪を振り下ろした。ナハトは刀で受け流し、荷車から遠ざかる。星獣がその後を追う。"
         },
         {
           "who": "ヴォルト",
-          "actor": "volt",
+          "text": "もう大丈夫だ。ここから離れてくれ！",
           "face": "serious",
-          "text": "逃がした！　こっちへ！"
+          "actor": "volt"
         },
         {
-          "text": "二人は危険な場所を離れる。星獣は人波とは別の方へ姿を消した。",
+          "text": "ヴォルトは助け出した人を逃がし、ナハトへ声を上げた。"
+        },
+        {
+          "who": "ヴォルト",
+          "text": "ナハト、こっちだ！",
+          "face": "serious",
+          "actor": "volt"
+        },
+        {
+          "go": "story.norn.6a",
           "act": [
             {
               "move": "beast",
@@ -6937,8 +6966,11 @@
               "ms": 1500
             }
           ],
-          "go": "story.norn.6a",
-          "fig": ""
+          "text": "ナハトは星獣から距離を取り、ヴォルトと通りを離れる。星獣は人のいない方へ走り去った。",
+          "fig": "",
+          "set": {
+            "story.norn.saved": true
+          }
         }
       ]
     },
