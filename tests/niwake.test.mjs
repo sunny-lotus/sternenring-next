@@ -100,3 +100,9 @@ test('次の段までの線は、左からのびる（動きをおさえる設�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('@keyframes next-fill {') && html.includes('body.calm #niwake .nw-next .bar i, body.calm #kushi .kb-next .bar i { animation: none; }'));
 });
+
+test('「いちばんの記録！」は、はんこ（屋台・荷分け。動きをおさえる設定では止まる）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#niwake .nw-new, #kushi .kb-new { display: inline-block;') && html.includes('@keyframes new-stamp {'));
+  assert.ok(!html.includes('#niwake .nw-new { color: #a5462c; }') && !html.includes('#kushi .kb-new { color: #a8321e;'));
+});
