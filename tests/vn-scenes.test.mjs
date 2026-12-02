@@ -341,8 +341,9 @@ test('包みを拾う行：包みの絵が、少し上から落ちてころん�
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('@keyframes fx-drop'));
 });
 
-test('エルゼが出ていく所でも同じ包みの絵：手に取る行で出て、エルゼが話す行で消す', () => {
+test('エルゼが出ていく所でも同じ包みの絵：手に取る行で出て、エルゼが話すあいだは胸の前、通りへ出ていく行で右へ去る', () => {
   const L4 = D.lines['story.norn.4'].lines, t = (l) => (typeof l === 'string' ? l : l.text);
   const take = L4.find((l) => t(l).includes('布の包みを手に取った')), go = L4.find((l) => t(l) === 'エルゼは包みを抱えて、通りへ出ていった。');
-  assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(L4.find((l) => t(l) === '頼まれてた届け物、行ってくるね').fig, ''); assert.ok(go && go.fig === undefined, 'エルゼが話す行で消す（まん中のエルゼと重なるため）');
+  assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(L4.find((l) => t(l) === '頼まれてた届け物、行ってくるね').fig, undefined); assert.equal(go.fig, ''); assert.equal(go.figFx, 'leave');
+  assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#novel.vn.trio .vnfig { z-index: 3; height: min(24vh, 21vw); bottom: 31%; }'), '町の人がまん中の時は、胸の前に小さく');
 });

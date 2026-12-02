@@ -288,6 +288,7 @@
   #novel.vn .seat { height: 170vh; bottom: -78vh; }
   /* 町の人の立ち絵（まん中の席。2026-12-01 美術室 ART-CH1-NOVEL のエルゼ・ヘルガ）：ノベルの形のときだけ。話すあいだ明るく、まん中に出る。出ているあいだ、ナハトとヴォルトは少し外へ寄る */
   #novel .seat.npc { display: none; } #novel.vn .seat.npc { display: block; left: calc(50% - 56.67vh); z-index: 1; }
+  #novel.vn.trio .vnfig { z-index: 3; height: min(24vh, 21vw); bottom: 31%; } /* 町の人がまん中に出ている時は、まん中の絵（包みなど）をその人の胸の前に小さく出す（手に持って見せている形。2026-12-02 前はオットーの後ろにかくれていた） */
   #novel.vn.trio .seat[data-side="left"] { margin-right: max(0px, calc(34vw - 56.67vh)); } #novel.vn.trio .seat[data-side="right"] { margin-left: max(0px, calc(34vw - 56.67vh)); } /* 左右の人のまん中が、画面の中心から 34vw の所に来るように（席の幅は 113.3vh）。前は 19vw で、PC（16:9）だと顔が画面の外へ出た（2026-12-02 画面写真） */
   #novel.vn .seat[data-side="left"], #novel.vn .seat[data-side="right"] { transition: filter .22s, transform .22s, opacity .22s, margin .35s; }
   #novel.vn .seat.enter[data-side="center"] { animation: vn-in-c .4s ease-out, vn-breathe 3.8s ease-in-out .4s infinite alternate; }

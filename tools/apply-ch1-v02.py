@@ -997,8 +997,10 @@ for _i, _l in enumerate(_L4):
     if _t == '四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。':
         if isinstance(_l, str): _L4[_i] = _l = {'text': _l}
         _l['fig'] = _PF; _l['figFx'] = 'drop'
-    elif _t == '頼まれてた届け物、行ってくるね' and isinstance(_l, dict): _l['fig'] = ''  # エルゼがまん中に出る行では包みの絵を消す（重なって、エルゼの後ろに半分かくれたため）
-    elif _t == 'エルゼは包みを抱えて、通りへ出ていった。' and isinstance(_l, dict): _l.pop('fig', None); _l.pop('figFx', None)
+    elif _t == '頼まれてた届け物、行ってくるね' and isinstance(_l, dict): _l.pop('fig', None)  # エルゼが話すあいだは、胸の前に持った形で見える（#novel.vn.trio .vnfig）
+    elif _t == 'エルゼは包みを抱えて、通りへ出ていった。':
+        if isinstance(_l, str): _L4[_i] = _l = {'text': _l}
+        _l['fig'] = ''; _l['figFx'] = 'leave'
 for _k in ('story.norn.3-book', 'story.norn.3-alley', 'story.norn.6c-cloth'):  # 拾う行では、包みが落ちている動き（2026-12-02）
     for _l in _D['lines'][_k]['lines']:
         if isinstance(_l, dict) and _l.get('text') == _pick: _l['figFx'] = 'drop'
