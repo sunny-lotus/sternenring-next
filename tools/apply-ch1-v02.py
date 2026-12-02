@@ -1000,5 +1000,6 @@ _FX = {'ナハトは星獣から距離を取り、ヴォルトと通りを離れ
 _L5 = _D['lines']['story.norn.5']['lines']
 for _l in _L5:
     if isinstance(_l, dict) and _l.get('text') in _FX: _l['figFx'] = _FX[_l['text']]
+    if isinstance(_l, dict) and str(_l.get('text', '')).startswith('次の瞬間、星獣が爪を振り下ろした。'): _l['seatFx'] = {'nacht': 'parry'}  # 星獣が飛びかかる行で、ナハトが受け流す
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D, ensure_ascii=False, indent=2) + '\n')
 print('fig fx ok')

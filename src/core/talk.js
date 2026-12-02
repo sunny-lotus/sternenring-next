@@ -55,7 +55,8 @@ export function resolveTalk(raw, o = {}) {
     if (x.face) line.face = x.face;
     if (typeof x.bg === 'string') line.bg = x.bg;
     if (typeof x.fig === 'string') line.fig = x.fig;
-    if (typeof x.figFx === 'string') /** @type {any} */ (line).figFx = x.figFx; // まん中の絵の動き（still・lunge・leave。2026-12-02）
+    if (typeof x.figFx === 'string') /** @type {any} */ (line).figFx = x.figFx;
+    if (x.seatFx && typeof x.seatFx === 'object') /** @type {any} */ (line).seatFx = x.seatFx; // 立ち絵の動き（{ nacht: 'parry' }。2026-12-02） // まん中の絵の動き（still・lunge・leave。2026-12-02）
     if (typeof x.go === 'string') line.go = x.go;
     if (x.set && typeof x.set === 'object') line.set = x.set;
     if (typeof x.then === 'string') line.then = x.then;

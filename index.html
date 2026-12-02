@@ -305,6 +305,7 @@
   @media (prefers-reduced-motion: reduce) { #novel.vn .seat, #novel.vn .seat.enter, #novel.vn .seat.hop, #novel.vn .seat.jump { animation: none; } }
   body.calm #novel.vn .seat, body.calm #novel.vn .seat.enter, body.calm #novel.vn .seat.hop, body.calm #novel.vn .seat.jump { animation: none; }
   /* まん中の絵（行の fig。星獣など。2026-12-01 サニー「仮で、ドットではなく」＝なめらかに拡大する。立ち絵の後ろ、背景の前。左右反転しない） */
+  #novel.vn .seat.fx-parry:not(.empty) { animation: fx-parry .6s cubic-bezier(.3,1.4,.5,1), vn-breathe 3.8s ease-in-out .6s infinite alternate; } @keyframes fx-parry { 0% { translate: 0 0; } 30% { translate: 3% 0; rotate: -2deg; } 55% { translate: -1.5% 0; rotate: 1deg; } 100% { translate: 0 0; rotate: 0deg; } } @media (prefers-reduced-motion: reduce) { #novel.vn .seat.fx-parry:not(.empty) { animation: none; } } body.calm #novel.vn .seat.fx-parry:not(.empty) { animation: none; } /* ナハトが刀で受け流す（前へ出て、はじき返す） */
   #novel .vnfig.fx-still { animation: fx-still 1.4s ease-out both; } @keyframes fx-still { 0% { filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); } 15% { filter: drop-shadow(0 0 18px rgba(200,225,255,.95)) brightness(1.25); } 100% { filter: drop-shadow(0 0 10px rgba(200,225,255,.6)) brightness(1.08); } }
   #novel .vnfig.fx-lunge { animation: fx-lunge .55s cubic-bezier(.3,1.5,.5,1) both; } @keyframes fx-lunge { 0% { transform: translateX(-50%); } 35% { transform: translateX(-62%) scale(1.08); } 100% { transform: translateX(-50%); } }
   #novel .vnfig.fx-leave { animation: fx-leave 1.1s ease-in both; } @keyframes fx-leave { to { transform: translateX(40%); opacity: 0; } }

@@ -516,6 +516,7 @@ async function boot() {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
       if (vnOn && speak && (prevSpk !== id || l?.face === 'surprise')) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); } /* 話しはじめに小さくはずむ。驚いた顔は大きく */
       if (speak) setFace(seat, portraitOf(id), l?.face);
+      const sfx = /** @type {any} */ (l)?.seatFx?.[id]; if (vnOn && sfx) { seat.classList.remove('enter', 'hop', 'jump', 'fx-parry'); void seat.offsetWidth; seat.classList.add('fx-' + sfx); } /* 立ち絵の動き（seatFx：{ nacht: 'parry' }＝刀で受け流す。話さない行でも動く。2026-12-02） */
     }
   };
   let sceneOn = false;

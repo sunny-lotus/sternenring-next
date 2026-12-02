@@ -327,3 +327,11 @@ test('救助の場面：星獣が走り去る行（絵を消す行）で、右�
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden;") && m.includes('figLeaveT = setTimeout('));
 });
+
+test('救助の場面：星獣が飛びかかる行で、ナハトの立ち絵が受け流す動き（seatFx）', () => {
+  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  const hit = ls.find((l) => String(l.text).includes('爪を振り下ろした'));
+  assert.deepEqual(hit.seatFx, { nacht: 'parry' }); assert.equal(hit.figFx, 'lunge');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(m.includes("seat.classList.add('fx-' + sfx);") && html.includes('@keyframes fx-parry'));
+});
