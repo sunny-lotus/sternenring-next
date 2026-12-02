@@ -990,6 +990,9 @@ _set_fig('story.norn.3-book', (_pick, '店へ戻り、ナハトが拾った包�
 _set_fig('story.norn.3-alley', (_pick,), 'オットーに確かめよう')
 _set_fig('story.norn.6c-cloth', (_pick,), 'オットーに確かめよう')
 _set_fig('story.norn.6c-tray', ('ナハトが拾った包みを見せる。',), '店の裏の路地に落ちてた')
+for _k in ('story.norn.3-book', 'story.norn.3-alley', 'story.norn.6c-cloth'):  # 拾う行では、包みが落ちている動き（2026-12-02）
+    for _l in _D['lines'][_k]['lines']:
+        if isinstance(_l, dict) and _l.get('text') == _pick: _l['figFx'] = 'drop'
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D, ensure_ascii=False, indent=2) + '\n')
 print('parcel fig ok')
 

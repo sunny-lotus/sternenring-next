@@ -335,3 +335,8 @@ test('救助の場面：星獣が飛びかかる行で、ナハトの立ち絵�
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(m.includes("seat.classList.add('fx-' + sfx);") && html.includes('@keyframes fx-parry'));
 });
+
+test('包みを拾う行：包みの絵が、少し上から落ちてころんと止まる（figFx: drop）', () => {
+  for (const k of ['story.norn.3-book', 'story.norn.3-alley', 'story.norn.6c-cloth']) assert.equal(D.lines[k].lines.find((l) => String(l.text).includes('布の包みが落ちている')).figFx, 'drop', k);
+  assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('@keyframes fx-drop'));
+});
