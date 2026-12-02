@@ -23,7 +23,6 @@ test('光る所の出来事：旗・拾ったあとのページ・戦闘にあ�
     const m = JSON.parse(readFileSync(new URL(`../data/maps/${f}`, import.meta.url), 'utf8'));
     for (const e of m.events || []) {
       if (!e.sparkle) continue; count++;
-      if (e.sparkle.kind === 'story') { assert.ok(e.sparkle.flag && e.sparkle.when, `${e.id}：物語の続きの目印`); continue; } /* 拾う物ではなく、物語の続きがある所の目印（2026-12-02 救助の途中でやめた時の荷車） */
       assert.ok(e.sparkle.flag, `${e.id} に旗`);
       assert.equal(e.pages[0].when?.flags?.[e.sparkle.flag], true, `${e.id} の最初のページは拾ったあと`);
       assert.ok(e.pages.slice(1).every((p) => p.set?.flags?.[e.sparkle.flag] === true || (e.sparkle.when && !p.set)), `${e.id} は拾うと旗が立つ`); // sparkle.when のある所（まだ光っていない間）は、旗を立てないページがあってよい（2026-11-25 包み布）

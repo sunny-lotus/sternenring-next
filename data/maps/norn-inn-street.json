@@ -448,16 +448,7 @@
         {
           "dialogue": "life.st-cart"
         }
-      ],
-      "sparkle": {
-        "flag": "story.norn.saved",
-        "when": {
-          "flags": {
-            "story.norn.alarm": true
-          }
-        },
-        "kind": "story"
-      }
+      ]
     },
     {
       "id": "life-st-flowerbed",
