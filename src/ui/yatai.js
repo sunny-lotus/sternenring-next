@@ -55,10 +55,19 @@ export function createYatai({ onDone, sound }) {
   function act(/** @type {string} */ k) {
     if (ended) { if (k === 'close') close(); return; }
     shake = '';
+    const who = CUSTOMERS[S.at % CUSTOMERS.length];
     const r = k === 'take' ? take(S) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'wrap' ? wrap(S) : k === 'serve' ? serve(S) : false;
     if (!r && S.msg) { shake = '1'; play('sfx.ui.cancel'); } else if (r) play(k === 'serve' ? 'sfx.ui.confirm' : 'sfx.ui.select');
     if (S.done) ended = true;
     draw();
+    if (r && k === 'serve') thanks(who);
+  }
+  /** 渡せた時：受け取ったお客さんが、音符の吹き出しを出して左へ去る（0.9秒。言葉は足さない。2026-12-02） @param {string} who */
+  function thanks(who) {
+    const pg = box.querySelector('.yt-page.left'); if (!pg) return;
+    const el = document.createElement('div'); el.className = 'yt-thanks'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<img class="yt-face" src="${IMG}${who}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt="">`;
+    pg.append(el); setTimeout(() => el.remove(), 950);
   }
   box.addEventListener('click', (e) => {
     const t = /** @type {HTMLElement} */ (e.target); const b = /** @type {HTMLElement|null} */ (t.closest('[data-y],[data-sk]')); if (!b || /** @type {HTMLButtonElement} */ (b).disabled) return;
