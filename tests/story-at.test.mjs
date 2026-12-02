@@ -150,3 +150,11 @@ test('第1章の導入〜食事に、見出しだけの行（――〜――）�
   const L = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8')).lines['story.norn.1-3'].lines;
   assert.ok(!L.some((l) => /^――.*――$/.test(typeof l === 'string' ? l : l.text || '')));
 });
+
+test('名前を知る前の手記の目当てに「オットー」「エルゼ」を出さない（2026-12-02 相談記録）', async () => {
+  const { questList } = await import('../src/core/quests.js');
+  const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
+  const f = {}; setStoryAt(f, 'before');
+  const m = questList(f, q, [], []).find((e) => e.kind === 'main');
+  assert.ok(!/オットー|エルゼ/.test(m.goal), m.goal); assert.equal(m.goal, '串焼きの屋台の店主に話しかける');
+});
