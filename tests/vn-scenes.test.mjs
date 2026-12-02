@@ -307,3 +307,10 @@ test('ミステリーページ：長い話の吹き出しは字を少し小さ�
   assert.ok(ui.includes("String(w.text).length > 50 ? ' long' : ''") && ui.includes("t.style.top = Math.max(head, now - over) + 'px';"));
   assert.ok(html.includes('#bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; }'));
 });
+
+test('救助の途中でやめた時：続きの荷車（life-st-cart）が、星獣が出たあと・助ける前だけ光る', () => {
+  const m = JSON.parse(readFileSync(new URL('../data/maps/norn-inn-street.json', import.meta.url), 'utf8'));
+  const c = m.events.find((e) => e.id === 'life-st-cart');
+  assert.deepEqual(c.sparkle, { flag: 'story.norn.saved', when: { flags: { 'story.norn.alarm': true } }, kind: 'story' });
+  assert.equal(c.pages[0].dialogue, 'story.norn.5');
+});

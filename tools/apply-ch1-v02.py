@@ -992,3 +992,12 @@ _set_fig('story.norn.6c-cloth', (_pick,), 'オットーに確かめよう')
 _set_fig('story.norn.6c-tray', ('ナハトが拾った包みを見せる。',), '店の裏の路地に落ちてた')
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D, ensure_ascii=False, indent=2) + '\n')
 print('parcel fig ok')
+
+
+# ---- 救助の途中でやめた時の目印（2026-12-02） ----
+# saved を救助の最後の行へ移したので、救助（story.norn.5）の途中でやめると、続きは通りの荷車（life-st-cart）から。そこを光らせて、行き先を絵で見せる。
+_ip = os.path.join(ROOT, 'data', 'maps', 'norn-inn-street.json'); _I = json.load(open(_ip, encoding='utf-8'))
+_cart = next(e for e in _I['events'] if e['id'] == 'life-st-cart')
+_cart['sparkle'] = {'flag': 'story.norn.saved', 'when': {'flags': {'story.norn.alarm': True}}, 'kind': 'story'}  # kind story：拾う物ではなく「ここで続きがある」の目印
+open(_ip, 'w', encoding='utf-8', newline='\n').write(json.dumps(_I, ensure_ascii=False, indent=2) + '\n')
+print('cart sparkle ok')
