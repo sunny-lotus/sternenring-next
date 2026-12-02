@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setStoryAt, storyNow, STORY_STEPS, STORY_LABELS, FLAG_STEP } from '../src/core/story-at.js';
+import { setStoryAt, storyNow, STORY_STEPS, STORY_LABELS, FLAG_STEP, ERDE_POINTS } from '../src/core/story-at.js';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const done = () => ({ 'story.norn.meal': true, 'story.norn.alarm': true, 'story.norn.saved': true, 'story.norn.asked': true, 'story.norn.witness': true, 'story.norn.cloth': true, 'story.norn.chase': true, 'story.norn.merchant': true, 'story.norn.gate': true,
@@ -29,12 +29,12 @@ test('知らない区切りは何もしない', () => {
 
 test('いまの物語の時（開発者メニューで印をつける所）', () => {
   assert.equal(storyNow({}), 'before');
-  const f = done(); assert.equal(storyNow(f), 'chase');
+  const f = done(); assert.equal(storyNow(f), 'road'); // done() は森の道まで
   setStoryAt(f, 'saved'); assert.equal(storyNow(f), 'saved');
 });
 
 test('物語の時を変えて読み直した後、「物語の時：〜にしました」と知らせる（呼び名は開発者メニューの札と同じ）', () => {
-  for (const k of ['before', ...STORY_STEPS, 'solved']) assert.ok(STORY_LABELS[k], k);
+  for (const k of ['before', ...STORY_STEPS, 'solved', ...Object.keys(ERDE_POINTS)]) assert.ok(STORY_LABELS[k], k);
   const ui = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   for (const [k, v] of Object.entries(STORY_LABELS)) assert.ok(ui.includes("['" + k + "', '" + v + "']"), k);
   assert.ok(m.includes("record.store['sr-dev-story-note'] = String(m.value)") && m.includes("delete record.store['sr-dev-story-note']"));
@@ -97,5 +97,14 @@ test('どの物語の時でも、手記の目当てがその時に合う（「�
   const main = (at) => { const f = {}; setStoryAt(f, at); return questList(f, q, [], []).find((e) => e.kind === 'main'); };
   assert.equal(main('ended').state, 'done');
   assert.equal(main('chase').goal, '西門を出て、森の道で跡を追う');
-  let last = -1; for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', ...STORY_STEPS.slice(6)]) { const n = main(at).done.length; assert.ok(n >= last, at); last = n; }
+  let last = -1; for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', 'chase', ...Object.keys(ERDE_POINTS), 'ended']) { const n = main(at).done.length; assert.ok(n >= last, at); last = n; }
+});
+
+test('西の森の途中（森の道・跡・敵を退けた・追いついた）へ飛べ、いまの所の印もそこにつく。手記の目当ても進む', async () => {
+  const { questList } = await import('../src/core/quests.js');
+  const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
+  const goals = [];
+  for (const at of Object.keys(ERDE_POINTS)) { const f = done(); setStoryAt(f, at); assert.equal(storyNow(f), at); assert.ok(f['story.norn.chase'] && !f['story.norn.ended'] && !f['story.erde.won']); goals.push(questList(f, q, [], []).find((e) => e.kind === 'main').goal); }
+  assert.notEqual(goals[0], goals[goals.length - 1], goals.join(' / ')); // 敵を退けた は手記の段ではないので、跡を見つけた と同じ目当てでよい
+  const g = {}; setStoryAt(g, 'caught'); setStoryAt(g, 'road'); assert.ok(g['story.erde.road'] && !g['story.erde.trace']); // もどる時は先の旗を消す
 });

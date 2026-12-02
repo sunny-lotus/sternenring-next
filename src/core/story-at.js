@@ -4,7 +4,9 @@
 
 export const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
 /** 開発者メニューの札と同じ呼び名（読み直した後の知らせに使う） */
-export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', solved: '謎を解いた', chase: '追いかける', ended: '終わったあと' };
+export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', solved: '謎を解いた', chase: '追いかける', road: '森の道', trace: '跡を見つけた', fought: '敵を退けた', caught: '追いついた', ended: '終わったあと' };
+/** 西の森の途中（追いかける と 終わったあと のあいだ）。ERDE_DONE をどこまで立てるか（2026-12-02 確かめ用：森の場面を、町から歩かずに見られるように） */
+export const ERDE_POINTS = { road: 1, trace: 2, fought: 3, caught: 5 };
 
 /** 区切りより後で立つ旗と、その旗が立つ区切り（その区切りより前に戻したら消す）。
  *  data の set から決めた（同じ set に区切りの旗があればその区切り、無ければ「立つ条件の区切り」の次）。tests/story-at.test.mjs が data と食い違わないか見る（2026-12-02） */
@@ -27,7 +29,9 @@ const LATER = [
 /** いまの物語の時：立っているいちばん後の区切り（無ければ 'before'）。開発者メニューの「物語の時」で、いまの所に印をつける（2026-12-02） */
 export function storyNow(/** @type {Record<string, any>} */ flags) {
   let at = 'before'; STORY_STEPS.forEach((s) => { if (flags['story.norn.' + s]) at = s; });
-  return at === 'cloth' && flags['mys.norn-elze.solved'] ? 'solved' : at;
+  if (at === 'cloth' && flags['mys.norn-elze.solved']) return 'solved';
+  if (at === 'chase') { let e = 'chase'; for (const [p, n] of Object.entries(ERDE_POINTS)) if (flags[ERDE_DONE[n - 1]]) e = p; return e; }
+  return at;
 }
 
 /**
@@ -36,6 +40,7 @@ export function storyNow(/** @type {Record<string, any>} */ flags) {
  * @returns {boolean} 決められたら true
  */
 export function setStoryAt(flags, at) {
+  if (at in ERDE_POINTS) { setStoryAt(flags, 'chase'); ERDE_DONE.slice(0, /** @type {any} */ (ERDE_POINTS)[at]).forEach((f) => { flags[f] = true; }); return true; }
   if (at === 'solved') { // 「謎を解いた」：布を見つけたところまでの手掛かりをみなそろえ、謎を解いた（オットーに話すと追跡が始まる所。2026-12-02 確かめ用）
     setStoryAt(flags, 'cloth');
     flags['mys.norn-elze.solved'] = true; return true;
