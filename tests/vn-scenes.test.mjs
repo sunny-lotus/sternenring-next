@@ -363,3 +363,9 @@ test('最後の行に旗（set）がある時、手記の知らせは、その�
   assert.ok(m.includes("const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }"));
   assert.ok(m.includes("/^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n"));
 });
+
+test('iPhone の Safari だけ、表紙に「全画面で遊ぶには 共有 →「ホーム画面に追加」」の案内（全画面にできる端末・ホーム画面から開いた時は出さない。× で二度と出さない）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(m.includes("if (((ios && !fsCan) || params.get('ioshint') === '1') && !fsApp && !seen)") && m.includes("record.store['sr-ios-home-hint'] = '1'; saver.schedule();"));
+  assert.ok(html.includes('body:not(.cover) #ios-home { display: none; }'));
+});

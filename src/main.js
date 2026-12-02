@@ -280,7 +280,18 @@ async function boot() {
   const fsEl = /** @type {any} */ (document.documentElement), fsDoc = /** @type {any} */ (document), fsBtn = $('fs-toggle');
   const fsCan = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
   const fsOn = () => !!(fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement);
+
   const fsApp = !!(window.matchMedia?.('(display-mode: fullscreen)').matches || window.matchMedia?.('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone);
+  { /* iPhone の Safari（全画面の仕組みが無い）だけ、表紙に小さく「ホーム画面に追加すると全画面」の案内（2026-12-02 サニー「スマホタッチして全画面機能は？」）。共有ボタンの形を絵で。× で閉じると、もう出さない */
+    const ios = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !fsCan);
+    const seen = record.store?.['sr-ios-home-hint'] === '1'; /* 覚えるのは冒険の記録（ブラウザの保存にさわるのは save.js だけの決まり） */
+    if (((ios && !fsCan) || params.get('ioshint') === '1') && !fsApp && !seen) { /* ?ioshint=1 は、確かめる時だけ（PC でも出す） */
+      const tip = document.createElement('div'); tip.id = 'ios-home'; tip.setAttribute('role', 'note');
+      tip.innerHTML = '<span>全画面で遊ぶには</span><svg viewBox="0 0 24 24" width="20" height="20" aria-label="共有"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H5.5v10h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>→「ホーム画面に追加」</span><button type="button" aria-label="閉じる">×</button>';
+      tip.querySelector('button')?.addEventListener('click', (e) => { e.stopPropagation(); tip.remove(); if (record.store) { record.store['sr-ios-home-hint'] = '1'; saver.schedule(); } });
+      document.body.append(tip);
+    }
+  }
   const fsEnter = () => { try { const p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch { /* 断られたら、そのまま */ } };
   const fsExit = () => { try { const p = (fsDoc.exitFullscreen || fsDoc.webkitExitFullscreen).call(fsDoc); if (p && p.catch) p.catch(() => {}); } catch { /* そのまま */ } };
   // 全画面のあいだは横向きに（2026-11-23 作者「全画面にしたら横にしてほしい」）。向きを決められるのは全画面のときだけ（Android）。iPhone のブラウザは向きを決められない
