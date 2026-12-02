@@ -90,3 +90,12 @@ test('先へ飛んだ時は、その時までの手掛かりがそろう（手�
   const f = {}; setStoryAt(f, 'cloth');
   assert.ok(f['mys.norn-elze.open'] && f['mys.norn-elze.clue.witness'] && f['story.norn.merchant'] && f['mys.norn-elze.clue.tray'] && !f['mys.norn-elze.solved'] && !f['story.norn.gate']);
 });
+
+test('どの物語の時でも、手記の目当てがその時に合う（「終わったあと」で「西門を出て」と出ない）', async () => {
+  const { questList } = await import('../src/core/quests.js');
+  const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
+  const main = (at) => { const f = {}; setStoryAt(f, at); return questList(f, q, [], []).find((e) => e.kind === 'main'); };
+  assert.equal(main('ended').state, 'done');
+  assert.equal(main('chase').goal, '西門を出て、森の道で跡を追う');
+  let last = -1; for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', ...STORY_STEPS.slice(6)]) { const n = main(at).done.length; assert.ok(n >= last, at); last = n; }
+});

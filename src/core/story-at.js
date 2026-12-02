@@ -15,6 +15,8 @@ export const FLAG_STEP = {
   'book.norn-elze.heard.w3': 'cloth', 'mys.norn-elze.clue.tray': 'cloth', 'mys.norn-elze.r2.tray': 'cloth', // 布・包み
   'story.norn.gate': 'ended', // 追いかけた後の門
 };
+/** 「終わったあと」に飛ぶ時にそろえる、西の森（エルデ）の旗。そろえないと、手記の目当てが「西門を出て、森の道で跡を追う」のままだった（2026-12-02） */
+const ERDE_DONE = ['story.erde.road', 'story.erde.trace', 'story.erde.fought', 'story.erde.deep', 'story.erde.caught', 'story.erde.won'];
 /** data の set に無い旗（謎の画面・手帳・戦いが立てる）は、名前の形で */
 const LATER = [
   { before: 'asked', re: /^(mys\.norn-elze\.(?!migrated)|book\.norn-elze\.)/ }, // 謎の旗の残り（「話を聞く」より前には無い）
@@ -43,5 +45,6 @@ export function setStoryAt(flags, at) {
   STORY_STEPS.forEach((s, i) => { if (i <= k) flags['story.norn.' + s] = true; else delete flags['story.norn.' + s]; });
   for (const l of LATER) if (k < STORY_STEPS.indexOf(l.before)) for (const f of Object.keys(flags)) if (l.re.test(f)) delete flags[f];
   for (const [f, st] of Object.entries(FLAG_STEP)) if (k < STORY_STEPS.indexOf(st)) delete flags[f]; else flags[f] = true; // その時までに立つ旗はそろえる（先へ飛んだ時、手記が「1／3」のままにならないように）
+  if (at === 'ended') for (const f of ERDE_DONE) flags[f] = true;
   return true;
 }
