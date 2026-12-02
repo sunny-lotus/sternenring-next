@@ -145,3 +145,8 @@ test('本編導入（2026-12-02 相談稿）：ナハトが足を止める所か
   assert.equal(T(pre[pre.length - 1]), 'じゃあ、こっちへ来て。仕上げ方を教えるね', '作者「仕上げ方を教えるねのあとにミニゲーム」（2026-12-02 シナリオ室の差分）');
   assert.ok(!L.some((l) => ['次は三本だ', '人気店だな', 'この三本は、そちらのお客さんにお願い'].includes(T(l))), '本編の配膳見本とミニゲーム後の旧3行は外した');
 });
+
+test('第1章の導入〜食事に、見出しだけの行（――〜――）が無い（2026-12-02 相談記録の確認事項）', () => {
+  const L = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8')).lines['story.norn.1-3'].lines;
+  assert.ok(!L.some((l) => /^――.*――$/.test(typeof l === 'string' ? l : l.text || '')));
+});

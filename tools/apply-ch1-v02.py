@@ -1097,3 +1097,11 @@ for _pt in _SP['patches']:
             if [_T(l) for l in _L[_i:_i + len(_want)]] == _want: del _L[_i:_i + len(_want)]; break
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D7, ensure_ascii=False, indent=2) + '\n')
 print('stall seasoning ok')
+
+# ---- 見出しだけの行を外す（2026-12-02）：相談記録の確認事項「見出しで急にイベントを始めない」・本室の優先「途中見出しだけの送りを挟まない」に合わせ、
+# 屋台の後の「――働いた分の食事――」を外す（会話の文は変えない） ----
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D8 = json.load(open(_dp, encoding='utf-8'))
+_L = _D8['lines']['story.norn.1-3']['lines']
+_D8['lines']['story.norn.1-3']['lines'] = [l for l in _L if (l if isinstance(l, str) else l.get('text')) != '――働いた分の食事――']
+open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D8, ensure_ascii=False, indent=2) + '\n')
+print('no heading ok')
