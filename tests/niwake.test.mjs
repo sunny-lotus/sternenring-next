@@ -84,3 +84,14 @@ test('格のはしご：いまの段の札は、となりの矢印にかから�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const k of ['#kushi .kb-ladder li.now { margin: 0 10px;', '#niwake .nw-ladder li.now { margin: 0 10px;']) assert.ok(html.includes(k), k);
 });
+
+test('結果の頁：次の段まで あと何点かを線で見せる（いちばん上の段では出さない）', async () => {
+  const { nextRank, nextBar } = await import('../src/ui/niwake.js');
+  assert.deepEqual(nextRank(2000), { name: '一人前', left: 6000, part: 0.25 });
+  assert.deepEqual(nextRank(11000), { name: '荷分けの名人', left: 3000, part: 0.5 });
+  assert.equal(nextRank(14000), null); assert.equal(nextBar(null, 'x'), '');
+  assert.deepEqual(nextRank(2700, [2700, 5200], ['一人前', '屋台の名人']), { name: '屋台の名人', left: 2500, part: 0 });
+  assert.ok(nextBar(nextRank(2000), 'nw-next').includes('一人前まで あと <b>6000</b> 点') && nextBar(nextRank(2000), 'nw-next').includes('width:25%'));
+  const ks = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
+  assert.ok(ks.includes("nextBar(nextRank(score, [2700, 5200], ['一人前', '屋台の名人']), 'kb-next')"));
+});

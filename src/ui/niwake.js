@@ -49,6 +49,16 @@ export function crateScore(kind, combo, quick) {
 /** 結果の格。目安は tools/sim-niwake.mjs（1回押すのに 1.2秒で約6400点、0.9秒で約8900点、0.55秒で約15600点） @param {number} score */
 export const rankOf = (score) => (score >= 14000 ? '荷分けの名人' : score >= 8000 ? '一人前' : '見習い');
 export const tierOf = (/** @type {number} */ score) => (score >= 14000 ? 3 : score >= 8000 ? 2 : 1);
+/**
+ * 次の段まで：名前・あと何点・いまの段の中でどこまで来たか（0〜1）。いちばん上の段なら null（2026-12-02 結果の頁に線で見せる）
+ * @param {number} score @param {number[]} [steps] 段の目安の点 @param {string[]} [names]
+ */
+export function nextRank(score, steps = [8000, 14000], names = ['一人前', '荷分けの名人']) {
+  const i = steps.findIndex((t) => score < t); if (i < 0) return null;
+  const from = i ? steps[i - 1] : 0; return { name: names[i], left: steps[i] - score, part: Math.max(0, Math.min(1, (score - from) / (steps[i] - from))) };
+}
+/** 次の段までの線（結果の頁。屋台も同じ形を使う） @param {{ name: string, left: number, part: number }|null} n @param {string} cls */
+export const nextBar = (n, cls) => (n ? `<div class="${cls}"><span class="bar"><i style="width:${Math.round(n.part * 100)}%"></i></span><small>${n.name}まで あと <b>${n.left}</b> 点</small></div>` : '');
 /** 結果のオットーのひとこと（格と同じ目安） @param {number} score */
 export const ottoSay = (score) => (score >= 14000 ? '倉庫ごとまかせたいくらいだ' : score >= 8000 ? '手が早いな。助かる' : '助かった。またいつでも来いよ');
 /** ライオンの練習の言葉（メニューの案内役と同じ話し方） */
@@ -139,7 +149,7 @@ export function createNiwake({ onDone, sound, store }) {
       return;
     }
     if (scene === 'end') {
-      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ `<p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
+      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>${nextBar(nextRank(G.score), 'nw-next')}` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ `<p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
         `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="nw-lvname">（${LEVEL_NAME[G.level]}）</small></p><div class="nw-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${ottoSay(G.score)}</p></div><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
       return;
     }

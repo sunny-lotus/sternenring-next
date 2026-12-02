@@ -1,5 +1,6 @@
 // @ts-check
 import { symbolSvg } from './symbol.js';
+import { nextRank, nextBar } from './niwake.js'; /* 次の段までの線（荷分けと同じ形） */
 // 串焼き屋の屋台（2026-12-01 作り直し。サニー「イメージこんな感じに本にしていってほしい（頁あそび）。オットーに話しかけても、ミニゲーム帳でもできるように。
 // スコアとかが出るような面白いのに。料理ゲームみたいに何の肉、たれ塩選ぶみたいなゲーム」）。
 // 開いた本の見開き：左の頁＝注文帳（お客さん）、右の頁＝焼き台。肉（鶏・豚・牛）を選んで焼き台へ → ちょうどよく焼けたら取る → たれか塩 → お客さんに渡す。
@@ -220,7 +221,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   function leaveTut() { tut = false; story = false; box.classList.remove('story'); sizzle(false); scene = 'title'; draw(); }
   /* 結果の頁を絵で（2026-12-02 サニー「テキストだけで見せられても情報はキャッチできない」）：
      格は3段のはしご（見習い → 一人前 → 屋台の名人。いまの段までが光る）、渡した串をならべる、エルゼの言葉は顔つきの吹き出し */
-  const rankLadder = (/** @type {number} */ score) => { const n = score >= 5200 ? 3 : score >= 2700 ? 2 : 1; return `<ol class="kb-ladder" aria-label="${rankOf(score)}">${['見習い', '一人前', '屋台の名人'].map((t, i) => `<li class="${i + 1 < n ? 'got' : i + 1 === n ? 'now' : ''}">${t}</li>`).join('')}</ol>`; };
+  const rankLadder = (/** @type {number} */ score) => { const n = score >= 5200 ? 3 : score >= 2700 ? 2 : 1; return `<ol class="kb-ladder" aria-label="${rankOf(score)}">${['見習い', '一人前', '屋台の名人'].map((t, i) => `<li class="${i + 1 < n ? 'got' : i + 1 === n ? 'now' : ''}">${t}</li>`).join('')}</ol>${nextBar(nextRank(score, [2700, 5200], ['一人前', '屋台の名人']), 'kb-next')}`; }; /* はしごの下に、次の段までの線 */
   const soldRow = () => (G?.sold || []).length ? `<div class="kb-sold" aria-hidden="true">${G.sold.slice(0, SOLD_SHOW).map((/** @type {any} */ h) => skewerImg(h.meat, h.cook, h.flavor)).join('')}${G.sold.length > SOLD_SHOW ? `<span>＋${G.sold.length - SOLD_SHOW}</span>` : ''}</div>` : '';
   function finish() {
     if (inStory && story) { story = false; pracDone = true; box.classList.remove('story'); sizzle(false); sfx('end'); scene = 'brief'; draw(); return; } /* 物語の練習を終えたら、ライオンの説明の頁へもどる（次は本番へ） */
