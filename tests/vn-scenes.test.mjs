@@ -269,3 +269,9 @@ test('ミステリーページ：物を選んだ時、「これにする」が�
   assert.ok(ui.includes("else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp=\"choose\"]'));"));
   assert.ok(ui.includes('if (need > 0) pg.scrollTop += need;'));
 });
+
+test('物語のミステリーページ：聞いた話の数のとなりに、話を聞く人の顔（まだの人はうすい）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes('<span class="bp-who" aria-hidden="true">${ppl.map('));
+  assert.ok(html.includes('#bookpz .bp-who .bp-face.off { filter: grayscale(1); opacity: .45; }'));
+});
