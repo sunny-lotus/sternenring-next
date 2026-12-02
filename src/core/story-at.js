@@ -11,6 +11,11 @@ const LATER = [
   { before: 'ended', re: /^story\.erde\./ }, // 西の道・エルデ（終わりより前には無い）
 ];
 
+/** いまの物語の時：立っているいちばん後の区切り（無ければ 'before'）。開発者メニューの「物語の時」で、いまの所に印をつける（2026-12-02） */
+export function storyNow(/** @type {Record<string, any>} */ flags) {
+  let at = 'before'; STORY_STEPS.forEach((s) => { if (flags['story.norn.' + s]) at = s; }); return at;
+}
+
 /**
  * @param {Record<string, any>} flags 冒険の記録の旗（書きかえる）
  * @param {string} at 'before' か STORY_STEPS のどれか

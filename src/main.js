@@ -1,7 +1,7 @@
 // @ts-check
 // 起動だけ。部品を組み立てて loop を回す。冒険の記録は src/core/record.js、保存は src/save.js（2026-11-22 作者「NEXTが冒険の記録を持つ」）。
 // 描画は2つ：紙の舞台（paper・WebGL）と平面（flat2d・Canvas 2D の予備）。右上のボタンか ?render=flat2d で切りかえる。
-import { setStoryAt as storyAt } from './core/story-at.js';
+import { setStoryAt as storyAt, storyNow } from './core/story-at.js';
 import { loadGameData, getJson } from './data.js';
 import { InputState } from './core/input.js';
 import { createField } from './core/field.js';
@@ -136,6 +136,7 @@ async function boot() {
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
+  /** @type {any} */ (window).SR_STORY_AT = () => storyNow(record.flags); // 開発者メニューの「物語の時」が、いまの所に印をつけるのに読む（読むだけ）
   const setStoryAt = (/** @type {string} */ at) => storyAt(record.flags, at); // その区切りより後の旗（謎を解いた等）も消す（2026-12-02。src/core/story-at.js）
   const dropStoryParam = () => { const u = new URL(location.href); if (u.searchParams.has('story')) { u.searchParams.delete('story'); history.replaceState(null, '', u); } }; // 一度だけ使う（読み直すたびに戻らないように。2026-11-26 夜 サニー「いつもこれ」）
   if (params.get('story') && setStoryAt(/** @type {string} */ (params.get('story')))) saver.schedule();
