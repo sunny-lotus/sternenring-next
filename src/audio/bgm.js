@@ -41,7 +41,7 @@ export function checkBuffer(buf, spec) {
 
 /**
  * ブラウザで曲を流す部品。音が使えない端末・読込失敗でも、ゲームは無音で進む。
- * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[] }} ledger data/audio.json
+ * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[], ambience?: { intro: string, loop: string, gain?: number } }} ledger data/audio.json
  * @param {{ level?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・after：これが済んでから曲を読む
  */
 export function createBgm(ledger, opts = {}) {
@@ -114,6 +114,33 @@ export function createBgm(ledger, opts = {}) {
     starts++;
   };
 
+  /* 町のざわめき（環境音。2026-12-02 音楽室 AUDIO-TOWN-AMBIENCE-20261202）：曲と同じ音量の段階（master）の下に、うすい音量（gain 0.5）でつなぐ。
+     入り（4秒）を1回 → 入りが終わる時刻ちょうどにループの頭から（重ねない）。止める時は 1.5秒で消す。何度 on にしても二重に鳴らさない */
+  const AMB = ledger.ambience || null;
+  /** @type {{ intro?: AudioBuffer, loop?: AudioBuffer }} */ const ambBuf = {};
+  /** @type {{ g: GainNode, srcs: AudioBufferSourceNode[] } | null} */ let ambLive = null;
+  let ambWant = false, ambIntro = false, ambLoading = /** @type {Promise<void>|null} */ (null);
+  const ambLoad = () => ambLoading || (ambLoading = (async () => {
+    if (!ctx || !AMB) return;
+    try { for (const k of /** @type {const} */ (['intro', 'loop'])) { const res = await fetch(AMB[k], { cache: 'no-cache' }); if (res.ok) ambBuf[k] = await ctx.decodeAudioData(await res.arrayBuffer()); } } catch { /* 環境音が無くても進む */ }
+  })());
+  const ambStart = () => {
+    if (!ctx || !master || !AMB || !ambWant || ambLive || ctx.state !== 'running' || hiddenPaused || level === 'off' || !ambBuf.loop) return;
+    const g = ctx.createGain(); g.gain.value = AMB.gain ?? 0.5; g.connect(master);
+    const t0 = ctx.currentTime + 0.03, srcs = [];
+    let at = t0;
+    if (ambIntro && ambBuf.intro) { const a = ctx.createBufferSource(); a.buffer = ambBuf.intro; a.connect(g); a.start(t0, 0); srcs.push(a); at = t0 + ambBuf.intro.duration; }
+    const l = ctx.createBufferSource(); l.buffer = ambBuf.loop; l.loop = true; l.connect(g); l.start(at, 0); srcs.push(l);
+    ambLive = { g, srcs };
+  };
+  const ambStop = () => {
+    if (!ambLive || !ctx) { ambLive = null; return; }
+    const { g, srcs } = ambLive, now = ctx.currentTime; ambLive = null;
+    g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + 1.5);
+    for (const s of srcs) { try { s.stop(now + 1.6); } catch { /* もう止まっている */ } }
+    setTimeout(() => g.disconnect(), 1800);
+  };
+
   /* 曲が「なし」のあいだは、曲（町の曲は約1.4MB）を読まない。大きさを上げたときに読みはじめる（2026-12-01 サニー「読み込みがいろいろ遅い」「夜は音消してくれ」：音を消して遊ぶときに通信を使わない） */
   /** @type {(() => void) | null} */ let wakeLoad = null;
   const loadGate = level === 'off' ? new Promise((r) => { wakeLoad = () => r(undefined); }) : null;
@@ -142,9 +169,9 @@ export function createBgm(ledger, opts = {}) {
     /** 人の操作の中で呼ぶ（音を有効にする）。何度呼んでもよい @param {string} why */
     unlock(why) {
       if (!ctx || ctx.state === 'closed' || hiddenPaused) return Promise.resolve(false);
-      if (ctx.state === 'running') { tryStart(); return Promise.resolve(true); }
+      if (ctx.state === 'running') { tryStart(); ambStart(); return Promise.resolve(true); }
       const c = ctx;
-      return c.resume().then(() => { if (!unlockedBy) unlockedBy = why; tryStart(); return c.state === 'running'; }, () => false);
+      return c.resume().then(() => { if (!unlockedBy) unlockedBy = why; tryStart(); ambStart(); return c.state === 'running'; }, () => false);
     },
     /** 流すべき曲を決める（同じなら何もしない） @param {string|null} id */
     want(id) {
@@ -153,6 +180,17 @@ export function createBgm(ledger, opts = {}) {
       if (!id || (live && live.id !== id)) halt();
       tryStart();
     },
+    /** 町のざわめき：on で流す（intro：入りの4秒から。プロローグの最後の行）、off で 1.5秒かけて消す。同じなら何もしない @param {boolean} on @param {{ intro?: boolean }} [o] */
+    ambience(on, o = {}) {
+      if (on === ambWant) return;
+      ambWant = on; ambIntro = !!o.intro;
+      if (!on) { ambStop(); return; }
+      if (level === 'off') return; /* 音量「なし」（?mute=1）のあいだは読まない・鳴らさない */
+      ambLoad().then(ambStart);
+    },
+    get ambienceOn() { return !!ambLive; },
+    /** 流すと決めたか（読込中・音量なしでも true） */
+    get ambienceWanted() { return ambWant; },
     /** タブを離れた（true）・戻った（false）。離れたら同じ位置で一時停止、戻ったら続きから @param {boolean} hidden */
     setHidden(hidden) {
       if (!ctx || ctx.state === 'closed') return;
@@ -169,6 +207,7 @@ export function createBgm(ledger, opts = {}) {
       level = id;
       if (ctx && master) master.gain.setValueAtTime(gainOf(id), ctx.currentTime);
       if (id !== 'off' && wakeLoad) { const w = wakeLoad; wakeLoad = null; w(); } /* 曲を読みはじめる（読めたら tryStart で流れる） */
+      if (id === 'off') ambStop(); else if (ambWant && !ambLive) ambLoad().then(ambStart);
     },
     /** 確認口用（読むだけ） */
     snapshot() {
@@ -177,6 +216,7 @@ export function createBgm(ledger, opts = {}) {
       return {
         state: ctx ? ctx.state : 'unavailable', contextRate: ctx ? ctx.sampleRate : 0, level, gain: master ? master.gain.value : 0, error, unlockedBy, hiddenPaused,
         want: current, playing: live ? live.id : null, starts,
+        ambience: { wanted: ambWant, playing: !!ambLive, intro: ambIntro, loaded: Object.keys(ambBuf) },
         loop: live ? { loop: live.src.loop, loopStart: live.src.loopStart, loopEnd: live.src.loopEnd } : null,
         position: buf ? Math.round((elapsed % buf.duration) * 1000) / 1000 : 0,
         laps: buf ? Math.floor(elapsed / buf.duration) : 0,

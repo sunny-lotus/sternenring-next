@@ -1111,5 +1111,20 @@
     "norn-house-plaza-19-fam1": "bgm.town.celtic.v30",
     "norn-house-street-02-fam1": "bgm.town.celtic.v30",
     "norn-house-street-03-fam1": "bgm.town.celtic.v30"
+  },
+  "ambience": {
+    "id": "amb.town.festival.v01",
+    "status": "provisional",
+    "intro": "assets/audio/ambience/town_festival_ambience_intro_v01.mp3",
+    "loop": "assets/audio/ambience/town_festival_ambience_loop_v01.mp3",
+    "introSeconds": 4,
+    "loopSeconds": 48,
+    "gain": 0.5,
+    "sha256": {
+      "intro": "dc420f92e6e2b205fad7d39b48d0f38a371337d85f92d0af016d25285fa281ed",
+      "loop": "2d4d4650a43f2e3fbf5272eca8c9b36825f32656540ef80120c81fc79ac8db90"
+    },
+    "source": "production/claude/audio/町のざわめき_v01（音楽室 AUDIO-TOWN-AMBIENCE-20261202 rev1。制作報告.json・出典と接続・未確認.txt）",
+    "note": "祭りの町のざわめき（環境音）。プロローグの最後の行で入り（4秒、1回）→ 入りが終わる時刻にループ（48秒）の頭から。町（ノルンの外のマップ）を歩く間は曲の下にうすく残す。人の声は解析合成の仮音（言葉なし）、荷車は木の足音とノイズの代用、笛は VCSL（CC0）。未試聴（2026-12-02 夜。音なしで組込み確認だけ）。runtime gain 0.5 は音楽室の提案"
   }
 }

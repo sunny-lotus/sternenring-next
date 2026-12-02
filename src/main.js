@@ -328,6 +328,7 @@ async function boot() {
         if (i >= pd.lines.length - 1) return finish();
         i++; last = performance.now();
         // 文字送り（2026-11-25 サニー「文字の移り変わりもっと、なめらかに」）：行は消して詰めるのでなく、それぞれの行が上へすべり、古い行ほど薄く、4行目はにじんで消える
+        if (i === pd.lines.length - 1) bgm.ambience(true, { intro: true }); /* 最後の行から町のざわめき（入り4秒→ループ）。それまでは静か（2026-12-02 相談記録・音楽室） */
         const l = pd.lines[i], el = document.createElement('div'); box.classList.toggle('dark', l.mood === 'dark'); el.className = 'ln' + (l.style === 'title' ? ' title' : ''); el.textContent = l.text; if (l.style === 'title') el.insertAdjacentHTML('afterbegin', `<span class="ln-sym">${symbolSvg({ ring: true, size: 64 })}</span>`); /* 題の上に作品のシンボル（章の終わりの札とそろえる。2026-12-01） */ lines.appendChild(el);
         const live = [...lines.children].filter((x) => !x.classList.contains('gone')).reverse(); let acc = 0; // 新しい行から順に、真ん中から上へ積む
         live.forEach((x, k) => { const hh = /** @type {HTMLElement} */ (x).offsetHeight; /** @type {HTMLElement} */ (x).style.setProperty('--y', (-acc - hh / 2) + 'px'); acc += hh; x.classList.toggle('age1', k === 1); x.classList.toggle('age2', k === 2); if (k >= 3) { x.classList.add('gone'); setTimeout(() => x.remove(), 2000); } });
@@ -690,6 +691,7 @@ async function boot() {
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
+    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience((intro.blocking && prologueDone && bgm.ambienceWanted) || (!intro.blocking && /^norn-/.test(field.state.mapId) && m?.kind !== 'interior')); } /* 町のざわめき：ノルンの外を歩く間は曲の下にうすく。家の中・森・戦いの間は消す（2026-12-02） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
     notebook.sync();
     if (fv.facing !== actFacing) { actFacing = fv.facing; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : '調べる'; ab.classList.toggle('ready', !!actFacing); } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29

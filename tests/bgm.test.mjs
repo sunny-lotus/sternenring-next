@@ -88,3 +88,13 @@ test('光のアルペジオ：町以外の曲。ファイルのハッシュ・�
   assert.ok(Math.abs(t.loop.periodSeconds - 24.646153846) < 1e-6);
   assert.ok(t.loop.periodSeconds < t.seconds, '音源の終わりより前に次の周を始める（余韻を重ねる）');
 });
+
+test('町のざわめき（2026-12-02 音楽室）：台帳に入りとループ、ファイルがある。プロローグの最後の行で入りから、町の外を歩く間はうすく', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const A = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambience;
+  assert.ok(A && existsSync(new URL('../' + A.intro, import.meta.url)) && existsSync(new URL('../' + A.loop, import.meta.url)));
+  assert.equal(A.gain, 0.5); assert.equal(A.status, 'provisional');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), b = readFileSync(new URL('../src/audio/bgm.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience(true, { intro: true });"));
+  assert.ok(b.includes('at = t0 + ambBuf.intro.duration') && b.includes("level === 'off'"), '入りの終わりにループ・音量なしでは鳴らさない');
+});
