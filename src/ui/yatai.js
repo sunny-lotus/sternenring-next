@@ -67,6 +67,8 @@ export function createYatai({ onDone, sound }) {
     const pg = box.querySelector('.yt-page.left'); if (!pg) return;
     const el = document.createElement('div'); el.className = 'yt-thanks'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<img class="yt-face" src="${IMG}${who}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt="">`;
+    const f = /** @type {HTMLElement|null} */ (pg.querySelector('.yt-cust.front')); /* 新しい先頭のお客さんの場所に重ねる（画面の大きさで位置が変わる） */
+    if (f) { el.style.left = f.offsetLeft - 4 + 'px'; el.style.top = f.offsetTop - 4 + 'px'; el.style.width = f.offsetWidth + 8 + 'px'; el.style.height = f.offsetHeight + 8 + 'px'; const fi = /** @type {HTMLElement|null} */ (f.querySelector('.yt-face')); const im = /** @type {HTMLElement|null} */ (el.querySelector('.yt-face')); if (fi && im) { im.style.width = fi.offsetWidth + 'px'; im.style.height = fi.offsetHeight + 'px'; } }
     pg.append(el); setTimeout(() => el.remove(), 950);
   }
   box.addEventListener('click', (e) => {
