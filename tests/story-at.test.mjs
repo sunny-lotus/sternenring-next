@@ -108,3 +108,13 @@ test('西の森の途中（森の道・跡・敵を退けた・追いついた�
   assert.notEqual(goals[0], goals[goals.length - 1], goals.join(' / ')); // 敵を退けた は手記の段ではないので、跡を見つけた と同じ目当てでよい
   const g = {}; setStoryAt(g, 'caught'); setStoryAt(g, 'road'); assert.ok(g['story.erde.road'] && !g['story.erde.trace']); // もどる時は先の旗を消す
 });
+
+test('どの物語の時でも（終わったあと以外）、物語の羽根ペンの印がどこかに一つはある（次に行く所が分かる）', async () => {
+  const { pickPage } = await import('../src/core/record.js');
+  const maps = readdirSync(new URL('../data/maps/', import.meta.url)).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(new URL('../data/maps/' + n, import.meta.url), 'utf8')));
+  for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', 'chase', ...Object.keys(ERDE_POINTS)]) {
+    const f = {}; setStoryAt(f, at); const marks = [];
+    for (const m of maps) for (const e of [...(m.events || []), ...(m.npcs || [])]) { if (!e.pages) continue; const p = pickPage({ flags: f }, e.pages); if (p?.mark && String(p.dialogue || '').startsWith('story.')) marks.push(e.id); }
+    assert.ok(marks.length > 0, at + ' に物語の印が無い');
+  }
+});

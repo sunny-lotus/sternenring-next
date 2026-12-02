@@ -1032,3 +1032,19 @@ for _s in _Q3['main']['steps']:
     if _s['flag'] == 'story.norn.chase' and _s['goal'] == '推理の手帳で考えて、オットーに知らせる': _s['after'] = {'flag': 'mys.norn-elze.solved', 'goal': 'オットーに知らせる'}
 open(_qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_Q3, ensure_ascii=False, indent=2) + '\n')
 print('quest after ok')
+
+# ---- 聞き込みが済んだら、本をもう一度開くオットーに羽根ペン（2026-12-02）。目撃（ヘルガ）と商人（ルッツ）の話を聞き終えると、物語の印が町のどこにも無く、
+# 手記が「推理の手帳で考えて、オットーに知らせる」と言うのに行き先が分からなかった。6a の直後は前のとおり印を出さない（印は聞き込みの二人へ）。
+# 同じ 3-book の頁を、聞き込みが済んだ時だけの条件で前に足す（mark つき） ----
+_ip = os.path.join(ROOT, 'data', 'maps', 'norn-inn-street.json'); _I3 = json.load(open(_ip, encoding='utf-8'))
+for _e in _I3['npcs'] + _I3.get('events', []):
+    if _e['id'] != 'story-otto': continue
+    _P = _e['pages']
+    if not any(p.get('dialogue') == 'story.norn.3-book' and p.get('mark') for p in _P):
+        _i = next(i for i, p in enumerate(_P) if p.get('dialogue') == 'story.norn.3-book')
+        _new = json.loads(json.dumps(_P[_i])); _new['when']['flags'].update({'story.norn.witness': True, 'story.norn.merchant': True}); _new['mark'] = True
+        _P.insert(_i, _new)
+open(_ip, 'w', encoding='utf-8', newline='
+').write(json.dumps(_I3, ensure_ascii=False, indent=2) + '
+')
+print('3-book mark ok')

@@ -62,6 +62,7 @@ function readMessage() {
   const raw = lines[key], ls = Array.isArray(raw) ? raw : Array.isArray(raw?.lines) ? raw.lines : raw ? [raw] : [];
   if (key === 'story.norn.8') sawEnd = true;
   log.push(`${field.state.mapId}｜${key}（${ls.length}行）${ls.some((l) => l.mini) ? '［' + ls.filter((l) => l.mini).map((l) => l.mini).join('・') + '］' : ''}`);
+  for (const l of ls) if (l && typeof l === 'object' && l.set) for (const [k, v] of Object.entries(l.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } /* 行の set も、遊ぶ時（main.js）と同じに立てる（2026-12-02：本を開く前の会話 3-book で包みが見つかる） */
   field.closeMessage(); run(100);
 }
 

@@ -1627,6 +1627,19 @@
             "flags": {
               "story.norn.asked": true,
               "mys.norn-elze.solved": false,
+              "story.norn.chase": false,
+              "story.norn.witness": true,
+              "story.norn.merchant": true
+            }
+          },
+          "dialogue": "story.norn.3-book",
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.asked": true,
+              "mys.norn-elze.solved": false,
               "story.norn.chase": false
             }
           },
