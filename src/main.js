@@ -1,7 +1,7 @@
 // @ts-check
 // 起動だけ。部品を組み立てて loop を回す。冒険の記録は src/core/record.js、保存は src/save.js（2026-11-22 作者「NEXTが冒険の記録を持つ」）。
 // 描画は2つ：紙の舞台（paper・WebGL）と平面（flat2d・Canvas 2D の予備）。右上のボタンか ?render=flat2d で切りかえる。
-import { setStoryAt as storyAt, storyNow } from './core/story-at.js';
+import { setStoryAt as storyAt, storyNow, STORY_LABELS } from './core/story-at.js';
 import { loadGameData, getJson } from './data.js';
 import { InputState } from './core/input.js';
 import { createField } from './core/field.js';
@@ -287,6 +287,15 @@ async function boot() {
       tip.innerHTML = '<span>全画面で遊ぶには</span><svg viewBox="0 0 24 24" width="20" height="20" aria-label="共有"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H5.5v10h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>→「ホーム画面に追加」</span><button type="button" aria-label="閉じる">×</button>';
       tip.querySelector('button')?.addEventListener('click', (e) => { e.stopPropagation(); tip.remove(); if (record.store) { record.store['sr-ios-home-hint'] = '1'; saver.schedule(); } });
       document.body.append(tip);
+    }
+  }
+  { /* 開発者メニューで物語の時を変えて読み直した後、上に「物語の時：〜にしました」と少し出す（2026-12-02。戻ったかどうかを、話しかけなくても分かるように） */
+    const at = record.store['sr-dev-story-note'];
+    if (at) {
+      delete record.store['sr-dev-story-note']; saver.schedule();
+      const note = document.createElement('div'); note.id = 'dev-story-note'; note.setAttribute('role', 'status');
+      note.textContent = '物語の時：' + (/** @type {any} */ (STORY_LABELS)[at] || at) + ' にしました';
+      const show = () => { if (intro.blocking) { setTimeout(show, 250); return; } document.body.append(note); setTimeout(() => note.classList.add('out'), 3200); setTimeout(() => note.remove(), 4000); }; show(); // 表紙を開いて、町が見えてから出す
     }
   }
   const fsEnter = () => { try { const p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch { /* 断られたら、そのまま */ } };
@@ -767,7 +776,7 @@ async function boot() {
     else if (m.action === 'revive') field.dev.reviveFoes();
     else if (m.action === 'retry') { for (const k of ['tryHerbs', 'tryCamp', 'tryStone']) delete record.flags[k]; saver.schedule(); }
     else if (m.action === 'pos') { showPos = !!m.on; posEl.hidden = !showPos; }
-    else if (m.action === 'story') { setStoryAt(m.value); saver.now(); dropStoryParam(); location.reload(); } // 物語の時（開発者メニュー）
+    else if (m.action === 'story') { if (setStoryAt(m.value)) record.store['sr-dev-story-note'] = String(m.value); saver.now(); dropStoryParam(); location.reload(); } // 物語の時（開発者メニュー）
     else if (m.action === 'reset') { for (const k of Object.keys(record.store)) delete record.store[k]; for (const k of Object.keys(record.flags)) delete record.flags[k]; record.store['sr-dev-fresh'] = '1'; saver.now(); location.reload(); }
   };
   // 仲間に入っている人（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」：物語の序盤はナハトとヴォルトの2人。フレア・セレナ・リヒトは旗 join.<id> が立つと仲間に入る）。

@@ -3,6 +3,8 @@
 // 謎を解いた旗（mys.norn-elze.solved）が残り、屋台のオットーが追跡の場面（story.norn.6c-7）を話していた。
 
 export const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth', 'chase', 'ended'];
+/** 開発者メニューの札と同じ呼び名（読み直した後の知らせに使う） */
+export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', chase: '追いかける', ended: '終わったあと' };
 
 /** 区切りより後で立つ旗（どの場面で立つかは data の set から。区切りの番号より前に戻したら消す） */
 const LATER = [
