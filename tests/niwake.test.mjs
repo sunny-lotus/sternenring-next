@@ -113,3 +113,10 @@ test('むずかしさのボタンの下に、そのむずかしさのいちば�
     assert.ok(src.includes("const bestOf = (k) => { try { return Number(store?.getItem(BEST_KEY + (k === 'normal' ? '' : '-' + k)) || 0) || 0; }") && src.includes('${bestOf(k) ? `<small>${bestOf(k)}</small>` : \'\'}'), f);
   }
 });
+
+test('はじめの頁：いちばんの記録は、むずかしさのボタンの下にだけ出す（説明の行にはくり返さない）', () => {
+  for (const f of ['../src/ui/kushiyaki.js', '../src/ui/niwake.js']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.ok(!src.includes('いちばんの記録 <b>${best()}</b> 点'), f);
+  }
+});
