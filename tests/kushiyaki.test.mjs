@@ -280,3 +280,8 @@ test('屋台：スマホ横では、注文の札の下にエルゼの吹き出�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('@media (max-height: 460px) { #kushi .kb-custs { padding-bottom: 26px; } }'));
 });
+
+test('屋台の結果の頁（スマホ横）：上の小さい見出しを消して、画面に収める', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('@media (max-height: 460px) { #kushi .kb-card:has(.kb-ladder) .kb-chap { display: none; }'));
+});

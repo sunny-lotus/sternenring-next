@@ -95,3 +95,8 @@ test('結果の頁：次の段まで あと何点かを線で見せる（いち�
   const ks = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
   assert.ok(ks.includes("nextBar(nextRank(score, [2700, 5200], ['一人前', '屋台の名人']), 'kb-next')"));
 });
+
+test('次の段までの線は、左からのびる（動きをおさえる設定では止まる）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('@keyframes next-fill {') && html.includes('body.calm #niwake .nw-next .bar i, body.calm #kushi .kb-next .bar i { animation: none; }'));
+});
