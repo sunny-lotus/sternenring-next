@@ -79,7 +79,7 @@ test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめ�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('<img class="vnfig" alt="" hidden>') && /#novel \.vnfig \{[^}]*image-rendering: auto;/.test(html), 'なめらかに拡大（ドットにしない）');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(main.includes("if (vnOn && typeof l?.fig === 'string') setFig(l.fig);") && main.includes("novel.classList.remove('trio'); setFig('');"));
+  assert.ok(main.includes("if (vnOn && typeof l?.fig === 'string' && !leaving) setFig(l.fig);") && main.includes("novel.classList.remove('trio'); setFig('');"));
 });
 
 test('ノベルの形：キャラをアップに・動き（左右から入る・話しはじめにはずむ・驚くと大きく・息）。動き：少なくでは止める（サニー「もう少しキャラをアップにするのと、動きをつけて欲しい」）', () => {
@@ -319,4 +319,11 @@ test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光�
 test('会話を読みこむ時、figFx（まん中の絵の動き）も行に渡す', () => {
   const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
   assert.ok(ls.some((l) => l.figFx === 'still') && ls.some((l) => l.figFx === 'lunge'));
+});
+
+test('救助の場面：星獣が走り去る行（絵を消す行）で、右へ走り去る動きを見せてから消す', () => {
+  const L5 = D.lines['story.norn.5'].lines, last = L5.at(-1);
+  assert.equal(last.fig, ''); assert.equal(last.figFx, 'leave');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden;") && m.includes('figLeaveT = setTimeout('));
 });

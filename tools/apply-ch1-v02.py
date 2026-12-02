@@ -996,7 +996,7 @@ print('parcel fig ok')
 
 # ---- 星獣の絵の動き（2026-12-02 Claude。字の動きに合わせる。新しい絵は足さない） ----
 _dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D = json.load(open(_dp, encoding='utf-8'))
-_FX = {'星獣がナハトを見た。飛びかかろうとした姿勢のまま、ぴたりと止まる。': 'still', '次の瞬間、星獣が爪を振り下ろした。ナハトは刀で受け流し、荷車から遠ざかる。星獣がその後を追う。': 'lunge'}
+_FX = {'ナハトは星獣から距離を取り、ヴォルトと通りを離れる。星獣は人のいない方へ走り去った。': 'leave', '星獣がナハトを見た。飛びかかろうとした姿勢のまま、ぴたりと止まる。': 'still', '次の瞬間、星獣が爪を振り下ろした。ナハトは刀で受け流し、荷車から遠ざかる。星獣がその後を追う。': 'lunge'}
 _L5 = _D['lines']['story.norn.5']['lines']
 for _l in _L5:
     if isinstance(_l, dict) and _l.get('text') in _FX: _l['figFx'] = _FX[_l['text']]

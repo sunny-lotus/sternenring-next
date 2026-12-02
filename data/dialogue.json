@@ -6972,7 +6972,8 @@
           "fig": "",
           "set": {
             "story.norn.saved": true
-          }
+          },
+          "figFx": "leave"
         }
       ]
     },

@@ -463,7 +463,7 @@ async function boot() {
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
      町で人や星獣が動く行（act）も絵のまま（2026-12-01 サニー「3までは星獣の動きとかは別にいらない」。動きは裏の町で進むだけ） */
   const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg')), vnFig = /** @type {HTMLImageElement} */ (novel.querySelector('.vnfig'));
-  const setFig = (/** @type {string} */ src) => { vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) vnFig.src = src; }; /* まん中の絵（行の fig。星獣など） */
+  const setFig = (/** @type {string} */ src) => { clearTimeout(figLeaveT); vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) { vnFig.src = src; vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave'); } }; /** 走り去る動きのあとで絵を消す時計 @type {any} */ let figLeaveT = 0; /* まん中の絵（行の fig。星獣など） */
   let vnOn = false, vnSpk = ''; /* vnSpk：いま話している人（話す人が変わったら、はずむ） */
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
@@ -497,8 +497,9 @@ async function boot() {
   const closeNovel = () => { npcOn = ''; npcSeat.classList.add('empty'); novel.classList.remove('trio'); setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
-    if (vnOn && typeof l?.fig === 'string') setFig(l.fig);
-    if (vnOn) { const fx = /** @type {any} */ (l)?.figFx; if (fx || /** @type {any} */ (l)?.fig === '') vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave'); if (fx) { void vnFig.offsetWidth; vnFig.classList.add('fx-' + fx); } } /* 動きは、次の動きの行か絵を消す行まで続く（止まった星獣は、ナハトの「……なんだ？」のあいだも光ったまま） */ /* まん中の絵の動き（figFx：still＝ぴたりと止まる／lunge＝飛びかかる／leave＝走り去る。2026-12-02 救助の場面を、字だけでなく絵の動きでも） */
+    const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden; /* 絵を消す行に leave があれば、走り去る動きを見せてから消す */
+    if (vnOn && typeof l?.fig === 'string' && !leaving) setFig(l.fig);
+    if (vnOn) { const fx = /** @type {any} */ (l)?.figFx; if (fx || (/** @type {any} */ (l)?.fig === '' && !leaving)) vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave'); if (fx) { void vnFig.offsetWidth; vnFig.classList.add('fx-' + fx); } if (leaving) { clearTimeout(figLeaveT); figLeaveT = setTimeout(() => { vnFig.hidden = true; vnFig.classList.remove('fx-leave'); }, 1100); } } /* 動きは、次の動きの行か絵を消す行まで続く（止まった星獣は、ナハトの「……なんだ？」のあいだも光ったまま） */ /* まん中の絵の動き（figFx：still＝ぴたりと止まる／lunge＝飛びかかる／leave＝走り去る。2026-12-02 救助の場面を、字だけでなく絵の動きでも） */
     const prevSpk = vnSpk; if (vnOn) vnSpk = l?.actor || ''; /* 地の文やほかの人の行をはさんだら、また話す時にはずむ */
     if (vnOn) { /* 町の人：話す行でまん中の席に出て明るく、ほかの行では暗く残る。別の町の人が話したら入れかわる */
       const a = l?.actor, p = a && !seatOf[a] ? portraitOf(a) : null;
