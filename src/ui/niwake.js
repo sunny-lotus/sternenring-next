@@ -46,7 +46,7 @@ export function crateScore(kind, combo, quick) {
   const base = kind === 'heavy' ? 250 : kind === 'rush' && quick ? 200 : 100;
   return Math.round(base * (1 + 0.1 * Math.min(5, Math.max(0, combo - 1))));
 }
-/** 結果の格。目安は tools/sim-niwake.mjs（1回押すのに 1.2秒で約6400点、0.9秒で約8900点、0.55秒で約15600点） @param {number} score */
+/** 結果の格。目安の点は、どのむずかしさでも同じ（サニー 2026-12-02「このままでいい」：むずかしいほど高い点をねらえる）。目安は tools/sim-niwake.mjs（1回押すのに 1.2秒で約6400点、0.9秒で約8900点、0.55秒で約15600点） @param {number} score */
 export const rankOf = (score) => (score >= 14000 ? '荷分けの名人' : score >= 8000 ? '一人前' : '見習い');
 export const tierOf = (/** @type {number} */ score) => (score >= 14000 ? 3 : score >= 8000 ? 2 : 1);
 /**
