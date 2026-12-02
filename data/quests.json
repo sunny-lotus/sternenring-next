@@ -43,7 +43,11 @@
         "flag": "story.norn.chase",
         "goal": "推理の手帳で考えて、オットーに知らせる",
         "done": "エルゼは人質に。オットーに追跡を託された。",
-        "status": "provisional"
+        "status": "provisional",
+        "after": {
+          "flag": "mys.norn-elze.solved",
+          "goal": "オットーに知らせる"
+        }
       },
       {
         "flag": "story.erde.road",

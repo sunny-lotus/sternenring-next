@@ -36,13 +36,12 @@ export function storyNow(/** @type {Record<string, any>} */ flags) {
 export function setStoryAt(flags, at) {
   if (at === 'solved') { // 「謎を解いた」：布を見つけたところまでの手掛かりをみなそろえ、謎を解いた（オットーに話すと追跡が始まる所。2026-12-02 確かめ用）
     setStoryAt(flags, 'cloth');
-    for (const [f, st] of Object.entries(FLAG_STEP)) if (STORY_STEPS.indexOf(st) <= STORY_STEPS.indexOf('cloth')) flags[f] = true;
     flags['mys.norn-elze.solved'] = true; return true;
   }
   const k = at === 'before' ? -1 : STORY_STEPS.indexOf(at);
   if (k < -1 || (k === -1 && at !== 'before')) return false;
   STORY_STEPS.forEach((s, i) => { if (i <= k) flags['story.norn.' + s] = true; else delete flags['story.norn.' + s]; });
   for (const l of LATER) if (k < STORY_STEPS.indexOf(l.before)) for (const f of Object.keys(flags)) if (l.re.test(f)) delete flags[f];
-  for (const [f, st] of Object.entries(FLAG_STEP)) if (k < STORY_STEPS.indexOf(st)) delete flags[f];
+  for (const [f, st] of Object.entries(FLAG_STEP)) if (k < STORY_STEPS.indexOf(st)) delete flags[f]; else flags[f] = true; // その時までに立つ旗はそろえる（先へ飛んだ時、手記が「1／3」のままにならないように）
   return true;
 }

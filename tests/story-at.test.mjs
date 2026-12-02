@@ -76,3 +76,17 @@ test('「謎を解いた」（布の後・追跡の前）：手掛かりがそ�
   setStoryAt(f, 'cloth'); assert.ok(!f['mys.norn-elze.solved'] && f['mys.norn-elze.clue.tray']); assert.equal(storyNow(f), 'cloth');
   const g = done(); setStoryAt(g, 'solved'); assert.ok(!g['story.erde.road'] && !g['story.norn.chase']);
 });
+
+test('謎が解けた後の手記の目当ては「オットーに知らせる」（「推理の手帳で考えて」は出さない）', async () => {
+  const { questList } = await import('../src/core/quests.js');
+  const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
+  const goal = (f) => questList(f, q, [], []).find((e) => e.kind === 'main').goal;
+  const f = {}; setStoryAt(f, 'cloth'); assert.equal(goal(f), '推理の手帳で考えて、オットーに知らせる');
+  setStoryAt(f, 'solved'); assert.equal(goal(f), 'オットーに知らせる');
+  setStoryAt(f, 'chase'); assert.notEqual(goal(f), 'オットーに知らせる');
+});
+
+test('先へ飛んだ時は、その時までの手掛かりがそろう（手記が「1／3」のままにならない）', () => {
+  const f = {}; setStoryAt(f, 'cloth');
+  assert.ok(f['mys.norn-elze.open'] && f['mys.norn-elze.clue.witness'] && f['story.norn.merchant'] && f['mys.norn-elze.clue.tray'] && !f['mys.norn-elze.solved'] && !f['story.norn.gate']);
+});

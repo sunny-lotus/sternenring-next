@@ -1024,3 +1024,11 @@ _mp = os.path.join(ROOT, 'data', 'mysteries.json'); _M2 = json.load(open(_mp, en
 _MC = next(c for c in _M2['cases'] if c['id'] == 'norn-elze'); _MC['images'] = {'look': 'assets/books/norn-elze/parcel.webp'}
 open(_mp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_M2, ensure_ascii=False, indent=2) + '\n')
 print('notebook image ok')
+
+# ---- 手記のメイン：謎が解けた後の目当て（2026-12-02）。「推理の手帳で考えて、オットーに知らせる」の段で、解けた後も「考えて」と出ていた。
+# 解けたら同じ文の後半「オットーに知らせる」だけにする（新しい言葉は足さない。after：その旗が立ったら goal の代わりに出す） ----
+_qp = os.path.join(ROOT, 'data', 'quests.json'); _Q3 = json.load(open(_qp, encoding='utf-8'))
+for _s in _Q3['main']['steps']:
+    if _s['flag'] == 'story.norn.chase' and _s['goal'] == '推理の手帳で考えて、オットーに知らせる': _s['after'] = {'flag': 'mys.norn-elze.solved', 'goal': 'オットーに知らせる'}
+open(_qp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_Q3, ensure_ascii=False, indent=2) + '\n')
+print('quest after ok')

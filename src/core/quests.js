@@ -13,12 +13,12 @@ import { bookState } from './book-puzzle.js';
  * @param {{ flag: string, all?: string[] }} s @param {Record<string, any>} flags
  */
 export const stepDone = (s, flags) => (s.all ? s.all.every((k) => !!flags[k]) : !!flags[s.flag]);
-/** 一段の目当ての文（all のある段は「（2／3）」のように、そろった数を添える） @param {{ flag: string, goal: string, all?: string[] }} s @param {Record<string, any>} flags */
-export const stepGoal = (s, flags) => (s.all ? `${s.goal}（${s.all.filter((k) => !!flags[k]).length}／${s.all.length}）` : s.goal);
+/** 一段の目当ての文（all のある段は「（2／3）」のように、そろった数を添える。after の旗が立ったら、after の文（謎が解けた後など。2026-12-02）） @param {{ flag: string, goal: string, all?: string[], after?: { flag: string, goal: string } }} s @param {Record<string, any>} flags */
+export const stepGoal = (s, flags) => (s.after && flags[s.after.flag] ? s.after.goal : s.all ? `${s.goal}（${s.all.filter((k) => !!flags[k]).length}／${s.all.length}）` : s.goal);
 
 /**
  * @param {Record<string, any>} flags
- * @param {{ main?: { id: string, title: string, end?: string, steps: { flag: string, goal: string, done: string, all?: string[] }[] } }} data data/quests.json
+ * @param {{ main?: { id: string, title: string, end?: string, steps: { flag: string, goal: string, done: string, all?: string[], after?: { flag: string, goal: string } }[] } }} data data/quests.json
  * @param {any[]} cases data/mysteries.json の cases
  * @param {any[]} books data/books.json の books
  * @returns {QuestEntry[]}
