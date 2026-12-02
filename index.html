@@ -459,6 +459,7 @@
   /* いちばん最後に置く（前の padding の書き方に上書きされないように） */
   #bookpz, #kushi, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); box-sizing: border-box; }
   #msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  #battle-overlay { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); box-sizing: border-box; } /* メニュー・戦いのページ（重ねて開く）も切り欠きをよける。中のページでは切り欠きの大きさが分からないので、外の枠でよける。よけた所は黒 */
 </style>
 <script>
 // データ（JSON）も、プログラムが届くのを待たずに、ここで読みはじめる。src/data.js・src/main.js が SR_PRE.take で受け取る（1回だけ。受け取らなければふつうに読む）

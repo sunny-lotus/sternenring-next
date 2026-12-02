@@ -375,3 +375,9 @@ test('iPhone を横にした時、左右の切り欠きに本・ミニゲーム�
   assert.ok(html.includes('#bookpz, #kushi, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));'));
   assert.ok(html.includes('#msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }'));
 });
+
+test('メニュー・戦いのページの枠も、左右の切り欠きをよける', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#battle-overlay { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); box-sizing: border-box; }'));
+  assert.ok(html.indexOf('#battle-overlay { padding-left: env(safe-area-inset-left)') > html.indexOf('#battle-overlay { position: fixed; inset: 0;'), '前の決まりより後ろ');
+});
