@@ -2287,7 +2287,7 @@ export function createThreeStage(canvasEl, assets) {
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
     const glow = g.createRadialGradient(64, 64, 6, 64, 64, 62); glow.addColorStop(0, glowC); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const im = new Image(); im.onload = () => { g.drawImage(im, 10, 10, 108, 108); t.needsUpdate = true; }; im.src = src;
+    const im = new Image(); im.onload = () => { /* 濃い影の縁どり：明るい宿の前・屋台の灯りの前でも羽根ペンの形が分かるように（2026-12-02。前は淡くて背景にとけ、オットーの印が見えなかった） */ g.save(); g.shadowColor = 'rgba(20,10,0,.9)'; g.shadowBlur = 6; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) { g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.drawImage(im, 10, 10, 108, 108); } g.restore(); g.drawImage(im, 10, 10, 108, 108); t.needsUpdate = true; }; im.src = src;
     return t;
   };
   const markTexMain = quillTex('assets/ui/menu/quest_quill_main.webp', 'rgba(255,214,120,.6)'); // 金：メインクエスト
@@ -2319,7 +2319,7 @@ export function createThreeStage(canvasEl, assets) {
     const want = new Set(list.map((m) => m.id));
     for (const m of list) {
       if (markObjs.has(m.id)) continue;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : .8, m.shop ? .62 : .8, 1);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
       sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28 });
     }
