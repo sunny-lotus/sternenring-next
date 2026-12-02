@@ -17,7 +17,7 @@ export function createYatai({ onDone, sound }) {
   /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内・渡した数を、書きかわるたびに読む。box は描くたびに作り直すので、外に一つ置く（2026-12-03） */
   const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let ended = false, shake = '', popWrap = false;
+  let ended = false, shake = '', popWrap = false, whyT = 0;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const icons = (/** @type {{sauce:number,salt:number}} */ o) => [...Array(o.sauce)].map(() => '<i class="chip sauce">タレ</i>').join('') + [...Array(o.salt)].map(() => '<i class="chip salt">塩</i>').join(''); /* 一本ずつの札（タレ＝茶・塩＝白）。味の絵 flavor_*.webp は小さな粒の絵で、札には向かなかった */
@@ -65,6 +65,7 @@ export function createYatai({ onDone, sound }) {
     if (r && k === 'wrap') popWrap = true; /* 巻けた時、串が順にぽんとはねる（2026-12-03） */
     draw();
     if (r && k === 'serve') thanks(who);
+    if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す（2026-12-03。前は次に押すまで残った） */
   }
   /** 渡せた時：受け取ったお客さんが、音符の吹き出しを出して左へ去る（0.9秒。言葉は足さない。2026-12-02） @param {string} who */
   function thanks(who) {
