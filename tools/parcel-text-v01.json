@@ -1,0 +1,138 @@
+{
+  "id": "STORY-CH1-PARCEL-20261202",
+  "version": 1,
+  "status": "シナリオ室担当採用・美術制作に使用可・ゲーム未反映",
+  "authorDecision": "手がかりの盆を届け物の包みにする。日常の盆は残す。",
+  "roomDecision": "生成りの布の一辺に赤茶の平行二本線。上で布の端を結んだ小さな包み。中身と届け先は定めない。",
+  "art": {
+    "cloth": "温かい生成りの織布。古び過ぎず普段使いの柔らかさ。",
+    "pattern": "布の一辺に沿った赤茶の平行二本線。線間は線幅と同じ程度。小さく表示しても二本と分かる太さにし、左右の線を重ねない。",
+    "shape": "両腕で無理なく抱えられる、小さく低い四角形の包み。中身の輪郭は出さない。",
+    "knot": "布の端を上面の中央で一つに結ぶ。結び方は補助特徴で、特別な秘密の結び・唯一の結びではない。",
+    "visibility": "二本線は包んだ状態の正面から上面へ見える位置に出す。持つ絵・落ちた絵・確認する絵で同じ布柄と結びを保つ。落ちた状態でも開かず、底面だけを向けない。",
+    "exclusions": [
+      "店名・文字・正式紋章・星や円の共通シンボルなし",
+      "持ち手・肩ひも・持ち手の白い布なし。盗まれた荷袋と別物",
+      "包みの中身を見せない",
+      "血・破損・新しい痕跡なし"
+    ],
+    "meaning": "オットーが普段使う布の柄と、自分がエルゼに持たせた記憶で認める。布柄だけで世界に一つの物と証明する仕掛けにしない。"
+  },
+  "patches": [
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.4",
+      "index": 1,
+      "field": "value",
+      "expected": "四人の食事が終わり、エルゼが届け物の包みを抱えて、通りへ出ていく。",
+      "replacement": "四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.4",
+      "index": 2,
+      "field": "text",
+      "expected": "片づけてくるね",
+      "replacement": "頼まれてた届け物、行ってくるね",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。 次のオットー「ああ、頼む」の直後に地の文「エルゼは包みを抱えて、通りへ出ていった。」を追加。悲鳴より前。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.6c-cloth",
+      "index": 0,
+      "field": "text",
+      "expected": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
+      "replacement": "路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.3-alley",
+      "index": 5,
+      "field": "text",
+      "expected": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
+      "replacement": "路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.3-book",
+      "index": 0,
+      "field": "text",
+      "expected": "路地に、布の包みが落ちている。ナハトが拾い上げる。",
+      "replacement": "路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.6c-tray",
+      "index": 1,
+      "field": "text",
+      "expected": "……うちの包みだ。エルゼに持たせたやつだ",
+      "replacement": "この二本線、うちの布だ。エルゼに持たせた包みだ",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "story.norn.3-book",
+      "index": 2,
+      "field": "text",
+      "expected": "……うちの包みだ。エルゼに持たせたやつだ",
+      "replacement": "この二本線、うちの布だ。エルゼに持たせた包みだ",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/dialogue.json",
+      "key": "mystery.norn-elze.wrong-inn",
+      "index": 0,
+      "field": "text",
+      "expected": "騎士に会ったあと、男は包みの人をどうした？",
+      "replacement": "騎士に会ったあと、男は包みを抱えた人をどうした？",
+      "preserve": "who/actor/face/act/go/setなど本文以外を保持。旧値が異なれば自動上書きしない。"
+    },
+    {
+      "file": "data/quests.json",
+      "key": "main.steps[flag=mys.norn-elze.clue.tray].goal",
+      "expected": "話を聞き、包みの持ち主を確かめる",
+      "replacement": "話を聞き、拾った包みを確かめる"
+    },
+    {
+      "file": "data/quests.json",
+      "key": "main.steps[flag=mys.norn-elze.clue.tray].done",
+      "expected": "ルッツとヘルガの話を聞き、包みはエルゼの物と分かった。",
+      "replacement": "二人の話を聞き、包みはエルゼが持ち出した物と分かった。"
+    },
+    {
+      "file": "data/mysteries.json",
+      "key": "cases[id=norn-elze].clues[id=tray].text",
+      "expected": "路地に落ちていた布の包み。オットーが「うちの包みだ。エルゼに持たせたやつだ」と確かめた。",
+      "replacement": "赤茶の二本線が入った布の包み。オットーが、エルゼに持たせた届け物だと確かめた。"
+    }
+  ],
+  "keep": [
+    "story.norn.4のオットー「ああ、頼む」",
+    "story.norn.6aの「届け物に出たきりだ」",
+    "books.norn-elze.openingの届け物表現",
+    "ヘルガの包みを抱えた人という証言。柄を見たという新証言は足さない",
+    "mystery.norn-elze.endingの持っていたのはエルゼという照合",
+    "story.norn.1-3の日常の空の盆／story.norn.8の使い終えた盆",
+    "屋台ミニゲームの客に渡す包み。食事の配膳作業と届け物は同じ個体ではない",
+    "既存キーtray/clothと取得条件・推理の答えは改名しない"
+  ],
+  "miniGame": "接客用の小包と本件の布包みは別物。既存ミニゲームの動作・言葉・報酬は今回変更しない。今回の赤茶二本線の特別な見せ方は手がかりとなる届け物の絵に必要。店の全包みに一括適用する指示ではない。",
+  "ending": "日常の盆を残す。結末に再び包みを渡す変更をしない。届け物の再開や中身の回収完了を新設しない。",
+  "unresolved": [
+    "包みの中身",
+    "届け先の具体人物・名称・場所・距離",
+    "新たな店の正式紋章や店史は設定しない"
+  ],
+  "implementation": "生成元tools/apply-ch1-v02.py TSUTSUMIの最終上書きと生成済みデータをClaude側で整合。救助と手記の別差分と併用。",
+  "verification": {
+    "published": false,
+    "readOnlyGame": true,
+    "runtimeChecked": false,
+    "testsRun": false,
+    "root": "C:/Users/takhy/OneDrive/創作活動/シュテルネンリング/STERNENRING_Codex/STERNENRING_RPG_NEXT"
+  }
+}

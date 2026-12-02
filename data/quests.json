@@ -35,8 +35,8 @@
           "story.norn.witness",
           "mys.norn-elze.clue.tray"
         ],
-        "goal": "話を聞き、包みの持ち主を確かめる",
-        "done": "ルッツとヘルガの話を聞き、包みはエルゼの物と分かった。",
+        "goal": "話を聞き、拾った包みを確かめる",
+        "done": "二人の話を聞き、包みはエルゼが持ち出した物と分かった。",
         "status": "provisional"
       },
       {

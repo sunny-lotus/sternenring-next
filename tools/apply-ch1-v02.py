@@ -886,3 +886,40 @@ for _rel in ('data/dialogue.json', 'data/mysteries.json', 'data/quests.json', 'd
     _fp = os.path.join(ROOT, *_rel.split('/')); _doc = json.load(open(_fp, encoding='utf-8')); _new = _tsutsumi(_doc)
     if _new != _doc: _n += 1; open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_new, ensure_ascii=False, indent=2) + '\n')
 print('tsutsumi files changed', _n)
+
+
+# ---- シナリオ室の包みの文（2026-12-02 scenario/第1章_届け物の包み_文差分_v01。tools/parcel-text-v01.json に写した） ----
+# 上の TSUTSUMI で作った仮の文を、シナリオ室の文に置きかえる。旧い文（expected）が今の文と同じ時だけ置きかえる（ちがえば上書きしない）。
+# 見た目の決まり：生成りの布の一辺に赤茶の平行二本線、布の端を上で結んだ小さな四角い包み（美術室もこれで描く）。
+_P = json.load(open(os.path.join(ROOT, 'tools', 'parcel-text-v01.json'), encoding='utf-8'))
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D = json.load(open(_dp, encoding='utf-8'))
+_qp = os.path.join(ROOT, 'data', 'quests.json'); _Q = json.load(open(_qp, encoding='utf-8'))
+_mp = os.path.join(ROOT, 'data', 'mysteries.json'); _M = json.load(open(_mp, encoding='utf-8'))
+_ok = _skip = 0
+for pt in _P['patches']:
+    f, key, exp, new = pt['file'], pt['key'], pt['expected'], pt['replacement']
+    if f == 'data/dialogue.json':
+        L = _D['lines'][key]['lines']; i = pt['index']; cur = L[i]
+        val = cur if isinstance(cur, str) else cur.get('text')
+        if val == new: _ok += 1; continue
+        if val != exp: print('  包みの文：旧い文が合わない', key, i); _skip += 1; continue
+        if isinstance(cur, str): L[i] = new
+        else: cur['text'] = new
+        _ok += 1
+    elif f == 'data/quests.json':
+        field = key.rsplit('.', 1)[1]; step = next(x for x in _Q['main']['steps'] if x.get('flag') == 'mys.norn-elze.clue.tray')
+        if step.get(field) == new: _ok += 1
+        elif step.get(field) == exp: step[field] = new; _ok += 1
+        else: print('  包みの文：旧い文が合わない', key); _skip += 1
+    elif f == 'data/mysteries.json':
+        c = next(x for x in _M['cases'] if x['id'] == 'norn-elze'); cl = next(x for x in c['clues'] if x['id'] == 'tray')
+        if cl.get('text') == new: _ok += 1
+        elif cl.get('text') == exp: cl['text'] = new; _ok += 1
+        else: print('  包みの文：旧い文が合わない', key); _skip += 1
+# オットー「ああ、頼む」のすぐあとに、地の文を1行足す（悲鳴より前）
+_L4 = _D['lines']['story.norn.4']['lines']; _go = 'エルゼは包みを抱えて、通りへ出ていった。'
+if not any((l if isinstance(l, str) else l.get('text')) == _go for l in _L4):
+    _i = next(i for i, l in enumerate(_L4) if isinstance(l, dict) and l.get('who') == 'オットー' and l.get('text') == 'ああ、頼む')
+    _L4.insert(_i + 1, _go)
+for _fp, _doc in ((_dp, _D), (_qp, _Q), (_mp, _M)): open(_fp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_doc, ensure_ascii=False, indent=2) + '\n')
+print('parcel text ok', _ok, 'skip', _skip)
