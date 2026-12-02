@@ -14,6 +14,8 @@ const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regul
 export function createYatai({ onDone, sound }) {
   const box = document.createElement('div'); box.id = 'yatai'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '屋台の手伝い');
   document.body.append(box);
+  /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内・渡した数を、書きかわるたびに読む。box は描くたびに作り直すので、外に一つ置く（2026-12-03） */
+  const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
   let ended = false, shake = '', popWrap = false;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
@@ -21,6 +23,7 @@ export function createYatai({ onDone, sound }) {
   const icons = (/** @type {{sauce:number,salt:number}} */ o) => [...Array(o.sauce)].map(() => '<i class="chip sauce">タレ</i>').join('') + [...Array(o.salt)].map(() => '<i class="chip salt">塩</i>').join(''); /* 一本ずつの札（タレ＝茶・塩＝白）。味の絵 flavor_*.webp は小さな粒の絵で、札には向かなかった */
 
   function draw() {
+    { const o0 = front(S), t = S.msg || (ended ? '全部渡せた' : guide(S)) || (o0 ? '注文は' + orderText(o0) : ''); if (live.textContent !== t) live.textContent = t; }
     const o = front(S), c = handCount(S), g = guide(S);
     const queue = S.orders.slice(S.at, S.at + 2).map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `${S.at === 0 && q.salt === 1 && !q.sauce ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}${S.wrapped && popWrap ? ' pop' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}stall_skewer_${k.flavor || 'plain'}_${S.wrapped ? 'paper' : 'no_paper'}.webp" alt="">${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
@@ -86,6 +89,6 @@ export function createYatai({ onDone, sound }) {
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length && !S.wrapped) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (e.key === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
   function open() { S = newStall(); ended = false; shake = ''; box.hidden = false; draw(); }
-  function close() { box.hidden = true; onDone(); }
+  function close() { box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };
 }
