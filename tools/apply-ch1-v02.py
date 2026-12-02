@@ -1078,3 +1078,22 @@ for _l in _D6['lines']['story.norn.1-3']['lines']:
     if isinstance(_l, dict) and _l.get('mini') == 'kushiyaki': _l['mini'] = 'yatai'; _l['text'] = '（屋台の手伝い）'
 open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D6, ensure_ascii=False, indent=2) + '\n')
 print('yatai mini ok')
+
+# ---- シナリオ室の屋台の差分（2026-12-02 STORY-STALL-SEASONING-20261202 rev2。scenario/屋台の味付けと終了接続_文差分_v01 → tools/stall-seasoning-v01.json）：
+# 作者の直接指示「つつむのがナハトわたすのはエルゼ」「仕上げ方を教えるねのあとにミニゲーム」。本編の配膳見本と仮の一文を外し、ミニゲーム後の旧3行も外す。
+# expected（旧の文）と合う時だけ置きかえ・外す（index だけでは消さない） ----
+_SP = json.load(open(os.path.join(ROOT, 'tools', 'stall-seasoning-v01.json'), encoding='utf-8'))
+_dp = os.path.join(ROOT, 'data', 'dialogue.json'); _D7 = json.load(open(_dp, encoding='utf-8'))
+_T = lambda l: l if isinstance(l, str) else l.get('text')
+for _pt in _SP['patches']:
+    _L = _D7['lines'][_pt['key']]['lines']; _op = _pt.get('operation')
+    if 'replacementText' in _pt:
+        _hit = [l for l in _L if isinstance(l, dict) and l.get('text') == _pt['expected']['text']]
+        if _hit: _hit[0]['text'] = _pt['replacementText']
+        elif not any(isinstance(l, dict) and l.get('text') == _pt['replacementText'] for l in _L): print('  屋台の差分：旧い文が合わない', _pt['expected']['text'])
+    elif _op in ('remove', 'propose-remove'):
+        _want = [_T(x) for x in _pt['expected']]
+        for _i in range(len(_L) - len(_want) + 1):
+            if [_T(l) for l in _L[_i:_i + len(_want)]] == _want: del _L[_i:_i + len(_want)]; break
+open(_dp, 'w', encoding='utf-8', newline='\n').write(json.dumps(_D7, ensure_ascii=False, indent=2) + '\n')
+print('stall seasoning ok')

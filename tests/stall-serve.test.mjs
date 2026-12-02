@@ -45,12 +45,12 @@ test('味がまだの串があると巻けない。選ばずに味を押すと�
 
 test('6注文を順に渡すと終わる。見本の3注文はエルゼが次の手を案内し、後半は案内しない', () => {
   const s = newStall();
-  const first = guide(s); assert.match(first, /串を取る/);
+  assert.equal(guide(s), '注文の本数を取って、タレか塩を付けてね。'); /* シナリオ室の初回案内（2026-12-02） */
   for (let n = 0; n < STORY_ORDERS.length; n++) {
     const o = front(s);
     for (let i = 0; i < o.sauce + o.salt; i++) take(s);
     s.hand.forEach((k, i) => { select(s, i); flavor(s, i < o.sauce ? 'sauce' : 'salt'); });
-    if (n < GUIDED) assert.match(guide(s), /紙を巻いて/); else assert.equal(guide(s), '');
+    if (n < GUIDED) assert.equal(guide(s), '持ち手に紙を巻いたら、私に渡して。お客さんには私が渡すから。'); else assert.equal(guide(s), '');
     assert.ok(wrap(s)); assert.ok(serve(s));
   }
   assert.equal(s.done, true); assert.equal(s.served, 6); assert.equal(s.mistakes, 0);

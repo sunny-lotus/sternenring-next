@@ -1,0 +1,159 @@
+{
+  "id": "STORY-STALL-SEASONING-20261202",
+  "date": "2026-12-02",
+  "status": "最新作者指示による差分納品・ゲーム未編集",
+  "supersedes": "依頼の紙巻きエルゼは、本シナリオ室の作者直接変更より前の前提。",
+  "roles": {
+    "nacht": [
+      "本数を取る",
+      "タレ／塩",
+      "紙巻き",
+      "エルゼへ渡す"
+    ],
+    "elze": [
+      "注文確認",
+      "客へ先着順に渡す"
+    ],
+    "volt": "ナハトより社交的。具体操作担当は今回新設しない"
+  },
+  "patches": [
+    {
+      "expected": {
+        "who": "オットー",
+        "actor": "otto",
+        "face": "normal",
+        "text": "兄さんたち、客に串を渡すのを手伝ってくれないか？　手間賃は出す"
+      },
+      "key": "story.norn.1-3",
+      "replacementText": "兄さんたち、仕上げを手伝ってくれないか？　手間賃は出す",
+      "index": 33
+    },
+    {
+      "expected": {
+        "who": "エルゼ",
+        "actor": "elze",
+        "face": "normal",
+        "text": "じゃあ、こっちへ来て。渡す分は私が教えるね"
+      },
+      "key": "story.norn.1-3",
+      "replacementText": "じゃあ、こっちへ来て。仕上げ方を教えるね",
+      "index": 37
+    },
+    {
+      "reason": "作者が仕上げ方を教えるねの直後にミニゲームと指定。説明はゲーム内。",
+      "expected": [
+        "エルゼは紙を巻いた串を三本そろえ、ナハトへ差し出した。",
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "この三本は、そちらのお客さんにお願い"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "はい、お待たせ。熱いから気をつけて"
+        },
+        {
+          "who": "客",
+          "text": "ありがと。待ってる間に、腹ぺこになっちまったよ"
+        },
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "そんな感じ。次のお客さんもお願いね"
+        },
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "次からは、注文を聞いてタレか塩を付けてね。紙は私が巻くから",
+          "provisional": "Claude の仮：味付けの担当（2026-12-02。シナリオ室の文が来たら置きかえる）"
+        }
+      ],
+      "key": "story.norn.1-3",
+      "indices": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43
+      ],
+      "operation": "remove"
+    },
+    {
+      "expected": {
+        "text": "（屋台の手伝い）",
+        "mini": "yatai"
+      },
+      "key": "story.norn.1-3",
+      "operation": "preserve-mini-yatai",
+      "index": 44
+    },
+    {
+      "reason": "6注文完了後の追加注文・焼き上がり催促と整合しない。新しい後日展開や食事は作らず接続だけ。",
+      "expected": [
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "次は三本だ"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "smile",
+          "text": "人気店だな"
+        },
+        {
+          "who": "オットー",
+          "text": "感想はあとだ。ほら、焼けたぞ！",
+          "actor": "otto",
+          "face": "normal"
+        }
+      ],
+      "key": "story.norn.1-3",
+      "indices": [
+        45,
+        46,
+        47
+      ],
+      "operation": "propose-remove"
+    }
+  ],
+  "tutorial": {
+    "mainStoryThreeSkewers": "混雑の声として維持。味指定や接客見本は本編に追加しない",
+    "mixed": "タレ二本、塩一本",
+    "placement": "mini:yatai 初回操作案内。既存キーは技術担当が確認",
+    "lines": [
+      "注文の本数を取って、タレか塩を付けてね。",
+      "持ち手に紙を巻いたら、私に渡して。お客さんには私が渡すから。"
+    ],
+    "first": "塩を一本、お願い"
+  },
+  "preserve": [
+    "既存mini接続",
+    "先着順",
+    "注文表示",
+    "既存の人物・旗・報酬額"
+  ],
+  "authorUpdates": [
+    "普段は通り沿いの小さな串焼き屋、祭りは店先に焼き台を広げる",
+    "ヴォルトが社交的で二人を紹介する",
+    "手間賃＋串焼き。硬貨音と所持金増加演出、額は未定"
+  ],
+  "verification": {
+    "pending": [
+      "ミニゲーム内の紙巻き担当・操作を現行実装と照合",
+      "作者と相談中の食事台本との後続接続"
+    ],
+    "runtimeChecked": false,
+    "testsRun": false,
+    "staticDialogueOnly": true,
+    "published": false,
+    "gameEdited": false
+  }
+}

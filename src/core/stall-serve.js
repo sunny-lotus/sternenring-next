@@ -1,6 +1,7 @@
 // @ts-check
 // 屋台の手伝い（物語用。2026-12-02 orders/DEV-CH1-OPENING-STALL-20261202。相談稿 scenario/第1章_導入と屋台ミニゲーム_相談記録_20261202.md の「最後に合意した内容」）。
-// お客さんの注文どおりに、串焼きの本数と味をそろえて渡す：注文を出したまま → 焼けた串を取る → 一本ずつタレ／塩 → エルゼが紙を巻く → 並んだ順に先頭の客へ渡す。
+// お客さんの注文どおりに、串焼きの本数と味をそろえて渡す：注文を出したまま → 焼けた串を取る → 一本ずつタレ／塩 → 持ち手に紙を巻く → エルゼへ渡す → エルゼが並んだ順に先頭の客へ。
+// 役割（2026-12-02 作者「つつむのがナハトわたすのはエルゼ」。scenario/屋台の味付けと終了接続_文差分_v01）：取る・味・紙巻き＝ナハト（遊ぶ人）、客への受け渡し＝エルゼ。
 // 決まりだけ（描画しない）。画面は src/ui/yatai.js。時間切れなし・固定6注文・最初の3注文は手順の見本を兼ねる（本室の内部試作用の仮値。作者確定ではない）。
 
 /** @typedef {'sauce'|'salt'} Flavor */
@@ -16,6 +17,10 @@ export const STORY_ORDERS = /** @type {Order[]} */ ([
   { sauce: 1, salt: 1 }, { sauce: 2, salt: 1 }, { sauce: 1, salt: 2 },
 ]);
 export const GUIDED = 3;
+/** 見本の間のエルゼの言葉（シナリオ室 2026-12-02） */
+export const TUTOR = ['注文の本数を取って、タレか塩を付けてね。', '持ち手に紙を巻いたら、私に渡して。お客さんには私が渡すから。'];
+/** はじめの客の声（シナリオ室 2026-12-02「塩を一本、お願い」） */
+export const FIRST_CALL = '塩を一本、お願い';
 
 /** 注文の読み方（「タレ二本、塩一本」の形） @param {Order} o */
 export function orderText(o) {
@@ -79,17 +84,17 @@ export function whyNot(s) {
   return '';
 }
 
-/** エルゼに紙を巻いてもらう（手元が注文どおりの時だけ） @param {Stall} s */
+/** 持ち手に紙を巻く（ナハト。手元が注文どおりの時だけ） @param {Stall} s */
 export function wrap(s) {
   if (s.done) return false;
   if (s.wrapped) return true;
   const w = whyNot(s); if (w) { s.mistakes++; return fail(s, w); }
   s.wrapped = true; s.sel = -1; s.msg = ''; return true;
 }
-/** 先頭の客へ渡す（紙を巻いた後だけ。先頭のほかへは渡せない） @param {Stall} s */
+/** エルゼへ渡す → エルゼが先頭の客へ（紙を巻いた後だけ。先頭のほかへは渡らない） @param {Stall} s */
 export function serve(s) {
   if (s.done) return false;
-  if (!s.wrapped) { const w = whyNot(s); s.mistakes++; return fail(s, w || 'まずエルゼに紙を巻いてもらう'); }
+  if (!s.wrapped) { const w = whyNot(s); s.mistakes++; return fail(s, w || 'まず持ち手に紙を巻く'); }
   s.at++; s.served++; s.hand = []; s.sel = -1; s.wrapped = false; s.msg = '';
   if (s.at >= s.orders.length) s.done = true;
   return true;
@@ -100,12 +105,11 @@ export function guide(s) {
   if (s.done || s.at >= GUIDED) return '';
   const o = front(s); if (!o) return '';
   const c = handCount(s), want = orderTotal(o);
-  if (s.wrapped) return '巻けたよ。先頭のお客さんに「渡す」';
-  if (c.total < want) return `注文は${orderText(o)}。「串を取る」で${want}本に`;
-  if (c.total > want) return '多い分は、選んで「戻す」';
-  if (c.plain) return `串を選んで、${o.sauce && !o.salt ? '「タレ」' : !o.sauce ? '「塩」' : '「タレ」か「塩」'}`;
-  if (whyNot(s)) return '味がちがう串を選んで、付けなおしてね';
-  return 'そろったら、私に「紙を巻いて」';
+  /* 言葉はシナリオ室（2026-12-02 文差分 v01 の初回案内2文）。取る・味の間は1文目、そろったら2文目 */
+  if (s.wrapped || (c.total === want && !c.plain && !whyNot(s))) return TUTOR[1];
+  if (c.total > want) return TUTOR[0] + '（多い分は「戻す」）';
+  if (c.total === want && !c.plain && whyNot(s)) return TUTOR[0] + '（味がちがう串を選んで、付けなおす）';
+  return TUTOR[0];
 }
 
 /** @param {Stall} s @param {string} m */

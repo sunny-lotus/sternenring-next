@@ -1,10 +1,11 @@
 // @ts-check
 // 屋台の手伝い（物語用の画面。2026-12-02 orders/DEV-CH1-OPENING-STALL-20261202）。決まりは src/core/stall-serve.js。
-// 開いた本の見開き：左の頁＝並んだお客さん（先頭の注文を大きく出したまま）、右の頁＝焼けた串の台・手元・味（タレ／塩）・戻す・エルゼ（紙を巻く）・渡す。
+// 開いた本の見開き：左の頁＝並んだお客さん（先頭の注文を大きく出したまま）、右の頁＝焼けた串の台・手元・味（タレ／塩）・戻す・紙を巻く・エルゼに渡す（エルゼが先頭の客へ）。
+// 役割（2026-12-02 作者「つつむのがナハトわたすのはエルゼ」）：取る・味・紙巻き＝ナハト、客へ渡すのはエルゼ。
 // タップ／クリックだけ（ドラッグなし）。時間切れなし。最初の3注文はエルゼが次の手を案内する。まちがいは短い理由を出し、客列は飛ばさない。
 // 会話の行に { mini: 'yatai' } があると開き、6注文を渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
 // 紙を巻いた串の絵はまだ無いので、串の持ち手に紙の帯を CSS で描く仮（美術室への依頼：作業キュー 447）。
-import { newStall, take, select, flavor, putBack, wrap, serve, guide, front, orderText, handCount, FLAVOR_NAME, GUIDED } from '../core/stall-serve.js';
+import { newStall, take, select, flavor, putBack, wrap, serve, guide, front, orderText, handCount, FLAVOR_NAME, GUIDED, FIRST_CALL } from '../core/stall-serve.js';
 
 const IMG = 'assets/mini/kushiyaki/';
 const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_regular_02', 'customer_regular_01', 'customer_regular_03'];
@@ -21,7 +22,7 @@ export function createYatai({ onDone, sound }) {
 
   function draw() {
     const o = front(S), c = handCount(S), g = guide(S);
-    const queue = S.orders.slice(S.at, S.at + 2).map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
+    const queue = S.orders.slice(S.at, S.at + 2).map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `${S.at === 0 && q.salt === 1 && !q.sauce ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}skewer_pork_just.webp" alt=""><i class="paper"></i>${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     const ok = !!o && c.total === o.sauce + o.salt && !c.plain && c.sauce === o.sauce;
     const cue = (/** @type {string} */ k) => (S.at < GUIDED && !S.done && cueOf() === k ? ' cue' : '');
@@ -37,8 +38,8 @@ export function createYatai({ onDone, sound }) {
           <button type="button" data-y="back" class="yt-btn back${cue('back')}"${S.wrapped || !S.hand.length ? ' disabled' : ''}>戻す</button>
         </div>
         <div class="yt-row">
-          <button type="button" data-y="wrap" class="yt-btn wrap${ok && !S.wrapped ? ' ready' : ''}${cue('wrap')}"${S.wrapped ? ' disabled' : ''}>エルゼに紙を巻いてもらう</button>
-          <button type="button" data-y="serve" class="yt-btn serve${S.wrapped ? ' ready' : ''}${cue('serve')}">先頭のお客さんに渡す</button>
+          <button type="button" data-y="wrap" class="yt-btn wrap${ok && !S.wrapped ? ' ready' : ''}${cue('wrap')}"${S.wrapped ? ' disabled' : ''}>持ち手に紙を巻く</button>
+          <button type="button" data-y="serve" class="yt-btn serve${S.wrapped ? ' ready' : ''}${cue('serve')}">エルゼに渡す</button>
         </div>
       </section>
       ${S.msg ? `<p class="yt-why" role="alert">${esc(S.msg)}</p>` : ''}
