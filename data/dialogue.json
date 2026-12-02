@@ -6721,12 +6721,17 @@
           "text": "――祭りの音が変わる――",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
-        "四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。",
+        {
+          "text": "四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。",
+          "fig": "assets/books/norn-elze/parcel.webp",
+          "figFx": "drop"
+        },
         {
           "who": "エルゼ",
           "text": "頼まれてた届け物、行ってくるね",
           "actor": "elze",
-          "face": "normal"
+          "face": "normal",
+          "fig": ""
         },
         {
           "who": "オットー",

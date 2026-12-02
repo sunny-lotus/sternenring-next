@@ -340,3 +340,9 @@ test('包みを拾う行：包みの絵が、少し上から落ちてころん�
   for (const k of ['story.norn.3-book', 'story.norn.3-alley', 'story.norn.6c-cloth']) assert.equal(D.lines[k].lines.find((l) => String(l.text).includes('布の包みが落ちている')).figFx, 'drop', k);
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('@keyframes fx-drop'));
 });
+
+test('エルゼが出ていく所でも同じ包みの絵：手に取る行で出て、エルゼが話す行で消す', () => {
+  const L4 = D.lines['story.norn.4'].lines, t = (l) => (typeof l === 'string' ? l : l.text);
+  const take = L4.find((l) => t(l).includes('布の包みを手に取った')), go = L4.find((l) => t(l) === 'エルゼは包みを抱えて、通りへ出ていった。');
+  assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(L4.find((l) => t(l) === '頼まれてた届け物、行ってくるね').fig, ''); assert.ok(go && go.fig === undefined, 'エルゼが話す行で消す（まん中のエルゼと重なるため）');
+});

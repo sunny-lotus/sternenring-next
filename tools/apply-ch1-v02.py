@@ -990,6 +990,15 @@ _set_fig('story.norn.3-book', (_pick, '店へ戻り、ナハトが拾った包�
 _set_fig('story.norn.3-alley', (_pick,), 'オットーに確かめよう')
 _set_fig('story.norn.6c-cloth', (_pick,), 'オットーに確かめよう')
 _set_fig('story.norn.6c-tray', ('ナハトが拾った包みを見せる。',), '店の裏の路地に落ちてた')
+# エルゼが出ていく所でも、同じ包みを見せる（シナリオ室「出発と同じ柄を繰り返し、プレイヤーにも確認の根拠が分かるように」。2026-12-02）
+_L4 = _D['lines']['story.norn.4']['lines']
+for _i, _l in enumerate(_L4):
+    _t = _l if isinstance(_l, str) else _l.get('text')
+    if _t == '四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。':
+        if isinstance(_l, str): _L4[_i] = _l = {'text': _l}
+        _l['fig'] = _PF; _l['figFx'] = 'drop'
+    elif _t == '頼まれてた届け物、行ってくるね' and isinstance(_l, dict): _l['fig'] = ''  # エルゼがまん中に出る行では包みの絵を消す（重なって、エルゼの後ろに半分かくれたため）
+    elif _t == 'エルゼは包みを抱えて、通りへ出ていった。' and isinstance(_l, dict): _l.pop('fig', None); _l.pop('figFx', None)
 for _k in ('story.norn.3-book', 'story.norn.3-alley', 'story.norn.6c-cloth'):  # 拾う行では、包みが落ちている動き（2026-12-02）
     for _l in _D['lines'][_k]['lines']:
         if isinstance(_l, dict) and _l.get('text') == _pick: _l['figFx'] = 'drop'
