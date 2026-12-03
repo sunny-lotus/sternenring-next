@@ -823,10 +823,6 @@ SR.coinSplit = function (n) {
   SR.COINS.forEach(function (c) { var k = Math.floor(n / c.n); if (k > 0) { out.push({ c: c, k: k }); n -= k * c.n; } });
   return out;
 };
-SR.moneyHTML = function (n) {
-  var s = SR.coinSplit(n); if (!s.length) return '<span class="money"><span class="cn">' + SR.coinSVG(SR.COINS[5]) + '<b>0</b></span></span>';
-  return '<span class="money">' + s.map(function (x) { return '<span class="cn" title="' + x.c.name + '">' + SR.coinSVG(x.c) + '<b>' + x.k + '</b></span>'; }).join('') + '</span>';
-};
 SR.moneyText = function (n) { var s = SR.coinSplit(n); return s.length ? s.map(function (x) { return x.c.name + x.k; }).join('・') : '銅貨0'; };
 // 前の「金貨」の数字（ゲームの中だけの単位）を、銅貨の数え方へ一度だけ直す（×10）
 (function () {
