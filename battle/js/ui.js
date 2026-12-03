@@ -686,7 +686,7 @@
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + (MAT_ART[m] ? '<img class="rcimg" src="' + MAT_ART[m] + '" alt="">' : '') + m + '×' + I.recipe[m] + '</span>'; }).join(''); /* 材料の札にも素材の絵（2026-12-03） */
       h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + (sell ? ' insell' : '') + (ITEM_ART[id] ? ' hasimg' : '') + '">' + (ITEM_ART[id] ? '<img class="itimg" src="' + ITEM_ART[id] + '" alt="">' : '') + '<div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
-        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' + (gold >= I.price ? '' : '<small class="itwhy">お金が足りない</small>') : '') + /* 押せない理由を札の横に（2026-12-04 自動改善） */
+        (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' + (gold >= I.price || canMake(id) ? '' : '<small class="itwhy">お金が足りない</small>') : '') + /* 押せない理由を札の横に。作るもある札は、横が混むので出さない（2026-12-04 自動改善） */
         (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? ' data-help="素材とお代で作るよ。買うより安いよ。"' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
     /* 素材：1つも持っていないあいだは、一覧を出さない（序盤は情報を少なく。2026-11-30 自動改善）。持っている素材を先に */
@@ -2552,10 +2552,11 @@
         if (!el.firstElementChild || !el.firstElementChild.classList.contains('sfade')) { var t = document.createElement('i'); t.className = 'sfade up'; t.setAttribute('aria-hidden', 'true'); el.insertBefore(t, el.firstChild); }
         if (!el.lastElementChild || !el.lastElementChild.classList.contains('sfade')) { var d = document.createElement('i'); d.className = 'sfade dn'; d.setAttribute('aria-hidden', 'true'); el.appendChild(d); }
       }
-      function all() { document.querySelectorAll('#title .mbody.scroll').forEach(mark); }
+      function all() { document.querySelectorAll('#title .mbody').forEach(function (el) { if (el.classList.contains('scroll')) mark(el); else el.classList.remove('more-up', 'more-dn'); }); }   // 送れなくなった頁（店を替えて短くなった等）は、残った影を消す（2026-12-04）
       document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('scroll') && t.classList.contains('mbody')) mark(t); }, true);
       new MutationObserver(function () { setTimeout(all, 60); setTimeout(all, 600); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
       window.addEventListener('resize', function () { setTimeout(all, 60); });
+      window.addEventListener('message', function () { setTimeout(all, 60); setTimeout(all, 600); });   // 店を開く（sr-shop）など、外から中身だけ描き変わった時も見直す。前の店の「下に続く」帯が残っていた（2026-12-04）
       document.addEventListener('click', function () { setTimeout(all, 60); }, true);
       setTimeout(all, 300);
     })();
