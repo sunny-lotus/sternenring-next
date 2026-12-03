@@ -8,6 +8,7 @@ var SR = window.SR || (window.SR = {});
 SR.tree3d = (function () {
   var yaw = -0.6, pitch = 0.3, zoom = 1, camX = 0, camZ = 0, camY = 1.9, focusSys = null, aim = null;
   var hoverOn = false, hoverId = null;
+  var labSt = {};   // 星の名前ごとの、出ている度合い（0〜1）と、ずらした量。回している間に名前がちらつかないよう、ふわっと出し入れする（2026-12-04）
   // 画面の上でのずらし（ズームしたい所に寄せる。2026-11-29 サニー「ズームする時見たい場所をズームしたい」）
   var panX = 0, panY = 0;
   var lastTap = { t: 0, x: 0, y: 0 }, cv = null, ctx = null, model = null, raf = 0, idleUntil = 0, drag = null, onPick = null, W = 0, H = 0, dpr = 1, pts = {}, pinch = null;
@@ -308,18 +309,22 @@ SR.tree3d = (function () {
     items.sort(function (a, b) { return b.z - a.z; });
     items.forEach(function (it) { it.fn(); });
     (function () {   // 名前どうしが重なって読めない（2026-12-04 自動改善：740×360 で「崩し・眩光」などが重なっていた）
-      var put = baseRects.slice();
-      labels.sort(function (a, b) { return b.pri - a.pri || a.z - b.z; });
+      var put = baseRects.slice(), mk = (model.key || '') + '|';
+      labels.forEach(function (L) { L.st = labSt[mk + L.t] || (labSt[mk + L.t] = { v: 0, dy: 0, on: false }); });
+      labels.sort(function (a, b) { return (b.pri + (b.st.on ? 0.5 : 0)) - (a.pri + (a.st.on ? 0.5 : 0)) || a.z - b.z; });   // 今出ている名前を少し優先（出たり消えたりをくり返さない）
       labels.forEach(function (L) {
+        var S = L.st;
         ctx.save(); ctx.font = L.font; ctx.textAlign = 'center';
-        var w = ctx.measureText(L.t).width, dim = true, y = L.y;
-        [0, L.fs * 1.05].some(function (dy) {
+        var w = ctx.measureText(L.t).width, placed = false;
+        (S.dy ? [S.dy, 0] : [0, L.fs * 1.05]).some(function (dy) {
           var r = { l: L.x - w / 2 - 2, r: L.x + w / 2 + 2, t: L.y + dy - L.fs - 3, b: L.y + dy + 4 };
           if (put.some(function (o) { return r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t; })) return false;
-          put.push(r); y = L.y + dy; dim = false; return true;
+          put.push(r); S.dy = dy; placed = true; return true;
         });
-        if (dim) { ctx.restore(); return; }   // 置けない名前は書かない（星にカーソルを合わせる・押すと名前が出る）
-        ctx.globalAlpha = L.a;
+        S.on = placed; S.v += ((placed ? 1 : 0) - S.v) * 0.2;   // 置けない名前は、ふわっと消す（星にカーソルを合わせる・押すと名前が出る）
+        if (S.v < 0.03) { ctx.restore(); return; }
+        var y = L.y + S.dy;
+        ctx.globalAlpha = L.a * S.v;
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,26,.85)'; ctx.strokeText(L.t, L.x, y);
         ctx.fillStyle = L.fill; ctx.fillText(L.t, L.x, y);
         ctx.restore();
