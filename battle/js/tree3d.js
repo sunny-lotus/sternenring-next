@@ -139,7 +139,7 @@ SR.tree3d = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     cosmos();   // 戦闘の画面の技の書も、同じ本の中の宇宙に（2026-11-29 自動改善。前は紺のグラデーションだけ）
-    var pos = model.pos, items = [];
+    var pos = model.pos, items = [], baseRects = [];   // baseRects：柱の台座の名前の場所（星の名前がその上に重ならないように）
     // 台座の円
     ctx.strokeStyle = 'rgba(232,195,114,.25)'; ctx.lineWidth = 1; ctx.beginPath();
     for (var i = 0; i <= 48; i++) { var a = i / 48 * Math.PI * 2, q = proj(Math.cos(a) * 3.8, 0, Math.sin(a) * 3.8); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
@@ -208,7 +208,9 @@ SR.tree3d = (function () {
       items.push({ z: base.z - 5, fn: function () {
         var fs2 = Math.max(10, Math.min(18, base.s * 0.12)), by = Math.min(base.y, H - 28 - fs2 * 0.3 - 4);   // 手前の柱の名前と数が、窓の下で切れないよう持ち上げる（狭い画面でフレアが切れていた。2026-12-04）
         ctx.font = '700 ' + Math.max(12, Math.min(26, base.s * 0.17)) + 'px "Shippori Mincho B1", serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = rgba(c, .95); ctx.fillText((model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), base.x, by + 14);
+        var bl = (model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), bw = ctx.measureText(bl).width, bf = Math.max(12, Math.min(26, base.s * 0.17));
+        baseRects.push({ l: base.x - bw / 2 - 2, r: base.x + bw / 2 + 2, t: by + 14 - bf, b: by + 31 });
+        ctx.fillStyle = rgba(c, .95); ctx.fillText(bl, base.x, by + 14);
         ctx.font = fs2 + 'px sans-serif'; ctx.fillStyle = '#b9bfe0'; ctx.fillText(model.count[s], base.x, by + 28);
       } });
     });
@@ -239,7 +241,7 @@ SR.tree3d = (function () {
       });
     });
     // 星
-    model.hits = [];
+    model.hits = []; var labels = [];   // 星の名前は最後にまとめて書く（重なったら、手前・覚えた星を優先し、ほかは少しずらすか薄くする）
     model.nodes.forEach(function (n) {
       var p = pos[n.id], q = proj(p[0], p[1], p[2]);
       model.hits.push({ id: n.id, x: q.x, y: q.y, z: q.z, r: Math.max(14, q.s * 0.16) });
@@ -298,14 +300,31 @@ SR.tree3d = (function () {
           dots(pr, '#bcd2ff', 2.2, 5, 0); ctx.strokeStyle = 'rgba(188,210,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(q.x, q.y, ra + 4, 0, Math.PI * 2); ctx.stroke(); }
         ctx.globalAlpha *= front ? 1 : (got || can ? 0.75 : 0.4);   // 奥の名前も読めるように（2026-11-30 サニー「技の書の中身はもっと見やすく」。前は 0.6・0.18）
         var fs = Math.max(13, Math.min(24, q.s * 0.15)), ty = q.y + r + fs + 1;   // 字を大きく（前は 11〜20）
-        ctx.font = (got ? '700 ' : '600 ') + fs + 'px "Shippori Mincho B1", serif'; ctx.textAlign = 'center';
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,26,.85)'; ctx.strokeText(n.label || n.id, q.x, ty);
-        ctx.fillStyle = got ? '#f6e2a8' : can ? '#ffffff' : '#a9aed0'; ctx.fillText(n.label || n.id, q.x, ty);
+        labels.push({ t: n.label || n.id, x: q.x, y: ty, fs: fs, z: q.z, a: ctx.globalAlpha, font: (got ? '700 ' : '600 ') + fs + 'px "Shippori Mincho B1", serif', fill: got ? '#f6e2a8' : can ? '#ffffff' : '#a9aed0',
+          pri: (model.sel === n.id || hoverId === n.id ? 8 : 0) + (got || can ? 2 : 0) + (front ? 1 : 0) });
         ctx.restore();
       } });
     });
     items.sort(function (a, b) { return b.z - a.z; });
     items.forEach(function (it) { it.fn(); });
+    (function () {   // 名前どうしが重なって読めない（2026-12-04 自動改善：740×360 で「崩し・眩光」などが重なっていた）
+      var put = baseRects.slice();
+      labels.sort(function (a, b) { return b.pri - a.pri || a.z - b.z; });
+      labels.forEach(function (L) {
+        ctx.save(); ctx.font = L.font; ctx.textAlign = 'center';
+        var w = ctx.measureText(L.t).width, dim = true, y = L.y;
+        [0, L.fs * 1.05].some(function (dy) {
+          var r = { l: L.x - w / 2 - 2, r: L.x + w / 2 + 2, t: L.y + dy - L.fs - 3, b: L.y + dy + 4 };
+          if (put.some(function (o) { return r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t; })) return false;
+          put.push(r); y = L.y + dy; dim = false; return true;
+        });
+        if (dim) { ctx.restore(); return; }   // 置けない名前は書かない（星にカーソルを合わせる・押すと名前が出る）
+        ctx.globalAlpha = L.a;
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,10,26,.85)'; ctx.strokeText(L.t, L.x, y);
+        ctx.fillStyle = L.fill; ctx.fillText(L.t, L.x, y);
+        ctx.restore();
+      });
+    })();
     if (focusSys) {
       ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#f6e2a8';
       ctx.fillText(focusSys + (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'の柱（ダブルタップで戻る）' : 'の柱（ダブルクリックで戻る）'), 10, 20); /* タッチの端末ではダブルタップ（2026-12-03） */
