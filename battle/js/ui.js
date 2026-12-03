@@ -675,13 +675,15 @@
     /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
+    /* 持ち物の絵（2026-12-03 仮・status provisional：森の干した薬草の絵 herbs_forest の1束を切り抜き。正式な持ち物の絵は美術・演出室へ依頼） */
+    var ITEM_ART = { '薬草': '../assets/items/herb_provisional.webp' };
     var ids = Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); });
     if (!sell) ids = ids.filter(function (id) { return bg.n(id) > 0; });
     else if (shopOpen) ids = ids.filter(function (id) { return canBuy(id) || canMake(id); }); /* その店で扱う品だけ */
     if (!sell && !ids.length) h += '<div class="small itnone">まだ何も持っていない。</div>';
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + m + '×' + I.recipe[m] + '</span>'; }).join('');
-      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + '"><div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
+      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + (ITEM_ART[id] ? ' hasimg' : '') + '">' + (ITEM_ART[id] ? '<img class="itimg" src="' + ITEM_ART[id] + '" alt="">' : '') + '<div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
         (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' : '') +
         (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? ' data-help="素材とお代で作るよ。買うより安いよ。"' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
