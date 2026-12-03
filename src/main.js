@@ -647,7 +647,7 @@ async function boot() {
       loadingMap = true; // 読んでいる間は、出入口の演出を進めない（読み終えてから続きを見せる。2026-11-23 作者「飛び出す様子をかくかくしたくない」）
       try { await r.load(m, d.collision); } finally { loadingMap = false; }
       if (!boot.map) boot.map = performance.now();
-      $('map-title').textContent = m.title; $('map-badge').hidden = m.status !== 'provisional';
+      $('map-title').textContent = m.title; $('map-badge').hidden = m.status !== 'provisional'; document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
       syncRoomUi();
       camUi?.sync();
       if (mode === 'paper') { intro.shown(performance.now()); syncIntroUi(); }

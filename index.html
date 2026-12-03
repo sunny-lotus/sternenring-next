@@ -30,6 +30,7 @@
   #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
   #map-title { background: rgba(27,26,34,.72); padding: 4px 10px; border: 1px solid var(--edge); border-radius: 3px; font-size: 15px; letter-spacing: .08em; } #map-title:empty { display: none; } /* 読み込み中（地名がまだ無い間）は空の枠を出さない（2026-12-03） */
   #map-badge { background: var(--paper); color: #4a4436; padding: 2px 6px; border-radius: 2px; font-size: 11px; font-family: sans-serif; }
+  #map-loading { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; color: #efe7d4; font: 16px/1.6 "Shippori Mincho B1", serif; letter-spacing: .14em; opacity: .85; animation: map-loading-breathe 2.4s ease-in-out infinite; pointer-events: none; } body:not(.map-ready) #map-loading { display: block; } @keyframes map-loading-breathe { 50% { opacity: .45; } } @media (prefers-reduced-motion: reduce) { #map-loading { animation: none; } } /* 場所を読みこんでいる間（地名が出るまで）の知らせ（2026-12-03：演出なしだと約6秒、黒い画面にボタンだけだった） */
   #status { position: fixed; inset: auto 12px 12px 12px; white-space: pre-wrap; background: rgba(27,26,34,.9); padding: 10px; border: 1px solid var(--edge); font: 13px/1.5 sans-serif; }
   #status.error { color: #ffb4a8; border-color: #b0564a; }
   #pad { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom));
@@ -589,6 +590,7 @@ window.SR_PRE = (() => {
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <button type="button" id="intro-skip" hidden>とばす</button>
 <div id="status">読み込み中…</div>
+<div id="map-loading" aria-live="polite">頁をひらいています…</div>
 <script type="module" src="src/main.js"></script>
 <script>
 // 公開ページでは、プログラムをいつも新しい版で読む（sw.js。2026-11-24 公開したすぐあとに古いプログラムが残って、扉の音が鳴らなかった）。手もとの試遊（127.0.0.1）は ?sw=1 のときだけ
