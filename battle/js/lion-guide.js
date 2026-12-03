@@ -85,7 +85,7 @@
   }
   function queue() { if (on && !raf) raf = requestAnimationFrame(place); }
   function set(v) {
-    on = !!v; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    on = !!v; btn.classList.toggle('on', on); document.body.classList.toggle('lion-on', on); /* スマホ横では頁の中身を吹き出しの下へずらす（index.html） */ btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.querySelector('span').textContent = on ? 'おわる' : 'おしえて';
     if (on) queue(); else tip.hidden = true;
   }
