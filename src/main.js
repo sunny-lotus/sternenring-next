@@ -466,7 +466,7 @@ async function boot() {
     const p = t.actor ? v.actors.find((/** @type {any} */ a) => a.id === t.actor) : t.npc ? v.npcs.find((/** @type {any} */ n) => n.id === t.npc) : t;
     const s = p && renderers.paper?.screenAt?.(p.x, p.y, t.up ?? 2.9);
     if (!s) { bubbleEl.style.opacity = '0'; return; }
-    bubbleEl.style.opacity = '1'; bubbleEl.style.left = Math.round(Math.min(window.innerWidth - 60, Math.max(60, s.x))) + 'px'; bubbleEl.style.top = Math.round(Math.max(70, bubbleEl.offsetHeight + 30, s.y)) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
+    bubbleEl.style.opacity = '1'; bubbleEl.style.left = Math.round(Math.min(window.innerWidth - 60, Math.max(60, s.x))) + 'px'; bubbleEl.style.top = Math.round(Math.max(70, bubbleEl.offsetHeight + 74, s.y) /* 上は地名の札（上から約 45px）の下まで（2026-12-03：上から 7px まで上がって札に重なった） */) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };
   bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
   // 会話（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：dialogue.lines の値は1行の文か、行の並び（文字列か {who:話す人, text}）。
