@@ -251,7 +251,7 @@
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
           return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got ? '' : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
-            (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
+            (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-cost="' + ap + '" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
               (start || !TRY ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
               : TRY ? '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>' : '') + '</div>';
         }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickP ? SR.skillCard(pickP, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
@@ -2559,6 +2559,18 @@
       window.addEventListener('message', function () { setTimeout(all, 60); setTimeout(all, 600); });   // 店を開く（sr-shop）など、外から中身だけ描き変わった時も見直す。前の店の「下に続く」帯が残っていた（2026-12-04）
       document.addEventListener('click', function () { setTimeout(all, 60); }, true);
       setTimeout(all, 300);
+    })();
+    (function () { // パッシブの「付ける・外す」にカーソル（指・マウス・キー）を合わせると、コストの粒のどこが増える・減るかを先に見せる（2026-12-04）
+      function prev() {
+        var p = document.querySelector('#pg-book .pcpips'); if (!p) return;
+        var pips = p.querySelectorAll('i'), used = p.querySelectorAll('i.on').length, i;
+        for (i = 0; i < pips.length; i++) pips[i].classList.remove('pre', 'less');
+        var b = document.querySelector('#pg-book [data-lo="tog"]:hover, #pg-book [data-lo="tog"].focus'); if (!b) return;
+        var c = +b.getAttribute('data-cost') || 0;
+        if (b.textContent === '外す') { for (i = Math.max(0, used - c); i < used; i++) pips[i].classList.add('less'); }
+        else { for (i = used; i < Math.min(pips.length, used + c); i++) pips[i].classList.add('pre'); }
+      }
+      document.addEventListener('mouseover', prev); document.addEventListener('keydown', function () { setTimeout(prev, 0); }); document.addEventListener('click', function () { setTimeout(prev, 30); });
     })();
     window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); lastMode = null; nav.refresh(); /* 開くたび、カーソルは持ち物の札から（2026-11-30 サニー「メニュー開いたらまずアイテムのところにカーソルが合うように」） */ document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
