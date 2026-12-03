@@ -43,5 +43,5 @@ test('本棚の進み具合は色つきの札（まだ・途中・終わり）',
 
 test('本棚は見出しで分ける（ミニゲーム帳／謎解きの本／覚えた心得）。行ごとに「ミニゲーム帳・」をくり返さない', () => {
   const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
-  assert.ok(shelf.includes("${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本</h3>") && !shelf.includes('ミニゲーム帳・'));
+  assert.ok(shelf.includes("${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本") && !shelf.includes('ミニゲーム帳・'));
 });

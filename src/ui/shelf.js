@@ -24,8 +24,10 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     const mg = minis().filter((m) => m.ready);
     const mini = mg.length ? `<ul class="sh-list sh-mini">${mg.map((m) => `<li><button type="button" data-mini="${esc(m.id)}"${m.thumb ? ' class="sh-has"' : ''}>${m.thumb ? `<img class="sh-thumb" src="${esc(m.thumb)}" alt="">` : ''}<span class="sh-txt"><b>${esc(m.title)}</b><small>${m.note && !m.best ? esc(m.note) : m.best ? `いちばんの記録 ${m.best} 点${m.rank ? `<em class="sh-rank r${m.tier || 1}">${esc(m.rank)}</em><i class="sh-pips" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${n <= (m.tier || 1) ? 'on' : ''}"></i>`).join('')}</i>` : ''}` : 'まだ記録なし'}</small></span></button></li>`).join('')}</ul>` : '';
     const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(b.skill.name)}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
+    const shown = cases.filter((c) => !c.story), totalN = shown.length + books.length; /* 謎解きの本の進み（読み終えた短編＋解けた本）。0 冊の間は出さない（はじめは情報を少なく。2026-12-04） */
+    const solvedN = shown.filter((c) => caseState(c, F).closed).length + books.filter((b) => bookState(b, F).solved).length;
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
-      `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
+      `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本${solvedN ? `<small class="sh-prog">${solvedN}／${totalN} 冊 読み終えた</small>` : ""}</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
   function open() { if (field.state.message) return; box.hidden = false; draw(); }
   function close() { box.hidden = true; }
