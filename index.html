@@ -520,6 +520,7 @@
   #msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
   #battle-overlay { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); box-sizing: border-box; } /* メニュー・戦いのページ（重ねて開く）も切り欠きをよける。中のページでは切り欠きの大きさが分からないので、外の枠でよける。よけた所は黒 */
   #shelf .sh-page, #notebook .nb-page { background: linear-gradient(rgb(246,239,223) 40%, rgba(246,239,223,0)) center top / 100% 28px no-repeat local, linear-gradient(rgba(246,239,223,0), rgb(246,239,223) 60%) center bottom / 100% 28px no-repeat local, radial-gradient(farthest-side at 50% 0, rgba(80,55,25,.22), rgba(80,55,25,0)) center top / 100% 12px no-repeat scroll, radial-gradient(farthest-side at 50% 100%, rgba(80,55,25,.28), rgba(80,55,25,0)) center bottom / 100% 14px no-repeat scroll, rgb(246,239,223); } /* 送れる頁は、続きがある側のはしにうすい影（タッチでは送りのつまみが出ないので。2026-12-03） */
+@media (max-height: 400px) { #bookpz .bp-list { line-height: 1.35; } #bookpz .bp-list li { padding-top: 1px; padding-bottom: 1px; } #bookpz .bp-rule { margin-top: 3px; } #bookpz .bp-right h3 { margin-top: 2px; } #bookpz .bp-line { line-height: 1.4; } #bookpz .bp-rest { margin: 3px 0; } #bookpz .bp-foot { margin-top: 3px; } #bookpz .bp-keys:empty { display: none; } } /* 背の低い画面：話が全部そろった猫の本（4人）で、右の頁が 33px はみ出してヒント・閉じるが隠れていた。行の間を少し詰める（2026-12-04） */
 </style>
 <script>
 // データ（JSON）も、プログラムが届くのを待たずに、ここで読みはじめる。src/data.js・src/main.js が SR_PRE.take で受け取る（1回だけ。受け取らなければふつうに読む）
