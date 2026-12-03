@@ -15,6 +15,7 @@ import { markKeys } from './keywords.js';
 export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
+  /* 選んだ物の枠：木の台の上で茶色の線は見えにくかったので、明るいクリーム色の太い線に（2026-12-03） */
   /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1; /** @type {string|null} */ let seen = null; /* seen：いま見ている物の手がかり（かばんなど。拡大の絵を出す） */
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const F = () => record.flags;
@@ -135,7 +136,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     if (cur.build) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${buildPanel(s.solved)}</svg>`;
     const objs = cur.objects.map((/** @type {any} */ o) => { const r = S.objects[o.id]?.rect; if (!r) return ''; const [x, y, w, h] = r; const on = sel === o.id && !s.solved;
       if (s.solved) return o.id === cur.answer.target ? `<g class="bp-win"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="16" fill="rgba(255,214,120,.3)" stroke="#f2b33d" stroke-width="12" filter="url(#bp-glow)"/>${drawn(o, x, y, w, h)}${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label)}</g>` : `${drawn(o, x, y, w, h)}<rect class="bp-dim" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(246,239,223,.55)"/>`; // 解けたら：正解に金のふち、ほかは薄く（2026-11-30）
-      return `<g class="hit${on ? ' sel' : ''}" data-key="${esc(o.id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${on ? 'rgba(201,162,94,.28)' : 'transparent'}" stroke="${on ? '#b3743a' : 'none'}" stroke-width="5"/>${drawn(o, x, y, w, h)}${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label)}</g>`; }).join('');
+      return `<g class="hit${on ? ' sel' : ''}" data-key="${esc(o.id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${on ? 'rgba(255,240,200,.30)' : 'transparent'}" stroke="${on ? '#fff2c4' : 'none'}" stroke-width="9"/>${drawn(o, x, y, w, h)}${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label)}</g>`; }).join('');
     return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵">${s.solved ? '<defs><filter id="bp-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' : ''}<image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${objs}</svg>`;
   }
   /* 吹き出し（cur.talkBubbles。2026-12-02 サニー「それぞれをタップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えてその人のセリフが見えるみたいにして欲しい」）：
