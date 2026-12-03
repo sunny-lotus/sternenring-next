@@ -332,7 +332,7 @@ SR.tree3d = (function () {
     })();
     if (focusSys) {
       ctx.font = '700 15px "Shippori Mincho B1", serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#f6e2a8';
-      ctx.fillText(focusSys + (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'の柱（ダブルタップで戻る）' : 'の柱（ダブルクリックで戻る）'), 10, 20); /* タッチの端末ではダブルタップ（2026-12-03） */
+      ctx.fillText(((model.label && model.label[focusSys]) || focusSys) + (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'の柱（ダブルタップで戻る）' : 'の柱（ダブルクリックで戻る）'), 10, 20); /* タッチの端末ではダブルタップ（2026-12-03） */
     }
   }
 
