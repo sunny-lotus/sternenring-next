@@ -445,7 +445,7 @@ async function boot() {
   // 調べる（Enter・Space・Z・画面の「調べる」）か、窓を押すと閉じる。閉じた同じ押しで、また調べてしまわないようにする
   const msgBox = $('msg'); let msgShownAt = 0;
   /** 手に入れた持ち物のお知らせに、その品の絵（美術・演出室 ART-INVENTORY-ICONS-20261203。2026-12-03） */
-  const ITEM_ICON = /** @type {Record<string, string>} */ ({ '薬草': 'assets/items/item_herb.webp', '霊水': 'assets/items/item_spirit_water.webp', '清め薬': 'assets/items/item_cleanse.webp', '気付け薬': 'assets/items/item_revive.webp' });
+  const ITEM_ICON = /** @type {Record<string, string>} */ ({ '薬草': 'assets/items/item_herb.webp', '霊水': 'assets/items/item_spirit_water.webp', '清め薬': 'assets/items/item_cleanse.webp', '気付け薬': 'assets/items/item_revive.webp', '野草': 'assets/items/material_wild_grass.webp', '澄んだ水': 'assets/items/material_clear_water.webp', '光る苔': 'assets/items/material_glowing_moss.webp', '白い塩': 'assets/items/material_white_salt.webp', '苦い根': 'assets/items/material_bitter_root.webp' }); /* 素材も（ART-MATERIAL-ICONS-20261203） */
   // 吹き出し（2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」）：町の人・座っている人・歩いている人に話しかけたふだんの会話。物語の場面（scene.・story.）と調べた物の言葉は下の箱のまま
   let actFacing = /** @type {string|null|undefined} */ (undefined); // 「調べる」ボタンの見た目（向いている先に人・物があるか）
   const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null);

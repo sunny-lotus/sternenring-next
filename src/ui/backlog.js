@@ -1,6 +1,6 @@
 // @ts-check
 /** 手に入れた持ち物の行に、その品の絵（index.html の .bl-note.item.<種類>。美術・演出室 ART-INVENTORY-ICONS-20261203。2026-12-03） */
-const ITEM_KIND = /** @type {Record<string, string>} */ ({ '薬草': 'herb', '霊水': 'spirit', '清め薬': 'cleanse', '気付け薬': 'revive' });
+const ITEM_KIND = /** @type {Record<string, string>} */ ({ '薬草': 'herb', '霊水': 'spirit', '清め薬': 'cleanse', '気付け薬': 'revive', '野草': 'grass', '澄んだ水': 'water', '光る苔': 'moss', '白い塩': 'salt', '苦い根': 'root' });
 // 会話の記録（2026-11-30 自動改善）：いままでに読んだ言葉を、新しい方から 60 行まで覚えておき、L キー（パッドは LB）で読み返す。
 // 推理の短編で「さっき誰が何と言ったか」を確かめたいとき用。会話の途中でも開ける（開いているあいだ、キーと指はゲームに渡さない）。
 // 覚えるのはこの遊びのあいだだけ（セーブには書かない）。

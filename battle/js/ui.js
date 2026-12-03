@@ -676,8 +676,8 @@
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
     /* 持ち物の絵（美術・演出室 ART-INVENTORY-ICONS-20261203、内部試作として採用・status internal_provisional。形で見分ける：葉の束・縦長のしずく瓶・低い四角の陶器・横広の丸瓶） */
-    /* 素材の絵（2026-12-03 美術・演出室へ依頼中：依頼_美術室_素材の絵_20261203.md）。届いたら品名と assets/items の絵を足す。無い間は文字だけ */
-    var MAT_ART = {};
+    /* 素材の絵（美術・演出室 ART-MATERIAL-ICONS-20261203、内部試作として採用・status internal_provisional） */
+    var MAT_ART = { '野草': '../assets/items/material_wild_grass.webp', '澄んだ水': '../assets/items/material_clear_water.webp', '光る苔': '../assets/items/material_glowing_moss.webp', '白い塩': '../assets/items/material_white_salt.webp', '苦い根': '../assets/items/material_bitter_root.webp' };
     var ITEM_ART = { '薬草': '../assets/items/item_herb.webp', '霊水': '../assets/items/item_spirit_water.webp', '清め薬': '../assets/items/item_cleanse.webp', '気付け薬': '../assets/items/item_revive.webp' };
     var ids = Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); });
     if (!sell) ids = ids.filter(function (id) { return bg.n(id) > 0; });
