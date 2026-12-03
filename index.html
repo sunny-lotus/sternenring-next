@@ -114,6 +114,7 @@
   @keyframes cover-breathe { 50% { opacity: .62; } }
   @media (prefers-reduced-motion: reduce) { #intro-cover #cover-label { animation: none; } }
   body.cover #pad { visibility: hidden; }
+  body.cover #act-btn { visibility: hidden; } /* 表紙のあいだは「調べる」も押しても何も起きないので隠す（2026-12-03） */
   /* 幅400px以下（rev4・320〜375px）：右上のボタン3つで一行を使い、地名と「仮配置」はその下の行へ。?cam=1 のパネルはさらにその下 */
   @media (max-width: 400px) {
     #hud { top: calc(max(10px, env(safe-area-inset-top)) + 38px); }
