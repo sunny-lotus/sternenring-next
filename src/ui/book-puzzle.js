@@ -13,13 +13,13 @@ import { markKeys } from './keywords.js';
  * @param {{ books: import('../core/book-puzzle.js').Book[], record: any, field: any, onChange: () => void, onAfter?: (key: string) => void }} o
  */
 
-/** 名札を2行に折る所：「の」の後か「・」の前（言葉の途中で折らない）。その中で長い方の行がいちばん短くなる所。無ければ折らない（2026-12-04） @param {string} t @returns {string[]} */
+/** 名札を2行に折る所：「・済」は名前と分けて下の行へ、名前は「の」の後で（言葉の途中で折らない）。無ければ折らない（2026-12-04） @param {string} t @returns {string[]} */
 export function splitTag(t) {
+  const m = t.match(/^(.+)・(済|見つけた)$/);
+  if (m) { if (m[1].length <= 5) return [m[1], m[2]]; const b = splitTag(m[1]); return b.length === 2 ? [b[0], b[1] + '・' + m[2]] : [m[1], m[2]]; } /* 名前はまとめて残し、「済」は下の行へ（配達の子／済）。長い名前だけ名前の中で折る（持ち主の／女の子・済） */
   let best = 0, bestLen = Infinity;
-  for (let i = 3; i <= t.length - 3; i++) { if (!(t[i - 1] === 'の' || t[i] === '・')) continue; const m = Math.max(i, t.length - i); if (m < bestLen) { bestLen = m; best = i; } } /* 2字以下の行（「・済」だけ等）は作らない */
-  if (best) return [t.slice(0, best), t.slice(best)];
-  const m = t.match(/^(.+)・(済|見つけた)$/); if (m) return [m[1], m[2]]; /* 短い名札の「・済」は、点を取って下の行へ（かばん／済） */
-  return [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
+  for (let i = 3; i <= t.length - 3; i++) { if (t[i - 1] !== 'の') continue; const n = Math.max(i, t.length - i); if (n < bestLen) { bestLen = n; best = i; } } /* 2字以下の行は作らない */
+  return best ? [t.slice(0, best), t.slice(best)] : [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
 }
 export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
