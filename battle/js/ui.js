@@ -2543,7 +2543,13 @@
     new MutationObserver(function () { var p = $('title').getAttribute('data-page'); if (p !== lastPg && leafQuiet) { lastPg = p; setTimeout(fitFieldMenu, 0); return; } if (p !== lastPg) { var back = p === 'menu' && lastPg !== 'menu', prevPg = lastPg; lastPg = p; var el = document.getElementById('pg-' + p); var reduce = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('calm-motion'); document.querySelectorAll('.mpage.pg-headin').forEach(function (m) { m.classList.remove('pg-headin'); }); if (el && !reduce) { void el.offsetWidth; el.classList.add('pg-headin'); }   /* 見出しのインクと飾りの光（案9・10） */ if (el && !reduce && leafTurn('pg-' + prevPg, 'pg-' + p, back)) { el.classList.remove('pg-turn', 'pg-turn-back'); } else if (el) { el.classList.remove('pg-turn', 'pg-turn-back'); void el.offsetWidth; el.classList.add(back ? 'pg-turn-back' : 'pg-turn'); }   /* 進む＝右から左へめくる、戻る＝左から右へ（2026-11-22 作者「戻るときと進む時でめくる方向を統一して」） */ try { parent.postMessage({ type: 'sr-field-page', page: p }, location.origin); } catch (e) {} }   /* 親（フィールド）がめくる音を鳴らす */ setTimeout(fitFieldMenu, 0); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
     setTimeout(fitFieldMenu, 0); setTimeout(fitFieldMenu, 300);
     (function () { // 送れる頁は、続きがある側の内側にうすい影（タッチでは送りのつまみが出ないので。2026-12-03）
-      function mark(el) { var up = el.scrollTop > 2, dn = el.scrollTop + el.clientHeight < el.scrollHeight - 2; el.classList.toggle('more-up', up); el.classList.toggle('more-dn', dn); }
+      function mark(el) {   // 影は札の上に出したいので、頁の中の上と下に貼りつく薄い帯（sfade）を置く。頁を描き直すと消えるので、無ければ足す
+        var up = el.scrollTop > 2, dn = el.scrollTop + el.clientHeight < el.scrollHeight - 2; el.classList.toggle('more-up', up); el.classList.toggle('more-dn', dn);
+        if (!(up || dn)) return;
+        var g = parseFloat(getComputedStyle(el).rowGap) || 0; el.style.setProperty('--sfg', g + 'px');   // 頁が flex の時、帯の前後のすき間（gap）の分も打ち消す
+        if (!el.firstElementChild || !el.firstElementChild.classList.contains('sfade')) { var t = document.createElement('i'); t.className = 'sfade up'; t.setAttribute('aria-hidden', 'true'); el.insertBefore(t, el.firstChild); }
+        if (!el.lastElementChild || !el.lastElementChild.classList.contains('sfade')) { var d = document.createElement('i'); d.className = 'sfade dn'; d.setAttribute('aria-hidden', 'true'); el.appendChild(d); }
+      }
       function all() { document.querySelectorAll('#title .mbody.scroll').forEach(mark); }
       document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('scroll') && t.classList.contains('mbody')) mark(t); }, true);
       new MutationObserver(function () { setTimeout(all, 60); setTimeout(all, 600); }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
