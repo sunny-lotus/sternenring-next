@@ -1828,6 +1828,7 @@ body.field-page #pg-help ul.rules{font-size:13.5px;line-height:1.75}body.field-p
 #title .mbody.more-up>.sfade.up,#title .mbody.more-dn>.sfade.dn{opacity:1} /* 送れる頁：続きがある側に、札の上にもかかるうすい影（ui.js が sfade を置き、more-up・more-dn を付ける。2026-12-03） */
 body.field-page #title .mpage .mbody.scroll::before{transform:translateY(var(--st,0px))} /* 送れる頁でも、四すみの飾りは見えている紙のすみに留まる（送ると頁の途中に下のすみが出ていた。2026-12-03） */
 #pg-quest .qe:has(.qbook,.qshelf) .qthumb{cursor:pointer}#pg-quest .qe:has(.qbook,.qshelf) .qthumb:hover{filter:brightness(1.08);box-shadow:0 0 0 2px #d9a441} /* 押せる絵（本・本棚が開く）。2026-12-03 */
+body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcard.none.insell .itimg{opacity:.8} /* 店では、まだ持っていない品こそ読みたい。札ごとうすくせず、押せないボタンだけうすく（2026-12-04） */
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
@@ -2022,7 +2023,7 @@ body.field-page #title .mpage .mbody.scroll::before{transform:translateY(var(--s
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3h"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p68"></script>
+<script src="js/ui.js?v=p69"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
