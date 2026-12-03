@@ -1705,7 +1705,7 @@ body.field-page .bk-side .lk-note{background:rgba(232,195,114,.1);color:#f2dca6;
 body.field-page #pg-book .btn small{color:#1f5a86}
 /* 設定・遊び方の札（紺）も紙に。選んでいる札は金の縁 */
 body.field-page #title .mbody .btn.choice,body.field-page #title .mbody .devi,body.field-page #title .mbody ul.rules{background:linear-gradient(170deg,rgba(255,249,234,.9),rgba(236,218,182,.92));border:1px solid #a8865a;color:var(--paper-ink);box-shadow:0 2px 6px rgba(90,60,20,.2)}
-body.field-page #title .mbody .btn.choice.sel{border-color:#9a6a1c;box-shadow:0 0 0 2px rgba(200,150,60,.55),0 2px 6px rgba(90,60,20,.25)}
+body.field-page #title .mbody .btn.choice.sel{position:relative;background:linear-gradient(170deg,rgba(248,226,168,.95),rgba(226,186,110,.9));border-color:#9a6a1c;box-shadow:0 0 0 2px #c99a3a inset,0 2px 8px rgba(120,80,20,.25)} /* 選んでいる札は地の色も金に（2026-12-04 自動改善：ふちの色だけでは分からなかった） */
 body.field-page #title .mbody .btn.choice b{color:#3a2412}
 body.field-page #pg-settings .mbody span:not(.small){color:var(--paper-sub)}
 body.field-page #title .mbody input{background:#fbf3e0;color:#3a2412;border:1px solid #a8865a}
@@ -1820,6 +1820,7 @@ body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;le
 .itmat.hasimg{display:inline-flex;align-items:center;gap:4px}.itmat .matimg{width:30px;height:30px;margin:-4px 0;object-fit:contain;flex:none} /* 素材の絵（2026-12-03。頁ごと縮むので小さすぎた 24→30。札の高さは変えない） */
 .itrc .rcimg{width:20px;height:20px;margin:-4px 2px -4px 0;vertical-align:middle;object-fit:contain} /* 作るの材料の札の素材の絵（2026-12-03） */
 body.field-page .bk-side .lk-note{font-size:12px} /* 技の書：連携技の説明 11px・仲間の札の小さい字 10px は小さかった（2026-12-03） */
+body.field-page #title .choice.sel::after{content:"えらんでいる";position:absolute;top:-9px;right:10px;padding:1px 8px;font-size:11px;letter-spacing:.08em;color:#fff6dc;background:#8a5a14;border:1px solid #e8c27a;border-radius:9px}body.field-page #title :has(> .choice.sel) > .choice:not(.sel){opacity:.82} /* 難しさなどの選んでいる札を、ふちの色だけでなく、地の色と「えらんでいる」の札で見せる（2026-12-04 自動改善） */
 @media (min-width:700px){#pg-settings .fset{grid-template-columns:1fr 1fr;column-gap:22px}} /* 設定：広い画面では「音と画面」を2列に（右半分が空き、スマホ横で送りが要った。2026-12-03） */
 @media (orientation:landscape) and (max-height:480px){#pg-settings .mbody{padding-top:8px;padding-bottom:8px;row-gap:4px}#pg-settings .mbody>h3{margin:0 0 2px}#pg-settings .fset{margin:2px 0 4px;row-gap:4px}#pg-settings .fset .fcol{row-gap:4px}} /* 設定（スマホ横）：見出しと行の間を少し詰めて、送らずに全部見えるように（2026-12-03） */
 @media (max-height:480px){body.field-page.lion-on .mpage:not(#pg-menu) .mbody{padding-top:36px}} /* ライオンの案内が出ているあいだ（スマホ横）：頁の説明の吹き出しが手記の見出しなどにかからないよう、中身を下げる（2026-12-03） */
