@@ -12,7 +12,7 @@ export function createChapterEnd({ onDone }) {
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** @param {{ chapter?: string, title?: string }} c */
   function open(c = {}) {
-    box.innerHTML = `<div class="ce-in"><p class="ce-sym">${symbolSvg({ ring: true, size: 96 })}</p><p class="ce-ch">${esc(c.chapter || '')}</p>${c.title ? `<p class="ce-title">${esc(c.title)}</p>` : ''}<p class="ce-end">終</p><p class="ce-hint">タップ・クリックで閉じる</p></div>`;
+    box.innerHTML = `<div class="ce-in"><p class="ce-sym">${symbolSvg({ ring: true, size: 96 })}</p><p class="ce-ch">${esc(c.chapter || '')}</p>${c.title ? `<p class="ce-title">${esc(c.title)}</p>` : ''}<p class="ce-end">終</p><p class="ce-hint">${window.matchMedia?.('(pointer: coarse)').matches ? 'タップで閉じる' : 'クリック・Enter で閉じる'}</p></div>`;
     box.hidden = false; shownAt = performance.now();
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
   }
