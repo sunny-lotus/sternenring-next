@@ -113,7 +113,7 @@
       return '<button class="btn' + (tab === b[0] ? ' sel' : '') + '" data-nav data-lo="btab" data-id="' + b[0] + '">' + b[1] + '</button>';
     }).join('') + '</div><div class="row bk-era"><span class="small">時期</span>' + [1, 2, 3].map(function (n) {
       return '<button class="btn mini' + (era === n ? ' sel' : '') + '" data-nav data-lo="era" data-id="' + n + '">' + SR.eraName[n] + '</button>';
-    }).join('') + '<span class="gold">' + SR.moneyHTML(G.gold()) + '</span></div></div>';
+    }).join('') + (FIELD ? '' : '<span class="gold">' + SR.moneyHTML(G.gold()) + '</span>') + '</div></div>';   // フィールドでは上の段にラベルなしのお金を出さない（本屋の中だけで見せる）
     // 広げる（2026-11-29 サニー「ツリーは枠がもっと広いと見やすい」）：ツリーを横いっぱいに。星を押すと、説明は右に重ねて出す（閉じるで消える）
     var wideBtn = '<button class="btn mini" data-nav data-lo="wide" data-id="' + (lo.wide ? '0' : '1') + '">' + (lo.wide ? 'もとの幅' : '広げる') + '</button>';
     var unselBtn = lo.wide ? '<button class="btn mini skc-x" data-nav data-lo="unsel">閉じる</button>' : '';
@@ -182,7 +182,7 @@
               '<small>' + e + ' / ' + cap + (full ? '（上限・本が必要）' : '') + '</small></button>';
           }).join('') + '</div>';
       } else if (side === 'shop') {
-        h += '<div class="small">本を買うと、その体系の柱の上限が上がる（仲間みんな）。時期が進むと中級・上級が並ぶ。</div><div class="shop">' + SR.baseSystems.map(function (s) {
+        h += '<div class="small">本を買うと、その体系の柱の上限が上がる（仲間みんな）。時期が進むと中級・上級が並ぶ。</div>' + (FIELD ? '<div class="bkpurse">持っているお金 ' + SR.moneyHTML(G.gold()) + '</div>' : '') + '<div class="shop">' + SR.baseSystems.map(function (s) {
           var have = G.books(s), next = have + 1;
           if (next > 3) return '<span class="shopi"><b style="color:' + SYSCOL[s] + '">' + s + '</b>上級まで持っている</span>';
           var why = next > era ? SR.eraName[next] + 'から売られる' : G.gold() < SR.bookPrice[next] ? 'お金が足りない' : '';
