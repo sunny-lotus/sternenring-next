@@ -755,7 +755,7 @@
     /* 地方の切りかえ（行ったことのある地方が2つ以上あるときだけ出す） */
     var regBar = (T.regions || []).length > 1 ? '<div class="tm-regs">' + T.regions.map(function (r) { return '<button type="button" class="btn mini' + (r.id === T.region ? ' sel' : '') + '" data-nav data-treg="' + r.id + '" data-help="' + esc(r.name) + 'の地図を見るよ。">' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
     box.innerHTML = regBar + '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
-      '<p class="tm-note">' + (T.inTown ? '' : T.hereName ? 'いまは、' + (T.hereRegionName ? esc(T.hereRegionName) + 'の' : '') + esc(T.hereName) + 'にいる。' : 'いまは、ほかの場所にいる。') /* 「ほかの場所」だけでは、どこか分からなかった（2026-12-03） */ + '金の羽根ペン＝メイン、白＝サブ。「店」＝買い物ができる所。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
+      '<p class="tm-note">' + (T.inTown ? '' : T.hereName ? 'いまは、' + (T.hereRegionName ? esc(T.hereRegionName) + 'の' : '') + esc(T.hereName) + (T.insideName ? '（' + esc(T.insideName) + 'の中）' : '') + 'にいる。' : 'いまは、ほかの場所にいる。') /* 「ほかの場所」だけでは、どこか分からなかった（2026-12-03） */ + '金の羽根ペン＝メイン、白＝サブ。「店」＝買い物ができる所。絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、とじるで戻る */
     var big = function (id) {
       var c = T.cells.filter(function (k) { return k.id === id; })[0], tile = (T.tiles || {})[id]; if (!c || !tile) return;
