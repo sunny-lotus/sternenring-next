@@ -1631,7 +1631,7 @@ export function createThreeStage(canvasEl, assets) {
         if (n.pose === 'sit' && am.sheet.sit) {
           // 座り姿の絵があれば、それを椅子の上に置く（2026-11-24 作者「先に座り姿を組み込む」）：立ち絵を切ったりちぢめたりせず、座面の高さ（台帳の seat＝足の裏から何ドット上か）を椅子の座面に合わせる
           const S = am.sheet.sit, e = S.e, sf = sheetFrame(e, dir, 0), simg = S.t.image, [sfw, sfh] = e.frame, fwd = dir === 'right' ? 1 : dir === 'left' ? -1 : 0, SEAT = 0.62;
-          const ch = solidMesh('chair', null, null, { w: 0.6, h: 1.4 }, { h: 0.6, x: 0, y: 0 }); if (!n.noChair) root.add(ch); // noChair：民家の食卓の絵の椅子に座る（2026-11-25 椅子が二重に見えた）
+          const ch = solidMesh('chair', null, null, { w: 0.6, h: 1.4 }, { h: 0.6, x: 0, y: 0 }); if (!n.noChair) { root.add(ch); am.hinge.userData.chair = ch; } // noChair：民家の食卓の絵の椅子に座る（2026-11-25 椅子が二重に見えた）
           if (fwd) { ch.position.set(n.x, 0, n.z - 0.26); ch.rotation.y = -fwd * Math.PI / 2; } // 横向き：背板は進む向きの逆
           else if (dir === 'down') { ch.position.set(n.x, 0, n.z - 0.3); ch.rotation.y = Math.PI; } // 正面：絵は座面の前のふちに（脚が椅子の前にたれる）
           else ch.position.set(n.x, 0, n.z + 0.02); // 後ろ向き：背板が体の手前（背もたれごしに背中）
@@ -1648,7 +1648,7 @@ export function createThreeStage(canvasEl, assets) {
           // 椅子を置き、腰（足もとから背の3割強）を座面に。腰から下は座面から床までちぢめる（横向きは前へずらして、ひざから下が椅子の前に下りて見える）
           // 椅子の前は -z（背板は +z）。横向き＝背は進む向きの逆、正面＝背は体のうしろ、後ろ向き＝背板が体の手前（カメラ側）に来る
           const fwd = dir === 'right' ? 1 : dir === 'left' ? -1 : 0, SEAT = 0.62, HIP = 0.33;
-          const ch = solidMesh('chair', null, null, { w: 0.6, h: 1.4 }, { h: 0.6, x: 0, y: 0 }); root.add(ch);
+          const ch = solidMesh('chair', null, null, { w: 0.6, h: 1.4 }, { h: 0.6, x: 0, y: 0 }); root.add(ch); am.hinge.userData.chair = ch;
           if (fwd) { ch.position.set(n.x, 0, n.z - 0.26); ch.rotation.y = -fwd * Math.PI / 2; } // 絵の板より少し奥に置く（背板が体の前に出ないように）
           else if (dir === 'down') { ch.position.set(n.x, 0, n.z); ch.rotation.y = Math.PI; } // 正面：体は座面の真ん中。脚は座面の前のふちから下へたらす（足が床に届かず、下に椅子の脚が見える）
           else { ch.position.set(n.x, 0, n.z + 0.02); } // 後ろ向き：背板が体の手前に来て、背もたれごしに背中が見える
@@ -2976,6 +2976,8 @@ export function createThreeStage(canvasEl, assets) {
         const f = camera.getWorldDirection(new THREE.Vector3()), yaw = Math.atan2(-f.x, -f.z);
         for (const id of Object.keys(actors)) { const h = actors[id].hinge; h.rotation.order = 'YXZ'; h.rotation.y = yaw; }
         for (const h of npcHinges) h.rotation.y = yaw; // YXZ：起き上がり（x）のあとで向きを回す
+        // 座る客と椅子も、家具と同じ時刻に見せる（2026-12-03：本がひらく前の表紙の後ろで、卓・敷物は寝て見えないのに、客と椅子だけ先に立っていた）
+        if (!pages) for (const h of npcHinges) { const on = kOf(h.position.z, false) > 0.01; h.visible = on; if (h.userData.chair) h.userData.chair.visible = on; }
       }
       if (holeRecess) { // くぐる途中、カメラが家の正面の面より奥に入ったら、戸口の奥を穴の外にも描く（穴を後ろから見ることになるため）
         const wp = holeRecess.hinge.getWorldPosition(new THREE.Vector3()), inside = camera.position.z < wp.z;
