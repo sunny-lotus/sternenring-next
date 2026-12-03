@@ -1,4 +1,6 @@
 // @ts-check
+/** 手に入れた持ち物の行に、その品の絵（index.html の .bl-note.item.<種類>。美術・演出室 ART-INVENTORY-ICONS-20261203。2026-12-03） */
+const ITEM_KIND = /** @type {Record<string, string>} */ ({ '薬草': 'herb', '霊水': 'spirit', '清め薬': 'cleanse', '気付け薬': 'revive' });
 // 会話の記録（2026-11-30 自動改善）：いままでに読んだ言葉を、新しい方から 60 行まで覚えておき、L キー（パッドは LB）で読み返す。
 // 推理の短編で「さっき誰が何と言ったか」を確かめたいとき用。会話の途中でも開ける（開いているあいだ、キーと指はゲームに渡さない）。
 // 覚えるのはこの遊びのあいだだけ（セーブには書かない）。
@@ -23,7 +25,7 @@ export function createBacklog({ blocked }) {
   const page = () => /** @type {HTMLElement|null} */ (box.querySelector('.bl-page'));
   function open() {
     box.innerHTML = `<div class="bl-page"><div class="bl-head"><h2>会話の記録</h2><button type="button" data-bl="close">閉じる</button></div>` +
-      (lines.length ? `<ol class="bl-list">${lines.map((l) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}">${esc(l.text)}</li>` : `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
+      (lines.length ? `<ol class="bl-list">${lines.map((l) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}${ITEM_KIND[String(l.text).split('を')[0]] ? ' item ' + ITEM_KIND[String(l.text).split('を')[0]] : ''}">${esc(l.text)}</li>` : `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="bl-rest">まだ、だれとも話していない。</p>') +
       `<p class="bl-keys">キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）</p></div>`;
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
