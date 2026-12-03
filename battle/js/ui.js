@@ -807,6 +807,7 @@
   /* 持ち物の「地図で見る」：店のある区画を大きく開く。いまと別の地方なら、その地方の地図で（2026-11-30） */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qshelf'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-shelf' }, location.origin); } catch (er) {} }); /* 手記の「本棚を開く」 */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qbook'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-book', id: b.getAttribute('data-book') }, location.origin); } catch (er) {} }); /* 手記の「本を開く」：メニューを閉じて、その本を開く（フィールドの sr-book） */
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.qthumb'); if (!t) return; var q = t.closest('.qe'); var b = q && q.querySelector('.qbook, .qshelf'); if (b) b.click(); }); /* 札の絵を押しても、その札の「本を開く・本棚を開く」と同じ（指で押しやすい大きな的。2026-12-03） */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.itmap'); if (!b) return; var TM = null; try { TM = parent.SR_TOWN_MAP(); } catch (er) {} if (!TM || !TM.shops) return; var id = Object.keys(TM.shops)[0]; if (!id) return;
     var reg = TM.region; ['norn', 'erde', 'kingsroad'].some(function (r) { var X = null; try { X = parent.SR_TOWN_MAP(r); } catch (er) {} if (X && X.region === r && X.cells.some(function (c) { return c.id === id; })) { reg = r; return true; } return false; });
     SR.sound.se('ok'); mapOpen = id; goPage('map'); if (reg !== TM.region) { mapRegion = reg; mapOpen = id; drawTownMap(); } });
