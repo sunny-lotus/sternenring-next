@@ -246,7 +246,7 @@
     } else {
       var L0 = SR.loadout, mine0 = (lo.set && lo.set[id]) || [], cap0 = L0.cap(), used0 = L0.used(mine0);
       var pickP = lo.pick && SR.passives[lo.pick] && SR.pasOwner(lo.pick, id) ? lo.pick : null;
-      h += '<div class="bk-left"><div class="bk-full"><div class="row"><span class="small">付けているコスト <b>' + used0 + '</b> / ' + cap0 + (TRY ? '（序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）' : '') + '</span>' + /* 先の時期の上限は、遊ぶ人には出さない（序盤は情報を少なく。2026-11-30） */
+      h += '<div class="bk-left"><div class="bk-full"><div class="row"><span class="small">コスト <b>' + used0 + '</b>/' + cap0 + (cap0 > 0 && cap0 <= 20 ? '<span class="pcpips" aria-hidden="true">' + Array.apply(null, Array(cap0)).map(function (_, i) { return '<i' + (i < used0 ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' : '') /* 数だけでなく、粒の数で「あとどれだけ付けられるか」を見せる（2026-12-04） */ + (TRY ? '（序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）' : '') + '</span>' + /* 先の時期の上限は、遊ぶ人には出さない（序盤は情報を少なく。2026-11-30） */
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
