@@ -66,3 +66,12 @@ test('猫の見張り帳（追加の新作2・一人だけ思いちがい）：�
   for (const o of b.objects) if (o.id !== 'c1') assert.equal(choose(b, flags, o.id).say, b.wrong, o.id);
   const r = choose(b, flags, 'c1'); assert.ok(r.ok); assert.ok(r.set['skill.preview_discrepancy']);
 });
+
+test('名札を2行に折る所：「の」の後か「・」の前。言葉の途中で折らない（2026-12-04）', async () => {
+  const { splitTag } = await import('../src/ui/book-puzzle.js');
+  assert.deepEqual(splitTag('持ち主の女の子'), ['持ち主の', '女の子']);
+  assert.deepEqual(splitTag('持ち主の女の子・済'), ['持ち主の', '女の子・済']);
+  assert.deepEqual(splitTag('となりの見習い・済'), ['となりの', '見習い・済']);
+  assert.deepEqual(splitTag('おばあさん'), ['おばあさん']);
+  assert.deepEqual(splitTag('かばん・済'), ['かばん', '済']); /* 「・済」だけの行は作らず、点を取って下へ */
+});

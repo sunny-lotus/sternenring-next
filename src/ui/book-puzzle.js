@@ -12,6 +12,15 @@ import { markKeys } from './keywords.js';
 /**
  * @param {{ books: import('../core/book-puzzle.js').Book[], record: any, field: any, onChange: () => void, onAfter?: (key: string) => void }} o
  */
+
+/** 名札を2行に折る所：「の」の後か「・」の前（言葉の途中で折らない）。その中で長い方の行がいちばん短くなる所。無ければ折らない（2026-12-04） @param {string} t @returns {string[]} */
+export function splitTag(t) {
+  let best = 0, bestLen = Infinity;
+  for (let i = 3; i <= t.length - 3; i++) { if (!(t[i - 1] === 'の' || t[i] === '・')) continue; const m = Math.max(i, t.length - i); if (m < bestLen) { bestLen = m; best = i; } } /* 2字以下の行（「・済」だけ等）は作らない */
+  if (best) return [t.slice(0, best), t.slice(best)];
+  const m = t.match(/^(.+)・(済|見つけた)$/); if (m) return [m[1], m[2]]; /* 短い名札の「・済」は、点を取って下の行へ（かばん／済） */
+  return [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
+}
 export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
@@ -130,7 +139,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     const names = /** @type {Record<string, string>} */ ({ keeper: cur.opening.who, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => [w.id, w.tag || w.who])) }); /* 名札は短い呼び名があればそれ（となりと重ならないように） */
     const tagK = (typeof innerHeight === 'number' && (innerHeight <= 480 || innerWidth < 760)) ? 1.45 : 1; /* スマホ横では絵が 340px ほどに縮み、名札の字が 8px になっていた。字を大きく（1.45 倍で約 11.5px）。2026-12-04 */
     const tag = (/** @type {number} */ cx, /** @type {number} */ y, /** @type {string} */ t, maxW = 0) => { let fs = 28 * tagK, ls = [t]; const fit = (/** @type {string[]} */ a) => (maxW ? Math.min(fs, (maxW - 26) / Math.max(...a.map((l) => l.length)) / 1.07) : fs);
-      if (fit(ls) < fs * 0.85 && t.length >= 4) { const h = Math.ceil(t.length / 2); ls = [t.slice(0, h), t.slice(h)]; } /* 置ける幅に入らない長い名札（持ち主の女の子など）は、字を小さくするより2行に折る（2026-12-04） */
+      if (fit(ls) < fs * 0.85) ls = splitTag(t); /* 置ける幅に入らない長い名札（持ち主の女の子など）は、字を小さくするより2行に折る（2026-12-04） */
       fs = Math.max(26, fit(ls)); const w = Math.max(...ls.map((l) => l.length)) * fs * 1.07 + 26, lh = Math.round(fs * 1.2), th = Math.round(fs * 0.3 + lh * ls.length), ty = y + 40 - th; /* 下のはしは前と同じ所 */
       return `<rect x="${cx - w / 2}" y="${ty}" width="${w}" height="${th}" rx="8" fill="rgba(255,250,240,.92)" stroke="#7a5a36" stroke-width="2"/><text x="${cx}" y="${ty + Math.round(fs * 1.0)}" font-size="${Math.round(fs)}" text-anchor="middle" fill="#3a2c1e">${ls.map((l, k) => `<tspan x="${cx}" dy="${k ? lh : 0}">${esc(l)}</tspan>`).join('')}</text>`; };
     const ppl = Object.entries(S.people).map(([id, r]) => { const [x, y, w, h] = /** @type {number[]} */ (r); const done = heard.has(id), hid = !!cur.witnesses.find((/** @type {any} */ w) => w.id === id)?.hidden; /* hidden：かくれた手がかり（名札も光もなし。絵の中をさわって見つける。2026-12-01 サニー「盆は名札とか無しであってタップして、手がかりを見つける」） */
