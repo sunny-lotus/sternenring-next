@@ -2545,6 +2545,7 @@
     (function () { // 送れる頁は、続きがある側の内側にうすい影（タッチでは送りのつまみが出ないので。2026-12-03）
       function mark(el) {   // 影は札の上に出したいので、頁の中の上と下に貼りつく薄い帯（sfade）を置く。頁を描き直すと消えるので、無ければ足す
         var up = el.scrollTop > 2, dn = el.scrollTop + el.clientHeight < el.scrollHeight - 2; el.classList.toggle('more-up', up); el.classList.toggle('more-dn', dn);
+        el.style.setProperty('--st', el.scrollTop + 'px');   // 紙の四すみの飾り（::before）が送りといっしょに頁の途中へ動かないよう、送った分だけ下げる
         if (!(up || dn)) return;
         var g = parseFloat(getComputedStyle(el).rowGap) || 0; el.style.setProperty('--sfg', g + 'px');   // 頁が flex の時、帯の前後のすき間（gap）の分も打ち消す
         if (!el.firstElementChild || !el.firstElementChild.classList.contains('sfade')) { var t = document.createElement('i'); t.className = 'sfade up'; t.setAttribute('aria-hidden', 'true'); el.insertBefore(t, el.firstChild); }
