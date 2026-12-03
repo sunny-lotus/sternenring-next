@@ -206,9 +206,10 @@ SR.tree3d = (function () {
       // 台座の名前
       var base = proj(p[0] * 1.25, -0.05, p[1] * 1.25);
       items.push({ z: base.z - 5, fn: function () {
+        var fs2 = Math.max(10, Math.min(18, base.s * 0.12)), by = Math.min(base.y, H - 28 - fs2 * 0.3 - 4);   // 手前の柱の名前と数が、窓の下で切れないよう持ち上げる（狭い画面でフレアが切れていた。2026-12-04）
         ctx.font = '700 ' + Math.max(12, Math.min(26, base.s * 0.17)) + 'px "Shippori Mincho B1", serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = rgba(c, .95); ctx.fillText((model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), base.x, base.y + 14);
-        ctx.font = Math.max(10, Math.min(18, base.s * 0.12)) + 'px sans-serif'; ctx.fillStyle = '#b9bfe0'; ctx.fillText(model.count[s], base.x, base.y + 28);
+        ctx.fillStyle = rgba(c, .95); ctx.fillText((model.label ? model.label[s] : s) + (model.fav === s ? '（得意）' : ''), base.x, by + 14);
+        ctx.font = fs2 + 'px sans-serif'; ctx.fillStyle = '#b9bfe0'; ctx.fillText(model.count[s], base.x, by + 28);
       } });
     });
     // 線：前の技→次の技、組み合わせの星へは柱から光の線
