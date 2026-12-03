@@ -1137,8 +1137,11 @@ export function createThreeStage(canvasEl, assets) {
   async function loadArt(m) {
     TOWN_CFG = null; TOWN_IMG = null; ART2 = null; CUT_OVR = m.stage?.textures?.cuts || {}; const t = m.stage?.textures; if (!t || new URLSearchParams(location.search).get('innart') === '0') return;
     const out = {};
+    // 先にまとめて読む（2026-12-03：1枚ずつ待っていたので、絵の多い銀鹿亭では組み立てが遅れた）。同じ置き場に入れるので、下の順番どおりの処理は変えない
+    await Promise.all(artKeys(t).filter((k) => t[k]).map((k) => { const url = (t.base || '') + t[k]; if (url in artCache) return null; return (artCache[url] = loader.loadAsync(url).then((x) => { x.colorSpace = THREE.SRGBColorSpace; return (artCache[url] = x); }, () => (artCache[url] = null))); }));
     for (const k of artKeys(t)) {
       if (!t[k]) continue; const url = (t.base || '') + t[k];
+      if (artCache[url] instanceof Promise) await artCache[url]; // ほかの読みこみが途中のとき
       if (!(url in artCache)) artCache[url] = await loader.loadAsync(url).then((x) => { x.colorSpace = THREE.SRGBColorSpace; return x; }, () => null);
       if (!artCache[url]) continue;
       // ?pixelroom=1：元絵をドット絵にしてから張る（2026-11-22 作者「ドットでも試す」）。絵1枚が覆うマス数に合わせて、1マス約40ドットに
