@@ -230,7 +230,10 @@
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "shared_cupboard": "district/shared_cupboard.webp",
       "cutting_table": "district/cutting_table.webp",
-      "shared_pottery": "district/shared_pottery.webp"
+      "shared_pottery": "district/shared_pottery.webp",
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -328,6 +331,7 @@
           }
         ]
       }
-    ]
+    ],
+    "windowView": {}
   }
 }

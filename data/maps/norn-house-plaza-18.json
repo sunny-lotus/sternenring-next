@@ -221,7 +221,10 @@
           665,
           295
         ]
-      }
+      },
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -322,6 +325,7 @@
         "band": "front",
         "items": []
       }
-    ]
+    ],
+    "windowView": {}
   }
 }

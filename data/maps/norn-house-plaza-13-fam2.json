@@ -219,7 +219,10 @@
       "closed_bookcase": "district/closed_bookcase.webp",
       "ledger_desk": "district/ledger_desk.webp",
       "shared_household_shelf": "district/shared_household_shelf.webp",
-      "stool": "district/stool.webp"
+      "stool": "district/stool.webp",
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -287,6 +290,7 @@
         "band": "front",
         "items": []
       }
-    ]
+    ],
+    "windowView": {}
   }
 }

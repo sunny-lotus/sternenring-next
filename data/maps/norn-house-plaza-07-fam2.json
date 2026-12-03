@@ -253,7 +253,10 @@
       "clothes_rail": "district/clothes_rail.webp",
       "stool": "district/stool.webp",
       "knitting_basket": "district/knitting_basket.webp",
-      "shared_rug": "district/shared_rug.webp"
+      "shared_rug": "district/shared_rug.webp",
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -338,6 +341,7 @@
         "band": "front",
         "items": []
       }
-    ]
+    ],
+    "windowView": {}
   }
 }
