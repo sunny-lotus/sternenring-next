@@ -802,7 +802,7 @@
       if (/^book:/.test(q.id || '')) h = h.replace('</p>', '</p><button type="button" class="btn mini qbook" data-nav data-book="' + esc(q.id.slice(5)) + '" data-help="この本を開くよ。続きから読めるよ。">' + (q.state === 'done' ? '読み返す' : '本を開く') + '</button>'); /* 手記から本の謎を開く（2026-11-30） */
       if (/^case:/.test(q.id || '') && q.state !== 'done') h = h.replace('</p>', '</p><button type="button" class="btn mini qshelf" data-nav data-help="本棚を開くよ。短編はそこから読めるよ。">本棚を開く</button>'); /* 短編は本棚から（2026-11-30） */
       return h; };
-    box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(one).join('') : '') + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
+    box.innerHTML = (main.length ? '<h3 class="qk main">' + quill('main') + 'メインクエスト</h3>' + main.map(one).join('') : '') + (sub.length ? '<h3 class="qk sub">' + quill('sub') + 'サブクエスト</h3>' + sub.map(function (q, i) { var nD = sub.filter(function (x) { return x.state === 'done'; }).length; return (q.state === 'done' && (i === 0 || sub[i - 1].state !== 'done') && nD >= 2 ? '<p class="qdk"><span>すんだ件 ' + nD + '</span></p>' : '') + one(q); }).join('') : '')   /* 済んだ件の前に細い区切り（今やる件との境が、ひと目で分かる。2026-12-04） */ + (list.length ? '' : '<p>まだ何も書かれていない。</p>');
   }
   /* 持ち物の「地図で見る」：店のある区画を大きく開く。いまと別の地方なら、その地方の地図で（2026-11-30） */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.qshelf'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-shelf' }, location.origin); } catch (er) {} }); /* 手記の「本棚を開く」 */
