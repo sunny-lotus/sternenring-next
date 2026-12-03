@@ -36,7 +36,7 @@ export function questList(flags, data, cases = [], books = []) {
     const s = caseState(c, flags);
     const state = s.closed ? 'done' : s.open ? 'doing' : 'todo';
     const goal = s.closed ? '読み終えた' : s.solved ? '結末のあとの、結びを選ぶ（手帳）' : s.open ? (s.found.length < s.total ? `店の中を調べ、話を聞く（手掛かり ${s.found.length}／${s.total}）` : '手帳の「答える」で、問いに答える') : 'メニューの本棚から短編に入る';
-    out.push({ kind: 'sub', id: 'case:' + c.id, title: '短編「' + c.title + '」', state, goal, done: [], where: '本棚' });
+    out.push({ kind: 'sub', id: 'case:' + c.id, title: '短編「' + c.title + '」', state, goal, done: [], where: '本棚', ...((c.thumb || Object.values(c.images || {})[0]) ? { thumb: c.thumb || Object.values(c.images || {})[0] } : {}) }); /* 短編の札にも、本棚と同じ絵（2026-12-03） */
   }
   for (const b of books) {
     const s = bookState(b, flags);

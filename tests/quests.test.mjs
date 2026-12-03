@@ -1,7 +1,7 @@
 // クエストの手記（2026-11-30）：メインは物語の旗の進みで目当てが変わる。サブは短編と本の謎の状態から。旗はどれも実在する
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { questList } from '../src/core/quests.js';
 
 const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
@@ -51,4 +51,13 @@ test('手記：聞きこみの段（ルッツ・ヘルガ・盆の確かめ）�
   const base = { 'story.norn.meal': true, 'story.norn.alarm': true, 'story.norn.saved': true, 'story.norn.asked': true, 'story.norn.cloth': true, 'mys.norn-elze.clue.tray': true };
   const main = questList(base, Q, [], []).find((q) => q.kind === 'main');
   assert.equal(main.goal, s.goal + '（1／3）'); /* 先に盆を確かめても、手記はこの段のまま */
+});
+
+test('手記：短編の札にも本棚と同じ絵（thumb か、調べた物の最初の絵。2026-12-03）', () => {
+  const c = M.cases.find((x) => x.id === 'lantern');
+  const q = questList({}, Q, [c], []).find((x) => x.id === 'case:lantern');
+  const want = c.thumb || Object.values(c.images || {})[0];
+  assert.ok(want, '灯りの短編に絵がある');
+  assert.equal(q.thumb, want);
+  assert.ok(existsSync(new URL('../' + want, import.meta.url)), want);
 });
