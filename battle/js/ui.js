@@ -2333,16 +2333,17 @@
       sec.style.display = 'none';
       var box = document.createElement('div'); box.className = 'fset'; sec.parentNode.insertBefore(box, sec);
       var st = document.createElement('style');
-      st.textContent = '.fset{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:6px 0 10px}.fset>span{color:#e8dcb8;letter-spacing:.12em}.fset .seg{display:flex;flex-wrap:wrap;gap:6px}.fset .seg button.on{background:linear-gradient(180deg,rgba(150,112,36,.9),rgba(70,46,10,.95));color:#fff6dc;border-color:#f2d48a}';
+      st.textContent = '.fset{display:grid;grid-template-columns:1fr;gap:8px 14px;margin:6px 0 10px}.fset .fcol{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;align-content:start}.fset .fcol>span{color:#e8dcb8;letter-spacing:.12em}.fset .seg{display:flex;flex-wrap:wrap;gap:6px}.fset .seg button.on{background:linear-gradient(180deg,rgba(150,112,36,.9),rgba(70,46,10,.95));color:#fff6dc;border-color:#f2d48a}';
       document.head.appendChild(st);
       function seg(key, opts) { var s = get(); return '<div class="seg">' + opts.map(function (o) { return '<button class="btn mini' + (String(s[key]) === String(o[0]) ? ' on' : '') + '" data-nav data-fset="' + key + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
       function draw() {
-        box.innerHTML = '<span>曲の大きさ</span>' + seg('bgm', LV) + '<span>環境音の大きさ</span>' + seg('amb', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +   /* 環境音（町のざわめき）は曲と別に（2026-12-04 サニー「環境音のオンオフや大きさを変えたい」） */
+        /* 音の項目と、見た目・動きの項目を、それぞれ1つの列にまとめる（広い画面では左が音、右が見た目。狭い画面では音が先。2026-12-04 自動改善：音の4つが左右に散らばっていた） */
+        box.innerHTML = '<div class="fcol"><span>曲の大きさ</span>' + seg('bgm', LV) + '<span>環境音の大きさ</span>' + seg('amb', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +   /* 環境音（町のざわめき）は曲と別に（2026-12-04 サニー「環境音のオンオフや大きさを変えたい」） */
+          '<span>押した音（試し）</span>' + seg('press', [['off', 'なし'], ['A', 'A'], ['B', 'B']]) + '</div><div class="fcol">' +
           '<span>メニューの動き</span>' + seg('motion', [['normal', 'ふつう'], ['calm', '少なく']]) +
           '<span>会話の文字</span>' + seg('text', [['normal', 'ふつう'], ['large', '大きく']]) +   /* 2026-11-29 自動改善：スマホで読みやすく（フィールドの吹き出し・会話の箱） */
           '<span>ミニマップ</span>' + seg('minimap', [['off', 'なし'], ['on', 'あり']]) +   /* 2026-11-30 サニー「ミニマップは欲しい人だけみれる設定に」：はじめは なし */
-          '<span>押した音（試し）</span>' + seg('press', [['off', 'なし'], ['A', 'A'], ['B', 'B']]) +
-          '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div>';
+          '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div></div>';
         if (nav && nav.refresh) nav.refresh();
       }
       box.addEventListener('click', function (ev) {
