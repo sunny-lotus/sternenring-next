@@ -676,6 +676,8 @@
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
     /* 持ち物の絵（美術・演出室 ART-INVENTORY-ICONS-20261203、内部試作として採用・status internal_provisional。形で見分ける：葉の束・縦長のしずく瓶・低い四角の陶器・横広の丸瓶） */
+    /* 素材の絵（2026-12-03 美術・演出室へ依頼中：依頼_美術室_素材の絵_20261203.md）。届いたら '野草': '../assets/items/mat_wild_grass.webp' のように足す。無い間は文字だけ */
+    var MAT_ART = {};
     var ITEM_ART = { '薬草': '../assets/items/item_herb.webp', '霊水': '../assets/items/item_spirit_water.webp', '清め薬': '../assets/items/item_cleanse.webp', '気付け薬': '../assets/items/item_revive.webp' };
     var ids = Object.keys(SR.ITEMS).sort(function (a, b) { return (bg.n(b) > 0) - (bg.n(a) > 0); });
     if (!sell) ids = ids.filter(function (id) { return bg.n(id) > 0; });
@@ -692,7 +694,7 @@
     if (FIELD && !haveM.length && (!shopOpen || !anyMake)) { box.innerHTML = h + '</div>'; return; }
     mats.sort(function (a, b) { return (bg.m(b) > 0) - (bg.m(a) > 0); });
     h += '</div><div class="grp">素材（戦いに勝つと拾える）</div><div class="itmats">' + mats.map(function (m) {
-      return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + '" title="' + SR.MATERIALS[m] + '"><b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
+      return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + (MAT_ART[m] ? ' hasimg' : '') + '" title="' + SR.MATERIALS[m] + '">' + (MAT_ART[m] ? '<img class="matimg" src="' + MAT_ART[m] + '" alt="">' : '') + '<b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
     }).join('') + '</div>';
     box.innerHTML = h; popItem = null; /* 光らせるのは一度だけ */
   }
