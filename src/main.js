@@ -223,7 +223,7 @@ async function boot() {
   const afterFirstDraw = new Promise((res) => { firstDrawn = () => res(undefined); setTimeout(res, 4000); }); // 描けなくても4秒で読みはじめる
   /* 設定で曲を「なし」にしているときも、はじめから「なし」で作る（曲のファイルを読まない。上げたら読む） */
   const bgmStart = startLevel ?? (() => { try { return JSON.parse(record.store['sr-settings-v1'] || '{}')?.bgm === 'off' ? 'off' : undefined; } catch { return undefined; } })();
-  const bgm = createBgm(ledger, { level: bgmStart, after: afterFirstDraw });
+  const bgm = createBgm(ledger, { level: bgmStart, ambLevel: startLevel, after: afterFirstDraw });
   const bgmByMap = ledger.bgmByMap || {};
   for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => { sound.unlock(ev); bgm.unlock(ev); }, { capture: true, passive: true });
   const soundBtn = $('sound-toggle');
@@ -236,7 +236,7 @@ async function boot() {
   syncBgmUi();
   // 設定の統一（2026-11-22 作者「設定を統一しよう」）：曲・効果音の大きさ、表示、内装は、メニューの「設定」（フィールドと戦闘で共通）で決め、
   // 冒険の記録の sr-settings-v1 に保存する。起動したとき・メニューで変えたとき（sr-settings）に、ここで当てる。右上はメニューだけにした
-  const readSettings = () => { let s = {}; try { s = JSON.parse(record.store['sr-settings-v1'] || '{}') || {}; } catch { s = {}; } return { se: 'mid', bgm: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', nookin: 'blur', minimap: 'off', ...s }; };
+  const readSettings = () => { let s = {}; try { s = JSON.parse(record.store['sr-settings-v1'] || '{}') || {}; } catch { s = {}; } return { se: 'mid', bgm: 'mid', amb: 'mid', render: 'paper', pixelRoom: false, time: 'night', deep: 'riffle', nookin: 'blur', minimap: 'off', ...s }; };
   /* ミニマップ（設定「ミニマップ：あり」の人だけ。2026-11-30 サニー） */
   const minimap = createMinimap({ town: () => /** @type {any} */ (window).SR_TOWN_MAP(), enabled: () => readSettings().minimap === 'on', hidden: () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !!field.state.message || !!document.querySelector('#battle-overlay, #notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #backlog:not([hidden])') });
   /* 行ったことのある区画を覚える（2026-11-30 サニー「いったところだけ」：地図からワープできるのは、歩いて入った区画だけ）。歩いて区画が変わるたびに旗を立てる。記録の旗（visited.<id>）なので、保存の形は変わらない */
@@ -259,7 +259,7 @@ async function boot() {
   let pendingCard = '';
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
-    if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); syncSoundUi(); syncBgmUi(); }
+    if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); bgm.setAmbLevel(lv(s.amb)); syncSoundUi(); syncBgmUi(); } /* 環境音は曲と別の大きさ（2026-12-04 サニー） */
     if (!params.get('render') && renderers.paper) { const m = s.render === 'flat2d' ? 'flat2d' : 'paper'; if (m !== mode) { mode = m; showMode(); } }
     const r = renderers.paper; if (r?.setPixelRoom && r.pixelRoom() !== !!s.pixelRoom) { r.setPixelRoom(!!s.pixelRoom); shown = ''; }
     if (r?.setDeepStyle) r.setDeepStyle(s.deep);

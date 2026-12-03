@@ -42,7 +42,7 @@ export function checkBuffer(buf, spec) {
 /**
  * ブラウザで曲を流す部品。音が使えない端末・読込失敗でも、ゲームは無音で進む。
  * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[], ambience?: { intro: string, loop: string, gain?: number } }} ledger data/audio.json
- * @param {{ level?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・after：これが済んでから曲を読む
+ * @param {{ level?: string, ambLevel?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・ambLevel：始めの環境音の音量・after：これが済んでから曲を読む
  */
 export function createBgm(ledger, opts = {}) {
   const tracks = ledger.bgm || [];
@@ -51,7 +51,11 @@ export function createBgm(ledger, opts = {}) {
   let ctx = null;
   /** @type {GainNode | null} */
   let master = null;
+  /** @type {GainNode | null} 環境音の音量（曲の音量 master とは別に、出口へつなぐ） */
+  let ambMaster = null;
   let level = SOUND_LEVELS.some((l) => l.id === opts.level) ? /** @type {string} */ (opts.level) : DEFAULT_BGM_LEVEL;
+  /* 環境音（町のざわめき）は曲と別の音量（2026-12-04 サニー「環境音のオンオフや大きさを変えたい」）。設定「環境音の大きさ」で決める */
+  let ambLevel = SOUND_LEVELS.some((l) => l.id === opts.ambLevel) ? /** @type {string} */ (opts.ambLevel) : DEFAULT_BGM_LEVEL;
   let error = '', unlockedBy = '', hiddenPaused = false;
   /** @type {Record<string, AudioBuffer>} */
   const buffers = {};
@@ -71,6 +75,7 @@ export function createBgm(ledger, opts = {}) {
     master = ctx.createGain();
     master.gain.value = gainOf(level);
     master.connect(ctx.destination);
+    ambMaster = ctx.createGain(); ambMaster.gain.value = SOUND_LEVELS.find((l) => l.id === ambLevel)?.gain ?? 0; ambMaster.connect(ctx.destination);
   } catch (e) { error = /** @type {Error} */ (e).message; ctx = null; }
 
   /** 周期で重ねる曲（loop.mode が overlap_period）の、次の周を予約する見張り */
@@ -114,7 +119,7 @@ export function createBgm(ledger, opts = {}) {
     starts++;
   };
 
-  /* 町のざわめき（環境音。2026-12-02 音楽室 AUDIO-TOWN-AMBIENCE-20261202）：曲と同じ音量の段階（master）の下に、うすい音量（gain 0.5）でつなぐ。
+  /* 町のざわめき（環境音。2026-12-02 音楽室 AUDIO-TOWN-AMBIENCE-20261202）：環境音の音量の段階（ambMaster。曲とは別。2026-12-04）の下に、うすい音量（gain 0.5）でつなぐ。
      入り（4秒）を1回 → 入りが終わる時刻ちょうどにループの頭から（重ねない）。止める時は 1.5秒で消す。何度 on にしても二重に鳴らさない */
   const AMB = ledger.ambience || null;
   /** @type {{ intro?: AudioBuffer, loop?: AudioBuffer }} */ const ambBuf = {};
@@ -125,8 +130,8 @@ export function createBgm(ledger, opts = {}) {
     try { for (const k of /** @type {const} */ (['intro', 'loop'])) { const res = await fetch(AMB[k], { cache: 'no-cache' }); if (res.ok) ambBuf[k] = await ctx.decodeAudioData(await res.arrayBuffer()); } } catch { /* 環境音が無くても進む */ }
   })());
   const ambStart = () => {
-    if (!ctx || !master || !AMB || !ambWant || ambLive || ctx.state !== 'running' || hiddenPaused || level === 'off' || !ambBuf.loop) return;
-    const g = ctx.createGain(); g.gain.value = AMB.gain ?? 0.5; g.connect(master);
+    if (!ctx || !ambMaster || !AMB || !ambWant || ambLive || ctx.state !== 'running' || hiddenPaused || ambLevel === 'off' || !ambBuf.loop) return;
+    const g = ctx.createGain(); g.gain.value = AMB.gain ?? 0.5; g.connect(ambMaster);
     const t0 = ctx.currentTime + 0.03, srcs = [];
     let at = t0;
     if (ambIntro && ambBuf.intro) { const a = ctx.createBufferSource(); a.buffer = ambBuf.intro; a.connect(g); a.start(t0, 0); srcs.push(a); at = t0 + ambBuf.intro.duration; }
@@ -185,7 +190,7 @@ export function createBgm(ledger, opts = {}) {
       if (on === ambWant) return;
       ambWant = on; ambIntro = !!o.intro;
       if (!on) { ambStop(); return; }
-      if (level === 'off') return; /* 音量「なし」（?mute=1）のあいだは読まない・鳴らさない */
+      if (ambLevel === 'off') return; /* 環境音が「なし」（?mute=1 も）のあいだは読まない・鳴らさない */
       ambLoad().then(ambStart);
     },
     get ambienceOn() { return !!ambLive; },
@@ -207,6 +212,13 @@ export function createBgm(ledger, opts = {}) {
       level = id;
       if (ctx && master) master.gain.setValueAtTime(gainOf(id), ctx.currentTime);
       if (id !== 'off' && wakeLoad) { const w = wakeLoad; wakeLoad = null; w(); } /* 曲を読みはじめる（読めたら tryStart で流れる） */
+    },
+    get ambLevel() { return ambLevel; },
+    /** 環境音の音量を変える（曲とは別。「なし」で消し、上げたら流すべきなら流す） @param {string} id */
+    setAmbLevel(id) {
+      if (!SOUND_LEVELS.some((l) => l.id === id)) return;
+      ambLevel = id;
+      if (ctx && ambMaster) ambMaster.gain.setValueAtTime(SOUND_LEVELS.find((l) => l.id === id)?.gain ?? 0, ctx.currentTime);
       if (id === 'off') ambStop(); else if (ambWant && !ambLive) ambLoad().then(ambStart);
     },
     /** 確認口用（読むだけ） */
@@ -216,7 +228,7 @@ export function createBgm(ledger, opts = {}) {
       return {
         state: ctx ? ctx.state : 'unavailable', contextRate: ctx ? ctx.sampleRate : 0, level, gain: master ? master.gain.value : 0, error, unlockedBy, hiddenPaused,
         want: current, playing: live ? live.id : null, starts,
-        ambience: { wanted: ambWant, playing: !!ambLive, intro: ambIntro, loaded: Object.keys(ambBuf) },
+        ambience: { wanted: ambWant, playing: !!ambLive, intro: ambIntro, level: ambLevel, loaded: Object.keys(ambBuf) },
         loop: live ? { loop: live.src.loop, loopStart: live.src.loopStart, loopEnd: live.src.loopEnd } : null,
         position: buf ? Math.round((elapsed % buf.duration) * 1000) / 1000 : 0,
         laps: buf ? Math.floor(elapsed / buf.duration) : 0,
