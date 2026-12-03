@@ -79,7 +79,7 @@
       x = r.left + Math.min(r.width * 0.3, 60) - 30; y = r.top - h + 6;
       if (y < 4) { y = r.bottom - 6; below = true; }
       if (y + h > vh - 4) y = Math.max(4, vh - h - 4);
-    } else { var b = btn.getBoundingClientRect(); x = b.right - w; y = b.bottom + 6; below = true; }
+    } else { var b = btn.getBoundingClientRect(); if (vh <= 480) { x = b.left - w - 4; y = b.top - 2; } else { x = b.right - w; y = b.bottom + 6; below = true; } } /* 頁の説明：スマホ横では「おしえて」の真下に右の札（持ち物など）が並ぶので、左どなりに出す（2026-12-03） */
     x = Math.max(4, Math.min(vw - w - 4, x));
     tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px'; if (tip.classList.contains('below') !== below) tip.classList.toggle('below', below);
   }
