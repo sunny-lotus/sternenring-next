@@ -76,7 +76,7 @@
   #yatai .yt-bubble { background: #fffaf0; border: 2px solid #c9a050; border-radius: 12px; padding: 4px 10px; } #yatai .yt-cust.front .yt-bubble { border-color: #a5462c; box-shadow: 0 0 0 3px rgba(240,190,90,.45); }
   #yatai .yt-bubble b { display: block; font-size: 20px; color: #3a2a1c; } #yatai .yt-call { display: block; font-size: 13px; color: #5a3e24; } #yatai .chip { display: inline-block; min-width: 30px; padding: 1px 5px; margin: 2px 2px 0 0; border-radius: 6px; font-style: normal; font-size: 12px; font-weight: bold; text-align: center; } #yatai .chip.sauce { background: #7a3a1a; color: #fff6e0; } #yatai .chip.salt { background: #fff; color: #2c5a8a; border: 1px solid #9ab4cc; } #yatai .yt-btn .chip { min-width: 14px; height: 14px; padding: 0; border-radius: 50%; }
   #yatai .yt-tray { position: relative; height: 54px; display: flex; align-items: center; } #yatai .yt-tray > img { height: 100%; opacity: .9; }
-  #yatai .yt-tray .take { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  #yatai .yt-tray .take { position: relative; margin: 0 auto; } /* 台の絵の右の空きのまん中に（2026-12-03：段のまん中に浮かせていたので、PC では大きくなった台の絵に 51px 重なった） */
   #yatai .yt-hand { display: flex; gap: 6px; min-height: 76px; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; padding: 2px; }
   #yatai .yt-hand.shake { animation: yt-shake .35s; } @keyframes yt-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   #yatai .yt-sk { position: relative; width: 56px; height: 74px; flex: none; border: 2px solid transparent; border-radius: 8px; background: rgba(255,250,240,.6); padding: 0; cursor: pointer; }
