@@ -87,6 +87,7 @@ body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
 .lo-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .lo-tabs .btn{display:flex;flex-direction:column;align-items:center;min-width:84px}
 .lo-tabs small{font-size:12px;color:var(--k)}
+.lo-tabs .btn.lo-who{flex-direction:row;gap:8px;padding-left:8px}.lo-tabs .lo-nm{display:flex;flex-direction:column;align-items:flex-start}.lo-face{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 18%;border:1.5px solid #c9a25a;box-shadow:0 1px 3px rgba(60,40,20,.3)} /* 技の書の仲間の札に顔（2026-12-04） */
 .lo-head{margin:10px 0 6px;font-size:15px}
 .lo-eq{display:flex;flex-wrap:wrap;gap:6px}
 .lo-eq .btn{font-size:14px;padding:6px 10px;border-color:var(--gold)}
@@ -588,7 +589,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* 技の書 */
 #bookBox{flex:1;min-height:0;display:flex;flex-direction:column}
 .bk-top{flex:none;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.bk-top .lo-tabs{gap:4px}.bk-top .lo-tabs .btn{min-width:0;padding:4px 10px;font-size:13px}.bk-top .lo-tabs small{font-size:11.5px}
+.bk-top .lo-tabs{gap:4px}.bk-top .lo-tabs .btn{min-width:0;padding:4px 10px;font-size:13px}.bk-top .lo-tabs small{font-size:11.5px}.bk-top .lo-face{width:28px;height:28px}.bk-top .lo-tabs .btn.lo-who{gap:6px;padding-left:6px}
 .bk-top .row{margin:0;gap:4px}.bk-top .btabs .btn{padding:5px 12px;font-size:14px}
 .bk-top .gold{font-size:13px;color:#f6e2a8;margin-left:6px}
 .bkpurse{margin:4px 0 2px;font-size:13px;display:flex;align-items:center;gap:6px}
@@ -2031,7 +2032,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p84"></script>
+<script src="js/ui.js?v=p85"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>

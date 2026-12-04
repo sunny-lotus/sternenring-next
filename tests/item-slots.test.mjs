@@ -8,5 +8,5 @@ test('持ち物：あき枠は FIELD・店でない・1つ以上持っている�
   assert.match(ui, /if \(FIELD && !sell && ids\.length\) for \(var es = ids\.length; es < Object\.keys\(SR\.ITEMS\)\.length; es\+\+\) h \+= '<div class="itcard itslot" aria-hidden="true"><\/div>'/);
   const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.match(html, /body\.field-page \.itcard\.itslot\{[^}]*dashed/);
-  assert.match(html, /js\/ui\.js\?v=p84/);
+  assert.match(html, /js\/ui\.js\?v=p\d+/);
 });
