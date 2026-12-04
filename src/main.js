@@ -488,7 +488,11 @@ async function boot() {
   let npcOn = ''; /* いま まん中の席にいる町の人 */
   /* 町が変わった時だけ、地名を上のまん中に大きく出して、ふわっと消す（舞台の幕が上がる感じ。2026-12-04 自動改善） */
   let placeTown = '';
-  const placeCard = (/** @type {string} */ title) => { const town = townOf(title); if (!town || town === placeTown) return; placeTown = town; const el = $('place-card'); if (!el) return; el.textContent = title; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
+  let placeWait = 0;
+  const stageBusy = () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !$('prologue').hidden || !!field.state.message; /* 幕開け・表紙・序章・会話のあいだは、その後ろで札が出て終わってしまうので待つ（2026-12-04 自動改善） */
+  const placeCard = (/** @type {string} */ title) => { const town = townOf(title); if (!town || town === placeTown) return; placeTown = town; const el = $('place-card'); if (!el) return; clearInterval(placeWait);
+    const play = () => { el.textContent = title; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
+    if (!stageBusy()) { play(); return; } placeWait = window.setInterval(() => { if (stageBusy()) return; clearInterval(placeWait); setTimeout(play, 400); }, 250); };
   const portraitOf = (/** @type {string} */ id) => d.ledger.assets.find((/** @type {any} */ a) => a.id === 'portrait.' + id && a.kind === 'portrait');
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。

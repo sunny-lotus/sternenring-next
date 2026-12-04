@@ -22,3 +22,9 @@ test('外の地図で町が変わった時だけ札を出す', async () => {
   assert.ok(html.includes('<div id="place-card" aria-hidden="true"></div>'));
   assert.match(html, /#place-card\.on \{ animation: placeCard 3\.2s ease both; \}/);
 });
+
+test('幕開け・表紙・序章のあいだは、札を待たせる', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes("const stageBusy = () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !$('prologue').hidden || !!field.state.message;"));
+  assert.ok(main.includes('if (!stageBusy()) { play(); return; }'));
+});
