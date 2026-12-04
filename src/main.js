@@ -648,7 +648,7 @@ async function boot() {
       loadingMap = true; // 読んでいる間は、出入口の演出を進めない（読み終えてから続きを見せる。2026-11-23 作者「飛び出す様子をかくかくしたくない」）
       try { await r.load(m, d.collision); } finally { loadingMap = false; }
       if (!boot.map) boot.map = performance.now();
-      $('map-title').textContent = m.title; $('map-badge').hidden = m.status !== 'provisional'; document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
+      $('map-title').textContent = m.title; $('map-badge').hidden = m.status !== 'provisional' || params.get('badge') !== '1'; /* 「仮配置」は作り手の印。遊ぶ人には出さず、確かめる時だけ ?badge=1 で出す（2026-12-04 自動改善） */ document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
       syncRoomUi();
       camUi?.sync();
       if (mode === 'paper') { intro.shown(performance.now()); syncIntroUi(); }
