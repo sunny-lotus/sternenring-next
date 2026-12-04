@@ -125,3 +125,20 @@ test('物語の効果音（2026-12-05 実録）：布・荷車・鐘を台帳に
   const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.se === 'string') assert.ok(ids.has(o.se), o.se); Object.values(o).forEach(walk); } };
   walk(D);
 });
+
+test('場面の曲（2026-12-05 サニー）：推理・緊迫・ミニゲームの曲が台帳にあればマップの曲より先、無ければマップの曲のまま', () => {
+  const byMap = { 'norn-plaza': 'town' };
+  assert.equal(decideBgm({ mapId: 'norn-plaza', byMap, current: 'town', introBlocking: false, scene: 'mystery', byScene: { mystery: null } }).want, 'town');
+  assert.deepEqual(decideBgm({ mapId: 'norn-plaza', byMap, current: 'town', introBlocking: false, scene: 'mystery', byScene: { mystery: 'nazo' } }), { want: 'nazo', action: 'switch' });
+  assert.equal(decideBgm({ mapId: 'norn-plaza', byMap, current: 'nazo', introBlocking: false, scene: '', byScene: { mystery: 'nazo' } }).want, 'town', '閉じたら町の曲へ');
+  const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(L.bgmByScene).sort(), ['mini', 'mystery', 'serious']);
+  for (const v of Object.values(L.bgmByScene)) if (v) assert.ok(L.bgm.some((b) => b.id === v), v);
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("scene: bgmScene, byScene: bgmByScene"));
+});
+
+test('屋台：開いた時に屋台の音を読み、開いている間は焼き台のじゅーっという音（2026-12-05 サニー）', () => {
+  const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
+  assert.ok(y.includes("(sound)?.preload?.('sfx.mini.')")); assert.ok(y.includes("makeSizzle(sound, () => 'sfx.mini.grill.loop')")); assert.ok(y.includes('sizzle(false); }'));
+});

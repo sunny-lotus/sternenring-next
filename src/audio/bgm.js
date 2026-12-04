@@ -15,12 +15,13 @@ export const DEFAULT_BGM_LEVEL = 'mid';
 
 /**
  * いま流すべき曲と、そのための操作。
- * @param {{ mapId: string, byMap: Record<string, string|null|undefined>, current: string|null, introBlocking: boolean }} o
+ * 場面の曲（scene：'mystery' 推理・'serious' 緊迫・'mini' ミニゲーム）は、台帳 bgmByScene に曲があればマップの曲より先に流す。無ければマップの曲のまま（2026-12-05 サニー「推理の時には推理の音楽…」。曲は音楽室に依頼中）
+ * @param {{ mapId: string, byMap: Record<string, string|null|undefined>, current: string|null, introBlocking: boolean, scene?: string, byScene?: Record<string, string|null|undefined> }} o
  * @returns {{ want: string|null, action: 'keep'|'start'|'switch'|'stop'|'none' }}
  *   keep：同じ曲を続ける（頭に戻さない）。start：流しはじめる。switch：別の曲へ。stop：止める。none：何もしない
  */
 export function decideBgm(o) {
-  const want = o.introBlocking ? null : (o.byMap[o.mapId] ?? null);
+  const want = o.introBlocking ? null : ((o.scene && o.byScene?.[o.scene]) || (o.byMap[o.mapId] ?? null));
   if (want === o.current) return { want, action: want ? 'keep' : 'none' };
   if (!want) return { want, action: 'stop' };
   return { want, action: o.current ? 'switch' : 'start' };

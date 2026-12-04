@@ -229,6 +229,7 @@ async function boot() {
   const bgmStart = startLevel ?? (() => { try { return JSON.parse(record.store['sr-settings-v1'] || '{}')?.bgm === 'off' ? 'off' : undefined; } catch { return undefined; } })();
   const bgm = createBgm(ledger, { level: bgmStart, ambLevel: startLevel, after: afterFirstDraw });
   const bgmByMap = ledger.bgmByMap || {};
+  const bgmByScene = /** @type {Record<string, string|null>} */ (/** @type {any} */ (ledger).bgmByScene || {}); let seriousOn = false; /* 場面の曲（推理・緊迫・ミニゲーム。2026-12-05 サニー）。緊迫の曲があれば、hush の行で曲を消す代わりにそれを流す */
   for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => { sound.unlock(ev); bgm.unlock(ev); }, { capture: true, passive: true });
   const soundBtn = $('sound-toggle');
   const syncSoundUi = () => { const l = SOUND_LEVELS.find((x) => x.id === sound.level); soundBtn.textContent = `音：${l?.label}`; soundBtn.setAttribute('aria-label', `音の大きさ：${l?.label}（押すと変わる）`); };
@@ -571,7 +572,7 @@ async function boot() {
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
-    if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); bgm.hush(/** @type {any} */ (l).music === 'hush'); } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
+    if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); const h = /** @type {any} */ (l).music === 'hush'; if (h && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); } } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); sound.play(/** @type {any} */ (l).se); } /* その行の効果音（2026-12-05 サニー） */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
     if (l?.mini === 'yatai' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; setTimeout(() => yatai.open(), 250); }
@@ -710,8 +711,9 @@ async function boot() {
         lastStep = set[k]; sound.play(set[k], 0, { rate: 0.94 + Math.random() * 0.12, vol: 0.85 + Math.random() * 0.3 }); }
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
-    if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false); /* シリアスな場面が終わったら、曲と町の音を戻す */
-    const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
+    if ((bgm.hushed || seriousOn) && !field.state.message && !sceneOn) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す */
+    const bgmScene = seriousOn ? 'serious' : document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #kushi:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });

@@ -1237,5 +1237,11 @@
     "norn-room-nw-01": "hearth",
     "silver-deer-1f": "hearth"
   },
-  "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋"
+  "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋",
+  "bgmByScene": {
+    "mystery": null,
+    "serious": null,
+    "mini": null
+  },
+  "bgmBySceneNote": "場面の曲（2026-12-05 サニー「推理の時には推理の音楽・緊迫感のある時にはシリアスな音楽・ミニゲームの時はミニゲームの音楽を」）。mystery＝ミステリーページを開いている間、serious＝会話の music: hush の行から会話の終わりまで（曲があれば消す代わりにこれ）、mini＝屋台・串焼き屋・荷分け。曲は音楽室に依頼中（依頼_場面の曲_推理・緊迫・ミニゲーム_音楽室.md）。届いたら bgm に足して、ここに id を書く。null の間はマップの曲のまま"
 }

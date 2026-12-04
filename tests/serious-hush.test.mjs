@@ -16,8 +16,8 @@ test('シリアスな4つの場面で曲を消す。会話が終われば戻す'
   const has = (k) => d[k].lines.some((x) => x && x.music === 'hush');
   for (const k of ['story.norn.4', 'story.norn.6a', 'story.erde.5', 'story.erde.7']) assert.ok(has(k), k);
   const main = R('src/main.js'), bgm = R('src/audio/bgm.js');
-  assert.ok(main.includes("bgm.hush(/** @type {any} */ (l).music === 'hush')"));
-  assert.ok(main.includes('if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false);'));
+  assert.ok(main.includes("const h = /** @type {any} */ (l).music === 'hush'; if (h && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); }"), '緊迫の曲が無い間は曲を消す');
+  assert.ok(main.includes('if ((bgm.hushed || seriousOn) && !field.state.message && !sceneOn) { bgm.hush(false); seriousOn = false; }'));
   assert.ok(bgm.includes('master.connect(hushG);') && bgm.includes('ambMaster.connect(hushG);'));
   const audio = JSON.parse(R('data/audio.json')).sounds.map((s) => s.id);
   for (const k of Object.keys(d)) for (const x of (d[k].lines || [])) if (x && x.se) assert.ok(audio.includes(x.se), k + ' の se ' + x.se + ' が台帳に無い');
