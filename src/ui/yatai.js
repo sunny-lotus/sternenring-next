@@ -1,48 +1,49 @@
 // @ts-check
-// 屋台の手伝い（物語用の画面。2026-12-02 orders/DEV-CH1-OPENING-STALL-20261202）。決まりは src/core/stall-serve.js。
-// 開いた本の見開き：左の頁＝並んだお客さん（先頭の注文を大きく出したまま）、右の頁＝焼けた串の台・手元・味（タレ／塩）・戻す・紙を巻く・エルゼに渡す（エルゼが先頭の客へ）。
-// 役割（2026-12-02 作者「つつむのがナハトわたすのはエルゼ」）：取る・味・紙巻き＝ナハト、客へ渡すのはエルゼ。
-// タップ／クリックだけ（ドラッグなし）。時間切れなし。最初の3注文はエルゼが次の手を案内する。まちがいは短い理由を出し、客列は飛ばさない。
-// 会話の行に { mini: 'yatai' } があると開き、6注文を渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
-// 手元の串の絵：美術室の紙巻き串焼き6枚（2026-12-02 ART-STALL-WRAPPED-SKEWERS-20261202。味なし・タレ・塩 × 紙なし・紙あり。tools/copy-stall-skewers.py）。
-import { newStall, take, select, flavor, putBack, wrap, serve, guide, front, orderText, handCount, FLAVOR_NAME, GUIDED, FIRST_CALL } from '../core/stall-serve.js';
+// 屋台の手伝い（物語用の画面）。決まりは src/core/stall-serve.js。
+// 2026-12-05 サニーの遊び方に作り直し：左の頁＝並んだ3人の注文（押すと、エルゼがその人へ渡す）、右の頁＝焼き台（豚と鳥が時間でたまる）・手元・タレ／塩・戻す。
+// 紙を巻く手順は無し。時間切れなし。最初の1人は見本（1人だけ並び、エルゼが案内し、次に押す所が光る）。
+// 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
+// 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
+import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL } from '../core/stall-serve.js';
 
 const IMG = 'assets/mini/kushiyaki/';
-const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_regular_02', 'customer_regular_01', 'customer_regular_03'];
+const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_hurry', 'customer_bulk', 'customer_regular_02'];
 
 /** @param {{ onDone: () => void, sound?: { play: (k: string) => void } }} o */
 export function createYatai({ onDone, sound }) {
   const box = document.createElement('div'); box.id = 'yatai'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '屋台の手伝い');
   document.body.append(box);
-  /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内・渡した数を、書きかわるたびに読む。box は描くたびに作り直すので、外に一つ置く（2026-12-03） */
+  /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内を、書きかわるたびに読む */
   const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let ended = false, shake = '', popWrap = false, whyT = 0;
+  let ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '';
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
-  const icons = (/** @type {{sauce:number,salt:number}} */ o) => [...Array(o.sauce)].map(() => '<i class="chip sauce">タレ</i>').join('') + [...Array(o.salt)].map(() => '<i class="chip salt">塩</i>').join(''); /* 一本ずつの札（タレ＝茶・塩＝白）。味の絵 flavor_*.webp は小さな粒の絵で、札には向かなかった */
+  /** 串の絵（肉＋味） @param {string} meat @param {string|null} fl */
+  const stick = (meat, fl) => `<span class="yt-stick"><img src="${IMG}skewer_${meat}_just.webp" alt="">${fl ? `<img class="fl" src="${IMG}flavor_${fl}.webp" alt="">` : ''}</span>`;
 
   function draw() {
-    { const o0 = front(S), t = S.msg || (ended ? '全部渡せた' : guide(S)) || (o0 ? '注文は' + orderText(o0) : ''); if (live.textContent !== t) live.textContent = t; }
-    const o = front(S), c = handCount(S), g = guide(S);
-    const queue = S.orders.slice(S.at, S.at + (S.at < GUIDED ? 2 : 3)) /* エルゼの案内（左の頁の下）が無い間は、並ぶお客さんを3人まで（2026-12-03） */.map((q, i) => `<div class="yt-cust${i === 0 ? ' front' : ''}"><img class="yt-face" src="${IMG}${CUSTOMERS[(S.at + i) % CUSTOMERS.length]}.webp" alt="お客さん"><div class="yt-bubble">${i === 0 ? `${S.at === 0 && q.salt === 1 && !q.sauce ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<b>${esc(orderText(q))}</b><span class="yt-ico">${icons(q)}</span>` : `<small>${esc(orderText(q))}</small>`}</div></div>`).join('');
-    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel && !S.wrapped ? ' sel' : ''}${S.wrapped ? ' wrapped' : ''}${S.wrapped && popWrap ? ' pop' : ''}" data-sk="${i}" aria-label="${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串"><img src="${IMG}stall_skewer_${k.flavor || 'plain'}_${S.wrapped ? 'paper' : 'no_paper'}.webp" alt="">${k.flavor ? `<em>${FLAVOR_NAME[k.flavor]}</em>` : '<em class="none">味なし</em>'}</button>`).join('') + (o && !ended ? '<button type="button" class="yt-sk ghost" data-y="take" aria-label="ここに串を取る"></button>'.repeat(Math.max(0, o.sauce + o.salt - S.hand.length)) : '') || '<p class="yt-empty">手元：まだ無い</p>'; /* あと何本取るかを、点線の空き枠で。枠を押しても串を取れる（2026-12-03） */
-    const ok = !!o && c.total === o.sauce + o.salt && !c.plain && c.sauce === o.sauce;
-    const cue = (/** @type {string} */ k) => (S.at < GUIDED && !S.done && cueOf() === k ? ' cue' : '');
+    { const t = S.msg || (ended ? '全部渡せた' : guide(S)); if (live.textContent !== t) live.textContent = t; }
+    const g = guide(S), cue = cueOf(S), c = handCount(S);
+    const cueC = (/** @type {string} */ k) => (cue === k ? ' cue' : '');
+    const seats = S.seats.map((oi, i) => {
+      const o = S.orders[oi], ok = matches(S, i);
+      return `<button type="button" class="yt-cust${ok ? ' ok' : ''}${i === 0 ? cueC('seat') : ''}" data-seat="${i}" aria-label="${esc(orderText(o))}のお客さんに渡す"><img class="yt-face" src="${IMG}${CUSTOMERS[oi % CUSTOMERS.length]}.webp" alt=""><span class="yt-bubble">${oi === 0 ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<span class="yt-want">${o.map((x) => stick(x.meat, x.flavor)).join('')}</span><b>${esc(orderText(o))}</b></span>${ok ? '<span class="yt-give">エルゼに渡す</span>' : ''}</button>`;
+    }).join('');
+    const bins = MEATS.map((m) => `<button type="button" class="yt-bin ${m}${cueC(m)}${grown === m ? ' grew' : ''}" data-y="${m}"${S.stock[m] ? '' : ' aria-disabled="true"'}><span class="yt-sticks">${[...Array(STOCK_MAX)].map((_, k) => (k < S.stock[m] ? stick(m, null) : '<span class="yt-stick empty"></span>')).join('')}</span><b>${MEAT_NAME[m]}を取る</b><small>${S.stock[m]}本</small></button>`).join('');
+    const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel ? ' sel' : ''}" data-sk="${i}" aria-label="${MEAT_NAME[k.meat]}の${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串">${stick(k.meat, k.flavor)}<em${k.flavor ? '' : ' class="none"'}>${MEAT_NAME[k.meat]}・${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}</em></button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     box.innerHTML = `<div class="yt-book">
-      <section class="yt-page left"><h2>屋台の手伝い <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : i === S.served ? 'now' : ''}"></i>`).join('')}</span></h2><div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><small>${esc(orderText(q))}</small></span>`).join('')}</div>` : queue}</div></section>
+      <section class="yt-page left"><h2>屋台の手伝い <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
+        <div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><small>${esc(orderText(q))}</small></span>`).join('')}</div>` : seats}</div>
+        ${ended || g ? '' : '<p class="yt-tip">注文に合う串がそろったら、そのお客さんを押す</p>'}</section>
       <section class="yt-page right${ended ? ' over' : ''}">
-        <div class="yt-tray"><img src="${IMG}serving_board.webp" alt=""><button type="button" data-y="take" class="yt-btn take${cue('take')}">串を取る</button></div>
+        <div class="yt-grill"><div class="yt-bins">${bins}</div><div class="yt-refill" aria-hidden="true"><i style="width:${Math.round(refillRate(S) * 100)}%"></i></div></div>
         <div class="yt-hand${shake ? ' shake' : ''}" aria-label="手元">${hand}</div>
-        <div class="yt-count">手元 ${c.total}本${o ? `（注文 ${o.sauce + o.salt}本）` : ''}${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>
+        <div class="yt-count">手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>
         <div class="yt-row">
-          <button type="button" data-y="sauce" class="yt-btn flav sauce${cue('flavor')}"${S.wrapped ? ' disabled' : ''}><i class="chip sauce" aria-hidden="true"></i>タレ</button>
-          <button type="button" data-y="salt" class="yt-btn flav salt${cue('flavor')}"${S.wrapped ? ' disabled' : ''}><i class="chip salt" aria-hidden="true"></i>塩</button>
-          <button type="button" data-y="back" class="yt-btn back${cue('back')}"${S.wrapped || !S.hand.length ? ' disabled' : ''}>戻す</button>
-        </div>
-        <div class="yt-row">
-          <button type="button" data-y="wrap" class="yt-btn wrap${ok && !S.wrapped ? ' ready' : ''}${cue('wrap')}"${S.wrapped ? ' disabled' : ''}>持ち手に紙を巻く</button>
-          <button type="button" data-y="serve" class="yt-btn serve${S.wrapped ? ' ready' : ''}${cue('serve')}">エルゼに渡す</button>
+          <button type="button" data-y="sauce" class="yt-btn flav sauce${cueC('sauce')}"><i class="chip sauce" aria-hidden="true"></i>タレ</button>
+          <button type="button" data-y="salt" class="yt-btn flav salt${cueC('salt')}"><i class="chip salt" aria-hidden="true"></i>塩</button>
+          <button type="button" data-y="back" class="yt-btn back${cueC('back')}"${S.hand.length ? '' : ' disabled'}>戻す</button>
         </div>
       </section>
       ${S.msg ? `<p class="yt-why" role="alert">${esc(S.msg)}</p>` : ''}
@@ -50,46 +51,51 @@ export function createYatai({ onDone, sound }) {
       ${ended ? '<button type="button" data-y="close" class="yt-btn serve ready yt-close cue">おわる</button>' : ''}
     </div>`;
   }
-  /** 見本の間、次に押す所（エルゼの案内と同じ順） */
-  function cueOf() {
-    const o = front(S); if (!o) return ''; const c = handCount(S), want = o.sauce + o.salt;
-    if (S.wrapped) return 'serve'; if (c.total < want) return 'take'; if (c.total > want) return 'back'; if (c.plain || c.sauce !== o.sauce) return 'flavor'; return 'wrap';
-  }
-  function act(/** @type {string} */ k) {
+  function act(/** @type {string} */ k, /** @type {number} */ seat = -1) {
     if (ended) { if (k === 'close') close(); return; }
-    shake = ''; popWrap = false;
-    const who = CUSTOMERS[S.at % CUSTOMERS.length];
-    const r = k === 'take' ? take(S) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'wrap' ? wrap(S) : k === 'serve' ? serve(S) : false;
-    if (!r && S.msg) { shake = '1'; play('sfx.ui.cancel'); } else if (r) play(k === 'serve' ? 'sfx.ui.confirm' : 'sfx.ui.select');
-    if (S.done) ended = true;
-    if (r && k === 'wrap') popWrap = true; /* 巻けた時、串が順にぽんとはねる（2026-12-03） */
+    shake = '';
+    const who = seat >= 0 ? CUSTOMERS[S.seats[seat] % CUSTOMERS.length] : '';
+    const r = k === 'pork' || k === 'chicken' ? take(S, k) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'seat' ? serve(S, seat) : false;
+    if (!r && S.msg) { shake = '1'; play('sfx.ui.cancel'); } else if (r) play(k === 'seat' ? 'sfx.ui.confirm' : 'sfx.ui.select');
+    if (S.done) { ended = true; stop(); }
     draw();
-    if (r && k === 'serve') thanks(who);
-    if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す（2026-12-03。前は次に押すまで残った） */
+    if (r && k === 'seat') thanks(who, seat);
+    if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す */
   }
-  /** 渡せた時：受け取ったお客さんが、音符の吹き出しを出して左へ去る（0.9秒。言葉は足さない。2026-12-02） @param {string} who */
-  function thanks(who) {
-    const pg = box.querySelector('.yt-page.left'); if (!pg) return;
+  /** 渡せた時：受け取ったお客さんが、音符の吹き出しを出して左へ去る（0.9秒） @param {string} who @param {number} seat */
+  function thanks(who, seat) {
+    const pg = box.querySelector('.yt-page.left'); if (!pg || !who) return;
     const el = document.createElement('div'); el.className = 'yt-thanks'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<img class="yt-face" src="${IMG}${who}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt="">`;
-    const f = /** @type {HTMLElement|null} */ (pg.querySelector('.yt-cust.front')); /* 新しい先頭のお客さんの場所に重ねる（画面の大きさで位置が変わる） */
-    if (f) { el.style.left = f.offsetLeft - 4 + 'px'; el.style.top = f.offsetTop - 4 + 'px'; el.style.width = f.offsetWidth + 8 + 'px'; el.style.height = f.offsetHeight + 8 + 'px'; const fi = /** @type {HTMLElement|null} */ (f.querySelector('.yt-face')); const im = /** @type {HTMLElement|null} */ (el.querySelector('.yt-face')); if (fi && im) { im.style.width = fi.offsetWidth + 'px'; im.style.height = fi.offsetHeight + 'px'; } }
+    const f = /** @type {HTMLElement|null} */ (pg.querySelectorAll('.yt-cust')[seat] || pg.querySelector('.yt-cust'));
+    if (f) { el.style.left = f.offsetLeft - 4 + 'px'; el.style.top = f.offsetTop - 4 + 'px'; el.style.width = f.offsetWidth + 8 + 'px'; el.style.height = f.offsetHeight + 8 + 'px'; }
     pg.append(el); setTimeout(() => el.remove(), 950);
   }
+  /* 焼き台：時間で串がたまる。たまった時だけ描き直し、焼けるまでの棒はその場で伸ばす */
+  function loop() {
+    const now = performance.now(), dt = Math.min(1000, now - last); last = now;
+    const before = { ...S.stock };
+    if (tick(S, dt)) { grown = MEATS.find((m) => S.stock[m] > before[m]) || ''; play('sfx.ui.select'); draw(); grown = ''; }
+    const bar = /** @type {HTMLElement|null} */ (box.querySelector('.yt-refill i')); if (bar) bar.style.width = Math.round(refillRate(S) * 100) + '%';
+  }
+  function stop() { clearInterval(timer); timer = 0; }
   box.addEventListener('click', (e) => {
-    const t = /** @type {HTMLElement} */ (e.target); const b = /** @type {HTMLElement|null} */ (t.closest('[data-y],[data-sk]')); if (!b || /** @type {HTMLButtonElement} */ (b).disabled) return;
+    const t = /** @type {HTMLElement} */ (e.target); const b = /** @type {HTMLElement|null} */ (t.closest('[data-y],[data-sk],[data-seat]')); if (!b || /** @type {HTMLButtonElement} */ (b).disabled) return;
     e.stopPropagation();
-    if (b.dataset.sk != null) { if (!S.wrapped) { select(S, Number(b.dataset.sk)); play('sfx.ui.select'); draw(); } return; }
+    if (b.dataset.sk != null) { select(S, Number(b.dataset.sk)); play('sfx.ui.select'); draw(); return; }
+    if (b.dataset.seat != null) { act('seat', Number(b.dataset.seat)); return; }
     act(String(b.dataset.y));
   });
-  window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 取る・2 タレ・3 塩・4 戻す・5 巻く・6 渡す、←→で手元の串を選ぶ */
+  window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 豚・2 鳥・3 タレ・4 塩・5 戻す、7・8・9 で上から1・2・3人目に渡す、←→で手元の串を選ぶ */
     if (box.hidden) return; e.stopPropagation();
-    const m = /** @type {Record<string, string>} */ ({ 1: 'take', 2: 'sauce', 3: 'salt', 4: 'back', 5: 'wrap', 6: 'serve' })[e.key];
+    const m = /** @type {Record<string, string>} */ ({ 1: 'pork', 2: 'chicken', 3: 'sauce', 4: 'salt', 5: 'back' })[e.key];
     if (m) { e.preventDefault(); act(m); return; }
+    const sIdx = ({ 7: 0, 8: 1, 9: 2 })[/** @type {'7'|'8'|'9'} */ (e.key)];
+    if (sIdx != null) { e.preventDefault(); if (sIdx < S.seats.length) act('seat', sIdx); return; }
     if ((e.key === 'Enter' || e.key === ' ') && ended) { e.preventDefault(); close(); return; }
-    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length && !S.wrapped) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (e.key === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (e.key === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
-  function open() { S = newStall(); ended = false; shake = ''; box.hidden = false; draw(); }
-  function close() { box.hidden = true; live.textContent = ''; onDone(); }
+  function open() { S = newStall(); ended = false; shake = ''; box.hidden = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
+  function close() { stop(); box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };
 }
