@@ -53,7 +53,7 @@ export function createNotebook({ cases, record, field, onChange }) {
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
       (rest ? `<p class="nb-rest"><i class="nb-pips" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => `<i${i < s.found.length ? ' class="on"' : ''}></i>`).join('')}</i>まだ見つけていない手掛かりが、あと${rest}つ${cur.answerWhenReady ? '（そろったら答えられる）' : ''}</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
       (hint >= 0 && cur.hints?.length ? `<p class="nb-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${(cur.answerWhenReady ? !rest : s.found.length) ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter・A 答える・H ヒント・N か Esc 閉じる</p></div>`;
+      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${(cur.answerWhenReady ? !rest : s.found.length) ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter${(cur.answerWhenReady ? !rest : s.found.length) ? '・A 答える' : ''}${cur.hints?.length ? '・H ヒント' : ''}・N か Esc 閉じる</p></div>`; /* キーの案内は、いま押せるボタンだけ（答えるが押せない間に「A 答える」が出ていた。2026-12-05 自動改善） */
   }
   function open() {
     if (field.state.message) return;
