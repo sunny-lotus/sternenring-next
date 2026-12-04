@@ -205,7 +205,7 @@
       h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
         return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
-          (start ? '<span class="st">最初から</span>' : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
+          (start ? '<span class="st">最初から</span>' : !TRY && FIELD && !got ? '' /* フィールドでは、まだ覚えていない札に「イベントで覚える」をくり返さない（上の一行で言っている。2026-12-05 自動改善） */ : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
             : '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">イベント → 覚えたことにする</button>') + '</div>';
       }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     } else if (tab === 'link') {
