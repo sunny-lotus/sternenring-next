@@ -202,7 +202,7 @@
       var uni = Object.keys(SR.skills).filter(function (s) { return SR.skills[s].owner === id; });
       /* くわしい説明は、右の欄に出す（2026-11-30 サニー「この詳細を右側か左側に作って欲しい」：札の上に重なる窓だと、ほかの札がかくれた） */
       var pickU = lo.pick && SR.skills[lo.pick] && SR.skills[lo.pick].owner === id ? lo.pick : (FIELD ? uni.filter(function (s) { return G.hasU(id, s); })[0] || null : null); /* 札を選ぶ前は、覚えている最初の技の説明を出しておく（パッシブの頁と同じ。2026-12-04 自動改善） */
-      h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える（どのクエストかは未定）。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
+      h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
         return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
           (start ? '<span class="st">最初から</span>' : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
@@ -232,7 +232,7 @@
           var v = G.bond(c), ev = G.linkEv(c), lv = G.bondLvOf(c);
           return '<div class="lk-b"><img src="img/' + SR.img[c] + '_face.jpg?v=6" alt=""><b>' + SR.names[c] + '</b><span class="lk-lv">段' + lv + '</span>' +
             '<span class="xb"><i style="width:' + (ev ? Math.max(3, v / MAXB * 100) : 0) + '%"></i><s style="left:' + (SR.bondLv[1] / MAXB * 100) + '%"></s><s style="left:' + (SR.bondLv[2] / MAXB * 100) + '%"></s></span>' +
-            '<small>' + (ev ? '親密度 ' + v : 'イベント未定') + '</small>' +
+            '<small>' + (ev ? '親密度 ' + v : FIELD ? 'まだ開いていない' : 'イベント未定') + '</small>' +
             (!TRY ? '' : '<button class="btn mini" data-nav data-lo="lev" data-id="' + c + '">' + (ev ? '開いた（試し）→戻す' : 'イベント → 開いたことにする') + '</button>') +
             (ev && TRY ? '<button class="btn mini" data-nav data-lo="lbond" data-id="' + c + '">+20（試し）</button>' : '') + '</div>';
         }).join('') + '</div><div class="small">段1：イベント／段2：親密度' + SR.bondLv[1] + '／段3：親密度' + SR.bondLv[2] + '。連携技を1回使うと、いっしょに出した仲間それぞれ+' + SR.BOND_PER_USE + '。</div>';
