@@ -35,9 +35,9 @@ SR.weightLabel = function (a) { var w = SR.weight(a); return w < 0.95 ? '次の�
 // 難しさ。sandbox は試算の数値そのまま。tense は試作で足した調整（試算からの変更）。
 // atk: 敵の通常攻撃 [ブレイクゲージ削り, 威力]。big: 溜めのあとの大技。
 SR.tunes = {
-  sandbox: { name: '試算どおり', note: '相談の試算と同じ数値。溜め攻撃なし', recovery: 26, mpRecovery: 18, breakMaxHp: 0.1, foeStack: { max: 3, k: 0.15, dmg: 0.15 }, charge: false,
+  sandbox: { name: '試算どおり', note: '相談の試算と同じ数値。溜め攻撃なし', fnote: '敵は大技を溜めない。落ち着いて戦える', /* fnote：フィールドの設定で見せる言葉（作り手のメモを出さない。2026-12-04） */ recovery: 26, mpRecovery: 18, breakMaxHp: 0.1, foeStack: { max: 3, k: 0.15, dmg: 0.15 }, charge: false,
     boss: { single: [18, 52], aoe: [23, 82] }, mob: { single: [10, 24], aoe: [12, 38] } },
-  tense: { name: '緊張感あり', note: '敵が力を溜めて大技を撃つ。ブレイクで止められる。ブレイクゲージ回復20・MP回復14', recovery: 20, mpRecovery: 14, breakMaxHp: 0.1, foeStack: { max: 3, k: 0.15, dmg: 0.15 }, charge: true, status: true, reserveRegen: 0.05, boost: { max: 2, mult: [1, 1.5, 2], kd: 0 }, dmg: { base: 0.2, slope: 0.3, broken: 2 }, heroDmg: { base: 0.5, slope: 0.5, broken: 1.5 }, bossHp: 2.5, bossActs: 1, bossK: 0.8, bossKMul: 1, chargeK: 1.5,
+  tense: { name: '緊張感あり', note: '敵が力を溜めて大技を撃つ。ブレイクで止められる。ブレイクゲージ回復20・MP回復14', fnote: '敵が力を溜めて大技を撃つ。ブレイクさせると止められる', recovery: 20, mpRecovery: 14, breakMaxHp: 0.1, foeStack: { max: 3, k: 0.15, dmg: 0.15 }, charge: true, status: true, reserveRegen: 0.05, boost: { max: 2, mult: [1, 1.5, 2], kd: 0 }, dmg: { base: 0.2, slope: 0.3, broken: 2 }, heroDmg: { base: 0.5, slope: 0.5, broken: 1.5 }, bossHp: 2.5, bossActs: 1, bossK: 0.8, bossKMul: 1, chargeK: 1.5,
     boss: { single: [23, 99], aoe: [29, 151], aoeAlways: [25, 97], big: [99, 323] }, mob: { single: [20, 69], aoe: [14, 55], big: [77, 196] } },
 };
 

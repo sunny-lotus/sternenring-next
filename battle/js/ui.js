@@ -381,7 +381,7 @@
       var b = document.createElement('button');
       b.className = 'btn choice' + (pick[key] === k ? ' sel' : '');
       b.setAttribute('data-nav', '');
-      b.innerHTML = '<b>' + list[k].name + '</b><span class="small">' + (key === 'kit' ? kitNote(k) : (list[k].era ? '【' + ['', '序盤', '中盤', '終盤'][list[k].era] + '】' : '') + list[k].note) + '</span>';
+      b.innerHTML = '<b>' + list[k].name + '</b><span class="small">' + (key === 'kit' ? kitNote(k) : (list[k].era ? '【' + ['', '序盤', '中盤', '終盤'][list[k].era] + '】' : '') + (FIELD && list[k].fnote || list[k].note)) + '</span>';
       if (key === 'enc') {
         var e = list[k], t0 = e.party && SR.enemyTypes[e.party[0]], img = e.img || (e.imgs && e.imgs[0]) || (e.config && e.config.img) || (t0 && t0.img);
         var d = DIFF[k] || 0, pips = '', best = 0, rl = SR.recLv && SR.recLv[k];
