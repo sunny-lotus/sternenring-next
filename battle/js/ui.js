@@ -210,7 +210,7 @@
       }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     } else if (tab === 'link') {
       // ---- ナハトの連携技：魔法と同じ3Dの柱。4本の柱は仲間4人、色は親密度 ----
-      var open = G.linkOpen(), lside = lo.lside || 'detail';
+      var open = G.linkOpen(), lside = lo.lside || 'detail', memK = SR.fieldCtx && SR.fieldCtx.members, inMemK = function (c) { return !memK || !memK.length || memK.indexOf(c) >= 0; }; /* 親密度・一覧も、まだ仲間でない人と、その人との技は出さない（2026-12-05 自動改善） */
       h += '<div class="bk-left"><div class="row t3bar"><button class="btn mini" data-nav data-lo="rot" data-id="-1">左へ回す</button><button class="btn mini" data-nav data-lo="rot" data-id="1">右へ回す</button>' +
         '<button class="btn mini" data-nav data-lo="zoom" data-id="1.25">大きく</button><button class="btn mini" data-nav data-lo="zoom" data-id="0.8">小さく</button>' + wideBtn + '</div>' +
         '<div class="cbox t3"><canvas id="tree3d"></canvas></div></div>';
@@ -228,7 +228,7 @@
         } else h += '<div class="small bk-tip">柱の星を押すと、ここにくわしく出る。<details><summary data-nav>見方と動かし方</summary>4本の柱は仲間4人。その仲間のイベントで1段目が開き、連携技を使うほど親密度がたまって柱に色がつく。<br>柱のあいだの輪のついた星は、3人以上の連携技。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</details></div>';
       } else if (lside === 'bond') {
         var MAXB = SR.bondLv[2] + 20;
-        h += '<div class="lk-bonds">' + SR.LINK_MATES.map(function (c) {
+        h += '<div class="lk-bonds">' + SR.LINK_MATES.filter(inMemK).map(function (c) {
           var v = G.bond(c), ev = G.linkEv(c), lv = G.bondLvOf(c);
           return '<div class="lk-b"><img src="img/' + SR.img[c] + '_face.jpg?v=6" alt=""><b>' + SR.names[c] + '</b><span class="lk-lv">段' + lv + '</span>' +
             '<span class="xb"><i style="width:' + (ev ? Math.max(3, v / MAXB * 100) : 0) + '%"></i><s style="left:' + (SR.bondLv[1] / MAXB * 100) + '%"></s><s style="left:' + (SR.bondLv[2] / MAXB * 100) + '%"></s></span>' +
@@ -237,7 +237,7 @@
             (ev && TRY ? '<button class="btn mini" data-nav data-lo="lbond" data-id="' + c + '">+20（試し）</button>' : '') + '</div>';
         }).join('') + '</div><div class="small">段1：イベント／段2：親密度' + SR.bondLv[1] + '／段3：親密度' + SR.bondLv[2] + '。連携技を1回使うと、いっしょに出した仲間それぞれ+' + SR.BOND_PER_USE + '。</div>';
       } else {
-        var lks = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s); });
+        var lks = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s) && SR.skills[s].with.every(inMemK); });
         h += '<div class="clist">' + lks.map(function (s) {
           var a = SR.skills[s], got = G.hasLink(s);
           return '<div class="crow' + (got ? ' got' : '') + '" data-tip="' + s + '" data-tipwho="N" data-lo="sel" data-id="' + s + '"><b>' + SR.skillName(s) + '</b><span class="lk-f">' + faces(a) + '</span><span>' + (got ? '使える' : G.linkWhy(s)) + '</span></div>';
@@ -324,11 +324,11 @@
     if (c3 && lo.who === 'N') {
       var MATES = SR.LINK_MATES, lk = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s); }), G2 = SR.growth;
       function bh(c) { if (!G2.linkEv(c)) return 0; var v = G2.bond(c); return v >= SR.bondLv[2] ? 3 : v >= SR.bondLv[1] ? 2 + (v - SR.bondLv[1]) / (SR.bondLv[2] - SR.bondLv[1]) : 1 + v / SR.bondLv[1]; }
-      var lcnt = {}, lcap = {}, lfil = {}, LBL = {};
-      MATES.forEach(function (c) { var ns = lk.filter(function (s) { return SR.skills[s].with.length === 1 && SR.skills[s].with[0] === c; }); var eraL = G2.era(); ns = ns.filter(function (s) { return eraL >= 3 || SR.skills[s].need[c] - 0.15 <= eraL + 1e-6; }); /* 数も柱も、魔法と同じく、いまの時期に見えている分だけ（2026-11-30 サニー「ナハトのリンクもほかのキャラの魔法と同じようなスキルツリーにして」） */ lcnt[c] = ns.filter(function (s) { return G2.hasLink(s); }).length + '/' + ns.length; lcap[c] = 3; lfil[c] = G2.linkOpen() ? bh(c) : 0; LBL[c] = SR.names[c]; });
+      var lcnt = {}, lcap = {}, lfil = {}, LBL = {}, inMemL = function (c) { return !memB || !memB.length || memB.indexOf(c) >= 0; };
+      MATES.forEach(function (c) { var ns = lk.filter(function (s) { return SR.skills[s].with.length === 1 && SR.skills[s].with[0] === c; }); var eraL = G2.era(); ns = ns.filter(function (s) { return eraL >= 3 || SR.skills[s].need[c] - 0.15 <= eraL + 1e-6; }); /* 数も柱も、魔法と同じく、いまの時期に見えている分だけ（2026-11-30 サニー「ナハトのリンクもほかのキャラの魔法と同じようなスキルツリーにして」） */ lcnt[c] = ns.filter(function (s) { return G2.hasLink(s); }).length + '/' + ns.length; lcap[c] = 3; lfil[c] = G2.linkOpen() ? bh(c) : 0; LBL[c] = inMemL(c) ? SR.names[c] : '？？？'; }); /* まだ仲間でない人の柱は、名前を出さない（序盤の連携技の柱に フレア・セレナ・リヒトと技の名前が見えていた。2026-12-05 自動改善） */
       SR.tree3d.mount(c3, { key: 'link', era: G2.era(), pillars: MATES, label: LBL, colors: { V: [255, 225, 74], F: [255, 122, 58], S: [127, 208, 255], L: [255, 243, 196] }, count: lcnt, cap: lcap, fill: lfil, sel: lo.sel, nodes: lk.map(function (s) {
         var a = SR.skills[s], mx = Math.max.apply(null, a.with.map(function (c) { return a.need[c]; }));
-        return { id: s, label: SR.skillName(s), sys: a.with[0], tier: mx, h: mx - 0.15, req: [], combo: a.with.length > 1 ? a.with : null, stat: false, state: G2.hasLink(s) ? 'got' : 'lock' }; }) },
+        return { id: s, label: a.with.every(inMemL) ? SR.skillName(s) : '？？？', sys: a.with[0], tier: mx, h: mx - 0.15, req: [], combo: a.with.length > 1 ? a.with : null, stat: false, state: G2.hasLink(s) ? 'got' : 'lock' }; }) },
         function (id) { lo.sel = id; lo.lside = 'detail'; SR.sound.se('tick'); drawLoadout(); });
     } else     if (c3 && lo.who !== 'N') {
       var eraNow = SR.growth.era(), cnt = {}; SR.baseSystems.forEach(function (s) { var ns = SR.ctree.filter(function (n) { return n.sys === s && (eraNow >= 3 || n.h <= eraNow + 1e-6); });   /* 数も、いまの時期に見えている星だけで数える（2026-11-30 サニー「循環0/9ってなに？」：序盤なのに中盤・終盤の分まで数えていた） */ cnt[s] = ns.filter(function (n) { return SR.growth.has(lo.who, n.id); }).length + '/' + ns.length; });
