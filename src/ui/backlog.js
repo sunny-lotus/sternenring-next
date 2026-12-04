@@ -7,11 +7,11 @@ const ITEM_KIND = /** @type {Record<string, string>} */ ({ '薬草': 'herb', '�
 
 export const BACKLOG_MAX = 60;
 
-/** 一行足す。同じ会話の同じ行を二度描いたとき（画面の大きさが変わった等）は足さない @param {{who:string,text:string,key:string,note?:boolean}[]} list @param {{who?:string,text?:string,key:string,note?:boolean}} e */
+/** 一行足す。同じ会話の同じ行を二度描いたとき（画面の大きさが変わった等）は足さない @param {{who:string,text:string,key:string,note?:boolean,party?:boolean}[]} list @param {{who?:string,text?:string,key:string,note?:boolean,party?:boolean}} e */
 export function pushLine(list, e) {
   const text = (e.text || '').trim(); if (!text) return list;
   if (list.length && list[list.length - 1].key === e.key) return list;
-  list.push({ who: e.who || '', text, key: e.key, ...(e.note ? { note: true } : {}) }); // note：「手帳に書きこんだ」などの知らせ（2026-11-30）
+  list.push({ who: e.who || '', text, key: e.key, ...(e.note ? { note: true } : {}), ...(e.party ? { party: true } : {}) }); // party：仲間の言葉（名前の色を変える。2026-12-04） // note：「手帳に書きこんだ」などの知らせ（2026-11-30）
   if (list.length > BACKLOG_MAX) list.splice(0, list.length - BACKLOG_MAX);
   return list;
 }
@@ -25,7 +25,7 @@ export function createBacklog({ blocked }) {
   const page = () => /** @type {HTMLElement|null} */ (box.querySelector('.bl-page'));
   function open() {
     box.innerHTML = `<div class="bl-page"><div class="bl-head"><h2>会話の記録</h2><button type="button" data-bl="close">閉じる</button></div>` +
-      (lines.length ? `<ol class="bl-list">${lines.map((l, i) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}${ITEM_KIND[String(l.text).split('を')[0]] ? ' item ' + ITEM_KIND[String(l.text).split('を')[0]] : ''}">${esc(l.text)}</li>` : `<li${l.who && i > 0 && !lines[i - 1].note && lines[i - 1].who === l.who ? ' class="bl-cont"' : '' /* 同じ人が続けて話した行は、名前をくり返さない（2026-12-04 自動改善） */}>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<div class="bl-empty"><img src="assets/ui/menu/quest_quill_main.webp" alt=""><p class="bl-rest">まだ、だれとも話していない。</p><p class="bl-hint">町の人に話しかけると、その言葉がここに書きとめられる。</p></div>' /* 空の時も、羽根ペンの絵と「ここに何が残るか」（2026-12-04 自動改善） */) +
+      (lines.length ? `<ol class="bl-list">${lines.map((l, i) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}${ITEM_KIND[String(l.text).split('を')[0]] ? ' item ' + ITEM_KIND[String(l.text).split('を')[0]] : ''}">${esc(l.text)}</li>` : `<li${l.who && i > 0 && !lines[i - 1].note && lines[i - 1].who === l.who ? ' class="bl-cont"' : '' /* 同じ人が続けて話した行は、名前をくり返さない（2026-12-04 自動改善） */}>${l.who ? `<b${l.party ? ' class="party"' : ''}>${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<div class="bl-empty"><img src="assets/ui/menu/quest_quill_main.webp" alt=""><p class="bl-rest">まだ、だれとも話していない。</p><p class="bl-hint">町の人に話しかけると、その言葉がここに書きとめられる。</p></div>' /* 空の時も、羽根ペンの絵と「ここに何が残るか」（2026-12-04 自動改善） */) +
       `<p class="bl-keys">キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）</p></div>`;
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
@@ -41,5 +41,5 @@ export function createBacklog({ blocked }) {
     const d = e.key === 'ArrowUp' ? -60 : e.key === 'ArrowDown' ? 60 : e.key === 'PageUp' ? -p.clientHeight * 0.8 : e.key === 'PageDown' ? p.clientHeight * 0.8 : 0;
     if (d) { e.preventDefault(); p.scrollBy({ top: d }); }
   }, true);
-  return { open, close, add: (/** @type {{who?:string,text?:string,key:string,note?:boolean}} */ e) => pushLine(lines, e), lines };
+  return { open, close, add: (/** @type {{who?:string,text?:string,key:string,note?:boolean,party?:boolean}} */ e) => pushLine(lines, e), lines };
 }

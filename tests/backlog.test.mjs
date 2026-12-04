@@ -30,3 +30,15 @@ test('会話の記録：同じ人が続けて話した行は bl-cont（名前を
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#backlog \.bl-list li\.bl-cont > b \{ display: none; \}/);
 });
+
+test('会話の記録：仲間の言葉は party の印を持ち、名前を藍色にする', async () => {
+  const L = [];
+  pushLine(L, { who: 'ナハト', text: '仕事でね。', key: '5:0', party: true });
+  pushLine(L, { who: 'ヴィクトル', text: 'そうか。', key: '5:1' });
+  assert.equal(L[0].party, true); assert.equal(L[1].party, undefined);
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /party: !!l\?\.member \}\)/);
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /#backlog \.bl-list b\.party \{ color: #3a5f8a; \}/);
+});

@@ -572,7 +572,7 @@ async function boot() {
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
-    backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
+    backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt, party: !!l?.member }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
     if (last) msgNotes.forEach((n, i) => backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも
   };
   /* 一続きのノベル（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・送ってくれた記事のポートピアの形）：
