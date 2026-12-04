@@ -713,7 +713,7 @@ async function boot() {
     { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience((intro.blocking && prologueDone && bgm.ambienceWanted) || (!intro.blocking && /^norn-/.test(field.state.mapId) && m?.kind !== 'interior')); } /* 町のざわめき：ノルンの外を歩く間は曲の下にうすく。家の中・森・戦いの間は消す（2026-12-02） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
     notebook.sync();
-    if (fv.facing !== actFacing) { actFacing = fv.facing; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : '調べる'; ab.classList.toggle('ready', !!actFacing); } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
+    { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
     const now = performance.now();
