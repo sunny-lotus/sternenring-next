@@ -38,7 +38,7 @@ test('会話の記録：仲間の言葉は party の印を持ち、名前を藍�
   assert.equal(L[0].party, true); assert.equal(L[1].party, undefined);
   const { readFile } = await import('node:fs/promises');
   const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /party: !!l\?\.member \}\)/);
+  assert.match(main, /party: !!l\?\.member[,} ]/);
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#backlog \.bl-list b\.party \{ color: #3a5f8a; \}/);
 });
@@ -51,4 +51,16 @@ test('会話の記録：仲間の名前の横に小さな顔（2026-12-04）', a
   assert.equal(PARTY_FACE['ナハト'], 'nacht');
   assert.ok(src.includes('<img class="bl-face" src="battle/img/${PARTY_FACE[l.who]}_face.jpg?v=6" alt="">'));
   assert.match(html, /#backlog \.bl-list \.bl-face \{ width: 18px; height: 18px; border-radius: 50%;/);
+});
+
+test('会話の記録：立ち絵のある町の人は、顔のまわりを丸く切り出す（2026-12-04）', async () => {
+  const { faceCrop, pushLine } = await import('../src/ui/backlog.js');
+  const c = faceCrop({ body: 'b.png', size: [768, 1152], faces: { smile: { rect: [348, 176, 93, 86] } } });
+  assert.equal(c.src, 'b.png');
+  const side = 93 * 1.7, s = 18 / side;
+  assert.ok(Math.abs(c.size[0] - 768 * s) < 0.1);
+  assert.ok(Math.abs(c.pos[0] + (348 + 46.5 - side / 2) * s) < 0.1);
+  assert.equal(faceCrop({ body: 'b.png', size: [1, 1] }), null);
+  const list = []; pushLine(list, { who: 'エルゼ', text: 'こんにちは', key: 'k', face: c });
+  assert.deepEqual(list[0].face, c);
 });

@@ -18,7 +18,7 @@ import { createBookPuzzle } from './ui/book-puzzle.js';
 import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
-import { createBacklog } from './ui/backlog.js';
+import { createBacklog, faceCrop } from './ui/backlog.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
@@ -572,7 +572,8 @@ async function boot() {
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
-    backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt, party: !!l?.member }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
+    const bpf = !l?.member && l?.actor ? portraitOf(l.actor) : null; /* 立ち絵のある町の人は、会話の記録の名前の横に顔の丸（2026-12-04 自動改善） */
+    backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt, party: !!l?.member, ...(bpf ? { face: faceCrop(bpf) } : {}) }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
     if (last) msgNotes.forEach((n, i) => backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも
   };
   /* 一続きのノベル（2026-12-01 サニー「123まではもっとビジュアルノベルに！」・送ってくれた記事のポートピアの形）：
