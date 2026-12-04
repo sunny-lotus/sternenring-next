@@ -402,3 +402,9 @@ test('推理の本は、解けたら「推理成功」の判子と「推理の�
   assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理のふりかえり' : 'ふりかえり'"));
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#bookpz .bp-seal.deduce i {'));
 });
+
+test('まん中の絵（包みなど）は、最初に持った町の人の物。別の人がまん中に来たら消す（エルゼの包みがオットーの胸に残らない）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("if (!vnFig.hidden) { if (!figHolder) figHolder = a; else if (figHolder !== a) vnFig.hidden = true; }"));
+  assert.ok(m.includes("vnFig.src = src; figHolder = '';"), '新しい絵になったら、持ち主を決め直す');
+});

@@ -502,7 +502,7 @@ async function boot() {
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
      町で人や星獣が動く行（act）も絵のまま（2026-12-01 サニー「3までは星獣の動きとかは別にいらない」。動きは裏の町で進むだけ） */
   const vnBg = /** @type {HTMLElement} */ (novel.querySelector('.vnbg')), vnFig = /** @type {HTMLImageElement} */ (novel.querySelector('.vnfig'));
-  const setFig = (/** @type {string} */ src) => { clearTimeout(figLeaveT); vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) { vnFig.src = src; vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave', 'fx-drop'); } }; /** 走り去る動きのあとで絵を消す時計 @type {any} */ let figLeaveT = 0; /* まん中の絵（行の fig。星獣など） */
+  const setFig = (/** @type {string} */ src) => { clearTimeout(figLeaveT); vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) { vnFig.src = src; figHolder = ''; vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave', 'fx-drop'); } }; /** まん中の絵（包みなど）を胸の前に持っている町の人 */ let figHolder = ''; /** 走り去る動きのあとで絵を消す時計 @type {any} */ let figLeaveT = 0; /* まん中の絵（行の fig。星獣など） */
   let vnOn = false, vnSpk = ''; /* vnSpk：いま話している人（話す人が変わったら、はずむ） */
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
@@ -548,6 +548,7 @@ async function boot() {
         if (npcOn !== a) { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add('enter'); }
         else if (prevSpk !== a || l?.face === 'surprise') { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); }
         npcOn = a; novel.classList.add('trio');
+        if (!vnFig.hidden) { if (!figHolder) figHolder = a; else if (figHolder !== a) vnFig.hidden = true; } /* 包みは最初に持った人の物。別の町の人がまん中に来たら持たせない（2026-12-05 エルゼの包みがオットーの胸に残っていた） */
       } else if (npcOn) npcSeat.classList.add('dim');
     }
     novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
