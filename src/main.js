@@ -614,7 +614,7 @@ async function boot() {
       chatOn = !sceneOn && !m.notes.length && isChat(m, m.dialogue || ''); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
       drawMsg(); msgBox.hidden = false;
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
-    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
+    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); sceneOn = false; /* 場面が終わった（前は true のまま残り、緊迫の曲・消した曲が推理の本や町でも続いていた。2026-12-05） */ chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
   };
   /** 会話の終わりに本や手帳を開く時、開くまでのあいだ（約0.35秒）は「話す」を受けない時刻（2026-12-02：早く何度も押すと、本が開く前にオットーへもう一度話しかけ、同じ会話がくり返された） */ let thenHold = 0;
   let lineHoldUntil = 0;
@@ -717,8 +717,9 @@ async function boot() {
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     novel.classList.toggle('tense', bgm.hushed || seriousOn); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
-    if ((bgm.hushed || seriousOn) && !field.state.message && !sceneOn) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す */
-    const bgmScene = seriousOn ? 'serious' : document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #kushi:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #kushi:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
+    const bgmScene = seriousOn ? 'serious' : uiScene;
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
