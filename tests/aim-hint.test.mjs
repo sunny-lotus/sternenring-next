@@ -36,3 +36,8 @@ test('行動順の帯の札にも印（2026-12-04）', async () => {
   assert.ok(ui.includes("'#battle .hdu.aimed, #panel .tgt.aimed, #order .oc.aimed'"));
   assert.ok(html.includes('#battle.hd #order .oc.aimed{border-color:#ffd27a!important;'));
 });
+
+test('合わせている時は、その敵の見込みだけ（2026-12-04）', async () => {
+  const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#battle.hd:has(.hdu.aimed) .hdu.enemy:not(.aimed) .lab .est{display:none}'));
+});

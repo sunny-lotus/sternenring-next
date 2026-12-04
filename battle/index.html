@@ -663,6 +663,7 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}body.field-page 
 #battle.hd .hdu .lab .sts{display:flex;justify-content:center;gap:2px}
 #battle.hd .hdu .lab .est{margin-top:2px;font-size:calc(var(--u)*.85);background:rgba(10,10,30,.92);border:1px solid #f2d48a;border-radius:4px;padding:1px 6px;color:#fff}
 #battle.hd .hdu .lab .est b{color:#ffd27a}
+#battle.hd:has(.hdu.aimed) .hdu.enemy:not(.aimed) .lab .est{display:none} /* 攻撃先に合わせている時は、その敵の見込みだけ（3体ぶんの数が並ぶと読みにくい。合わせていない時は全部。2026-12-04 自動改善） */
 #battle.hd .hdu.pickable{cursor:pointer}
 #battle.hd .hdu.pickable::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:12%;border:2px dashed #ffd27a;border-radius:50%;animation:hdblink 1.6s ease-in-out infinite}
 @keyframes hdblink{50%{opacity:.35}}
