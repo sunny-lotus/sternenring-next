@@ -44,7 +44,7 @@ test('まちがいは短い理由を出し、渡さない（肉ちがい・味�
   const s = newStall([[it('pork', 'sauce'), it('chicken', 'salt')]]);
   s.stock = { pork: 4, chicken: 4 };
   take(s, 'pork'); assert.match(whyNot(s, 0), /足りない/);
-  take(s, 'pork'); assert.match(whyNot(s, 0), /味がまだ/);
+  take(s, 'pork'); assert.match(whyNot(s, 0), /串の数がちがう/, '肉のちがいを、味より先に言う');
   flavor(s, 'sauce'); flavor(s, 'salt'); assert.match(whyNot(s, 0), /串の数がちがう/);
   assert.equal(serve(s, 0), false); assert.equal(s.mistakes, 1);
   s.sel = s.hand.findIndex((k) => k.flavor === 'salt'); putBack(s); take(s, 'chicken'); flavor(s, 'sauce'); assert.match(whyNot(s, 0), /味がちがう/);
