@@ -2311,8 +2311,12 @@
       var sel = null;
       function draw() {
         var row = document.getElementById('fmRow'); if (!row) return;
+        /* まだ仲間になっていない人は出さない（序盤に フレア・セレナ・リヒト まで並んでいた。メニューの一覧と同じく、隊にいる人だけ。2026-12-05 自動改善） */
+        var memF = SR.fieldCtx && SR.fieldCtx.members, shown = 0;
         row.innerHTML = order.map(function (id, i) {
-          return '<div class="fmc' + (sel === i ? ' sel' : '') + '" data-nav data-fm="' + i + '"><img src="img/' + id + '_ready.webp" alt=""><div class="fmi">' + (i + 1) + '<small>' + (i === 0 ? '先頭' : '') + '</small></div><div class="fmn"><b>' + (NAME[id] || id) + '</b></div></div>';
+          if (memF && memF.length && CODE[id] !== 'N' && memF.indexOf(CODE[id]) < 0) return '';
+          var no = shown++;
+          return '<div class="fmc' + (sel === i ? ' sel' : '') + '" data-nav data-fm="' + i + '"><img src="img/' + id + '_ready.webp" alt=""><div class="fmi">' + (no + 1) + '<small>' + (no === 0 ? '先頭' : '') + '</small></div><div class="fmn"><b>' + (NAME[id] || id) + '</b></div></div>';
         }).join('');
       }
       function tell() { try { parent.postMessage({ type: 'sr-formation', order: order.slice() }, location.origin); } catch (e) {} }
