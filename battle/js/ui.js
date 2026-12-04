@@ -1127,9 +1127,9 @@
   // ================= ログ =================
   // 攻撃先のボタン（魔獣A など）に合わせたら、その敵の名札を金色に光らせる。名前だけでは、どれがどの敵か分からなかった（2026-12-04 自動改善）
   function aimHint(el) {
-    document.querySelectorAll('#battle .hdu.aimed, #panel .tgt.aimed').forEach(function (e) { e.classList.remove('aimed'); });
+    document.querySelectorAll('#battle .hdu.aimed, #panel .tgt.aimed, #order .oc.aimed').forEach(function (e) { e.classList.remove('aimed'); });
     var id = el && el.getAttribute && el.getAttribute('data-act') === 'target' ? el.getAttribute('data-id') : null;
-    var u = id && document.getElementById('u-' + id); if (u) { u.classList.add('aimed'); el.classList.add('aimed'); }
+    var u = id && document.getElementById('u-' + id); if (u) { u.classList.add('aimed'); el.classList.add('aimed'); document.querySelectorAll('#order .oc[data-u="' + id + '"]').forEach(function (c) { c.classList.add('aimed'); }); }   // 行動順の帯の札にも（いつ動く相手か分かる）
     if (SR.stage3d && SR.stage3d.aim) SR.stage3d.aim(u ? id : null);   // 足もとの陣も金色に
   }
   document.addEventListener('mouseover', function (ev) { var t = ev.target && ev.target.closest && ev.target.closest('[data-act="target"]'); var hu = !t && ev.target && ev.target.closest && ev.target.closest('.hdu.pickable'); if (hu) t = document.querySelector('#panel [data-act="target"][data-id="' + hu.id.slice(2) + '"]'); /* 画面の敵に合わせた時も、同じ名前のボタンを光らせる（2026-12-04） */ if (t) aimHint(t); else if (ev.target && ev.target.closest && ev.target.closest('#panel')) aimHint(document.querySelector('#panel .focus')); });

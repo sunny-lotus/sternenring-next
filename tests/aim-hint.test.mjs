@@ -25,6 +25,14 @@ test('画面の敵に合わせたら、同じ名前のボタンも光る（2026-
   const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
   const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes("ev.target.closest('.hdu.pickable'); if (hu) t = document.querySelector('#panel [data-act=\"target\"][data-id=\"' + hu.id.slice(2) + '\"]');"));
-  assert.ok(ui.includes("if (u) { u.classList.add('aimed'); el.classList.add('aimed'); }"));
+  assert.ok(ui.includes("if (u) { u.classList.add('aimed'); el.classList.add('aimed');"));
   assert.ok(html.includes('#battle.hd #panel .tgt.focus,#battle.hd #panel .tgt.aimed{'));
+});
+
+test('行動順の帯の札にも印（2026-12-04）', async () => {
+  const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(ui.includes(`document.querySelectorAll('#order .oc[data-u="' + id + '"]').forEach(function (c) { c.classList.add('aimed'); });`));
+  assert.ok(ui.includes("'#battle .hdu.aimed, #panel .tgt.aimed, #order .oc.aimed'"));
+  assert.ok(html.includes('#battle.hd #order .oc.aimed{border-color:#ffd27a!important;'));
 });

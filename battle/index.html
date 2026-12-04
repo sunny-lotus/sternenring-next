@@ -681,6 +681,7 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}body.field-page 
 #battle.hd #order .ol{display:none}
 #battle.hd #order .otrack{display:flex;gap:0;overflow:visible!important}
 #battle.hd #order .oc{width:calc(var(--u)*4.4);height:calc(var(--u)*3.1);transform:skewX(-20deg);margin:0 0 0 -1px;border:2px solid #5d6aa8;border-radius:0;overflow:hidden;background:#141838;position:relative;flex:none;padding:0}
+#battle.hd #order .oc.aimed{border-color:#ffd27a!important;box-shadow:0 0 10px rgba(255,210,122,.85);opacity:1!important;z-index:2} /* 攻撃先に合わせた相手の札（2026-12-04 自動改善） */
 #battle.hd #order .oc .oi{width:100%;height:100%;transform:skewX(20deg) scale(1.35);display:flex;align-items:center;justify-content:center}
 /* 2026-11-22 サニー：行動順の平行四辺形の中の絵が傾いていた（古い .oi img の skewX(14deg) が重なっていた）。絵は傾けず、構えの絵（_ready）の頭と肩を見せる */
 #battle.hd #order .oc .oi img{transform:none}
@@ -2043,7 +2044,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p111"></script>
+<script src="js/ui.js?v=p112"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455122"></script>
 </body>
