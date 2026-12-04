@@ -1196,12 +1196,12 @@
       "status": "provisional",
       "loop": "assets/audio/ambience/amb_rain_v01.mp3",
       "loopSeconds": 40,
-      "gain": 0.5,
+      "gain": 0.35,
       "fadeIn": 3,
       "recording": "field",
       "source": "production/claude/audio/実録素材庫_v01 BSB-1019 Summer Rain on Terrace（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
       "sha256": "dbba096e097feaa955b7fdaeda17c1ed54377069727315868375cceb9740c8de",
-      "note": "2026-12-05：雨の場面に使う。いまの第1章には雨の場面が無いので、まだどこにも割り当てていない（場所はサニーと決める）"
+      "note": "2026-12-05 サニー「雨の音はどこで使いますか？　任せる」：宿の客室（銀鹿亭・南西の小さな宿）で、屋根に当たる雨としてうすく（gain 0.35）。サニーの試聴待ち"
     },
     "hearth": {
       "id": "amb.hearth.v01",
@@ -1235,7 +1235,13 @@
     "norn-house-street-02": "hearth",
     "norn-room-nw-01-forge": "hearth",
     "norn-room-nw-01": "hearth",
-    "silver-deer-1f": "hearth"
+    "silver-deer-1f": "hearth",
+    "norn-room-sw-01-guest-a": "rain",
+    "norn-room-sw-01-guest-b": "rain",
+    "silver-deer-room-a": "rain",
+    "silver-deer-room-b": "rain",
+    "silver-deer-room-c": "rain",
+    "silver-deer-room-d": "rain"
   },
-  "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋"
+  "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋。rain は宿の客室（2026-12-05 サニー「任せる」）"
 }

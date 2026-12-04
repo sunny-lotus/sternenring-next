@@ -467,7 +467,7 @@ SR.enemyTypes = {
   frost: { aff: { 炎: 1.6, 冷気: 0.5 }, img: 'js-ice', name: '氷獣', hp: 170, k: 50, regen: 12, speed: 50, brave: true, atk: 1.2, color: '#6fb6e8', glow: '#ffffff', tags: [], weak: 'burn', inflict: ['freeze', 2] },
   caster: { aff: { 光: 0.7, 雷: 1.3 }, img: 'js-eye', name: '術士', hp: 120, k: 60, regen: 16, speed: 66, brave: false, atk: 0.7, spell: true, aoeAll: true, color: '#b05ce0', glow: '#ffb8ff', tags: ['毎ターン全体攻撃', '術式妨害が効く'], weak: 'daze', inflict: ['blind', 1] },
   healer: { aff: { 炎: 1.3 }, img: 'js-angel', name: '癒し手', hp: 130, k: 50, regen: 12, speed: 48, brave: false, atk: 0.84, heal: 60, color: '#4fae6a', glow: '#eaffd8', tags: ['仲間を回復'], weak: 'bleed' },
-  pup: { img: 'js-wolf', imgs: ['js-wolf', 'js-wolfg', 'js-wolf', 'js-wolfg', 'js-wolf'], name: '子獣', hp: 70, k: 25, regen: 8, speed: 62, brave: false, atk: 0.83, noCharge: true, color: '#a58ad9', glow: '#fff3b0', tags: [], weak: 'burn' },
+  pup: { img: 'js-wolf', imgs: ['js-wolf', 'js-wolfg', 'js-wolf', 'js-wolfg', 'js-wolf'], name: '子獣', hp: 70, k: 25, regen: 8, speed: 62, brave: false, atk: 0.65 /* 0.83→0.65（2026-12-05 サニー「子獣の群れが強すぎる」） */, noCharge: true, color: '#a58ad9', glow: '#fff3b0', tags: [], weak: 'burn' },
   twin: { aff: { 雷: 0.7, 光: 1.3, 貫通: 1.3 }, kPhen: { 貫通: 1.3 }, lonelyK: 1.3, img: 'js-troll', imgs: ['js-troll', 'js-trollb'], name: '双子の大獣', hp: 600, k: 200, regen: 20, speed: 48, brave: true, atk: 1.5, color: '#5a4aa8', glow: '#ff9a7a', tags: [], weak: 'daze', inflict: ['bleed', 1] },
 };
 
@@ -485,7 +485,7 @@ SR.encounters = {
   shellSwift: { era: 2, name: '甲殻と疾風', note: '硬い甲殻獣と、前衛より先に動く疾風獣', engine: '集団', config: {}, party: ['shell', 'beast', 'swift'] },
   casters: { era: 2, name: '術士の一団', note: '毎ターン全体攻撃の術士と、仲間を治す癒し手。どちらから倒す？', engine: '集団', config: {}, party: ['caster', 'healer', 'beast'] },
   elements: { era: 2, name: '炎と氷', note: '炎が効きにくく冷気に弱い炎獣と、その逆の氷獣', engine: '集団', config: {}, party: ['ember', 'frost', 'ember'] },
-  swarm: { era: 1, name: '子獣の群れ', note: '弱いが5体。全体技の出番', engine: '集団', config: {}, party: ['pup', 'pup', 'pup', 'pup', 'pup'] },
+  swarm: { era: 1, name: '子獣の群れ', note: '弱いが4体。全体技の出番（2026-12-05 サニー「強すぎる」で5体→4体・攻撃0.83→0.65）', engine: '集団', config: {}, party: ['pup', 'pup', 'pup', 'pup'] },
   twins: { era: 3, name: '双子の大獣', note: 'ボス級が2体。溜めの時期がずれる（緊張感ありはHP2.5倍の各15000）', engine: '集団', config: {}, party: ['twin', 'twin'], bgm: 'boss' },
   random: { name: 'おまかせ（ランダム）', note: '毎回ちがう相手と戦う', random: true },
 };

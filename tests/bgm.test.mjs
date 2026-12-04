@@ -106,8 +106,9 @@ test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は
   const by = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambienceByMap;
   assert.equal(ambienceOf('erde-deep', 'exterior', by), 'stream', '森の奥はせせらぎ');
   assert.equal(ambienceOf('silver-deer-1f', 'interior', by), 'hearth', '暖炉のある部屋');
-  assert.equal(ambienceOf('silver-deer-room-a', 'interior', by), '', '暖炉の無い客室は静か');
+  assert.equal(ambienceOf('norn-room-ea-04', 'interior', by), '', '暖炉の無い店は静か');
   for (const v of Object.values(by)) assert.ok(A[v], v);
+  assert.equal(ambienceOf('silver-deer-room-a', 'interior', by), 'rain', '宿の客室は屋根の雨（2026-12-05 サニー「任せる」）');
 });
 
 test('物語の効果音（2026-12-05 実録）：布・荷車・鐘を台帳に入れ、場面の行につなぐ', async () => {
