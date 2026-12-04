@@ -1006,10 +1006,10 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
-/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.45（alphaTest 0.35 より上なので消えない）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
+/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.25（透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
-  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.45 : 1;
+  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.25 : 1;
 }
 function boardMesh(tex, w, h) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide });
@@ -2748,7 +2748,8 @@ export function createThreeStage(canvasEl, assets) {
             const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
             const want = npcFadeWant(am.hinge.position.x - cx, am.hinge.position.z - cz, vx, vz, vl);
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
-            for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) mt.opacity = am.fadeK;
+            for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
+            am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
           }
         }
       }
