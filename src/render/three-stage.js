@@ -1006,10 +1006,10 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
-/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.25（透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
+/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
-  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.25 : 1;
+  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.4 : 1;
 }
 function boardMesh(tex, w, h) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide });
