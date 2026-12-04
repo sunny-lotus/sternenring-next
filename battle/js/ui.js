@@ -207,7 +207,7 @@
         return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
           (start ? '<span class="st">最初から</span>' : !TRY && FIELD && !got ? '' /* フィールドでは、まだ覚えていない札に「イベントで覚える」をくり返さない（上の一行で言っている。2026-12-05 自動改善） */ : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
             : '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">イベント → 覚えたことにする</button>') + '</div>';
-      }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
+      }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) + bkLockNote(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     } else if (tab === 'link') {
       // ---- ナハトの連携技：魔法と同じ3Dの柱。4本の柱は仲間4人、色は親密度 ----
       var open = G.linkOpen(), lside = lo.lside || 'detail', memK = SR.fieldCtx && SR.fieldCtx.members, inMemK = function (c) { return !memK || !memK.length || memK.indexOf(c) >= 0; }; /* 親密度・一覧も、まだ仲間でない人と、その人との技は出さない（2026-12-05 自動改善） */
@@ -251,11 +251,11 @@
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s, i) { return [mine0.indexOf(s) >= 0 || G.hasP(id, s) ? 0 : 1, i, s]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }) /* 覚えている札（付けている・付けられる）を上、まだ覚えていない札を下に。付け外しで札が動かないよう、覚えている札どうしは元の順（2026-12-04） */.map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
-          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + (ap > 0 && ap <= 8 ? '<span class="pcpips nodep" role="img" aria-label="' + ap + '">' + Array.apply(null, Array(ap)).map(function () { return '<i class="on"></i>'; }).join('') + '</span>' : ap) /* 札のコストも、上の「コスト 5/8」と同じ金の粒で（数を読まなくても、どれだけ枠を使うか分かる。2026-12-04 自動改善） */ + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got ? '' : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
+          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + (ap > 0 && ap <= 8 ? '<span class="pcpips nodep" role="img" aria-label="' + ap + '">' + Array.apply(null, Array(ap)).map(function () { return '<i class="on"></i>'; }).join('') + '</span>' : ap) /* 札のコストも、上の「コスト 5/8」と同じ金の粒で（数を読まなくても、どれだけ枠を使うか分かる。2026-12-04 自動改善） */ + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got || FIELD ? '' /* フィールドでは点線の札だけで「まだ」を見せる。覚え方は札を選ぶと右に出る（2026-12-05 自動改善） */ : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
             (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-cost="' + ap + '" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
               (start || !TRY ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
               : TRY ? '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>' : '') + '</div>';
-        }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickP ? SR.skillCard(pickP, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
+        }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickP ? SR.skillCard(pickP, id) + bkLockNote(pickP, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
     }
     return h + '</div>';
   }
@@ -1362,12 +1362,20 @@
     }
     return h;
   }
+  /* 技の書の右の欄：まだ覚えていない札を選んだ時だけ、覚え方を一行（札の上からは消したので、ここで言う。2026-12-05 自動改善） */
+  function bkLockNote(s, who) {
+    if (!FIELD || !s || !who) return '';
+    var G = SR.growth;
+    var u = SR.skills[s] && SR.skills[s].owner === who;
+    var got = u ? (G.hasU(who, s) || (SR.uniqueStart[who] || []).indexOf(s) >= 0) : SR.passives[s] ? (G.hasP(who, s) || (SR.passiveStart[who] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s])) : true;
+    return got ? '' : '<div class="small bk-tip bk-evnote">サブクエスト・イベントで覚える</div>';
+  }
   var tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.className = 'hidden'; document.body.appendChild(tipEl);
   var tipFor = null, tipTimer = 0, tipSuppress = false;
   function showTip(el) {
     /* 技の書の札の一覧（その人の技・パッシブ）：浮かぶ窓ではなく、右の欄に出す（2026-11-30 サニー） */
     var pk = el.closest('.bk-grid') ? document.getElementById('bkPick') : null;
-    if (pk) { var psid = el.getAttribute('data-tip'); if (lo.pick !== psid || !pk.querySelector('.skc')) { lo.pick = psid; pk.innerHTML = SR.skillCard(psid, el.getAttribute('data-tipwho')); pk.scrollTop = 0; Array.prototype.forEach.call(document.querySelectorAll('.bk-grid .node.picked'), function (n) { n.classList.remove('picked'); }); el.classList.add('picked'); } tipEl.classList.add('hidden'); tipFor = el; return; }
+    if (pk) { var psid = el.getAttribute('data-tip'); if (lo.pick !== psid || !pk.querySelector('.skc')) { lo.pick = psid; pk.innerHTML = SR.skillCard(psid, el.getAttribute('data-tipwho')) + bkLockNote(psid, el.getAttribute('data-tipwho')); pk.scrollTop = 0; Array.prototype.forEach.call(document.querySelectorAll('.bk-grid .node.picked'), function (n) { n.classList.remove('picked'); }); el.classList.add('picked'); } tipEl.classList.add('hidden'); tipFor = el; return; }
     var html = tipHTML(el.getAttribute('data-tip'), el.getAttribute('data-tipwho')); if (!html) return;
     tipEl.innerHTML = html; tipEl.classList.remove('hidden'); tipFor = el;
     var r = el.getBoundingClientRect(), tw = Math.min(420, window.innerWidth - 16); tipEl.style.width = tw + 'px';
