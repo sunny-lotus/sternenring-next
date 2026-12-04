@@ -859,7 +859,7 @@ async function boot() {
     const box = document.createElement('div'); box.id = 'battle-overlay'; box.className = 'status';
     const win = startPage === 'fdev'; // 開発者は、うしろの画面が見える半透明の窓
     if (win) box.classList.add('devwin');
-    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}&members=${menuMembers()}${muteQ}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`; if (menuFocus) { const fid = menuFocus; menuFocus = ''; /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).addEventListener('load', (e) => setTimeout(() => { try { /** @type {HTMLIFrameElement} */ (e.target).contentWindow?.postMessage({ type: 'sr-menu-focus', focus: fid }, location.origin); } catch { /* そのまま */ } }, 400), { once: true }); } /* 読んでおいたメニューが無い時も、戻ったボタンを選んでおく */
+    box.innerHTML = `<iframe title="メニュー" src="battle/index.html?field=1&page=${win ? 'fdev' : 'menu'}&members=${menuMembers()}${muteQ}${menuFocus && !win ? '&focus=' + menuFocus : ''}"></iframe><button type="button" id="battle-back" class="done">閉じる</button>`; menuFocus = ''; /* 読んでおいたメニューが無い時は、src の focus で戻ったボタンを選ぶ */
     if (startPage && !win) box.dataset.start = startPage;
     document.body.appendChild(box); statusUi = box; if (!silent && !win && !calmMenu()) putCover(box);
     /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());
