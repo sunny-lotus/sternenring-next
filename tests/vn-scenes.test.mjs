@@ -395,3 +395,10 @@ test('ミステリーページ「エルゼはどこへ」は推理の言葉で�
   assert.equal(b.ruleLabel, '推理'); assert.match(b.rule, /推理しよう/); assert.equal(b.heardWord, '手がかり');
   const words = JSON.stringify(b); assert.ok(!/組み立て|部品/.test(words), '画面に出る字に「組み立て」「部品」を残さない');
 });
+
+test('推理の本は、解けたら「推理成功」の判子と「推理のふりかえり」（2026-12-05）', () => {
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理<br>成功' : '解けた'"));
+  assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理のふりかえり' : 'ふりかえり'"));
+  assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#bookpz .bp-seal.deduce i {'));
+});
