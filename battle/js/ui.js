@@ -201,7 +201,7 @@
     } else if (tab === 'unique') {
       var uni = Object.keys(SR.skills).filter(function (s) { return SR.skills[s].owner === id; });
       /* くわしい説明は、右の欄に出す（2026-11-30 サニー「この詳細を右側か左側に作って欲しい」：札の上に重なる窓だと、ほかの札がかくれた） */
-      var pickU = lo.pick && SR.skills[lo.pick] && SR.skills[lo.pick].owner === id ? lo.pick : null;
+      var pickU = lo.pick && SR.skills[lo.pick] && SR.skills[lo.pick].owner === id ? lo.pick : (FIELD ? uni.filter(function (s) { return G.hasU(id, s); })[0] || null : null); /* 札を選ぶ前は、覚えている最初の技の説明を出しておく（パッシブの頁と同じ。2026-12-04 自動改善） */
       h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える（どのクエストかは未定）。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
         return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
