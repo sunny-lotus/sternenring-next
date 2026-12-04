@@ -19,6 +19,7 @@ import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
 import { createBacklog, faceCrop } from './ui/backlog.js';
+import { townOf, shownTitle } from './ui/place-card.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
@@ -485,6 +486,9 @@ async function boot() {
   // 行に actor があれば、画面の左右に立ち絵を出す（隊列の順に左から）。話す人は明るく、聞く人は暗く。顔は行の face（絵が無ければ normal＝体の絵のまま）
   const novel = $('novel'), seats = /** @type {HTMLElement[]} */ ([...novel.querySelectorAll('.seat:not(.npc)')]), npcSeat = /** @type {HTMLElement} */ (novel.querySelector('.seat.npc')); /* npcSeat：町の人のまん中の席（ノベルの形のときだけ） */
   let npcOn = ''; /* いま まん中の席にいる町の人 */
+  /* 町が変わった時だけ、地名を上のまん中に大きく出して、ふわっと消す（舞台の幕が上がる感じ。2026-12-04 自動改善） */
+  let placeTown = '';
+  const placeCard = (/** @type {string} */ title) => { const town = townOf(title); if (!town || town === placeTown) return; placeTown = town; const el = $('place-card'); if (!el) return; el.textContent = title; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
   const portraitOf = (/** @type {string} */ id) => d.ledger.assets.find((/** @type {any} */ a) => a.id === 'portrait.' + id && a.kind === 'portrait');
   /** @type {Record<string, HTMLElement>} */ let seatOf = {};
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を敷き、仲間の立ち絵は地の文のあいだも出したまま。
@@ -649,7 +653,7 @@ async function boot() {
       loadingMap = true; // 読んでいる間は、出入口の演出を進めない（読み終えてから続きを見せる。2026-11-23 作者「飛び出す様子をかくかくしたくない」）
       try { await r.load(m, d.collision); } finally { loadingMap = false; }
       if (!boot.map) boot.map = performance.now();
-      $('map-title').textContent = m.title; $('map-badge').hidden = m.status !== 'provisional' || params.get('badge') !== '1'; /* 「仮配置」は作り手の印。遊ぶ人には出さず、確かめる時だけ ?badge=1 で出す（2026-12-04 自動改善） */ document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
+      $('map-title').textContent = shownTitle(m.title); if (m.kind === 'exterior') placeCard(shownTitle(m.title)); /* 建物の出入りでは出さない */ $('map-badge').hidden = m.status !== 'provisional' || params.get('badge') !== '1'; /* 「仮配置」は作り手の印。遊ぶ人には出さず、確かめる時だけ ?badge=1 で出す（2026-12-04 自動改善） */ document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
       syncRoomUi();
       camUi?.sync();
       if (mode === 'paper') { intro.shown(performance.now()); syncIntroUi(); }
