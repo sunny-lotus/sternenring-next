@@ -93,7 +93,7 @@ test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は
   const { readFileSync, existsSync } = await import('node:fs');
   const { ambienceOf } = await import('../src/audio/bgm.js');
   const A = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambience;
-  for (const k of ['town', 'forest']) {
+  for (const k of ['town', 'forest', 'stream', 'rain', 'hearth']) {
     assert.ok(existsSync(new URL('../' + A[k].loop, import.meta.url)), k);
     assert.equal(A[k].recording, 'field'); assert.match(A[k].source, /CC0/);
   }
@@ -102,5 +102,24 @@ test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は
   assert.equal(ambienceOf('erde-forest-east', 'exterior'), 'forest'); assert.equal(ambienceOf('silver-deer', 'exterior'), '');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience('town', { intro: true });"));
-  assert.ok(m.includes('ambienceOf(field.state.mapId, m?.kind)'));
+  assert.ok(m.includes('ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)'));
+  const by = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambienceByMap;
+  assert.equal(ambienceOf('erde-deep', 'exterior', by), 'stream', '森の奥はせせらぎ');
+  assert.equal(ambienceOf('silver-deer-1f', 'interior', by), 'hearth', '暖炉のある部屋');
+  assert.equal(ambienceOf('silver-deer-room-a', 'interior', by), '', '暖炉の無い客室は静か');
+  for (const v of Object.values(by)) assert.ok(A[v], v);
+});
+
+test('物語の効果音（2026-12-05 実録）：布・荷車・鐘を台帳に入れ、場面の行につなぐ', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const A = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8')).lines;
+  for (const id of ['sfx.story.cloth', 'sfx.story.cart', 'sfx.story.bell']) {
+    const s = A.sounds.find((x) => x.id === id); assert.ok(s && existsSync(new URL('../' + s.path, import.meta.url)), id); assert.equal(s.license, 'CC0-1.0');
+  }
+  assert.equal(D['story.norn.4'].lines[1].se, 'sfx.story.cloth'); assert.equal(D['story.norn.4'].lines[7].se, 'sfx.story.cart');
+  assert.equal(D['story.norn.8'].lines[0].se, 'sfx.story.bell');
+  const ids = new Set(A.sounds.map((x) => x.id));
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.se === 'string') assert.ok(ids.has(o.se), o.se); Object.values(o).forEach(walk); } };
+  walk(D);
 });

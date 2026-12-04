@@ -24,5 +24,74 @@
   "spikeScore": 7.18,
   "bytes": 783936,
   "note": "Forest, France #3（Joseph SARDIN, CC0）：エルデの森"
+ },
+ "amb_stream_v01": {
+  "source": "BSB-2713",
+  "sourceSha256": "9ce5ba874d2f61fcbc05e5f80b695c7873d22329516a8d96f15242e82f8b17ea",
+  "start": 233.0,
+  "loopSeconds": 40,
+  "crossfadeSeconds": 4,
+  "rate": 48000,
+  "rmsDb": -38.0,
+  "peak": 0.419,
+  "spikeScore": 5.72,
+  "bytes": 971616,
+  "note": "Forest and Stream #1（Pierre SIBANARCO, CC0）：森の奥（せせらぎ）"
+ },
+ "amb_rain_v01": {
+  "source": "BSB-1019",
+  "sourceSha256": "b3050713d6303cde08379b0e45db568a216ca9d8068d2b93eb37c38a3edbe979",
+  "start": 1.0,
+  "loopSeconds": 40,
+  "crossfadeSeconds": 4,
+  "rate": 48000,
+  "rmsDb": -38.0,
+  "peak": 0.443,
+  "spikeScore": 3.57,
+  "bytes": 877824,
+  "note": "Summer Rain on Terrace（Joseph SARDIN, CC0）：雨"
+ },
+ "amb_hearth_v01": {
+  "source": "BSB-0987",
+  "sourceSha256": "a3986554ba6c6532a67680e30f0dc08b568bee770bc9a5c7119bd97dd127fdaf",
+  "start": 1.5,
+  "loopSeconds": 30,
+  "crossfadeSeconds": 4,
+  "rate": 48000,
+  "rmsDb": -44.1,
+  "peak": 0.7,
+  "spikeScore": 13.69,
+  "bytes": 605136,
+  "note": "Big Branching Fire #1（Joseph SARDIN, CC0）：暖炉のある家の中（うすく）"
+ },
+ "sfx_story_cloth": {
+  "source": "BSB-0013",
+  "sourceSha256": "93ce221ab889ca535e21b948efe1646a58ef0e9d28ae2974a418cd455f647a63",
+  "start": 0.82,
+  "seconds": 1.0,
+  "rate": 44100,
+  "peakDb": -6,
+  "bytes": 8674,
+  "note": "Cloth（Joseph SARDIN, CC0）：布の包みを手に取る・拾う"
+ },
+ "sfx_story_cart": {
+  "source": "BSB-2519",
+  "sourceSha256": "bfc49d116b9aaa0bd97e3e7e9736d7ab708764dff042749ac24ddf83ed693c3a",
+  "start": 15.07,
+  "seconds": 1.6,
+  "rate": 48000,
+  "peakDb": -6,
+  "bytes": 16464,
+  "note": "Squeaky wheelbarrow #4（Joseph SARDIN, CC0）：荷車のきしみ"
+ },
+ "sfx_story_bell": {
+  "source": "BSB-0135",
+  "sourceSha256": "1e520e22b8f680296cefb5af0728bcd6c6c6fd1f510be651701abc022c50dc76",
+  "start": 9.92,
+  "seconds": 6.0,
+  "rate": 44100,
+  "peakDb": -8,
+  "bytes": 53121,
+  "note": "Church Bell（Joseph SARDIN, CC0）：遠くの鐘（ほっとする所）"
  }
 }

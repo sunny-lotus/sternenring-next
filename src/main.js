@@ -713,7 +713,7 @@ async function boot() {
     if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false); /* シリアスな場面が終わったら、曲と町の音を戻す */
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
-    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : ambienceOf(field.state.mapId, m?.kind)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
+    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29

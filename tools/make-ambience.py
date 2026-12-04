@@ -16,7 +16,18 @@ SR = 44100
 JOBS = [
     ('amb_town_market_v02', 'BSB-2728', 48, 4, -38, 'Outdoor Market #1（Joseph SARDIN, CC0）：町の外'),
     ('amb_forest_v01', 'BSB-2684', 40, 4, -38, 'Forest, France #3（Joseph SARDIN, CC0）：エルデの森'),
+    # 2026-12-05 サニー「市場・森・川・雨・暖炉・鐘・布・荷車など使い分けて入れて」
+    ('amb_stream_v01', 'BSB-2713', 40, 4, -38, 'Forest and Stream #1（Pierre SIBANARCO, CC0）：森の奥（せせらぎ）'),
+    ('amb_rain_v01', 'BSB-1019', 40, 4, -38, 'Summer Rain on Terrace（Joseph SARDIN, CC0）：雨'),
+    ('amb_hearth_v01', 'BSB-0987', 30, 4, -41, 'Big Branching Fire #1（Joseph SARDIN, CC0）：暖炉のある家の中（うすく）'),
 ]
+# 効果音（1回鳴らす）：(出力名, 元ID, 長さ秒, 終わりを消す秒, 山の大きさ dBFS, メモ)。いちばん大きい所の立ち上がりから切る
+SFX = [
+    ('sfx_story_cloth', 'BSB-0013', 1.0, 0.5, -6, 'Cloth（Joseph SARDIN, CC0）：布の包みを手に取る・拾う'),
+    ('sfx_story_cart', 'BSB-2519', 1.6, 0.6, -6, 'Squeaky wheelbarrow #4（Joseph SARDIN, CC0）：荷車のきしみ'),
+    ('sfx_story_bell', 'BSB-0135', 6.0, 3.0, -8, 'Church Bell（Joseph SARDIN, CC0）：遠くの鐘（ほっとする所）'),
+]
+SFX_OUT = 'assets/audio/story'
 
 os.add_dll_directory(AUD)
 mpg = ctypes.CDLL(os.path.join(AUD, 'mpg123.dll'))
@@ -111,4 +122,26 @@ for name, sid, L, X, target, note in JOBS:
                       loopSeconds=L, crossfadeSeconds=X, rate=rate, rmsDb=round(float(rms_db(loop)), 1), peak=round(float(np.abs(loop).max()), 3),
                       spikeScore=round(float(best), 2), bytes=os.path.getsize(path), note=note)
     print(name, meta[name])
+os.makedirs(SFX_OUT, exist_ok=True)
+for name, sid, L, F, peak_db, note in SFX:
+    src = os.path.join(LIB, 'originals', sid + '.mp3')
+    x, rate = decode(src)
+    mono = np.abs(x).max(axis=1)
+    blk = int(rate * 0.05)
+    nb = len(mono) // blk
+    e = np.array([mono[i * blk:(i + 1) * blk].max() for i in range(nb)])
+    top = int(np.argmax(e)); th = 0.25 * e[top]
+    on = top
+    while on > 0 and e[on - 1] > th: on -= 1  # 山の立ち上がりまで戻る
+    s0 = max(0, on * blk - int(0.03 * rate))
+    clip = x[s0:s0 + int(L * rate)].copy()
+    n = len(clip); fi, fo = int(0.006 * rate), int(F * rate)
+    g = np.ones(n, dtype=np.float32); g[:fi] = np.linspace(0, 1, fi); g[n - fo:] = np.linspace(1, 0, fo) ** 2
+    clip *= g[:, None]
+    clip *= 10 ** (peak_db / 20) / (np.abs(clip).max() + 1e-9)
+    path = os.path.join(SFX_OUT, name + '.mp3')
+    encode(clip, rate, path)
+    meta[name] = dict(source=sid, sourceSha256=hashlib.sha256(open(src, 'rb').read()).hexdigest(), start=round(s0 / rate, 2), seconds=L,
+                      rate=rate, peakDb=peak_db, bytes=os.path.getsize(path), note=note)
+    print(name, meta[name]['start'], meta[name]['bytes'])
 json.dump(meta, open(os.path.join(OUT, 'ambience-cuts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

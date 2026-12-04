@@ -899,6 +899,48 @@
       "source": "production/claude/audio/串焼き屋の屋台_v01（候補 B＝比較用。CC0）",
       "label": "最高記録",
       "lazy": true
+    },
+    {
+      "id": "sfx.story.cloth",
+      "path": "assets/audio/story/sfx_story_cloth.mp3",
+      "durationSeconds": 1.0,
+      "gain": 0.6,
+      "status": "provisional",
+      "assignedTo": "story.se",
+      "label": "布",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-0013（Cloth（Joseph SARDIN, CC0）：布の包みを手に取る・拾う）。tools/make-ambience.py で一番大きい所の立ち上がりから切り、終わりを消した",
+      "license": "CC0-1.0",
+      "recording": "field",
+      "use": "2026-12-05 サニー「使い分けて入れて」。物語：布の包みを手に取る・拾う（story.norn.4 の1行目・路地で拾う所・オットーに見せる所）",
+      "sha256": "b94a27aaa8b5b13874dfb7cd28cdb7b0d4d5d21c219d5655ef9f8f017549b463"
+    },
+    {
+      "id": "sfx.story.cart",
+      "path": "assets/audio/story/sfx_story_cart.mp3",
+      "durationSeconds": 1.6,
+      "gain": 0.6,
+      "status": "provisional",
+      "assignedTo": "story.se",
+      "label": "荷車",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-2519（Squeaky wheelbarrow #4（Joseph SARDIN, CC0）：荷車のきしみ）。tools/make-ambience.py で一番大きい所の立ち上がりから切り、終わりを消した",
+      "license": "CC0-1.0",
+      "recording": "field",
+      "use": "2026-12-05 サニー「使い分けて入れて」。物語：倒れた荷車（story.norn.4 の7行目・6m）、荷車が来る（scene.day02）",
+      "sha256": "d3d8cae539446b8e7ab82bbdbd220f684959d6f0a3d7b26270072503bf48643f"
+    },
+    {
+      "id": "sfx.story.bell",
+      "path": "assets/audio/story/sfx_story_bell.mp3",
+      "durationSeconds": 6.0,
+      "gain": 0.45,
+      "status": "provisional",
+      "assignedTo": "story.se",
+      "label": "鐘",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-0135（Church Bell（Joseph SARDIN, CC0）：遠くの鐘（ほっとする所））。tools/make-ambience.py で一番大きい所の立ち上がりから切り、終わりを消した",
+      "license": "CC0-1.0",
+      "recording": "field",
+      "use": "2026-12-05 サニー「使い分けて入れて」。物語：店へ戻ってほっとする所（story.norn.8 の0行目）に遠くの鐘",
+      "sha256": "7730b3019129c9d696f4e1f5ea9a66fe89c6b9ae0db7b690068cb43ac0ebd72e"
     }
   ],
   "bgmNote": "曲（DEV-BOOK-001 rev3）。作者指定の完成版ケルト街BGM v30（production/claude/assets/BGM-TOWN-CELTIC-V30.json、作者「音楽はケルトのやつ」）。原WAV outputs/SR_街BGM_ケルト_完成版_v30.wav をそのまま写した（再合成・切詰め・速度変更なし。sha256 照合済み、元のファイルは変えていない）。ループは音源全体 [0, 3024000) フレーム、導入2小節も毎周。bgmByMap は今の仮の試験区画だけの割当で、正式な他マップや物語場面への割当は確定しない。",
@@ -1122,7 +1164,8 @@
       "fadeIn": 1.5,
       "recording": "field",
       "source": "production/claude/audio/実録素材庫_v01 BSB-2728 Outdoor Market #1（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で 23秒目から48秒を切り、終わり4秒を頭に重ねてループ（assets/audio/ambience/ambience-cuts.json）",
-      "note": "2026-12-05 サニー「野外市場などの音がとどいてますよ」：合成の町（v01）から実録に替えた。ノルンの外を歩く間、曲の下にうすく。フランス語の話し声が入るかもしれない（音楽室の注意）。サニーの試聴待ち"
+      "note": "2026-12-05 サニー「野外市場などの音がとどいてますよ」：合成の町（v01）から実録に替えた。ノルンの外を歩く間、曲の下にうすく。フランス語の話し声が入るかもしれない（音楽室の注意）。サニーの試聴待ち",
+      "sha256": "cd19d9cef05224f7b3afc89dc6576b46a7477d090133b49e64ba56079f37a58b"
     },
     "forest": {
       "id": "amb.forest.v01",
@@ -1133,7 +1176,66 @@
       "fadeIn": 2.5,
       "recording": "field",
       "source": "production/claude/audio/実録素材庫_v01 BSB-2684 Forest, France #3（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
-      "note": "2026-12-05：エルデの森・村（erde-）と森のテストマップの外を歩く間。サニーの試聴待ち"
+      "note": "2026-12-05：エルデの森・村（erde-）と森のテストマップの外を歩く間。サニーの試聴待ち",
+      "sha256": "6d44b4598715b2cb4d38f328ede8900699ab1aa56a63eae9cb133d3f8c34ed73"
+    },
+    "stream": {
+      "id": "amb.stream.v01",
+      "status": "provisional",
+      "loop": "assets/audio/ambience/amb_stream_v01.mp3",
+      "loopSeconds": 40,
+      "gain": 0.5,
+      "fadeIn": 2.5,
+      "recording": "field",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-2713 Forest and Stream #1（Pierre SIBANARCO, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
+      "sha256": "ce74f1ffb107bff25e54712839c1ba0be525c295acf3160d3fa232acbd5f11f9",
+      "note": "2026-12-05 サニー「市場・森・川・雨・暖炉…使い分けて」：エルデの森の奥（erde-deep）。サニーの試聴待ち"
+    },
+    "rain": {
+      "id": "amb.rain.v01",
+      "status": "provisional",
+      "loop": "assets/audio/ambience/amb_rain_v01.mp3",
+      "loopSeconds": 40,
+      "gain": 0.5,
+      "fadeIn": 3,
+      "recording": "field",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-1019 Summer Rain on Terrace（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
+      "sha256": "dbba096e097feaa955b7fdaeda17c1ed54377069727315868375cceb9740c8de",
+      "note": "2026-12-05：雨の場面に使う。いまの第1章には雨の場面が無いので、まだどこにも割り当てていない（場所はサニーと決める）"
+    },
+    "hearth": {
+      "id": "amb.hearth.v01",
+      "status": "provisional",
+      "loop": "assets/audio/ambience/amb_hearth_v01.mp3",
+      "loopSeconds": 30,
+      "gain": 0.5,
+      "fadeIn": 2,
+      "recording": "field",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-0987 Big Branching Fire #1（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
+      "sha256": "89010c097ff88555730ee3ee3e7e492a8bf984bd80b7b0edca2933bfa68c08f9",
+      "note": "2026-12-05：暖炉（hearth）のある家の中・銀鹿亭の一階・鍛冶屋・森の奥の家で、うすく（ambienceByMap）。サニーの試聴待ち"
     }
-  }
+  },
+  "ambienceByMap": {
+    "erde-deep": "stream",
+    "erde-witch-house": "hearth",
+    "norn-house-plaza-03": "hearth",
+    "norn-house-plaza-04": "hearth",
+    "norn-house-plaza-09": "hearth",
+    "norn-house-plaza-10": "hearth",
+    "norn-house-plaza-12": "hearth",
+    "norn-house-plaza-13": "hearth",
+    "norn-house-plaza-15": "hearth",
+    "norn-house-plaza-16": "hearth",
+    "norn-house-plaza-17": "hearth",
+    "norn-house-plaza-19": "hearth",
+    "norn-house-plaza-20": "hearth",
+    "norn-house-plaza-21": "hearth",
+    "norn-house-street-01": "hearth",
+    "norn-house-street-02": "hearth",
+    "norn-room-nw-01-forge": "hearth",
+    "norn-room-nw-01": "hearth",
+    "silver-deer-1f": "hearth"
+  },
+  "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋"
 }

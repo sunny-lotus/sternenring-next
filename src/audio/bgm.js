@@ -39,9 +39,11 @@ export function checkBuffer(buf, spec) {
   return { exact: true, reason: 'ok' };
 }
 
-/** その場所の環境音の名前（'' なら無し）。家の中は無し・ノルンの外は町（市場）・エルデの森と村、森のテストは森（2026-12-05）
- * @param {string} mapId @param {string} [kind] マップの kind（'interior' なら家の中） */
-export function ambienceOf(mapId, kind) {
+/** その場所の環境音の名前（'' なら無し）。台帳の ambienceByMap（森の奥＝せせらぎ、暖炉のある部屋＝暖炉）が先。
+ * ほかは、家の中は無し・ノルンの外は町（市場）・エルデの森と村、森のテストは森（2026-12-05）
+ * @param {string} mapId @param {string} [kind] マップの kind（'interior' なら家の中） @param {Record<string, string>} [byMap] data/audio.json ambienceByMap */
+export function ambienceOf(mapId, kind, byMap = {}) {
+  if (byMap[mapId] != null) return byMap[mapId];
   if (kind === 'interior') return '';
   if (/^norn-/.test(mapId)) return 'town';
   if (/^erde-|^test-forest/.test(mapId)) return 'forest';

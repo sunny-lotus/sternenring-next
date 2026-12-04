@@ -398,7 +398,8 @@
           "who": "ヴォルト",
           "actor": "volt",
           "face": "smile",
-          "text": "少し見たくはなるな。荷車が来るから、脇に寄ろう。"
+          "text": "少し見たくはなるな。荷車が来るから、脇に寄ろう。",
+          "se": "sfx.story.cart"
         }
       ],
       "status": "provisional",
@@ -6766,7 +6767,8 @@
         {
           "text": "四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。",
           "fig": "assets/books/norn-elze/parcel.webp",
-          "figFx": "drop"
+          "figFx": "drop",
+          "se": "sfx.story.cloth"
         },
         {
           "who": "エルゼ",
@@ -6884,7 +6886,10 @@
             "story.norn.alarm": true
           }
         },
-        "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
+        {
+          "text": "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
+          "se": "sfx.story.cart"
+        },
         {
           "who": "ヴォルト",
           "actor": "volt",
@@ -7126,7 +7131,8 @@
           ],
           "bg": "assets/backdrops/novel/bg_back_alley.webp",
           "fig": "assets/books/norn-elze/parcel.webp",
-          "figFx": "drop"
+          "figFx": "drop",
+          "se": "sfx.story.cloth"
         },
         {
           "who": "ヴォルト",
@@ -9768,7 +9774,8 @@
       "lines": [
         {
           "text": "荷車のそばで、男の人がしゃがみこんでいる。",
-          "bg": "assets/backdrops/novel/bg_cart_street.webp"
+          "bg": "assets/backdrops/novel/bg_cart_street.webp",
+          "se": "sfx.story.cart"
         },
         {
           "who": "ルッツ",
@@ -10207,7 +10214,8 @@
       "lines": [
         {
           "who": "エルゼ",
-          "text": "オットーさん"
+          "text": "オットーさん",
+          "se": "sfx.story.bell"
         },
         "オットーが振り向く。近づいてきたエルゼの顔を確かめる。",
         {
@@ -10426,7 +10434,8 @@
         {
           "text": "ナハトが拾った包みを見せる。",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp",
-          "fig": "assets/books/norn-elze/parcel.webp"
+          "fig": "assets/books/norn-elze/parcel.webp",
+          "se": "sfx.story.cloth"
         },
         {
           "who": "オットー",
@@ -10520,7 +10529,8 @@
             }
           ],
           "fig": "assets/books/norn-elze/parcel.webp",
-          "figFx": "drop"
+          "figFx": "drop",
+          "se": "sfx.story.cloth"
         },
         {
           "who": "ヴォルト",
@@ -10547,7 +10557,8 @@
           "text": "路地に、赤茶の二本線が入った布の包みが落ちている。ナハトが拾い上げる。",
           "bg": "assets/backdrops/novel/bg_back_alley.webp",
           "fig": "assets/books/norn-elze/parcel.webp",
-          "figFx": "drop"
+          "figFx": "drop",
+          "se": "sfx.story.cloth"
         },
         {
           "text": "店へ戻り、ナハトが拾った包みを見せる。",
