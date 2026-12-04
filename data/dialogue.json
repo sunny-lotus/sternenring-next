@@ -6874,7 +6874,8 @@
               "who": "volt",
               "ms": 1800
             }
-          ]
+          ],
+          "music": "hush"
         },
         {
           "who": "町の人",
@@ -7038,7 +7039,8 @@
       "lines": [
         {
           "text": "――戻ってこない人――",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "music": "hush"
         },
         "店へ戻ると、オットーが通りを見回している。",
         {
@@ -9963,7 +9965,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
       "lines": [
-        "人の声が聞こえる。二人は木々の間から先を見る。",
+        {
+          "text": "人の声が聞こえる。二人は木々の間から先を見る。",
+          "music": "hush"
+        },
         {
           "who": "男",
           "text": "静かにしてろ。追手が行けば、放してやる"
@@ -10109,7 +10114,10 @@
       "status": "provisional",
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（5 決戦。戦いの種類は Claude の仮）",
       "lines": [
-        "男の武器が地面へ落ちる。拾おうとした手の先へ、ナハトが刃を向ける。",
+        {
+          "text": "男の武器が地面へ落ちる。拾おうとした手の先へ、ナハトが刃を向ける。",
+          "music": "hush"
+        },
         {
           "who": "ナハト",
           "actor": "nacht",

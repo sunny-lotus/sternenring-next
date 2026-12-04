@@ -1,0 +1,29 @@
+// シリアスな場面で曲と町の音を消す（行の music: 'hush'）・行の効果音（se）・屋台の効果音（2026-12-05 サニー「音について、もう少し大切に」）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolveTalk } from '../src/core/talk.js';
+
+const R = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+test('会話の行の music と se を、そのまま渡す', () => {
+  const L = resolveTalk([{ text: 'a', music: 'hush', se: 'sfx.door.open' }, { text: 'b', music: 'back' }, { text: 'c', music: 'loud' }]);
+  assert.equal(L[0].music, 'hush'); assert.equal(L[0].se, 'sfx.door.open'); assert.equal(L[1].music, 'back'); assert.equal(L[2].music, undefined);
+});
+
+test('シリアスな4つの場面で曲を消す。会話が終われば戻す', () => {
+  const d = JSON.parse(R('data/dialogue.json')).lines;
+  const has = (k) => d[k].lines.some((x) => x && x.music === 'hush');
+  for (const k of ['story.norn.4', 'story.norn.6a', 'story.erde.5', 'story.erde.7']) assert.ok(has(k), k);
+  const main = R('src/main.js'), bgm = R('src/audio/bgm.js');
+  assert.ok(main.includes("bgm.hush(/** @type {any} */ (l).music === 'hush')"));
+  assert.ok(main.includes('if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false);'));
+  assert.ok(bgm.includes('master.connect(hushG);') && bgm.includes('ambMaster.connect(hushG);'));
+  const audio = JSON.parse(R('data/audio.json')).sounds.map((s) => s.id);
+  for (const k of Object.keys(d)) for (const x of (d[k].lines || [])) if (x && x.se) assert.ok(audio.includes(x.se), k + ' の se ' + x.se + ' が台帳に無い');
+});
+
+test('屋台：焼き台ゲームの効果音を使う', () => {
+  const ui = R('src/ui/yatai.js');
+  for (const id of ['sfx.mini.take', 'sfx.mini.tare', 'sfx.mini.salt', 'sfx.mini.serve', 'sfx.mini.miss', 'sfx.mini.grill.put', 'sfx.mini.end']) assert.ok(ui.includes(`'${id}'`), id);
+});

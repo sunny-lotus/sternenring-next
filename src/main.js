@@ -571,6 +571,8 @@ async function boot() {
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
+    if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); bgm.hush(/** @type {any} */ (l).music === 'hush'); } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
+    if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); sound.play(/** @type {any} */ (l).se); } /* その行の効果音（2026-12-05 サニー） */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
     if (l?.mini === 'yatai' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; setTimeout(() => yatai.open(), 250); }
     if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open(ask ? { ask: true } : { story: true }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
@@ -708,6 +710,7 @@ async function boot() {
         lastStep = set[k]; sound.play(set[k], 0, { rate: 0.94 + Math.random() * 0.12, vol: 0.85 + Math.random() * 0.3 }); }
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
+    if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false); /* シリアスな場面が終わったら、曲と町の音を戻す */
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience((intro.blocking && prologueDone && bgm.ambienceWanted) || (!intro.blocking && /^norn-/.test(field.state.mapId) && m?.kind !== 'interior')); } /* 町のざわめき：ノルンの外を歩く間は曲の下にうすく。家の中・森・戦いの間は消す（2026-12-02） */

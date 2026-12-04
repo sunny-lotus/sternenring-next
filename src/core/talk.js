@@ -63,6 +63,8 @@ export function resolveTalk(raw, o = {}) {
     if (Array.isArray(x.choose)) line.choose = x.choose.filter((/** @type {any} */ c) => c && typeof c.label === 'string' && typeof c.go === 'string');
     if (typeof x.mini === 'string') line.mini = x.mini;
     if (typeof x.chapter === 'string') line.chapter = x.chapter; if (typeof x.title === 'string') line.title = x.title; /* 章の終わりの札の文字（2026-12-01） */ // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
+    if (x.music === 'hush' || x.music === 'back') /** @type {any} */ (line).music = x.music; // 曲：hush＝この行から曲と町の音を消す（シリアス）・back＝戻す。会話が終われば自動で戻る（2026-12-05 サニー）
+    if (typeof x.se === 'string') /** @type {any} */ (line).se = x.se; // 効果音：この行を出す時に一度鳴らす（data/audio.json の id。2026-12-05 サニー「効果音などもたくさん使ってほしい」）
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）
     out.push(line);
   }

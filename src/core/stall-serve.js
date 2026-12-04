@@ -132,8 +132,8 @@ export function whyNot(s, seat) {
   if (!c.total) return 'まず串を取る';
   if (c.total < o.length) return `本数が足りない（あと${o.length - c.total}本）`;
   if (c.total > o.length) return `本数が多い（${c.total - o.length}本「戻す」）`;
+  for (const m of MEATS) { const w = o.filter((x) => x.meat === m).length, h = s.hand.filter((x) => x.meat === m).length; if (w !== h) return `${MEAT_NAME[m]}の串の数がちがう（注文は${orderText(o)}）`; } /* 肉のちがいを先に言う（味より先に気づきたい） */
   if (c.plain) return `味がまだの串がある（${c.plain}本）`;
-  for (const m of MEATS) { const w = o.filter((x) => x.meat === m).length, h = s.hand.filter((x) => x.meat === m).length; if (w !== h) return `${MEAT_NAME[m]}の串の数がちがう（注文は${orderText(o)}）`; }
   const want = o.map(key).sort().join(','), have = s.hand.map(key).sort().join(',');
   if (want !== have) return `味がちがう（注文は${orderText(o)}）`;
   return '';

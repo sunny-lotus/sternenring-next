@@ -56,8 +56,9 @@ export function createYatai({ onDone, sound }) {
     shake = '';
     const who = seat >= 0 ? CUSTOMERS[S.seats[seat] % CUSTOMERS.length] : '';
     const r = k === 'pork' || k === 'chicken' ? take(S, k) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'seat' ? serve(S, seat) : false;
-    if (!r && S.msg) { shake = '1'; play('sfx.ui.cancel'); } else if (r) play(k === 'seat' ? 'sfx.ui.confirm' : 'sfx.ui.select');
-    if (S.done) { ended = true; stop(); }
+    /* 効果音は焼き台ゲームと同じ物（取る・タレ・塩・渡す・まちがい・終わり。2026-12-05 サニー「効果音などもたくさん使ってほしい」） */
+    if (!r && S.msg) { shake = '1'; play('sfx.mini.miss'); } else if (r) play(k === 'seat' ? 'sfx.mini.serve' : k === 'sauce' ? 'sfx.mini.tare' : k === 'salt' ? 'sfx.mini.salt' : k === 'back' ? 'sfx.ui.select' : 'sfx.mini.take');
+    if (S.done) { ended = true; stop(); setTimeout(() => play('sfx.mini.end'), 500); }
     draw();
     if (r && k === 'seat') thanks(who, seat);
     if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す */
@@ -75,7 +76,7 @@ export function createYatai({ onDone, sound }) {
   function loop() {
     const now = performance.now(), dt = Math.min(1000, now - last); last = now;
     const before = { ...S.stock };
-    if (tick(S, dt)) { grown = MEATS.find((m) => S.stock[m] > before[m]) || ''; play('sfx.ui.select'); draw(); grown = ''; }
+    if (tick(S, dt)) { grown = MEATS.find((m) => S.stock[m] > before[m]) || ''; play('sfx.mini.grill.put'); draw(); grown = ''; } /* 1本焼けた音 */
     const bar = /** @type {HTMLElement|null} */ (box.querySelector('.yt-refill i')); if (bar) bar.style.width = Math.round(refillRate(S) * 100) + '%';
   }
   function stop() { clearInterval(timer); timer = 0; }

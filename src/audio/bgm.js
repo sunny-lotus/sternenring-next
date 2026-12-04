@@ -51,6 +51,7 @@ export function createBgm(ledger, opts = {}) {
   let ctx = null;
   /** @type {GainNode | null} */
   let master = null;
+  /** @type {GainNode | null} シリアスな場面で曲と環境音をまとめて消す */ let hushG = null; let hushed = false;
   /** @type {GainNode | null} 環境音の音量（曲の音量 master とは別に、出口へつなぐ） */
   let ambMaster = null;
   let level = SOUND_LEVELS.some((l) => l.id === opts.level) ? /** @type {string} */ (opts.level) : DEFAULT_BGM_LEVEL;
@@ -72,10 +73,12 @@ export function createBgm(ledger, opts = {}) {
     if (!AC) throw Error('Web Audio が使えません');
     const rate = tracks[0]?.sampleRateHz;
     try { ctx = rate ? new AC({ sampleRate: rate }) : new AC(); } catch { ctx = new AC(); } // 指定できない端末は既定の周波数（再標本化される。確認口に出す）
+    /* 曲と環境音は hushG を通して出す。シリアスな場面で、音量の設定はそのままに、ゆっくり消して・ゆっくり戻す（2026-12-05 サニー「シリアスな時は曲が止まって、シリアスに」） */
+    hushG = ctx.createGain(); hushG.connect(ctx.destination);
     master = ctx.createGain();
     master.gain.value = gainOf(level);
-    master.connect(ctx.destination);
-    ambMaster = ctx.createGain(); ambMaster.gain.value = SOUND_LEVELS.find((l) => l.id === ambLevel)?.gain ?? 0; ambMaster.connect(ctx.destination);
+    master.connect(hushG);
+    ambMaster = ctx.createGain(); ambMaster.gain.value = SOUND_LEVELS.find((l) => l.id === ambLevel)?.gain ?? 0; ambMaster.connect(hushG);
   } catch (e) { error = /** @type {Error} */ (e).message; ctx = null; }
 
   /** 周期で重ねる曲（loop.mode が overlap_period）の、次の周を予約する見張り */
@@ -213,6 +216,13 @@ export function createBgm(ledger, opts = {}) {
       if (ctx && master) master.gain.setValueAtTime(gainOf(id), ctx.currentTime);
       if (id !== 'off' && wakeLoad) { const w = wakeLoad; wakeLoad = null; w(); } /* 曲を読みはじめる（読めたら tryStart で流れる） */
     },
+    /** シリアスな場面：on で曲と環境音を 1.8秒で消す、off で 2.5秒かけて戻す（曲は止めずに流れたまま。戻すと続きから聞こえる） @param {boolean} on */
+    hush(on) {
+      if (on === hushed) return; hushed = on;
+      if (!ctx || !hushG) return;
+      const now = ctx.currentTime, g = hushG.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(on ? 0 : 1, now + (on ? 1.8 : 2.5));
+    },
+    get hushed() { return hushed; },
     get ambLevel() { return ambLevel; },
     /** 環境音の音量を変える（曲とは別。「なし」で消し、上げたら流すべきなら流す） @param {string} id */
     setAmbLevel(id) {
