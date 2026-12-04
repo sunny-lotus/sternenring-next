@@ -13,7 +13,7 @@ test('魔法の木：つぎに覚える星を見せる', async () => {
 
 test('魔法の木：つぎに覚える星を出した時も、見方と動かし方は下に閉じて残す', async () => {
   const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes(`SR.skillCard(sn.id, id) + (snNext ? '<div class="small bk-tip bk-howto"><details><summary>見方と動かし方</summary>`));
+  assert.ok(ui.includes(`SR.skillCard(sn.id, id) + (snNext ? '<div class="small bk-tip bk-howto"><details><summary data-nav>見方と動かし方</summary>`));
 });
 
 test('刀剣術などの技の札：札を選ぶ前は、覚えている最初の技の説明を出す（フィールドだけ）', async () => {
