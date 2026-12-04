@@ -674,7 +674,7 @@
     /* 持ち物のページ（店でないとき）：買う・作るは店で、と地図への道（2026-11-30 自動改善：店でだけにしたので、どこで買えるかを） */
     var shopHint = '';
     if (FIELD && !shopOpen) { var TMs = null; try { TMs = parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TMs = null; } if (TMs && TMs.shops && Object.keys(TMs.shops).length) shopHint = '<div class="small itshop">買う・作るは、町の店で。<button type="button" class="btn mini itmap" data-nav data-help="店のある所を、地図で見るよ。">地図で見る</button></div>'; }
-    var h = shopHint + (FIELD && shopOpen ? '<div class="small itshop">' + (shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : anyMake ? '買う：お金で。作る：素材とお代で（作るほうが安い）。' : '買う：お金で。') + '</div>' : '') + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うとその人の番を1回使う。</span></div><div class="itlist">';
+    var h = shopHint + (FIELD && shopOpen ? '<div class="small itshop">' + (shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : anyMake ? '買う：お金で。作る：素材とお代で（作るほうが安い）。' : '買う：お金で。') + '</div>' : '') + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うと、その人の番はそれで終わる。</span></div><div class="itlist">';
     /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
@@ -1319,7 +1319,7 @@
   }
   function tipHTML(id, who) {
     var a = SR.skills[id], P = SR.passives[id];
-    if (a && a.item) return '<b>' + id + '</b><span class="tk">持ち物' + (B && B.bag ? '・残り' + (B.bag[id] || 0) : '') + '</span><div>' + SR.ITEMS[id].fx + '</div><div class="small">使うとその人の番を1回使う。1つの戦いに' + SR.ITEM_CARRY + '個まで</div>';
+    if (a && a.item) return '<b>' + id + '</b><span class="tk">持ち物' + (B && B.bag ? '・残り' + (B.bag[id] || 0) : '') + '</span><div>' + SR.ITEMS[id].fx + '</div><div class="small">使うと、その人の番はそれで終わる。1つの戦いに' + SR.ITEM_CARRY + '個まで</div>';
     if (!a && P) return document.body.classList.contains('field-page') ? SR.skillCard(id, who) : '<b>' + SR.skillName(id) + '</b><span class="tk">パッシブ・コスト' + P[1] + '</span><div>' + P[2] + '</div>';
     if (!a) {
       var nd = SR.ctreeNode(id);
