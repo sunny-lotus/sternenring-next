@@ -388,3 +388,10 @@ test('スマホ横（背の低い横長）：本棚は2列・ミステリーペ�
   assert.ok(html.includes('@media (max-height: 430px) and (min-width: 700px) { #bookpz .bp-book { width: min(1500px, 100%, 215vh); } }'));
   assert.ok(html.includes('#bookpz .bp-book { display: flex; width: min(1500px, 100%, 185vh);'), '広い画面は 185vh のまま');
 });
+
+test('ミステリーページ「エルゼはどこへ」は推理の言葉で（2026-12-05 サニー「組み立てるじゃなくて…推理ゲーム感を出そう」）', () => {
+  const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8'));
+  const b = (B.books || B).find((x) => x.id === 'norn-elze');
+  assert.equal(b.ruleLabel, '推理'); assert.match(b.rule, /推理しよう/); assert.equal(b.heardWord, '手がかり');
+  const words = JSON.stringify(b); assert.ok(!/組み立て|部品/.test(words), '画面に出る字に「組み立て」「部品」を残さない');
+});
