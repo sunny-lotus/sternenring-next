@@ -68,3 +68,9 @@ test('画面：紙を巻く手順は無い。お客さんを押して渡す・�
   assert.ok(ui.includes('data-seat="${i}"')); assert.ok(ui.includes('class="yt-refill"')); assert.ok(ui.includes('setInterval(loop, 100)'));
   assert.ok(ui.includes('skewer_${meat}_just.webp') && ui.includes('flavor_${fl}.webp'));
 });
+
+test('画面：手元の札（豚・味なし）は1行で、串の絵に重ならない', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /#yatai \.yt-sk em \{[^}]*white-space: nowrap/);
+  assert.ok(!html.includes('#yatai .yt-sk { height: 70px; width: 56px; }'), '狭い幅だと割れる');
+});
