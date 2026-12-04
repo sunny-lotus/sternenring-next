@@ -172,7 +172,7 @@
         var sn = SR.ctreeNode(lo.sel), snNext = false;
         if (!sn && FIELD) { var nx = SR.ctree.filter(function (n) { return !G.has(id, n.id); }).map(function (n) { var w = G.why(id, n.id) || '', m = /経験値あと(\d+)/.exec(w); return { n: n, w: w, k: !w ? -1 : m ? +m[1] : 1e9 }; }).sort(function (p, q) { return p.k - q.k; })[0]; if (nx && nx.k < 1e9) { sn = nx.n; snNext = nx.k < 0 ? 'いま覚えられる星' : 'つぎに覚える星'; } } /* 星を選ぶ前は、いま覚えられる星を一つ見せておく（右の紙が空のままにならない。選んだ状態は変えない。2026-12-04 自動改善） */
         if (sn) {
-          h += (snNext ? '<div class="small bk-next">' + snNext + '</div>' : '') + SR.skillCard(sn.id, id);   // 技の札（2026-11-29 エクスペディション33を参考に）
+          h += (snNext ? '<div class="small bk-next">' + snNext + '</div>' : '') + SR.skillCard(sn.id, id) + (snNext ? '<div class="small bk-tip bk-howto"><details><summary>見方と動かし方</summary>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</details></div>' : '') /* つぎに覚える星を出した時も、見方と動かし方は下に閉じて残す（2026-12-04 自動改善） */;   // 技の札（2026-11-29 エクスペディション33を参考に）
         } else h += '<div class="small bk-tip">星を押すと、ここにくわしく出る。<details><summary>見方と動かし方</summary>下の四つの体系から上へ育てていく。柱のあいだの輪のついた星は、二つ以上の体系を育てて覚える。<br>大きな星＝技、小さな星＝能力の星。<br>ダブルクリック（ダブルタップ）で柱に寄る。ほかの所はその場所を大きく。<br>2本指・ホイールで、さわった所を中心に大きく。右ボタンか2本指で動かす。</details></div>' /* 序盤は読む量を減らす（2026-11-30 サニー「序盤の時って情報量多いとやる気失せる」）：一行だけ見せ、残りは押したら開く */;
       } else if (side === 'focus') {
         h += '<div class="small">重点を一つ選ぶ。戦うたびに経験値が入る（通常戦' + SR.growthCfg.focusNormal + '・ボス' + SR.growthCfg.focusBoss + '）。行動でも少しずつたまる。</div><div class="fsel">' +
