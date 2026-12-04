@@ -339,8 +339,8 @@ async function boot() {
         // 文字送り（2026-11-25 サニー「文字の移り変わりもっと、なめらかに」）：行は消して詰めるのでなく、それぞれの行が上へすべり、古い行ほど薄く、4行目はにじんで消える
         if (i === pd.lines.length - 1) bgm.ambience(true, { intro: true }); /* 最後の行から町のざわめき（入り4秒→ループ）。それまでは静か（2026-12-02 相談記録・音楽室） */
         const l = pd.lines[i], el = document.createElement('div'); box.classList.toggle('dark', l.mood === 'dark'); el.className = 'ln' + (l.style === 'title' ? ' title' : ''); el.textContent = l.text; if (l.style === 'title') el.insertAdjacentHTML('afterbegin', `<span class="ln-sym">${symbolSvg({ ring: true, size: 64 })}</span>`); /* 題の上に作品のシンボル（章の終わりの札とそろえる。2026-12-01） */ lines.appendChild(el);
-        const live = [...lines.children].filter((x) => !x.classList.contains('gone')).reverse(); let acc = 0; // 新しい行から順に、真ん中から上へ積む
-        live.forEach((x, k) => { const hh = /** @type {HTMLElement} */ (x).offsetHeight; /** @type {HTMLElement} */ (x).style.setProperty('--y', (-acc - hh / 2) + 'px'); acc += hh; x.classList.toggle('age1', k === 1 && !/、$/.test((x.textContent || '').trim())); /* 読点で終わる行は次の行と一続きの文なので、次が出ても薄くしない（2026-12-03「白と銀の旗が、風にはためき、／笛の音に〜」） */ x.classList.toggle('age2', k === 2); if (k >= 3) { x.classList.add('gone'); setTimeout(() => x.remove(), 2000); } });
+        const live = [...lines.children].filter((x) => !x.classList.contains('gone')).reverse(); let top = 0; // 新しい行から順に、真ん中から上へ積む（いちばん新しい行は真ん中、その上へ前の行の下の端をつける。前は行の高さの半分ずつで計算していて、背の高い題（シンボル入り）が下の行に重なった。2026-12-05 サニー「プロローグ重なって見える」）
+        live.forEach((x, k) => { const hh = /** @type {HTMLElement} */ (x).offsetHeight; /** @type {HTMLElement} */ (x).style.setProperty('--y', (top = k === 0 ? -hh / 2 : top - hh) + 'px'); x.classList.toggle('age1', k === 1 && !/、$/.test((x.textContent || '').trim())); /* 読点で終わる行は次の行と一続きの文なので、次が出ても薄くしない（2026-12-03「白と銀の旗が、風にはためき、／笛の音に〜」） */ x.classList.toggle('age2', k === 2); if (k >= 3) { x.classList.add('gone'); setTimeout(() => x.remove(), 2000); } });
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
       };
       const next = () => { if (performance.now() - last > 600) show(); };
