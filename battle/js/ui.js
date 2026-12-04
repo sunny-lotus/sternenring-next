@@ -1125,6 +1125,13 @@
   var playOrder = null, playActor = null;
 
   // ================= ログ =================
+  // 攻撃先のボタン（魔獣A など）に合わせたら、その敵の名札を金色に光らせる。名前だけでは、どれがどの敵か分からなかった（2026-12-04 自動改善）
+  function aimHint(el) {
+    document.querySelectorAll('#battle .hdu.aimed').forEach(function (e) { e.classList.remove('aimed'); });
+    var id = el && el.getAttribute && el.getAttribute('data-act') === 'target' ? el.getAttribute('data-id') : null;
+    var u = id && document.getElementById('u-' + id); if (u) u.classList.add('aimed');
+  }
+  document.addEventListener('mouseover', function (ev) { var t = ev.target && ev.target.closest && ev.target.closest('[data-act="target"]'); if (t) aimHint(t); else if (ev.target && ev.target.closest && ev.target.closest('#panel')) aimHint(document.querySelector('#panel .focus')); });
   function logLine(text, cls) {
     var d = document.createElement('div'); d.className = cls || ''; d.textContent = text;
     var lg = $('log'); lg.appendChild(d); lg.scrollTop = lg.scrollHeight;
@@ -2138,6 +2145,7 @@
       it = it || this.items();
       document.querySelectorAll('.focus').forEach(function (e) { e.classList.remove('focus'); });
       var el = it[this.idx]; if (el) { el.classList.add('focus'); if (document.body.classList.contains('kbd')) el.scrollIntoView({ block: 'nearest' }); }
+      aimHint(el);
       var pkNode = el && el.closest && document.body.classList.contains('kbd') ? el.closest('.bk-grid .node[data-tip]') : null; if (pkNode && document.getElementById('bkPick')) showTip(pkNode); /* カーソルを合わせた札の説明を、右の欄に */
     },
     move: function (d) { var it = this.items(); if (!it.length) return; this.idx = (this.idx + d + it.length) % it.length; this.paint(it); },

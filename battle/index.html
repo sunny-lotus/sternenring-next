@@ -653,6 +653,8 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}body.field-page 
 #battle.hd .hdu .lab{position:absolute;left:50%;top:100%;transform:translateX(-50%);text-align:center;white-space:nowrap;margin-top:calc(var(--u)*.3)}
 #battle.hd .hdu .lab .nm{display:inline-block;font-size:calc(var(--u)*1.15);font-weight:700;padding:0 calc(var(--u)*.9);transform:skewX(-14deg);text-shadow:0 1px 3px #000}
 #battle.hd .enemy .lab .nm{background:linear-gradient(90deg,rgba(60,10,20,.9),rgba(60,10,20,.35));border-left:3px solid #e8656a;color:#ffe0e0}
+#battle.hd .hdu.aimed .lab .nm{background:linear-gradient(90deg,rgba(120,80,20,.95),rgba(120,80,20,.45));border-left-color:#ffd27a;color:#fff6d8;box-shadow:0 0 0 1px #ffd27a,0 0 12px rgba(255,210,122,.75)} /* 攻撃先のボタンに合わせた敵（2026-12-04 自動改善） */
+#battle.hd .hdu.aimed .lab{z-index:4}
 #battle.hd .hero .lab .nm{background:linear-gradient(90deg,rgba(14,12,34,.85),rgba(14,12,34,.35));border-left:3px solid #e8c372;color:#f6e2a8}
 #battle.hd .hdu .lab .bar{width:calc(var(--u)*9);height:calc(var(--u)*.6);margin:calc(var(--u)*.15) auto 0}
 #battle.hd .hdu .lab .nums{display:none}
@@ -2041,7 +2043,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p108"></script>
+<script src="js/ui.js?v=p109"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
