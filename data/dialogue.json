@@ -6789,6 +6789,11 @@
         },
         {
           "text": "通りの向こうで物が割れ、悲鳴が上がる。",
+          "faces": {
+            "otto": "serious",
+            "nacht": "serious",
+            "volt": "serious"
+          },
           "act": [
             {
               "spawn": "beast",

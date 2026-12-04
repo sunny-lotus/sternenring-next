@@ -408,3 +408,15 @@ test('まん中の絵（包みなど）は、最初に持った町の人の物�
   assert.ok(m.includes("if (!vnFig.hidden) { if (!figHolder) figHolder = a; else if (figHolder !== a) vnFig.hidden = true; }"));
   assert.ok(m.includes("vnFig.src = src; figHolder = '';"), '新しい絵になったら、持ち主を決め直す');
 });
+
+test('星獣の場面を絵でも一大事に：「物が割れ」でオットー・ナハト・ヴォルトが真顔、緊迫の間は背景を暗く（オットーが笑顔のままだった）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const t = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8');
+  const l = D.lines['story.norn.4'].lines.find((x) => x.text === '通りの向こうで物が割れ、悲鳴が上がる。');
+  assert.deepEqual(l.faces, { otto: 'serious', nacht: 'serious', volt: 'serious' }); assert.equal(l.music, 'hush');
+  assert.ok(t.includes('(line).faces = x.faces'));
+  assert.ok(m.includes("const fc = /** @type {any} */ (l)?.faces?.[npcOn]; if (fc) setFace(npcSeat, portraitOf(npcOn), fc);"));
+  assert.ok(m.includes("novel.classList.toggle('tense', bgm.hushed || seriousOn);"));
+  assert.match(h, /#novel\.tense \.vnbg \{ filter: brightness\(\.55\)/);
+});

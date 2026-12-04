@@ -549,13 +549,14 @@ async function boot() {
         else if (prevSpk !== a || l?.face === 'surprise') { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); }
         npcOn = a; novel.classList.add('trio');
         if (!vnFig.hidden) { if (!figHolder) figHolder = a; else if (figHolder !== a) vnFig.hidden = true; } /* 包みは最初に持った人の物。別の町の人がまん中に来たら持たせない（2026-12-05 エルゼの包みがオットーの胸に残っていた） */
-      } else if (npcOn) npcSeat.classList.add('dim');
+      } else if (npcOn) { npcSeat.classList.add('dim'); const fc = /** @type {any} */ (l)?.faces?.[npcOn]; if (fc) setFace(npcSeat, portraitOf(npcOn), fc); }
     }
     novel.classList.toggle('away', !vnOn && !l?.actor && (!!l?.act || !l?.who)); // 地の文や演出の行では立ち絵を下げて、町の様子を見せる（2026-11-25）
     for (const [id, seat] of Object.entries(seatOf)) {
       const speak = l?.actor === id; seat.classList.toggle('dim', !speak);
       if (vnOn && speak && (prevSpk !== id || l?.face === 'surprise')) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); } /* 話しはじめに小さくはずむ。驚いた顔は大きく */
       if (speak) setFace(seat, portraitOf(id), l?.face);
+      const fc = /** @type {any} */ (l)?.faces?.[id]; if (vnOn && fc && !speak) setFace(seat, portraitOf(id), fc); /* 話していない人の顔も変える（場の空気が変わった時） */
       const sfx = /** @type {any} */ (l)?.seatFx?.[id]; if (vnOn && sfx) { seat.classList.remove('enter', 'hop', 'jump', 'fx-parry'); void seat.offsetWidth; seat.classList.add('fx-' + sfx); } /* 立ち絵の動き（seatFx：{ nacht: 'parry' }＝刀で受け流す。話さない行でも動く。2026-12-02） */
     }
   };
@@ -715,6 +716,7 @@ async function boot() {
         lastStep = set[k]; sound.play(set[k], 0, { rate: 0.94 + Math.random() * 0.12, vol: 0.85 + Math.random() * 0.3 }); }
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
+    novel.classList.toggle('tense', bgm.hushed || seriousOn); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
     if ((bgm.hushed || seriousOn) && !field.state.message && !sceneOn) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す */
     const bgmScene = seriousOn ? 'serious' : document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #kushi:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });

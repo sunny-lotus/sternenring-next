@@ -355,7 +355,8 @@
   #novel.away .seat { opacity: 0; transform: translateY(8%); } /* 地の文・演出の行は立ち絵を下げて、町の様子を見せる（2026-11-25） */
   #novel.away { background: none; }
   /* ビジュアルノベルの形（行の bg。2026-12-01 サニー「123まではもっとビジュアルノベルに！」）：背景の絵を画面いっぱいに。下を少し暗くして文を読みやすく。'field' は町を暗くぼかす。町で人や星獣が動く行も絵のまま（サニー「3までは星獣の動きとかは別にいらない」） */
-  #novel .vnbg { position: absolute; inset: 0; background: #120c06 center / cover no-repeat; opacity: 0; transition: opacity .45s, backdrop-filter .45s; }
+  #novel .vnbg { position: absolute; inset: 0; background: #120c06 center / cover no-repeat; opacity: 0; transition: opacity .45s, backdrop-filter .45s, filter 1.4s; }
+  #novel.tense .vnbg { filter: brightness(.55) saturate(.45) contrast(1.1); } /* 緊迫の間（星獣など）は、背景を暗く・色を落とす。立ち絵はそのまま（2026-12-05 サニー「さらっと流せるので、ちゃんと見せたい」） */
   #novel .vnbg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,2,0) 45%, rgba(10,6,2,.5)); }
   #novel.vn .vnbg { opacity: 1; }
   /* ノベルの形：キャラをアップに・動きを（2026-12-01 サニー「あともう少しキャラをアップにするのと、動きをつけて欲しい」）。
