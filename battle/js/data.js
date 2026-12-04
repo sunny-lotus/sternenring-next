@@ -473,7 +473,7 @@ SR.enemyTypes = {
 
 // 相手（five-trial の encounters と normal-encounter-presets.json の五人期通常戦）
 SR.encounters = {
-  normal: { era: 1, imgs: ['js-tree', 'js-mino', 'js-smoke'], weaks: ['burn', 'bleed', 'shock'], name: '通常戦（敵三体）', note: '五人期の調整候補：各HP1500・ブレイクゲージ45。目安3〜5ターン', engine: '集団',
+  normal: { era: 1, imgs: ['js-tree', 'js-mino', 'js-smoke'], weaks: ['burn', 'bleed', 'shock'], name: '通常戦（敵三体）', fname: '三体の魔獣', /* fname：町から入った時の始まりの帯・記録に出す名前（2026-12-04 自動改善） */ note: '五人期の調整候補：各HP1500・ブレイクゲージ45。目安3〜5ターン', engine: '集団',
     config: { hp: 150, maxHp: 150, k: 45, maxK: 45, regen: 12 } },
   boss: { era: 1, img: 'js-prince', name: '加入期ボス', note: 'HP14500・ブレイクゲージ240（緊張感ありはHP2.5倍の36250）。3ターンごとに全体攻撃', engine: '単体ボス', config: { weak: 'daze', weak2: 'shock', speed: 66 } },
   // 2026-12-01 第1章の決戦（男）：絵だけ美術室の男（sr-ch1man）に。数値・動き・弱点は加入期ボスと同じ（バトルの数値の相談は GPT と続いているので、ここでは変えない）

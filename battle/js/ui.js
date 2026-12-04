@@ -872,10 +872,10 @@
     $('title').classList.add('hidden'); $('battle').classList.remove('hidden');
     $('log').innerHTML = ''; lastCmds = null; prevBar = {};
     var coloTag = colo ? 'コロシアム「' + SR.COLO[colo.key].name + '」' + (colo.round + 1) + '戦目・敵Lv' + coLv + '　' : '';
-    logLine(coloTag + SR.encounters[encKey].name + '／' + (FIELD && SR.tunes[pick.tune].fname || SR.tunes[pick.tune].name), 's');
+    logLine(coloTag + (FIELD && SR.encounters[encKey].fname || SR.encounters[encKey].name) + '／' + (FIELD && SR.tunes[pick.tune].fname || SR.tunes[pick.tune].name), 's');
     SR.sound.playBgm(B.isBoss || SR.encounters[encKey].bgm === 'boss' ? 'boss' : 'normal');
     st.mode = 'intro'; st.actor = null; draw();
-    var io = $('intro'), en = (colo ? (colo.round + 1) + '戦目　' : '') + SR.encounters[encKey].name;
+    var io = $('intro'), en = (colo ? (colo.round + 1) + '戦目　' : '') + (FIELD && SR.encounters[encKey].fname || SR.encounters[encKey].name);
     if (io && $('battle').classList.contains('hd')) {
       io.innerHTML = '<div class="lb t"></div><div class="lb b"></div><div class="ln"></div><div class="nm"><small>ENCOUNTER</small><b>' + en + '</b></div><div class="go">BATTLE START</div><div class="fl"></div>';
       io.classList.remove('hidden'); void io.offsetWidth; io.classList.add('on'); $('battle').classList.add('intro-on');
