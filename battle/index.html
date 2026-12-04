@@ -663,6 +663,7 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}body.field-page 
 #battle.hd .hdu .lab .sts{display:flex;justify-content:center;gap:2px}
 #battle.hd .hdu .lab .est{margin-top:2px;font-size:calc(var(--u)*.85);background:rgba(10,10,30,.92);border:1px solid #f2d48a;border-radius:4px;padding:1px 6px;color:#fff}
 #battle.hd .hdu .lab .est b{color:#ffd27a}
+#battle.hd .hdu .lab .est .ek{font-size:.72em;color:#c9b88a;margin-right:.25em;letter-spacing:.05em} /* 見込みの数が何の数か（ゲージ いま→後・HP の減り。2026-12-04 自動改善） */
 #battle.hd:has(.hdu.aimed) .hdu.enemy:not(.aimed) .lab .est{display:none} /* 攻撃先に合わせている時は、その敵の見込みだけ（3体ぶんの数が並ぶと読みにくい。合わせていない時は全部。2026-12-04 自動改善） */
 #battle.hd .hdu.pickable{cursor:pointer}
 #battle.hd .hdu.pickable::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:12%;border:2px dashed #ffd27a;border-radius:50%;animation:hdblink 1.6s ease-in-out infinite}
@@ -2045,7 +2046,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p112"></script>
+<script src="js/ui.js?v=p113"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455122"></script>
 </body>

@@ -1912,7 +1912,7 @@
       var sti = stIcons(v.st), est = '';
       if (tgtSkill && v.hp > 0) {
         var r = B.estimate(st.actor.id, tgtSkill, e.id);
-        if (r) est = '<div class="est">' + Math.round(r.kNow) + '<i class="sep sm"></i>' + Math.max(0, Math.round(r.kNow - (r.brk ? 0 : r.kd))) + (r.breaks ? ' <b>BREAK</b>' : '') + '　-' + Math.round(r.dmg).toLocaleString() + (r.kills ? ' <b>KO</b>' : '') + (r.aff > 1 ? ' ▲' : r.aff < 1 ? ' ▼' : '') + '</div>';
+        if (r) est = '<div class="est"><small class="ek">ゲージ</small>' + Math.round(r.kNow) + '<i class="sep sm"></i>' + Math.max(0, Math.round(r.kNow - (r.brk ? 0 : r.kd))) + (r.breaks ? ' <b>BREAK</b>' : '') + '　<small class="ek">HP</small>-' + Math.round(r.dmg).toLocaleString() + (r.kills ? ' <b>KO</b>' : '') + (r.aff > 1 ? ' ▲' : r.aff < 1 ? ' ▼' : '') + '</div>';
       }
       d.innerHTML = '<div class="spr">' + beastSVG(e) + '</div><div class="lab"><span class="nm">' + e.name + (e.lv ? '<em class="elv">Lv' + e.lv + '</em>' : '') + '</span>' + (sti ? '<div class="sts">' + sti + '</div>' : '') + bars(e, v) + '<div class="tgs">' + SR.iconizeTags(tags) + '</div>' + est + '</div>';
       var lp = lastPos[d.id]; if (lp) { d.style.width = lp[0]; d.style.height = lp[1]; d.style.left = lp[2]; d.style.top = lp[3]; }
