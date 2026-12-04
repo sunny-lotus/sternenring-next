@@ -412,7 +412,7 @@
     if (SR.COLO) h += '<div class="colosel"><b class="pct">コロシアム</b>' + Object.keys(SR.COLO).map(function (k) {
       var C = SR.COLO[k], bst = SR.coloBest.get(k);
       return '<button class="btn mini" data-nav data-colo="' + k + '"><b>' + C.name + '</b><span class="small">' + C.note + (bst ? '・記録' + bst + '勝' : '') + '</span></button>';
-    }).join('') + '<span class="small">全回復から始まり、休めない。HP・MP・アイテムの残りを次の戦いへ引きつぐ。敵は平均Lvから強くなっていく。</span></div>';
+    }).join('') + '<span class="small">全回復から始まり、休めない。HP・MP・持ち物の残りを次の戦いへ引きつぐ。敵は平均Lvから強くなっていく。</span></div>';
     box.innerHTML = h;
   }
   var colo = null;   // コロシアムの途中経過
@@ -1311,7 +1311,7 @@
   }
   function tipHTML(id, who) {
     var a = SR.skills[id], P = SR.passives[id];
-    if (a && a.item) return '<b>' + id + '</b><span class="tk">アイテム' + (B && B.bag ? '・残り' + (B.bag[id] || 0) : '') + '</span><div>' + SR.ITEMS[id].fx + '</div><div class="small">使うとその人の番を1回使う。1つの戦いに' + SR.ITEM_CARRY + '個まで</div>';
+    if (a && a.item) return '<b>' + id + '</b><span class="tk">持ち物' + (B && B.bag ? '・残り' + (B.bag[id] || 0) : '') + '</span><div>' + SR.ITEMS[id].fx + '</div><div class="small">使うとその人の番を1回使う。1つの戦いに' + SR.ITEM_CARRY + '個まで</div>';
     if (!a && P) return document.body.classList.contains('field-page') ? SR.skillCard(id, who) : '<b>' + SR.skillName(id) + '</b><span class="tk">パッシブ・コスト' + P[1] + '</span><div>' + P[2] + '</div>';
     if (!a) {
       var nd = SR.ctreeNode(id);
@@ -1434,7 +1434,7 @@
   function listHTML() {
     var u = st.actor, opts = B.options(u), h;
     if (st.list === 'item') {   // 2026-11-22 アイテム
-      h = actorTabs() + '<div class="grp">アイテム（使うと番を1回使う・残りの数）</div><div class="list">' + opts.filter(function (o) { return o.skill.item; }).map(function (o) {
+      h = actorTabs() + '<div class="grp">持ち物（使うと番を1回使う・残りの数）</div><div class="list">' + opts.filter(function (o) { return o.skill.item; }).map(function (o) {
         return '<button class="sk t-item" data-nav data-act="skill" data-id="' + o.id + '" data-tip="' + o.id + '"' + (o.ok ? '' : ' disabled') + '><b>' + o.id + '</b><span class="c">残り' + (B.bag[o.id] || 0) + '</span><span class="d">' + SR.ITEMS[o.id].fx + '</span></button>';
       }).join('') + '</div>';
       return h + '<div class="row"><button class="btn" data-nav data-back data-act="toMenu">戻る</button></div>';
@@ -1790,7 +1790,7 @@
         }
         if (SR.bag) {   // 2026-11-22 使ったアイテムを持ち物から減らす。勝ったら素材を拾う
           res.used = {}; var usedI = rewind ? [] : Object.keys(B.bagStart || {}).map(function (k) { var n = (B.bagStart[k] || 0) - (B.bag[k] || 0); if (n > 0) { SR.bag.add(k, -n); res.used[k] = n; } return n > 0 ? k + '×' + n : ''; }).filter(Boolean);
-          if (usedI.length) res.learned.push('使ったアイテム：' + usedI.join('・'));
+          if (usedI.length) res.learned.push('使った持ち物：' + usedI.join('・'));
           if (B.outcome === 'win') {
             var rg = big ? SR.matDrop.boss : SR.matDrop.normal, cnt = rg[0] + Math.floor(Math.random() * (rg[1] - rg[0] + 1)), MK = Object.keys(SR.MATERIALS), got = {};
             for (var mi = 0; mi < cnt; mi++) { var mk = MK[Math.floor(Math.random() * MK.length)]; got[mk] = (got[mk] || 0) + 1; SR.bag.addMat(mk, 1); }
@@ -2100,7 +2100,7 @@
       bub('atk', 'skill', 'basic', '攻撃', (st.boost ? (1 + st.boost) + '回攻撃・' : 'ブレイブ攻撃・') + (brave.cost ? 'MP' + brave.cost : '消費なし'), null, brave.ok, true) +
       bub('', 'list', 'unique', SR.uniqueName(u.id), SR.names[u.id] + 'だけの技', nU, nU > 0) +
       (u.id === 'N' ? (nL ? bub('lnk', 'list', 'link', SR.LINK_NAME, '仲間と出す技', nL, nL > 0) : '') : bub('', 'list', 'common', SR.COMMON_NAME, '技の書で覚えた魔法', nC, nC > 0)) +
-      (Object.keys(B.bagStart || {}).length ? bub('itm', 'list', 'item', 'アイテム', '使うと番を1回使う', Object.keys(B.bag).reduce(function (s, k) { return s + B.bag[k]; }, 0), opts.some(function (o) { return o.skill.item && o.ok; })) : '') +
+      (Object.keys(B.bagStart || {}).length ? bub('itm', 'list', 'item', '持ち物', '使うと番を1回使う', Object.keys(B.bag).reduce(function (s, k) { return s + B.bag[k]; }, 0), opts.some(function (o) { return o.skill.item && o.ok; })) : '') +
       (scan ? bub('', 'skill', 'scan', '調べる', '敵の弱点がわかる', null, scan.ok) : '') +
       bub('', 'skill', 'defend', '防御', '次の番まで受けるダメージ半分', null, defend.ok) + '</div>';
     return h;
