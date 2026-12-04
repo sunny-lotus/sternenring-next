@@ -1833,6 +1833,7 @@ body.field-page #title .choice.sel::after{content:"えらんでいる";position:
 @media (orientation:landscape) and (max-height:480px){#pg-settings .mbody{padding-top:8px;padding-bottom:8px;row-gap:4px}#pg-settings .mbody>h3{margin:0 0 2px}#pg-settings .fset{margin:2px 0 4px;row-gap:4px}#pg-settings .fset .fcol{row-gap:4px}} /* 設定（スマホ横）：見出しと行の間を少し詰めて、送らずに全部見えるように（2026-12-03） */
 @media (max-height:480px){body.field-page.lion-on .mpage:not(#pg-menu) .mbody{padding-top:36px}} /* ライオンの案内が出ているあいだ（スマホ横）：頁の説明の吹き出しが手記の見出しなどにかからないよう、中身を下げる（2026-12-03） */
 body.field-page #pg-help ul.rules{font-size:13.5px;line-height:1.75}body.field-page #pg-help ul.rules li{margin-bottom:4px} /* 遊び方：12px・行の間 18px で詰まって読みにくかった（2026-12-03。文は変えない） */
+body.field-page #questBox{width:100%;max-width:860px;margin-left:auto;margin-right:auto;box-sizing:border-box} /* 手記：PCの広い画面で札が横に長すぎ、「地図で見る」などの札が文から遠い右はしに離れていた。幅をしぼって真ん中に（2026-12-04 自動改善） */
 #title .mbody>.sfade{display:block;flex:none;position:sticky;left:0;right:0;height:22px;pointer-events:none;z-index:3;opacity:0;transition:opacity .2s}
 #title .mbody>.sfade.up{top:0;margin:0 -22px calc(-22px - var(--sfg,0px));background:linear-gradient(rgba(80,55,25,.32),rgba(80,55,25,0))}
 #title .mbody>.sfade.dn{bottom:0;margin:calc(-22px - var(--sfg,0px)) -22px 0;background:linear-gradient(rgba(80,55,25,0),rgba(80,55,25,.38))}
