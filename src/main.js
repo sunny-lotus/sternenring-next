@@ -778,7 +778,7 @@ async function boot() {
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる（試し）</button>`;
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`;
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);
