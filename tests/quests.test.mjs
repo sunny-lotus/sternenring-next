@@ -58,6 +58,6 @@ test('手記：短編の札にも本棚と同じ絵（thumb か、調べた物�
   const q = questList({}, Q, [c], []).find((x) => x.id === 'case:lantern');
   const want = c.thumb || Object.values(c.images || {})[0];
   assert.ok(want, '灯りの短編に絵がある');
-  assert.equal(q.thumb, want);
+  assert.equal(q.thumb, want.replace(/\.webp$/, '.thumb.webp')); // 小さく縮めた絵（2026-12-05）
   assert.ok(existsSync(new URL('../' + want, import.meta.url)), want);
 });
