@@ -1006,6 +1006,11 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
+/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.45（alphaTest 0.35 より上なので消えない）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
+export function npcFadeWant(px, pz, vx, vz, vl) {
+  const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
+  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.45 : 1;
+}
 function boardMesh(tex, w, h) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.y = h / 2; m.castShadow = true; m.receiveShadow = true;
@@ -2732,6 +2737,18 @@ export function createThreeStage(canvasEl, assets) {
             const F = am.face, e = F.e, list = e.anchors.idle[n.dir], an = list && list[Math.round(f.sx / f.sw)], row = e.dirs.indexOf(n.dir), col = Math.max(0, e.expressions.indexOf('normal'));
             F.mesh.visible = !!an && row >= 0;
             if (F.mesh.visible) { const [cw, ch] = e.cell, fi = F.t.image; F.mesh.position.set(((an[0] + cw / 2) / F.fw - 0.5) * F.w, am.mesh.position.y + (0.5 - (an[1] + ch / 2) / F.fh) * F.h, 0.004); F.t.repeat.set(cw / fi.width, ch / fi.height); F.t.offset.set(col * cw / fi.width, 1 - (row + 1) * ch / fi.height); }
+          }
+        }
+      }
+      { // カメラと主人公のあいだに立つ町の人は透かす（頭が画面の手前いっぱいに映って、前が見えなかった。2026-12-05 自動改善）
+        const L = view.actors[0] && actors[view.actors[0].id]?.hinge.position;
+        if (L) {
+          const cx = camera.position.x, cz = camera.position.z, vx = L.x - cx, vz = L.z - cz, vl = Math.hypot(vx, vz) || 1;
+          for (const n of view.npcs || []) {
+            const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
+            const want = npcFadeWant(am.hinge.position.x - cx, am.hinge.position.z - cz, vx, vz, vl);
+            am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
+            for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) mt.opacity = am.fadeK;
           }
         }
       }
