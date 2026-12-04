@@ -502,7 +502,9 @@ function frame() {
     u.m.position.set(x, y + (u.yOff || 0), u.base[1]);
     const want = s.down ? 0 : s.target ? .95 : s.active ? .55 : 0;
     u.rn.material.opacity += (want - u.rn.material.opacity) * .15; u.rn.visible = u.rn.material.opacity > .01 && u.m.visible;
-    u.rn.rotation.z = t * (s.target ? .6 : .25) * (u.hero ? -1 : 1); u.rn.scale.setScalar(u.h * (1.15 + (s.target ? Math.sin(t * 4) * .05 : 0)));
+    const aimd = s.target && !s.down && aimedId === id;   // 攻撃先のボタンに合わせた相手：足もとの陣を金色にして、大きく速く回す（2026-12-04 自動改善）
+    if (u.rnC0 === undefined) u.rnC0 = u.rn.material.color.getHex(); u.rn.material.color.setHex(aimd ? 0xffd27a : u.rnC0);
+    u.rn.rotation.z = t * (aimd ? 1.2 : s.target ? .6 : .25) * (u.hero ? -1 : 1); u.rn.scale.setScalar(u.h * ((aimd ? 1.32 : 1.15) + (s.target ? Math.sin(t * 4) * (aimd ? .07 : .05) : 0)));
   });
   ensureFx(); fxFrame(t, Math.min(.05, Math.max(0, t - (SR._fxT || t)))); SR._fxT = t;
   if (shakeA > .002) { camera.position.x += (Math.random() - .5) * shakeA; camera.position.y += (Math.random() - .5) * shakeA; }
@@ -521,5 +523,6 @@ function snap() {
   return c;
 }
 
-SR.stage3d = { setup, sync, hit, cast, intro, drag, resetView, rect, focus, shot, setCamMode, start, stop, resize, snap, onFrame: (cb) => { onFrame = cb; } };
+let aimedId = null; function aim(id) { aimedId = id || null; }
+SR.stage3d = { setup, sync, hit, cast, intro, drag, resetView, rect, focus, shot, setCamMode, start, stop, resize, snap, aim, onFrame: (cb) => { onFrame = cb; } };
 if (SR.stage3dReady) SR.stage3dReady();

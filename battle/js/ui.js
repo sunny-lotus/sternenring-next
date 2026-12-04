@@ -1130,6 +1130,7 @@
     document.querySelectorAll('#battle .hdu.aimed').forEach(function (e) { e.classList.remove('aimed'); });
     var id = el && el.getAttribute && el.getAttribute('data-act') === 'target' ? el.getAttribute('data-id') : null;
     var u = id && document.getElementById('u-' + id); if (u) u.classList.add('aimed');
+    if (SR.stage3d && SR.stage3d.aim) SR.stage3d.aim(u ? id : null);   // 足もとの陣も金色に
   }
   document.addEventListener('mouseover', function (ev) { var t = ev.target && ev.target.closest && ev.target.closest('[data-act="target"]'); if (t) aimHint(t); else if (ev.target && ev.target.closest && ev.target.closest('#panel')) aimHint(document.querySelector('#panel .focus')); });
   function logLine(text, cls) {

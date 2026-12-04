@@ -11,3 +11,12 @@ test('攻撃先の名札が光る', async () => {
   assert.ok(ui.includes("document.getElementById('u-' + id); if (u) u.classList.add('aimed');"));
   assert.ok(html.includes('#battle.hd .hdu.aimed .lab .nm{'));
 });
+
+test('攻撃先の足もとの陣も金色に（2026-12-04）', async () => {
+  const st = await readFile(new URL('../battle/js/stage3d.js', import.meta.url), 'utf8');
+  const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.ok(st.includes('const aimd = s.target && !s.down && aimedId === id;'));
+  assert.ok(st.includes('u.rn.material.color.setHex(aimd ? 0xffd27a : u.rnC0);'));
+  assert.match(st, /SR\.stage3d = \{[^}]*\baim,/);
+  assert.ok(ui.includes('SR.stage3d.aim(u ? id : null);'));
+});
