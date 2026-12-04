@@ -6888,6 +6888,7 @@
             "story.norn.alarm": true
           },
           "fx": "dread",
+          "se": "sfx.story.beast-roar",
           "hold": 900
         },
         {

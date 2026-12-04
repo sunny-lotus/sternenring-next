@@ -566,19 +566,19 @@
     },
     {
       "id": "sfx.mini.salt",
-      "path": "assets/audio/mini/kushiyaki_salt.mp3",
-      "encoded": {
-        "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
-        "sha256": "3597f2165458c312d28cd07e3c223b174dd24ac4f0a6f3dd4fbf5ffd73d1cf9f"
-      },
-      "durationSeconds": 0.48,
+      "path": "assets/audio/mini/salt_shake_v02.mp3",
+      "durationSeconds": 0.7,
       "gain": 0.6,
       "loop": false,
       "status": "provisional",
       "assignedTo": "mini.kushiyaki",
-      "source": "production/claude/audio/串焼き屋の屋台_v01（MUSIC-KUSHI-STALL-SOURCES-20261201、候補 A＝初期推奨。CC0。聞き比べ・採用はサニーと Claude でまだ）",
       "label": "塩",
-      "lazy": true
+      "lazy": true,
+      "license": "CC0-1.0",
+      "recording": "field",
+      "source": "音楽室 場面の曲と怖さの音_v01 FS-235561（salt shaking, simosco, CC0。https://freesound.org/people/simosco/sounds/235561/）。tools/make-story-sfx.py で切り出し",
+      "use": "2026-12-05 サニー「そういうSEも豊富に」：屋台・串焼きで塩を振る。前の合成ぎみの塩（kushiyaki_salt.mp3）と置きかえた",
+      "sha256": "eae2d54510ae3b1d4bb9d44e6d2357d55309bed5f989e038db1da4adeb180432"
     },
     {
       "id": "sfx.mini.serve",
@@ -927,6 +927,20 @@
       "recording": "field",
       "use": "2026-12-05 サニー「使い分けて入れて」。物語：倒れた荷車（story.norn.4 の7行目・6m）、荷車が来る（scene.day02）",
       "sha256": "d3d8cae539446b8e7ab82bbdbd220f684959d6f0a3d7b26270072503bf48643f"
+    },
+    {
+      "id": "sfx.story.beast-roar",
+      "path": "assets/audio/story/sfx_story_beast_roar.mp3",
+      "durationSeconds": 3.2,
+      "gain": 0.8,
+      "status": "provisional",
+      "assignedTo": "story.se",
+      "label": "星獣の咆哮",
+      "source": "音楽室 場面の曲と怖さの音_v01 FS-263115（Tiger Roar, lauramellis, CC0。https://freesound.org/people/lauramellis/sounds/263115/）。tools/make-story-sfx.py で 0.8 倍の速さ（低く）にした",
+      "license": "CC0-1.0",
+      "recording": "field",
+      "use": "2026-12-05 サニー「星獣の咆哮やつめの音など、もっと怖さや一大事な感じを」：「星獣だ！」の行",
+      "sha256": "3eda48e9a62e8992ffe82146b2bd9886c1876aa07761708f8b90445976b4edd1"
     },
     {
       "id": "sfx.story.bell",

@@ -159,3 +159,15 @@ test('場面の曲（音楽室 2026-12-05）：推理・緊迫・ミニゲーム
   assert.ok(m.includes("seriousOn ? '' /* 緊迫の曲の間は町の音を消す"), '緊迫の曲の間は町のざわめきを消す');
   assert.ok(L.bgm[0].id === 'bgm.town.celtic.v30', '最初の曲（AudioContext の周波数を決める）は町の曲のまま');
 });
+
+test('怖さの音（音楽室 2026-12-05）：「星獣だ！」で星獣の咆哮（実録を低くした物）。塩は実録の塩を振る音', () => {
+  const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
+  const roar = L.sounds.find((s) => s.id === 'sfx.story.beast-roar');
+  assert.ok(roar && existsSync(new URL('../' + roar.path, import.meta.url)) && roar.license === 'CC0-1.0');
+  const find = (o) => (o && typeof o === 'object' ? (o.text === '星獣だ！' ? o : Object.values(o).map(find).find(Boolean)) : null); const hit = find(D);
+  assert.ok(hit && hit.se === 'sfx.story.beast-roar', '「星獣だ！」で咆哮');
+  const salt = L.sounds.find((s) => s.id === 'sfx.mini.salt');
+  assert.equal(salt.path, 'assets/audio/mini/salt_shake_v02.mp3'); assert.ok(existsSync(new URL('../' + salt.path, import.meta.url)));
+  assert.ok(!existsSync(new URL('../assets/audio/mini/kushiyaki_salt.mp3', import.meta.url)), '前の合成ぎみの塩は使わない');
+});

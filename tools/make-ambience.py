@@ -90,58 +90,62 @@ def encode(x, rate, path):
 def rms_db(a): return 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9)
 
 
-meta = {}
-for name, sid, L, X, target, note in JOBS:
-    src = os.path.join(LIB, 'originals', sid + '.mp3')
-    x, rate = decode(src)
-    SR = rate  # 元の録音の速さのまま（48kHz の物もある）
-    # 0.5秒ごとの大きさ。窓（L+X 秒）の中で「いちばん大きい所 − 平均」が小さい所を選ぶ（急な山が少ない）
-    blk = SR // 2
-    nb = len(x) // blk
-    e = np.array([rms_db(x[i * blk:(i + 1) * blk]) for i in range(nb)])
-    W = int((L + X) * 2)
-    best, bi = 1e9, 0
-    for i in range(2, nb - W - 2):  # 頭と終わり1秒は使わない（フェードが入っていることがある）
-        w = e[i:i + W]
-        score = (w.max() - np.median(w)) + 0.5 * np.std(w)
-        if score < best: best, bi = score, i
-    s = bi * blk
-    seg = x[s:s + (L + X) * SR].copy()
-    n, xn = L * SR, X * SR
-    # 等パワーのクロスフェード：ループの頭 X 秒に、切り出しの終わり X 秒を重ねる
-    t = np.linspace(0, 1, xn, dtype=np.float32)[:, None]
-    loop = seg[:n].copy()
-    loop[:xn] = seg[:xn] * np.sin(t * np.pi / 2) + seg[n:n + xn] * np.cos(t * np.pi / 2)
-    gain = 10 ** ((target - rms_db(loop)) / 20)
-    loop *= gain
-    pk = np.abs(loop).max()
-    if pk > 0.7: loop *= 0.7 / pk
-    path = os.path.join(OUT, name + '.mp3')
-    encode(loop, rate, path)
-    meta[name] = dict(source=sid, sourceSha256=hashlib.sha256(open(src, 'rb').read()).hexdigest(), start=round(s / SR, 2),
-                      loopSeconds=L, crossfadeSeconds=X, rate=rate, rmsDb=round(float(rms_db(loop)), 1), peak=round(float(np.abs(loop).max()), 3),
-                      spikeScore=round(float(best), 2), bytes=os.path.getsize(path), note=note)
-    print(name, meta[name])
-os.makedirs(SFX_OUT, exist_ok=True)
-for name, sid, L, F, peak_db, note in SFX:
-    src = os.path.join(LIB, 'originals', sid + '.mp3')
-    x, rate = decode(src)
-    mono = np.abs(x).max(axis=1)
-    blk = int(rate * 0.05)
-    nb = len(mono) // blk
-    e = np.array([mono[i * blk:(i + 1) * blk].max() for i in range(nb)])
-    top = int(np.argmax(e)); th = 0.25 * e[top]
-    on = top
-    while on > 0 and e[on - 1] > th: on -= 1  # 山の立ち上がりまで戻る
-    s0 = max(0, on * blk - int(0.03 * rate))
-    clip = x[s0:s0 + int(L * rate)].copy()
-    n = len(clip); fi, fo = int(0.006 * rate), int(F * rate)
-    g = np.ones(n, dtype=np.float32); g[:fi] = np.linspace(0, 1, fi); g[n - fo:] = np.linspace(1, 0, fo) ** 2
-    clip *= g[:, None]
-    clip *= 10 ** (peak_db / 20) / (np.abs(clip).max() + 1e-9)
-    path = os.path.join(SFX_OUT, name + '.mp3')
-    encode(clip, rate, path)
-    meta[name] = dict(source=sid, sourceSha256=hashlib.sha256(open(src, 'rb').read()).hexdigest(), start=round(s0 / rate, 2), seconds=L,
-                      rate=rate, peakDb=peak_db, bytes=os.path.getsize(path), note=note)
-    print(name, meta[name]['start'], meta[name]['bytes'])
-json.dump(meta, open(os.path.join(OUT, 'ambience-cuts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+def main():
+    meta = {}
+    for name, sid, L, X, target, note in JOBS:
+        src = os.path.join(LIB, 'originals', sid + '.mp3')
+        x, rate = decode(src)
+        SR = rate  # 元の録音の速さのまま（48kHz の物もある）
+        # 0.5秒ごとの大きさ。窓（L+X 秒）の中で「いちばん大きい所 − 平均」が小さい所を選ぶ（急な山が少ない）
+        blk = SR // 2
+        nb = len(x) // blk
+        e = np.array([rms_db(x[i * blk:(i + 1) * blk]) for i in range(nb)])
+        W = int((L + X) * 2)
+        best, bi = 1e9, 0
+        for i in range(2, nb - W - 2):  # 頭と終わり1秒は使わない（フェードが入っていることがある）
+            w = e[i:i + W]
+            score = (w.max() - np.median(w)) + 0.5 * np.std(w)
+            if score < best: best, bi = score, i
+        s = bi * blk
+        seg = x[s:s + (L + X) * SR].copy()
+        n, xn = L * SR, X * SR
+        # 等パワーのクロスフェード：ループの頭 X 秒に、切り出しの終わり X 秒を重ねる
+        t = np.linspace(0, 1, xn, dtype=np.float32)[:, None]
+        loop = seg[:n].copy()
+        loop[:xn] = seg[:xn] * np.sin(t * np.pi / 2) + seg[n:n + xn] * np.cos(t * np.pi / 2)
+        gain = 10 ** ((target - rms_db(loop)) / 20)
+        loop *= gain
+        pk = np.abs(loop).max()
+        if pk > 0.7: loop *= 0.7 / pk
+        path = os.path.join(OUT, name + '.mp3')
+        encode(loop, rate, path)
+        meta[name] = dict(source=sid, sourceSha256=hashlib.sha256(open(src, 'rb').read()).hexdigest(), start=round(s / SR, 2),
+                          loopSeconds=L, crossfadeSeconds=X, rate=rate, rmsDb=round(float(rms_db(loop)), 1), peak=round(float(np.abs(loop).max()), 3),
+                          spikeScore=round(float(best), 2), bytes=os.path.getsize(path), note=note)
+        print(name, meta[name])
+    os.makedirs(SFX_OUT, exist_ok=True)
+    for name, sid, L, F, peak_db, note in SFX:
+        src = os.path.join(LIB, 'originals', sid + '.mp3')
+        x, rate = decode(src)
+        mono = np.abs(x).max(axis=1)
+        blk = int(rate * 0.05)
+        nb = len(mono) // blk
+        e = np.array([mono[i * blk:(i + 1) * blk].max() for i in range(nb)])
+        top = int(np.argmax(e)); th = 0.25 * e[top]
+        on = top
+        while on > 0 and e[on - 1] > th: on -= 1  # 山の立ち上がりまで戻る
+        s0 = max(0, on * blk - int(0.03 * rate))
+        clip = x[s0:s0 + int(L * rate)].copy()
+        n = len(clip); fi, fo = int(0.006 * rate), int(F * rate)
+        g = np.ones(n, dtype=np.float32); g[:fi] = np.linspace(0, 1, fi); g[n - fo:] = np.linspace(1, 0, fo) ** 2
+        clip *= g[:, None]
+        clip *= 10 ** (peak_db / 20) / (np.abs(clip).max() + 1e-9)
+        path = os.path.join(SFX_OUT, name + '.mp3')
+        encode(clip, rate, path)
+        meta[name] = dict(source=sid, sourceSha256=hashlib.sha256(open(src, 'rb').read()).hexdigest(), start=round(s0 / rate, 2), seconds=L,
+                          rate=rate, peakDb=peak_db, bytes=os.path.getsize(path), note=note)
+        print(name, meta[name]['start'], meta[name]['bytes'])
+    json.dump(meta, open(os.path.join(OUT, 'ambience-cuts.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+if __name__ == '__main__': main()  # 他の道具（make-story-sfx.py）が decode・encode だけ使えるように

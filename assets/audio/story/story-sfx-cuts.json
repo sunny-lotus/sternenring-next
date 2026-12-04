@@ -1,0 +1,24 @@
+{
+ "assets/audio/story/sfx_story_beast_roar.mp3": {
+  "source": "FS-263115",
+  "sourceSha256": "38a0c9603e5dd819f8140dd637d0521d52609c2304654a28dedd481fd36f974a",
+  "speed": 0.8,
+  "start": 1.26,
+  "seconds": 3.2,
+  "rate": 44100,
+  "peakDb": -4,
+  "sha256": "3eda48e9a62e8992ffe82146b2bd9886c1876aa07761708f8b90445976b4edd1",
+  "note": "Tiger Roar（lauramellis, CC0）を 0.8 倍の速さで低く：星獣の咆哮"
+ },
+ "assets/audio/mini/salt_shake_v02.mp3": {
+  "source": "FS-235561",
+  "sourceSha256": "d9a112fdbc0f2a1c384373408d05aa47283e9278678f6c3f3b5ee5e6e0436403",
+  "speed": 1.0,
+  "start": 0.91,
+  "seconds": 0.7,
+  "rate": 48000,
+  "peakDb": -9,
+  "sha256": "eae2d54510ae3b1d4bb9d44e6d2357d55309bed5f989e038db1da4adeb180432",
+  "note": "salt shaking（simosco, CC0）：塩を振る"
+ }
+}
