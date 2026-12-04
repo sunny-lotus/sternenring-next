@@ -7201,12 +7201,12 @@
         "troubled": {
           "file": "assets/portraits/lutz/face_troubled.png",
           "rect": [
-            329,
-            106,
-            111,
-            100
+            326,
+            110,
+            118,
+            98
           ],
-          "sha256": "967ddf6dddd7a587d63967674b686abb320620c6ee2b19825cc64c82ca009fe2",
+          "sha256": "2aaf27f963633c0211613e9e3e53623b6b6cc1d5952eb887b4e62a8df2116050",
           "from": "lutz_poseA_troubled.png"
         }
       },
@@ -7216,8 +7216,8 @@
       "name": "ルッツ",
       "note": "第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す",
       "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
-      "sourceArt": "pixel/元絵/第1章ノベル_v02_絵柄調整/lutz_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）",
-      "sha256": "a569a8f44f81f6901938a12a505aca8a907b40f21eea1785a7664db9a55bdeb4"
+      "sourceArt": "pixel/元絵/第1章ノベル_v03_ルッツ年齢/lutz_poseA_*.png（美術室 ART-LUTZ-PORTRAIT-AGE-20261205）",
+      "sha256": "f9ccc4ca5c892d46626be6ff2efa4b160ca9daac88659ed54c04a37916a2ad1c"
     }
   ],
   "party": [

@@ -98,10 +98,10 @@ test('物語の本は本棚・手記の本の一覧に出さない。作りは�
   assert.ok(ui.includes('function bagSvg(') && ui.includes("S.objects[o.id]?.svg ? objSvg(") && ui.includes("cur.alsoSet?.['heard.' + who]"));
 });
 
-test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベルの場面の行に actor と顔があり、絵が台帳にある。まん中の席に出る。オットー・ルッツは絵柄を直した v02', () => {
+test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベルの場面の行に actor と顔があり、絵が台帳にある。まん中の席に出る。オットーは絵柄を直した v02、ルッツは年齢を直した v03', () => {
   const A = JSON.parse(readFileSync(new URL('../data/assets.json', import.meta.url), 'utf8')).assets;
   for (const id of ['elze', 'helga']) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)), id); for (const f of Object.values(p.faces)) assert.ok(existsSync(new URL('../' + f.file, import.meta.url)), f.file); }
-  for (const id of ['otto', 'lutz']) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)) && p.sourceArt.includes('v02_絵柄調整'), id + '：絵柄を直した v02 を使う'); }
+  for (const [id, v] of [['otto', 'v02_絵柄調整'], ['lutz', 'v03_ルッツ年齢']]) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)) && p.sourceArt.includes(v), id + '：' + v + ' を使う'); } /* 2026-12-05 ルッツは丸顔・中年の v03（サニー「修正版は完成」） */
   const ls = resolveTalk(D.lines['story.norn.1-3'], { party: ['nacht', 'volt'] });
   const el = ls.filter((l) => l.who === 'エルゼ'); assert.ok(el.length >= 5 && el.every((l) => l.actor === 'elze'));
   assert.equal(el.find((l) => l.text === 'あつっ').face, 'surprise'); assert.ok(el.filter((l) => l.face === 'smile').length <= 2, '笑いっぱなしにしない');

@@ -9,11 +9,14 @@ from PIL import Image, ImageChops
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(os.path.expanduser('~'), 'OneDrive', 'ドキュメント', 'ChatGPT', '物語', 'production', 'claude', 'pixel', '元絵')
 V1, V2 = os.path.join(BASE, '第1章ノベル_v01'), os.path.join(BASE, '第1章ノベル_v02_絵柄調整')
+# 2026-12-05 ルッツだけ年齢を直した v03（美術室 ART-LUTZ-PORTRAIT-AGE-20261205：丸い顔・ふっくら、ちびと同じ中年に）
+V3 = os.path.join(BASE, '第1章ノベル_v03_ルッツ年齢')
+ORDER = {V3: 'ART-LUTZ-PORTRAIT-AGE-20261205'}
 # key: (名前, 町の人の id, 絵の場所, {表情の名前: 会話の顔の名前})
 WHO = {'elze': ('エルゼ', 'story-helper', V1, {'smile': 'smile', 'surprise': 'surprise', 'afraid': 'troubled'}),
        'helga': ('ヘルガ', 'life-st-woman', V1, {'worried': 'troubled'}),
        'otto': ('オットー', 'story-otto', V2, {'smile': 'smile', 'worried': 'troubled', 'serious': 'serious'}),
-       'lutz': ('ルッツ', 'life-st-merchant', V2, {'troubled': 'troubled'})}
+       'lutz': ('ルッツ', 'life-st-merchant', V3, {'troubled': 'troubled'})}
 S = 0.75
 lp = os.path.join(ROOT, 'data', 'assets.json'); L = json.load(open(lp, encoding='utf-8'))
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -36,7 +39,7 @@ for key, (name, npc, src, exprs) in WHO.items():
         faces[fid] = {'file': f'assets/portraits/{key}/face_{fid}.png', 'rect': rect, 'sha256': sha(fp), 'from': f'{key}_poseA_{e}.png'}
     entry = {'id': 'portrait.' + key, 'kind': 'portrait', 'path': None, 'body': f'assets/portraits/{key}/body.png', 'size': list(size), 'faces': faces, 'noFlip': True, 'status': 'provisional', 'npc': npc, 'name': name,
              'note': '第1章ノベルの町の人の立ち絵。normal は体の絵そのまま。ほかの表情は faces の絵を rect に重ねる。ノベルの形（行の bg）のとき、まん中の席に出す',
-             'source': '道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）', 'sourceArt': f'pixel/元絵/{os.path.basename(src)}/{key}_poseA_*.png（美術室 ART-CH1-NOVEL-20261201）',
+             'source': '道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）', 'sourceArt': f'pixel/元絵/{os.path.basename(src)}/{key}_poseA_*.png（美術室 {ORDER.get(src, "ART-CH1-NOVEL-20261201")}）',
              'sha256': sha(os.path.join(d, 'body.png'))}
     L['assets'] = [a for a in L['assets'] if a['id'] != entry['id']] + [entry]
     print(key, size, rect, list(faces))
