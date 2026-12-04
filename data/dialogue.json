@@ -6877,18 +6877,23 @@
               "ms": 1800
             }
           ],
-          "music": "hush"
+          "music": "hush",
+          "fx": "quake",
+          "hold": 1400
         },
         {
           "who": "町の人",
           "text": "星獣だ！",
           "set": {
             "story.norn.alarm": true
-          }
+          },
+          "fx": "dread",
+          "hold": 900
         },
         {
           "text": "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
-          "se": "sfx.story.cart"
+          "se": "sfx.story.cart",
+          "hold": 1000
         },
         {
           "who": "ヴォルト",
@@ -6990,7 +6995,9 @@
           "figFx": "lunge",
           "seatFx": {
             "nacht": "parry"
-          }
+          },
+          "fx": "quake",
+          "hold": 1200
         },
         {
           "who": "ヴォルト",

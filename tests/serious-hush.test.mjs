@@ -27,3 +27,15 @@ test('屋台：焼き台ゲームの効果音を使う', () => {
   const ui = R('src/ui/yatai.js');
   for (const id of ['sfx.mini.take', 'sfx.mini.tare', 'sfx.mini.salt', 'sfx.mini.serve', 'sfx.mini.miss', 'sfx.mini.grill.put', 'sfx.mini.end']) assert.ok(ui.includes(`'${id}'`), id);
 });
+
+test('星獣の場面は一大事に見せる（2026-12-05 サニー「さらっと流せるのでちゃんと見せたい」）：揺れ・暗い赤・少し止める', async () => {
+  const { resolveTalk } = await import('../src/core/talk.js');
+  const d = JSON.parse(R('data/dialogue.json')).lines;
+  const l4 = resolveTalk(d['story.norn.4'], { party: [], key: 'story.norn.4' });
+  assert.equal(l4[5].fx, 'quake'); assert.ok(l4[5].hold >= 1000);
+  assert.equal(l4[6].fx, 'dread');
+  const l5 = resolveTalk(d['story.norn.5'], { party: [], key: 'story.norn.5' }); assert.equal(l5[4].fx, 'quake');
+  const main = R('src/main.js'), html = R('index.html');
+  assert.ok(main.includes('performance.now() < lineHoldUntil'));
+  assert.ok(html.includes('@keyframes sr-quake') && html.includes('body.fx-dread::after'));
+});

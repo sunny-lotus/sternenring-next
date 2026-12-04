@@ -254,7 +254,7 @@ test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないもの
 
 test('会話のあとに本・手帳を開く時、開くまでのあいだは「話す」を受けない（早押しで同じ会話がくり返さない）', () => {
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes('if (performance.now() < thenHold) { input.takeAction(); return true; }'));
+  assert.ok(m.includes('if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }'));
   assert.ok(m.includes("if (e?.then === 'notebook' || String(e?.then || '').startsWith('book:')) thenHold = performance.now() + 700;"));
 });
 

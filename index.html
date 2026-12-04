@@ -385,6 +385,13 @@
   #novel.vn .seat.fx-parry:not(.empty) { animation: fx-parry .6s cubic-bezier(.3,1.4,.5,1), vn-breathe 3.8s ease-in-out .6s infinite alternate; } @keyframes fx-parry { 0% { translate: 0 0; } 30% { translate: 3% 0; rotate: -2deg; } 55% { translate: -1.5% 0; rotate: 1deg; } 100% { translate: 0 0; rotate: 0deg; } } @media (prefers-reduced-motion: reduce) { #novel.vn .seat.fx-parry:not(.empty) { animation: none; } } body.calm #novel.vn .seat.fx-parry:not(.empty) { animation: none; } /* ナハトが刀で受け流す（前へ出て、はじき返す） */
   #novel .vnfig.fx-still { animation: fx-still 1.4s ease-out both; } @keyframes fx-still { 0% { filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); } 15% { filter: drop-shadow(0 0 18px rgba(200,225,255,.95)) brightness(1.25); } 100% { filter: drop-shadow(0 0 10px rgba(200,225,255,.6)) brightness(1.08); } }
   #novel .vnfig.fx-lunge { animation: fx-lunge .55s cubic-bezier(.3,1.5,.5,1) both; } @keyframes fx-lunge { 0% { transform: translateX(-50%); } 35% { transform: translateX(-62%) scale(1.08); } 100% { transform: translateX(-50%); } }
+  /* 一大事の演出（2026-12-05 サニー「星獣の咆哮やつめの音など、もっと怖さや一大事な感じを」）：quake＝舞台が揺れる、dread＝揺れて画面の縁が暗い赤に沈む */
+  body.fx-quake #paper, body.fx-quake #novel, body.fx-dread #paper, body.fx-dread #novel { animation: sr-quake .6s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes sr-quake { 10%, 90% { translate: -2px 1px; } 20%, 80% { translate: 5px -2px; } 30%, 50%, 70% { translate: -9px 3px; } 40%, 60% { translate: 9px -3px; } 100% { translate: 0 0; } }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(70,0,0,.5) 70%, rgba(110,0,0,.85) 100%); }
+  body.fx-dread::after { animation: sr-dread 1.6s ease-out both; }
+  @keyframes sr-dread { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { body.fx-quake #paper, body.fx-quake #novel, body.fx-dread #paper, body.fx-dread #novel { animation: none; } }
   #novel .vnfig.fx-drop { animation: fx-drop .7s cubic-bezier(.3,1.3,.5,1) both; } @keyframes fx-drop { 0% { opacity: 0; transform: translateX(-50%) translateY(-18%) rotate(-6deg); } 60% { opacity: 1; transform: translateX(-50%) translateY(2%) rotate(1deg); } 100% { transform: translateX(-50%); } } /* 包みが地面に落ちている（少し上から落ちて、ころんと止まる） */
   #novel .vnfig.fx-leave { animation: fx-leave 1.1s ease-in both; } @keyframes fx-leave { to { transform: translateX(40%); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #novel .vnfig[class*="fx-"] { animation: none; } } body.calm #novel .vnfig[class*="fx-"] { animation: none; } /* 星獣の動き（ぴたりと止まる＝白く光って止まる／爪を振る＝前へ飛びかかる／走り去る＝右へ消える） */

@@ -574,6 +574,8 @@ async function boot() {
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); const h = /** @type {any} */ (l).music === 'hush'; if (h && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); } } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); sound.play(/** @type {any} */ (l).se); } /* その行の効果音（2026-12-05 サニー） */
+    if (/** @type {any} */ (l)?.fx && !msgActed.has('fx' + msgAt)) { msgActed.add('fx' + msgAt); const c = 'fx-' + /** @type {any} */ (l).fx; document.body.classList.remove('fx-quake', 'fx-dread'); void document.body.offsetWidth; document.body.classList.add(c); setTimeout(() => document.body.classList.remove(c), 1600); } /* 一大事の揺れ・暗い赤（2026-12-05 サニー「もっと怖さや一大事な感じを」） */
+    if (/** @type {any} */ (l)?.hold && !msgActed.has('hold' + msgAt)) { msgActed.add('hold' + msgAt); lineHoldUntil = performance.now() + /** @type {any} */ (l).hold; } /* さらっと流せないよう、少しだけ止める */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
     if (l?.mini === 'yatai' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; setTimeout(() => yatai.open(), 250); }
     if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => kushi.open(ask ? { ask: true } : { story: true }), 250); } /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
@@ -613,8 +615,9 @@ async function boot() {
     } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
   };
   /** 会話の終わりに本や手帳を開く時、開くまでのあいだ（約0.35秒）は「話す」を受けない時刻（2026-12-02：早く何度も押すと、本が開く前にオットーへもう一度話しかけ、同じ会話がくり返された） */ let thenHold = 0;
+  let lineHoldUntil = 0;
   const closeMsg = () => {
-    if (performance.now() < thenHold) { input.takeAction(); return true; }
+    if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (kushi.isOpen() || yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
