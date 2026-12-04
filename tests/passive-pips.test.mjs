@@ -15,3 +15,8 @@ test('パッシブの頁：札を選ぶ前は、付けている最初のパッ�
   const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /SR\.pasOwner\(lo\.pick, id\) \? lo\.pick : \(FIELD \? mine0\.filter\(function \(s\) \{ return SR\.passives\[s\]; \}\)\[0\] \|\| null : null\)/);
 });
+
+test('パッシブの頁：まだ覚えていない札はうすく点線（メディアの中に入れない）', async () => {
+  const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\nbody\.field-page \.bk-grid \.node\.lock\{opacity:\.5;filter:saturate\(\.35\);box-shadow:none;border-style:dashed\}/);
+});

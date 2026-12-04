@@ -1813,6 +1813,7 @@ body.field-page .bk-left .cbox{flex:1}
 .bk-left>.bk-full{flex:1;min-height:0;overflow:auto}#bkPick{flex:1;min-height:0;overflow:auto}.bk-grid .node.picked{box-shadow:0 0 0 2px #d9a441}.bk-grid .node[data-tip]{cursor:pointer}
 /* 低い画面（横向きのスマホ）の技の書（2026-11-30 自動改善。740×360 で上の説明が2行を取り、札が2列で大きく、右の欄の説明が少ししか見えなかった） */
 @media (orientation:landscape) and (max-height:400px){body.field-page .bk-left>.bk-full>.small{display:none}body.field-page .bk-left .bk-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px}body.field-page .bk-left .bk-grid .node{padding:3px 6px;font-size:11.5px;gap:1px}body.field-page .bk-grid .node .st{font-size:10.5px;padding:0 4px}body.field-page .bk-side .skc{gap:3px;font-size:12px}body.field-page .bk-side .skc-h .nm{font-size:15px}body.field-page .bk-side{flex-basis:40%}}
+body.field-page .bk-grid .node.lock{opacity:.5;filter:saturate(.35);box-shadow:none;border-style:dashed}body.field-page .bk-grid .node.lock .pcpips i.on{background:#cdbb95;border-color:#a8946a} /* まだ覚えていない（イベントで覚える）パッシブはうすく・点線の札に。いま付けられる札が先に目に入る（2026-12-04 自動改善） */
 .bk-main.wide .bk-left{flex:1 1 100%}
 .bk-main.wide .bk-side{display:none}
 .bk-main.wide.haspick .bk-side{display:flex;position:absolute;right:8px;top:8px;bottom:8px;width:min(40%,340px);z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.45)}
