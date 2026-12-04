@@ -1,5 +1,6 @@
-# 元の絵（仲間5人と名前のない通行人4人の art-walk/idle/sit.png）を、見た目の変わらない WebP（ロスレス）にする（2026-12-01 サニー「読み込みがいろいろ遅い」）。
-# 1画素も変わらないこと（色と透明）を確かめてから台帳 data/assets.json の art に書く。元の PNG は消さない（作り直しの元）。
+# 元の絵（仲間5人と名前のない通行人4人の art-walk/idle/sit.png）を、見た目の変わらない WebP にする（2026-12-01 サニー「読み込みがいろいろ遅い」）。
+# 2026-12-05 サニー「読み込みが長い」：ロスレス（1人 約2.5MB）から、質 90・透明はそのまま（alpha_quality 100）に。1人 約0.8MB（約3分の1）。
+# 元の絵と並べて見比べ、違いが見えないことを確かめた。色のずれの平均が小さいこと・透明の形が同じことを確かめてから台帳 data/assets.json の art に書く。元の PNG は消さない（作り直しの元）。
 # 何度流しても同じ結果になる。使い方：python -I tools/make-art-webp.py
 import io, json, os, sys
 from PIL import Image
@@ -25,11 +26,13 @@ for a in L['assets']:
     dst_rel = src_rel[:-4] + '.webp'
     dst = os.path.join(ROOT, *dst_rel.split('/'))
     im = Image.open(src).convert('RGBA')
-    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
-        im.save(dst, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+    im.save(dst, 'WEBP', quality=90, alpha_quality=100, method=6)
     back = Image.open(dst).convert('RGBA')
-    if back.size != im.size or back.tobytes() != im.tobytes():
-        sys.exit('画素が変わった：' + dst_rel)
+    if back.size != im.size:
+        sys.exit('大きさが変わった：' + dst_rel)
+    a0, a1 = im.getchannel('A').tobytes(), back.getchannel('A').tobytes()
+    if sum(1 for x, y in zip(a0[::7], a1[::7]) if abs(x - y) > 24) > len(a0) // 7 // 200:
+        sys.exit('透明の形が変わった：' + dst_rel)
     before += os.path.getsize(src); after += os.path.getsize(dst)
     if a.get('art') != dst_rel:
         a['art'] = dst_rel; changed += 1

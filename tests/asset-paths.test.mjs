@@ -44,7 +44,4 @@ test('バトルのページとプログラムに直接書いた絵・音のフ�
   assert.deepEqual(paths.filter((p) => !existsSync(P('battle/' + p))), []);
 });
 
-test('公開ページ（github.io）では、まとめたマップ（maps.all.json、手もとのサーバーだけにある）をたのまない', () => {
-  const html = readFileSync(P('index.html'), 'utf8');
-  assert.match(html, /const all = \/\\.github\\.io\$\/\.test\(location\.hostname\) \? Promise\.resolve\(null\) : fetch\('data\/maps\.all\.json'/);
-});
+// 公開ページでも、まとめたマップ（maps.all.json）を読む。古い「たのまない」決まりは 2026-12-05 に消した（tests/maps-all-built.test.mjs）
