@@ -2581,7 +2581,9 @@
       }
       document.addEventListener('mouseover', prev); document.addEventListener('keydown', function () { setTimeout(prev, 0); }); document.addEventListener('click', function () { setTimeout(prev, 30); });
     })();
-    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); lastMode = null; nav.refresh(); /* 開くたび、カーソルは持ち物の札から（2026-11-30 サニー「メニュー開いたらまずアイテムのところにカーソルが合うように」） */ document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
+    function menuFocusOn(id) { var it = nav.items(), i = it.findIndex(function (e) { return e.id === id; }); if (i >= 0) { nav.idx = i; nav.paint(it); } } /* 会話の記録・本棚から戻った時は、選び位置をそのボタンへ（開くたび持ち物から、はふつうに開いた時だけ。2026-12-04 自動改善） */
+    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-focus') return; try { menuFocusOn(String(ev.data.focus || '')); } catch (e) {} });
+    window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-menu-show') return; try { if (typeof drawMenu === 'function') drawMenu(); lastMode = null; nav.refresh(); if (ev.data.focus) menuFocusOn(ev.data.focus); /* 開くたび、カーソルは持ち物の札から（2026-11-30 サニー「メニュー開いたらまずアイテムのところにカーソルが合うように」） */ document.querySelectorAll('.pg-turn, .pg-turn-back').forEach(function (el) { el.classList.remove('pg-turn', 'pg-turn-back'); }); } catch (e) {} }); // 先に読んでおいたメニューを見せるとき：ページをめくる動きはさせず（あとから出て見えた。2026-11-26 夜 サニー「まだメニューがあとからでる」）、中身だけ最新の記録で描きなおす
     (function () { // 左のはしから右へなでると、紙をめくりもどしてメニューを閉じる（2026-11-26 夜 サニー「戻す時も左から右へスライド」）
       var sw = null;
       // 本物のスマホでは、横になでるとブラウザがスクロールとして指を取り上げ、pointerup が来なかった（2026-11-26 夜 サニー「なんか反応しない感じする」）。

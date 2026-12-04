@@ -9,7 +9,11 @@ test('閉じるとメニューへ戻る', async () => {
   const sh = await readFile(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
   assert.ok(main.includes("closeStatus(); backToMenu.log = true; setTimeout(() => backlog.open(), 400);"));
   assert.ok(main.includes("closeStatus(); backToMenu.shelf = true; setTimeout(() => shelf.open(), 400);"));
-  assert.ok(main.includes("if (backToMenu.log) { backToMenu.log = false; setTimeout(() => openStatus('menu'), 60); }"));
+  assert.ok(main.includes("if (backToMenu.log) { backToMenu.log = false; menuFocus = 'logBtn'; setTimeout(() => openStatus(), 60); }"));
+  assert.ok(main.includes("menuFocus = 'storyBtn'"));
+  assert.ok(main.includes("postMessage({ type: 'sr-menu-show', ...(menuFocus ? { focus: menuFocus } : {}) }"));
+  const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('nav.refresh(); if (ev.data.focus) menuFocusOn(ev.data.focus);')); // ふつうに開いた時は持ち物から（focus が無い）
   assert.ok(bl.includes("e.key === 'Escape') { e.preventDefault(); back(); return; }"));
   assert.ok(sh.includes("if (t.getAttribute('data-sh') === 'close') back();"));
   assert.ok(sh.includes("else if (t.hasAttribute('data-book')) { close(); openBook(")); // 本へ進む時は戻さない
