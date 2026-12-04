@@ -108,7 +108,7 @@
     var G = SR.growth, era = G.era();
     /* 試し用のボタン（覚えたことにする・親密度+20 など）は、開発者だけに出す（2026-11-30 サニー「開発者だけに出す」）。フィールドのメニューでは出さず、「イベントで覚える」「覚えた」とだけ書く。戦闘の試作（フィールドの外）と開発の窓では、今までどおり */
     var TRY = !FIELD || document.body.classList.contains('fdev-win');
-    var tab = lo.btab || 'common'; if (id === 'N' && tab === 'common') tab = 'link'; if (id !== 'N' && tab === 'link') tab = 'common';
+    var tab = lo.btab || 'common'; if (id === 'N' && tab === 'common') tab = FIELD && !G.linkOpen() ? 'unique' : 'link'; /* 連携技がまだの間は、ナハトの技の書を刀剣術から開く（まだ使えない頁で始めない。2026-12-05 自動改善） */ if (id !== 'N' && tab === 'link') tab = 'common';
     var h = '<div class="bk-top">' + charTabs + '<div class="row btabs">' + (id === 'N' ? [['unique', SR.uniqueName(id)], ['link', SR.LINK_NAME], ['passive', 'パッシブ']] : [['common', SR.COMMON_NAME], ['unique', SR.uniqueName(id)], ['passive', 'パッシブ']]).map(function (b) {
       return '<button class="btn' + (tab === b[0] ? ' sel' : '') + '" data-nav data-lo="btab" data-id="' + b[0] + '">' + b[1] + '</button>';
     }).join('') + '</div><div class="row bk-era"><span class="small">時期</span>' + [1, 2, 3].map(function (n) {
