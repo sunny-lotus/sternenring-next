@@ -172,7 +172,10 @@ function build() {
 function resize() {
   if (!renderer) return;
   const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
-  renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h;
+  // 16:9 より細い窓（縦長・4:3 など）では、左右の見える広さを 16:9 と同じに保つ（縦の角度だけ固定だと、縦長で敵が左右の外に出た。上限 75 度。2026-12-04 自動改善）
+  camera.fov = camera.aspect >= 16 / 9 ? 34 : Math.min(75, 2 * Math.atan(Math.tan(17 * Math.PI / 180) * (16 / 9) / camera.aspect) * 180 / Math.PI);
+  camera.updateProjectionMatrix();
 }
 
 // ---- キャラと敵の板 ----
