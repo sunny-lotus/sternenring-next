@@ -250,7 +250,7 @@
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s, i) { return [mine0.indexOf(s) >= 0 || G.hasP(id, s) ? 0 : 1, i, s]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }) /* 覚えている札（付けている・付けられる）を上、まだ覚えていない札を下に。付け外しで札が動かないよう、覚えている札どうしは元の順（2026-12-04） */.map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
-          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + ap + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got ? '' : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
+          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + (ap > 0 && ap <= 8 ? '<span class="pcpips nodep" role="img" aria-label="' + ap + '">' + Array.apply(null, Array(ap)).map(function () { return '<i class="on"></i>'; }).join('') + '</span>' : ap) /* 札のコストも、上の「コスト 5/8」と同じ金の粒で（数を読まなくても、どれだけ枠を使うか分かる。2026-12-04 自動改善） */ + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got ? '' : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
             (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-cost="' + ap + '" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
               (start || !TRY ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
               : TRY ? '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>' : '') + '</div>';
@@ -269,8 +269,8 @@
     var L = SR.loadout, cap = L.cap(), set = lo.set, id = lo.who, mine = set[id], useAp = L.used(mine);
     var h = '<div class="lo-tabs">';
     L.ids.forEach(function (c) {
-      h += '<button class="btn' + (c === id ? ' sel' : '') + '" data-nav data-lo="who" data-id="' + c + '">' + SR.names[c] +
-        '<small>' + L.used(set[c]) + '/' + cap + '</small></button>';
+      h += '<button class="btn lo-who' + (c === id ? ' sel' : '') + '" data-nav data-lo="who" data-id="' + c + '"><img class="lo-face" src="img/' + SR.img[c] + '_face.jpg?v=6" alt=""><span class="lo-nm">' + SR.names[c] +
+        '<small>' + L.used(set[c]) + '/' + cap + '</small></span></button>'; /* パッシブの頁の札にも顔（技の書の上の札とそろえる。2026-12-04 自動改善） */
     });
     h += '</div>'; var tabs = h;
     h += '<div class="lo-head"><b>' + SR.names[id] + 'のパッシブ</b>　コスト <b>' + useAp + '</b> / ' + cap + '<span class="small">（上限は時期で増える：序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）</span>' +
