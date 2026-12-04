@@ -35,3 +35,10 @@ test('札は町の名前を大きく、場所を下に小さく', async () => {
   assert.ok(main.includes("el.innerHTML = `<b>${esc(town)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;"));
   assert.match(html, /#place-card small \{ display: block; font-size: \.5em;/);
 });
+
+test('札のあいだは左上の地名を隠し、消えたらもどす', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(main.includes("document.body.classList.add('placing'); el.addEventListener('animationend', () => document.body.classList.remove('placing'), { once: true });"));
+  assert.match(html, /body\.placing #map-title \{ opacity: 0;/);
+});
