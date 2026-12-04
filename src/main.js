@@ -30,7 +30,7 @@ import { symbolSvg } from './ui/symbol.js';
 import { createDefeat } from './ui/defeat.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
-import { createBgm, decideBgm } from './audio/bgm.js';
+import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf } from './core/record.js';
 import { bubbleX } from './core/bubble-place.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
@@ -337,7 +337,7 @@ async function boot() {
         if (i >= pd.lines.length - 1) return finish();
         i++; last = performance.now();
         // 文字送り（2026-11-25 サニー「文字の移り変わりもっと、なめらかに」）：行は消して詰めるのでなく、それぞれの行が上へすべり、古い行ほど薄く、4行目はにじんで消える
-        if (i === pd.lines.length - 1) bgm.ambience(true, { intro: true }); /* 最後の行から町のざわめき（入り4秒→ループ）。それまでは静か（2026-12-02 相談記録・音楽室） */
+        if (i === pd.lines.length - 1) bgm.ambience('town', { intro: true }); /* 最後の行から町のざわめき（4秒かけて大きく）。それまでは静か（2026-12-02 相談記録・音楽室。2026-12-05 実録の市場に替えた） */
         const l = pd.lines[i], el = document.createElement('div'); box.classList.toggle('dark', l.mood === 'dark'); el.className = 'ln' + (l.style === 'title' ? ' title' : ''); el.textContent = l.text; if (l.style === 'title') el.insertAdjacentHTML('afterbegin', `<span class="ln-sym">${symbolSvg({ ring: true, size: 64 })}</span>`); /* 題の上に作品のシンボル（章の終わりの札とそろえる。2026-12-01） */ lines.appendChild(el);
         const live = [...lines.children].filter((x) => !x.classList.contains('gone')).reverse(); let top = 0; // 新しい行から順に、真ん中から上へ積む（いちばん新しい行は真ん中、その上へ前の行の下の端をつける。前は行の高さの半分ずつで計算していて、背の高い題（シンボル入り）が下の行に重なった。2026-12-05 サニー「プロローグ重なって見える」）
         live.forEach((x, k) => { const hh = /** @type {HTMLElement} */ (x).offsetHeight; /** @type {HTMLElement} */ (x).style.setProperty('--y', (top = k === 0 ? -hh / 2 : top - hh) + 'px'); x.classList.toggle('age1', k === 1 && !/、$/.test((x.textContent || '').trim())); /* 読点で終わる行は次の行と一続きの文なので、次が出ても薄くしない（2026-12-03「白と銀の旗が、風にはためき、／笛の音に〜」） */ x.classList.toggle('age2', k === 2); if (k >= 3) { x.classList.add('gone'); setTimeout(() => x.remove(), 2000); } });
@@ -713,7 +713,7 @@ async function boot() {
     if (bgm.hushed && !field.state.message && !sceneOn) bgm.hush(false); /* シリアスな場面が終わったら、曲と町の音を戻す */
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
-    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience((intro.blocking && prologueDone && bgm.ambienceWanted) || (!intro.blocking && /^norn-/.test(field.state.mapId) && m?.kind !== 'interior')); } /* 町のざわめき：ノルンの外を歩く間は曲の下にうすく。家の中・森・戦いの間は消す（2026-12-02） */
+    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : ambienceOf(field.state.mapId, m?.kind)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29

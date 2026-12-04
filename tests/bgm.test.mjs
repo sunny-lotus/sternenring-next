@@ -89,12 +89,18 @@ test('光のアルペジオ：町以外の曲。ファイルのハッシュ・�
   assert.ok(t.loop.periodSeconds < t.seconds, '音源の終わりより前に次の周を始める（余韻を重ねる）');
 });
 
-test('町のざわめき（2026-12-02 音楽室）：台帳に入りとループ、ファイルがある。プロローグの最後の行で入りから、町の外を歩く間はうすく', async () => {
+test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は森の録音。ファイルがあり CC0 の出典を書く。合成の町 v01 は消した', async () => {
   const { readFileSync, existsSync } = await import('node:fs');
+  const { ambienceOf } = await import('../src/audio/bgm.js');
   const A = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambience;
-  assert.ok(A && existsSync(new URL('../' + A.intro, import.meta.url)) && existsSync(new URL('../' + A.loop, import.meta.url)));
-  assert.equal(A.gain, 0.5); assert.equal(A.status, 'provisional');
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), b = readFileSync(new URL('../src/audio/bgm.js', import.meta.url), 'utf8');
-  assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience(true, { intro: true });"));
-  assert.ok(b.includes('at = t0 + ambBuf.intro.duration') && b.includes("level === 'off'"), '入りの終わりにループ・音量なしでは鳴らさない');
+  for (const k of ['town', 'forest']) {
+    assert.ok(existsSync(new URL('../' + A[k].loop, import.meta.url)), k);
+    assert.equal(A[k].recording, 'field'); assert.match(A[k].source, /CC0/);
+  }
+  assert.ok(!existsSync(new URL('../assets/audio/ambience/town_festival_ambience_loop_v01.mp3', import.meta.url)), '前の合成の町は使わない');
+  assert.equal(ambienceOf('norn-plaza', 'exterior'), 'town'); assert.equal(ambienceOf('norn-room-ea-04', 'interior'), '');
+  assert.equal(ambienceOf('erde-forest-east', 'exterior'), 'forest'); assert.equal(ambienceOf('silver-deer', 'exterior'), '');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience('town', { intro: true });"));
+  assert.ok(m.includes('ambienceOf(field.state.mapId, m?.kind)'));
 });

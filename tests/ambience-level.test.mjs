@@ -11,18 +11,21 @@ test('環境音の大きさは曲と別：曲を「なし」にしても環境�
     createGain() { const g = { gain: { value: 1, setValueAtTime(v) { g.gain.value = v; }, linearRampToValueAtTime() {} }, connect() {}, disconnect() {} }; gains.push(g); return g; }
     createBufferSource() { return { connect() {}, start() {}, stop() {}, disconnect() {} }; }
     decodeAudioData() { return Promise.resolve({ duration: 1, sampleRate: 44100, length: 44100, numberOfChannels: 2 }); } resume() { return Promise.resolve(); } };
-  const ledger = { bgm: [], ambience: { intro: 'amb-in.ogg', loop: 'amb-loop.ogg', gain: 0.5 } };
+  const ledger = { bgm: [], ambience: { town: { loop: 'amb-town.mp3', gain: 0.5 }, forest: { loop: 'amb-forest.mp3', gain: 0.5 } } };
   const b = createBgm(ledger, { level: 'off', ambLevel: 'off' });
-  b.ambience(true);
+  b.ambience('town');
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(fetched.length, 0, '環境音「なし」では読まない');
   b.setAmbLevel('low');
   await new Promise((r) => setTimeout(r, 20));
-  assert.deepEqual(fetched, ['amb-in.ogg', 'amb-loop.ogg'], '環境音を上げたら、曲が「なし」のままでも読む');
+  assert.deepEqual(fetched, ['amb-town.mp3'], '環境音を上げたら、曲が「なし」のままでも読む（流すものだけ）');
   assert.equal(b.level, 'off'); assert.equal(b.ambLevel, 'low');
-  assert.equal(b.snapshot().ambience.playing, true, '曲が「なし」でも環境音は鳴る');
+  assert.equal(b.snapshot().ambience.playing, 'town', '曲が「なし」でも環境音は鳴る');
+  b.ambience('forest'); await new Promise((r) => setTimeout(r, 20));
+  assert.equal(b.snapshot().ambience.playing, 'forest', '森へ行くと森の音に替わる'); assert.ok(fetched.includes('amb-forest.mp3'));
+  b.ambience('forest'); assert.equal(fetched.filter((f) => f === 'amb-forest.mp3').length, 1, '同じ名前なら二重に読まない');
   b.setLevel('high'); assert.equal(b.ambLevel, 'low', '曲の大きさを変えても環境音の大きさは変わらない');
-  b.setAmbLevel('off'); assert.equal(b.snapshot().ambience.playing, false, '環境音「なし」で消す');
+  b.setAmbLevel('off'); assert.equal(b.snapshot().ambience.playing, '', '環境音「なし」で消す');
   delete globalThis.AudioContext; delete globalThis.fetch;
 });
 

@@ -1113,18 +1113,27 @@
     "norn-house-street-03-fam1": "bgm.town.celtic.v30"
   },
   "ambience": {
-    "id": "amb.town.festival.v01",
-    "status": "provisional",
-    "intro": "assets/audio/ambience/town_festival_ambience_intro_v01.mp3",
-    "loop": "assets/audio/ambience/town_festival_ambience_loop_v01.mp3",
-    "introSeconds": 4,
-    "loopSeconds": 48,
-    "gain": 0.5,
-    "sha256": {
-      "intro": "dc420f92e6e2b205fad7d39b48d0f38a371337d85f92d0af016d25285fa281ed",
-      "loop": "2d4d4650a43f2e3fbf5272eca8c9b36825f32656540ef80120c81fc79ac8db90"
+    "town": {
+      "id": "amb.town.market.v02",
+      "status": "provisional",
+      "loop": "assets/audio/ambience/amb_town_market_v02.mp3",
+      "loopSeconds": 48,
+      "gain": 0.5,
+      "fadeIn": 1.5,
+      "recording": "field",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-2728 Outdoor Market #1（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で 23秒目から48秒を切り、終わり4秒を頭に重ねてループ（assets/audio/ambience/ambience-cuts.json）",
+      "note": "2026-12-05 サニー「野外市場などの音がとどいてますよ」：合成の町（v01）から実録に替えた。ノルンの外を歩く間、曲の下にうすく。フランス語の話し声が入るかもしれない（音楽室の注意）。サニーの試聴待ち"
     },
-    "source": "production/claude/audio/町のざわめき_v01（音楽室 AUDIO-TOWN-AMBIENCE-20261202 rev1。制作報告.json・出典と接続・未確認.txt）",
-    "note": "祭りの町のざわめき（環境音）。プロローグの最後の行で入り（4秒、1回）→ 入りが終わる時刻にループ（48秒）の頭から。町（ノルンの外のマップ）を歩く間は曲の下にうすく残す。人の声は解析合成の仮音（言葉なし）、荷車は木の足音とノイズの代用、笛は VCSL（CC0）。未試聴（2026-12-02 夜。音なしで組込み確認だけ）。runtime gain 0.5 は音楽室の提案"
+    "forest": {
+      "id": "amb.forest.v01",
+      "status": "provisional",
+      "loop": "assets/audio/ambience/amb_forest_v01.mp3",
+      "loopSeconds": 40,
+      "gain": 0.5,
+      "fadeIn": 2.5,
+      "recording": "field",
+      "source": "production/claude/audio/実録素材庫_v01 BSB-2684 Forest, France #3（Joseph SARDIN, bigsoundbank.com, CC0-1.0）。tools/make-ambience.py で切り出し、終わり4秒を頭に重ねてループ",
+      "note": "2026-12-05：エルデの森・村（erde-）と森のテストマップの外を歩く間。サニーの試聴待ち"
+    }
   }
 }

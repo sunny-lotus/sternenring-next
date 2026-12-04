@@ -1,0 +1,28 @@
+{
+ "amb_town_market_v02": {
+  "source": "BSB-2728",
+  "sourceSha256": "ef6b788c98a4d97c8cb04496a251f13c98aadfff952c4f93185a3089c6bc4752",
+  "start": 23.0,
+  "loopSeconds": 48,
+  "crossfadeSeconds": 4,
+  "rate": 48000,
+  "rmsDb": -38.0,
+  "peak": 0.1,
+  "spikeScore": 3.93,
+  "bytes": 918144,
+  "note": "Outdoor Market #1（Joseph SARDIN, CC0）：町の外"
+ },
+ "amb_forest_v01": {
+  "source": "BSB-2684",
+  "sourceSha256": "6bb3ad91410866a8e397301246f011a8d1c2231231237dcd828ee78a5b6c0e58",
+  "start": 1363.5,
+  "loopSeconds": 40,
+  "crossfadeSeconds": 4,
+  "rate": 48000,
+  "rmsDb": -38.0,
+  "peak": 0.124,
+  "spikeScore": 7.18,
+  "bytes": 783936,
+  "note": "Forest, France #3（Joseph SARDIN, CC0）：エルデの森"
+ }
+}

@@ -39,9 +39,18 @@ export function checkBuffer(buf, spec) {
   return { exact: true, reason: 'ok' };
 }
 
+/** その場所の環境音の名前（'' なら無し）。家の中は無し・ノルンの外は町（市場）・エルデの森と村、森のテストは森（2026-12-05）
+ * @param {string} mapId @param {string} [kind] マップの kind（'interior' なら家の中） */
+export function ambienceOf(mapId, kind) {
+  if (kind === 'interior') return '';
+  if (/^norn-/.test(mapId)) return 'town';
+  if (/^erde-|^test-forest/.test(mapId)) return 'forest';
+  return '';
+}
+
 /**
  * ブラウザで曲を流す部品。音が使えない端末・読込失敗でも、ゲームは無音で進む。
- * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[], ambience?: { intro: string, loop: string, gain?: number } }} ledger data/audio.json
+ * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[], ambience?: Record<string, { loop: string, gain?: number, fadeIn?: number }> }} ledger data/audio.json
  * @param {{ level?: string, ambLevel?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・ambLevel：始めの環境音の音量・after：これが済んでから曲を読む
  */
 export function createBgm(ledger, opts = {}) {
@@ -122,24 +131,26 @@ export function createBgm(ledger, opts = {}) {
     starts++;
   };
 
-  /* 町のざわめき（環境音。2026-12-02 音楽室 AUDIO-TOWN-AMBIENCE-20261202）：環境音の音量の段階（ambMaster。曲とは別。2026-12-04）の下に、うすい音量（gain 0.5）でつなぐ。
-     入り（4秒）を1回 → 入りが終わる時刻ちょうどにループの頭から（重ねない）。止める時は 1.5秒で消す。何度 on にしても二重に鳴らさない */
-  const AMB = ledger.ambience || null;
-  /** @type {{ intro?: AudioBuffer, loop?: AudioBuffer }} */ const ambBuf = {};
-  /** @type {{ g: GainNode, srcs: AudioBufferSourceNode[] } | null} */ let ambLive = null;
-  let ambWant = false, ambIntro = false, ambLoading = /** @type {Promise<void>|null} */ (null);
-  const ambLoad = () => ambLoading || (ambLoading = (async () => {
-    if (!ctx || !AMB) return;
-    try { for (const k of /** @type {const} */ (['intro', 'loop'])) { const res = await fetch(AMB[k], { cache: 'no-cache' }); if (res.ok) ambBuf[k] = await ctx.decodeAudioData(await res.arrayBuffer()); } } catch { /* 環境音が無くても進む */ }
+  /* 環境音（曲とは別の大きさ ambMaster の下）。2026-12-05 サニー「野外市場などの音がとどいてますよ」：音楽室の実録素材庫（CC0）から作ったループに替え、
+     場所ごとに分けた（town：ノルンの外＝野外市場、forest：エルデの森）。台帳 ambience は { 名前: { loop, gain, fadeIn } }。
+     前の合成の町（入り4秒＋ループ、2026-12-02 v01）は使わなくなった。入りの代わりに、プロローグの最後の行では 4秒かけて大きくする。
+     切り替える時は、前の音を 1.5秒で消しながら次の音を大きくする。何度同じ名前を言っても二重に鳴らさない */
+  const AMBS = /** @type {Record<string, { loop: string, gain?: number, fadeIn?: number }>} */ (ledger.ambience || {});
+  /** @type {Record<string, AudioBuffer>} */ const ambBuf = {};
+  /** @type {{ key: string, g: GainNode, srcs: AudioBufferSourceNode[] } | null} */ let ambLive = null;
+  let ambWant = '', ambIntro = false;
+  /** @type {Record<string, Promise<void>>} */ const ambLoading = {};
+  const ambLoad = (/** @type {string} */ k) => ambLoading[k] || (ambLoading[k] = (async () => {
+    if (!ctx || !AMBS[k]) return;
+    try { const res = await fetch(AMBS[k].loop, { cache: 'no-cache' }); if (res.ok) ambBuf[k] = await ctx.decodeAudioData(await res.arrayBuffer()); } catch { /* 環境音が無くても進む */ }
   })());
   const ambStart = () => {
-    if (!ctx || !ambMaster || !AMB || !ambWant || ambLive || ctx.state !== 'running' || hiddenPaused || ambLevel === 'off' || !ambBuf.loop) return;
-    const g = ctx.createGain(); g.gain.value = AMB.gain ?? 0.5; g.connect(ambMaster);
-    const t0 = ctx.currentTime + 0.03, srcs = [];
-    let at = t0;
-    if (ambIntro && ambBuf.intro) { const a = ctx.createBufferSource(); a.buffer = ambBuf.intro; a.connect(g); a.start(t0, 0); srcs.push(a); at = t0 + ambBuf.intro.duration; }
-    const l = ctx.createBufferSource(); l.buffer = ambBuf.loop; l.loop = true; l.connect(g); l.start(at, 0); srcs.push(l);
-    ambLive = { g, srcs };
+    const A = AMBS[ambWant];
+    if (!ctx || !ambMaster || !A || ambLive || ctx.state !== 'running' || hiddenPaused || ambLevel === 'off' || !ambBuf[ambWant]) return;
+    const g = ctx.createGain(), t0 = ctx.currentTime + 0.03, fade = ambIntro ? 4 : (A.fadeIn ?? 1.5);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(A.gain ?? 0.5, t0 + fade); g.connect(ambMaster);
+    const l = ctx.createBufferSource(); l.buffer = ambBuf[ambWant]; l.loop = true; l.connect(g); l.start(t0, 0);
+    ambLive = { key: ambWant, g, srcs: [l] };
   };
   const ambStop = () => {
     if (!ambLive || !ctx) { ambLive = null; return; }
@@ -188,17 +199,22 @@ export function createBgm(ledger, opts = {}) {
       if (!id || (live && live.id !== id)) halt();
       tryStart();
     },
-    /** 町のざわめき：on で流す（intro：入りの4秒から。プロローグの最後の行）、off で 1.5秒かけて消す。同じなら何もしない @param {boolean} on @param {{ intro?: boolean }} [o] */
-    ambience(on, o = {}) {
-      if (on === ambWant) return;
-      ambWant = on; ambIntro = !!o.intro;
-      if (!on) { ambStop(); return; }
+    /** 環境音：名前（'town'・'forest'。true は 'town'）で流す、'' か false で 1.5秒かけて消す。intro：4秒かけて大きくする（プロローグの最後の行）。同じなら何もしない
+     * @param {string|boolean} kind @param {{ intro?: boolean }} [o] */
+    ambience(kind, o = {}) {
+      const k = kind === true ? 'town' : kind || '';
+      if (k === ambWant) return;
+      ambWant = k; ambIntro = !!o.intro;
+      ambStop();
+      if (!k) return;
       if (ambLevel === 'off') return; /* 環境音が「なし」（?mute=1 も）のあいだは読まない・鳴らさない */
-      ambLoad().then(ambStart);
+      ambLoad(k).then(ambStart);
     },
     get ambienceOn() { return !!ambLive; },
     /** 流すと決めたか（読込中・音量なしでも true） */
-    get ambienceWanted() { return ambWant; },
+    get ambienceWanted() { return !!ambWant; },
+    /** 流すと決めた環境音の名前（'' なら無し） */
+    get ambienceKind() { return ambWant; },
     /** タブを離れた（true）・戻った（false）。離れたら同じ位置で一時停止、戻ったら続きから @param {boolean} hidden */
     setHidden(hidden) {
       if (!ctx || ctx.state === 'closed') return;
@@ -229,7 +245,7 @@ export function createBgm(ledger, opts = {}) {
       if (!SOUND_LEVELS.some((l) => l.id === id)) return;
       ambLevel = id;
       if (ctx && ambMaster) ambMaster.gain.setValueAtTime(SOUND_LEVELS.find((l) => l.id === id)?.gain ?? 0, ctx.currentTime);
-      if (id === 'off') ambStop(); else if (ambWant && !ambLive) ambLoad().then(ambStart);
+      if (id === 'off') ambStop(); else if (ambWant && !ambLive) ambLoad(ambWant).then(ambStart);
     },
     /** 確認口用（読むだけ） */
     snapshot() {
@@ -238,7 +254,7 @@ export function createBgm(ledger, opts = {}) {
       return {
         state: ctx ? ctx.state : 'unavailable', contextRate: ctx ? ctx.sampleRate : 0, level, gain: master ? master.gain.value : 0, error, unlockedBy, hiddenPaused,
         want: current, playing: live ? live.id : null, starts,
-        ambience: { wanted: ambWant, playing: !!ambLive, intro: ambIntro, level: ambLevel, loaded: Object.keys(ambBuf) },
+        ambience: { wanted: ambWant, playing: ambLive ? ambLive.key : '', intro: ambIntro, level: ambLevel, loaded: Object.keys(ambBuf) },
         loop: live ? { loop: live.src.loop, loopStart: live.src.loopStart, loopEnd: live.src.loopEnd } : null,
         position: buf ? Math.round((elapsed % buf.duration) * 1000) / 1000 : 0,
         laps: buf ? Math.floor(elapsed / buf.duration) : 0,
