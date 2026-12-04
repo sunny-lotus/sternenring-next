@@ -1830,7 +1830,7 @@ body.field-page #title .mbody h3{position:relative;padding-bottom:16px;margin-bo
 body.field-page #title .mbody h3::after{content:'';position:absolute;left:-6px;bottom:-4px;width:min(100%,380px);height:36px;pointer-events:none;background:linear-gradient(90deg,#b07e2e,#7a5418 50%,#b07e2e);
   -webkit-mask:url(../assets/ui/menu/ornament_heading.webp) left center/100% 100% no-repeat;mask:url(../assets/ui/menu/ornament_heading.webp) left center/100% 100% no-repeat}
 body.field-page .story-btn{margin-top:10px;align-self:flex-end;font-size:13px;letter-spacing:.06em;opacity:.92} /* 短編への入口（2026-11-29） */
-#questBox .qd li.qmore{opacity:.75}#questBox .qd li.qmore::before{content:"\2713\2713  "} /* 済んだ手順をたたんだ行（2026-12-03） */
+#questBox .qd li.qmore{opacity:.75}#questBox .qd li.qmore::before{content:none}#questBox .qd li.qmore summary{cursor:pointer;list-style:none;display:inline-block}#questBox .qd li.qmore summary::-webkit-details-marker{display:none}#questBox .qd li.qmore summary::before{content:"\2713\2713  ";color:#7a8a4a}#questBox .qd li.qmore summary::after{content:" \25B8";font-size:10px}#questBox .qd li.qmore details[open] summary::after{content:" \25BE"}#questBox .qd li.qmore .qd{margin:2px 0 2px 1em} /* 「ほか○つ済み」は押すと開く（2026-12-04 自動改善） */ /* 済んだ手順をたたんだ行（2026-12-03） */
 .itmat.hasimg{display:inline-flex;align-items:center;gap:4px}.itmat .matimg{width:30px;height:30px;margin:-4px 0;object-fit:contain;flex:none} /* 素材の絵（2026-12-03。頁ごと縮むので小さすぎた 24→30。札の高さは変えない） */
 .itrc .rcimg{width:20px;height:20px;margin:-4px 2px -4px 0;vertical-align:middle;object-fit:contain} /* 作るの材料の札の素材の絵（2026-12-03） */
 body.field-page .bk-side .lk-note{font-size:12px} /* 技の書：連携技の説明 11px・仲間の札の小さい字 10px は小さかった（2026-12-03） */
@@ -2041,7 +2041,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p99"></script>
+<script src="js/ui.js?v=p100"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
