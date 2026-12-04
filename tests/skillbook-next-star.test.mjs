@@ -1,0 +1,12 @@
+// 技の書・魔法（共通の木）：星を選ぶ前は、いま覚えられる星、なければ経験値がいちばん近い星を右の紙に出す（2026-12-04 自動改善）。選んだ状態（lo.sel）は変えない
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+test('魔法の木：つぎに覚える星を見せる', async () => {
+  const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /if \(!sn && FIELD\) \{ var nx = SR\.ctree\.filter/);
+  assert.match(ui, /経験値あと\(\d\+\)/);
+  assert.match(ui, /snNext = nx\.k < 0 \? 'いま覚えられる星' : 'つぎに覚える星'/);
+  assert.doesNotMatch(ui, /if \(!sn && FIELD\)[^\n]*lo\.sel =/); // 選んだ状態は変えない
+});
