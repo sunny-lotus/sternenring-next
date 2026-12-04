@@ -929,7 +929,7 @@ async function boot() {
     if (ev.data?.type === 'sr-field-ready') { for (const b of document.querySelectorAll('#battle-overlay')) b.classList.add('ready'); if (statusUi?.dataset.shop) { const sh = JSON.parse(statusUi.dataset.shop); delete statusUi.dataset.shop; setTimeout(() => openShop(sh), 0); return; } if (statusUi?.dataset.start) { const p = statusUi.dataset.start; delete statusUi.dataset.start; setTimeout(() => goMenuPage(p), 0); } return; } // 試作が切りかえ終わったら見せる（タイトルを一瞬見せない）
     if (!battleUi || ev.data?.type !== 'sr-battle-result') return;
     battleUi.outcome = ev.data.outcome;
-    const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done');
+    const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done', 'gone'); // 結果の画面の中にも同じボタンがあるので、左上のは隠す（2つ並んでいた。2026-12-04 自動改善）
   });
   // 演出中は歩かない。方向の入力が来たら演出を終える（その入力では歩かない）。ステータスを開いているあいだも歩かない
   startLoop((dt) => { syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });

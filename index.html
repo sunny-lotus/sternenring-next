@@ -136,6 +136,7 @@
   #battle-overlay.ready iframe { opacity: 1; } /* 試作の画面が切りかわるまで見せない（タイトルが一瞬見えないように） */
   #battle-back { position: absolute; left: 50%; transform: translateX(-50%); top: max(6px, env(safe-area-inset-top)); z-index: 2; background: rgba(27,26,34,.82); color: #f6e2a8; border: 1px solid #c9a050; border-radius: 4px; padding: 6px 14px; font: 13px sans-serif; opacity: .75; }
   #battle-overlay:not(.status) #battle-back { left: max(8px, env(safe-area-inset-left)); top: calc(max(6px, env(safe-area-inset-top)) + 34px); transform: none; font-size: 12px; padding: 4px 10px; } /* 戦闘では左上（行動順の帯に重ねない。2026-11-22） */
+  #battle-overlay:not(.status) #battle-back.gone { display: none; } /* 戦いの結果が出たら、左上の「フィールドへ戻る」は隠す（結果の中のボタンで戻る） */
   #battle-back.done { opacity: 1; font-size: 15px; padding: 8px 20px; background: rgba(60,40,20,.92); }
   @keyframes battle-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
   /* エンカウント（2026-11-22 作者「もっとかっこよく」）：白い光とゆれ → 寄って色があせる → 金の魔法陣 → 金のひび → 黒い破片が四方から → 戦闘へ */
