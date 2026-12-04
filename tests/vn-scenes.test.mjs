@@ -420,3 +420,10 @@ test('星獣の場面を絵でも一大事に：「物が割れ」でオット�
   assert.ok(m.includes("novel.classList.toggle('tense', bgm.hushed || seriousOn);"));
   assert.match(h, /#novel\.tense \.vnbg \{ filter: brightness\(\.55\)/);
 });
+
+test('星獣が現れる行：黒い影がせり出して姿が見える（figFx loom）・揺れ・少し止め', () => {
+  const l = D.lines['story.norn.5'].lines.find((x) => x.fig === 'battle/img/enemies/sr-beast.png');
+  assert.equal(l.figFx, 'loom'); assert.equal(l.fx, 'quake'); assert.ok(l.hold >= 1000);
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(h, /#novel \.vnfig\.fx-loom \{ animation: fx-loom/); assert.equal((m.match(/'fx-drop', 'fx-loom'/g) || []).length, 2, '次の動きの前に消す');
+});

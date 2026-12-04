@@ -6960,7 +6960,10 @@
               "ms": 1800
             }
           ],
-          "fig": "battle/img/enemies/sr-beast.png"
+          "fig": "battle/img/enemies/sr-beast.png",
+          "figFx": "loom",
+          "fx": "quake",
+          "hold": 1300
         },
         {
           "who": "ヴォルト",
