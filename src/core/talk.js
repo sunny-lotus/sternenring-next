@@ -66,6 +66,7 @@ export function resolveTalk(raw, o = {}) {
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）
     out.push(line);
   }
+  for (const l of out) l.text = l.text.replace(/^（仮）/, ''); // 文の頭の「（仮）」は作り手の印（データの文はそのまま）。遊ぶ人には出さない（2026-12-04 自動改善：広場の灯り・空で「（仮）露店の灯り…」と出ていた）
   return out;
 }
 
