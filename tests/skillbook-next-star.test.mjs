@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 test('魔法の木：つぎに覚える星を見せる', async () => {
   const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /if \(!sn && FIELD\) \{ var nx = SR\.ctree\.filter/);
-  assert.match(ui, /経験値あと\(\d\+\)/);
+  assert.ok(ui.includes('/経験値あと(\\d+)/.exec(w)'));
   assert.match(ui, /snNext = nx\.k < 0 \? 'いま覚えられる星' : 'つぎに覚える星'/);
   assert.doesNotMatch(ui, /if \(!sn && FIELD\)[^\n]*lo\.sel =/); // 選んだ状態は変えない
 });
