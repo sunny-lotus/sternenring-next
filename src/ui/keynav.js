@@ -25,7 +25,8 @@ export function arrowNav(box, e, list = navButtons) {
   const bs = list(box); if (!bs.length) return true;
   const i = bs.indexOf(/** @type {any} */ (document.activeElement));
   const g = i >= 0 ? spatial(bs, i, k) : -1; /* 2列などで並んでいる時は、見たままの向き（上下＝縦、左右＝同じ行）へ。向きに無ければ前後の順（2026-12-03 本棚の2列） */
-  const n = g >= 0 ? g : i < 0 ? (step > 0 ? 0 : bs.length - 1) : (i + step + bs.length) % bs.length;
+  const st = bs.findIndex((b) => b.hasAttribute?.('data-navstart')); /* 何も選んでいない時の始まり（本棚なら「つぎに読む」の本。2026-12-04） */
+  const n = g >= 0 ? g : i < 0 ? (st >= 0 ? st : step > 0 ? 0 : bs.length - 1) : (i + step + bs.length) % bs.length;
   bs[n].focus(); bs[n].scrollIntoView?.({ block: 'nearest' });
   return true;
 }

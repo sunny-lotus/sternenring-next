@@ -29,7 +29,11 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
       `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本${solvedN ? `<small class="sh-prog">${solvedN}／${totalN} 冊 読み終えた</small>` : ""}</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる（この試作の本の中だけ）。</p>'}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
-  function open() { if (field.state.message) return; box.hidden = false; draw(); }
+  function open() {
+    if (field.state.message) return; box.hidden = false; draw();
+    /* 矢印を押したとき、最初に「つぎに読む」の本（まだ・途中のいちばん上）を選ぶ。前は右上の「閉じる」から始まった（2026-12-04 自動改善） */
+    const nx = box.querySelector('.sh-list:not(.sh-mini) .sh-st.new, .sh-list:not(.sh-mini) .sh-st.mid')?.closest('button'); nx?.setAttribute('data-navstart', '');
+  }
   function close() { box.hidden = true; }
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
