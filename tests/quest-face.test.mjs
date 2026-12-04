@@ -9,8 +9,10 @@ test('目当ての相手の顔', async () => {
   const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
   const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(field.includes('x: e.x, y: e.y, id: e.id }'));
-  assert.ok(main.includes("a.kind === 'portrait' && a.npc === mq.id"));
-  assert.ok(main.includes('mainFace: mainP ? faceCrop(mainP, 26) : null'));
+  assert.ok(main.includes("a.kind === 'portrait' && a.npc === id"));
+  assert.ok(main.includes('.slice(0, 4).map((/** @type {any} */ p) => faceCrop(p, 26));'));
+  assert.ok(ui.includes('(TM && TM.mainFaces || []).filter(Boolean).map('));
+  assert.match(html, /#questBox \.qg \.qface\+\.qface\{margin-left:-10px\}/);
   assert.ok(ui.includes("if (q._map && faceH) h = h.replace('<b>目当て</b>', '<b>目当て</b>' + faceH);"));
   assert.match(html, /\n#questBox \.qg \.qface\{display:inline-block;width:26px;height:26px;border-radius:50%/);
 });

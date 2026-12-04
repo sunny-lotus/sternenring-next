@@ -1622,6 +1622,7 @@ body.field-page .rcmd[data-page="map"]{background-image:url(../assets/ui/menu/ta
 #questBox .qmap{margin:2px 0 4px 12px}#questBox .qbook,#questBox .qshelf{margin:2px 0 4px 12px}#mapBox .tm-gate{cursor:pointer}#mapBox .tm-gate:hover,#mapBox .tm-gate.focus{fill:#c26a12}
 #questBox .qe.main:has(> .qmap){position:relative;padding-right:118px}#questBox .qe.main>.qmap{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0} /* メインの「地図で見る」は札の右に（下の1段が空いて、狭い画面でサブが見えなかった。2026-12-04 自動改善） */
 #questBox .qg .qface{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:-8px;margin:0 6px 0 2px;background-repeat:no-repeat;background-color:#efe3c8;border:1px solid rgba(138,90,30,.55);box-shadow:0 1px 2px rgba(60,40,10,.25)} /* 手記：目当ての相手の顔（2026-12-04 自動改善） */
+#questBox .qg .qface+.qface{margin-left:-10px} /* 相手が何人もいる時は、顔を少し重ねて並べる */
 #questBox .qe.sub.hasthumb:not(.done):has(> .qshelf,> .qbook){padding-right:178px}#questBox .qe.sub.hasthumb:not(.done)>.qshelf,#questBox .qe.sub.hasthumb:not(.done)>.qbook{position:absolute;right:96px;top:50%;transform:translateY(-50%);margin:0} /* サブの「本棚を開く」「読む」も、絵の左に（下の段をなくす。2026-12-04 自動改善） */
 #questBox .qe.done>.qbook.qbook{margin-left:auto;flex:none}#questBox .qe.done.done{flex-wrap:nowrap}#questBox .qe.done.done h4{flex:1 1 auto;min-width:0}#questBox .qe h4 i{white-space:nowrap} /* すんだ札の「読み返す」も右へ揃える（上の札のボタンと同じ列に）。題が長くても下へ落ちず、「すんだ」の印も割れない（2026-12-04 自動改善） */
 #mapBox .tm-cell.yet image{opacity:.38;filter:saturate(.35)}#mapBox .tm-cell.yet text{opacity:.6}#mapBox .tm-big.yet .tm-bpic{background:#efe4c8}#mapBox .tm-big.yet .tm-bpic img{opacity:.4;filter:saturate(.35)} /* まだ行っていない区画は、うすく見せる（2026-11-30 サニー「いったところだけ」） */
@@ -2038,7 +2039,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p95"></script>
+<script src="js/ui.js?v=p96"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
