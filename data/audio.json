@@ -996,6 +996,72 @@
         "note": "音源の終わりを待たず、約24.646秒ごとに次の周を頭から重ねる（前の周の余韻を残す）。教材作成/manabiquest/音楽/光のアルペジオ_繰り返し方.txt"
       },
       "sha256": "0e4eeec73fe14ab263b673465c6055b1de9ef3be1d64d07de16061e13c159632"
+    },
+    {
+      "id": "bgm.scene.mystery",
+      "path": "assets/audio/bgm/scene_mystery_v01.mp3",
+      "title": "場面の曲：推理（ミステリーページ）",
+      "status": "provisional",
+      "lazy": true,
+      "gain": 0.6,
+      "sampleRateHz": 44100,
+      "channels": 2,
+      "sampleWidthBytes": 2,
+      "frames": 3175200,
+      "seconds": 72.0,
+      "loop": {
+        "mode": "whole_asset_loop",
+        "startFrame": 0,
+        "endFrameExclusive": 3175200
+      },
+      "sha256": "d8310abd1fe60ec02a82cd09def2c269e438bf37217d5aa712e9138543a48b81",
+      "sourceWavSha256": "9b9a2bfbc1a540f4852f7916ec21f6d32b87e9a34487d0e15b48832ac0dd99b3",
+      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205（audio/場面の曲と怖さの音_v01/music/mystery-loop.mp3。新規作曲、CC0素材。music-sources.json・曲の作り方とループ.txt）",
+      "note": "2026-12-05 サニー「推理の時には推理の音楽／緊迫感のある時にはシリアスな音楽／ミニゲームの時はミニゲームの音楽を」。はじめて流す時に読む（lazy）。gain は町の曲（-31dB）にそろえる値。作者の採用前（仮）"
+    },
+    {
+      "id": "bgm.scene.serious",
+      "path": "assets/audio/bgm/scene_serious_v01.mp3",
+      "title": "場面の曲：緊迫・シリアス",
+      "status": "provisional",
+      "lazy": true,
+      "gain": 0.7,
+      "sampleRateHz": 44100,
+      "channels": 2,
+      "sampleWidthBytes": 2,
+      "frames": 2646000,
+      "seconds": 60.0,
+      "loop": {
+        "mode": "whole_asset_loop",
+        "startFrame": 0,
+        "endFrameExclusive": 2646000
+      },
+      "sha256": "7a95097bf068caaca3c815af4ffa2e6d4864372eda97abeef7732986d72a9dab",
+      "sourceWavSha256": "f143b15f4531b6a417f3f081643af43b616033f3ccdacbfe89624a3150a7cb80",
+      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205（audio/場面の曲と怖さの音_v01/music/serious-loop.mp3。新規作曲、CC0素材。music-sources.json・曲の作り方とループ.txt）",
+      "note": "2026-12-05 サニー「推理の時には推理の音楽／緊迫感のある時にはシリアスな音楽／ミニゲームの時はミニゲームの音楽を」。はじめて流す時に読む（lazy）。gain は町の曲（-31dB）にそろえる値。作者の採用前（仮）"
+    },
+    {
+      "id": "bgm.scene.mini",
+      "path": "assets/audio/bgm/scene_mini_v01.mp3",
+      "title": "場面の曲：ミニゲーム（屋台・串焼き・荷分け）",
+      "status": "provisional",
+      "lazy": true,
+      "gain": 0.75,
+      "sampleRateHz": 44100,
+      "channels": 2,
+      "sampleWidthBytes": 2,
+      "frames": 2116800,
+      "seconds": 48.0,
+      "loop": {
+        "mode": "whole_asset_loop",
+        "startFrame": 0,
+        "endFrameExclusive": 2116800
+      },
+      "sha256": "fb14912b9d9b0d401b03f520384efc6601cd6870ca3dced413c0c21b6b90d523",
+      "sourceWavSha256": "9c3075e3bf9aea2680f4bd0d7f06f2b3a02d9c1afc71d6dccb05946b8ad4769e",
+      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205（audio/場面の曲と怖さの音_v01/music/mini-loop.mp3。新規作曲、CC0素材。music-sources.json・曲の作り方とループ.txt）",
+      "note": "2026-12-05 サニー「推理の時には推理の音楽／緊迫感のある時にはシリアスな音楽／ミニゲームの時はミニゲームの音楽を」。はじめて流す時に読む（lazy）。gain は町の曲（-31dB）にそろえる値。作者の採用前（仮）"
     }
   ],
   "bgmByMap": {
@@ -1239,9 +1305,9 @@
   },
   "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋",
   "bgmByScene": {
-    "mystery": null,
-    "serious": null,
-    "mini": null
+    "mystery": "bgm.scene.mystery",
+    "serious": "bgm.scene.serious",
+    "mini": "bgm.scene.mini"
   },
   "bgmBySceneNote": "場面の曲（2026-12-05 サニー「推理の時には推理の音楽・緊迫感のある時にはシリアスな音楽・ミニゲームの時はミニゲームの音楽を」）。mystery＝ミステリーページを開いている間、serious＝会話の music: hush の行から会話の終わりまで（曲があれば消す代わりにこれ）、mini＝屋台・串焼き屋・荷分け。曲は音楽室に依頼中（依頼_場面の曲_推理・緊迫・ミニゲーム_音楽室.md）。届いたら bgm に足して、ここに id を書く。null の間はマップの曲のまま"
 }

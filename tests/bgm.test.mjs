@@ -142,3 +142,20 @@ test('屋台：開いた時に屋台の音を読み、開いている間は焼�
   const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   assert.ok(y.includes("(sound)?.preload?.('sfx.mini.')")); assert.ok(y.includes("makeSizzle(sound, () => 'sfx.mini.grill.loop')")); assert.ok(y.includes('sizzle(false); }'));
 });
+
+test('場面の曲（音楽室 2026-12-05）：推理・緊迫・ミニゲームの3曲が台帳にあり、はじめて流す時に読む（始めの読み込みを重くしない）。大きさは町の曲にそろえる', async () => {
+  const { createHash } = await import('node:crypto');
+  const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  for (const k of ['mystery', 'serious', 'mini']) {
+    const t = L.bgm.find((b) => b.id === L.bgmByScene[k]);
+    assert.ok(t && t.lazy === true && t.gain > 0 && t.gain < 1, k);
+    const f = new URL('../' + t.path, import.meta.url); assert.ok(existsSync(f), t.path);
+    assert.equal(createHash('sha256').update(readFileSync(f)).digest('hex'), t.sha256, t.path);
+  }
+  const b = readFileSync(new URL('../src/audio/bgm.js', import.meta.url), 'utf8');
+  assert.ok(b.includes('tracks.filter((t) => !t.lazy).map(loadTrack)'), '始めは lazy でない曲だけ読む');
+  assert.ok(b.includes('ready.then(() => loadGate).then(() => loadTrack(t))'), '曲が「なし」の間は読まない');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("seriousOn ? '' /* 緊迫の曲の間は町の音を消す"), '緊迫の曲の間は町のざわめきを消す');
+  assert.ok(L.bgm[0].id === 'bgm.town.celtic.v30', '最初の曲（AudioContext の周波数を決める）は町の曲のまま');
+});

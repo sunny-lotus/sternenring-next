@@ -53,7 +53,7 @@ export function ambienceOf(mapId, kind, byMap = {}) {
 
 /**
  * ブラウザで曲を流す部品。音が使えない端末・読込失敗でも、ゲームは無音で進む。
- * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number }[], ambience?: Record<string, { loop: string, gain?: number, fadeIn?: number }> }} ledger data/audio.json
+ * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number, lazy?: boolean, gain?: number }[], ambience?: Record<string, { loop: string, gain?: number, fadeIn?: number }> }} ledger data/audio.json
  * @param {{ level?: string, ambLevel?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・ambLevel：始めの環境音の音量・after：これが済んでから曲を読む
  */
 export function createBgm(ledger, opts = {}) {
@@ -128,7 +128,8 @@ export function createBgm(ledger, opts = {}) {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true; // loopStart=loopEnd=0：バッファ全体 [0, length) をくり返す
-    src.connect(master);
+    if (typeof spec?.gain === 'number' && spec.gain !== 1) { const g = ctx.createGain(); g.gain.value = spec.gain; src.connect(g); g.connect(master); } /* 曲ごとの大きさ（台帳の gain。場面の曲を町の曲の大きさにそろえる） */
+    else src.connect(master);
     src.start(0, 0);
     live = { id: current, src, startedAt: ctx.currentTime };
     starts++;
@@ -166,18 +167,22 @@ export function createBgm(ledger, opts = {}) {
   /* 曲が「なし」のあいだは、曲（町の曲は約1.4MB）を読まない。大きさを上げたときに読みはじめる（2026-12-01 サニー「読み込みがいろいろ遅い」「夜は音消してくれ」：音を消して遊ぶときに通信を使わない） */
   /** @type {(() => void) | null} */ let wakeLoad = null;
   const loadGate = level === 'off' ? new Promise((r) => { wakeLoad = () => r(undefined); }) : null;
+  /** 曲を1つ読む（読み終えたら buffers に入る） @param {{ id: string, path: string }} t */
+  const loadTrack = async (/** @type {any} */ t) => {
+    if (!ctx) return;
+    const r = await fetch(t.path, { cache: 'no-cache' });
+    if (!r.ok) throw Error(`${t.path} を読めません (${r.status})`);
+    const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+    buffers[t.id] = buf;
+    checks[t.id] = checkBuffer(buf, t);
+  };
+  /** @type {Record<string, Promise<void>>} 場面の曲（lazy）を読んでいるところ */ const lazyLoads = {};
   const ready = (async () => {
     if (!ctx) return;
     try {
       if (opts.after) await opts.after;
       if (loadGate) await loadGate; // 曲（大きいファイル）は、最初の絵が出てから読む（2026-11-23 作者「公開サイトの読み込みを早くする方法」）
-      await Promise.all(tracks.map(async (t) => {
-        const r = await fetch(t.path, { cache: 'no-cache' });
-        if (!r.ok) throw Error(`${t.path} を読めません (${r.status})`);
-        const buf = await ctx.decodeAudioData(await r.arrayBuffer());
-        buffers[t.id] = buf;
-        checks[t.id] = checkBuffer(buf, t);
-      }));
+      await Promise.all(tracks.filter((t) => !t.lazy).map(loadTrack)); /* lazy（場面の曲）は、はじめて流す時に読む */
       tryStart();
     } catch (e) { error = /** @type {Error} */ (e).message; }
   })();
@@ -200,6 +205,10 @@ export function createBgm(ledger, opts = {}) {
       if (id === current) return;
       current = id;
       if (!id || (live && live.id !== id)) halt();
+      const t = id ? /** @type {any} */ (tracks.find((x) => x.id === id)) : null;
+      if (t?.lazy && !buffers[id] && !lazyLoads[id]) { /* 場面の曲は、はじめて流す時に読む（2026-12-05。始めの読み込みを重くしない）。曲が「なし」の間は、上げるまで待つ */
+        lazyLoads[id] = ready.then(() => loadGate).then(() => loadTrack(t)).then(tryStart, (e) => { error = /** @type {Error} */ (e).message; });
+      }
       tryStart();
     },
     /** 環境音：名前（'town'・'forest'。true は 'town'）で流す、'' か false で 1.5秒かけて消す。intro：4秒かけて大きくする（プロローグの最後の行）。同じなら何もしない
