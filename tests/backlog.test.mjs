@@ -21,3 +21,12 @@ test('会話の記録：知らせ（note）は印を付けて残し、同じ知�
   pushLine(L, { text: '手帳に書きこんだ：仕立て仕事の女性の話', key: '3:note0', note: true });
   assert.equal(L.length, 2); assert.equal(L[1].note, true); assert.equal(L[0].note, undefined);
 });
+
+test('会話の記録：同じ人が続けて話した行は bl-cont（名前を出さない）。知らせをはさんだら名前をもう一度出す', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/ui/backlog.js', import.meta.url), 'utf8');
+  assert.match(src, /lines\[i - 1\]\.who === l\.who \? ' class="bl-cont"'/);
+  assert.match(src, /!lines\[i - 1\]\.note/);
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /#backlog \.bl-list li\.bl-cont > b \{ display: none; \}/);
+});
