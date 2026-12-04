@@ -23,7 +23,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     /* ミニゲーム帳（2026-12-01 サニー「ミニゲーム帳でもできるように」）：遊んだことのあるミニゲームを、いつでも。いちばんの記録つき */
     const mg = minis().filter((m) => m.ready);
     const mini = mg.length ? `<ul class="sh-list sh-mini">${mg.map((m) => `<li><button type="button" data-mini="${esc(m.id)}"${m.thumb ? ' class="sh-has"' : ''}>${m.thumb ? `<img class="sh-thumb" src="${esc(m.thumb)}" alt="">` : ''}<span class="sh-txt"><b>${esc(m.title)}</b><small>${m.note && !m.best ? esc(m.note) : m.best ? `いちばんの記録 ${m.best} 点${m.rank ? `<em class="sh-rank r${m.tier || 1}">${esc(m.rank)}</em><i class="sh-pips" aria-hidden="true">${[1, 2, 3].map((n) => `<i class="${n <= (m.tier || 1) ? 'on' : ''}"></i>`).join('')}</i>` : ''}` : 'まだ記録なし'}</small></span></button></li>`).join('')}</ul>` : '';
-    const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li><b>${esc(String(b.skill.name).replace(/（仮）$/, ''))}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
+    const skills = books.filter((b) => bookState(b, F).learned).map((b) => `<li>${b.scene?.image ? `<img class="sh-skthumb" src="${esc(b.scene.image)}" alt="" loading="lazy">` : '' /* どの本で覚えた心得か、本の場面の絵で分かる（2026-12-05 自動改善） */}<b>${esc(String(b.skill.name).replace(/（仮）$/, ''))}</b><small>${esc(b.skill.learning)}</small></li>`).join('');
     const shown = cases.filter((c) => !c.story), totalN = shown.length + books.length; /* 謎解きの本の進み（読み終えた短編＋解けた本）。0 冊の間は出さない（はじめは情報を少なく。2026-12-04） */
     const solvedN = shown.filter((c) => caseState(c, F).closed).length + books.filter((b) => bookState(b, F).solved).length;
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
