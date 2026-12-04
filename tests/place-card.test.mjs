@@ -28,3 +28,10 @@ test('幕開け・表紙・序章のあいだは、札を待たせる', async ()
   assert.ok(main.includes("const stageBusy = () => document.body.classList.contains('intro') || document.body.classList.contains('cover') || !$('prologue').hidden || !!field.state.message;"));
   assert.ok(main.includes('if (!stageBusy()) { play(); return; }'));
 });
+
+test('札は町の名前を大きく、場所を下に小さく', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(main.includes("el.innerHTML = `<b>${esc(town)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;"));
+  assert.match(html, /#place-card small \{ display: block; font-size: \.5em;/);
+});
