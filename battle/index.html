@@ -1290,6 +1290,8 @@ svg.coin.cbig{width:18px;height:18px}
 #devMenu .dvcn b{color:#f6e2a8;font-size:12px}
 .rpg-info .money{justify-content:flex-end;flex-wrap:wrap}
 .rpg-info .money b{font-size:14px}
+.rpg-info .here{gap:10px}.rpg-info .here span{flex:none}.rpg-info .here b{font-size:14px;text-align:right;line-height:1.35} /* メニューの「いる所」（2026-12-04 自動改善） */
+@media (max-height:480px){.rpg-info .here{display:none}} /* スマホ横は右の列がもう下へ続くので、いる所は出さない（左上に地名がある） */
 #battle.hd #panel .sk>b.nlong{font-size:max(calc(var(--u)*1.1),12px)!important;letter-spacing:0}#battle.hd #panel .sk>b.nlong.xl{font-size:max(calc(var(--u)*.95),10.5px)!important;letter-spacing:-.04em}#battle.hd #panel .sk>b{padding-right:2.4em!important}#battle.hd #panel .sk>.c{font-size:max(calc(var(--u)*.9),11px)!important}
 #battle.hd #panel .sk .sktags>.c.inrow{position:static!important;margin-left:auto!important;transform:none!important;background:none!important;box-shadow:none!important;border:none!important;width:auto!important;padding:0 2px!important;display:inline-flex!important;align-items:center}#battle.hd #panel .sk>b.nlong.xl{padding-right:0!important}
 .money.mnum{display:inline-flex;align-items:baseline;gap:0;font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -2035,7 +2037,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p93"></script>
+<script src="js/ui.js?v=p94"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>

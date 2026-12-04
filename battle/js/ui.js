@@ -618,7 +618,8 @@
         '<div class="rps"><span class="hp">HP <b>' + Math.round(u.maxHp) + '</b></span><span class="k">ブレイクゲージ <b>' + Math.round(u.maxK) + '</b></span><span class="m">MP <b>' + Math.round(u.maxMp) + '</b></span></div></div>';
     }).join('');
     var G = SR.growth, info = $('menuInfo');
-    if (info) info.innerHTML = '<div><span>お金</span><b>' + SR.moneyHTML(G.gold()) + '</b></div>' + (FIELD ? '' : '<div><span>時期</span><b>' + SR.eraName[G.era()] + '</b></div>');
+    var hereT = ''; if (FIELD) try { hereT = (parent.document.getElementById('map-title') || {}).textContent || ''; } catch (e) { hereT = ''; } /* メニューにも、いまいる所（フィールドの左上の地名と同じ。2026-12-04 自動改善） */
+    if (info) info.innerHTML = (hereT ? '<div class="here"><span>いる所</span><b>' + hereT.replace(/[&<>]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]; }) + '</b></div>' : '') + '<div><span>お金</span><b>' + SR.moneyHTML(G.gold()) + '</b></div>' + (FIELD ? '' : '<div><span>時期</span><b>' + SR.eraName[G.era()] + '</b></div>');
   }
   // ステータス：今の育ち・装備で戦いを始めたときの数字を見せる
   function drawStatus() {
