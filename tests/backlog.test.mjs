@@ -42,3 +42,13 @@ test('会話の記録：仲間の言葉は party の印を持ち、名前を藍�
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /#backlog \.bl-list b\.party \{ color: #3a5f8a; \}/);
 });
+
+test('会話の記録：仲間の名前の横に小さな顔（2026-12-04）', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/ui/backlog.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const { PARTY_FACE } = await import('../src/ui/backlog.js');
+  assert.equal(PARTY_FACE['ナハト'], 'nacht');
+  assert.ok(src.includes('<img class="bl-face" src="battle/img/${PARTY_FACE[l.who]}_face.jpg?v=6" alt="">'));
+  assert.match(html, /#backlog \.bl-list \.bl-face \{ width: 18px; height: 18px; border-radius: 50%;/);
+});
