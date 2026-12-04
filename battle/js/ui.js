@@ -381,7 +381,7 @@
       var b = document.createElement('button');
       b.className = 'btn choice' + (pick[key] === k ? ' sel' : '');
       b.setAttribute('data-nav', '');
-      b.innerHTML = '<b>' + list[k].name + '</b><span class="small">' + (key === 'kit' ? kitNote(k) : (list[k].era ? '【' + ['', '序盤', '中盤', '終盤'][list[k].era] + '】' : '') + (FIELD && list[k].fnote || list[k].note)) + '</span>';
+      b.innerHTML = '<b>' + (FIELD && list[k].fname || list[k].name) + '</b><span class="small">' + (key === 'kit' ? kitNote(k) : (list[k].era ? '【' + ['', '序盤', '中盤', '終盤'][list[k].era] + '】' : '') + (FIELD && list[k].fnote || list[k].note)) + '</span>';
       if (key === 'enc') {
         var e = list[k], t0 = e.party && SR.enemyTypes[e.party[0]], img = e.img || (e.imgs && e.imgs[0]) || (e.config && e.config.img) || (t0 && t0.img);
         var d = DIFF[k] || 0, pips = '', best = 0, rl = SR.recLv && SR.recLv[k];
@@ -872,7 +872,7 @@
     $('title').classList.add('hidden'); $('battle').classList.remove('hidden');
     $('log').innerHTML = ''; lastCmds = null; prevBar = {};
     var coloTag = colo ? 'コロシアム「' + SR.COLO[colo.key].name + '」' + (colo.round + 1) + '戦目・敵Lv' + coLv + '　' : '';
-    logLine(coloTag + SR.encounters[encKey].name + '／' + SR.tunes[pick.tune].name, 's');
+    logLine(coloTag + SR.encounters[encKey].name + '／' + (FIELD && SR.tunes[pick.tune].fname || SR.tunes[pick.tune].name), 's');
     SR.sound.playBgm(B.isBoss || SR.encounters[encKey].bgm === 'boss' ? 'boss' : 'normal');
     st.mode = 'intro'; st.actor = null; draw();
     var io = $('intro'), en = (colo ? (colo.round + 1) + '戦目　' : '') + SR.encounters[encKey].name;
