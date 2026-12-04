@@ -23,14 +23,14 @@ function walkTo(field, input, d, tx, ty) {
 
 // 2026-11-22 景観案で、始まりと宿の入口を見開き「銀鹿亭前の通り」(norn-inn-street) へ移した。歩きの基本の確かめは広い広場で行う
 const PLAZA = { map: 'norn-plaza', spawn: 'default' };
-const STREET_TO_DOOR = [['up', 2]]; // (8,6)→(8,5)→宿の入口(8,4)
+const STREET_TO_DOOR = [['up', 2]]; // (20,6)→(20,5)→宿の入口(20,4)（2026-12-05 銀鹿亭を通りのまん中へ）
 const walk = (f, i, route) => { for (const [dir, n] of route) tap(f, i, dir, n); };
 
-test('開始位置：銀鹿亭前の通り(8,6)で下向き（宿から出て通りへ向かう）、ヴォルトは後ろ(8,5)', () => {
+test('開始位置：銀鹿亭前の通り(20,6)で下向き（宿から出て通りへ向かう）、ヴォルトは後ろ(8,5)', () => {
   const { field } = makeField();
   assert.equal(field.state.mapId, 'norn-inn-street');
-  assert.deepEqual(pos(field), { x: 8, y: 6, dir: 'down' });
-  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y], [8, 5]);
+  assert.deepEqual(pos(field), { x: 20, y: 6, dir: 'down' });
+  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y], [20, 5]);
 });
 
 test('1歩＝1マス、歩く途中は補間される', () => {
@@ -137,12 +137,12 @@ test('銀鹿亭前の通り → 銀鹿亭一階：宿の入口で転送、上向
   assert.equal(field.state.transfers, 1);
 });
 
-test('銀鹿亭一階 → 銀鹿亭前の通り：出入口で転送、下向きで(8,5)、ヴォルトは中と同じ並びで真後ろ(8,4)（2026-11-23 作者「同じ並び、同じ向きでそのまま」）', () => {
+test('銀鹿亭一階 → 銀鹿亭前の通り：出入口で転送、下向きで(20,5)、ヴォルトは中と同じ並びで真後ろ(20,4)（2026-11-23 作者「同じ並び、同じ向きでそのまま」）', () => {
   const { field, input } = makeField({ map: 'silver-deer-1f', spawn: 'default' });
   tap(field, input, 'down', 2); // (10,11)→(10,12)→扉(10,13)
   assert.equal(field.state.mapId, 'norn-inn-street');
-  assert.deepEqual(pos(field), { x: 8, y: 5, dir: 'down' });
-  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y, field.state.actors[1].dir], [8, 4, 'down']);
+  assert.deepEqual(pos(field), { x: 20, y: 5, dir: 'down' });
+  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y, field.state.actors[1].dir], [20, 4, 'down']);
 });
 
 test('往復ループしない：扉へ向かうキーを押し続けても転送は1回だけ', () => {
@@ -174,7 +174,7 @@ test('2往復：銀鹿亭前 → 一階 → 銀鹿亭前 → 一階 → 銀鹿�
     assert.equal(field.state.mapId, 'silver-deer-1f');
     tap(field, input, 'down', 2); // 着く所は入口から1マス奥（2026-11-23）なので、出るまで2歩
     assert.equal(field.state.mapId, 'norn-inn-street');
-    assert.deepEqual(pos(field), { x: 8, y: 5, dir: 'down' });
+    assert.deepEqual(pos(field), { x: 20, y: 5, dir: 'down' });
   }
   assert.equal(field.state.transfers, 4);
   assert.deepEqual(field.state.transferLog.map((l) => l.to), ['silver-deer-1f', 'norn-inn-street', 'silver-deer-1f', 'norn-inn-street']);
@@ -416,8 +416,8 @@ test('ランダムの戦闘：街道の上では起きず、街道の外では�
 });
 
 test('広い出入口（3マス）：出たのと同じ列に着く（銀鹿亭前の東のいちばん下 → 中央広場の左下の出入口のいちばん下。2026-11-25 STORY-NORN-MAP で広場をつなぎかえた）', () => {
-  const { field, input, d } = makeField(); // 銀鹿亭前 (8,6)
-  tap(field, input, 'down', 2); tap(field, input, 'right', 34); // (42,8)（2026-11-23 家を大きくして通りを44マスに）
+  const { field, input, d } = makeField(); // 銀鹿亭前 (20,6)
+  tap(field, input, 'down', 2); tap(field, input, 'right', 22); // (42,8)（2026-12-05 銀鹿亭を通りのまん中 x=20 へ）（2026-11-23 家を大きくして通りを44マスに）
   assert.deepEqual(pos(field), { x: 42, y: 8, dir: 'right' });
   input.press('right'); input.release('right'); run(field, input, field.stepMs + 20); // 東の出入口の下の段 (43,8)
   assert.deepEqual(field.view().effect.at, { x: 43, y: 8 }, '踏んだマス');

@@ -41,7 +41,7 @@
         "map": "norn-inn-street",
         "exit": "house-01",
         "arrive": {
-          "x": 17,
+          "x": 5,
           "y": 5,
           "dir": "down"
         }

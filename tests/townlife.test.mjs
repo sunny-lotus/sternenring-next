@@ -13,7 +13,7 @@ test('町の人：立っているマスは通れない。向かいあって調�
   const d = loadAll(), record = createRecord();
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
   const input = new InputState({ buffer: d.world.inputBuffer });
-  tap(field, input, 'right', 21); tap(field, input, 'down', 8); // 銀鹿亭前の通り (8,6) → (29,14)
+  tap(field, input, 'right', 9); tap(field, input, 'down', 8); // 銀鹿亭前の通り (20,6) → (29,14)（2026-12-05 銀鹿亭を通りのまん中へ）
   assert.deepEqual(pos(field), { x: 29, y: 14, dir: 'down' });
   tap(field, input, 'right'); // (30,14) に年寄りが立っている
   assert.deepEqual(pos(field), { x: 29, y: 14, dir: 'right' }, '町の人のマスへは進めない（向きだけ変わる）');
