@@ -28,7 +28,7 @@ export function createYatai({ onDone, sound }) {
     const cueC = (/** @type {string} */ k) => (cue === k ? ' cue' : '');
     const seats = S.seats.map((oi, i) => {
       const o = S.orders[oi], ok = matches(S, i);
-      return `<button type="button" class="yt-cust${ok ? ' ok' : ''}${i === 0 ? cueC('seat') : ''}" data-seat="${i}" aria-label="${esc(orderText(o))}のお客さんに渡す"><img class="yt-face" src="${IMG}${CUSTOMERS[oi % CUSTOMERS.length]}.webp" alt=""><span class="yt-bubble">${oi === 0 ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<span class="yt-want">${o.map((x) => stick(x.meat, x.flavor)).join('')}</span><b>${esc(orderText(o))}</b></span>${ok ? '<span class="yt-give">エルゼに渡す</span>' : ''}</button>`;
+      return `<button type="button" class="yt-cust${ok ? ' ok' : ''}${i === 0 ? cueC('seat') : ''}" data-seat="${i}" aria-label="${esc(orderText(o))}のお客さんに渡す"><img class="yt-face" src="${IMG}${CUSTOMERS[oi % CUSTOMERS.length]}.webp" alt=""><span class="yt-bubble">${oi === 0 ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<span class="yt-want">${o.map((x) => `<span class="yt-wi ${x.flavor}">${stick(x.meat, x.flavor)}<i>${MEAT_NAME[x.meat]}</i></span>`).join('')}</span><b>${esc(orderText(o))}</b></span>${ok ? '<span class="yt-give">エルゼに渡す</span>' : ''}</button>`;
     }).join('');
     const bins = MEATS.map((m) => `<button type="button" class="yt-bin ${m}${cueC(m)}${grown === m ? ' grew' : ''}" data-y="${m}"${S.stock[m] ? '' : ' aria-disabled="true"'}><span class="yt-sticks">${[...Array(STOCK_MAX)].map((_, k) => (k < S.stock[m] ? stick(m, null) : '<span class="yt-stick empty"></span>')).join('')}</span><b>${MEAT_NAME[m]}を取る</b><small>${S.stock[m]}本</small></button>`).join('');
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel ? ' sel' : ''}" data-sk="${i}" aria-label="${MEAT_NAME[k.meat]}の${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串">${stick(k.meat, k.flavor)}<em${k.flavor ? '' : ' class="none"'}>${MEAT_NAME[k.meat]}・${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}</em></button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
@@ -39,7 +39,7 @@ export function createYatai({ onDone, sound }) {
       <section class="yt-page right${ended ? ' over' : ''}">
         <div class="yt-grill"><div class="yt-bins">${bins}</div><div class="yt-refill" aria-hidden="true"><i style="width:${Math.round(refillRate(S) * 100)}%"></i></div></div>
         <div class="yt-hand${shake ? ' shake' : ''}" aria-label="手元">${hand}</div>
-        <div class="yt-count">手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>
+        ${c.total ? `<div class="yt-count">手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>` : ''}
         <div class="yt-row">
           <button type="button" data-y="sauce" class="yt-btn flav sauce${cueC('sauce')}"><i class="chip sauce" aria-hidden="true"></i>タレ</button>
           <button type="button" data-y="salt" class="yt-btn flav salt${cueC('salt')}"><i class="chip salt" aria-hidden="true"></i>塩</button>
