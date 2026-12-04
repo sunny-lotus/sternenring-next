@@ -619,6 +619,7 @@
     }).join('');
     var G = SR.growth, info = $('menuInfo');
     var hereT = ''; if (FIELD) try { hereT = (parent.document.getElementById('map-title') || {}).textContent || ''; } catch (e) { hereT = ''; } /* メニューにも、いまいる所（フィールドの左上の地名と同じ。2026-12-04 自動改善） */
+    var mHere = document.getElementById('mHere'); if (mHere) { mHere.textContent = hereT.indexOf('・') > 0 ? hereT.slice(hereT.indexOf('・') + 1) : hereT; mHere.hidden = !hereT; } /* 低い画面（スマホ横）は右の列の「いる所」を出さないので、上の帯に短く（町の名前は外す。2026-12-04 自動改善：指で遊ぶ時は左上の地名も出ないので、どこにいるかが見えなかった） */
     if (info) info.innerHTML = (hereT ? '<div class="here"><span>いる所</span><b>' + hereT.replace(/[&<>]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]; }) + '</b></div>' : '') + '<div><span>お金</span><b>' + SR.moneyHTML(G.gold()) + '</b></div>' + (FIELD ? '' : '<div><span>時期</span><b>' + SR.eraName[G.era()] + '</b></div>');
   }
   // ステータス：今の育ち・装備で戦いを始めたときの数字を見せる

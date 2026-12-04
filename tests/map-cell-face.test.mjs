@@ -9,5 +9,5 @@ test('全体図の升に相手の顔', async () => {
   assert.ok(ui.includes("((T.pins || {})[c.id] || []).filter(function (pn) { if (!pn.main || !pn.face || fSeen[pn.face.src]) return false;"));
   assert.ok(ui.includes('.slice(0, 3).map(function (pn) { return pn.face; });'));
   assert.ok(ui.includes('<g class="tm-face"><clipPath id='));
-  assert.ok(html.includes('js/ui.js?v=p98'));
+  assert.match(html, /js\/ui\.js\?v=p\d+/); // 版の番号はそのあとも上がる
 });

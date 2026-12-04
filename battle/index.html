@@ -1292,6 +1292,7 @@ svg.coin.cbig{width:18px;height:18px}
 .rpg-info .money b{font-size:14px}
 .rpg-info .here{gap:10px}.rpg-info .here span{flex:none}.rpg-info .here b{font-size:14px;text-align:right;line-height:1.35} /* メニューの「いる所」（2026-12-04 自動改善） */
 @media (max-height:480px){.rpg-info .here{display:none}} /* スマホ横は右の列がもう下へ続くので、いる所は出さない（左上に地名がある） */
+#pg-menu .mhead .mhere{display:none}@media (max-height:480px){#pg-menu .mhead .mhere:not([hidden]){display:block;flex:0 1 auto;min-width:0;max-width:30vw;margin:0 62px 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;letter-spacing:.02em;color:#e8d6a8;padding:2px 8px;border:1px solid rgba(201,163,74,.55);border-radius:999px;background:rgba(20,12,6,.35)}} @media (max-height:400px){#pg-menu .mhead .mhere:not([hidden]){margin-right:46px}} /* 低い画面のメニュー：上の帯の右に、いまいる所（右上のライオンのボタンの分だけ空ける。.fm-go と同じ。題の横は「閉じる」まで狭く、長い地名で重なった。2026-12-04 自動改善） */
 #battle.hd #panel .sk>b.nlong{font-size:max(calc(var(--u)*1.1),12px)!important;letter-spacing:0}#battle.hd #panel .sk>b.nlong.xl{font-size:max(calc(var(--u)*.95),10.5px)!important;letter-spacing:-.04em}#battle.hd #panel .sk>b{padding-right:2.4em!important}#battle.hd #panel .sk>.c{font-size:max(calc(var(--u)*.9),11px)!important}
 #battle.hd #panel .sk .sktags>.c.inrow{position:static!important;margin-left:auto!important;transform:none!important;background:none!important;box-shadow:none!important;border:none!important;width:auto!important;padding:0 2px!important;display:inline-flex!important;align-items:center}#battle.hd #panel .sk>b.nlong.xl{padding-right:0!important}
 .money.mnum{display:inline-flex;align-items:baseline;gap:0;font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -1889,7 +1890,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
   </div>
 
   <div class="mpage" id="pg-menu">
-    <div class="mhead"><button class="btn mback" data-nav data-back data-page="home">戻る</button><h2>メニュー</h2></div>
+    <div class="mhead"><button class="btn mback" data-nav data-back data-page="home">戻る</button><h2>メニュー</h2><small class="mhere" id="mHere" hidden></small></div>
     <div class="mbody">
     <div class="rpgm">
       <div class="rpg-party" id="menuParty"></div>
@@ -2040,7 +2041,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=4455121"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=p98"></script>
+<script src="js/ui.js?v=p99"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=4455121"></script>
 </body>
