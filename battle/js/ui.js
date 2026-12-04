@@ -738,6 +738,9 @@
       var qx = p.x + CW - 26, icons = '';
       if (m.main) { icons += quill(qx - (m.main > 1 ? 10 : 0), p.y + 4, true, m.main); qx -= (m.main > 1 ? 44 : 30); }
       if (m.sub) icons += quill(qx - (m.sub > 1 ? 10 : 0), p.y + 4, false, m.sub);
+      /* 全体図でも、メインの羽根ペンの左に相手の顔の丸（地図の升を開かなくても、誰に会うか分かる。2026-12-04 自動改善） */
+      var fSeen = {}, cFaces = ((T.pins || {})[c.id] || []).filter(function (pn) { if (!pn.main || !pn.face || fSeen[pn.face.src]) return false; fSeen[pn.face.src] = 1; return true; }).slice(0, 3).map(function (pn) { return pn.face; });
+      if (cFaces.length) { var fR = m.sub ? qx - (m.sub > 1 ? 10 : 0) - 4 : qx + 26; cFaces.forEach(function (fc, i) { var cx = fR - 11 - (cFaces.length - 1 - i) * 16, cy = p.y + 15, fid = 'tmf-' + c.id + '-' + i; icons += '<g class="tm-face"><clipPath id="' + fid + '"><circle cx="' + cx + '" cy="' + cy + '" r="11"/></clipPath><circle cx="' + cx + '" cy="' + cy + '" r="11" fill="#efe3c8"/><image href="../' + esc(fc.src) + '" x="' + (cx - 11 + fc.pos[0]) + '" y="' + (cy - 11 + fc.pos[1]) + '" width="' + fc.size[0] + '" height="' + fc.size[1] + '" preserveAspectRatio="none" clip-path="url(#' + fid + ')"/><circle cx="' + cx + '" cy="' + cy + '" r="11" fill="none" stroke="#c9a34a" stroke-width="1.5"/></g>'; }); }
       /* 店のある区画に、左上の小さな「店」の札（2026-11-30 自動改善：大きい絵を開かなくても、店のある所が分かる） */
       var nShop = ((T.shops || {})[c.id] || []).length;
       if (nShop) icons += '<g class="tm-shopmark"><rect x="' + (p.x + 5) + '" y="' + (p.y + 5) + '" width="' + (nShop > 1 ? 34 : 22) + '" height="20" rx="4" fill="#7a4a22" stroke="#e8c27a" stroke-width="1.5"/><text x="' + (p.x + 16) + '" y="' + (p.y + 20) + '" font-size="13" font-weight="700" text-anchor="middle" fill="#fff6e0">店</text>' + (nShop > 1 ? '<text x="' + (p.x + 31) + '" y="' + (p.y + 20) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#fff6e0">' + nShop + '</text>' : '') + '</g>';
