@@ -245,7 +245,7 @@
       h += '</div></div>';
     } else {
       var L0 = SR.loadout, mine0 = (lo.set && lo.set[id]) || [], cap0 = L0.cap(), used0 = L0.used(mine0);
-      var pickP = lo.pick && SR.passives[lo.pick] && SR.pasOwner(lo.pick, id) ? lo.pick : null;
+      var pickP = lo.pick && SR.passives[lo.pick] && SR.pasOwner(lo.pick, id) ? lo.pick : (FIELD ? mine0.filter(function (s) { return SR.passives[s]; })[0] || null : null); /* まだ札を選んでいない時は、いま付けている最初のパッシブの説明を出しておく（右の紙が空のままにならない。2026-12-04 自動改善） */
       h += '<div class="bk-left"><div class="bk-full"><div class="row"><span class="small">コスト <b>' + used0 + '</b>/' + cap0 + (cap0 > 0 && cap0 <= 20 ? '<span class="pcpips" aria-hidden="true">' + Array.apply(null, Array(cap0)).map(function (_, i) { return '<i' + (i < used0 ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' : '') /* 数だけでなく、粒の数で「あとどれだけ付けられるか」を見せる（2026-12-04） */ + (TRY ? '（序盤' + SR.passiveCap[1] + '・中盤' + SR.passiveCap[2] + '・終盤' + SR.passiveCap[3] + '）' : '') + '</span>' + /* 先の時期の上限は、遊ぶ人には出さない（序盤は情報を少なく。2026-11-30） */
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s, i) { return [mine0.indexOf(s) >= 0 || G.hasP(id, s) ? 0 : 1, i, s]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }) /* 覚えている札（付けている・付けられる）を上、まだ覚えていない札を下に。付け外しで札が動かないよう、覚えている札どうしは元の順（2026-12-04） */.map(function (s) {

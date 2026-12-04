@@ -10,3 +10,8 @@ test('パッシブの札：コストは金の粒（8より大きい時だけ数�
   const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.match(html, /\.pcpips\.nodep\{margin:0 0 0 6px;gap:3px\}/);
 });
+
+test('パッシブの頁：札を選ぶ前は、付けている最初のパッシブの説明を出す（フィールドだけ）', async () => {
+  const ui = await readFile(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /SR\.pasOwner\(lo\.pick, id\) \? lo\.pick : \(FIELD \? mine0\.filter\(function \(s\) \{ return SR\.passives\[s\]; \}\)\[0\] \|\| null : null\)/);
+});
