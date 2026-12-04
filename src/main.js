@@ -109,9 +109,9 @@ async function boot() {
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
     const cur = regionOf(here), reg = REGIONS.find((r) => r.id === want) || cur || REGIONS[0], L = regionLayout(reg);
     /* pins：羽根ペンの場所（区画の中の割合）。建物の中の相手は、その建物の入口に出す（地図の大きい絵に置く。2026-11-30 自動改善） */
-    const pins = /** @type {Record<string, {u:number, v:number, main:boolean}[]>} */ ({});
+    const pins = /** @type {Record<string, {u:number, v:number, main:boolean, face?:any}[]>} */ ({});
     for (const q of field.questMarks()) { const o = outsideOf(d.maps, q.map); if (!o) continue; const k = marks[o] || (marks[o] = { main: 0, sub: 0 }); if (q.main) k.main++; else k.sub++;
-      if (q.map !== o || typeof q.x === 'number') { const s = spotIn(d.maps, o, q.map, { x: q.x ?? 0, y: q.y ?? 0 }); if (s) (pins[o] || (pins[o] = [])).push({ u: s.u, v: s.v, main: !!q.main }); } }
+      if (q.map !== o || typeof q.x === 'number') { const s = spotIn(d.maps, o, q.map, { x: q.x ?? 0, y: q.y ?? 0 }); if (s) { const fp = q.main && q.id ? d.ledger.assets.find((/** @type {any} */ a) => a.kind === 'portrait' && a.npc === q.id) : null; (pins[o] || (pins[o] = [])).push({ u: s.u, v: s.v, main: !!q.main, ...(fp ? { face: faceCrop(fp, 22) } : {}) }); } } } /* face：メインの相手に立ち絵があれば、地図の羽根ペンの横に顔（2026-12-04 自動改善） */
     /* shops：店の場所（区画の中の割合。店の建物の入口）と店の名前（2026-11-30 自動改善：町の店を作ったので、地図で見つけられるように） */
     const shops = /** @type {Record<string, {u:number, v:number, name:string}[]>} */ ({});
     for (const [mid, m] of Object.entries(d.maps)) for (const n of /** @type {any[]} */ (m.npcs || [])) for (const pg of n.pages || []) if (pg.shop) { const o = outsideOf(d.maps, mid), s = o ? spotIn(d.maps, o, mid, { x: n.x, y: n.y }) : null; if (s) (shops[o] || (shops[o] = [])).push({ u: s.u, v: s.v, name: pg.shop.name || '店' }); }
