@@ -9,7 +9,7 @@ import { arrowNav } from './keynav.js';
 /**
  * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void, minis?: () => { id: string, title: string, best: number, note?: string, open: () => void, ready: boolean, thumb?: string, rank?: string, tier?: number }[] }} o
  */
-export function createShelf({ cases, books, record, field, enterStory, openBook, onChange, minis = () => [] }) {
+export function createShelf({ cases, books, record, field, enterStory, openBook, onChange, minis = () => [], onBack = () => {} }) { /* onBack：読む人が閉じた時だけ（本・短編・ミニゲームへ進んだ時は呼ばない。2026-12-04 自動改善） */
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
   document.body.append(box);
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
@@ -35,10 +35,11 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     const nx = box.querySelector('.sh-list:not(.sh-mini) .sh-st.new, .sh-list:not(.sh-mini) .sh-st.mid')?.closest('button'); nx?.setAttribute('data-navstart', '');
   }
   function close() { box.hidden = true; }
+  const back = () => { close(); onBack(); };
   box.addEventListener('click', (e) => {
-    if (e.target === box) { close(); return; }
+    if (e.target === box) { back(); return; }
     const t = /** @type {Element} */ (e.target).closest('button'); if (!t) return;
-    if (t.getAttribute('data-sh') === 'close') close();
+    if (t.getAttribute('data-sh') === 'close') back();
     else if (t.hasAttribute('data-story')) { close(); enterStory(/** @type {string} */ (t.getAttribute('data-story'))); }
     else if (t.hasAttribute('data-again')) { // 短編をはじめから：その短編の旗（mys.<事件>.〜）をみな消して、入る（2026-11-30）
       const id = /** @type {string} */ (t.getAttribute('data-again')), pre = 'mys.' + id + '.';
@@ -52,7 +53,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
   window.addEventListener('keydown', (e) => {
     if (box.hidden) { if ((e.key === 'b' || e.key === 'B') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !field.state.message && !document.body.classList.contains('intro') && !document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #battle-overlay')) { e.preventDefault(); e.stopPropagation(); open(); } return; }
     e.stopPropagation(); if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も）
-    if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') { e.preventDefault(); close(); }
+    if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') { e.preventDefault(); back(); }
     else if (/^[1-9]$/.test(e.key)) { const b = /** @type {HTMLElement|null} */ (box.querySelectorAll('.sh-list:not(.sh-mini) li > button:first-child')[Number(e.key) - 1]); if (b) { e.preventDefault(); b.click(); } }
   }, true);
   return { open, close };

@@ -24,8 +24,8 @@ export function pushLine(list, e) {
   return list;
 }
 
-/** @param {{ blocked: () => boolean }} o */
-export function createBacklog({ blocked }) {
+/** @param {{ blocked: () => boolean, onBack?: () => void }} o onBack：読む人が閉じた時（メニューから開いた時は、メニューへ戻す。2026-12-04 自動改善） */
+export function createBacklog({ blocked, onBack = () => {} }) {
   /** @type {{who:string,text:string,key:string,note?:boolean,party?:boolean,face?:any}[]} */ const lines = [];
   const box = document.createElement('div'); box.id = 'backlog'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '会話の記録');
   document.body.append(box);
@@ -38,13 +38,14 @@ export function createBacklog({ blocked }) {
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
   function close() { box.hidden = true; }
-  box.addEventListener('click', (e) => { const t = /** @type {Element} */ (e.target); if (t === box || t.closest('[data-bl="close"]')) close(); });
+  const back = () => { close(); onBack(); };
+  box.addEventListener('click', (e) => { const t = /** @type {Element} */ (e.target); if (t === box || t.closest('[data-bl="close"]')) back(); });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
     const isL = (e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.altKey && !e.metaKey;
     if (box.hidden) { if (isL && !e.repeat && !blocked()) { e.preventDefault(); e.stopPropagation(); open(); } return; }
     e.stopPropagation();
-    if ((isL && !e.repeat) || e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if ((isL && !e.repeat) || e.key === 'Escape') { e.preventDefault(); back(); return; }
     const p = page(); if (!p) return;
     const d = e.key === 'ArrowUp' ? -60 : e.key === 'ArrowDown' ? 60 : e.key === 'PageUp' ? -p.clientHeight * 0.8 : e.key === 'PageDown' ? p.clientHeight * 0.8 : 0;
     if (d) { e.preventDefault(); p.scrollBy({ top: d }); }
