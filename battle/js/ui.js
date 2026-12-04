@@ -689,6 +689,7 @@
         (!sell ? '' : '<div class="itact">' + (canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' + (gold >= I.price || canMake(id) ? '' : '<small class="itwhy">お金が足りない</small>') : '') + /* 押せない理由を札の横に。作るもある札は、横が混むので出さない（2026-12-04 自動改善） */
         (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? ' data-help="素材とお代で作るよ。買うより安いよ。"' : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
+    if (FIELD && !sell && ids.length) for (var es = ids.length; es < Object.keys(SR.ITEMS).length; es++) h += '<div class="itcard itslot" aria-hidden="true"></div>'; /* まだ持っていない種類の数だけ、点線のあき枠（まだ入る・まだ見つかる、を字でなく形で。2026-12-04 自動改善） */
     /* 素材：1つも持っていないあいだは、一覧を出さない（序盤は情報を少なく。2026-11-30 自動改善）。持っている素材を先に */
     var mats = Object.keys(SR.MATERIALS), haveM = mats.filter(function (m) { return bg.m(m) > 0; });
     if (FIELD && !haveM.length && (!shopOpen || !anyMake)) { box.innerHTML = h + '</div>'; return; }
