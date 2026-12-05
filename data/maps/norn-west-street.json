@@ -573,28 +573,6 @@
             "standH": 12,
             "zOffset": 0.12,
             "showH": 12
-          },
-          {
-            "asset": "placeholder:town-wall",
-            "x": 22,
-            "y": 1,
-            "w": 1,
-            "h": 4,
-            "standH": 3.4,
-            "zOffset": 0.02,
-            "side": true,
-            "alley": true
-          },
-          {
-            "asset": "placeholder:town-wall",
-            "x": 27,
-            "y": 1,
-            "w": 1,
-            "h": 4,
-            "standH": 3.4,
-            "zOffset": 0.02,
-            "side": true,
-            "alley": true
           }
         ]
       },
@@ -690,18 +668,6 @@
             "w": 5,
             "h": 1,
             "standH": 4.6,
-            "zOffset": 0.3,
-            "prop": true,
-            "solid": false,
-            "alley": true
-          },
-          {
-            "asset": "placeholder:lantern-string",
-            "x": 22.5,
-            "y": 4,
-            "w": 5,
-            "h": 1,
-            "standH": 5.2,
             "zOffset": 0.3,
             "prop": true,
             "solid": false,

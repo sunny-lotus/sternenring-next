@@ -32,12 +32,10 @@ for (const id of ids) {
     const y0 = Math.min(e.y, ...rows.map((q) => q.y)), y1 = Math.max(e.y, ...rows.map((q) => q.y));
     const l = Math.min(...rows.map((q) => q.l)), r = Math.max(...rows.map((q) => q.r));
     m.stage.paved.push({ x: l - 1, y: y0, w: r - l + 3, h: y1 - y0 + 2, alley: 1 }); // 石畳（両わきの壁の下まで。通りの石畳につながるよう、1行よけいに）
-    // 両わきに家の石の壁（横向きの板）：芝生が見えて「ひらけた所」に見えていたので、細い道に（2026-12-06）
-    { const top = Math.min(...rows.map((q) => q.y)), n = rows.length; for (const x of [l - 1, r + 1]) m.stage.layers.find((q) => q.band === 'back').items.push({ asset: 'placeholder:town-wall', x, y: top, w: 1, h: n, standH: 3.4, zOffset: 0.02, side: true, alley: true }); }
     const mid = rows[Math.floor(rows.length / 2)].y;
     const L = (band) => m.stage.layers.find((q) => q.band === band).items;
     L('mid').push({ asset: 'placeholder:laundry', x: l - 0.5, y: mid, w: r - l + 2, h: 1, standH: 4.6, zOffset: 0.3, prop: true, solid: false, alley: true }); // 家と家のあいだに渡した洗濯物
-    if (rows.length >= 3) L('mid').push({ asset: 'placeholder:lantern-string', x: l - 0.5, y: rows[rows.length - 1].y, w: r - l + 2, h: 1, standH: 5.2, zOffset: 0.3, prop: true, solid: false, alley: true }); // 口の上に灯りの綱
+    // 両わきの石の壁の板と、口の上のちょうちんの綱は、サニー「この壁とちょうちんはいらない」（2026-12-06）で外した
     // 道（出入口の幅）より広いすき間：わきに樽・木箱を寄せる（通る所はふさがない）
     let k = 0; for (const q of rows.slice(0, -1)) for (const x of [q.l, q.r]) {
       if (x >= e.x && x < e.x + span) continue; if (C[q.y][x] !== '.') continue; if (k++ % 2) continue;
