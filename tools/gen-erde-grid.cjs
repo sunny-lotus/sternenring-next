@@ -238,6 +238,20 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     }
   m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13) && !(p.x === 1 && p.y === 4 && p.w === 38)); /* 前の版の横の道（ノルンの城壁へ突き当たっていた）ものける */ m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
   m.stage.townArt.ground.square = 'tex_cobble_square.webp';
+  { /* 通行人（kr-a〜c）は、前の版のまん中の大通りの上を歩いていた。今の王道（東のはし寄りの道）の上を歩かせる */ const R = { 'kr-a': [[32, 6], [32, 25]], 'kr-b': [[34, 25], [34, 6]], 'kr-c': [[31, 22], [31, 9]] }; /* 出入口から5マス以上はなす */ for (const w of m.walkers || []) { delete w.route; if (R[w.id]) w.path = R[w.id]; } }
+  { /* 王道の西の芝生（前の版のまん中の大通りをのけたあと、何も無かった）：ほかの王道の地図のように、木・低い木・花壇をまばらに（道・出入口・人のまわりはあける。2026-12-06） */
+    const mid = m.stage.layers.find((l) => l.band === 'mid');
+    if (m.lawnWalls) { m.collision = m.collision.map((row, y) => row.split('').map((c, x) => (m.lawnWalls.includes(x + ',' + y) ? '.' : c)).join('')); delete m.lawnWalls; }
+    mid.items = mid.items.filter((i) => !i.krLawn);
+    const P = m.stage.paved, onP = (x, y) => P.some((p) => x >= p.x - 1 && x < p.x + p.w + 1 && y >= p.y - 1 && y < p.y + p.h + 1);
+    const keep = [...(m.npcs || []), ...(m.events || [])].map((q) => [q.x, q.y]), near = (x, y) => keep.some(([a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2);
+    const walls = [], C = m.collision.map((r) => r.split(''));
+    for (let y = 2; y < m.height - 2; y++) for (let x = 3; x < 28; x++) {
+      if (C[y][x] !== '.' || onP(x, y) || near(x, y)) continue;
+      const h = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 37, kind = h === 0 ? ['tree', 6] : h === 11 ? ['tree-small', 3] : h === 23 ? ['flowerbed', 1.1] : null; if (!kind) continue;
+      mid.items.push({ asset: 'placeholder:' + kind[0], x, y, w: 1, h: 1, standH: kind[1], zOffset: 0.05, krLawn: true }); C[y][x] = '#'; walls.push(x + ',' + y);
+    }
+    m.collision = C.map((r) => r.join('')); m.lawnWalls = walls; }
   write(m);
 }
 { // ノルンの南門（門の塔のあいだ x 11〜13）を、草原へ開ける（キュー775-4。今までは「門の先は未定」で出られなかった）
