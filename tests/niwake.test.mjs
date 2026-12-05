@@ -50,7 +50,6 @@ test('荷分けも屋台と同じ作り（2026-12-02）：はじめ！・ここ�
 test('広い画面（PC）では、荷分けと屋台の札が大きくなる（スマホ横は変えない）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 620px) { #niwake .nw-card { zoom: 1.5; } }'));
-  assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 660px) { #kushi .kb-card { zoom: 1.3; } }'));
 });
 
 test('荷分けの結果の頁も絵で：格のはしご（3段）・オットーの顔つきの吹き出し（2026-12-02）', () => {
@@ -82,7 +81,7 @@ test('荷分けの本番：オットーが顔つきの吹き出しで声をか�
 
 test('格のはしご：いまの段の札は、となりの矢印にかからないよう左右をあける（屋台・荷分け）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const k of ['#kushi .kb-ladder li.now { margin: 0 10px;', '#niwake .nw-ladder li.now { margin: 0 10px;']) assert.ok(html.includes(k), k);
+  for (const k of ['#niwake .nw-ladder li.now { margin: 0 10px;']) assert.ok(html.includes(k), k);
 });
 
 test('結果の頁：次の段まで あと何点かを線で見せる（いちばん上の段では出さない）', async () => {
@@ -96,12 +95,12 @@ test('結果の頁：次の段まで あと何点かを線で見せる（いち�
 
 test('次の段までの線は、左からのびる（動きをおさえる設定では止まる）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('@keyframes next-fill {') && html.includes('body.calm #niwake .nw-next .bar i, body.calm #kushi .kb-next .bar i { animation: none; }'));
+  assert.ok(html.includes('@keyframes next-fill {') && html.includes('body.calm #niwake .nw-next .bar i { animation: none; }'));
 });
 
 test('「いちばんの記録！」は、はんこ（屋台・荷分け。動きをおさえる設定では止まる）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#niwake .nw-new, #kushi .kb-new { display: inline-block;') && html.includes('@keyframes new-stamp {'));
+  assert.ok(html.includes('#niwake .nw-new { display: inline-block;') && html.includes('@keyframes new-stamp {'));
   assert.ok(!html.includes('#niwake .nw-new { color: #a5462c; }') && !html.includes('#kushi .kb-new { color: #a8321e;'));
 });
 

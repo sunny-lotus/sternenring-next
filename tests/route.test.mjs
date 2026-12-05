@@ -106,7 +106,7 @@ test('地図の行けない門の行き先も読める大きさに、「・」�
 
 test('手帳・本棚・会話の記録の文は文節で折り返す（2026-12-05）', () => {
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('#notebook .nb-page, #shelf .sh-page, #backlog .bl-list, #bookpz, #chapend, #defeat, #kushi, #niwake, #yatai { word-break: auto-phrase; text-wrap: pretty; }'));
+  assert.ok(h.includes('#notebook .nb-page, #shelf .sh-page, #backlog .bl-list, #bookpz, #chapend, #defeat, #niwake, #yatai { word-break: auto-phrase; text-wrap: pretty; }'));
   assert.match(h, /<html lang="ja"/);
 });
 

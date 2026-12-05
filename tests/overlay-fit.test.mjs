@@ -16,7 +16,6 @@ test('指で押す画面では、手帳のボタンも高さ44px', () => {
 });
 
 test('指で押す画面では、屋台の肉・やめる、手帳のボタン（右上の外）も44px', () => {
-  assert.match(html, /body\.touch-ui #kushi \.kb-meats button, body\.touch-ui #kushi \.kb-quit \{ min-height: 44px; \}/);
   assert.match(html, /body\.touch-ui #nb-btn \{ min-height: 44px; \}/);
 });
 

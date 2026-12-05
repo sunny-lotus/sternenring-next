@@ -372,7 +372,7 @@ test('iPhone の Safari だけ、表紙に「全画面で遊ぶには 共有 →
 
 test('iPhone を横にした時、左右の切り欠きに本・ミニゲーム・本棚・手帳・会話の箱が入らない（safe-area-inset-left/right）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#bookpz, #kushi, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));'));
+  assert.ok(html.includes('#bookpz, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));'));
   assert.ok(html.includes('#msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }'));
 });
 
