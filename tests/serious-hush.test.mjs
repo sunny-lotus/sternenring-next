@@ -20,12 +20,13 @@ test('シリアスな4つの場面で曲を消す。会話が終われば戻す'
   assert.ok(main.includes('if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; }'));
   assert.ok(bgm.includes('master.connect(hushG);') && bgm.includes('ambMaster.connect(hushG);'));
   const audio = JSON.parse(R('data/audio.json')).sounds.map((s) => s.id);
-  for (const k of Object.keys(d)) for (const x of (d[k].lines || [])) if (x && x.se) assert.ok(audio.includes(x.se), k + ' の se ' + x.se + ' が台帳に無い');
+  for (const k of Object.keys(d)) for (const x of (d[k].lines || [])) if (x && x.se) for (const s of [x.se].flat()) assert.ok(audio.includes(s), k + ' の se ' + s + ' が台帳に無い');
 });
 
 test('屋台：焼き台ゲームの効果音を使う', () => {
   const ui = R('src/ui/yatai.js');
-  for (const id of ['sfx.mini.take', 'sfx.mini.tare', 'sfx.mini.salt', 'sfx.mini.serve', 'sfx.mini.miss', 'sfx.mini.grill.put', 'sfx.mini.end']) assert.ok(ui.includes(`'${id}'`), id);
+  for (const id of ['sfx.mini.take', 'sfx.mini.tare', 'sfx.mini.salt', 'sfx.mini.serve', 'sfx.mini.miss', 'sfx.mini.end']) assert.ok(ui.includes(`'${id}'`), id);
+  assert.ok(ui.includes('play(grillPut())'), '焼けた串の音は強弱3種から（2026-12-05）');
 });
 
 test('星獣の場面は一大事に見せる（2026-12-05 サニー「さらっと流せるのでちゃんと見せたい」）：揺れ・暗い赤・少し止める', async () => {

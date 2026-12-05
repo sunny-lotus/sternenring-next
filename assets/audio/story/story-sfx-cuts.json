@@ -20,5 +20,93 @@
   "peakDb": -9,
   "sha256": "eae2d54510ae3b1d4bb9d44e6d2357d55309bed5f989e038db1da4adeb180432",
   "note": "salt shaking（simosco, CC0）：塩を振る"
+ },
+ "assets/audio/story/sfx_story_claw.mp3": {
+  "source": "sfx/claw_v01_A.mp3",
+  "sourceSha256": "9d8d81c2ce6cecec7fc8d47927e9b4d1c1695c4884ed73dffa94e1a307c9ceff",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.9,
+  "rate": 44100,
+  "peakDb": -6,
+  "sha256": "0bcef1bbe37c77b29a658fab08bac1dc1d0c0b46e6cfc50c50bde91894f73d3d",
+  "note": "爪が刃と石を打つ（BSB-0331 刃と石の代用フォーリー）"
+ },
+ "assets/audio/story/sfx_story_crash.mp3": {
+  "source": "sfx/crash_v01_A.mp3",
+  "sourceSha256": "f6d88b7ef866972a06abeba2bd5fe1d705fba6ecf6ac184bb2410e9df81f70a8",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 2.0,
+  "rate": 44100,
+  "peakDb": -6,
+  "sha256": "a92deaeaa03acda165180aceabcf5cb630b1de891a4deb22d5bd36446b735209",
+  "note": "物が割れる（BSB-1646 皿が割れる）"
+ },
+ "assets/audio/story/sfx_story_crowd_run.mp3": {
+  "source": "sfx/crowd-run_v01_A.mp3",
+  "sourceSha256": "f1071560a4f1bc7da8596712e85a80334719aa0fdfeba4cdec48835300b9625c",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 2.0,
+  "rate": 44100,
+  "peakDb": -8,
+  "sha256": "98c0d1810cb885e0b0f7ade7049ce5dca689d784cba6c6ef12ce4f59e5ea8e13",
+  "note": "人がざわっと逃げる足音（AUTHOR-11 石の足音を3人分に重ねたフォーリー）"
+ },
+ "assets/audio/story/sfx_story_wrapping_paper.mp3": {
+  "source": "sfx/wrapping-paper_v01_A.mp3",
+  "sourceSha256": "60181a80c60bca053141e84a3939ae8a78c52c3b1b100e40dd69aeab0bdd822d",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.85,
+  "rate": 44100,
+  "peakDb": -10,
+  "sha256": "90fef7b7b1d8684a8c8d710d645114c9ec5aa5361ef0e9f1ed4be6074acd04c1",
+  "note": "包み紙（FS-445783 紙袋の実録）"
+ },
+ "assets/audio/mini/grill_put_weak_v01.mp3": {
+  "source": "sfx/grill-put-weak_v01_A.mp3",
+  "sourceSha256": "db074c9ca9e3dace9de54c6d36028c96e1fb3bc7c78fcd6a725a5723f45d8d41",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.65,
+  "rate": 44100,
+  "peakDb": -14,
+  "sha256": "06fd575a67a2506cc37b6ddcb7a6a142cdd16c9bc63e722be52365bf856678ca",
+  "note": "串を焼き台に置く じゅっ（弱）"
+ },
+ "assets/audio/mini/grill_put_medium_v01.mp3": {
+  "source": "sfx/grill-put-medium_v01_A.mp3",
+  "sourceSha256": "37b8b994078dd4ea5eba8f10e8b054518c02916d9650c1f0958cc580a138be8e",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.65,
+  "rate": 44100,
+  "peakDb": -11,
+  "sha256": "75d1d4487e27cf43dc830c054173a3ab6f9e593f7a7cddd42a2794904338e7e0",
+  "note": "串を焼き台に置く じゅっ（中）"
+ },
+ "assets/audio/mini/grill_put_strong_v01.mp3": {
+  "source": "sfx/grill-put-strong_v01_A.mp3",
+  "sourceSha256": "4f6bdfb9bc95e900a8fb8d376453a0a028160d39b9a7f46801b0d4ae9f60ae82",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.65,
+  "rate": 44100,
+  "peakDb": -8,
+  "sha256": "62d04828bf3a73268889856097bdab91398e8690aa7c6445cd17034acde2739f",
+  "note": "串を焼き台に置く じゅっ（強）"
+ },
+ "assets/audio/mini/charcoal_pop_v01.mp3": {
+  "source": "sfx/charcoal-pop_v01_A.mp3",
+  "sourceSha256": "f3290c5bd8ee372597b13fcf2344c5ef030836890cf106ba65672d1c1e7e3c89",
+  "speed": 1,
+  "start": 0.0,
+  "seconds": 0.45,
+  "rate": 44100,
+  "peakDb": -14,
+  "sha256": "750ab176ec859cfa4a497eab40e224538155c96689734d2fb1437c105080db39",
+  "note": "炭がはぜる ぱちっ（BSB-0987 薪火の代用）"
  }
 }

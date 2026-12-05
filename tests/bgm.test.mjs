@@ -119,10 +119,10 @@ test('物語の効果音（2026-12-05 実録）：布・荷車・鐘を台帳に
   for (const id of ['sfx.story.cloth', 'sfx.story.cart', 'sfx.story.bell']) {
     const s = A.sounds.find((x) => x.id === id); assert.ok(s && existsSync(new URL('../' + s.path, import.meta.url)), id); assert.equal(s.license, 'CC0-1.0');
   }
-  assert.equal(D['story.norn.4'].lines[1].se, 'sfx.story.cloth'); assert.equal(D['story.norn.4'].lines[7].se, 'sfx.story.cart');
+  assert.equal(D['story.norn.4'].lines[1].se, 'sfx.story.cloth'); assert.deepEqual(D['story.norn.4'].lines[7].se, ['sfx.story.crowd-run', 'sfx.story.cart']);
   assert.equal(D['story.norn.8'].lines[0].se, 'sfx.story.bell');
   const ids = new Set(A.sounds.map((x) => x.id));
-  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.se === 'string') assert.ok(ids.has(o.se), o.se); Object.values(o).forEach(walk); } };
+  const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { for (const k of (o.se ? [o.se].flat() : [])) assert.ok(ids.has(k), k); Object.values(o).forEach(walk); } };
   walk(D);
 });
 
@@ -170,4 +170,24 @@ test('怖さの音（音楽室 2026-12-05）：「星獣だ！」で星獣の咆
   const salt = L.sounds.find((s) => s.id === 'sfx.mini.salt');
   assert.equal(salt.path, 'assets/audio/mini/salt_shake_v02.mp3'); assert.ok(existsSync(new URL('../' + salt.path, import.meta.url)));
   assert.ok(!existsSync(new URL('../assets/audio/mini/kushiyaki_salt.mp3', import.meta.url)), '前の合成ぎみの塩は使わない');
+});
+
+test('依頼の残り（音楽室 2026-12-05）：爪・割れる・逃げる足音・包み紙を物語の行に、焼く音の強弱3種と炭を屋台に', async () => {
+  const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
+  for (const id of ['sfx.story.claw', 'sfx.story.crash', 'sfx.story.crowd-run', 'sfx.story.wrapping-paper', 'sfx.mini.grill.put-weak', 'sfx.mini.grill.put-medium', 'sfx.mini.grill.put-strong', 'sfx.mini.charcoal-pop']) {
+    const s = L.sounds.find((x) => x.id === id); assert.ok(s && s.license === 'CC0-1.0' && s.sha256 && existsSync(new URL('../' + s.path, import.meta.url)), id);
+  }
+  const all = []; const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.text && o.se) all.push(o); Object.values(o).forEach(walk); } }; walk(D);
+  const se = (t) => all.find((o) => o.text.startsWith(t))?.se;
+  assert.equal(se('次の瞬間、星獣が爪を振り下ろした'), 'sfx.story.claw');
+  assert.deepEqual(se('逃げる人波'), ['sfx.story.crowd-run', 'sfx.story.cart'], '足音と荷車を同時に');
+  assert.equal(se('こっちの包みね'), 'sfx.story.wrapping-paper');
+  const L4 = D.lines['story.norn.4'].lines, i = L4.findIndex((l) => l.text === '星獣だ！'); assert.equal(L4[i - 1].se, 'sfx.story.crash', '「星獣だ！」の前の行で物が割れる');
+  const talk = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(talk.includes('Array.isArray(x.se)') && main.includes('[/** @type {any} */ (l).se].flat()'), '1行に2つ以上の効果音');
+  const { grillPut, GRILL_PUTS } = await import('../src/ui/kushiyaki.js');
+  assert.deepEqual([0, 0.5, 0.99, 1].map((r) => grillPut(() => r)), [GRILL_PUTS[0], GRILL_PUTS[1], GRILL_PUTS[2], GRILL_PUTS[2]]);
+  const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
+  assert.ok(y.includes('play(grillPut())') && y.includes("play('sfx.mini.charcoal-pop')"), '屋台：置く音は3種から、炭はときどき');
 });

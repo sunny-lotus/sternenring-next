@@ -575,7 +575,7 @@ async function boot() {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); const h = /** @type {any} */ (l).music === 'hush'; if (h && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); } } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
-    if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); sound.play(/** @type {any} */ (l).se); } /* その行の効果音（2026-12-05 サニー） */
+    if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); for (const k of [/** @type {any} */ (l).se].flat()) sound.play(k); } /* その行の効果音（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.fx && !msgActed.has('fx' + msgAt)) { msgActed.add('fx' + msgAt); const c = 'fx-' + /** @type {any} */ (l).fx; document.body.classList.remove('fx-quake', 'fx-dread'); void document.body.offsetWidth; document.body.classList.add(c); setTimeout(() => document.body.classList.remove(c), 1600); } /* 一大事の揺れ・暗い赤（2026-12-05 サニー「もっと怖さや一大事な感じを」） */
     if (/** @type {any} */ (l)?.hold && !msgActed.has('hold' + msgAt)) { msgActed.add('hold' + msgAt); lineHoldUntil = performance.now() + /** @type {any} */ (l).hold; } /* さらっと流せないよう、少しだけ止める */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */

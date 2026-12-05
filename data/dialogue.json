@@ -428,7 +428,8 @@
           "who": "ナハト",
           "actor": "nacht",
           "face": "normal",
-          "text": "こっちの包みね。はい、お待たせ。"
+          "text": "こっちの包みね。はい、お待たせ。",
+          "se": "sfx.story.wrapping-paper"
         },
         {
           "who": "ナハト",
@@ -6884,7 +6885,8 @@
           ],
           "music": "hush",
           "fx": "quake",
-          "hold": 1400
+          "hold": 1400,
+          "se": "sfx.story.crash"
         },
         {
           "who": "町の人",
@@ -6898,7 +6900,10 @@
         },
         {
           "text": "逃げる人波。倒れた荷車のそばに、一人が取り残されている。",
-          "se": "sfx.story.cart",
+          "se": [
+            "sfx.story.crowd-run",
+            "sfx.story.cart"
+          ],
           "hold": 1000
         },
         {
@@ -7006,7 +7011,8 @@
             "nacht": "parry"
           },
           "fx": "quake",
-          "hold": 1200
+          "hold": 1200,
+          "se": "sfx.story.claw"
         },
         {
           "who": "ヴォルト",
@@ -8007,7 +8013,8 @@
       "lines": [
         {
           "who": "マティルダ",
-          "text": "まだ熱いから、包みの下を持ってね"
+          "text": "まだ熱いから、包みの下を持ってね",
+          "se": "sfx.story.wrapping-paper"
         }
       ],
       "status": "provisional",

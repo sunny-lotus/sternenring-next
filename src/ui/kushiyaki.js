@@ -124,6 +124,10 @@ const faceOf = (c) => `<img class="kb-face" src="${ART}customer_${c.sp === 'rush
  * 2026-12-01 音楽室の確認 revision4：前は先に印を付けたので、読めたあとも鳴らなかった）。閉じたら試すコマが止まるので、あとから鳴りだすことはない
  * @param {any} sound @param {() => string} loopId
  */
+/** 串を焼き台に置く「じゅっ」の強弱3種（2026-12-05 音楽室。サニー「そういうSEも豊富に」）。毎回どれかを選ぶ */
+export const GRILL_PUTS = ['sfx.mini.grill.put-weak', 'sfx.mini.grill.put-medium', 'sfx.mini.grill.put-strong'];
+export const grillPut = (/** @type {() => number} */ rnd = Math.random) => GRILL_PUTS[Math.min(2, Math.floor(rnd() * 3))];
+
 export function makeSizzle(sound, loopId) {
   let sizzling = false;
   return (/** @type {boolean} */ on) => {
@@ -235,7 +239,7 @@ export function createKushiyaki({ onDone, sound, store }) {
   // ---- 操作 ----
   function putMeat(/** @type {string} */ m) {
     const i = G.grill.indexOf(null); if (i < 0) { say('焼き台がいっぱい'); return; }
-    G.grill[i] = { meat: m, cook: 0 }; sfx('grill.put');
+    G.grill[i] = { meat: m, cook: 0 }; if (setB()) sfx('grill.put'); else try { sound?.play(grillPut()); } catch { /* 鳴らせなくても遊べる */ }
     if (story && G.served === 0 && G.hand.length === 0) say(coach('grill'), 99999);
   }
   function takeGrill(/** @type {number} */ i) {

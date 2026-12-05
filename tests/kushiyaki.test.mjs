@@ -66,6 +66,7 @@ test('屋台の音（音楽室の候補 A・仮）：遊びの中で鳴らす音
   const used = [...src.matchAll(/sfx\('([a-z.]+)'\)/g)].map((m) => 'sfx.mini.' + m[1]).concat(['sfx.mini.grill.loop'], [...src.matchAll(/sfx\(G\.newBest \? '(\w+)' : '(\w+)'\)/g)].flatMap((m) => ['sfx.mini.' + m[1], 'sfx.mini.' + m[2]]), [...src.matchAll(/'(tare|salt|combo|serve)'/g)].map((m) => 'sfx.mini.' + m[1]));
   for (const id of new Set(used)) assert.ok(ids.has(id), id);
   for (const s of A.sounds.filter((x) => x.id.startsWith('sfx.mini.'))) assert.ok(existsSync(new URL('../' + s.path, import.meta.url)), s.path);
+  /* 2026-12-05 音楽室の追加（置く音の強弱3種・炭）は聞き比べの B が無い */ const solo = new Set(['sfx.mini.grill.put-weak', 'sfx.mini.grill.put-medium', 'sfx.mini.grill.put-strong', 'sfx.mini.charcoal-pop']); for (const x of solo) { assert.ok(ids.has(x), x); ids.delete(x); }
   assert.equal([...ids].filter((x) => !x.endsWith('.b')).length, 13); assert.equal([...ids].filter((x) => x.endsWith('.b')).length, 13, '聞き比べ用の B もそろっている'); for (const x of ids) if (!x.endsWith('.b')) assert.ok(ids.has(x + '.b'), x + '.b');
 });
 
