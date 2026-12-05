@@ -84,3 +84,8 @@ test('屋台の手伝い：低い画面（スマホ横）でもお客さんの�
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(h.includes('@media (max-height: 420px) { #yatai .yt-page { padding: 6px 10px; gap: 4px; } #yatai .yt-face { width: 60px; height: 60px; }'));
 });
+
+test('手記の「ほか○つ済み」は、指で押す画面で押せる所を広く（2026-12-05）', () => {
+  const b = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(b.includes('@media (pointer:coarse){#questBox .qd li.qmore summary{padding:12px 16px 12px 0;margin:-12px 0}}'));
+});
