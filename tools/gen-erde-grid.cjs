@@ -31,12 +31,13 @@ const CELLS = {
   'erde-c5': { title: 'エルデ森林・南東のはし', seed: 1801, links: { w: 'erde-b5' }, treasures: [[10, 5, 'fo-ne']] },
   // C4：魔女の家の東（東は草原へ。草原はまだ）
   // C3：西門の手前。1章ブックヌック（ダンジョン）の入口がある（サニー「1章ブックヌックってところがダンジョンになっていて、ボスがそこにいる」12/5）
-  'erde-c3': { title: 'エルデ森林・西門の手前', seed: 1351, links: { n: { map: 'erde-forest-east', exit: 'south', arrive: { x: 24, y: 18, dir: 'up' } } }, treasures: [[6, 15, 'fo-se']], gate: { x: 28.5, door: 30, to: 'erde-bn1' } },
+  'erde-c3': { title: 'エルデ森林・西門の手前', seed: 1351, links: { n: { map: 'erde-forest-east', exit: 'south', arrive: { x: 24, y: 18, dir: 'up' } } }, treasures: [[6, 15, 'fo-se']], gate: { door: 30, to: 'erde-bn1' } },
   'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
 };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
 const DOOR = { n: [MX, 0, 'up', 'dive'], s: [MX, H - 1, 'down', 'emerge'], w: [0, MY, 'left', 'page'], e: [W - 1, MY, 'right', 'page'] };
 const ARRIVE = { n: { x: MX + 1, y: 1, dir: 'down' }, s: { x: MX + 1, y: H - 2, dir: 'up' }, w: { x: 1, y: MY + 1, dir: 'right' }, e: { x: W - 2, y: MY + 1, dir: 'left' } };
+const BN = { W: 37, H: 30, door: 17 }; // 1章ブックヌックの大きさと、南の入口（x 17〜19）
 const OPP = { n: 's', s: 'n', w: 'e', e: 'w' }, NAME = { n: 'north', s: 'south', w: 'west', e: 'east' };
 
 function build(id, C) {
@@ -58,13 +59,11 @@ function build(id, C) {
     for (let k = 0; k < 3; k++) { const [i, j] = side === 'w' || side === 'e' ? [x, y + k] : [x + k, y]; g[j][i] = 'D'; }
     exits.push({ id: { n: 'north', s: 'south', w: 'west', e: 'east' }[side], x, y, span: 3, dir: DOOR[side][2], effect: DOOR[side][3], to });
   }
-  if (C.gate) { // ダンジョンの門（森の試しの区画と同じ古い門の絵。門の暗がりに中の眺め）。門の前まで道
-    const G = C.gate, d = G.door;
-    road([[cx, cy], [d, cy], [d, 4]]);
-    for (let y = 1; y <= 3; y++) for (let x = d - 2; x <= d + 1; x++) g[y][x] = '#';
-    g[3][d] = 'D';
-    back.push({ asset: 'placeholder:dungeon-gate', x: G.x, y: 1, w: 4, h: 3, standH: 5, zOffset: 0.1, doorExit: 'bn-gate', peek: 'assets/interiors/test-dungeon/peek.webp', peekAspect: 1.6, peekPose: { rel: [0.006, 2.824, 8.144], q: [-0.0872, 0, 0, 0.9962], fov: 75, aspect: 1.6 }, note: '1章ブックヌックの入口（絵は森の試しの区画の古い門を借りている。専用の絵は美術室へ）' });
-    exits.push({ id: 'bn-gate', x: d, y: 3, dir: 'up', effect: 'nook-in', to: { map: G.to, exit: 'front-gate', arrive: { x: 12, y: 32, dir: 'up' } } });
+  if (C.gate) { // 1章ブックヌック（深い森のダンジョン）へ：北のはしの、もう一つの細い小道（サニー「ダンジョンは深い森的なダンジョン」12/6）
+    const d = C.gate.door;
+    road([[cx, cy], [d, cy], [d, 0]]);
+    for (let k = -1; k <= 1; k++) g[0][d + k] = 'D';
+    exits.push({ id: 'bn-gate', x: d - 1, y: 0, span: 3, dir: 'up', effect: 'dive', to: { map: C.gate.to, exit: 'front-gate', arrive: { x: BN.door + 1, y: BN.H - 2, dir: 'up' } } });
   }
   for (const [x, y, kind] of C.treasures || []) { const eid = `sparkle-${id}-${x}-${y}`, flag = `sparkle.${id}.${x}-${y}`; events.push({ id: eid, x, y, trigger: 'examine', sparkle: { flag }, status: 'provisional', pages: [{ when: { flags: { [flag]: true } }, dialogue: 'sparkle.empty' }, { dialogue: `sparkle.${kind}`, set: { flags: { [flag]: true } }, give: TREASURE[kind] }] }); treasureAt.push([x, y]); }
   // 落とし物へは、道から木のない細い小道（けもの道）を残す。L字にまん中の道へ（木でかこまれて届かない、をなくす）
@@ -93,7 +92,7 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'dungeon-gate': 'gate_old.webp' } } : FOREST_ART, paths, orbs: ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths, orbs: ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE,
   });
 }
@@ -145,17 +144,55 @@ function door(m, id, side, at, to) {
   carve(m, [[23, 7], [24, 12], [24, 18]]); door(m, 'south', 's', 23, { map: 'erde-c3', exit: 'north', arrive: ARRIVE.n });
   write(m);
 }
-{ // 1章ブックヌック（ダンジョン）：森の試しのダンジョン（test-dungeon）の形と見た目を借りる。レバーの仕掛け・番人・祭壇は外し、奥の部屋で男に追いつく
-  const t = read('test-dungeon'), id = 'erde-bn1';
-  const m = JSON.parse(JSON.stringify(t));
-  Object.assign(m, { id, title: '1章ブックヌック', provenance: '2026-12-05 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」。形と見た目は test-dungeon（森の試しのダンジョン）から tools/gen-erde-grid.cjs で写した仮。' });
-  delete m.gates; delete m.encounters;
-  m.exits = [{ ...t.exits[0], to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 4, dir: 'down' } } }];
-  m.events = t.events.filter((e) => e.id.startsWith('sparkle-')).map((e) => { const c = JSON.parse(JSON.stringify(e).replaceAll('sparkle-du-', 'sparkle-bn1-')); const old = e.sparkle.flag, nf = old.replace('sparkle.du-', 'sparkle.erde-bn1.'); c.sparkle.flag = nf; for (const p of c.pages) { if (p.when?.flags?.[old] !== undefined) p.when.flags = { [nf]: p.when.flags[old] }; if (p.set?.flags?.[old] !== undefined) p.set.flags = { [nf]: p.set.flags[old] }; } return c; }); // 落とし物の旗は、試しのダンジョンと分ける（言葉はそのまま）
-  // 男に追いつく所（今まで森の奥の北の木立）：まん中の広い部屋を横切る所。物語の旗・会話・戦いはそのまま
+{ // 1章ブックヌック：深い森の迷路（サニー「1章ブックヌックってところがダンジョンになっていて、ボスがそこにいる」12/5・「ダンジョンは深い森的なダンジョン」12/6）。
+  // 通路3マス・木の壁の迷路（tools/gen-maze-maps.cjs の森と同じ作り方）。南のはしから入り、いちばん奥（北）の空き地で男に追いつく
+  const id = 'erde-bn1', { W: BW, H: BH } = BN, R = rnd(5121), CW = 9, CH = 7, S = 4;
+  const g = Array.from({ length: BH }, () => Array(BW).fill('#'));
+  const cell = (cx, cy) => ({ x: 1 + cx * S, y: 1 + cy * S });
+  const open = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j > 0 && i > 0 && j < BH - 1 && i < BW - 1) g[j][i] = '.'; };
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) { const p = cell(cx, cy); open(p.x, p.y, 3, 3); }
+  const seen = new Set(['4,6']), st = [[4, 6]];
+  const knock = (cx, cy, nx, ny) => { const p = cell(cx, cy); if (nx > cx) open(p.x + 3, p.y, 1, 3); else if (nx < cx) open(p.x - 1, p.y, 1, 3); else if (ny > cy) open(p.x, p.y + 3, 3, 1); else open(p.x, p.y - 1, 3, 1); };
+  while (st.length) { const [cx, cy] = st[st.length - 1]; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < CW && y < CH && !seen.has(x + ',' + y)); if (!nb.length) { st.pop(); continue; } const [nx, ny] = nb[Math.floor(R() * nb.length)]; knock(cx, cy, nx, ny); seen.add(nx + ',' + ny); st.push([nx, ny]); }
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) { if (R() < 0.1 && cx + 1 < CW) knock(cx, cy, cx + 1, cy); if (R() < 0.1 && cy + 1 < CH) knock(cx, cy, cx, cy + 1); }
+  // 奥の空き地（男に追いつく所）：北のまん中。入るのは下の口だけ（横から入って追いつく所を通りこさないよう、両わきは木で閉じる）
+  open(13, 1, 11, 6); for (let y = 1; y <= 7; y++) { g[y][12] = '#'; g[y][24] = '#'; } open(17, 7, 3, 2);
+  for (let x = 13; x <= 23; x++) if (x < 17 || x > 19) g[7][x] = '#';
+  // 入口（南のはしのまん中）
+  open(BN.door - 1, BH - 5, 5, 4); for (let k = 0; k < 3; k++) g[BH - 1][BN.door + k] = 'D';
+  const dist = (sx, sy) => { const d = Array.from({ length: BH }, () => Array(BW).fill(-1)), q = [[sx, sy]]; d[sy][sx] = 0; while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= BW || ny >= BH || d[ny][nx] >= 0 || g[ny][nx] === '#') continue; d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); } } return d; };
+  const d = dist(BN.door + 1, BH - 2);
+  for (let y = 1; y < BH - 1; y++) for (let x = 1; x < BW - 1; x++) if (g[y][x] === '.' && d[y][x] < 0) g[y][x] = '#';
+  if (d[3][18] < 0) throw new Error('1章ブックヌック：奥の空き地へ行けない');
+  // 小道の絵：入口から奥の空き地への正しい道（曲がり角だけ）。この上は敵が出ない
+  const dd = dist(18, 3), pts = []; { let x = BN.door + 1, y = BH - 1, px = 0, py = 0; pts.push([x + 0.5, y + 0.5]); y--; while (!(x === 18 && y === 3)) { let best = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const v = dd[y + dy]?.[x + dx]; if (v >= 0 && v < dd[y][x]) { best = [dx, dy]; if (dx === px && dy === py) break; } } if (!best) break; if (best[0] !== px || best[1] !== py) pts.push([x + 0.5, y + 0.5]); [px, py] = best; x += best[0]; y += best[1]; } pts.push([18.5, 3.5]); }
+  const roads = [{ x: 13, y: 1, w: 11, h: 7 }, { x: BN.door - 1, y: BH - 5, w: 5, h: 5 }, ...pts.slice(1).map((q, i) => { const o = pts[i], x0 = Math.floor(Math.min(o[0], q[0]) - 1), y0 = Math.floor(Math.min(o[1], q[1]) - 1); const x = Math.max(0, x0), y = Math.max(0, y0); return { x, y, w: Math.min(BW - x, Math.ceil(Math.abs(o[0] - q[0])) + 3), h: Math.min(BH - y, Math.ceil(Math.abs(o[1] - q[1])) + 3) }; })];
+  // 木の壁：横に続く壁は背の高い木を3マスおき、縦は少し低い木を3.5マスおき（迷路の森と同じ）。深い森らしく、ふつうの森より背を高く
+  const used = Array.from({ length: BH }, () => Array(BW).fill(false)), rects = [], inside = (x, y) => x > 0 && y > 0 && x < BW - 1 && y < BH - 1;
+  const wl = (x, y) => inside(x, y) && g[y][x] === '#' && !used[y][x];
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { if (!wl(x, y)) continue; let w = 1; while (wl(x + w, y)) w++; if (w >= 2) { for (let i = 0; i < w; i++) used[y][x + i] = true; rects.push({ x, y, w, h: 1 }); } }
+  for (let x = 0; x < BW; x++) for (let y = 0; y < BH; y++) { if (!wl(x, y)) continue; let h = 1; while (wl(x, y + h)) h++; for (let j = 0; j < h; j++) used[y + j][x] = true; rects.push({ x, y, w: 1, h }); }
+  const back = [], tree = (x, y, sh) => back.push({ asset: 'placeholder:pine', x: x - 0.5, y, w: 1, h: 1, showH: sh, standH: sh, maze: true });
+  for (const r of rects) { if (r.h === 1) { const n = Math.max(1, Math.round(r.w / 3)); for (let k = 0; k < n; k++) tree(r.x + (k + 0.5) * r.w / n, r.y, Math.round((5 + R() * 1.4) * 10) / 10); } else { const n = Math.max(1, Math.round(r.h / 3.5)); for (let k = 0; k < n; k++) tree(r.x + 0.5, r.y + Math.floor((k + 0.5) * r.h / n), Math.round((4 + R() * 1) * 10) / 10); } }
+  // 落とし物：入口から遠い行き止まりへ（3つ）
+  const d2 = dist(BN.door + 1, BH - 2), ends = [];
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) { const p = cell(cx, cy), mx = p.x + 1, my = p.y + 1; if (g[my][mx] !== '.' || (mx >= 12 && mx <= 24 && my <= 7)) continue; let walls = 0; if (g[my][p.x - 1] === '#') walls++; if (g[my][p.x + 3] === '#') walls++; if (g[p.y - 1][mx] === '#') walls++; if (g[p.y + 3]?.[mx] === '#') walls++; if (walls >= 3 && d2[my][mx] > 0) ends.push({ x: mx, y: my, d: d2[my][mx] }); }
+  ends.sort((a, b) => b.d - a.d); const pick = []; for (const e of ends) if (pick.length < 3 && pick.every((p) => Math.abs(p.x - e.x) + Math.abs(p.y - e.y) > 10)) pick.push(e);
+  const events = pick.map((e, i) => { const kind = ['fo-ne', 'fo-sw', 'fo-se'][i], eid = `sparkle-${id}-${e.x}-${e.y}`, flag = `sparkle.${id}.${e.x}-${e.y}`; return { id: eid, x: e.x, y: e.y, trigger: 'examine', sparkle: { flag }, status: 'provisional', pages: [{ when: { flags: { [flag]: true } }, dialogue: 'sparkle.empty' }, { dialogue: `sparkle.${kind}`, set: { flags: { [flag]: true } }, give: TREASURE[kind] }] }; });
+  // 男に追いつく所：奥の空き地の口（ここを通らないと空き地に入れない）。物語の旗・会話・戦いはそのまま
   let ev = null; for (const src of ['erde-deep', id]) { try { const s2 = read(src); const k = s2.events.findIndex((e) => e.id === 'story-erde-catch'); if (k >= 0) { ev = s2.events[k]; if (src !== id) { s2.events.splice(k, 1); write(s2); } break; } } catch (e) {} }
-  if (ev) m.events.push({ ...ev, x: 12, y: 9, rx: 7, ry: 0, note: '第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌックの奥へ（tools/gen-erde-grid.cjs）' });
-  write(m);
+  if (ev) events.push({ ...ev, x: 18, y: 7, rx: 1, ry: 0, note: '第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌック（深い森）の奥の空き地の口へ（tools/gen-erde-grid.cjs）' });
+  write({
+    format: 'sternenring-next-map', version: 1, id, title: '1章ブックヌック', kind: 'exterior', status: 'provisional',
+    provenance: '2026-12-05〜06 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」「深い森的なダンジョン」から tools/gen-erde-grid.cjs で作った深い森の迷路。形・木の高さ・落とし物の場所は仮。',
+    width: BW, height: BH, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' },
+    ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
+    exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'emerge', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 1, dir: 'down' } } }],
+    spawns: { default: { x: BN.door + 1, y: BH - 2, dir: 'up' } }, events, roads,
+    collision: g.map((r) => r.join('')),
+    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 18, alpha: 0.55, color: [0.6, 0.85, 0.7], size: 0.8, note: '深い森：暗い木の下の、うすい光の粒（仮）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    randomEncounters: FOREST_RE, battlePlace: 'forest',
+  });
 }
 // a3 の北の出入口が着く所：村の南の出入口のすぐ内がわ
 { const m = read('erde-a3'); m.exits.find((e) => e.id === 'north').to.arrive = { x: 18, y: 18, dir: 'up' }; write(m); }

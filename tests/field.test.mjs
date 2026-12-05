@@ -666,8 +666,8 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true);
   assert.ok(field.dev.warpTo('erde-b3', 20, 1, 'down')); run(field, input, 1200); /* 4 探索は B3（分かれ道と森の奥のあいだ。2026-12-05 マップ組み直し） */
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.4');
-  assert.ok(field.dev.warpTo('erde-bn1', 12, 8, 'down')); run(field, input, 1200); /* 追いつく所は、1章ブックヌック（ダンジョン）のまん中の部屋（2026-12-05 サニーのマップ案。前は森の奥の北の木立） */
-  tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
+  assert.ok(field.dev.warpTo('erde-bn1', 18, 9, 'up')); run(field, input, 1200); /* 追いつく所は、1章ブックヌック（ダンジョン）（深い森の迷路）の奥の空き地の口（2026-12-06 サニー「ダンジョンは深い森的なダンジョン」） */
+  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(said(), 'story.erde.5');
   assert.equal(record.flags['story.erde.caught'], true);
   /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
   assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */

@@ -3,73 +3,37 @@
   "version": 1,
   "id": "erde-bn1",
   "title": "1章ブックヌック",
-  "kind": "interior",
+  "kind": "exterior",
   "status": "provisional",
-  "provenance": "2026-12-05 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」。形と見た目は test-dungeon（森の試しのダンジョン）から tools/gen-erde-grid.cjs で写した仮。",
-  "width": 25,
-  "height": 35,
+  "provenance": "2026-12-05〜06 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」「深い森的なダンジョン」から tools/gen-erde-grid.cjs で作った深い森の迷路。形・木の高さ・落とし物の場所は仮。",
+  "width": 37,
+  "height": 30,
   "tileSize": 32,
   "legend": {
     ".": "floor",
     "#": "wall",
     "D": "door"
   },
-  "collision": [
-    "#########################",
-    "##########.....##########",
-    "##########.....##########",
-    "########.........########",
-    "########.........########",
-    "########.........########",
-    "############.############",
-    "#####...............#####",
-    "#####...............#####",
-    "#####...............#####",
-    "#####...............#####",
-    "#####...............#####",
-    "###########...###########",
-    "#######...........#######",
-    "#.#...#...........#...#.#",
-    "#.....#...........#.....#",
-    "#.......................#",
-    "#.......................#",
-    "#.......................#",
-    "#.....#...........#.....#",
-    "#.....#...........#.....#",
-    "#######...........#######",
-    "###########...###########",
-    "###########...###########",
-    "###########...###########",
-    "###########...###########",
-    "###########...###########",
-    "###########...###########",
-    "##########.....##########",
-    "##########.....##########",
-    "########.........########",
-    "########.........########",
-    "########.........########",
-    "###########...###########",
-    "############D############"
-  ],
   "ground": {
     "tileset": "tiles.pipoya-town",
-    "fill": "floor",
+    "fill": "paving",
     "wall": "wall",
     "rows": null
   },
   "exits": [
     {
       "id": "front-gate",
-      "x": 12,
-      "y": 34,
+      "x": 17,
+      "y": 29,
+      "span": 3,
       "dir": "down",
-      "effect": "nook-out",
+      "effect": "emerge",
       "to": {
         "map": "erde-c3",
         "exit": "bn-gate",
         "arrive": {
           "x": 30,
-          "y": 4,
+          "y": 1,
           "dir": "down"
         }
       }
@@ -77,35 +41,35 @@
   ],
   "spawns": {
     "default": {
-      "x": 12,
-      "y": 32,
+      "x": 18,
+      "y": 28,
       "dir": "up"
     }
   },
   "events": [
     {
-      "id": "sparkle-bn1-1",
-      "x": 1,
-      "y": 20,
+      "id": "sparkle-erde-bn1-34-10",
+      "x": 34,
+      "y": 10,
       "trigger": "examine",
       "sparkle": {
-        "flag": "sparkle.erde-bn1.1"
+        "flag": "sparkle.erde-bn1.34-10"
       },
       "status": "provisional",
       "pages": [
         {
           "when": {
             "flags": {
-              "sparkle.erde-bn1.1": true
+              "sparkle.erde-bn1.34-10": true
             }
           },
           "dialogue": "sparkle.empty"
         },
         {
-          "dialogue": "sparkle.du-1",
+          "dialogue": "sparkle.fo-ne",
           "set": {
             "flags": {
-              "sparkle.erde-bn1.1": true
+              "sparkle.erde-bn1.34-10": true
             }
           },
           "give": {
@@ -117,61 +81,61 @@
       ]
     },
     {
-      "id": "sparkle-bn1-2",
-      "x": 23,
-      "y": 20,
+      "id": "sparkle-erde-bn1-10-6",
+      "x": 10,
+      "y": 6,
       "trigger": "examine",
       "sparkle": {
-        "flag": "sparkle.erde-bn1.2"
+        "flag": "sparkle.erde-bn1.10-6"
       },
       "status": "provisional",
       "pages": [
         {
           "when": {
             "flags": {
-              "sparkle.erde-bn1.2": true
+              "sparkle.erde-bn1.10-6": true
             }
           },
           "dialogue": "sparkle.empty"
         },
         {
-          "dialogue": "sparkle.du-2",
+          "dialogue": "sparkle.fo-sw",
           "set": {
             "flags": {
-              "sparkle.erde-bn1.2": true
+              "sparkle.erde-bn1.10-6": true
             }
           },
           "give": {
-            "items": {
-              "霊水": 1
+            "mats": {
+              "苦い根": 1
             }
           }
         }
       ]
     },
     {
-      "id": "sparkle-bn1-3",
-      "x": 9,
-      "y": 32,
+      "id": "sparkle-erde-bn1-2-26",
+      "x": 2,
+      "y": 26,
       "trigger": "examine",
       "sparkle": {
-        "flag": "sparkle.erde-bn1.3"
+        "flag": "sparkle.erde-bn1.2-26"
       },
       "status": "provisional",
       "pages": [
         {
           "when": {
             "flags": {
-              "sparkle.erde-bn1.3": true
+              "sparkle.erde-bn1.2-26": true
             }
           },
           "dialogue": "sparkle.empty"
         },
         {
-          "dialogue": "sparkle.du-3",
+          "dialogue": "sparkle.fo-se",
           "set": {
             "flags": {
-              "sparkle.erde-bn1.3": true
+              "sparkle.erde-bn1.2-26": true
             }
           },
           "give": {
@@ -184,12 +148,12 @@
     },
     {
       "id": "story-erde-catch",
-      "x": 12,
-      "y": 9,
-      "rx": 7,
+      "x": 18,
+      "y": 7,
+      "rx": 1,
       "ry": 0,
       "trigger": "step",
-      "note": "第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌックの奥へ（tools/gen-erde-grid.cjs）",
+      "note": "第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌック（深い森）の奥の空き地の口へ（tools/gen-erde-grid.cjs）",
       "pages": [
         {
           "when": {
@@ -250,690 +214,899 @@
       ]
     }
   ],
+  "roads": [
+    {
+      "x": 13,
+      "y": 1,
+      "w": 11,
+      "h": 7
+    },
+    {
+      "x": 16,
+      "y": 25,
+      "w": 5,
+      "h": 5
+    },
+    {
+      "x": 17,
+      "y": 27,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "x": 17,
+      "y": 24,
+      "w": 3,
+      "h": 6
+    },
+    {
+      "x": 10,
+      "y": 24,
+      "w": 10,
+      "h": 3
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "w": 3,
+      "h": 7
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "w": 10,
+      "h": 3
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "w": 3,
+      "h": 21
+    }
+  ],
+  "collision": [
+    "#####################################",
+    "#...........#...........#...........#",
+    "#...........#...........#...........#",
+    "#...........#...........#...........#",
+    "#...#####...#...........#...#####...#",
+    "#.......#...#...........#...#.......#",
+    "#.......#...#...........#...#.......#",
+    "#.......#...#####...#####...#.......#",
+    "#...#...#####...#...#...#...#...#####",
+    "#.......#.......#...........#.......#",
+    "#.......#.......#...........#.......#",
+    "#.......#.......#...........#.......#",
+    "#####...#...#####...#####...#########",
+    "#.......#...#.......................#",
+    "#.......#...#.......................#",
+    "#.......#...#.......................#",
+    "#...#####...#...#...#########...#...#",
+    "#.......#.......#...............#...#",
+    "#.......#.......#...............#...#",
+    "#.......#.......#...............#...#",
+    "#...#...#########...#############...#",
+    "#...#...#...........#...........#...#",
+    "#...#...#...........#...........#...#",
+    "#...#...#...........#...........#...#",
+    "#...#...#...#########...#...#...#...#",
+    "#...#...................#...........#",
+    "#...#...................#...........#",
+    "#...#...................#...........#",
+    "################.....################",
+    "#################DDD#################"
+  ],
   "stage": {
-    "look": "dungeon",
     "camera": {
       "pitchDeg": 10,
-      "fovDeg": 90,
-      "distance": 3,
-      "follow": "player"
+      "fovDeg": 75,
+      "distance": 6.5,
+      "follow": "player",
+      "deadzone": [
+        2,
+        1.5
+      ]
     },
+    "floor": "soil",
+    "townArt": {
+      "note": "森の元絵 v01（美術・演出室 2026-11-23、pixel/元絵/森_試し_v01）。木は位置でもみの木と広葉樹を交ぜる。門は口をくりぬき、奥に中の写し",
+      "base": "assets/forest/",
+      "ground": {
+        "soil": "forest_soil.webp",
+        "path": "forest_path.webp"
+      },
+      "boards": {
+        "pine": [
+          "tree_fir.webp",
+          "tree_broad.webp",
+          "tree_fir.webp"
+        ],
+        "rock": "rock.webp",
+        "bush": "bush.webp",
+        "garden_herb_pots": "garden_herb_pots.webp",
+        "garden_vegetable_patch": "garden_vegetable_patch.webp",
+        "garden_arch_fence": "garden_arch_fence.webp",
+        "garden_birdhouse": "garden_birdhouse.webp",
+        "garden_flowerbed": "garden_flowerbed.webp",
+        "garden_well": "garden_well.webp",
+        "garden_bench": "garden_bench.webp",
+        "garden_lantern": "garden_lantern.webp",
+        "village-fence": "../town/norn/village_fence_low.webp",
+        "garden_flower_bush_rose": "garden_flower_bush_rose.webp",
+        "garden_flower_tall": "garden_flower_tall.webp",
+        "garden_flower_lavender": "garden_flower_lavender.webp",
+        "garden_flower_pots_color": "garden_flower_pots_color.webp",
+        "garden_flower_border": "garden_flower_border.webp",
+        "garden_climbing_flowers": "garden_climbing_flowers.webp",
+        "garden_wildflowers_patch": "garden_wildflowers_patch.webp",
+        "door-pots-red": "../town/norn/door_pots.webp",
+        "wall-roses": "../town/norn/wall_roses.webp",
+        "flowerbed-town": "../town/norn/flowerbed.webp",
+        "witch-house": "witch_house_fairytale.webp",
+        "signpost": "signpost_forest.webp",
+        "herbs": "herbs_forest.webp",
+        "firewood": "firewood_forest.webp",
+        "flowerbed": "../town/norn/flowerbed.webp",
+        "planter": "../town/norn/planter.webp",
+        "fence": "../town/norn/fence.webp",
+        "bench": "../town/norn/bench.webp",
+        "door-pots": "../town/norn/door_pots.webp",
+        "tree-small": "../town/norn/tree_small.webp",
+        "well": "../town/norn/well.webp"
+      }
+    },
+    "paths": [
+      {
+        "pts": [
+          [
+            18.5,
+            29.5
+          ],
+          [
+            18.5,
+            28.5
+          ],
+          [
+            18.5,
+            25.5
+          ],
+          [
+            11.5,
+            25.5
+          ],
+          [
+            11.5,
+            21.5
+          ],
+          [
+            18.5,
+            21.5
+          ],
+          [
+            18.5,
+            3.5
+          ]
+        ],
+        "w": 2.2
+      }
+    ],
     "orbs": {
-      "count": 14,
-      "alpha": 0.6,
+      "count": 18,
+      "alpha": 0.55,
       "color": [
-        0.62,
-        0.75,
-        1
+        0.6,
+        0.85,
+        0.7
       ],
       "size": 0.8,
-      "note": "ダンジョン：青白い、ひんやりした光の粒（仮）"
+      "note": "深い森：暗い木の下の、うすい光の粒（仮）"
     },
     "layers": [
       {
         "band": "backdrop",
         "items": [
           {
-            "asset": "placeholder:dungeon-back-wall",
+            "asset": "placeholder:night-sky-ring",
+            "sink": 1,
+            "image": "assets/backdrops/erde_night_v01.jpg",
+            "imageDay": "assets/backdrops/erde_day_v01.jpg",
+            "imageNote": "エルデ森林の奥の背景（美術・演出室 2026-11-26 ART-NIGHT-NORN、provisional）",
             "x": 0,
             "y": 0,
-            "w": 25,
             "h": 1,
-            "standH": 4
+            "standH": 26,
+            "w": 37
           }
         ]
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:pine",
+            "x": 4.75,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 7.25,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "showH": 5.5,
+            "standH": 5.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28.75,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 31.25,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "showH": 5.6,
+            "standH": 5.6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12.75,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 15.25,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "showH": 5.6,
+            "standH": 5.6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 20.75,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "showH": 6.3,
+            "standH": 6.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23.25,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8.75,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 6.3,
+            "standH": 6.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 11.25,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 6.2,
+            "standH": 6.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 33.5,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 5.8,
+            "standH": 5.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 2.5,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 5.9,
+            "standH": 5.9,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12.75,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 5.2,
+            "standH": 5.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 15.25,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 6.2,
+            "standH": 6.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 20.75,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23.25,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 6,
+            "standH": 6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28.833333333333332,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 6.1,
+            "standH": 6.1,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 31.5,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 5.2,
+            "standH": 5.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 34.166666666666664,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "showH": 5.1,
+            "standH": 5.1,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4.75,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 7.25,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 27,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "showH": 6,
+            "standH": 6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 9,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 5.8,
+            "standH": 5.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 5.5,
+            "standH": 5.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 15,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 5.8,
+            "standH": 5.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21.125,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 5.9,
+            "standH": 5.9,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24.375,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 5.7,
+            "standH": 5.7,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 27.625,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 6.1,
+            "standH": 6.1,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 30.875,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "showH": 6,
+            "standH": 6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 13,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 16,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "showH": 5.5,
+            "standH": 5.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 19,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "showH": 6.3,
+            "standH": 6.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 2,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 6.2,
+            "standH": 6.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 5,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 6.2,
+            "standH": 6.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.4,
+            "standH": 5.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 11,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 14,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.5,
+            "standH": 5.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 22,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.9,
+            "standH": 5.9,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 25,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.7,
+            "standH": 5.7,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 6.4,
+            "standH": 6.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 31,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.8,
+            "standH": 5.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 34,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "showH": 5.2,
+            "standH": 5.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 5.9,
+            "standH": 5.9,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4,
+            "y": 22,
+            "w": 1,
+            "h": 1,
+            "showH": 4.5,
+            "standH": 4.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "showH": 4.8,
+            "standH": 4.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "showH": 4,
+            "standH": 4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "showH": 4.2,
+            "standH": 4.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "showH": 4.9,
+            "standH": 4.9,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "showH": 4.7,
+            "standH": 4.7,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "showH": 5,
+            "standH": 5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "showH": 4.8,
+            "standH": 4.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "showH": 4.4,
+            "standH": 4.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 12,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "showH": 4.6,
+            "standH": 4.6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 16,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "showH": 4.5,
+            "standH": 4.5,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 16,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "showH": 4.7,
+            "standH": 4.7,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 20,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 5.7,
+            "standH": 5.7,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 20,
+            "y": 22,
+            "w": 1,
+            "h": 1,
+            "showH": 4,
+            "standH": 4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "showH": 4.8,
+            "standH": 4.8,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "showH": 4.6,
+            "standH": 4.6,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "showH": 6.2,
+            "standH": 6.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 24,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "showH": 4.4,
+            "standH": 4.4,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "showH": 4.2,
+            "standH": 4.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "showH": 4.2,
+            "standH": 4.2,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 28,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "showH": 5.3,
+            "standH": 5.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 32,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "showH": 4.3,
+            "standH": 4.3,
+            "maze": true
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 32,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "showH": 4.1,
+            "standH": 4.1,
+            "maze": true
+          }
+        ]
       },
       {
         "band": "mid",
-        "items": [
-          {
-            "asset": "placeholder:stone-pillar",
-            "x": 8,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 4.5
-          },
-          {
-            "asset": "placeholder:stone-pillar",
-            "x": 15,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 4.5
-          },
-          {
-            "asset": "placeholder:stone-pillar",
-            "x": 8,
-            "y": 28,
-            "w": 2,
-            "h": 2,
-            "standH": 4.5
-          },
-          {
-            "asset": "placeholder:stone-pillar",
-            "x": 15,
-            "y": 28,
-            "w": 2,
-            "h": 2,
-            "standH": 4.5
-          },
-          {
-            "asset": "placeholder:lever",
-            "x": 2,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 1.5
-          },
-          {
-            "asset": "placeholder:lever",
-            "x": 22,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 1.5
-          },
-          {
-            "asset": "placeholder:stone-gate",
-            "x": 11,
-            "y": 12,
-            "w": 3,
-            "h": 1,
-            "standH": 3.2,
-            "gate": "du-gate"
-          },
-          {
-            "asset": "placeholder:monster",
-            "x": 11,
-            "y": 7,
-            "w": 3,
-            "h": 1,
-            "standH": 3.4,
-            "zOffset": 0.05,
-            "encounter": "du-guardian"
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 2,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 2,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 5,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 5,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 6,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 9,
-            "y": 6,
-            "w": 3,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 13,
-            "y": 6,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 6,
-            "w": 3,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 7,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 20,
-            "y": 7,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 8,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 20,
-            "y": 8,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 9,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 20,
-            "y": 9,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 10,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 20,
-            "y": 10,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 11,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 20,
-            "y": 11,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 4,
-            "y": 12,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 9,
-            "y": 12,
-            "w": 2,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 12,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 19,
-            "y": 12,
-            "w": 2,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 1,
-            "y": 13,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 13,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 23,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 15,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 15,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 19,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 19,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 1,
-            "y": 21,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 21,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 18,
-            "y": 21,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 23,
-            "y": 21,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 6,
-            "y": 22,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 22,
-            "w": 5,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 10,
-            "y": 23,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 23,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 10,
-            "y": 24,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 24,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 10,
-            "y": 25,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 25,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 10,
-            "y": 26,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 26,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 9,
-            "y": 27,
-            "w": 2,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 27,
-            "w": 2,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 29,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 29,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 30,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 30,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 31,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 31,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 32,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 17,
-            "y": 32,
-            "w": 1,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 7,
-            "y": 33,
-            "w": 4,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          },
-          {
-            "asset": "placeholder:stone-wall",
-            "x": 14,
-            "y": 33,
-            "w": 4,
-            "h": 1,
-            "standH": 1.9,
-            "fadeNearPlayer": true
-          }
-        ]
+        "items": []
       },
       {
         "band": "actors",
@@ -943,27 +1116,16 @@
         "band": "front",
         "items": []
       }
+    ]
+  },
+  "randomEncounters": {
+    "rate": 0.08,
+    "minSteps": 8,
+    "battles": [
+      "ch1normal",
+      "ch1swarm"
     ],
-    "textures": {
-      "note": "森のダンジョンの元絵 v01（美術・演出室 2026-11-23、pixel/元絵/森_試し_v01）",
-      "base": "assets/interiors/test-dungeon/",
-      "wall": "dungeon_wall.webp",
-      "floor": "dungeon_floor.webp",
-      "ceiling": "dungeon_ceiling.webp",
-      "lampWall": "dungeon_lamp.webp",
-      "pillar": "dungeon_pillar.webp",
-      "cuts": {
-        "lampWall": [
-          [
-            36,
-            18,
-            476,
-            492
-          ],
-          512,
-          512
-        ]
-      }
-    }
-  }
+    "note": "エルデ森林：道（roads）の外だけ。8歩をこえたら1歩ごとに8%（2026-11-26 サニー「エンカウントりつは戻していいや　道はエンカウントしないから」で元の率に。2026-11-26 サニー「道を外れるとモンスターをランダムエンカウントするということの駆け引き」）"
+  },
+  "battlePlace": "forest"
 }
