@@ -114,3 +114,8 @@ test('メニューの手記・地図・ステータスの文も文節で折り�
   const b = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(b.includes('body.field-page #questBox,body.field-page #mapBox,body.field-page #statusBox{word-break:auto-phrase;text-wrap:pretty}'));
 });
+
+test('推理の本の名札：「済」はいつも下の行に（そろえる。2026-12-05）', () => {
+  const b = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(b.includes("if (fit(ls) < fs * 0.85 || /・(済|見つけた)$/.test(t)) ls = splitTag(t);"));
+});
