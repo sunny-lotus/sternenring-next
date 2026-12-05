@@ -3,7 +3,7 @@
   "version": 1,
   "id": "erde-bn1",
   "title": "1章ブックヌック",
-  "kind": "exterior",
+  "kind": "interior",
   "status": "provisional",
   "provenance": "2026-12-05〜06 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」「深い森的なダンジョン」から tools/gen-erde-grid.cjs で作った深い森の迷路。形・木の高さ・落とし物の場所は仮。",
   "width": 37,
@@ -27,13 +27,13 @@
       "y": 29,
       "span": 3,
       "dir": "down",
-      "effect": "emerge",
+      "effect": "nook-out",
       "to": {
         "map": "erde-c3",
         "exit": "bn-gate",
         "arrive": {
           "x": 30,
-          "y": 1,
+          "y": 4,
           "dir": "down"
         }
       }
@@ -297,17 +297,21 @@
     "#################DDD#################"
   ],
   "stage": {
+    "look": "forest",
     "camera": {
       "pitchDeg": 10,
-      "fovDeg": 75,
-      "distance": 6.5,
-      "follow": "player",
-      "deadzone": [
-        2,
-        1.5
-      ]
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "player"
     },
-    "floor": "soil",
+    "ceiling": 9,
+    "textures": {
+      "note": "1章ブックヌック：森の箱（仮。床＝森の土、壁・天井＝エルデの奥の背景の絵）",
+      "base": "assets/",
+      "floor": "forest/forest_soil.webp",
+      "wall": "backdrops/erde_night_v01.jpg",
+      "ceiling": "backdrops/erde_night_v01.jpg"
+    },
     "townArt": {
       "note": "森の元絵 v01（美術・演出室 2026-11-23、pixel/元絵/森_試し_v01）。木は位置でもみの木と広葉樹を交ぜる。門は口をくりぬき、奥に中の写し",
       "base": "assets/forest/",
@@ -404,20 +408,7 @@
     "layers": [
       {
         "band": "backdrop",
-        "items": [
-          {
-            "asset": "placeholder:night-sky-ring",
-            "sink": 1,
-            "image": "assets/backdrops/erde_night_v01.jpg",
-            "imageDay": "assets/backdrops/erde_day_v01.jpg",
-            "imageNote": "エルデ森林の奥の背景（美術・演出室 2026-11-26 ART-NIGHT-NORN、provisional）",
-            "x": 0,
-            "y": 0,
-            "h": 1,
-            "standH": 26,
-            "w": 37
-          }
-        ]
+        "items": []
       },
       {
         "band": "back",
@@ -430,7 +421,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -440,7 +432,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -450,7 +443,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -460,7 +454,8 @@
             "h": 1,
             "showH": 5.9,
             "standH": 5.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -470,7 +465,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -480,7 +476,8 @@
             "h": 1,
             "showH": 5.9,
             "standH": 5.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -490,7 +487,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -500,7 +498,8 @@
             "h": 1,
             "showH": 5.6,
             "standH": 5.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -510,7 +509,8 @@
             "h": 1,
             "showH": 6.7,
             "standH": 6.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -520,7 +520,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -530,7 +531,8 @@
             "h": 1,
             "showH": 6.1,
             "standH": 6.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -540,7 +542,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -550,7 +553,8 @@
             "h": 1,
             "showH": 5.4,
             "standH": 5.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -560,7 +564,8 @@
             "h": 1,
             "showH": 6.5,
             "standH": 6.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -570,7 +575,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -580,7 +586,8 @@
             "h": 1,
             "showH": 6.3,
             "standH": 6.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -590,7 +597,8 @@
             "h": 1,
             "showH": 6.5,
             "standH": 6.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -600,7 +608,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -610,7 +619,8 @@
             "h": 1,
             "showH": 5.3,
             "standH": 5.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -620,7 +630,8 @@
             "h": 1,
             "showH": 5.6,
             "standH": 5.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -630,7 +641,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -640,7 +652,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -650,7 +663,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -660,7 +674,8 @@
             "h": 1,
             "showH": 6.3,
             "standH": 6.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -670,7 +685,8 @@
             "h": 1,
             "showH": 6.1,
             "standH": 6.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -680,7 +696,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -690,7 +707,8 @@
             "h": 1,
             "showH": 6.1,
             "standH": 6.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -700,7 +718,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -710,7 +729,8 @@
             "h": 1,
             "showH": 6,
             "standH": 6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -720,7 +740,8 @@
             "h": 1,
             "showH": 6.5,
             "standH": 6.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -730,7 +751,8 @@
             "h": 1,
             "showH": 6.4,
             "standH": 6.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -740,7 +762,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -750,7 +773,8 @@
             "h": 1,
             "showH": 5.7,
             "standH": 5.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -760,7 +784,8 @@
             "h": 1,
             "showH": 6.7,
             "standH": 6.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -770,7 +795,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -780,7 +806,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -790,7 +817,8 @@
             "h": 1,
             "showH": 5.6,
             "standH": 5.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -800,7 +828,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -810,7 +839,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -820,7 +850,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -830,7 +861,8 @@
             "h": 1,
             "showH": 6,
             "standH": 6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -840,7 +872,8 @@
             "h": 1,
             "showH": 6.8,
             "standH": 6.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -850,7 +883,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -860,7 +894,8 @@
             "h": 1,
             "showH": 5.4,
             "standH": 5.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -870,7 +905,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -880,7 +916,8 @@
             "h": 1,
             "showH": 6.1,
             "standH": 6.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -890,7 +927,8 @@
             "h": 1,
             "showH": 6.5,
             "standH": 6.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -900,7 +938,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -910,7 +949,8 @@
             "h": 1,
             "showH": 5.6,
             "standH": 5.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -920,7 +960,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -930,7 +971,8 @@
             "h": 1,
             "showH": 6.3,
             "standH": 6.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -940,7 +982,8 @@
             "h": 1,
             "showH": 6.8,
             "standH": 6.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -950,7 +993,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -960,7 +1004,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -970,7 +1015,8 @@
             "h": 1,
             "showH": 6.1,
             "standH": 6.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -980,7 +1026,8 @@
             "h": 1,
             "showH": 6,
             "standH": 6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -990,7 +1037,8 @@
             "h": 1,
             "showH": 6.3,
             "standH": 6.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1000,7 +1048,8 @@
             "h": 1,
             "showH": 6,
             "standH": 6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1010,7 +1059,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1020,7 +1070,8 @@
             "h": 1,
             "showH": 6.5,
             "standH": 6.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1030,7 +1081,8 @@
             "h": 1,
             "showH": 6.2,
             "standH": 6.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1040,7 +1092,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1050,7 +1103,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1060,7 +1114,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1070,7 +1125,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1080,7 +1136,8 @@
             "h": 1,
             "showH": 5.6,
             "standH": 5.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1090,7 +1147,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1100,7 +1158,8 @@
             "h": 1,
             "showH": 5.4,
             "standH": 5.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1110,7 +1169,8 @@
             "h": 1,
             "showH": 5.5,
             "standH": 5.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1120,7 +1180,8 @@
             "h": 1,
             "showH": 5.8,
             "standH": 5.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1130,7 +1191,8 @@
             "h": 1,
             "showH": 6.6,
             "standH": 6.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1140,7 +1202,8 @@
             "h": 1,
             "showH": 4.9,
             "standH": 4.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1150,7 +1213,8 @@
             "h": 1,
             "showH": 4.2,
             "standH": 4.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1160,7 +1224,8 @@
             "h": 1,
             "showH": 4.4,
             "standH": 4.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1170,7 +1235,8 @@
             "h": 1,
             "showH": 5,
             "standH": 5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1180,7 +1246,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1190,7 +1257,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1200,7 +1268,8 @@
             "h": 1,
             "showH": 5.1,
             "standH": 5.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1210,7 +1279,8 @@
             "h": 1,
             "showH": 4.7,
             "standH": 4.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1220,7 +1290,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1230,7 +1301,8 @@
             "h": 1,
             "showH": 4.6,
             "standH": 4.6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1240,7 +1312,8 @@
             "h": 1,
             "showH": 4.5,
             "standH": 4.5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1250,7 +1323,8 @@
             "h": 1,
             "showH": 4.2,
             "standH": 4.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1260,7 +1334,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1270,7 +1345,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1280,7 +1356,8 @@
             "h": 1,
             "showH": 5.3,
             "standH": 5.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1290,7 +1367,8 @@
             "h": 1,
             "showH": 4.9,
             "standH": 4.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1300,7 +1378,8 @@
             "h": 1,
             "showH": 5.3,
             "standH": 5.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1310,7 +1389,8 @@
             "h": 1,
             "showH": 4.9,
             "standH": 4.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1320,7 +1400,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1330,7 +1411,8 @@
             "h": 1,
             "showH": 4.2,
             "standH": 4.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1340,7 +1422,8 @@
             "h": 1,
             "showH": 4.7,
             "standH": 4.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1350,7 +1433,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1360,7 +1444,8 @@
             "h": 1,
             "showH": 4.8,
             "standH": 4.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1370,7 +1455,8 @@
             "h": 1,
             "showH": 6,
             "standH": 6,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1380,7 +1466,8 @@
             "h": 1,
             "showH": 4.7,
             "standH": 4.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1390,7 +1477,8 @@
             "h": 1,
             "showH": 5.2,
             "standH": 5.2,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1400,7 +1488,8 @@
             "h": 1,
             "showH": 4.8,
             "standH": 4.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1410,7 +1499,8 @@
             "h": 1,
             "showH": 4.7,
             "standH": 4.7,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1420,7 +1510,8 @@
             "h": 1,
             "showH": 5.1,
             "standH": 5.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1430,7 +1521,8 @@
             "h": 1,
             "showH": 5.3,
             "standH": 5.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1440,7 +1532,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1450,7 +1543,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1460,7 +1554,8 @@
             "h": 1,
             "showH": 5,
             "standH": 5,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1470,7 +1565,8 @@
             "h": 1,
             "showH": 4.3,
             "standH": 4.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1480,7 +1576,8 @@
             "h": 1,
             "showH": 5.4,
             "standH": 5.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1490,7 +1587,8 @@
             "h": 1,
             "showH": 4.8,
             "standH": 4.8,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1500,7 +1598,8 @@
             "h": 1,
             "showH": 5.3,
             "standH": 5.3,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1510,7 +1609,8 @@
             "h": 1,
             "showH": 4.4,
             "standH": 4.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1520,7 +1620,8 @@
             "h": 1,
             "showH": 4.9,
             "standH": 4.9,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1530,7 +1631,8 @@
             "h": 1,
             "showH": 5.4,
             "standH": 5.4,
-            "maze": true
+            "maze": true,
+            "flat": true
           },
           {
             "asset": "placeholder:pine",
@@ -1540,7 +1642,8 @@
             "h": 1,
             "showH": 5.1,
             "standH": 5.1,
-            "maze": true
+            "maze": true,
+            "flat": true
           }
         ]
       },

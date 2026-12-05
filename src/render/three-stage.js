@@ -1480,7 +1480,7 @@ export function createThreeStage(canvasEl, assets) {
   }
 
   function buildInterior() { // ブックヌック：本棚にはまった、手前が開いた箱の内側（試作_ブックヌックと同じ作り）
-    const W = map.width, H = map.height, dungeon = map.stage?.look === 'dungeon', home = map.stage?.look === 'home'; // home：町の民家（2026-11-25 サニー「家の家具など、銀鹿亭とは変えたい雰囲気を」）。宿の吊りランプ・壁の灯り・腰板を使わず、窓の昼の光で明るく
+    const W = map.width, H = map.height, dungeon = map.stage?.look === 'dungeon', home = map.stage?.look === 'home', forest = map.stage?.look === 'forest'; /* forest：森の箱（1章ブックヌック。2026-12-06 サニー「ヌックな感じ」）。窓・吊りランプ・腰板なし、木の色をかけない、光は森の青緑 */ // home：町の民家（2026-11-25 サニー「家の家具など、銀鹿亭とは変えたい雰囲気を」）。宿の吊りランプ・壁の灯り・腰板を使わず、窓の昼の光で明るく
     // 天井の高さ：ダンジョンは背の高い箱。建物の中は低い天井で、こぢんまりした部屋に（2026-11-22 作者「天井低くしたら？」）。マップの stage.ceiling で上書きできる
     const HT = map.stage?.ceiling ?? (dungeon ? Math.max(8, Math.min(12, W * 1.25)) : 5.5), F = 0.7, S = HT / 4.6; // 箱の高さ（横より高い）・額縁の太さ・試作からの縮尺
     nook = { HT, F };
@@ -1490,12 +1490,12 @@ export function createThreeStage(canvasEl, assets) {
     const mat = (map, rough = 0.95) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
     const plane = (w, h, m, pos, rot) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(...pos); p.rotation.set(...rot); p.receiveShadow = true; root.add(p); return p; };
     // 箱の内側：床・左右の壁・奥の壁・天井
-    { const fm = mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
+    { const fm = mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
     plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6)), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
     const rightWall = plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
     plane(W, HT, mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6)), [W / 2, HT / 2, 0], [0, 0, 0]);
-    { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon) cm.color.set(WOOD_TINT); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
+    { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) cm.color.set(WOOD_TINT); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
     // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家（stage.windowView）は、右の壁のいつもの木の窓のガラスに外の景色を（夜 サニー「右の窓に統一して」）。
     // 景色はまん中を寄せる（ぼかしは、夜 サニー「ぼかしなし」でやめた）。昼と夜で絵を変える
@@ -1504,7 +1504,7 @@ export function createThreeStage(canvasEl, assets) {
     const winM = new THREE.MeshBasicMaterial({ map: viewT ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
     const alcoveM = new THREE.MeshStandardMaterial({ map: PIXROOM ? pixTex(alcoveCanvas(), 1.1 * S, 1.6 * S) : texOf(alcoveCanvas()), transparent: true, alphaTest: 0.3, roughness: 1 });
     let side = 1;
-    for (let z = H - 2.5; z > 1.5; z -= 4.5, side = -side) {
+    for (let z = H - 2.5; z > 1.5 && !forest; z -= 4.5, side = -side) {
       const x = side < 0 ? 0.03 : W - 0.03, ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       if (!dungeon && (map.exits || []).some((e) => e.x === (side < 0 ? 0 : W - 1) && Math.abs(e.y + 0.5 - z) < 1.7)) continue; // その壁の近くに扉がある所には窓を付けない（2026-11-29 家族の部屋・台所の扉に窓が重なった）
       // 壁の飾りも立体：くぼみ・窓のまわりに、張り出した石や木の枠（横から見ても厚みがある）
@@ -1573,14 +1573,14 @@ export function createThreeStage(canvasEl, assets) {
       lights.push({ L, base: L.intensity, ph: z * 3 + side, z, glow: g });
     }
     const hasBackdrop = (map.stage.layers || []).some((l) => l.band === 'backdrop' && l.items.length);
-    if (!dungeon && !hasBackdrop && map.stage.backWindows !== false) { plane(1.0 * S, 1.4 * S, winM, [W * 0.35, HT * 0.45, 0.04], [0, 0, 0]); plane(1.0 * S, 1.4 * S, winM, [W * 0.68, HT * 0.6, 0.04], [0, 0, 0]); }
+    if (!dungeon && !forest && !hasBackdrop && map.stage.backWindows !== false) { plane(1.0 * S, 1.4 * S, winM, [W * 0.35, HT * 0.45, 0.04], [0, 0, 0]); plane(1.0 * S, 1.4 * S, winM, [W * 0.68, HT * 0.6, 0.04], [0, 0, 0]); }
     // 天井の吊りランプ（2026-11-22 作者「天井のランプが一個もない」）：建物の中は、部屋全体に等間隔で鎖とランタンを下げる。ダンジョンは奥へ並ぶ鎖の灯り（間をあけて）
     {
       const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6, metalness: 0.5 });
       const lampGlass = new THREE.MeshBasicMaterial({ color: 0xffd27a });
       const stepX = dungeon ? W : 6, stepZ = dungeon ? 9 : 5;
       const nx = Math.max(1, Math.round(W / stepX)), nz = Math.max(1, Math.round((H - 1) / stepZ));
-      for (let i = 0; i < (home ? 0 : nx); i++) for (let j = 0; j < nz; j++) { // 民家には吊りランプを下げない
+      for (let i = 0; i < (home || forest ? 0 : nx); i++) for (let j = 0; j < nz; j++) { // 民家には吊りランプを下げない
         const x = W * (i + 0.5) / nx, chain = dungeon ? 1.6 : Math.min(1.4, HT * 0.25), y = HT - chain - 0.35;
         let z = (H - 1) * (j + 0.5) / nz + 0.5;
         const nearUp = (/** @type {number} */ zz) => { for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (heightOf(map, tx, ty) > 0 && Math.hypot(Math.max(tx - x, 0, x - tx - 1), Math.max(ty - zz, 0, zz - ty - 1)) < 1.2) return true; return false; };
@@ -1602,8 +1602,8 @@ export function createThreeStage(canvasEl, assets) {
       }
     }
     const backI = dungeon ? 24 : 14 * (home && !DAY ? 0.6 : 1); // 建物の中は奥の壁を照らしすぎない（梁の下や隅に影を残す。2026-11-23 作者の内装の方針）
-    const back = new THREE.PointLight(0xffc06a, backI, 10 * S / 2, 1.6); back.position.set(W / 2, HT * 0.45, 1.2); root.add(back); lights.push({ L: back, base: backI, ph: 1, z: 1.2 });
-    if (!dungeon && !home) { // 壁の下の板張り（腰板）と、上の見切りの横木（2026-11-23 作者「銀鹿亭なんだかまだチープ」：白い壁だけでは平らに見えた）
+    const back = new THREE.PointLight(forest ? 0x8fc8a8 : 0xffc06a, forest ? 9 : backI, 10 * S / 2, 1.6); back.position.set(W / 2, HT * 0.45, 1.2); root.add(back); lights.push({ L: back, base: backI, ph: 1, z: 1.2 });
+    if (!dungeon && !home && !forest) { // 壁の下の板張り（腰板）と、上の見切りの横木（2026-11-23 作者「銀鹿亭なんだかまだチープ」：白い壁だけでは平らに見えた）
       const panel = (t, rx) => { t.repeat.set(rx, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, color: 0xb08868 }); };
       const ph = 1.3;
       const wsc = artT('wainscot', 1, 1); // 腰板の元絵（v02 wainscot）：上のはしに見切りの横木まで描いてあるので、横木の箱は足さない。左右だけくり返す
@@ -2043,7 +2043,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       // ブックヌック（中）の物は立体：板ではなく厚みのある箱にし、側面と上にも手ざわりを張る（2026-11-22 作者：「ブックヌックは、シャドーボックスと違って立体もある。横も描けるテクスチャで」）
       // 奥の壁の絵（backdrop）だけは、壁に貼った平らな絵のまま
-      if (interior && layer.band !== 'backdrop' && !it.encounter) { // 見えている敵は、建物・ダンジョンの中でも立った板（敵の絵。倒すと消える。2026-11-25 ダンジョンの番人）
+      if (interior && layer.band !== 'backdrop' && !it.encounter && !it.flat) { /* flat：箱にしない立った板（1章ブックヌックの森の木。箱にすると側面のうす茶の板が柱のように見えた。2026-12-06） */ // 見えている敵は、建物・ダンジョンの中でも立った板（敵の絵。倒すと消える。2026-11-25 ダンジョンの番人）
         const solid = solidMesh(name, art, rc, b, it);
         const hinge = new THREE.Group(); hinge.position.set(b.x + b.w / 2, 0, it.y + it.h); hinge.add(solid); root.add(hinge);
         solid.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) mt.transparent = true; }); // はじめから透かせる作りに（あとで透かすとき、作り直しで1秒ほど止まっていた。2026-11-26 夜 サニー「暖炉の後ろ通るとおもい」）

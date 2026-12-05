@@ -84,12 +84,16 @@ function build(id, C) {
     for (let k = 0; k < 3; k++) { const [i, j] = side === 'w' || side === 'e' ? [x, y + k] : [x + k, y]; g[j][i] = 'D'; }
     exits.push({ id: { n: 'north', s: 'south', w: 'west', e: 'east' }[side], x, y, span: 3, dir: DOOR[side][2], effect: DOOR[side][3], to });
   }
-  if (C.gate) { // 1章ブックヌック（深い森のダンジョン）へ：北のはしの、もう一つの細い小道（サニー「ダンジョンは深い森的なダンジョン」12/6）
+  if (C.gate) { // 1章ブックヌックへ：森の中に、本のあいだに立つブックヌック（箱の飾り）が置いてあり、そのアーチから中（深い森のダンジョン）へ入る
+    // （サニー「ヌックな感じが全然ない」「そのフィールドにブックヌックが置いてあって入るとダンジョン」12/6。絵は Claude の仮：美術室へ依頼）
     const d = C.gate.door;
-    road([[cx, cy], [d, cy], [d, 0]]);
-    for (let k = -1; k <= 1; k++) g[0][d + k] = 'D';
-    exits.push({ id: 'bn-gate', x: d - 1, y: 0, span: 3, dir: 'up', effect: 'dive', to: { map: C.gate.to, exit: 'front-gate', arrive: { x: BN.door + 1, y: BN.H - 2, dir: 'up' } } });
+    road([[cx, cy], [d, cy], [d, 4]]);
+    for (let y = 1; y <= 3; y++) for (let x = d - 2; x <= d + 1; x++) g[y][x] = '#';
+    g[3][d] = 'D';
+    back.push({ asset: 'placeholder:book-nook', x: d - 2, y: 1, w: 4, h: 3, standH: 5.6, showH: 5.6, zOffset: 0.1, doorExit: 'bn-gate', note: '1章ブックヌックの入口（仮の絵 assets/forest/booknook_placeholder.webp：Claude が描いたつなぎ。美術室の絵が来たら入れかえる）' });
+    exits.push({ id: 'bn-gate', x: d, y: 3, dir: 'up', effect: 'nook-in', to: { map: C.gate.to, exit: 'front-gate', arrive: { x: BN.door + 1, y: BN.H - 2, dir: 'up' } } });
   }
+
   if (C.northGate) { // 北のはしに大門（3段の壁と門の板）。門の前の3マスは調べると今の言葉。門の先は通れない
     for (let y = 1; y <= 3; y++) for (let x = 1; x < W - 1; x++) g[y][x] = '#';
     road([[cx, cy], [MX + 1, cy], [MX + 1, 4]]);
@@ -147,7 +151,7 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...(C.look === 'meadow' ? NORN_BACK : FOREST_BACK), w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'book-nook': 'booknook_placeholder.webp' } } : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...(C.look === 'meadow' ? NORN_BACK : FOREST_BACK), w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     ...(C.look === 'kingsroad' ? {} : { randomEncounters: FOREST_RE }), // 王道は敵が出ない（今の王道と同じ）
   });
 }
@@ -253,7 +257,7 @@ function door(m, id, side, at, to) {
   const wl = (x, y) => inside(x, y) && g[y][x] === '#' && !used[y][x];
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { if (!wl(x, y)) continue; let w = 1; while (wl(x + w, y)) w++; if (w >= 2) { for (let i = 0; i < w; i++) used[y][x + i] = true; rects.push({ x, y, w, h: 1 }); } }
   for (let x = 0; x < BW; x++) for (let y = 0; y < BH; y++) { if (!wl(x, y)) continue; let h = 1; while (wl(x, y + h)) h++; for (let j = 0; j < h; j++) used[y + j][x] = true; rects.push({ x, y, w: 1, h }); }
-  const back = [], tree = (x, y, sh) => back.push({ asset: 'placeholder:pine', x: x - 0.5, y, w: 1, h: 1, showH: sh, standH: sh, maze: true });
+  const back = [], tree = (x, y, sh) => back.push({ asset: 'placeholder:pine', x: x - 0.5, y, w: 1, h: 1, showH: sh, standH: sh, maze: true, flat: true });
   for (const r of rects) { if (r.h === 1) { const n = Math.max(1, Math.round(r.w / 1.8)); for (let k = 0; k < n; k++) tree(r.x + (k + 0.5) * r.w / n, r.y, Math.round((5.2 + R() * 1.6) * 10) / 10); } else { const n = Math.max(1, Math.round(r.h / 2)); for (let k = 0; k < n; k++) tree(r.x + 0.5, r.y + Math.floor((k + 0.5) * r.h / n), Math.round((4.2 + R() * 1.2) * 10) / 10); } }
   // 落とし物：入口から遠い行き止まりへ（3つ）
   const d2 = dist(BN.door + 1, BH - 2), ends = [];
@@ -264,14 +268,15 @@ function door(m, id, side, at, to) {
   let ev = null; for (const src of ['erde-deep', id]) { try { const s2 = read(src); const k = s2.events.findIndex((e) => e.id === 'story-erde-catch'); if (k >= 0) { ev = s2.events[k]; if (src !== id) { s2.events.splice(k, 1); write(s2); } break; } } catch (e) {} }
   if (ev) events.push({ ...ev, x: 18, y: 7, rx: 1, ry: 0, note: '第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌック（深い森）の奥の空き地の口へ（tools/gen-erde-grid.cjs）' });
   write({
-    format: 'sternenring-next-map', version: 1, id, title: '1章ブックヌック', kind: 'exterior', status: 'provisional',
+    format: 'sternenring-next-map', version: 1, id, title: '1章ブックヌック', kind: 'interior', status: 'provisional',
     provenance: '2026-12-05〜06 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」「深い森的なダンジョン」から tools/gen-erde-grid.cjs で作った深い森の迷路。形・木の高さ・落とし物の場所は仮。',
     width: BW, height: BH, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' },
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
-    exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'emerge', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 1, dir: 'down' } } }],
+    exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'nook-out', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 4, dir: 'down' } } }],
     spawns: { default: { x: BN.door + 1, y: BH - 2, dir: 'up' } }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 22, alpha: 0.7, color: [0.78, 1, 0.35], size: 0.8, note: '深い森：ホタルのような黄緑の光の粒（2026-12-06 サニー「少なくするんじゃなくて色を変えるとか」）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    // 中はブックヌック（箱の内側をのぞきこむ）：床は森の土、まわりの壁と天井は森の奥の絵（2026-12-06 サニー「ヌックな感じが全然ない」）
+    stage: { look: 'forest', camera: { pitchDeg: 10, fovDeg: 90, distance: 3, follow: 'player' }, ceiling: 9, textures: { note: '1章ブックヌック：森の箱（仮。床＝森の土、壁・天井＝エルデの奥の背景の絵）', base: 'assets/', floor: 'forest/forest_soil.webp', wall: 'backdrops/erde_night_v01.jpg', ceiling: 'backdrops/erde_night_v01.jpg' }, townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 22, alpha: 0.7, color: [0.78, 1, 0.35], size: 0.8, note: '深い森：ホタルのような黄緑の光の粒（2026-12-06 サニー「少なくするんじゃなくて色を変えるとか」）' }, layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE, battlePlace: 'forest',
   });
 }
