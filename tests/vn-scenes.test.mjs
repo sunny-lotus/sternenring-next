@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolveTalk, isScene } from '../src/core/talk.js';
 
 const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
-const VN = ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.6b', 'story.norn.6m', 'story.norn.6c-cloth', 'story.norn.6c-tray', 'story.norn.6c-7'];
+const VN = ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.5b', 'story.norn.6a', 'story.norn.6b', 'story.norn.6m', 'story.norn.6c-cloth', 'story.norn.6c-tray', 'story.norn.6c-7'];
 
 test('2 交流・3 事件と推理の場面は、はじめの行に背景（絵か field）があり、ノベルの画面で開く', () => {
   for (const k of VN) {
@@ -38,8 +38,8 @@ test('1〜3 は一続き：串焼きから戻ってこない人まで町へも�
   const books = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books, b = books.find((x) => x.id === 'norn-elze');
   assert.ok(b && b.story && !b.skill && uniqueAnswer(b), '物語の本・技なし・正解は一つ');
   const flags = { 'story.norn.meal': true }, seen = []; let key = 'story.norn.1-3', opened = null;
-  for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || null; }
-  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.6a', 'story.norn.3-book']);
+  for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || e.fight?.after || null; } /* 物語の戦い（町の星獣）のあとは after の会話へ（v07 778-3b） */
+  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.5b', 'story.norn.6a', 'story.norn.3-book']);
   assert.equal(opened, 'book:norn-elze');
   { const g = choose(b, flags, 'b4'); assert.ok(g.ok && g.guessed && g.set['book.norn-elze.guessed'], '正しい荷袋なら、話を聞く前でも通る（当たり）。サニー「当てずっぽうでできるのに、システム的にできないの違和感」'); assert.equal(choose(b, flags, 'b1').say, b.needMore, 'まちがいで話も足りない時は、話を聞くよう すすめる'); }
   assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.deepEqual(b.answer.requiredClues, ['cloth', 'shoulder']); assert.deepEqual(b.witnesses.map((w) => w.who), ['ルッツ', 'ヘルガ'], '盆は本に入れない（サニー「お盆見つける必要なくないこれ」）。本の前の会話で見つかる');
@@ -72,7 +72,7 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
 });
 
 test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめらかに大きく。サニー「仮で、ドットではなく」）。姿を消す行で消える', () => {
-  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  const ls = [...resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] }), ...resolveTalk(D.lines['story.norn.5b'], { party: ['nacht', 'volt'] })];
   const on = ls.findIndex((l) => l.fig), off = ls.findIndex((l) => l.fig === '');
   assert.ok(on >= 0 && off > on && ls[off].text.includes('走り去った'), 'シナリオ室の救助の文（2026-12-02）：はじめの行から星獣、最後の退避の行で消える');
   assert.ok(existsSync(new URL('../' + ls[on].fig, import.meta.url)));
@@ -173,7 +173,7 @@ test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないもの
 });
 
 test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」、saved は 5 の最後の退避の行で立つ。食事の終わりは4行、手記の文も', () => {
-  const L13 = D.lines['story.norn.1-3'].lines, L4 = D.lines['story.norn.4'].lines, L5 = D.lines['story.norn.5'].lines;
+  const L13 = D.lines['story.norn.1-3'].lines, L4 = D.lines['story.norn.4'].lines, L5 = [...D.lines['story.norn.5'].lines, ...D.lines['story.norn.5b'].lines];
   const t = (l) => (typeof l === 'string' ? l : l.text);
   assert.equal(L13.at(-1).go, 'story.norn.4'); /* v07：食事のあと、エルゼが届け物に出ていく行で 3 へ */ assert.ok(!JSON.stringify(L13).includes('story.norn.alarm'));
   assert.equal(L4.find((l) => t(l).startsWith('星獣だ！')).set['story.norn.alarm'], true);
@@ -192,7 +192,7 @@ test('路地の包みの絵（美術室）：拾う行で会話のまん中に�
 });
 
 test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光って止まり、爪を振る行で前へ飛びかかる（figFx）', () => {
-  const L5 = D.lines['story.norn.5'].lines;
+  const L5 = [...D.lines['story.norn.5'].lines, ...D.lines['story.norn.5b'].lines];
   assert.equal(L5.find((l) => String(l.text).includes('どうした')).figFx, 'still');
   assert.equal(L5.find((l) => String(l.text).includes('振り下ろされた爪')).figFx, 'lunge');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -200,19 +200,19 @@ test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光�
 });
 
 test('会話を読みこむ時、figFx（まん中の絵の動き）も行に渡す', () => {
-  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  const ls = [...resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] }), ...resolveTalk(D.lines['story.norn.5b'], { party: ['nacht', 'volt'] })];
   assert.ok(ls.some((l) => l.figFx === 'still') && ls.some((l) => l.figFx === 'lunge'));
 });
 
 test('救助の場面：星獣が走り去る行（絵を消す行）で、右へ走り去る動きを見せてから消す', () => {
-  const L5 = D.lines['story.norn.5'].lines, last = L5.find((l) => l.fig === ''); /* v07：去ったあとに救助の後（03C）が続く */
+  const L5 = [...D.lines['story.norn.5'].lines, ...D.lines['story.norn.5b'].lines], last = L5.find((l) => l.fig === ''); /* v07：去ったあとに救助の後（03C）が続く */
   assert.ok(last.text.includes('走り去った')); assert.equal(last.fig, ''); assert.equal(last.figFx, 'leave');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden;") && m.includes('figLeaveT = setTimeout('));
 });
 
 test('救助の場面：星獣が飛びかかる行で、ナハトの立ち絵が受け流す動き（seatFx）', () => {
-  const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
+  const ls = [...resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] }), ...resolveTalk(D.lines['story.norn.5b'], { party: ['nacht', 'volt'] })];
   const hit = ls.find((l) => String(l.text).includes('振り下ろされた爪'));
   assert.deepEqual(hit.seatFx, { nacht: 'parry' }); assert.equal(hit.figFx, 'lunge');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -268,7 +268,7 @@ test('星獣の場面を絵でも一大事に：「物が割れ」でオット�
 });
 
 test('星獣が現れる行：黒い影がせり出して姿が見える（figFx loom）・揺れ・少し止め', () => {
-  const l = D.lines['story.norn.5'].lines.find((x) => x.fig === 'battle/img/enemies/sr-beast.png');
+  const l = [...D.lines['story.norn.5'].lines, ...D.lines['story.norn.5b'].lines].find((x) => x.fig === 'battle/img/enemies/sr-beast.png');
   assert.equal(l.figFx, 'loom'); assert.equal(l.fx, 'quake'); assert.ok(l.hold >= 1000);
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(h, /#novel \.vnfig\.fx-loom \{ animation: fx-loom/); assert.equal((m.match(/'fx-drop', 'fx-loom'/g) || []).length, 2, '次の動きの前に消す');

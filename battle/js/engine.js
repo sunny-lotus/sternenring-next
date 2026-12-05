@@ -46,7 +46,7 @@ SR.Battle = function (opts) {
       })
     : !isBoss
     ? [0, 1, 2].slice(0, enc.count || 3).map(function (i) {   // count：数を減らす（第1章のはじめの戦いは1体。2026-12-05 サニー）
-        return { id: 'E' + i, name: '魔獣' + (enc.count === 1 ? '' : 'ABC'[i]) /* 「敵A」は作り手の呼び方。通常戦の三体は魔獣（サニー 2026-11-22）。2026-12-04 自動改善 */, hp: 340, maxHp: 340, k: 95, maxK: 95, regen: 12, speed: 68 - i * 15,
+        return { id: 'E' + i, name: (enc.foeName || '魔獣') + (enc.count === 1 ? '' : 'ABC'[i]) /* 「敵A」は作り手の呼び方。通常戦の三体は魔獣（サニー 2026-11-22）。2026-12-04 自動改善 */, hp: 340, maxHp: 340, k: 95, maxK: 95, regen: 12, speed: 68 - i * 15,
           brave: i !== 1, aff: i === 0 ? { 炎: 1.3 } : {}, until: 0 };
       })
     : [{ id: 'B', name: enc.foeName || (enc.engine === '炎耐性ボス' ? '炎に強いボス' : enc.config.alwaysAoe ? '全体攻撃ボス' : '加入期ボス'), /* foeName：表に出す名前だけ（2026-12-01 第1章の男。数値・動きは変えない） */
@@ -628,6 +628,7 @@ SR.Battle = function (opts) {
       return endTurn(true);
     }
     u.turns++;
+    if (enc.calm && u.hero && u.id === 'N' && enc.calm.say && u.turns === (enc.calm.sayAt || 1)) emit(enc.calm.say, { actor: u.id }, 1100); /* 物語の戦いの途中の一言（第1章 v07 町の星獣：ヴォルトの救助の声。2026-12-06） */
     if (u.exhausted) { u.exhausted = 0; emit(u.name + 'は燃え尽きて動けない', { target: u.id }, 600); return endTurn(true); }
     if (!u.hero && tune.charge) {
       if (u.charge === 1) u.charge = 2;
@@ -667,6 +668,7 @@ SR.Battle = function (opts) {
         emit(r.name + 'が前線に飛び出した！', { actor: r.id }, 800);
       });
     }
+    if (enc.calm && !self.outcome && heroes.some(function (v) { return v.id === 'N' && v.turns > enc.calm.turns; })) { self.outcome = 'calm'; emit(enc.calm.end || (enemies[0].name + 'の攻撃が収まった'), { target: enemies[0].id }, 1200); return self.events; } /* calm：ナハトが決まった回数動いたら、敵が落ち着いて終わる（倒さない・結果画面なし。第1章 v07 町の星獣 2026-12-06） */
     if (enemies.every(function (e) { return e.hp === 0; })) self.outcome = 'win';
     else if (heroes.every(function (v) { return v.hp === 0; })) self.outcome = 'lose';
     return self.events;

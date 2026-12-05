@@ -109,5 +109,19 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+
+// ---- 778-3b　町の星獣を物語の戦いに（CH1-03B。2026-12-06 サニー：GPT との相談の決まりは解除） ----
+// 5：抜刀→衝突を見せて戦いへ（ナハトひとり・ヴォルトの救助の声は戦いの中）。5b：戦いのあと「……どうした？」→星獣が去る→救助の後
+{
+  const S5 = D.lines['story.norn.5'];
+  if (S5.v07 === '778-3') {
+    const L = S5.lines, first = L[0], clash = L[1], rest = L.slice(3);
+    S5.lines = [first, { ...clash, fight: { id: 'norn-beast', battle: 'ch1beast', solo: true, always: true, after: 'story.norn.5b' } }];
+    D.lines['story.norn.5b'] = { title: '星獣が去る', source: S5.source, v07: '778-3b',
+      lines: [{ ...rest[0], bg: first.bg, fig: first.fig, figFx: 'still' }, ...rest.slice(1)] };
+    S5.v07 = '778-3b'; changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

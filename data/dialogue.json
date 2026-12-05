@@ -7062,81 +7062,17 @@
           },
           "fx": "quake",
           "hold": 1200,
-          "se": "sfx.story.claw"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "今、持ち上げる。合図したら足を抜いてくれ！"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "……どうした？",
-          "figFx": "still"
-        },
-        {
-          "text": "星獣は牙を収めると、身をひるがえして走り去った。",
-          "act": [
-            {
-              "move": "beast",
-              "to": [
-                28,
-                6
-              ],
-              "ms": 2200
-            },
-            {
-              "move": "p",
-              "to": [
-                42,
-                5
-              ],
-              "ms": 1500
-            }
-          ],
-          "fig": "",
-          "figFx": "leave"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "ナハト、助け出したぞ！"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "ああ。星獣は逃げた"
-        },
-        "ナハトは獣が去った方へ目を向け、刀を収めた。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "腹ごなしにしては、激しかったな"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "smile",
-          "text": "もう一本くらい食えそうか？"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "食えるけど、今度こそ宿が先だな",
-          "go": "story.norn.6a",
-          "set": {
-            "story.norn.saved": true
+          "se": "sfx.story.claw",
+          "fight": {
+            "id": "norn-beast",
+            "battle": "ch1beast",
+            "solo": true,
+            "always": true,
+            "after": "story.norn.5b"
           }
         }
       ],
-      "v07": "778-3"
+      "v07": "778-3b"
     },
     "story.norn.6a": {
       "scene": "NORN-6a",
@@ -10726,7 +10662,81 @@
         "who": "店の人",
         "text": "（仮）いつでもどうぞ。"
       }
-    ]
+    ],
+    "story.norn.5b": {
+      "title": "星獣が去る",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（3 事件 03A〜C）",
+      "v07": "778-3b",
+      "lines": [
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "……どうした？",
+          "figFx": "still",
+          "bg": "assets/backdrops/novel/bg_beast_street.webp",
+          "fig": "battle/img/enemies/sr-beast.png"
+        },
+        {
+          "text": "星獣は牙を収めると、身をひるがえして走り去った。",
+          "act": [
+            {
+              "move": "beast",
+              "to": [
+                28,
+                6
+              ],
+              "ms": 2200
+            },
+            {
+              "move": "p",
+              "to": [
+                42,
+                5
+              ],
+              "ms": 1500
+            }
+          ],
+          "fig": "",
+          "figFx": "leave"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "ナハト、助け出したぞ！"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "ああ。星獣は逃げた"
+        },
+        "ナハトは獣が去った方へ目を向け、刀を収めた。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "腹ごなしにしては、激しかったな"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "smile",
+          "text": "もう一本くらい食えそうか？"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "食えるけど、今度こそ宿が先だな",
+          "go": "story.norn.6a",
+          "set": {
+            "story.norn.saved": true
+          }
+        }
+      ]
+    }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",
   "sparkleNote": "2026-11-24 作者「きらきら光るオーブがあるところはアイテムが隠されているとかも」「イベントを適当に」：光る所の言葉と、落とし物の小さな話（仮・Claude 作。正式な台詞は4室へ）",

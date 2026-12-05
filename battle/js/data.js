@@ -499,7 +499,9 @@ SR.encounters = {
   E.ch1swarm = Object.assign({}, E.swarm, { noBoost: true, note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
   /* 第1章（森の戦い・男）は、ブレイクしたら長く止まる（2026-12-05 サニー「ブレイクしても一瞬で治るし、最初のチュートリアル的なところなんだからやさしくしてあげようよ」）：
      ふつうは順番が半分下がり、解けたあと次の番が早く来る（0.6）。第1章は順番が1.5下がり、解けたあとも早まらない */
-  [E.ch1normal, E.ch1first, E.ch1swarm, E.ch1man].forEach(function (e) { e.brkDelay = 1.5; e.releaseWeight = 1; });
+  /* 町の星獣（第1章 v07 CH1-03B。2026-12-06）：ナハトひとりで受け止める。倒さず、ナハトが3回動くと星獣が落ち着いて終わる（結果画面なし） */
+  E.ch1beast = Object.assign({}, E.ch1first, { img: 'sr-beast', imgs: null, weaks: null, foeName: '星獣', name: '星獣', fname: '星獣', note: '第1章の町の星獣（物語の戦い）。ナハトひとり。3回動くと星獣が落ち着いて去る', calm: { turns: 3, sayAt: 1, say: 'ヴォルト「今、持ち上げる。合図したら足を抜いてくれ！」', end: '星獣の攻撃が収まった' }, config: Object.assign({}, E.ch1first.config, { atk: 0.2, hp: 9999, maxHp: 9999, regen: 0 }) });
+  [E.ch1normal, E.ch1first, E.ch1swarm, E.ch1man, E.ch1beast].forEach(function (e) { e.brkDelay = 1.5; e.releaseWeight = 1; });
   E.ch1man.noBoost = true;   // 第1章は崩す攻撃とブレイクだけ（2026-12-05 サニー）：ブーストを出さない
   /* 2026-12-05 サニー「男つよくない？」：自動（うまい手）では勝てても、人らしい手（攻撃多め・ときどき技・HPが減ったら回復）では 200回に46回しか勝てなかった。
      攻撃の強さ 0.85→0.6・HP 900→750（緊張感ありで1313）に。人らしい手で 200回に192回勝ち・残りHP 53%、自動で 200回とも勝ち・残りHP 78%（tools/sim-battle.mjs）。

@@ -1818,6 +1818,7 @@
   }
   function finishTurn() {
     playOrder = null; playActor = null; st.auto = false;
+    if (B.outcome === 'calm') { st.mode = 'result'; SR.sound.fadeBgm(900); if (FIELD) { try { parent.postMessage({ type: 'sr-battle-result', outcome: 'win' }, location.origin); } catch (e) {} setTimeout(function () { try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, 1400); } return; } /* 落ち着いて終わる物語の戦い：結果画面・経験値なしでそのまま物語へ（第1章 v07 町の星獣 2026-12-06） */
     if (B.outcome) {
       if (FIELD) try { parent.postMessage({ type: 'sr-battle-result', outcome: B.outcome }, location.origin); } catch (e) {}   // フィールドから開いたとき：勝ち負けを知らせる
       SR.sound.fadeBgm(900); SR.sound.se(B.outcome === 'win' ? 'win' : 'lose'); st.mode = 'result'; logLine(B.outcome === 'win' ? '勝利！' : '全員倒れてしまった…', 't');

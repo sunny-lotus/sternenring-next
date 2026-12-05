@@ -61,6 +61,7 @@ export function resolveTalk(raw, o = {}) {
     if (x.faces && typeof x.faces === 'object') /** @type {any} */ (line).faces = x.faces; // 話していない人の顔（{ otto: 'serious', nacht: 'serious' }。地の文で、場の空気が変わった時。2026-12-05 星獣の場面でオットーが笑顔のままだった）
     if (x.seatFx && typeof x.seatFx === 'object') /** @type {any} */ (line).seatFx = x.seatFx; // 立ち絵の動き（{ nacht: 'parry' }。2026-12-02） // まん中の絵の動き（still・lunge・leave。2026-12-02）
     if (typeof x.go === 'string') line.go = x.go;
+    if (x.fight && typeof x.fight === 'object' && typeof x.fight.battle === 'string') /** @type {any} */ (line).fight = x.fight; // 物語の戦い：この行（会話の最後）を閉じたら戦い。after の会話へ続く（2026-12-06 第1章 v07 町の星獣）
     if (x.set && typeof x.set === 'object') line.set = x.set;
     if (typeof x.then === 'string') line.then = x.then;
     if (x.rest === true) /** @type {any} */ (line).rest = true; // 休む：この行を出すとき、戦いの HP・MP の引きつぎを消して全回復（2026-12-05 サニー「銀鹿亭で休むとHP・MPが戻るように」）

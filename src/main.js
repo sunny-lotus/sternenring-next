@@ -662,6 +662,7 @@ async function boot() {
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
     { const e = msgLines[msgAt]; if (e?.set) { for (const [k, v] of Object.entries(e.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } saver.schedule(); }
+      if (/** @type {any} */ (e)?.fight && field.state.message) /** @type {any} */ (field.state.message).fight = /** @type {any} */ (e).fight; /* 会話の行の物語の戦い（2026-12-06） */
       if (e?.go) { goTalk(e.go); input.takeAction(); return true; } /* 一続きのノベル：町へもどらずに次の会話へ */
       if (e?.then === 'notebook' || String(e?.then || '').startsWith('book:')) thenHold = performance.now() + 700;
       if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);
@@ -817,10 +818,10 @@ async function boot() {
     setTimeout(() => fx.remove(), 1700);
   };
   // 戦闘へ、フィールドの今の様子を渡す（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」）：場所（森・ダンジョン・町）・昼か夜か・仲間に入っている人
-  const battleContext = () => {
+  const battleContext = (solo = false) => { /* solo：ナハトひとりの物語の戦い（町の星獣。2026-12-06） */
     const m = d.maps[field.state.mapId] || {}, place = m.battlePlace || (m.stage?.look === 'dungeon' ? 'dungeon' : /forest/.test(m.id || '') ? 'forest' : m.kind === 'interior' ? 'dungeon' : 'town');
     const L = { nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' };
-    return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${joinedIds().map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
+    return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${(solo ? ['nacht'] : joinedIds()).map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
   };
   /** 物語の戦い → 戦いの案内の種類 */ const TUT_OF = /** @type {Record<string, string>} */ ({ 'erde-tutorial': 'first', 'erde-boss': 'boss' });
   const openBattle = (/** @type {{battle:string, id?:string}} */ b) => {
@@ -828,7 +829,7 @@ async function boot() {
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}${TUT_OF[b.id || ''] ? '&tut=' + TUT_OF[b.id || ''] : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext(!!(/** @type {any} */ (b).solo))}${muteQ}${TUT_OF[b.id || ''] ? '&tut=' + TUT_OF[b.id || ''] : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);
