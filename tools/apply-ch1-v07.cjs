@@ -273,9 +273,11 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
     let ch = false;
     if (!M.events.some((e) => e.id === 'story-erde-deep')) { M.events.push({ id: 'story-erde-deep', x: 18, y: 28, rx: 2, ry: 0, trigger: 'step', note, pages: [{ when: { flags: { 'story.norn.chase': true, 'story.erde.deep': false } }, dialogue: 'story.erde.4', set: { flags: { 'story.erde.trace': true, 'story.erde.deep': true } }, mark: true }, {}] }); ch = true; }
     M.encounters = M.encounters || [];
-    if (!M.encounters.some((e) => e.id === 'erde-tutorial')) { M.encounters.push({ id: 'erde-tutorial', x: 16, y: 27, w: 5, h: 1, battle: 'ch1first', win: { 'story.erde.fought': true }, after: 'story.erde.4b', goneWhen: { flags: { 'story.erde.fought': true } }, symbol: ['battle/img/enemies/sr-norma.png'], note: '通せんぼの魔獣（CH1-04D）。入口の口を通らないと奥へ行けない。森ではじめての戦いなら戦いの案内（id erde-tutorial）。' + note }); ch = true; }
+    { const old = M.encounters.find((e) => e.id === 'erde-tutorial'); if (old && (old.x !== 21 || old.y !== 23 || old.w !== 3)) { Object.assign(old, { x: 21, y: 23, w: 3 }); ch = true; } } /* 入口の部屋の奥、右上の細い通路を抜けた所（2026-12-06 サニー「いのししは入った瞬間いるのはなんか変」。前は x16 y27 の入口の口） */
+    if (!M.encounters.some((e) => e.id === 'erde-tutorial')) { M.encounters.push({ id: 'erde-tutorial', x: 21, y: 23, w: 3, h: 1, battle: 'ch1first', win: { 'story.erde.fought': true }, after: 'story.erde.4b', goneWhen: { flags: { 'story.erde.fought': true } }, symbol: ['battle/img/enemies/sr-norma.png'], note: '通せんぼの魔獣（CH1-04D）。入口の口を通らないと奥へ行けない。森ではじめての戦いなら戦いの案内（id erde-tutorial）。' + note }); ch = true; }
     const mid = M.stage.layers.find((l) => l.band === 'mid');
-    if (!mid.items.some((i) => i.encounter === 'erde-tutorial')) { mid.items.push({ asset: 'placeholder:monster', x: 16.5, y: 26, w: 4, h: 1, standH: 3.0, zOffset: 0.05, encounter: 'erde-tutorial' }); ch = true; }
+    { const oi = mid.items.find((i) => i.encounter === 'erde-tutorial'); if (oi && (oi.x !== 20.5 || oi.y !== 22)) { Object.assign(oi, { x: 20.5, y: 22 }); ch = true; } }
+    if (!mid.items.some((i) => i.encounter === 'erde-tutorial')) { mid.items.push({ asset: 'placeholder:monster', x: 20.5, y: 22, w: 4, h: 1, standH: 3.0, zOffset: 0.05, encounter: 'erde-tutorial' }); ch = true; }
     return ch;
   });
 }

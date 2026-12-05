@@ -668,10 +668,12 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   tap(field, input, 'up'); run(field, input, 3000); assert.equal(field.state.mapId, 'erde-bn1');
   assert.equal(said(), 'story.erde.4', 'ブックヌックに入ったところで吹き出し（着いたマスでも始まる）');
   assert.equal(record.flags['story.erde.deep'], true);
-  tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '入口の口の上の通せんぼの魔獣にぶつかると、はじめての戦い');
+  tap(field, input, 'up'); assert.equal(field.state.battle, null, '入ってすぐの所には魔獣はいない（2026-12-06 サニー「いのししは入った瞬間いるのはなんか変」）');
+  assert.ok(field.dev.warpTo('erde-bn1', 22, 25, 'up')); run(field, input, 1200);
+  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '入口の部屋の奥、細い通路の先の通せんぼの魔獣にぶつかると、はじめての戦い');
   assert.equal(field.state.battle?.id, 'erde-tutorial', '戦いの案内つき');
   field.endBattle('escape'); assert.notEqual(record.flags['story.erde.fought'], true);
-  tap(field, input, 'left'); tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '逃げても通せんぼは残る（口のどのマスでも）');
+  tap(field, input, 'left'); tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '逃げても通せんぼは残る（通路のどのマスでも）');
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true); assert.equal(said(), 'story.erde.4b');
   assert.ok(field.view().defeated.includes('erde-bn1:erde-tutorial'), '勝つと消える');
   { const f2 = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record }); f2.dev.warpTo('erde-bn1', 18, 28, 'up'); assert.ok(f2.view().defeated.includes('erde-bn1:erde-tutorial'), '記録を読み直しても消えたまま'); }

@@ -2142,7 +2142,7 @@ export function createThreeStage(canvasEl, assets) {
         roomCard = new THREE.Mesh(new THREE.PlaneGeometry(b.w * 0.96, b.h * 0.96), new THREE.MeshBasicMaterial({ map: texOf(roomCardCanvas()), fog: false }));
         roomCard.position.set(0, b.h * 0.48, -0.06); roomCard.visible = false; hinge.add(roomCard);
       }
-      boards.push({ hinge, mesh, door, doorExit: it.doorExit, roomCard, mw: b.w, artH: townC?.artH, z: b.z, x0: b.x, x1: b.x + b.w, h: b.h, band: layer.band, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, enc: it.encounter ? `${map.id}:${it.encounter}` : null });
+      boards.push({ hinge, mesh, door, doorExit: it.doorExit, roomCard, mw: b.w, artH: townC?.artH, z: b.z, x0: b.x, x1: b.x + b.w, h: b.h, band: layer.band, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, enc: it.encounter ? `${map.id}:${it.encounter}` : null, maze: !!it.maze });
       // 板の灯りは板（hinge）の中に入れない：板は倒れている間 visible=false で、そのたびに灯りの数が変わり、光の計算を全部組み直して止まっていた
       // （2026-11-23 作者「飛び出す様子をかくかくしたくない」）。灯りはいつも見えるところに置き、板が倒れている間は明るさを0にする
       const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = new THREE.PointLight(color, 0, dist, 1.6); L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge }; lights.push(e); return e; };
@@ -2554,7 +2554,7 @@ export function createThreeStage(canvasEl, assets) {
         if (b.fade) { const it = b.fade; if (lead.x >= it.x - 1 && lead.x <= it.x + it.w && lead.y >= it.y - 2 && lead.y <= it.y + it.h) alpha = 0.4; if (interior && it.y + it.h > lead.y + 0.8 && it.y < lastEye[2] + 0.5) alpha = 0.25; } // 建物・ダンジョンの中は、カメラと主人公のあいだにある壁を、横の位置にかかわらず透かす（2026-11-25 サニー「ダンジョンが…見づらい」）
         // カメラに近すぎる板は透かす（2026-11-22 作者「カメラに近すぎる家とかは透明にしてほしい」）。カメラ（前の絵の位置）から板のいちばん近い所までの
         // 横の距離が NEAR_FAR マスより近いと薄くなりはじめ、NEAR_NEAR マスでいちばん薄く（NEAR_MIN）
-        if (!low && !interior && b.x1 !== undefined && b.band !== 'backdrop') {
+        if (!low && (!interior || b.maze) && b.x1 !== undefined && b.band !== 'backdrop') { /* 迷路の木（1章ブックヌック）は中でも、カメラに近い木を透かす（2026-12-06 サニー「ダンジョン木で見えない」） */
           const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - b.z;
           if (dz > -0.5) { const dd = Math.hypot(dx, Math.max(0, dz)); if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
         }

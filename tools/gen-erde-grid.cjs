@@ -320,6 +320,9 @@ function door(m, id, side, at, to) {
   // 奥の空き地（男に追いつく所）：北のまん中。入るのは下の口だけ（横から入って追いつく所を通りこさないよう、両わきは木で閉じる）
   open(13, 1, 11, 6); for (let y = 1; y <= 7; y++) { g[y][12] = '#'; g[y][24] = '#'; } open(17, 7, 3, 2);
   for (let x = 13; x <= 23; x++) if (x < 17 || x > 19) g[7][x] = '#';
+  // 入口の部屋から奥へは、右上の細い通路（x21〜23）だけにする（そこに通せんぼの魔獣。2026-12-06 サニー「いのししは入った瞬間いるのはなんか変」：前は入口の口に立っていた）。
+  // 左の2本のうち x9〜11 をふさぐ（左はしの x5〜7 は左の行き止まりへ行くだけで、奥へは通じない）
+  for (let x = 9; x <= 11; x++) g[24][x] = '#';
   // 入口（南のはしのまん中）
   open(BN.door - 1, BH - 5, 5, 4); for (let k = 0; k < 3; k++) g[BH - 1][BN.door + k] = 'D';
   const dist = (sx, sy) => { const d = Array.from({ length: BH }, () => Array(BW).fill(-1)), q = [[sx, sy]]; d[sy][sx] = 0; while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= BW || ny >= BH || d[ny][nx] >= 0 || g[ny][nx] === '#') continue; d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); } } return d; };
