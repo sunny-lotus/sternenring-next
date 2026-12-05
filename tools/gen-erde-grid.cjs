@@ -173,7 +173,7 @@ function door(m, id, side, at, to) {
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { if (!wl(x, y)) continue; let w = 1; while (wl(x + w, y)) w++; if (w >= 2) { for (let i = 0; i < w; i++) used[y][x + i] = true; rects.push({ x, y, w, h: 1 }); } }
   for (let x = 0; x < BW; x++) for (let y = 0; y < BH; y++) { if (!wl(x, y)) continue; let h = 1; while (wl(x, y + h)) h++; for (let j = 0; j < h; j++) used[y + j][x] = true; rects.push({ x, y, w: 1, h }); }
   const back = [], tree = (x, y, sh) => back.push({ asset: 'placeholder:pine', x: x - 0.5, y, w: 1, h: 1, showH: sh, standH: sh, maze: true });
-  for (const r of rects) { if (r.h === 1) { const n = Math.max(1, Math.round(r.w / 3)); for (let k = 0; k < n; k++) tree(r.x + (k + 0.5) * r.w / n, r.y, Math.round((5 + R() * 1.4) * 10) / 10); } else { const n = Math.max(1, Math.round(r.h / 3.5)); for (let k = 0; k < n; k++) tree(r.x + 0.5, r.y + Math.floor((k + 0.5) * r.h / n), Math.round((4 + R() * 1) * 10) / 10); } }
+  for (const r of rects) { if (r.h === 1) { const n = Math.max(1, Math.round(r.w / 1.8)); for (let k = 0; k < n; k++) tree(r.x + (k + 0.5) * r.w / n, r.y, Math.round((5.2 + R() * 1.6) * 10) / 10); } else { const n = Math.max(1, Math.round(r.h / 2)); for (let k = 0; k < n; k++) tree(r.x + 0.5, r.y + Math.floor((k + 0.5) * r.h / n), Math.round((4.2 + R() * 1.2) * 10) / 10); } }
   // 落とし物：入口から遠い行き止まりへ（3つ）
   const d2 = dist(BN.door + 1, BH - 2), ends = [];
   for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) { const p = cell(cx, cy), mx = p.x + 1, my = p.y + 1; if (g[my][mx] !== '.' || (mx >= 12 && mx <= 24 && my <= 7)) continue; let walls = 0; if (g[my][p.x - 1] === '#') walls++; if (g[my][p.x + 3] === '#') walls++; if (g[p.y - 1][mx] === '#') walls++; if (g[p.y + 3]?.[mx] === '#') walls++; if (walls >= 3 && d2[my][mx] > 0) ends.push({ x: mx, y: my, d: d2[my][mx] }); }
@@ -190,7 +190,7 @@ function door(m, id, side, at, to) {
     exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'emerge', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 1, dir: 'down' } } }],
     spawns: { default: { x: BN.door + 1, y: BH - 2, dir: 'up' } }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 18, alpha: 0.55, color: [0.6, 0.85, 0.7], size: 0.8, note: '深い森：暗い木の下の、うすい光の粒（仮）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 14, alpha: 0.45, color: [0.6, 0.85, 0.7], size: 0.8, note: '深い森：暗い木の下の、うすい光の粒（仮）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE, battlePlace: 'forest',
   });
 }
