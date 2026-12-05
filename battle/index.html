@@ -874,6 +874,11 @@ body.field-page #pg-help .mbody>.small:first-child{display:none}body.field-page 
 /* ===== ブースト：宝石 ===== */
 #battle.hd .bst{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:3px 10px 3px 12px;margin:2px 0;background:linear-gradient(90deg,rgba(20,16,44,0),rgba(20,16,44,.88) 30%);border-right:2px solid rgba(232,195,114,.6)}
 #battle.hd .bst .bt{font-family:"Shippori Mincho B1",serif;font-weight:800;letter-spacing:.12em;color:#ffd27a;font-size:max(calc(var(--u)*1),11px)}
+#battle.hd .bst.ring .rstars{display:flex;gap:max(calc(var(--u)*.8),8px);padding:0 4px} /* 星の環（2026-12-05 ?ring=1） */
+#battle.hd .bst.ring .rs{display:flex;flex-direction:column;align-items:center;gap:1px}#battle.hd .bst.ring .rs svg{width:max(calc(var(--u)*2.4),24px);height:max(calc(var(--u)*2.4),24px);fill:rgba(10,10,30,.8);stroke:#6a74a8;stroke-width:1.6;transition:all .3s}
+#battle.hd .bst.ring .rs small{font-size:max(calc(var(--u)*.8),9px);color:#a9b0d8;letter-spacing:.05em}#battle.hd .bst.ring .rs.lit svg{fill:#ffd27a;stroke:#fff3c8;filter:drop-shadow(0 0 5px rgba(255,210,122,.9))}#battle.hd .bst.ring .rs.lit small{color:#ffd27a}
+#battle.hd .bst.ring .rs.new svg{animation:ringNew .7s ease-out}@keyframes ringNew{0%{transform:scale(.5)}60%{transform:scale(1.3)}100%{transform:none}}
+#battle.hd .bst.ring.ready{border-right-color:#ffd27a;box-shadow:inset -10px 0 18px -8px rgba(255,210,122,.6)}#battle.hd .bst.ring.ready .be b{color:#ffd27a;font-family:"Shippori Mincho B1",serif;letter-spacing:.1em}
 #battle.hd .bst .gems{display:flex;gap:max(calc(var(--u)*.9),9px);padding:0 4px}
 #battle.hd .bst .gem{width:max(calc(var(--u)*2.4),24px);height:max(calc(var(--u)*2.4),24px);padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
 #battle.hd .bst .gem i{display:block;width:62%;height:62%;transform:rotate(45deg);border:2px solid #6a74a8;background:rgba(10,10,30,.8);transition:all .2s}

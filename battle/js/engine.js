@@ -6,7 +6,10 @@ SR.Battle = function (opts) {
   var C = SR.C, skills = SR.skills;
   var kit = SR.kits[opts.kit], enc = SR.encounters[opts.encounter];
   var tune = SR.tunes[opts.tune || 'sandbox'];
+  /* 星の環（2026-12-05 サニー「3 星の環」：ブーストの代わり。試しは ?ring=1 の時だけ）：ブーストを消し、攻め・守り・読みの星を味方の動きで灯す。3つそろうと次の技が星の技 */
+  if (opts.ring) tune = Object.assign({}, tune, { boost: null });
   this.tune = tune;
+  this.ring = { on: !!opts.ring, lit: {}, ready: false };
   var self = this;
   var rng = (opts.seed >>> 0) || 1;
   function random() { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; }
@@ -534,7 +537,8 @@ SR.Battle = function (opts) {
         }
         if (u.supportPower) hp *= 1.04;
         if (u.limitBreak && hits === 1 && !a.all && !a.scatter) hp *= SR.LIMIT_BREAK.single || 1;   // 限界突破：1発の技が重い
-        if (u.boostMul > 1 && a.id !== 'basic') { hp *= u.boostMul; if (boostCfg.kd) kd *= 1 + (u.boostMul - 1) * boostCfg.kd; }
+        if (u.boostMul > 1 && a.id !== 'basic') { hp *= u.boostMul; if (boostCfg && boostCfg.kd) kd *= 1 + (u.boostMul - 1) * boostCfg.kd; }
+        if (u.starKd) { kd *= u.starKd; if (a.id === 'basic') hp *= u.boostMul; } /* 星の技：ブレイクゲージも多く削る（基本の攻撃も強く） */
         var willBreak = !broken(e) && a.brave && e.k <= kd;
         if (a.breakBonus && willBreak) hp *= a.breakBonus;
         var before = broken(e);
@@ -668,6 +672,8 @@ SR.Battle = function (opts) {
     if (bn) { u.bp -= bn; u.boostLast = true; }
     self.lastWeight = SR.weight(a) + (u.id === 'L' && SR.phenList(SR.attackPhen(u, a)).indexOf('強撃') >= 0 ? 0.1 : 0);   // 大剣は重い
     u.boostN = bn; u.boostMul = bn ? boostCfg.mult[bn] : 1;
+    var R = self.ring, starHit = R.on && R.ready && ['attack', 'heal', 'energy'].indexOf(a.kind) >= 0;
+    if (starHit) { u.boostMul = SR.RING.mul; u.starKd = SR.RING.kd; R.ready = false; R.lit = {}; emit(u.name + '：星の技！', { target: u.id, star: true }, 650); }
     var wasDown = downFront().slice();
     perform(u, a, target);
     // 2026-11-22 残心：刀剣術の攻撃を、続けてもう一太刀（2回目は威力0.7倍）
@@ -688,7 +694,8 @@ SR.Battle = function (opts) {
       });
     }
     if (u.id !== 'N') { var ex = SR.actionExp(a); if (ex) { var lg = self.expLog[u.id] || (self.expLog[u.id] = {}); lg[ex[0]] = (lg[ex[0]] || 0) + ex[1]; } }   // 行動で体系の経験値
-    u.boostN = 0; u.boostMul = 1;
+    u.boostN = 0; u.boostMul = 1; u.starKd = 0;
+    if (R.on && !R.ready) { var sk = SR.ringKind(a); if (sk && !R.lit[sk]) { R.lit[sk] = true; R.last = sk; if (SR.RING.kinds.every(function (k) { return R.lit[k]; })) { R.ready = true; emit('星の環がそろった！ 次の技が星の技になる', { ring: true }, 650); } } }
     // 起き上がった人は、少しあとに番が来る
     wasDown.forEach(function (v) { if (v.hp > 0) v.at = now + iv(v) * 0.5; });
     return endTurn(false);

@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+const RING = process.env.RING === '1'; /* 星の環の試し（RING=1。2026-12-05） */
 const enc = process.argv[2] || 'ch1man', N = Number(process.argv[3] || 200), LV = Number(process.argv[4] || 1);
 const mem = {};
 const store = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
@@ -22,7 +23,7 @@ if (LV > 1 && SR.level) { let e = 0; for (let l = 1; l < LV; l++) e += 40 + l * 
 
 /** 1回戦う（味方は自動）。carry・bag はフィールドの連戦と同じ渡し方 */
 function fight(key, seed, carry, bag) {
-  const B = new SR.Battle({ kit: 'custom', encounter: key, tune: 'tense', seed, bag, carry, mpRegenMul: carry ? SR.chainMpRegen : 1 });
+  const B = new SR.Battle({ kit: 'custom', encounter: key, tune: 'tense', seed, bag, carry, mpRegenMul: carry ? SR.chainMpRegen : 1, ring: RING });
   let guard = 0;
   while (!B.outcome && guard++ < 4000) {
     B.next(); if (B.outcome) break; if (B.skip) continue;
@@ -58,7 +59,7 @@ if (enc.startsWith('chain:')) {
 }
 let win = 0, lose = 0, other = 0, turnsW = 0; const left = [], foeLeft = [], actsL = [];
 for (let s = 1; s <= N; s++) {
-  const B = new SR.Battle({ kit: 'custom', encounter: enc, tune: 'tense', seed: s * 7919 });
+  const B = new SR.Battle({ kit: 'custom', encounter: enc, tune: 'tense', seed: s * 7919, ring: RING });
   let guard = 0;
   while (!B.outcome && guard++ < 4000) {
     B.next();

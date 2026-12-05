@@ -1020,3 +1020,12 @@ SR.coloBest = (function () {
   try { d = JSON.parse(SRS.getItem(KEY)) || {}; } catch (e) {}
   return { get: function (k) { return d[k] || 0; }, put: function (k, n) { if (n > (d[k] || 0)) { d[k] = n; try { SRS.setItem(KEY, JSON.stringify(d)); } catch (e) {} return true; } return false; } };
 })();
+// 星の環（2026-12-05 サニー「3 星の環」：ブーストの代わり。試しは ?ring=1）。第1章は動きの種類で3つの星。数は仮（戦闘室と相談）
+SR.RING = { kinds: ['seme', 'mamori', 'yomi'], names: { seme: '攻め', mamori: '守り', yomi: '読み' }, mul: 1.5, kd: 1.3 };
+SR.ringKind = function (a) {
+  if (!a || a.item || a.id === 'wait') return '';
+  if (a.kind === 'attack') return 'seme';
+  if (['defend', 'cover', 'guard', 'protect', 'kProtect', 'kBarrier', 'heal', 'revive'].indexOf(a.kind) >= 0) return 'mamori';
+  if (['scan', 'analyze', 'aim'].indexOf(a.kind) >= 0) return 'yomi';
+  return '';
+};
