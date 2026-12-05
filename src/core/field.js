@@ -119,7 +119,7 @@ export function createField(data) {
   function endBattle(outcome) {
     const b = state.battle; if (!b) return;
     if (outcome === 'win' && !b.random) state.defeated.push(`${b.mapId}:${b.id}`); // ランダムの戦闘は、倒しても何も残らない
-    if (outcome === 'win' && b.win && data.record) { applyEffects(data.record, { flags: { ...b.win } }); data.onRecordChange?.(); }
+    if (outcome === 'win' && data.record) { applyEffects(data.record, { flags: { ...(b.win || {}), ['fought.' + b.battle]: true } }); data.onRecordChange?.(); } /* fought.<敵の組>：勝ったことのある戦い（手記の「戦いの手記」で再戦できる。2026-12-05） */
     if (outcome === 'win' && b.after) state.message = { event: 'story-after', dialogue: b.after, notes: [], ...(b.goto ? { goto: b.goto } : {}) }; /* after：勝ったら、そのまま戦いのあとの場面の言葉（2026-12-01 第1章 v02「5 決戦」の 戦闘後） */ /* 物語の戦い（ページの fight）：勝ったら旗を立てる。負け・逃げなら旗はそのまま（もう一度踏むと、また戦える。2026-12-01 第1章 v02「4 探索」） */
     state.battles.push({ id: b.id, mapId: b.mapId, outcome });
     state.battle = null;
@@ -467,6 +467,8 @@ export function createField(data) {
     },
     /** その場で戦闘を始める @param {string} battle */
     fight(battle) { if (state.battle) return false; state.battle = { id: 'dev', battle, mapId: state.mapId, random: true }; return true; },
+    /** 戦いの手記の再戦（物語の旗は立てない。ランダムの戦いと同じあつかい。2026-12-05） @param {string} battle */
+    rematch(battle) { if (state.battle) return false; state.battle = { id: 'rematch', battle, mapId: state.mapId, random: true }; return true; },
     /** ランダムの戦闘を起こさない（true）／起こす @param {boolean} off */
     setNoRandom(off) { state.devNoRandom = !!off; state.wildSteps = 0; },
     /** 倒した見えている敵を、すべて元に戻す */

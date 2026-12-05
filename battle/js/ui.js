@@ -802,8 +802,41 @@
     });
   }
   // クエストの手記（2026-11-30 サニー）：フィールド（親）の記録から作った一覧を読んで並べるだけ（parent.SR_QUESTS）
-  function drawQuests() {
+  /* 手記の目次（2026-12-05 サニー「目次みたいにしてほしい／本棚のボタンいらない／旅の手記（クエスト）・ミニゲームの手記（仮）・謎解きの手記・戦いの手記（再戦ができる）」）。
+     手記を開くと、本のはじめの目次。押すとその章。章の上の「目次へ」で戻る。ミニゲーム・本・再戦はフィールド（親）が開く（sr-journal） */
+  var jAt = 'toc';
+  var JCH = [['trip', '旅の手記'], ['mini', 'ミニゲームの手記（仮）'], ['nazo', '謎解きの手記'], ['fight', '戦いの手記']];
+  function drawQuests(keep) {
     var box = document.getElementById('questBox'); if (!box) return;
+    var J = null; try { J = parent && parent.SR_JOURNAL ? parent.SR_JOURNAL() : null; } catch (e) { J = null; }
+    if (J && J.at) jAt = J.at; else if (!keep) jAt = 'toc';
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var h2 = document.querySelector('#pg-quest .mhead h2'); if (h2) h2.textContent = jAt === 'toc' ? '手記' : (JCH.filter(function (c) { return c[0] === jAt; })[0] || ['', '手記'])[1];
+    var minis = (J && J.minis) || [], books = (J && J.books) || [], fights = (J && J.fights) || [];
+    var trip = []; try { trip = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { trip = []; }
+    var mainQ = trip.filter(function (q) { return q.kind === 'main'; })[0];
+    var back = '<button type="button" class="btn mini jback" data-nav data-jt="toc">目次へ</button>';
+    if (jAt === 'toc') {
+      var sub = { trip: mainQ ? '目当て：' + mainQ.goal : 'まだ何も書かれていない',
+        mini: minis.length ? minis.length + 'つ' : 'まだない',
+        nazo: books.length ? books.filter(function (b) { return b.state === 'done' && !b.again; }).length + '／' + books.filter(function (b) { return !b.again; }).length + ' 冊 解けた' : 'まだない',
+        fight: fights.length ? fights.length + '種の戦い・再戦できる' : 'まだない' };
+      box.innerHTML = '<ol class="jtoc">' + JCH.map(function (c, i) { return '<li><button type="button" data-nav data-jt="' + c[0] + '"><i class="jno">' + '一二三四'.charAt(i) + '</i><b>' + esc(c[1]) + '</b><span class="jdots" aria-hidden="true"></span><small>' + esc(sub[c[0]]) + '</small></button></li>'; }).join('') + '</ol>';
+      return;
+    }
+    if (jAt === 'trip') { var inner = document.createElement('div'); drawTrip(inner); box.innerHTML = back + inner.innerHTML; return; }
+    var card = function (o) { return '<li><button type="button" class="jcard" data-nav data-jk="' + o.kind + '" data-jid="' + esc(o.id) + '">' + (o.thumb ? '<img class="jth' + (o.pix ? ' pix' : '') + '" src="' + esc(o.thumb) + '" alt="">' : '') + '<span><b>' + esc(o.title) + '</b><small>' + o.sub + '</small></span>' + (o.act ? '<em>' + esc(o.act) + '</em>' : '') + '</button></li>'; };
+    var tag = { todo: 'まだ', doing: '途中', done: '解けた' };
+    var list = '';
+    if (jAt === 'mini') list = minis.map(function (m) { return card({ kind: 'mini', id: m.id, title: m.title, thumb: m.thumb ? '../' + m.thumb : '', sub: esc(m.best ? 'いちばんの記録 ' + m.best + ' 点' + (m.rank ? '・' + m.rank : '') : (m.note || 'まだ記録なし')), act: '遊ぶ' }); }).join('');
+    if (jAt === 'nazo') list = books.map(function (b) { return card({ kind: 'book', id: b.id, title: b.title, thumb: b.thumb ? '../' + b.thumb : '', sub: b.again ? '第1章の推理・何度でも' : 'ミステリーページ・' + tag[b.state], act: b.again ? 'もう一度' : b.state === 'done' ? '読み返す' : '開く' }); }).join('');
+    if (jAt === 'fight') list = fights.filter(function (k) { return SR.encounters[k]; }).map(function (k) { var e = SR.encounters[k], t0 = e.party && SR.enemyTypes[e.party[0]], img = e.img || (e.imgs && e.imgs[0]) || (t0 && t0.img); return card({ kind: 'fight', id: k, title: e.fname || e.foeName || e.name, thumb: img ? 'img/enemies/' + img + '.png' : '', pix: true, sub: /^ch1/.test(k) ? '第1章' : '', act: '再戦' }); }).join('');
+    var empty = { mini: 'まだ遊んだミニゲームがない。', nazo: 'まだ謎解きの本がない。', fight: 'まだ勝った戦いがない。勝つと、ここから何度でも戦える。' };
+    box.innerHTML = back + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); jAt = b.getAttribute('data-jt'); drawQuests(true); var f = document.querySelector('#questBox [data-jt], #questBox .jcard, #questBox [data-nav]'); if (f && f.focus) f.focus(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox .jcard'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-journal', kind: b.getAttribute('data-jk'), id: b.getAttribute('data-jid') }, location.origin); } catch (er) {} });
+  function drawTrip(box) {
     var list = []; try { list = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { list = []; }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var tag = { todo: 'まだ', doing: '進行中', done: 'すんだ' };
@@ -811,7 +844,7 @@
     /* 色（2026-11-30 サニー「金の羽根ペンがメインクエスト、白がサブクエスト」。フィールドのしるしと同じ） */
     var quill = function (kind) { return '<img class="qq" alt="" src="../assets/ui/menu/quest_quill_' + (kind === 'main' ? 'main' : 'sub') + '.webp">'; };   /* 美術・演出室の羽根ペン（金＝メイン、白＝サブ） */
     var one = function (q) { return '<div class="qe ' + q.kind + (q.state === 'done' ? ' done' : '') + (q.thumb ? ' hasthumb' : '') + '">' + (q.thumb ? '<img class="qthumb" src="../' + esc(q.thumb) + '" alt="">' : '') + '<h4>' + quill(q.kind) + (q.kind === 'main' && q.state !== 'done' ? '' : '<i>' + tag[q.state] + '</i>') /* メインの札は見出し「メインクエスト」とかさなるので出さない（すんだ印だけ。2026-12-05 自動改善） */ + esc(q.title) + '</h4><p class="qg"><b>目当て</b>' + esc(q.goal) + '</p>' + (q.done && q.done.length ? '<ul class="qd">' + (q.done.length > 3 ? '<li class="qmore"><details><summary data-nav>ほか' + (q.done.length - 2) + 'つ済み</summary><ul class="qd">' + q.done.slice(0, -2).map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></details></li>' /* 押すと前の手順も読める（2026-12-04 自動改善） */ : '') + q.done.slice(q.done.length > 3 ? -2 : 0).map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '') /* 済んだ手順は最後の2つだけ（ほかはたたむ。2026-12-03：12行並んで頁が画面の2倍に） */ + '</div>'; };
-    var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub'; });
+    var main = list.filter(function (q) { return q.kind === 'main'; }), sub = list.filter(function (q) { return q.kind === 'sub' && !/^(book|case):/.test(q.id || ''); }); /* 本の謎・短編は「謎解きの手記」へ（2026-12-05） */
     sub.sort(function (a, b) { var o = { doing: 0, todo: 1, done: 2 }; return o[a.state] - o[b.state]; });
     /* メインクエストの相手がいる所を、地図で見る（2026-11-30 自動改善） */
     var TM = null; try { TM = parent && parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TM = null; }
@@ -2260,10 +2293,9 @@
   if (fpage && (document.getElementById('pg-' + fpage) || fpage === 'fdev')) {
     document.body.classList.add('field-page'); if (fpage !== 'fdev') goPage(fpage);
     (function () { // 短編（推理短編「返し忘れた灯り」。2026-11-29 MYSTERY-LANTERN）：メニューの札の下に小さく。押すと、いまの場所を覚えて短編の舞台へ（フィールドが行う）
-      var side = document.querySelector('#pg-menu .rpg-side'); if (!side || document.getElementById('storyBtn')) return;
-      var b = document.createElement('button'); b.id = 'storyBtn'; b.type = 'button'; b.className = 'btn mini story-btn'; b.setAttribute('data-nav', ''); /* キー・パッドでも選べる（2026-12-04 自動改善：印が無く、パッドでは本棚へ行けなかった） */ b.textContent = '本棚'; b.title = '本棚（短編・ミステリーページ）';   // 2026-11-30：短編とミステリーページの一覧（どこまで読んだか・覚えた心得）。フィールドが本棚を開く
-      b.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-shelf' }, location.origin); } catch (e) {} });
-      var row = document.createElement('div'); row.className = 'story-row'; row.style.cssText = 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap'; row.appendChild(b);   // 本棚と会話の記録を横に並べる（縦に積むと小さい画面で下が切れた）
+      var side = document.querySelector('#pg-menu .rpg-side'); if (!side || document.getElementById('logBtn')) return;
+      /* 本棚のボタンは消した（2026-12-05 サニー「本棚のボタンいらない」：手記の目次の「ミニゲームの手記」「謎解きの手記」から） */
+      var row = document.createElement('div'); row.className = 'story-row'; row.style.cssText = 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap';   // 会話の記録
       var lg = document.createElement('button'); lg.id = 'logBtn'; lg.type = 'button'; lg.className = 'btn mini story-btn'; lg.setAttribute('data-nav', ''); lg.textContent = '会話の記録'; lg.style.marginLeft = '0';   // 2026-11-30：読んだ言葉を読み返す（町では L キー）
       lg.addEventListener('click', function () { try { parent.postMessage({ type: 'sr-backlog' }, location.origin); } catch (e) {} });
       row.appendChild(lg); side.appendChild(row);

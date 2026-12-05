@@ -16,6 +16,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
+import { bookState } from './core/book-puzzle.js';
 import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
 import { createMinimap } from './ui/minimap.js';
@@ -143,9 +144,23 @@ async function boot() {
   };
   /** 本棚のミニゲーム帳から始めた遊びは、終わったら本棚に戻る（続けて遊べるように。2026-12-03） */
   let miniFromShelf = false;
-  const backToShelf = () => { if (!miniFromShelf) return; miniFromShelf = false; setTimeout(() => shelf.open(), 300); };
-  const shelf = createShelf({ onBack: () => { if (backToMenu.shelf) { backToMenu.shelf = false; menuFocus = 'storyBtn'; setTimeout(() => openStatus(), 60); } }, cases: mysteryCases, books: shelfBooks, record, field, enterStory, openBook: (id) => { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookPuzzle.open(id); }, onChange: () => saver.schedule(), minis: () => { const best = Math.max(...['', '-easy', '-hard'].map((x) => Number(record.store['sr-mini-kushiyaki-best' + x] || 0) || 0)); /* むずかしさごとの記録のうち、いちばん高い点 */ return [{ id: 'yatai', title: '屋台の手伝い', best: 0, note: '物語と同じ6人のお客・点数はつけない' /* 「記録なし」は、となりの「まだ記録なし」（まだ遊んでいない）と見分けにくかった（2026-12-05 自動改善） */, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }, thumb: 'assets/backdrops/novel/bg_otto_stall.webp' /* オットーの屋台の場面の絵（串1本の絵は横長の枠で切れて茶色のかたまりに見えた。2026-12-03） */ }, /* 物語の屋台をもう一度（2026-12-03 サニーが案1「入口だけ」を選んだ：記録・点数は付けない） */ { id: 'kushiyaki', title: '串焼き屋の屋台', best, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; kushi.open(); }, thumb: 'assets/mini/kushiyaki/grill_bright.webp' /* 背景の絵はまん中が暗く、小さくすると夜空だけになった */, rank: best ? rankOf(best) : '', tier: best >= 5200 ? 3 : best >= 2700 ? 2 : 1 },
+  /* 手記の目次（2026-12-05 サニー「目次みたいにしてほしい・本棚のボタンいらない」）：journalAt＝メニューを開き直した時に出す手記の章、fromJournal＝手記から遊びに行った章 */
+  let journalAt = '', fromJournal = '';
+  /** @type {() => any[]} */ let shelfMinis = () => [];
+  const backToShelf = () => { if (!miniFromShelf) return; miniFromShelf = false; if (fromJournal) { journalAt = fromJournal; fromJournal = ''; setTimeout(() => openStatus('quest'), 300); return; } setTimeout(() => shelf.open(), 300); };
+  const shelf = createShelf({ onBack: () => { if (backToMenu.shelf) { backToMenu.shelf = false; menuFocus = 'storyBtn'; setTimeout(() => openStatus(), 60); } }, cases: mysteryCases, books: shelfBooks, record, field, enterStory, openBook: (id) => { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookPuzzle.open(id); }, onChange: () => saver.schedule(), minis: shelfMinis = () => { const best = Math.max(...['', '-easy', '-hard'].map((x) => Number(record.store['sr-mini-kushiyaki-best' + x] || 0) || 0)); /* むずかしさごとの記録のうち、いちばん高い点 */ return [{ id: 'yatai', title: '屋台の手伝い', best: 0, note: '物語と同じ6人のお客・点数はつけない' /* 「記録なし」は、となりの「まだ記録なし」（まだ遊んでいない）と見分けにくかった（2026-12-05 自動改善） */, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }, thumb: 'assets/backdrops/novel/bg_otto_stall.webp' /* オットーの屋台の場面の絵（串1本の絵は横長の枠で切れて茶色のかたまりに見えた。2026-12-03） */ }, /* 物語の屋台をもう一度（2026-12-03 サニーが案1「入口だけ」を選んだ：記録・点数は付けない） */ { id: 'kushiyaki', title: '串焼き屋の屋台', best, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; kushi.open(); }, thumb: 'assets/mini/kushiyaki/grill_bright.webp' /* 背景の絵はまん中が暗く、小さくすると夜空だけになった */, rank: best ? rankOf(best) : '', tier: best >= 5200 ? 3 : best >= 2700 ? 2 : 1 },
       (() => { const b2 = Math.max(...['', '-easy', '-hard'].map((k) => Number(record.store[NIWAKE_BEST + k] || 0) || 0)); /* むずかしさごとの記録の中で、いちばん高い点 */ return { id: 'niwake', title: '荷分け', best: b2, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; niwake.open(); }, thumb: 'assets/backdrops/novel/bg_cart_street.webp', rank: b2 ? niwakeRank(b2) : '', tier: niwakeTier(b2) }; })()]; } }); /* 荷分け（2026-12-01 サニー「もっと、ミニゲームやりたい」）：屋台と同じく、オットーの店を手伝ったあとから */ /* 2026-12-01：本棚にも屋台の絵と、いちばんの記録の格（結果の頁と同じはんこ） */ // 本棚（短編と本の謎の一覧。2026-11-30）
+  /* 手記の目次がメニューから読む：ミニゲーム・謎解きの本・勝ったことのある戦い（2026-12-05） */
+  /** @type {any} */ (window).SR_JOURNAL = () => {
+    const F = record.flags, at = journalAt; journalAt = '';
+    const fights = Object.keys(F).filter((k) => k.startsWith('fought.') && F[k]).map((k) => k.slice(7));
+    if (F['story.erde.fought'] && !fights.includes('ch1normal')) fights.push('ch1normal'); /* この記録を始める前に勝った物語の戦い */
+    if (F['story.erde.won'] && !fights.includes('ch1man')) fights.push('ch1man');
+    return { at,
+      minis: shelfMinis().filter((m) => m.ready).map(({ open: _o, ...m }) => m),
+      books: shelfBooks.filter((b) => !b.needAny || b.needAny.some((/** @type {string} */ k) => F[k])).map((b) => { const s = bookState(b, F); return { id: b.id, title: b.title, thumb: b.scene?.image || '', again: !!b.needAny, state: s.solved ? 'done' : s.heard.length ? 'doing' : 'todo' }; }),
+      fights };
+  };
   let backToMenu = { log: false, shelf: false }, menuFocus = ''; /* menuFocus：戻った時に選んでおくボタン（logBtn・storyBtn） */ /* メニューの「会話の記録」「本棚」から開いた時は、閉じるとメニューへ戻る（2026-12-04 自動改善：閉じると町に出てしまい、パッドで遊ぶと迷った） */
   const backlog = createBacklog({ onBack: () => { if (backToMenu.log) { backToMenu.log = false; menuFocus = 'logBtn'; setTimeout(() => openStatus(), 60); } }, blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
@@ -935,6 +950,11 @@ async function boot() {
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); minimap.sync(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
+    if (ev.data?.type === 'sr-journal') { const kind = String(ev.data.kind || ''), id = String(ev.data.id || ''); closeStatus(); /* 手記の目次から：ミニゲーム・謎解きの本・再戦（2026-12-05） */
+      if (kind === 'mini') { const m = shelfMinis().find((x) => x.id === id); fromJournal = 'mini'; setTimeout(() => m?.open(), 400); }
+      else if (kind === 'book') { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } setTimeout(() => bookPuzzle.open(id), 400); }
+      else if (kind === 'fight') setTimeout(() => field.dev.rematch(id), 550);
+      return; }
     if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く
     if (ev.data?.type === 'sr-story') { closeStatus(); enterStory(ev.data.id); return; }
     // 記録の写し（2026-11-30）：メニューの設定から。保存＝いまの記録をファイルに。戻す＝確かめてから記録を入れかえ、読み直す
