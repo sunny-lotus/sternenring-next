@@ -7078,38 +7078,68 @@
       "scene": "NORN-6a",
       "title": "戻ってこない人",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（3 CH1-03D）",
       "lines": [
         {
           "text": "――戻ってこない人――",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp",
           "music": "hush"
         },
-        "店へ戻ると、オットーが通りを見回している。",
+        "店先へ戻ると、オットーが通りの向こうを何度も見ていた。",
         {
           "who": "オットー",
-          "text": "エルゼを見なかったか？",
           "actor": "otto",
-          "face": "troubled"
+          "face": "serious",
+          "text": "エルゼを見なかったか？"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "戻ってないのか？"
+          "text": "まだ戻ってないんですか？"
         },
         {
           "who": "オットー",
-          "text": "届け物に出たきりだ",
           "actor": "otto",
-          "face": "troubled"
-        },
-        "ナハトが店の裏へ目を向ける。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
           "face": "serious",
-          "text": "近くを見てくる",
+          "text": "ああ。届け物に出たきりだ。あの騒ぎに巻き込まれてなきゃいいが……"
+        },
+        "息を切らした男が、店先へ駆け寄ってきた。",
+        {
+          "who": "男",
+          "actor": "lutz",
+          "face": "troubled",
+          "text": "オットー、店は無事か？"
+        },
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "serious",
+          "text": "ルッツか。店は大丈夫だ。そっちは？"
+        },
+        {
+          "who": "ルッツ",
+          "actor": "lutz",
+          "face": "troubled",
+          "text": "俺は荷を盗まれた。騒ぎに紛れて、袋ごと持ってかれちまった"
+        },
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "serious",
+          "text": "エルゼが戻らねえんだ。来る途中で見なかったか？"
+        },
+        {
+          "who": "ルッツ",
+          "actor": "lutz",
+          "face": "troubled",
+          "text": "いや、見てねえな。盗人を追って広場まで行ったが、そこで見失っちまって……"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "まず、近くにいる人に話を聞いてみよう",
           "go": "story.norn.3-book",
           "set": {
             "story.norn.asked": true,
@@ -7117,7 +7147,8 @@
             "mys.norn-elze.clue.p1": true
           }
         }
-      ]
+      ],
+      "v07": "778-4"
     },
     "story.norn.6b": {
       "scene": "story.norn.6b",

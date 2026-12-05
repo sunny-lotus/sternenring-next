@@ -123,5 +123,30 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+
+// ---- 778-4　エルゼの不在とルッツ（CH1-03D） ----
+// 推理本の前の「包みを拾う」（3-book）は 778-5 で v07 の本に合わせる。それまでは今の本へ続ける
+{
+  const S = D.lines['story.norn.6a'];
+  if (!S.v07) {
+    const L = S.lines, head = L[0], end = L.at(-1);
+    const Lu = say('ルッツ', 'lutz', 'troubled');
+    S.lines = [head,
+      '店先へ戻ると、オットーが通りの向こうを何度も見ていた。',
+      { ...O('エルゼを見なかったか？'), face: 'serious' },
+      { ...V('まだ戻ってないんですか？'), face: 'serious' },
+      { ...O('ああ。届け物に出たきりだ。あの騒ぎに巻き込まれてなきゃいいが……'), face: 'serious' },
+      '息を切らした男が、店先へ駆け寄ってきた。',
+      { who: '男', actor: 'lutz', face: 'troubled', text: 'オットー、店は無事か？' },
+      { ...O('ルッツか。店は大丈夫だ。そっちは？'), face: 'serious' },
+      Lu('俺は荷を盗まれた。騒ぎに紛れて、袋ごと持ってかれちまった'),
+      { ...O('エルゼが戻らねえんだ。来る途中で見なかったか？'), face: 'serious' },
+      Lu('いや、見てねえな。盗人を追って広場まで行ったが、そこで見失っちまって……'),
+      { ...V('まず、近くにいる人に話を聞いてみよう'), face: 'serious', go: end.go, set: end.set },
+    ];
+    S.source = SRC + '（3 CH1-03D）'; S.v07 = '778-4'; changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');
