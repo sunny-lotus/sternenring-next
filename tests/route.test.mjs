@@ -53,3 +53,8 @@ test('手記の「地図で見る」：押した時も真ん中合わせ（trans
   const h = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(h.includes('#questBox .qe.main>.qmap{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}body.field-page #questBox .qe.main>.qmap:active{transform:translateY(-50%) translateY(1px) scale(.97)}'));
 });
+
+test('地図の拡大図を開いている間、下の説明の一行を隠す（上半分だけはみ出していた。2026-12-05）', () => {
+  const h = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('#mapBox:has(> .tm-big) .tm-note{visibility:hidden}'));
+});
