@@ -463,7 +463,17 @@ async function boot() {
   const ITEM_ICON = /** @type {Record<string, string>} */ ({ '薬草': 'assets/items/item_herb.webp', '霊水': 'assets/items/item_spirit_water.webp', '清め薬': 'assets/items/item_cleanse.webp', '気付け薬': 'assets/items/item_revive.webp', '野草': 'assets/items/material_wild_grass.webp', '澄んだ水': 'assets/items/material_clear_water.webp', '光る苔': 'assets/items/material_glowing_moss.webp', '白い塩': 'assets/items/material_white_salt.webp', '苦い根': 'assets/items/material_bitter_root.webp' }); /* 素材も（ART-MATERIAL-ICONS-20261203） */
   // 吹き出し（2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」）：町の人・座っている人・歩いている人に話しかけたふだんの会話。物語の場面（scene.・story.）と調べた物の言葉は下の箱のまま
   let actFacing = /** @type {string|null|undefined} */ (undefined); // 「調べる」ボタンの見た目（向いている先に人・物があるか）
-  const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null);
+  const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null), storyBub = false;
+  /* 第1章「4 探索」から先の物語は、絵の場面（ノベル）でなく、ちびキャラの頭の上の吹き出しで進める（2026-12-06 サニー「4探索以降はちびキャラの吹き出しで進めていきたい」）。
+     その場にちびキャラがいる人（仲間・町の人）の言葉は吹き出し、いない人の言葉と地の文は、いつもの窓 */
+  const BUBBLE_STORY = /^story.(erde.([4-9]|6b)|norn.(8|9))/;
+  const storyBubble = (/** @type {string} */ key) => BUBBLE_STORY.test(key) && !!renderers.paper?.screenAt && mode === 'paper';
+  const storySpk = (/** @type {any} */ l) => { // 吹き出しを出す相手（いなければ null）
+    const v = field.view(), a = l?.member || l?.actor;
+    if (a && v.actors.some((/** @type {any} */ x) => x.id === a)) return { actor: a };
+    if (l?.npc && v.npcs.some((/** @type {any} */ n) => n.id === l.npc)) return { npc: l.npc };
+    const n = a && v.npcs.find((/** @type {any} */ x) => x.id === 'story-' + a); return n ? { npc: n.id } : null;
+  };
   const isChat = (/** @type {any} */ m, /** @type {string} */ key) => {
     const ev = m.event || '', who = ev.startsWith('npc:') || ev.startsWith('seat:') || field.view().npcs.some((/** @type {any} */ n) => n.id === ev);
     return who && !/^(scene\.|story\.(?!norn\.mob))/.test(key) && !!renderers.paper?.screenAt && mode === 'paper';
@@ -608,7 +618,8 @@ async function boot() {
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
       if (l?.npc) { const v = field.view(), sp = v.npcs.find((/** @type {any} */ n) => n.id === l.npc), who = new Set(msgLines.map((x) => x.npc).filter(Boolean)); if (sp) for (const n of v.npcs) if (n.id !== sp.id && who.has(n.id)) { const dx = sp.x - n.x, dy = sp.y - n.y; field.state.npcFace[n.id] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } } } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ
     if (sceneOn) drawNovel(l);
-    if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
+    if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
+    else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (last ? msgNotes.map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
@@ -624,7 +635,7 @@ async function boot() {
   const goTalk = (/** @type {string} */ key) => {
     msgActed.clear(); msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
     const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n))); msgNotes = msgNotes.filter((n) => !/^手記：/.test(String(n))); if (hadQuest) { const q = questNow(); if (q) msgNotes.push(q); } /* お知らせは続きの終わりへ持ちこす。手記の案内は、いまの段で作り直す */
-    msgAt = 0; msgSerial++; const sc = isScene(msgLines); if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; drawMsg();
+    msgAt = 0; msgSerial++; storyBub = storyBubble(key); const sc = isScene(msgLines) && !storyBub; if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; if (storyBub) chatOn = true; else if (chatOn) { chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); } drawMsg();
   };
   const pickGo = (/** @type {string} */ key) => { sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); goTalk(key); };
   const syncMsg = () => {
@@ -633,8 +644,8 @@ async function boot() {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
       msgActed.clear(); msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
-      msgAt = 0; msgSerial++; msgNotes = m.notes; sceneOn = isScene(msgLines); if (sceneOn) openNovel(); else closeNovel();
-      chatOn = !sceneOn && !m.notes.length && isChat(m, m.dialogue || ''); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
+      msgAt = 0; msgSerial++; msgNotes = m.notes; storyBub = storyBubble(m.dialogue || ''); sceneOn = isScene(msgLines) && !storyBub; if (sceneOn) openNovel(); else closeNovel();
+      chatOn = storyBub || (!sceneOn && !m.notes.length && isChat(m, m.dialogue || '')); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
       drawMsg(); msgBox.hidden = false;
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
     } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); sceneOn = false; /* 場面が終わった（前は true のまま残り、緊迫の曲・消した曲が推理の本や町でも続いていた。2026-12-05） */ chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }

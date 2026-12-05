@@ -271,7 +271,7 @@ function door(m, id, side, at, to) {
     exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'emerge', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 1, dir: 'down' } } }],
     spawns: { default: { x: BN.door + 1, y: BH - 2, dir: 'up' } }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 14, alpha: 0.45, color: [0.6, 0.85, 0.7], size: 0.8, note: '深い森：暗い木の下の、うすい光の粒（仮）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 22, alpha: 0.7, color: [0.78, 1, 0.35], size: 0.8, note: '深い森：ホタルのような黄緑の光の粒（2026-12-06 サニー「少なくするんじゃなくて色を変えるとか」）' }, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: BW }] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE, battlePlace: 'forest',
   });
 }
