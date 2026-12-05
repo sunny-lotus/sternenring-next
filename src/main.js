@@ -558,22 +558,36 @@ async function boot() {
   const setFig = (/** @type {string} */ src) => { clearTimeout(figLeaveT); vnFig.hidden = !src; if (src && vnFig.getAttribute('src') !== src) { vnFig.src = src; figHolder = ''; vnFig.classList.remove('fx-still', 'fx-lunge', 'fx-leave', 'fx-drop', 'fx-loom'); } }; /** まん中の絵（包みなど）を胸の前に持っている町の人 */ let figHolder = ''; /** 走り去る動きのあとで絵を消す時計 @type {any} */ let figLeaveT = 0; /* まん中の絵（行の fig。星獣など） */
   let vnOn = false, vnSpk = ''; /* vnSpk：いま話している人（話す人が変わったら、はずむ） */
   const setVnBg = (/** @type {string} */ bg) => { const f = bg === 'field'; novel.classList.toggle('vn-field', f); vnBg.style.backgroundImage = f ? '' : `url("${bg}")`; };
+  /* 立ち絵の体と顔は、両方が届いてから一緒に切りかえる（2026-12-06 サニー「キャラのかおがよみこまなくて、表示されないことがある」：体だけ先に出て、顔の絵がまだ届かない間は顔が空だった）。
+     届くまでは前の体と顔のまま。初めて出る席は、そろうまで隠す */
+  const imgOk = new Set(), imgWait = new Map();
+  const loadImg = (/** @type {string} */ u) => { if (!u || imgOk.has(u)) return Promise.resolve(); let w = imgWait.get(u); if (!w) { w = new Promise((res) => { const im = new Image(); im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { imgOk.add(u); imgWait.delete(u); res(undefined); }); }; im.onerror = () => { imgWait.delete(u); res(undefined); }; im.src = u; }); imgWait.set(u, w); } return w; };
+  const preloadPortrait = (/** @type {any} */ p, /** @type {string[]} */ faces) => { if (!p) return; loadImg(p.body); for (const fc of faces) { const B = fc && p.poseB?.faces?.[fc] ? p.poseB : null; if (B) loadImg(B.body); const f = fc && (B || p).faces?.[fc]; if (f) loadImg(f.file); } };
   const setFace = (/** @type {HTMLElement} */ seat, /** @type {any} */ p, /** @type {string|undefined} */ face) => {
     // 2つ目のポーズ（poseB）：気持ちが大きく動く顔（serious・surprise）は、poseB の体と顔に切りかえる（2026-11-25 美術・演出室 poseB）
-    const B = face && p.poseB?.faces?.[face] ? p.poseB : null, body = /** @type {HTMLImageElement} */ (seat.querySelector('img.body')), want = B ? B.body : p.body;
-    if (body.getAttribute('src') !== want) body.src = want;
-    const img = /** @type {HTMLImageElement} */ (seat.querySelector('img.face')), f = face && (B || p).faces?.[face];
-    if (!f) { img.hidden = true; return; }
-    const [x, y, w, h] = f.rect, [W, H] = (B || p).size;
-    Object.assign(img.style, { left: (x / W * 100) + '%', top: (y / H * 100) + '%', width: (w / W * 100) + '%', height: (h / H * 100) + '%' });
-    if (img.getAttribute('src') !== f.file) img.src = f.file;
-    img.hidden = false;
+    const B = face && p.poseB?.faces?.[face] ? p.poseB : null, want = B ? B.body : p.body, f = face && (B || p).faces?.[face];
+    const S = /** @type {any} */ (seat), tok = (S._faceTok = (S._faceTok || 0) + 1);
+    const body = /** @type {HTMLImageElement} */ (seat.querySelector('img.body')), img = /** @type {HTMLImageElement} */ (seat.querySelector('img.face'));
+    const apply = () => {
+      if (S._faceTok !== tok) return; seat.style.visibility = '';
+      if (body.getAttribute('src') !== want) body.src = want;
+      if (!f) { img.hidden = true; return; }
+      const [x, y, w, h] = f.rect, [W, H] = (B || p).size;
+      Object.assign(img.style, { left: (x / W * 100) + '%', top: (y / H * 100) + '%', width: (w / W * 100) + '%', height: (h / H * 100) + '%' });
+      if (img.getAttribute('src') !== f.file) img.src = f.file;
+      img.hidden = false;
+    };
+    const need = [want, f?.file].filter((u) => u && !imgOk.has(u));
+    if (!need.length) { apply(); return; }
+    if (body.getAttribute('src') !== want && !imgOk.has(body.getAttribute('src') || '')) seat.style.visibility = 'hidden'; /* 前の絵も無い（初めて出る）なら、そろうまで隠す */
+    Promise.all(need.map(loadImg)).then(apply);
   };
   let novelSettleT = 0;
   const openNovel = () => {
     if (novel.hidden) { novel.classList.remove('settled'); clearTimeout(novelSettleT); novelSettleT = setTimeout(() => novel.classList.add('settled'), 320); } /* 出てくる動き（novel-in）は一度だけ。ゆれる演出のあとにやり直して一瞬消えていた（2026-12-06 サニー「星獣が登場する辺りから一瞬ビジュアルノベルの画面が消える」） */
     const order = field.state.actors.map((/** @type {any} */ a) => a.id);
     setFig('');
+    { const used = /** @type {Record<string, Set<string>>} */ ({}); for (const l of msgLines) { const ll = /** @type {any} */ (l); if (ll.actor) (used[ll.actor] ||= new Set(['normal'])).add(ll.face || 'normal'); for (const [k, v] of Object.entries(ll.faces || {})) (used[k] ||= new Set(['normal'])).add(String(v)); } for (const [k, s] of Object.entries(used)) preloadPortrait(portraitOf(k), [...s]); } /* この会話で使う体と顔を先に読む */
     const bg0 = msgLines.find((l) => l.bg)?.bg; vnOn = !!bg0; novel.classList.toggle('vn', vnOn); if (bg0) setVnBg(bg0);
     const ids = [...new Set([...msgLines.filter((l) => l.actor).map((l) => /** @type {string} */ (l.actor)), ...(vnOn ? order : [])])].filter((id) => order.includes(id) && portraitOf(id)) /* ノベルの形では、話さない仲間もその場にいる。町の人（隊列にいない人）は左右の席に入れない */
       .sort((a, b) => order.indexOf(a) - order.indexOf(b)).slice(0, seats.length);
@@ -581,7 +595,7 @@ async function boot() {
     seats.forEach((seat, i) => {
       const id = ids[i], p = id && portraitOf(id); seat.classList.toggle('empty', !p); seat.classList.add('dim');
       if (!p) return;
-      seatOf[id] = seat; const body = /** @type {HTMLImageElement} */ (seat.querySelector('img.body')); if (body.getAttribute('src') !== p.body) body.src = p.body;
+      seatOf[id] = seat;
       setFace(seat, p, 'normal');
     });
     if (vnOn) for (const seat of seats) { seat.classList.remove('enter', 'hop', 'jump'); void seat.offsetWidth; if (!seat.classList.contains('empty')) seat.classList.add('enter'); } /* 左右から入る */
@@ -598,7 +612,6 @@ async function boot() {
     if (vnOn) { /* 町の人：話す行でまん中の席に出て明るく、ほかの行では暗く残る。別の町の人が話したら入れかわる */
       const a = l?.actor, p = a && !seatOf[a] ? portraitOf(a) : null;
       if (p && a) {
-        const body = /** @type {HTMLImageElement} */ (npcSeat.querySelector('img.body')); if (body.getAttribute('src') !== p.body) body.src = p.body;
         setFace(npcSeat, p, l?.face); npcSeat.classList.remove('empty', 'dim');
         if (npcOn !== a) { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add('enter'); }
         else if (prevSpk !== a || l?.face === 'surprise') { npcSeat.classList.remove('enter', 'hop', 'jump'); void npcSeat.offsetWidth; npcSeat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop'); }
@@ -622,7 +635,7 @@ async function boot() {
      いまは8秒後から1枚ずつ（前の1枚が届いてから次）。会話で使う絵は、その時に先に読まれる */
   setTimeout(() => {
     const urls = []; for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { urls.push(q.body); for (const f of Object.values(q.faces || {})) urls.push(/** @type {any} */ (f).file); }
-    const next = () => { const u = urls.shift(); if (!u) return; const im = new Image(); im.onload = im.onerror = () => setTimeout(next, 30); im.src = u; };
+    const next = () => { const u = urls.shift(); if (!u) return; loadImg(u).then(() => setTimeout(next, 30)); }; /* 読めた絵は imgOk に入り、会話ですぐ使える */
     next(); next(); /* 2本ずつ */
   }, 8000);
   const msgKeys = () => mysteryCases.filter((c) => c.map === field.state.mapId).flatMap((c) => c.keywords || []); // 推理の短編の店では、手掛かりの言葉を朱書きに（2026-11-30 サニー）
