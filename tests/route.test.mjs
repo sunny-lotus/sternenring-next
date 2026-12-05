@@ -94,6 +94,12 @@ test('地図の「となりの地域へ」は字を大きく、押せる所を�
   const b = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
   const u = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
   assert.ok(b.includes('#mapBox .tm-gate,#mapBox .tm-gate-hit{cursor:pointer}#mapBox .tm-gate-hit:hover+.tm-gate{fill:#c26a12}'));
-  assert.ok(u.includes(`'" font-size="' + (g.region ? GF : 12) + '" fill="'`));
+  assert.ok(u.includes(`'" font-size="' + (g.region ? GF : 20) + '" fill="'`));
   assert.ok(u.includes(`'<rect class="tm-gate-hit"`) && u.includes(`data-greg="' + g.region + '" aria-hidden="true"/>'`), '見えない四角も押すと地域の地図へ（タブ順には入れない）');
+});
+
+test('地図の行けない門の行き先も読める大きさに、「・」で2行に（2026-12-05）', () => {
+  const u = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.ok(u.includes(`'" font-size="' + (g.region ? GF : 20) + '" fill="'`));
+  assert.ok(u.includes(`(g.region ? esc(g.regionName || g.title) + 'へ' : gateLines(g.title, ex + d[0] * 4))`));
 });
