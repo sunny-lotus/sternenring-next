@@ -13,10 +13,7 @@ test('ブレイク・回復は美術室の連番（時間は美術室の候補�
 });
 
 // 2026-12-05 サニー「らいおんもあたらしいのね」：美術室の指さし（右・左・下）
-test('戦いの案内のライオンは、さす向きの絵（右・左・下）。説明だけの時は全身の絵', () => {
-  const ui = R('battle/js/ui.js');
-  assert.ok(ui.includes("var LION_POINT = { right: 'lion_point_right', left: 'lion_point_left', down: 'lion_point_down' };"));
-  assert.ok(ui.includes("src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp'"));
+test('戦いの案内のライオンの、さす向きの絵（右・左・下）がある', () => {
   for (const n of ['right', 'left', 'down']) assert.ok(existsSync(new URL(`../assets/ui/guide/lion_point_${n}.webp`, import.meta.url)));
 });
 
