@@ -18,3 +18,12 @@ test('左の頁は「注文帳」：お客さんは串焼きと同じ紙の札�
   assert.ok(html.includes('border: 1.5px solid rgba(120,90,50,.55); background: #fffaf0; }'));
   assert.ok(!html.includes('border: 2px solid #c9a050; border-radius: 12px'));
 });
+
+test('右の頁は串焼きと同じ焼き台の絵（左に豚・右に鳥）と、肉の絵の札（743-3）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('#yatai .yt-grill { display: grid; grid-template-columns: 1fr 1fr;'));
+  assert.ok(html.includes('url(assets/mini/kushiyaki/grill_normal.webp)'));
+  assert.ok(js.includes('<img class="yt-meat" src="${IMG}meat_${m}.webp" alt="">'));
+  assert.ok(!html.includes('.yt-bin .yt-sticks'));
+});
