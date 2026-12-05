@@ -160,7 +160,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
         g.push(`<line class="bp-route" x1="${ax + dx * t0}" y1="${ay + dy * t0}" x2="${ax + dx * t1}" y2="${ay + dy * t1}" stroke="#b0392a" stroke-width="10" stroke-linecap="round" marker-end="url(#bp-arrow)"/>`); } }
     /* 手元の札（まだ置いていない札）と、拾った包み */
     const hand = got.filter((/** @type {any} */ x) => !pl[x.id]);
-    hand.forEach((/** @type {any} */ x, /** @type {number} */ i) => g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, 34 + i * 262, top + 14, 250, card === x.id ? 1 : 0, 31)}</g>`));
+    /* 手元の札：包みの左までに札の数だけ並べ、どの札も2行に入る字の大きさに（2026-12-06：長い札「人質を連れた男が、西門を出たらしい」が3行になって包みと地図にかかっていた） */
+    const right = (M.item?.rect?.[0] ?? S.w - 34) - 12, area = right - 34 - Math.max(0, hand.length - 1) * 10;
+    /* 札ごとに幅を変える：短い札は1行、長い札は2行。みんな同じ字の大きさで、包みの左に入るいちばん大きな字にする */
+    let fs = 31, ws = /** @type {number[]} */ ([]);
+    for (; fs >= 18; fs--) { const u = fs + 1.5; ws = hand.map((/** @type {any} */ x) => { const n = String(x.text).length, one = n * u + 24; return Math.ceil(one <= 300 ? one : Math.ceil(n / 2) * u + 24); }); if (ws.reduce((a, b) => a + b, 0) <= area) break; }
+    let hx = 34; hand.forEach((/** @type {any} */ x, /** @type {number} */ k) => { g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, hx, top + 14, ws[k], card === x.id ? 1 : 0, fs)}</g>`); hx += ws[k] + 10; });
     if (!got.length) g.push(`<text x="60" y="${top + 74}" font-size="26" fill="#5a3a22">${esc(M.empty)}</text>`);
     if (hasItem) { const [ix, iy, iw] = M.item.rect; g.push(`<g class="${shown || solved ? '' : 'hit'}${holding ? ' sel' : ''}" ${shown || solved ? '' : 'data-item="1"'}><rect x="${ix}" y="${iy}" width="${iw}" height="${iw + 34}" rx="10" fill="${holding ? '#fbe7b4' : '#fffaf0'}" stroke="${holding ? '#e8a92a' : '#7a5a36'}" stroke-width="${holding ? 7 : 2.5}"/><image href="${esc(M.item.img)}" x="${ix + 8}" y="${iy + 4}" width="${iw - 16}" height="${iw - 16}"/><text x="${ix + iw / 2}" y="${iy + iw + 22}" font-size="20" text-anchor="middle" fill="${ink}">${esc(shown ? M.item.known : M.item.label)}</text></g>`); }
     return g.join('');
