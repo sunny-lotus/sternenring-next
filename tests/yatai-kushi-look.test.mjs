@@ -19,19 +19,23 @@ test('左の頁は「注文帳」：お客さんは串焼きと同じ紙の札�
   assert.ok(!html.includes('border: 2px solid #c9a050; border-radius: 12px'));
 });
 
-test('右の頁は串焼きと同じ焼き台の絵（左に豚・右に鳥）と、肉の絵の札（743-3）', () => {
+test('右の頁は串焼きと同じ焼き台の絵（左に豚・右に鳥）。串そのものを押して取る（743-3・2026-12-05 サニー「そのものをタッチ」）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   assert.ok(html.includes('#yatai .yt-grill { display: grid; grid-template-columns: 1fr 1fr;'));
   assert.ok(html.includes('url(assets/mini/kushiyaki/grill_normal.webp)'));
-  assert.ok(js.includes('<img class="yt-meat" src="${IMG}meat_${m}.webp" alt="">'));
+  assert.ok(js.includes('<button type="button" class="yt-gr yt-bin ${m}${cueC(m)}" data-y="${m}"'));
+  assert.ok(!js.includes('yt-meat'));
   assert.ok(!html.includes('.yt-bin .yt-sticks'));
 });
 
-test('手元は木の盆、タレ・塩は丸い札、戻すは小さく（743-4）', () => {
+test('手元は木の盆、タレ・塩はつぼと小皿そのものを押す、戻すは小さく（743-4）', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   assert.ok(html.includes('background: url(assets/mini/kushiyaki/serving_board.webp) center / 100% 100% no-repeat; } /* 手元は串焼きと同じ木の盆'));
-  assert.ok(html.includes('#yatai .yt-btn.flav { border-radius: 999px;'));
+  assert.ok(js.includes(`class="yt-obj sauce\${cueC('sauce')}"`));
+  assert.ok(js.includes(`class="yt-obj salt\${cueC('salt')}"`));
+  assert.ok(!html.includes('#yatai .yt-btn.flav'));
   assert.ok(html.includes('#yatai .yt-btn.back { flex: .45 1 0;'));
   assert.ok(!html.includes('#yatai .yt-btn.sauce { background: #f3d2b4; }'));
 });
