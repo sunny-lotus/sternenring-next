@@ -184,7 +184,12 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
   door(inn, 'east-street', 'e', 6, { map: 'norn-south-street', exit: 'inn-main', arrive: { x: 1, y: 6, dir: 'right' } });
   door(so, 'inn-main', 'w', 6, { map: 'norn-inn-street', exit: 'east-street', arrive: { x: inn.width - 2, y: 6, dir: 'left' } });
   so.stage.paved = so.stage.paved.filter((p) => !p.innMain); so.stage.paved.push({ x: 0, y: 6, w: 2, h: 3, innMain: 1 });
-  const sq = read('norn-square'); sq.exits = sq.exits.filter((e) => e.id !== 'inn-street'); sq.collision = sq.collision.map((row, y) => (y >= 23 && y <= 25 ? '#' + row.slice(1) : row)); write(sq);
+  const sq = read('norn-square'); sq.exits = sq.exits.filter((e) => e.id !== 'inn-street'); sq.collision = sq.collision.map((row, y) => (y >= 23 && y <= 25 ? '#' + (sq.innClosed ? row.slice(1) : '#' + row.slice(2)) : row));
+  { // ふさいだ所は、見えない壁にならないよう、花壇と植木鉢を並べる（行き止まりとわかるように。2026-12-06）
+    const mid = sq.stage.layers.find((l) => l.band === 'mid'); mid.items = mid.items.filter((i) => !i.innClosed);
+    mid.items.push({ asset: 'placeholder:planter', x: 0.5, y: 23, w: 2, h: 1, standH: 1.4, zOffset: 0.02, innClosed: true }, { asset: 'placeholder:flowerbed', x: 0.5, y: 24, w: 2, h: 1, standH: 1.1, zOffset: 0.02, innClosed: true }, { asset: 'placeholder:planter', x: 0.5, y: 25, w: 2, h: 1, standH: 1.4, zOffset: 0.02, innClosed: true });
+    sq.innClosed = true; }
+  write(sq);
   write(so); write(inn);
 }
 { // 今の王道（A2・東門の外）：北の大門は1段目（A1・B1）へ移し、北・東・南に出入口
