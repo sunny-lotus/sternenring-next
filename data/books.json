@@ -926,12 +926,14 @@
         "cloth": {
           "field": "cloth",
           "value": "one",
-          "label": "片方の持ち手に白い布"
+          "label": "片方の持ち手に白い布",
+          "point": "片方の持ち手に、白い布を巻いてある。"
         },
         "shoulder": {
           "field": "carry",
           "value": "shoulder",
-          "label": "肩に掛けられる長い持ち手"
+          "label": "肩に掛けられる長い持ち手",
+          "point": "荷袋は肩に掛けたまま、その人を連れていった。"
         }
       },
       "objects": [

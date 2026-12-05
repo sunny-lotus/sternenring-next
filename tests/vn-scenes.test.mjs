@@ -439,3 +439,10 @@ test('推理の本の吹き出し：段の名前（持ち手）にもかけな�
   assert.ok(b.includes('- 50 * unit') && b.includes("t.classList.add('tight')") && b.includes("${cx > 55 ? ' right' : ''}"));
   assert.match(h, /#bookpz \.bp-talk\.tight \{ font-size: \.72em/); assert.match(h, /#bookpz \.bp-talk\.right b \{ left: auto; right: 10px; \}/);
 });
+
+test('推理のふりかえり：特徴の横に部品の絵、話は決め手の一文（point）だけ。point は話の中の文そのまま', () => {
+  const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((b) => b.id === 'norn-elze');
+  for (const [c, t] of Object.entries(B.traits)) { const w = B.witnesses.find((x) => x.clue === c); assert.ok(t.point && w.text.includes(t.point), c); }
+  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('class="bp-trait"') && ui.includes('T.point || w?.text'));
+});
