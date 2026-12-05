@@ -491,7 +491,7 @@
         "codec": "mp3 128kbps（音楽室の候補 A をそのまま）",
         "sha256": "ddf04e804464d17397cb545cd3dceed5a004455d73caa6a2d187a01b5cfa233c"
       },
-      "durationSeconds": 4.0,
+      "durationSeconds": 4,
       "gain": 0.5,
       "loop": true,
       "status": "provisional",
@@ -699,7 +699,7 @@
         "codec": "mp3 128kbps（音楽室の候補 B をそのまま）",
         "sha256": "7a42e194f94b5844576abd0c79c2df64fd3030b94d5711d68804ff1bce330ffc"
       },
-      "durationSeconds": 4.0,
+      "durationSeconds": 4,
       "gain": 0.5,
       "loop": true,
       "status": "provisional",
@@ -903,7 +903,7 @@
     {
       "id": "sfx.story.cloth",
       "path": "assets/audio/story/sfx_story_cloth.mp3",
-      "durationSeconds": 1.0,
+      "durationSeconds": 1,
       "gain": 0.6,
       "status": "provisional",
       "assignedTo": "story.se",
@@ -930,22 +930,22 @@
     },
     {
       "id": "sfx.story.beast-roar",
-      "path": "assets/audio/story/sfx_story_beast_roar.mp3",
-      "durationSeconds": 3.2,
+      "path": "assets/audio/story/sfx_story_beast_roar_v02b.mp3",
+      "durationSeconds": 2.8,
       "gain": 0.8,
       "status": "provisional",
       "assignedTo": "story.se",
       "label": "星獣の咆哮",
-      "source": "音楽室 場面の曲と怖さの音_v01 FS-263115（Tiger Roar, lauramellis, CC0。https://freesound.org/people/lauramellis/sounds/263115/）。tools/make-story-sfx.py で 0.8 倍の速さ（低く）にした",
+      "source": "音楽室 場面の曲と怖さの音_v01 sfx_v02 beast-roar B（ライオンの唸り・咆哮の記録 FS-675442、約1.4半音低く。CC0）。サニーが A/B から B を選んだ",
       "license": "CC0-1.0",
       "recording": "field",
-      "use": "2026-12-05 サニー「星獣の咆哮やつめの音など、もっと怖さや一大事な感じを」：「星獣だ！」の行",
-      "sha256": "3eda48e9a62e8992ffe82146b2bd9886c1876aa07761708f8b90445976b4edd1"
+      "use": "2026-12-05 サニー「星獣の咆哮やつめの音など、もっと怖さや一大事な感じを」：「星獣だ！」の行。2026-12-05 サニー「crowd-run B と beast-roar B でOK」で sfx_v02 の B へ差し替え（12/6）",
+      "sha256": "b5bdac50de71081aa52353e2565653cab553c0dee5c739d689536ee325bb19a0"
     },
     {
       "id": "sfx.story.bell",
       "path": "assets/audio/story/sfx_story_bell.mp3",
-      "durationSeconds": 6.0,
+      "durationSeconds": 6,
       "gain": 0.45,
       "status": "provisional",
       "assignedTo": "story.se",
@@ -973,7 +973,7 @@
     {
       "id": "sfx.story.claw",
       "path": "assets/audio/story/sfx_story_claw_v04b.mp3",
-      "durationSeconds": 1.0,
+      "durationSeconds": 1,
       "gain": 0.8,
       "loop": false,
       "status": "provisional",
@@ -988,7 +988,7 @@
     {
       "id": "sfx.story.crash",
       "path": "assets/audio/story/sfx_story_crash.mp3",
-      "durationSeconds": 2.0,
+      "durationSeconds": 2,
       "gain": 0.75,
       "loop": false,
       "status": "provisional",
@@ -1002,18 +1002,18 @@
     },
     {
       "id": "sfx.story.crowd-run",
-      "path": "assets/audio/story/sfx_story_crowd_run.mp3",
-      "durationSeconds": 2.0,
+      "path": "assets/audio/story/sfx_story_crowd_run_v02b.mp3",
+      "durationSeconds": 2,
       "gain": 0.7,
       "loop": false,
       "status": "provisional",
       "assignedTo": "story.se",
       "label": "逃げる足音",
-      "source": "音楽室 場面の曲と怖さの音_v01 AUTHOR-11（sfx/crowd-run_v01_A。石の足音を3人分に重ねたフォーリー。群衆の実録ではない）。tools/make-story-sfx.py で山の大きさをそろえた",
+      "source": "音楽室 場面の曲と怖さの音_v01 sfx_v02 crowd-run B（集団で走る実録 FS-250538 に弱い別速層を0.13秒ずらして重ねた。CC0）。サニーが A/B から B を選んだ",
       "license": "CC0-1.0",
       "recording": "foley",
-      "use": "2026-12-05 依頼_場面の曲と怖さの音_音楽室 の残り：「逃げる人波」の行（荷車の音と一緒に）",
-      "sha256": "98c0d1810cb885e0b0f7ade7049ce5dca689d784cba6c6ef12ce4f59e5ea8e13"
+      "use": "2026-12-05 依頼_場面の曲と怖さの音_音楽室 の残り：「逃げる人波」の行（荷車の音と一緒に）。2026-12-05 サニー「crowd-run B と beast-roar B でOK」で sfx_v02 の B へ差し替え（12/6）",
+      "sha256": "10a558e21674d101f57cc58af13103dd4166d6f5ded6479dd425b68f6cc18d8d"
     },
     {
       "id": "sfx.story.wrapping-paper",
@@ -1093,6 +1093,36 @@
       "use": "2026-12-05 依頼_場面の曲と怖さの音_音楽室 の残り：屋台の手伝いで、焼き台の炭がときどき「ぱちっ」（3〜8秒に1回）",
       "sha256": "750ab176ec859cfa4a497eab40e224538155c96689734d2fb1437c105080db39",
       "lazy": true
+    },
+    {
+      "id": "sfx.mystery.solved",
+      "path": "assets/audio/story/sfx_mystery_solved_chime.mp3",
+      "durationSeconds": 1.5,
+      "gain": 0.7,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "book.solved",
+      "label": "推理成功（小さな鉄琴2音）",
+      "source": "音楽室 頁あそび_v01 common/common_clear（既納品の録音鉄琴 EXIST-glock、CC0）",
+      "license": "CC0-1.0",
+      "recording": "foley",
+      "use": "2026-12-06 サニー「推理成功の音が欲しい」：推理の本で答えが当たったとき",
+      "sha256": "ca1b3dedd0d87c998216a631a4e492cc2a1f76abc5e1f07738336b274e825690"
+    },
+    {
+      "id": "sfx.mystery.stamp",
+      "path": "assets/audio/story/sfx_mystery_solved_stamp.mp3",
+      "durationSeconds": 0.76,
+      "gain": 0.7,
+      "loop": false,
+      "status": "provisional",
+      "assignedTo": "book.solved",
+      "label": "推理成功の判子",
+      "source": "音楽室 頁あそび_v01 katsuji/katsuji_clear（スタンプの実録 FS-33310＋頁めくり BSB-0164、CC0）",
+      "license": "CC0-1.0",
+      "recording": "foley",
+      "use": "2026-12-06 サニー「推理成功の音が欲しい」：「推理成功」の判子が押される動きに合わせて",
+      "sha256": "295dbc8518d93af62bba5c200451dccc5ead9d8fa9a84919260ad62ee71fc8ca"
     }
   ],
   "bgmNote": "曲（DEV-BOOK-001 rev3）。作者指定の完成版ケルト街BGM v30（production/claude/assets/BGM-TOWN-CELTIC-V30.json、作者「音楽はケルトのやつ」）。原WAV outputs/SR_街BGM_ケルト_完成版_v30.wav をそのまま写した（再合成・切詰め・速度変更なし。sha256 照合済み、元のファイルは変えていない）。ループは音源全体 [0, 3024000) フレーム、導入2小節も毎周。bgmByMap は今の仮の試験区画だけの割当で、正式な他マップや物語場面への割当は確定しない。",
@@ -1160,7 +1190,7 @@
       "channels": 2,
       "sampleWidthBytes": 2,
       "frames": 3175200,
-      "seconds": 72.0,
+      "seconds": 72,
       "loop": {
         "mode": "whole_asset_loop",
         "startFrame": 0,
@@ -1182,7 +1212,7 @@
       "channels": 2,
       "sampleWidthBytes": 2,
       "frames": 2646000,
-      "seconds": 60.0,
+      "seconds": 60,
       "loop": {
         "mode": "whole_asset_loop",
         "startFrame": 0,
@@ -1204,7 +1234,7 @@
       "channels": 2,
       "sampleWidthBytes": 2,
       "frames": 2116800,
-      "seconds": 48.0,
+      "seconds": 48,
       "loop": {
         "mode": "whole_asset_loop",
         "startFrame": 0,

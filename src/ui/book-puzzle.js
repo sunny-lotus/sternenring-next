@@ -21,7 +21,7 @@ export function splitTag(t) {
   for (let i = 3; i <= t.length - 3; i++) { if (t[i - 1] !== 'の') continue; const n = Math.max(i, t.length - i); if (n < bestLen) { bestLen = n; best = i; } } /* 2字以下の行は作らない */
   return best ? [t.slice(0, best), t.slice(best)] : [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
 }
-export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
+export function createBookPuzzle({ books, record, field, onChange, onAfter, onSolved }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
   /* 選んだ物の枠：木の台の上で茶色の線は見えにくかったので、明るいクリーム色の太い線に（2026-12-03） */
@@ -223,6 +223,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   function scoreIt(guessed) {
     result = mysteryScore({ hints: hint + 1, misses, guessed }); const old = Number(store?.getItem(BEST(cur.id)) || 0);
     result.best = Math.max(old, result.score); result.newBest = result.score > old; result.hints = hint + 1; result.misses = misses;
+    onSolved?.(result); /* 推理成功の音（2026-12-06 サニー「推理成功の音が欲しい」） */
     if (result.newBest) try { store?.setItem(BEST(cur.id), String(result.score)); } catch (e) { /* 記録できなくても遊べる */ }
   }
   const scoreLine = () => { const best = Number(store?.getItem(BEST(cur.id)) || 0); if (!result && !best) return '';
