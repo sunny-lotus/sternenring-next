@@ -1921,7 +1921,7 @@
       SR.stage3d.setup(B.enemies.map(function (e) {
         var big = B.isBoss || e.type === 'twin', small = e.type === 'pup';
         return { id: e.id, img: 'img/enemies/' + e.img + '.png', pixel: true, h: (SR.ENEMY_H && SR.ENEMY_H[e.img]) || (big ? 3.2 : small ? 1.5 : 2.2) };
-      }).concat(front.map(function (u) { return { id: u.id, hero: true, pos: u.pos, img: SR.PIX[u.id] ? SR.PIX[u.id].src : 'img/' + SR.img[u.id] + '_stand.webp?v=5', pixel: !!SR.PIX[u.id], atlas: SR.PIX[u.id] ? SR.PIX[u.id].atlas : null, h: SR.PIX[u.id] ? (SR.PIX[u.id].h || 1.8) : 2.45 }; })));
+      }).concat(front.map(function (u) { return { id: u.id, hero: true, pos: u.pos, img: 'img/' + SR.img[u.id] + '_ready.webp?v=3', pixel: false, atlas: null, h: 2.45 }; })));   // 仲間は元の絵の構え（_ready）。前はドット絵のなびき（2026-12-06 サニー「戦闘中もドットじゃなくて元の絵でいい」「ナハトたちが武器構えの立ち絵じゃない」）
       SR.stage3d.onFrame(placeUnits);
       SR.stage3d.start();
     }
@@ -2005,7 +2005,7 @@
       } else {
         d.className = 'unit hero hdu' + (v.hp <= 0 ? ' down' : '') + (v.brk ? ' brk' : '');
         var lq = lastPos[d.id]; if (lq) { d.style.width = lq[0]; d.style.height = lq[1]; d.style.left = lq[2]; d.style.top = lq[3]; }
-        d.innerHTML = '<div class="spr"><img class="st" src="img/' + SR.img[u.id] + '_stand.webp?v=5" alt=""></div><div class="lab"><span class="nm">' + u.name + '</span>' + '<div class="tgs">' + SR.iconizeTags(tags) + '</div></div>';
+        d.innerHTML = '<div class="spr"><img class="st" src="img/' + SR.img[u.id] + '_ready.webp?v=3" alt=""></div><div class="lab"><span class="nm">' + u.name + '</span>' + '<div class="tgs">' + SR.iconizeTags(tags) + '</div></div>';
         pa.appendChild(d);
         hud += '<div class="hc' + (st.actor === u ? ' cur' : '') + (v.hp <= 0 ? ' down' : '') + (v.brk ? ' brk' : '') + '"><div class="hf"><img src="img/' + SR.img[u.id] + '_face.jpg?v=6" alt=""></div><div class="hb"><div class="hn"><span class="rl r' + u.pos + '">' + ROLE[u.pos].charAt(0) + '</span>' + u.name + '<span class="lvt">Lv' + (u.lv || 1) + '</span>' + (u.id === 'N' ? ' <span class="fm f-' + v.form + '">' + SR.formNames[v.form] + '</span>' : '') + '</div>' + hudBars(u, v) + '</div></div>';
       }

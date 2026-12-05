@@ -865,17 +865,7 @@ SR.moneyText = function (n) { return Math.max(0, Math.floor(n || 0)).toLocaleStr
 // 2026-11-22 サニー：お金は1つの数字で、右から2けた＝銅（銅貨・大銅貨）、3〜4けた目＝銀（銀貨・大銀貨）、5けた目から＝金（金貨・大金貨）の色で見せる
 SR.moneyHTML = function (n) { return '<span class="money mnum"><b class="cu">' + SR.moneyText(n) + '</b></span>'; }; /* 2026-12-06 桁の数字だけ（前は銅・銀・金の色分け） */
 
-// 戦場に立つドット絵（2026-11-22 サニー：戦場はドット絵、カットインは水彩）。RPG本体の絵（4方向×4コマ、左右反転はしない）
-// row 1 ＝左向き（味方は右側に立って左の敵を向く）。fill＝コマの中で人が占める高さ、foot＝足もとの下の余白
-// 2026-11-22：5人とも、構えの絵から作ったドット絵（162マス・96色）。服がなびく8コマ。h＝戦場での高さ
-SR.PIX = {};
-(function () {
-  var at = { cols: 8, rows: 1, row: 0, frames: 8, fps: 7, fill: .953, foot: .006 };
-  var h = { N: 1.8, V: 1.8, F: 1.55, S: 1.8, L: 1.85 };   // フレアは小柄（サニー 2026-11-22）
-  // ?chara=art（フィールドでキャラを元の絵にしたとき）は、戦場も水彩の立ち絵にする（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」）
-  if (/[?&]chara=art(&|$)/.test(location.search)) return;
-  Object.keys(SR.img).forEach(function (id) { SR.PIX[id] = { src: 'img/pix/' + SR.img[id] + '_flutter.png?v=2', atlas: at, h: h[id] }; });
-})();
+// 戦場の仲間は元の絵の構え（_ready）。ドット絵のなびき（SR.PIX、img/pix）は使わない（2026-12-06 サニー「戦闘中もドットじゃなくて元の絵でいい」）
 // カットインの大きな絵：5人とも構えの絵
 SR.CUTIN = {};
 Object.keys(SR.img).forEach(function (id) { SR.CUTIN[id] = 'img/' + SR.img[id] + '_ready.webp?v=3'; });
