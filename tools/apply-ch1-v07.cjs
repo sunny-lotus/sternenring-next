@@ -472,5 +472,38 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   if (L) L.forEach((l, i) => { if (l && typeof l === 'object' && l.who === '男' && l.actor !== 'thief') { L[i] = { ...l, actor: 'thief' }; changed++; } });
 }
 
+// ---- 779-15　足跡の下の道は細い小道（2026-12-06 サニー「足跡があるところの下に伸びる道は細く小さく小道なかんじ、に後ここでイベントが開始」）。
+//      小道の絵を幅 1.1 に（前は 2.4 の広い道）、足跡は南（C3）へ向かう向き。足跡の話（story.erde.2）は、小道の入口（足跡のはじまり）で始まる ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-forest-east.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8')); let ch = false;
+  const rd = (M.stage.roads || []).find((r) => JSON.stringify(r.src) === '[[23,7],[24,12],[24,18]]');
+  if (rd && rd.w !== 1.1) { rd.pts = [[24.5, 9.6], [24.5, 18.5]]; rd.w = 1.1; ch = true; }
+  for (const g of M.stage.groundDecals || []) if (g.draw === 'steps' && g.rot !== Math.PI) { g.rot = Math.PI; g.w = 0.6; g.d = 1.2; ch = true; }
+  const ev = (M.events || []).find((e) => e.id === 'story-erde-trace');
+  if (ev && (ev.y !== 11 || ev.rx !== 2 || ev.ry !== 0)) { Object.assign(ev, { x: 24, y: 11, rx: 2, ry: 0 }); ch = true; }
+  if (ch) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+}
+
+// ---- 779-16　足跡の小道の両わきを茂みで閉じる（通れるのは出口の3マスの幅だけ。広い土の上に細い道の絵だけでは小道に見えなかった） ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-forest-east.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  const close = [];
+  for (let y = 16; y <= 18; y++) for (let x = 26; x <= 31; x++) close.push([x, y]);
+  for (let x = 19; x <= 22; x++) close.push([x, 18]);
+  const row = (y) => M.collision[y].split('');
+  if (close.some(([x, y]) => M.collision[y][x] === '.')) {
+    for (const [x, y] of close) { const r = row(y); if (r[x] === '.') { r[x] = '#'; M.collision[y] = r.join(''); } }
+    fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++;
+  }
+  /* わきの茂みは2マス幅の板で（1マップの板は150枚まで） */
+  const mid = M.stage.layers.find((l) => l.band === 'mid'), NOTE = '足跡の小道のわき（779-16）';
+  if (!mid.items.some((it) => it.note === NOTE && it.w === 2)) {
+    mid.items = mid.items.filter((it) => it.note !== NOTE);
+    for (const y of [16, 17, 18]) for (const x of [26, 28, 30]) mid.items.push({ asset: (x + y) % 4 === 2 ? 'placeholder:rock' : 'placeholder:bush', x, y, w: 2, h: 1, standH: 1.2, zOffset: 0.02, showH: 1.2, note: NOTE });
+    for (const x of [19, 21]) mid.items.push({ asset: 'placeholder:bush', x, y: 18, w: 2, h: 1, standH: 1.2, zOffset: 0.02, showH: 1.2, note: NOTE });
+    fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

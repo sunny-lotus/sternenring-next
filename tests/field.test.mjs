@@ -661,7 +661,7 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   tap(field, input, 'left', 3); assert.equal(said(), 'story.erde.1'); /* 道の3マスの幅のどこを通っても始まる */
   tap(field, input, 'left'); tap(field, input, 'right'); assert.equal(said(), null, '一度見たら、もう始まらない');
   assert.ok(field.view().marks.some((mk) => mk.id === 'story-erde-trace'), '次は南の小道の口');
-  assert.ok(field.dev.warpTo('erde-forest-east', 24, 13, 'down')); run(field, input, 1200);
+  assert.ok(field.dev.warpTo('erde-forest-east', 24, 9, 'down')); run(field, input, 1200); /* 足跡の小道の入口（2026-12-06 サニー「ここでイベントが開始」） */
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2'); assert.equal(field.state.battle, null, '小道の話のあとに戦いは無い（v07：戦いはブックヌックの通せんぼ）');
   assert.ok(!(d.maps['erde-forest-fork'].events || []).some((e) => /^story-/.test(e.id)) && !(d.maps['erde-b3'].events || []).some((e) => /^story-/.test(e.id)), '旧 B3 方面の出来事は通らない');
   assert.ok(field.dev.warpTo('erde-c3', 30, 4, 'up')); run(field, input, 1200);
