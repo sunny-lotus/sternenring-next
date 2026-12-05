@@ -10640,7 +10640,10 @@
       },
       {
         "text": "（仮）しばらく休んだ。みんなの HP と MP が元にもどった。",
-        "rest": true
+        "rest": true,
+        "music": "rest",
+        "se": "jingle.rest",
+        "hold": 3000
       }
     ],
     "inn.rest.no": [

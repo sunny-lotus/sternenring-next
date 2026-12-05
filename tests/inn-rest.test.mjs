@@ -21,3 +21,14 @@ test('「休む」を選ぶと、休んだ行で戦いの HP・MP の引きつ�
   assert.ok(!resolveTalk(d.lines['inn.rest.no']).some((l) => l.rest));
   assert.ok(main.includes("SR_RECORD_STORE.removeItem('sr-battle-party-v1')"));
 });
+
+test('休んだ行で、曲と町の音を止めて休む曲（Nap Time, CC0）を流す', () => {
+  const yes = resolveTalk(d.lines['inn.rest.yes']);
+  const l = yes.find((x) => x.rest);
+  assert.equal(l.music, 'rest');
+  assert.equal(l.se, 'jingle.rest');
+  const audio = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
+  const s = audio.sounds.find((x) => x.id === 'jingle.rest');
+  assert.equal(s.license, 'CC0-1.0');
+  assert.ok(main.includes("h = mu === 'hush' || mu === 'rest'"));
+});

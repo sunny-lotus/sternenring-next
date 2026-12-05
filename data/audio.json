@@ -957,6 +957,20 @@
       "sha256": "7730b3019129c9d696f4e1f5ea9a66fe89c6b9ae0db7b690068cb43ac0ebd72e"
     },
     {
+      "id": "jingle.rest",
+      "path": "assets/audio/story/jingle_rest_v01.mp3",
+      "durationSeconds": 7.28,
+      "gain": 0.7,
+      "status": "provisional",
+      "assignedTo": "story.se",
+      "label": "宿で休んだときの短い曲",
+      "source": "OpenGameArt「Nap Time」（Cleyton R. Xavier / CleytonKauffman, CC0。https://opengameart.org/content/nap-time）。眠って回復する時のための曲。tools/make-rest-jingle.py で山の大きさをそろえて MP3 に",
+      "license": "CC0-1.0",
+      "recording": "music",
+      "use": "2026-12-05 サニー「休む短い音楽も欲しい」「どこからかもってきて」：銀鹿亭で「休む」を選んだ行（inn.rest.yes）。曲と町の音を止めて流す",
+      "sha256": "8a8b1903639cfa4589dc67aef9845b2f489786f4b30e0061ef2f9841639ae95f"
+    },
+    {
       "id": "sfx.story.claw",
       "path": "assets/audio/story/sfx_story_claw.mp3",
       "durationSeconds": 0.9,
