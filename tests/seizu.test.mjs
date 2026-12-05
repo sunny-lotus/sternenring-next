@@ -67,3 +67,11 @@ test('星図の段はブーストの宝石の場所。手記の戦いには ?sei
   assert.ok(main.includes("if (params.get('seizu') === '1' && !fights.includes('seizuBoss')) fights.push('seizuBoss');"));
   assert.ok(!ui.includes('ringRow') && !R('battle/js/engine.js').includes('opts.ring'), '星の環の試しは星図に置きかえた');
 });
+
+test('綻びのあいだ、ボスに金のひびと「綻び」の札（755）', () => {
+  const ui = R('battle/js/ui.js'), html = R('battle/index.html');
+  assert.equal(ui.split("if (szh) d.className += ' szheat';").length - 1, 2, '2つの描き方の両方');
+  assert.equal(ui.split('<span class="badge b-sz">綻び</span>').length - 1, 2);
+  assert.ok(html.includes('#battle.hd .hdu.szheat .spr::after{'));
+  assert.ok(html.includes('@media (prefers-reduced-motion:reduce){#battle.hd .hdu.szheat .spr img'));
+});

@@ -1075,9 +1075,11 @@
       var v = val(e, snap), d = document.createElement('div');
       d.className = 'unit enemy' + (B.isBoss ? ' boss' : '') + (B.enemies.length > 3 ? ' many' : '') + (v.hp <= 0 ? ' down' : '') + (v.brk ? ' brk' : '') +
         (e.charge && !v.brk && v.hp > 0 ? ' charging' : '');
+      var szh = B.seizu && B.seizu.on && B.seizu.heat > 0 && e === B.enemies[0] && v.hp > 0 && !v.brk; if (szh) d.className += ' szheat';   // 星図の綻び：ボスに金のひびが走る（755）
       d.id = 'u-' + e.id;
       var tags = '';
       if (v.brk) tags += '<span class="badge b-brk">ブレイク</span>';
+      else if (szh) tags += '<span class="badge b-sz">綻び</span>';
       else if (v.hp > 0 && v.k <= 1) tags += '<span class="badge b-hit">あと一押し</span>';
       if (e.brkN) tags += '<span class="badge b-hit" title="ブレイクした回数。最大ブレイクゲージ-' + Math.round(B.tune.foeStack.k * e.brkN * 100) + '%・受けるダメージ+' + Math.round(B.tune.foeStack.dmg * e.brkN * 100) + '%">崩れ' + e.brkN + (e.brkN >= B.tune.foeStack.max ? '（最大）' : '') + '</span>';
       if (e.charge === 1 && !v.brk) tags += '<span class="badge b-charge">溜め</span>';
@@ -1953,9 +1955,11 @@
     B.enemies.forEach(function (e) {
       var v = val(e, snap), d = document.createElement('div');
       d.className = 'unit enemy hdu' + (v.hp <= 0 ? ' down' : '') + (v.brk ? ' brk' : '') + (e.charge && !v.brk && v.hp > 0 ? ' charging' : '');
+      var szh = B.seizu && B.seizu.on && B.seizu.heat > 0 && e === B.enemies[0] && v.hp > 0 && !v.brk; if (szh) d.className += ' szheat';   // 星図の綻び：ボスに金のひびが走る（755）
       d.id = 'u-' + e.id;
       var tags = '';
       if (v.brk) tags += '<span class="badge b-brk">ブレイク</span>';
+      else if (szh) tags += '<span class="badge b-sz">綻び</span>';
       else if (v.hp > 0 && v.k <= 1) tags += '<span class="badge b-hit">あと一押し</span>';
       if (e.brkN) tags += '<span class="badge b-hit">崩れ' + e.brkN + '</span>';
       if (e.charge === 1 && !v.brk) tags += '<span class="badge b-charge">溜め</span>';
