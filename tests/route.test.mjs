@@ -1,0 +1,29 @@
+// 物語の目当てが別のマップにある時の「次の出入口」（2026-12-05）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { nextExit, exitTile } from '../src/core/route.js';
+
+const maps = JSON.parse(readFileSync(new URL('../data/maps.all.json', import.meta.url), 'utf8'));
+
+test('銀鹿亭前から西の通りへは、北の路地から出る。目当てが今のマップなら無し', () => {
+  assert.equal(nextExit(maps, 'norn-inn-street', new Set(['norn-west-street']))?.id, 'north');
+  assert.equal(nextExit(maps, 'norn-inn-street', new Set(['norn-inn-street'])), null);
+  assert.equal(nextExit(maps, 'norn-inn-street', new Set()), null);
+  const c = maps['norn-inn-street'].collision, E = (id) => maps['norn-inn-street'].exits.find((e) => e.id === id);
+  assert.deepEqual(exitTile(E('north'), c), { x: 14, y: 5 }, '北の路地は、通りへ開いた口（路地の奥は建物にかくれる）');
+  assert.deepEqual(exitTile(E('inn-door'), c), { x: 20, y: 5 }, '扉は、扉の前');
+  assert.deepEqual(exitTile(E('east-street'), c), { x: 42, y: 7 }, '幅のある出入口は、まん中の一マス内側');
+});
+
+test('遠いマップでも、最初の一歩の出入口を返す。幅のある出入口はまん中のマス', () => {
+  const ex = nextExit(maps, 'silver-deer-1f', new Set(['norn-west-street']));
+  assert.ok(ex && ex.to?.map === 'norn-inn-street', '宿の中からは、まず通りへ');
+  assert.deepEqual(exitTile({ id: 'e', x: 43, y: 6, span: 3, dir: 'right' }), { x: 42, y: 7 }, '一マス内側');
+  assert.deepEqual(exitTile({ id: 'n', x: 14, y: 0, dir: 'up' }), { x: 14, y: 1 });
+});
+
+test('しるし：物語のしるしが今のマップに無ければ、目当てへ向かう出入口に金の羽根ペン', () => {
+  const f = readFileSync(new URL('../src/core/field.js', import.meta.url), 'utf8');
+  assert.ok(f.includes("out.push({ id: 'route:' + ex.id, x: t.x, y: t.y, npc: false, main: true })"));
+});
