@@ -737,13 +737,13 @@ async function boot() {
   /** 足もとの足音の種類：木の床のマップは木、町の石畳（stage.paved）の上は石、ほかは布（2026-11-23 作者「石の上の足音使ってみて」） */
   const stepSet = (/** @type {any} */ m, /** @type {number} */ x, /** @type {number} */ y) => m?.footsteps === 'wood' ? STEP_WOOD
     : (m?.stage?.paved || []).some((/** @type {any} */ p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) ? STEP_STONE : STEP_SOFT;
-  let loadingMap = false, prefetched = '';
+  let loadingMap = false, prefetched = '', audioMap = ''; /* 曲と町の音は、絵が出たマップに合わせる（2026-12-06 サニー「エリア移動時読み込みが長い時、音と見た目が一致しない 音だけがはやい」：前は読み込み中から行き先の曲になっていた） */
   const draw = async () => {
     const r = renderers[mode];
     if (field.state.mapId !== shown) {
       shown = field.state.mapId; const m = d.maps[shown];
       loadingMap = true; // 読んでいる間は、出入口の演出を進めない（読み終えてから続きを見せる。2026-11-23 作者「飛び出す様子をかくかくしたくない」）
-      try { await r.load(m, d.collision); } finally { loadingMap = false; }
+      try { await r.load(m, d.collision); } finally { loadingMap = false; audioMap = shown; }
       if (!boot.map) boot.map = performance.now();
       $('map-title').textContent = shownTitle(m.title); if (m.kind === 'exterior') placeCard(shownTitle(m.title)); /* 建物の出入りでは出さない */ $('map-badge').hidden = m.status !== 'provisional' || params.get('badge') !== '1'; /* 「仮配置」は作り手の印。遊ぶ人には出さず、確かめる時だけ ?badge=1 で出す（2026-12-04 自動改善） */ document.body.classList.add('map-ready'); /* 「頁をひらいています…」を消す */
       syncRoomUi();
@@ -797,9 +797,9 @@ async function boot() {
     const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
     if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
     const bgmScene = seriousOn ? 'serious' : uiScene;
-    const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
+    const sndMap = audioMap || field.state.mapId; const b = decideBgm({ mapId: sndMap, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
-    { const m = /** @type {any} */ (d.maps[field.state.mapId]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
+    { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000 });
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29

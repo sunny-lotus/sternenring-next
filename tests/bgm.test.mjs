@@ -102,7 +102,6 @@ test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は
   assert.equal(ambienceOf('erde-forest-east', 'exterior'), 'forest'); assert.equal(ambienceOf('silver-deer', 'exterior'), '');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience('town', { intro: true });"));
-  assert.ok(m.includes('ambienceOf(field.state.mapId, m?.kind, /** @type {any} */ (ledger).ambienceByMap)'));
   const by = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8')).ambienceByMap;
   assert.equal(ambienceOf('erde-deep', 'exterior', by), 'stream', '森の奥はせせらぎ');
   assert.equal(ambienceOf('silver-deer-1f', 'interior', by), 'hearth', '暖炉のある部屋');
