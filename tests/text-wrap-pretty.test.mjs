@@ -5,5 +5,5 @@ import { readFile } from 'node:fs/promises';
 
 test('説明の折り返しを整える', async () => {
   const html = await readFile(new URL('../battle/index.html', import.meta.url), 'utf8');
-  assert.match(html, /body\.field-page \.bk-side,body\.field-page \.itcard \.small\{word-break:auto-phrase;text-wrap:pretty\}/);
+  assert.ok(html.includes('body.field-page .bk-side,body.field-page .itcard .small,body.field-page #questBox,body.field-page #mapBox,body.field-page #statusBox{word-break:auto-phrase;text-wrap:pretty}'));
 });
