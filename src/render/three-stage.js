@@ -2339,7 +2339,7 @@ export function createThreeStage(canvasEl, assets) {
     const want = new Set(list.map((m) => m.id));
     for (const m of list) {
       if (markObjs.has(m.id)) continue;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */ sp.renderOrder = 2; /* 地面に寝かせた絵（足跡・出口の光。renderOrder 1）より後に描く。前は足跡が羽根ペンの上に出た（2026-12-06 サニー「羽根ペンより足跡の方がうえになってる？」） */
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
       sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28, x: m.x, y: m.y, npc: m.npc, lift: 0 });
     }
