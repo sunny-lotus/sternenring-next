@@ -427,3 +427,9 @@ test('星獣が現れる行：黒い影がせり出して姿が見える（figFx
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(h, /#novel \.vnfig\.fx-loom \{ animation: fx-loom/); assert.equal((m.match(/'fx-drop', 'fx-loom'/g) || []).length, 2, '次の動きの前に消す');
 });
+
+test('推理の本「エルゼはどこへ」の場面の絵のルッツも、年齢を直した v03（立ち絵と同じ人に見える）', () => {
+  const s = JSON.parse(readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8'));
+  assert.ok(s.files.some((f) => f.file === 'scene.webp' && /lutz v03/.test(f.overlay || '')));
+  assert.ok(readFileSync(new URL('../tools/make-ch1-book.py', import.meta.url), 'utf8').includes("'第1章ノベル_v03_ルッツ年齢'"));
+});
