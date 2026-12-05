@@ -45,12 +45,46 @@
       "dir": "up",
       "effect": "dive",
       "to": {
-        "map": "erde-forest-fork",
+        "map": "erde-b3",
         "exit": "south",
         "arrive": {
-          "x": 15,
-          "y": 24,
+          "x": 20,
+          "y": 20,
           "dir": "up"
+        }
+      }
+    },
+    {
+      "id": "south",
+      "x": 16,
+      "y": 29,
+      "span": 3,
+      "dir": "down",
+      "effect": "emerge",
+      "to": {
+        "map": "erde-b5",
+        "exit": "north",
+        "arrive": {
+          "x": 20,
+          "y": 1,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "east",
+      "x": 33,
+      "y": 12,
+      "span": 3,
+      "dir": "right",
+      "effect": "page",
+      "to": {
+        "map": "erde-c4",
+        "exit": "west",
+        "arrive": {
+          "x": 1,
+          "y": 11,
+          "dir": "right"
         }
       }
     }
@@ -127,32 +161,6 @@
             }
           }
         }
-      ]
-    },
-    {
-      "id": "story-erde-deep",
-      "x": 16,
-      "y": 3,
-      "rx": 1,
-      "trigger": "step",
-      "note": "第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）",
-      "pages": [
-        {
-          "when": {
-            "flags": {
-              "story.erde.fought": true,
-              "story.erde.deep": false
-            }
-          },
-          "dialogue": "story.erde.4",
-          "set": {
-            "flags": {
-              "story.erde.deep": true
-            }
-          },
-          "mark": true
-        },
-        {}
       ]
     },
     {
@@ -2149,6 +2157,20 @@
       "y": 28,
       "w": 1,
       "h": 1
+    },
+    {
+      "x": 16,
+      "y": 22,
+      "w": 3,
+      "h": 8,
+      "src": "[[17,23],[17,28]]"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "w": 26,
+      "h": 3,
+      "src": "[[9,13],[32,13]]"
     }
   ],
   "collision": [
@@ -2164,9 +2186,9 @@
     "#.#................##............#",
     "#.####...............#...........#",
     "#.#..#.............#..#.###......#",
-    "#..#.#.............##....####....#",
-    "#..#.#.............#.#.#.####.#..#",
-    "#.............................#..#",
+    "#..#.#...........................D",
+    "#..#.#...........................D",
+    "#................................D",
     "#.#.........##########........#..#",
     "#...........##########..........##",
     "#.#####.....##########.##..#..####",
@@ -2181,7 +2203,7 @@
     "##.#.....#####..........###....#.#",
     "#..#######...............#####...#",
     "#..#..........................#..#",
-    "##################################"
+    "################DDD###############"
   ],
   "stage": {
     "camera": {
@@ -2280,6 +2302,52 @@
           ]
         ],
         "w": 2.4
+      },
+      {
+        "pts": [
+          [
+            17.5,
+            23.5
+          ],
+          [
+            17.5,
+            28.5
+          ]
+        ],
+        "w": 2.4,
+        "src": [
+          [
+            17,
+            23
+          ],
+          [
+            17,
+            28
+          ]
+        ]
+      },
+      {
+        "pts": [
+          [
+            9.5,
+            13.5
+          ],
+          [
+            32.5,
+            13.5
+          ]
+        ],
+        "w": 2.4,
+        "src": [
+          [
+            9,
+            13
+          ],
+          [
+            32,
+            13
+          ]
+        ]
       }
     ],
     "orbs": {
@@ -2447,26 +2515,6 @@
           },
           {
             "asset": "placeholder:pine",
-            "x": 25,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 4.4,
-            "zOffset": 0,
-            "showH": 4.4
-          },
-          {
-            "asset": "placeholder:pine",
-            "x": 26,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 5.7,
-            "zOffset": 0,
-            "showH": 5.7
-          },
-          {
-            "asset": "placeholder:pine",
             "x": 30,
             "y": 15,
             "w": 1,
@@ -2474,16 +2522,6 @@
             "standH": 5.2,
             "zOffset": 0,
             "showH": 5.2
-          },
-          {
-            "asset": "placeholder:pine",
-            "x": 21,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 4.6,
-            "zOffset": 0,
-            "showH": 4.6
           },
           {
             "asset": "placeholder:pine",
@@ -2657,16 +2695,6 @@
           },
           {
             "asset": "placeholder:pine",
-            "x": 30,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 4.9,
-            "zOffset": 0,
-            "showH": 4.9
-          },
-          {
-            "asset": "placeholder:pine",
             "x": 31,
             "y": 26,
             "w": 1,
@@ -2684,16 +2712,6 @@
             "standH": 5.2,
             "zOffset": 0,
             "showH": 5.2
-          },
-          {
-            "asset": "placeholder:pine",
-            "x": 28,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 5.4,
-            "zOffset": 0,
-            "showH": 5.4
           },
           {
             "asset": "placeholder:pine",
@@ -2777,16 +2795,6 @@
           },
           {
             "asset": "placeholder:pine",
-            "x": 19,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 4.9,
-            "zOffset": 0,
-            "showH": 4.9
-          },
-          {
-            "asset": "placeholder:pine",
             "x": 5,
             "y": 2,
             "w": 1,
@@ -2837,16 +2845,6 @@
           },
           {
             "asset": "placeholder:pine",
-            "x": 20,
-            "y": 12,
-            "w": 1,
-            "h": 1,
-            "standH": 4.5,
-            "zOffset": 0,
-            "showH": 4.5
-          },
-          {
-            "asset": "placeholder:pine",
             "x": 31,
             "y": 17,
             "w": 1,
@@ -2884,16 +2882,6 @@
             "standH": 4.4,
             "zOffset": 0,
             "showH": 4.4
-          },
-          {
-            "asset": "placeholder:pine",
-            "x": 30,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 5.4,
-            "zOffset": 0,
-            "showH": 5.4
           },
           {
             "asset": "placeholder:pine",
@@ -3401,28 +3389,8 @@
           },
           {
             "asset": "placeholder:bush",
-            "x": 25,
-            "y": 12,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
             "x": 7,
             "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
-            "x": 23,
-            "y": 13,
             "w": 1,
             "h": 1,
             "standH": 1,
@@ -3453,16 +3421,6 @@
             "asset": "placeholder:bush",
             "x": 4,
             "y": 23,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
-            "x": 19,
-            "y": 12,
             "w": 1,
             "h": 1,
             "standH": 1,
@@ -3591,16 +3549,6 @@
           },
           {
             "asset": "placeholder:bush",
-            "x": 27,
-            "y": 12,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:bush",
             "x": 19,
             "y": 6,
             "w": 1,
@@ -3661,38 +3609,8 @@
           },
           {
             "asset": "placeholder:rock",
-            "x": 27,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 0.8,
-            "zOffset": 0.02,
-            "showH": 0.8
-          },
-          {
-            "asset": "placeholder:rock",
             "x": 1,
             "y": 26,
-            "w": 1,
-            "h": 1,
-            "standH": 0.8,
-            "zOffset": 0.02,
-            "showH": 0.8
-          },
-          {
-            "asset": "placeholder:bush",
-            "x": 28,
-            "y": 12,
-            "w": 1,
-            "h": 1,
-            "standH": 1,
-            "zOffset": 0.02,
-            "showH": 1
-          },
-          {
-            "asset": "placeholder:rock",
-            "x": 26,
-            "y": 12,
             "w": 1,
             "h": 1,
             "standH": 0.8,

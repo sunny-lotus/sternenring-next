@@ -19,7 +19,18 @@ const TREASURE = { 'fo-ne': { mats: { 光る苔: 2 } }, 'fo-sw': { mats: { 苦�
 const CELLS = {
   'erde-a3': { title: 'エルデ森林・村の南', seed: 1301, links: { n: { map: 'erde-village', exit: 'south' }, s: 'erde-a4' }, treasures: [[6, 4, 'fo-ne'], [33, 16, 'fo-sw']] },
   'erde-a4': { title: 'エルデ森林・西の小道', seed: 1401, links: { n: 'erde-a3', s: 'erde-a5' }, treasures: [[31, 5, 'fo-se']] },
-  'erde-a5': { title: 'エルデ森林・南西のはし', seed: 1501, links: { n: 'erde-a4' }, treasures: [[8, 15, 'fo-ne'], [30, 6, 'fo-sw']] },
+  'erde-a5': { title: 'エルデ森林・南西のはし', seed: 1501, links: { n: 'erde-a4', e: 'erde-b5' }, treasures: [[8, 15, 'fo-ne'], [30, 6, 'fo-sw']] },
+  // 1段目（北のはしは山の壁）：東西に一本。B1 から南へ分かれ道（B2）
+  'erde-a1': { title: 'エルデ森林・北西の木立', seed: 1101, links: { e: 'erde-b1' }, treasures: [[7, 6, 'fo-se']] },
+  'erde-b1': { title: 'エルデ森林・北の小道', seed: 1201, links: { w: 'erde-a1', e: 'erde-c1', s: { map: 'erde-forest-fork', exit: 'north', arrive: { x: 25, y: 1, dir: 'down' } } }, treasures: [[32, 4, 'fo-ne']] },
+  'erde-c1': { title: 'エルデ森林・北東の木立', seed: 1301 + 2, links: { w: 'erde-b1' }, treasures: [[30, 15, 'fo-sw']] },
+  // B3：分かれ道と森の奥（魔女の家）のあいだ。物語の「4 探索」はここ（今まで森の奥の入口にあった）
+  'erde-b3': { title: 'エルデ森林・森の奥へ', seed: 1601, links: { n: { map: 'erde-forest-fork', exit: 'south', arrive: { x: 16, y: 24, dir: 'up' } }, s: { map: 'erde-deep', exit: 'north', arrive: { x: 16, y: 1, dir: 'down' } } }, treasures: [[7, 16, 'fo-sw']], story: 'story-erde-deep' },
+  // 5段目：東西に一本（東は草原へ。草原はまだ）。B5 は魔女の家（森の奥＝B4）の南
+  'erde-b5': { title: 'エルデ森林・南の小道', seed: 1701, links: { n: { map: 'erde-deep', exit: 'south', arrive: { x: 17, y: 27, dir: 'up' } }, w: 'erde-a5', e: 'erde-c5' }, treasures: [[33, 4, 'fo-se']] },
+  'erde-c5': { title: 'エルデ森林・南東のはし', seed: 1801, links: { w: 'erde-b5' }, treasures: [[10, 5, 'fo-ne']] },
+  // C4：魔女の家の東（東は草原へ。草原はまだ）
+  'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
 };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
 const DOOR = { n: [MX, 0, 'up', 'dive'], s: [MX, H - 1, 'down', 'emerge'], w: [0, MY, 'left', 'page'], e: [W - 1, MY, 'right', 'page'] };
@@ -48,6 +59,10 @@ function build(id, C) {
   for (const [x, y, kind] of C.treasures || []) { const eid = `sparkle-${id}-${x}-${y}`, flag = `sparkle.${id}.${x}-${y}`; events.push({ id: eid, x, y, trigger: 'examine', sparkle: { flag }, status: 'provisional', pages: [{ when: { flags: { [flag]: true } }, dialogue: 'sparkle.empty' }, { dialogue: `sparkle.${kind}`, set: { flags: { [flag]: true } }, give: TREASURE[kind] }] }); treasureAt.push([x, y]); }
   // 落とし物へは、道から木のない細い小道（けもの道）を残す。L字にまん中の道へ（木でかこまれて届かない、をなくす）
   const trail = new Set(); for (const [tx, ty] of treasureAt) { const sx = Math.sign(cx - tx), sy = Math.sign(cy - ty); for (let x = tx; x !== cx + sx && sx; x += sx) trail.add(x + ',' + ty); for (let y = ty; y !== cy + sy && sy; y += sy) trail.add(cx + ',' + y); }
+  if (C.story) { // 物語の出来事を、今ある場所（ほかの地図）から写す。何度流しても同じになるよう、もとの地図から消したあとはこの区画の前の版から
+    let ev = null; for (const src of ['erde-deep', id]) { try { const m = read(src); const k = m.events.findIndex((e) => e.id === C.story); if (k >= 0) { ev = m.events[k]; if (src !== id) { m.events.splice(k, 1); write(m); } break; } } catch (e) {} }
+    if (ev) events.push({ ...ev, x: MX + 1, y: 3, rx: 1, note: '第1章 v02「4 探索」。2026-12-05 マップ組み直しで森の奥の入口から B3 へ（tools/gen-erde-grid.cjs）' });
+  }
   const onRoad = (x, y) => roads.some((r) => x >= r.x - 1 && x < r.x + r.w + 1 && y >= r.y - 1 && y < r.y + r.h + 1);
   const nearT = (x, y) => treasureAt.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1);
   // 森：道に近いほど木が多い（gen-norn-town.cjs の M.forest と同じ決め方。板は1マップ140枚まで）。道の手前4マスは低いやぶ・岩だけ
@@ -81,6 +96,38 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
   m.exits.push({ id: 'south', x: x0, y: m.height - 1, span: 3, dir: 'down', effect: 'emerge', to: { map: 'erde-a3', exit: 'north', arrive: ARRIVE.n } });
   m.collision = m.collision.map((row, y) => (y === m.height - 1 ? row.slice(0, x0) + 'DDD' + row.slice(x0 + 3) : row));
   m.stage.dirtRoads = (m.stage.dirtRoads || []).filter((r) => !(r.x === x0 && r.y === 10)); m.stage.dirtRoads.push({ x: x0, y: 10, w: 3, h: m.height - 10 });
+  write(m);
+}
+/** 今ある地図に道を引く（木・やぶ・岩をどけ、通れるようにして、道の絵と道あつかいを足す） */
+function carve(m, pts, w = 3) {
+  const cells = new Set();
+  for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; for (let y = Math.min(a[1], b[1]) - 1; y <= Math.max(a[1], b[1]) + 1; y++) for (let x = Math.min(a[0], b[0]) - 1; x <= Math.max(a[0], b[0]) + 1; x++) if (x > 0 && y > 0 && x < m.width - 1 && y < m.height - 1) cells.add(x + ',' + y); }
+  const small = (it) => /placeholder:(pine|bush|rock)$/.test(it.asset);
+  for (const L of m.stage.layers) for (const it of L.items || []) if (!small(it) && it.x != null && L.band !== 'backdrop' && it.solid !== false && !it.prop) for (let y = it.y; y < it.y + (it.h || 1); y++) for (let x = it.x; x < it.x + (it.w || 1); x++) cells.delete(x + ',' + y); // 家・庭の物の足もとは空けない
+  for (const L of m.stage.layers) if (L.items) L.items = L.items.filter((it) => !(small(it) && cells.has(it.x + ',' + it.y)));
+  m.collision = m.collision.map((row, y) => row.split('').map((c, x) => (cells.has(x + ',' + y) && c === '#' ? '.' : c)).join(''));
+  const key = JSON.stringify(pts); m.stage.paths = (m.stage.paths || []).filter((p) => JSON.stringify(p.src) !== key); m.stage.paths.push({ pts: pts.map(([x, y]) => [x + 0.5, y + 0.5]), w: w - 0.6, src: pts });
+  m.roads = (m.roads || []).filter((r) => r.src !== key);
+  for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; const x = Math.min(a[0], b[0]) - 1, y = Math.min(a[1], b[1]) - 1; m.roads.push({ x, y, w: Math.abs(a[0] - b[0]) + w, h: Math.abs(a[1] - b[1]) + w, src: key }); }
+}
+/** 今ある地図のはしに出入口（3マス）をあける */
+function door(m, id, side, at, to) {
+  const [x, y] = side === 'n' ? [at, 0] : side === 's' ? [at, m.height - 1] : side === 'w' ? [0, at] : [m.width - 1, at];
+  m.exits = m.exits.filter((e) => e.id !== id);
+  m.exits.push({ id, x, y, span: 3, dir: DOOR[side][2], effect: DOOR[side][3], to });
+  m.collision = m.collision.map((row, j) => row.split('').map((c, i) => ((side === 'n' || side === 's') ? (j === y && i >= x && i < x + 3) : (i === x && j >= y && j < y + 3)) ? 'D' : c).join(''));
+}
+{ // 分かれ道（B2）：北の出口から B1 へ。南の出口は B3 へ（今まで森の奥へ直接）
+  const m = read('erde-forest-fork');
+  carve(m, [[25, 1], [25, 6], [24, 11]]); door(m, 'north', 'n', 24, { map: 'erde-b1', exit: 'south', arrive: ARRIVE.s });
+  m.exits.find((e) => e.id === 'south').to = { map: 'erde-b3', exit: 'north', arrive: ARRIVE.n };
+  write(m);
+}
+{ // 森の奥（B4・魔女の家）：北は B3 から。南の出口から B5、東の出口から C4
+  const m = read('erde-deep');
+  m.exits.find((e) => e.id === 'north').to = { map: 'erde-b3', exit: 'south', arrive: ARRIVE.s };
+  carve(m, [[17, 23], [17, 28]]); door(m, 'south', 's', 16, { map: 'erde-b5', exit: 'north', arrive: ARRIVE.n });
+  carve(m, [[9, 13], [32, 13]]); door(m, 'east', 'e', 12, { map: 'erde-c4', exit: 'west', arrive: ARRIVE.w });
   write(m);
 }
 // a3 の北の出入口が着く所：村の南の出入口のすぐ内がわ

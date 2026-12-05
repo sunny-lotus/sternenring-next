@@ -4,7 +4,7 @@ DEV-DESIGN-001（受入済み）の `examples/AGENTS.next.md` をもとに、DEV
 
 ## 書く人
 - この新作業場所のゲームコード・データは **Claude の技術担当だけ**が書く。
-- 作業の記録は共通フォルダー `OneDrive/ドキュメント/ChatGPT/物語/production/claude/reports/` に書く（`連携手順.txt` に従う）。`roadmap.json`・`orders/`・`連携手順.txt`・`reports/作者との決定事項.md`・検証役のファイルは書かない。
+- 作業の記録は共通フォルダー `OneDrive/創作活動/シュテルネンリング/制作共有/production/claude/reports/` に書く（2026-12-05 22:14 に旧 `OneDrive/ドキュメント/ChatGPT/物語/` から移った。旧側には書かない）（`連携手順.txt` に従う）。`roadmap.json`・`orders/`・`連携手順.txt`・`reports/作者との決定事項.md`・検証役のファイルは書かない。
 
 ## 守ること
 - 旧版 `STERNENRING_RPG_CORE` のファイル・作業ツリー・利用者のセーブ（ポート8081）は変えない。旧キー `sternenring-core-save-v1` を読み書きしない。

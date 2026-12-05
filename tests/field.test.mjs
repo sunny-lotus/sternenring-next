@@ -664,7 +664,7 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   field.endBattle('escape'); assert.notEqual(record.flags['story.erde.fought'], true);
   tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2b'); /* 逃げると、もう一度踏めばまた戦い */
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true);
-  assert.ok(field.dev.warpTo('erde-deep', 16, 1, 'down')); run(field, input, 1200);
+  assert.ok(field.dev.warpTo('erde-b3', 20, 1, 'down')); run(field, input, 1200); /* 4 探索は B3（分かれ道と森の奥のあいだ。2026-12-05 マップ組み直し） */
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.4');
   assert.ok(field.dev.warpTo('erde-deep', 12, 10, 'down')); run(field, input, 1200); /* 追いつく所は、魔女の家が映らない北の木立（2026-12-01） */
   tap(field, input, 'down'); assert.equal(said(), 'story.erde.5');
