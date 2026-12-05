@@ -5,7 +5,7 @@
 // 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
 import { makeSizzle, grillPut } from './kushiyaki.js';
-import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL } from '../core/stall-serve.js';
+import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS } from '../core/stall-serve.js';
 
 const IMG = 'assets/mini/kushiyaki/';
 const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_hurry', 'customer_bulk', 'customer_regular_02'];
@@ -30,11 +30,11 @@ export function createYatai({ onDone, sound }) {
     const seats = S.seats.map((oi, i) => {
       const o = S.orders[oi], ok = matches(S, i);
       return `<button type="button" class="yt-cust${ok ? ' ok' : ''}${i === 0 ? cueC('seat') : ''}" data-seat="${i}" aria-label="${esc(orderText(o))}のお客さんに渡す"><img class="yt-face" src="${IMG}${CUSTOMERS[oi % CUSTOMERS.length]}.webp" alt=""><span class="yt-bubble">${oi === 0 ? `<span class="yt-call">「${esc(FIRST_CALL)}」</span>` : ''}<span class="yt-want">${o.map((x) => `<span class="yt-wi ${x.flavor}">${stick(x.meat, x.flavor)}<i>${MEAT_NAME[x.meat]}</i></span>`).join('')}</span><b>${esc(orderText(o))}</b></span>${ok ? '<span class="yt-give">エルゼに渡す</span>' : ''}</button>`;
-    }).join('');
+    }).join('') + (S.served >= GUIDED && !S.done ? '<div class="yt-cust empty" aria-hidden="true">……</div>'.repeat(Math.max(0, SEATS - S.seats.length)) : ''); /* 空いた席は点線の「……」（串焼きの注文帳と同じ。2026-12-05 743-2） */
     const bins = MEATS.map((m) => `<button type="button" class="yt-bin ${m}${cueC(m)}${grown === m ? ' grew' : ''}" data-y="${m}"${S.stock[m] ? '' : ' aria-disabled="true"'}><span class="yt-sticks">${[...Array(STOCK_MAX)].map((_, k) => (k < S.stock[m] ? stick(m, null) : '<span class="yt-stick empty"></span>')).join('')}</span><b>${MEAT_NAME[m]}を取る</b><small>${S.stock[m]}本</small></button>`).join('');
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel ? ' sel' : ''}" data-sk="${i}" aria-label="${MEAT_NAME[k.meat]}の${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串">${stick(k.meat, k.flavor)}<em${k.flavor ? '' : ' class="none"'}>${MEAT_NAME[k.meat]}・${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}</em></button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     box.innerHTML = `<div class="yt-book">
-      <section class="yt-page left"><h2>屋台の手伝い <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
+      <section class="yt-page left"><h2>注文帳 <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
         <div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><small>${esc(orderText(q))}</small></span>`).join('')}</div>` : seats}</div>
         ${ended || g ? '' : '<p class="yt-tip">注文に合う串がそろったら、そのお客さんを押す</p>'}</section>
       <section class="yt-page right${ended ? ' over' : ''}">

@@ -9,3 +9,12 @@ test('屋台の手伝いの本は、串焼き屋の屋台と同じ茶色の枠�
   assert.ok(html.includes('#yatai .yt-page.left { border-radius: 6px 2px 2px 6px; background: linear-gradient(90deg, #f3e7cc 86%, #dcc79e); }'));
   assert.ok(!html.includes('#yatai .yt-page.left { border-right: 2px dashed'));
 });
+
+test('左の頁は「注文帳」：お客さんは串焼きと同じ紙の札、空いた席は点線の「……」（743-2）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('<h2>注文帳 <small>'));
+  assert.ok(js.includes('yt-cust empty'));
+  assert.ok(html.includes('border: 1.5px solid rgba(120,90,50,.55); background: #fffaf0; }'));
+  assert.ok(!html.includes('border: 2px solid #c9a050; border-radius: 12px'));
+});
