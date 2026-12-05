@@ -1,12 +1,13 @@
-# 第1章の「男」（エルゼの腕をつかむ強盗）の固有のちび絵（ドット絵）を、台帳とキャラの絵のフォルダーに入れる（2026-12-06 自動改善）。
-# 元絵：美術室 第1章_男と騎士_ちび_v01（ch1_man_front/side/back。768x1024、足元 384,995）。右向き・歩きのコマは未納品。
-# ドット絵：正面・背中・左を 4段×3列 にならべ（右の段は正面で代用。反転はしない）、walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190（町の人50人と同じ設定）
-# すること：assets/characters/story-man/chibi-walk.png・chibi-idle.png にコピーし、data/assets.json の assets と cast に足す（何度流しても同じ）。
-#   cast の ownArt：地図の人の id と同じ cast があれば、借りた絵（mob03）の代わりにそれを使う（src/data.js。npc50 と同じしくみ）
-# 使い方：<python> -I tools/add-ch1-man-chibi.py <walk12 の出力フォルダー> [ならべた元絵 grid.png]
+# 物語の人（名前なし）の固有のちび絵を、台帳とキャラの絵のフォルダーに入れる（2026-12-06。前は男だけの add-ch1-man-chibi.py）。
+# 元絵は美術室の静止のちび（向きごと1枚）。4段×3列（段：正面・背中・左・右）にならべ、walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190（町の人50人と同じ設定）でドット絵に。
+# 歩きのコマは無いので立ち姿のくり返し。反転はしない（向きの絵が無いときは正面で代用）。元の絵（水彩）の版も作る（ふつうの設定は元の絵）。
+# cast の ownArt：地図の人の id と同じ cast があれば、借りた絵（mob03 など）の代わりにそれを使う（src/data.js。npc50 と同じしくみ）。何度流しても同じ。
+# 使い方：<python> -I tools/add-story-chibi.py <id> <名前> <借りていた絵> <元絵のフォルダー名> <walk12 の出力フォルダー> <ならべた元絵 grid.png>
+#   男　：story-man 男 mob03 第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）
+#   門番：story-gatekeeper 門番 mob03 第1章_門番_ちび_v01（gatekeeper_down・up・left・right）
 import os, sys, json, shutil, hashlib, struct
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SRC = sys.argv[1]; ID = 'story-man'
+ID, NAME, FALLBACK, ART, SRC = sys.argv[1:6]
 def size(p):
     with open(p, 'rb') as f: f.read(16); return struct.unpack('>II', f.read(8))
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -16,19 +17,19 @@ ww, wh = size(os.path.join(dst, 'chibi-walk.png')); fw, fh = ww // 4, wh // 4
 lp = os.path.join(ROOT, 'data/assets.json'); L = json.load(open(lp, encoding='utf-8'))
 L['assets'] = [a for a in L['assets'] if not a['id'].startswith('chara.%s.' % ID)]
 L['cast'] = [c for c in L.get('cast', []) if c['id'] != ID]
-src = 'Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01。右向きは元絵が無いので正面で代用、歩きのコマも無いので立ち姿のくり返し'
-common = {'kind': 'sheet', 'directions': ['down', 'left', 'right', 'up'], 'noFlip': True, 'status': 'provisional', 'style': 'chibi', 'lazy': True, 'source': src, 'sourceArt': 'pixel/元絵/第1章_男と騎士_ちび_v01/ch1_man_front・side・back.png'}
+src = 'Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 ' + ART + '。歩きのコマは無いので立ち姿のくり返し'
+common = {'kind': 'sheet', 'directions': ['down', 'left', 'right', 'up'], 'noFlip': True, 'status': 'provisional', 'style': 'chibi', 'lazy': True, 'source': src, 'sourceArt': 'pixel/元絵/' + ART}
 L['assets'].append(dict(id='chara.%s.chibi.walk' % ID, path='assets/characters/%s/chibi-walk.png' % ID, frame=[fw, fh], anchor=[fw // 2, fh - 2], frames=4, frameMs=160, sha256=sha(os.path.join(dst, 'chibi-walk.png')), **common))
 L['assets'].append(dict(id='chara.%s.chibi.idle' % ID, path='assets/characters/%s/chibi-idle.png' % ID, frame=[fw, fh], anchor=[fw // 2, fh - 2], frames=1, frameMs=400, sha256=sha(os.path.join(dst, 'chibi-idle.png')), **common))
-L['cast'].append({'id': ID, 'name': '男', 'walk': 'chara.%s.chibi.walk' % ID, 'idle': 'chara.%s.chibi.idle' % ID, 'mob': True, 'ownArt': True, 'fallback': 'mob03', 'note': '第1章の男（強盗。名前なし）。固有のちび絵 provisional。右向き・歩き・腕をつかむ姿は美術室に依頼ずみ'})
+L['cast'].append({'id': ID, 'name': NAME, 'walk': 'chara.%s.chibi.walk' % ID, 'idle': 'chara.%s.chibi.idle' % ID, 'mob': True, 'ownArt': True, 'fallback': FALLBACK, 'note': '物語の人（' + NAME + '。名前なし）の固有のちび絵 provisional。元絵 ' + ART})
 open(lp, 'w', encoding='utf-8', newline='\n').write(json.dumps(L, ensure_ascii=False, indent=2) + '\n')
 print('ok', fw, fh)
 
-# 元の絵（水彩）の歩き・立ち（ふつうの設定は元の絵。make-art-npc50.py と同じ作り方・S=3・WebP）。第2引数：ならべた元絵（段：正面・背中・左・右＝正面）
-if len(sys.argv) > 2:
+# 元の絵（水彩）の歩き・立ち（ふつうの設定は元の絵。make-art-npc50.py と同じ作り方・S=3・WebP）。6番目の引数：ならべた元絵（段：正面・背中・左・右）
+if len(sys.argv) > 6:
     from PIL import Image
     S, Q = 3, 82; ROW = {'down': 0, 'left': 2, 'right': 3, 'up': 1}
-    src = Image.open(sys.argv[2]).convert('RGBA'); mask = src.getchannel('A').point(lambda v: 255 if v >= 160 else 0)
+    src = Image.open(sys.argv[6]).convert('RGBA'); mask = src.getchannel('A').point(lambda v: 255 if v >= 160 else 0)
     clean = Image.new('RGBA', src.size, (0, 0, 0, 0)); clean.paste(src, (0, 0), mask); CW, CH = clean.width // 3, clean.height // 4
     FW, FH = fw, fh; AY = fh - 2; H = FH - 2; boxes, heads = [], []
     for k12 in range(12):

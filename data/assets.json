@@ -7220,64 +7220,6 @@
       "sha256": "f9ccc4ca5c892d46626be6ff2efa4b160ca9daac88659ed54c04a37916a2ad1c"
     },
     {
-      "id": "chara.story-man.chibi.walk",
-      "path": "assets/characters/story-man/chibi-walk.png",
-      "frame": [
-        46,
-        92
-      ],
-      "anchor": [
-        23,
-        90
-      ],
-      "frames": 4,
-      "frameMs": 160,
-      "sha256": "f0c1699621844873ed2805dd1f880fb428159bcd1079637d7cb29b3135a6e3a3",
-      "kind": "sheet",
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "noFlip": true,
-      "status": "provisional",
-      "style": "chibi",
-      "lazy": true,
-      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01。右向きは元絵が無いので正面で代用、歩きのコマも無いので立ち姿のくり返し",
-      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01/ch1_man_front・side・back.png",
-      "art": "assets/characters/story-man/art-walk.webp"
-    },
-    {
-      "id": "chara.story-man.chibi.idle",
-      "path": "assets/characters/story-man/chibi-idle.png",
-      "frame": [
-        46,
-        92
-      ],
-      "anchor": [
-        23,
-        90
-      ],
-      "frames": 1,
-      "frameMs": 400,
-      "sha256": "5195a0586fe045135593535827303e0fca2bacbf8db174299eb24df2694b1cd5",
-      "kind": "sheet",
-      "directions": [
-        "down",
-        "left",
-        "right",
-        "up"
-      ],
-      "noFlip": true,
-      "status": "provisional",
-      "style": "chibi",
-      "lazy": true,
-      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01。右向きは元絵が無いので正面で代用、歩きのコマも無いので立ち姿のくり返し",
-      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01/ch1_man_front・side・back.png",
-      "art": "assets/characters/story-man/art-idle.webp"
-    },
-    {
       "id": "portrait.thief",
       "kind": "portrait",
       "path": null,
@@ -7324,6 +7266,122 @@
       "source": "道具 tools/add-ch1-clearing-vn.py（0.75倍、ふつうの顔とちがう所を切り出し）",
       "sourceArt": "pixel/元絵/第1章_決戦VN_v01/ch1_knight_normal.png（美術室 2026-12-06）",
       "sha256": "435bb39feef210e58930ffe3d0eb179ecc4064bebbd5346eb14f91f7f69e7ffb"
+    },
+    {
+      "id": "chara.story-man.chibi.walk",
+      "path": "assets/characters/story-man/chibi-walk.png",
+      "frame": [
+        46,
+        92
+      ],
+      "anchor": [
+        23,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sha256": "f0c1699621844873ed2805dd1f880fb428159bcd1079637d7cb29b3135a6e3a3",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）。歩きのコマは無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）",
+      "art": "assets/characters/story-man/art-walk.webp"
+    },
+    {
+      "id": "chara.story-man.chibi.idle",
+      "path": "assets/characters/story-man/chibi-idle.png",
+      "frame": [
+        46,
+        92
+      ],
+      "anchor": [
+        23,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sha256": "5195a0586fe045135593535827303e0fca2bacbf8db174299eb24df2694b1cd5",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）。歩きのコマは無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）",
+      "art": "assets/characters/story-man/art-idle.webp"
+    },
+    {
+      "id": "chara.story-gatekeeper.chibi.walk",
+      "path": "assets/characters/story-gatekeeper/chibi-walk.png",
+      "frame": [
+        42,
+        92
+      ],
+      "anchor": [
+        21,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sha256": "9e565e6bb5e090ad31efed28d7a6e5aec5bc87df1ed216d1290ec5df60b8ca4a",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_門番_ちび_v01（gatekeeper_down・up・left・right）。歩きのコマは無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_門番_ちび_v01（gatekeeper_down・up・left・right）",
+      "art": "assets/characters/story-gatekeeper/art-walk.webp"
+    },
+    {
+      "id": "chara.story-gatekeeper.chibi.idle",
+      "path": "assets/characters/story-gatekeeper/chibi-idle.png",
+      "frame": [
+        42,
+        92
+      ],
+      "anchor": [
+        21,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sha256": "81fe2a322d0407d0f69fb571857e7e09beaf09e3fbe34c20998031392f7bef24",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_門番_ちび_v01（gatekeeper_down・up・left・right）。歩きのコマは無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_門番_ちび_v01（gatekeeper_down・up・left・right）",
+      "art": "assets/characters/story-gatekeeper/art-idle.webp"
     }
   ],
   "party": [
@@ -7975,7 +8033,17 @@
       "mob": true,
       "ownArt": true,
       "fallback": "mob03",
-      "note": "第1章の男（強盗。名前なし）。固有のちび絵 provisional。右向き・歩き・腕をつかむ姿は美術室に依頼ずみ"
+      "note": "物語の人（男。名前なし）の固有のちび絵 provisional。元絵 第1章_男と騎士_ちび_v01（ch1_man_front・back・side。右は正面で代用）"
+    },
+    {
+      "id": "story-gatekeeper",
+      "name": "門番",
+      "walk": "chara.story-gatekeeper.chibi.walk",
+      "idle": "chara.story-gatekeeper.chibi.idle",
+      "mob": true,
+      "ownArt": true,
+      "fallback": "mob03",
+      "note": "物語の人（門番。名前なし）の固有のちび絵 provisional。元絵 第1章_門番_ちび_v01（gatekeeper_down・up・left・right）"
     }
   ]
 }
