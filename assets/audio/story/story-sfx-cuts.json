@@ -21,16 +21,12 @@
   "sha256": "eae2d54510ae3b1d4bb9d44e6d2357d55309bed5f989e038db1da4adeb180432",
   "note": "salt shaking（simosco, CC0）：塩を振る"
  },
- "assets/audio/story/sfx_story_claw.mp3": {
-  "source": "sfx/claw_v01_A.mp3",
-  "sourceSha256": "9d8d81c2ce6cecec7fc8d47927e9b4d1c1695c4884ed73dffa94e1a307c9ceff",
-  "speed": 1,
-  "start": 0.0,
-  "seconds": 0.9,
-  "rate": 44100,
-  "peakDb": -6,
-  "sha256": "0bcef1bbe37c77b29a658fab08bac1dc1d0c0b46e6cfc50c50bde91894f73d3d",
-  "note": "爪が刃と石を打つ（BSB-0331 刃と石の代用フォーリー）"
+ "assets/audio/story/sfx_story_claw_v04b.mp3": {
+  "source": "claw_v04/candidates/claw_B.mp3",
+  "sourceSha256": "232851bb386257b442aa14b408828e4724c12665d59ed9b37819fea56bb0d509",
+  "sha256": "232851bb386257b442aa14b408828e4724c12665d59ed9b37819fea56bb0d509",
+  "seconds": 1.0,
+  "note": "2026-12-05 サニーが B「シャキーン」を選んだ。音楽室の音をそのまま使う（切り出し・音量合わせなし）"
  },
  "assets/audio/story/sfx_story_crash.mp3": {
   "source": "sfx/crash_v01_A.mp3",

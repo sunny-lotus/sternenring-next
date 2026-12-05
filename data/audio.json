@@ -972,18 +972,18 @@
     },
     {
       "id": "sfx.story.claw",
-      "path": "assets/audio/story/sfx_story_claw.mp3",
-      "durationSeconds": 0.9,
+      "path": "assets/audio/story/sfx_story_claw_v04b.mp3",
+      "durationSeconds": 1.0,
       "gain": 0.8,
       "loop": false,
       "status": "provisional",
       "assignedTo": "story.se",
       "label": "爪",
-      "source": "音楽室 場面の曲と怖さの音_v01 BSB-0331（sfx/claw_v01_A。刃と石の代用フォーリー）。tools/make-story-sfx.py で山の大きさをそろえた",
+      "source": "音楽室 場面の曲と怖さの音_v01 claw_v04 B「シャキーン」（サニーが A/B から B を選んだ。金属の実録フォーリー FS-581594）",
       "license": "CC0-1.0",
       "recording": "foley",
       "use": "2026-12-05 依頼_場面の曲と怖さの音_音楽室 の残り：サニー「星獣の咆哮やつめの音など」：星獣が爪を振り下ろし、ナハトが刀で受け流す行",
-      "sha256": "0bcef1bbe37c77b29a658fab08bac1dc1d0c0b46e6cfc50c50bde91894f73d3d"
+      "sha256": "232851bb386257b442aa14b408828e4724c12665d59ed9b37819fea56bb0d509"
     },
     {
       "id": "sfx.story.crash",
@@ -1151,7 +1151,7 @@
     },
     {
       "id": "bgm.scene.mystery",
-      "path": "assets/audio/bgm/scene_mystery_v01.mp3",
+      "path": "assets/audio/bgm/scene_mystery_v05.mp3",
       "title": "場面の曲：推理（ミステリーページ）",
       "status": "provisional",
       "lazy": true,
@@ -1166,9 +1166,9 @@
         "startFrame": 0,
         "endFrameExclusive": 3175200
       },
-      "sha256": "d8310abd1fe60ec02a82cd09def2c269e438bf37217d5aa712e9138543a48b81",
-      "sourceWavSha256": "9b9a2bfbc1a540f4852f7916ec21f6d32b87e9a34487d0e15b48832ac0dd99b3",
-      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205（audio/場面の曲と怖さの音_v01/music/mystery-loop.mp3。新規作曲、CC0素材。music-sources.json・曲の作り方とループ.txt）",
+      "sha256": "c1daa402d8b687dbdbc80e94a113e2d7695520db239e708ad6b790f20e7abcf3",
+      "sourceWavSha256": "355304df7aa54da179da7af82486e4113bbf4c41d6c3d3fb7419dd0ab3498086",
+      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205 mystery_v05（audio/場面の曲と怖さの音_v01/mystery_v05/mystery-v05-loop.mp3。リコーダーの句をのばした最新版。2026-12-05 サニー「曲も確認して新しいのに」）",
       "note": "2026-12-05 サニー「推理の時には推理の音楽／緊迫感のある時にはシリアスな音楽／ミニゲームの時はミニゲームの音楽を」。はじめて流す時に読む（lazy）。gain は町の曲（-31dB）にそろえる値。作者の採用前（仮）"
     },
     {
@@ -1195,7 +1195,7 @@
     },
     {
       "id": "bgm.scene.mini",
-      "path": "assets/audio/bgm/scene_mini_v01.mp3",
+      "path": "assets/audio/bgm/scene_mini_v09.mp3",
       "title": "場面の曲：ミニゲーム（屋台・串焼き・荷分け）",
       "status": "provisional",
       "lazy": true,
@@ -1210,9 +1210,9 @@
         "startFrame": 0,
         "endFrameExclusive": 2116800
       },
-      "sha256": "fb14912b9d9b0d401b03f520384efc6601cd6870ca3dced413c0c21b6b90d523",
-      "sourceWavSha256": "9c3075e3bf9aea2680f4bd0d7f06f2b3a02d9c1afc71d6dccb05946b8ad4769e",
-      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205（audio/場面の曲と怖さの音_v01/music/mini-loop.mp3。新規作曲、CC0素材。music-sources.json・曲の作り方とループ.txt）",
+      "sha256": "a659f6f723ff9203bdcf2d0f4389a59777c03906e344071343988298b8ba63ce",
+      "sourceWavSha256": "30876fb02115034cac5e7838b644f73f38f8839a0f5ba60c1fcb02f253a509c5",
+      "source": "音楽室 MUSIC-SCENE-AND-DRAMATIC-SFX-20261205 mini_v09（audio/場面の曲と怖さの音_v01/mini_v09/mini-v09-loop.mp3。フレームドラムを抜いた版。サニー「ミニゲームよくなった！」）",
       "note": "2026-12-05 サニー「推理の時には推理の音楽／緊迫感のある時にはシリアスな音楽／ミニゲームの時はミニゲームの音楽を」。はじめて流す時に読む（lazy）。gain は町の曲（-31dB）にそろえる値。作者の採用前（仮）"
     }
   ],

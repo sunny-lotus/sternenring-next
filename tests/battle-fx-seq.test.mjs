@@ -25,3 +25,20 @@ test('星図：星・金のひび・綻びが開く光は美術室の絵', () =>
   assert.ok(ui.includes("if (f.seizu === 'heat' && F.seizuOpen) { F.seizuOpen(el);"));
   assert.ok(fx.includes("seq('open', p.x, p.y,"));
 });
+
+// 2026-12-05 サニー「らいおんもあたらしいのね」：美術室の指さし（右・左・下）
+test('戦いの案内のライオンは、さす向きの絵（右・左・下）。説明だけの時は全身の絵', () => {
+  const ui = R('battle/js/ui.js');
+  assert.ok(ui.includes("var LION_POINT = { right: 'lion_point_right', left: 'lion_point_left', down: 'lion_point_down' };"));
+  assert.ok(ui.includes("src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp'"));
+  for (const n of ['right', 'left', 'down']) assert.ok(existsSync(new URL(`../assets/ui/guide/lion_point_${n}.webp`, import.meta.url)));
+});
+
+// 2026-12-05 サニー「曲も確認して新しいのにしてね」
+test('場面の曲は音楽室の新しい版（ミニゲーム v09・推理 v05）、爪の音はサニーが選んだ B', () => {
+  const L = JSON.parse(R('data/audio.json'));
+  const all = [...(L.bgm || []), ...(L.sounds || [])];
+  assert.equal(all.find((x) => x.id === 'bgm.scene.mini').path, 'assets/audio/bgm/scene_mini_v09.mp3');
+  assert.equal(all.find((x) => x.id === 'bgm.scene.mystery').path, 'assets/audio/bgm/scene_mystery_v05.mp3');
+  assert.equal(all.find((x) => x.id === 'sfx.story.claw').path, 'assets/audio/story/sfx_story_claw_v04b.mp3');
+});
