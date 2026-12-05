@@ -472,7 +472,9 @@ async function boot() {
     const v = field.view(), a = l?.member || l?.actor;
     if (a && v.actors.some((/** @type {any} */ x) => x.id === a)) return { actor: a };
     if (l?.npc && v.npcs.some((/** @type {any} */ n) => n.id === l.npc)) return { npc: l.npc };
-    const n = a && v.npcs.find((/** @type {any} */ x) => x.id === 'story-' + a); return n ? { npc: n.id } : null;
+    const n = a && v.npcs.find((/** @type {any} */ x) => x.id === 'story-' + a); if (n) return { npc: n.id };
+    // 名前（who）が台帳の登場人物の名前と同じで、その人がこの地図にいれば、その人の吹き出しに（例：オットー。キュー775-7、2026-12-06）
+    const p = l?.who && people.find((/** @type {any} */ q) => q.name === l.who), m = p && v.npcs.find((/** @type {any} */ x) => x.id === p.id); return m ? { npc: m.id } : null;
   };
   const isChat = (/** @type {any} */ m, /** @type {string} */ key) => {
     const ev = m.event || '', who = ev.startsWith('npc:') || ev.startsWith('seat:') || field.view().npcs.some((/** @type {any} */ n) => n.id === ev);

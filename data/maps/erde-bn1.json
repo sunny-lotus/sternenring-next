@@ -264,6 +264,24 @@
       "h": 21
     }
   ],
+  "npcs": [
+    {
+      "id": "story-helper",
+      "sprite": "mob04",
+      "tone": "#5a6a4a",
+      "x": 21,
+      "y": 4,
+      "dir": "left",
+      "status": "provisional",
+      "turn": false,
+      "hideWhen": {
+        "flags": {
+          "story.norn.ended": true
+        }
+      },
+      "note": "エルゼ（1章ブックヌックの奥の空き地）"
+    }
+  ],
   "collision": [
     "#####################################",
     "#...........#...........#...........#",

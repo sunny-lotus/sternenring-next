@@ -292,6 +292,8 @@ function door(m, id, side, at, to) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits: [{ id: 'front-gate', x: BN.door, y: BH - 1, span: 3, dir: 'down', effect: 'nook-out', to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 4, dir: 'down' } } }],
     spawns: { default: { x: BN.door + 1, y: BH - 2, dir: 'up' } }, events, roads,
+    // 奥の空き地にエルゼ（男に連れられている）。物語の言葉が、その場のちびキャラの吹き出しになる（キュー775-7、2026-12-06）。町へもどって結末を見たら消える。男・騎士は固有のちび絵が無いので、まだ窓（美術室へ依頼）
+    npcs: [{ id: 'story-helper', sprite: 'mob04', tone: '#5a6a4a', x: 21, y: 4, dir: 'left', status: 'provisional', turn: false, hideWhen: { flags: { 'story.norn.ended': true } }, note: 'エルゼ（1章ブックヌックの奥の空き地）' }],
     collision: g.map((r) => r.join('')),
     // 中はブックヌック（箱の内側をのぞきこむ）：床は森の土、まわりの壁と天井は森の奥の絵（2026-12-06 サニー「ヌックな感じが全然ない」）
     stage: { look: 'forest', floor: 'soil', camera: { pitchDeg: 10, fovDeg: 90, distance: 3, follow: 'player' }, ceiling: 9, textures: { note: '1章ブックヌック：森の箱（仮。床＝森の土、壁・天井＝エルデの奥の背景の絵）', base: 'assets/', floor: 'forest/forest_soil.webp', wall: 'backdrops/erde_night_v01.jpg', ceiling: 'backdrops/erde_night_v01.jpg' }, townArt: FOREST_ART, paths: [{ pts, w: 2.2 }], orbs: { count: 22, alpha: 0.7, color: [0.78, 1, 0.35], size: 0.8, note: '深い森：ホタルのような黄緑の光の粒（2026-12-06 サニー「少なくするんじゃなくて色を変えるとか」）' }, layers: [{ band: 'backdrop', items: [] }, { band: 'back', items: back }, { band: 'mid', items: [] }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
