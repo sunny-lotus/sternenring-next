@@ -17,3 +17,10 @@ test('森で戦わずにブックヌックへ来たら、通せんぼの魔獣�
   assert.equal(battleTut({ id: 'erde-tutorial', battle: 'ch1first' }, f, true), 'first');
   assert.equal(battleTut({ id: 'erde-boss', battle: 'ch1man' }, f, true), 'boss');
 });
+
+test('男との戦いの案内は、はじめは全部、逃げて戦い直すときは短く（2026-12-06 キュー763「2回目からは短く」）', () => {
+  const f = {};
+  assert.equal(battleTut({ id: 'erde-boss', battle: 'ch1man' }, f, true), 'boss');
+  assert.equal(battleTut({ id: 'erde-boss', battle: 'ch1man' }, f, true), 'boss-short');
+  assert.equal(battleTut({ id: 'erde-boss', battle: 'ch1man' }, f, true), 'boss-short', '3回目からも短いまま');
+});

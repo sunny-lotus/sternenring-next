@@ -2166,7 +2166,7 @@
      男との戦い：魔法が使える → 強い攻撃を受けたら魔法「小回復」。文は Claude の仮（シナリオ室に整えてもらう） */
   var TUT = (function () {
     var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {} };
-    if (kind !== 'first' && kind !== 'boss') return off;
+    if (kind !== 'first' && kind !== 'boss' && kind !== 'boss-short') return off;
     /* 文の印（2026-12-05 サニー「ライオンのテキストが単調だから見やすく」）：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金の強め。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
     function fmt(t) {
       return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })
@@ -2184,6 +2184,7 @@
       { who: 'V', text: 'ヴォルトは魔法も使えるよ。\n[[魔法]] の中を見てみよう。', tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
       { who: 'V', wait: hp70, text: '{{HP}}が減ったね。\nヴォルトの魔法 [[' + nm('小回復') + ']] で回復しよう。', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
+    if (kind === 'boss-short') S = S.slice(1);   // 戦い直し（2回目から）は短く：魔法の札の説明は省き、HP が減ったときの回復の一言だけ（2026-12-06 キュー763）
     var i = 0, box = null, dim = null, lock = null, follow = 0;
     function cur() { return S[i]; }
     function show() { return st.mode === 'menu' || st.mode === 'list' || st.mode === 'target'; }
