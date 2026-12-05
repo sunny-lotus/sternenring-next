@@ -59,3 +59,9 @@ test('立ち絵の会話（scene.*）：3本。立ち絵の人の表情は8種�
     }
   }
 });
+
+test('行のごほうび（give）と一度だけの旗（once）は会話の行に残る。once の無い give は旗を持たない（第1章 v07 救出の礼、2026-12-06）', () => {
+  const [a, b] = resolveTalk([{ text: '礼だ', give: { gold: 30 }, once: 'x.reward' }, { text: 'ただの行', once: 'y' }]);
+  assert.deepEqual(a.give, { gold: 30 }); assert.equal(a.once, 'x.reward');
+  assert.equal(b.give, undefined); assert.equal(b.once, undefined);
+});

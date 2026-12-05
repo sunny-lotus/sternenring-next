@@ -70,6 +70,7 @@ export function resolveTalk(raw, o = {}) {
     if (typeof x.chapter === 'string') line.chapter = x.chapter; if (typeof x.title === 'string') line.title = x.title; /* 章の終わりの札の文字（2026-12-01） */ // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
     if (x.music === 'hush' || x.music === 'back' || x.music === 'rest') /** @type {any} */ (line).music = x.music; // 曲：hush＝この行から曲と町の音を消す（シリアス）・back＝戻す。会話が終われば自動で戻る（2026-12-05 サニー）
     if (typeof x.se === 'string' || (Array.isArray(x.se) && x.se.every((v) => typeof v === 'string'))) /** @type {any} */ (line).se = x.se; // 効果音：この行を出す時に一度鳴らす（data/audio.json の id。2026-12-05 サニー「効果音などもたくさん使ってほしい」。2つ以上は配列で、同時に鳴らす）
+    if (x.give && typeof x.give === 'object') { /** @type {any} */ (line).give = x.give; if (typeof x.once === 'string') /** @type {any} */ (line).once = x.once; } // ごほうび：この行を出すときに手に入れる（once の旗があれば一度だけ。第1章 v07 救出の礼、2026-12-06）
     if (Array.isArray(x.act)) line.act = x.act; // 演出：この行を出すときに、人や敵を出して動かす（field.sceneAct）
     out.push(line);
   }

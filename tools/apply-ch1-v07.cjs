@@ -339,5 +339,62 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   if (pg && pg.dialogue === 'story.erde.5') { pg.dialogue = 'story.erde.4e'; fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
 }
 
+
+// ---- 778-10　6 結末（CH1-06A）：森から場面転換で店先へ（話しかけなくても始まる）→ルッツへ荷を返す→救出の礼（手間賃とは別・一度だけ）→再訪の誘い→銀鹿亭へ ----
+{
+  const S = D.lines['story.norn.8'];
+  if (S && S.v07 !== '778-10') {
+    const end = S.lines.find((l) => l && l.mini === 'chapter-end');
+    const Ot = (t, face = 'smile') => ({ who: 'オットー', actor: 'otto', face, text: t });
+    const El = (t, face = 'smile') => ({ who: 'エルゼ', actor: 'elze', face, text: t });
+    const Lu = (t) => ({ who: 'ルッツ', actor: 'lutz', face: 'troubled', text: t });
+    S.title = 'オットーのもとへ'; S.source = SRC + '（CH1-06A）'; S.v07 = '778-10';
+    S.lines = [
+      { text: '店先で待っていたオットーが、三人に気づいて駆け寄ってきた。', bg: 'assets/backdrops/novel/bg_otto_stall.webp', music: 'back', se: 'sfx.story.bell' },
+      Ot('エルゼ！', 'troubled'),
+      El('ただいま……。心配かけて、ごめんなさい', 'troubled'),
+      Ot('謝ることがあるか。無事なら、それでいい', 'serious'),
+      'オットーは二人へ向き直り、深く頭を下げた。',
+      Ot('二人とも、本当にありがとう。よく連れて帰ってくれた'),
+      N('約束したからな'),
+      'オットーが顔を上げると、ナハトは少しだけ笑った。',
+      'ヴォルトが、持ち帰った荷袋を持ち上げた。',
+      V('それと、ルッツさんの荷も取り戻したよ。まだ近くにいるかな？'),
+      Ot('おい、ルッツ！　荷も戻ってきたぞ！'),
+      '近くにいたルッツが、声を聞いて駆け寄ってきた。',
+      Lu('俺の荷が……！　取り返してくれたのか？'),
+      V('ああ。これで合ってるか？'),
+      'ヴォルトが荷袋を渡すと、ルッツは口を開け、中を確かめた。',
+      Lu('ああ、全部ある……。助かった。これを失くしたままじゃ、商売どころじゃなかったよ'),
+      'ルッツは袋の口を閉じ、二人へ頭を下げた。',
+      Vs('役に立ててよかったよ'),
+      'ルッツは荷袋を抱え直し、エルゼへ目を向けた。',
+      Lu('エルゼも、無事でよかった'),
+      El('うん。二人が、助けに来てくれたの'),
+      'エルゼが二人を見ると、オットーも改めてうなずいた。',
+      'オットーは財布から金を取り出し、二人へ差し出した。',
+      Ot('これは、エルゼを助けてくれた礼だ。受け取ってくれ', 'serious'),
+      /* 救出の礼：屋台の手間賃とは別。額は仮（30銅貨。台本は額を固定しない。プロデュース室と決める）。once で一度だけ */
+      { ...Ns('ありがとう。ありがたく受け取るよ'), give: { gold: 30 }, once: 'story.norn.reward' },
+      Ot('またいつでも手伝ってくれていいぞ。二人なら大歓迎だ'),
+      N('次は、宿を見つけてからな'),
+      Ot('さっき話した銀鹿亭、この通りを行った先だ。気をつけてな'),
+      Vs('ありがとう。行ってみるよ'),
+      V('今度こそ、まっすぐ宿へ行くぞ'),
+      Ns('分かってるって'),
+      El('二人とも、また来てね'),
+      '二人は手を振り、店を後にした。',
+      'オットーたちは、その背中を店先から見送った。',
+      { ...(end || { text: '――第1章・終――', mini: 'chapter-end', chapter: '第1章' }), set: { 'story.norn.ended': true } },
+    ];
+    changed++;
+  }
+  /* 森の戦いのあと、町へ場面転換してそのまま結末（前は「ノルンへ戻る」の2行のあと、オットーに話しかけて始まった） */
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-bn1.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  let mc = 0;
+  for (const p of M.events.find((e) => e.id === 'story-erde-catch')?.pages || []) if (p.fight?.goto?.dialogue === 'story.norn.back') { p.fight.goto.dialogue = 'story.norn.8'; mc++; }
+  if (mc) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

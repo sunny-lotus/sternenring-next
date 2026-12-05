@@ -682,9 +682,10 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   field.endBattle('escape'); assert.equal(field.state.message, null);
   tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.6b'); assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */
   field.endBattle('win'); assert.equal(record.flags['story.erde.won'], true); assert.equal(said(), 'story.erde.7');
-  /* 6 結末（2026-12-01）：戦闘後を読み終えると銀鹿亭前のオットーの前へ戻り、話すと結末→章の終わり。そのあとは手伝いの再プレイ */
-  assert.equal(field.state.mapId, 'norn-inn-street'); run(field, input, 1200); assert.equal(said(), 'story.norn.back'); run(field, input, 1500); /* 着いたときの暗転が明けるまで */
+  /* 6 結末（v07 CH1-06A、2026-12-06）：戦闘後を読み終えると店先へ場面転換して、話しかけなくてもそのまま結末→章の終わり。そのあとは手伝いの再プレイ */
+  assert.equal(field.state.mapId, 'norn-inn-street'); run(field, input, 1200); const endKey = field.state.message?.dialogue; assert.equal(endKey, 'story.norn.8');
+  const endLines = JSON.parse((await import('node:fs')).readFileSync('data/dialogue.json', 'utf8')).lines[endKey].lines; Object.assign(record.flags, endLines.at(-1).set); said(); run(field, input, 1500); /* 最後の行の set（遊ぶ時は main.js が立てる） */
+  assert.ok(endLines.filter((l) => l.give).length === 1 && endLines.find((l) => l.give).once, '救出の礼は一度だけ');
   const talkOtto = () => { input.pressAction(); run(field, input, 40); return said(); };
-  assert.equal(talkOtto(), 'story.norn.8'); assert.equal(record.flags['story.norn.ended'], true);
   assert.equal(talkOtto(), 'story.norn.help-again');
 });

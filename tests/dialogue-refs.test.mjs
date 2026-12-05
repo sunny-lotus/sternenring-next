@@ -27,7 +27,7 @@ test('地図が呼ぶ会話（ページの dialogue・物語の戦いの after �
   const missing = []; let count = 0, sawGoto = false;
   for (const f of readdirSync(new URL('../data/maps/', import.meta.url))) {
     const m = J('../data/maps/' + f);
-    const refs = refsOfMap(m); count += refs.length; if (f === 'erde-bn1.json') sawGoto = refs.some(([w, k]) => w.includes('goto') && k === 'story.norn.back');
+    const refs = refsOfMap(m); count += refs.length; if (f === 'erde-bn1.json') sawGoto = refs.some(([w, k]) => w.includes('goto') && k === 'story.norn.8');
     for (const [where, key] of refsOfMap(m)) if (!(key in D)) missing.push(`${f} ${where} → ${key}`);
     for (const [who, vs] of Object.entries(m.storyLock?.variants || {})) for (const [, key] of Object.entries(vs)) if (!(key in D)) missing.push(`${f} variants.${who} → ${key}`);
   }

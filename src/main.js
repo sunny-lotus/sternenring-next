@@ -33,7 +33,7 @@ import { createDefeat } from './ui/defeat.js';
 import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING } from './render/book-intro.js';
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
-import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf } from './core/record.js';
+import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX } from './core/bubble-place.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
 
@@ -466,7 +466,7 @@ async function boot() {
   const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null), storyBub = false;
   /* 第1章「4 探索」から先の物語は、絵の場面（ノベル）でなく、ちびキャラの頭の上の吹き出しで進める（2026-12-06 サニー「4探索以降はちびキャラの吹き出しで進めていきたい」）。
      その場にちびキャラがいる人（仲間・町の人）の言葉は吹き出し、いない人の言葉と地の文は、いつもの窓 */
-  const BUBBLE_STORY = /^story\.(erde\.(1|2|4|4b|4e)|norn\.(gate|go-west|8|9))$/; /* v07（778-7）：西門へ向かうところから（横丁・西門・森の入口・小道）。5 決戦（erde.5・6b・7）は絵の場面（ノベル）に戻す（ED13、778-9） */
+  const BUBBLE_STORY = /^story\.(erde\.(1|2|4|4b|4e)|norn\.(gate|go-west))$/; /* 6 結末（norn.8）も絵の場面（778-10） */ /* v07（778-7）：西門へ向かうところから（横丁・西門・森の入口・小道）。5 決戦（erde.5・6b・7）は絵の場面（ノベル）に戻す（ED13、778-9） */
   const storyBubble = (/** @type {string} */ key) => BUBBLE_STORY.test(key) && !!renderers.paper?.screenAt && mode === 'paper';
   const storySpk = (/** @type {any} */ l) => { // 吹き出しを出す相手（いなければ null）
     const v = field.view(), a = l?.member || l?.actor;
@@ -610,6 +610,8 @@ async function boot() {
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); const mu = /** @type {any} */ (l).music, h = mu === 'hush' || mu === 'rest'; /* rest＝宿で休む：緊迫の曲にはせず、曲と町の音を止めるだけ（休む曲を聞かせる。2026-12-05 サニー） */ if (mu === 'hush' && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); } } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.rest && !msgActed.has('rest' + msgAt)) { msgActed.add('rest' + msgAt); /** @type {any} */ (window).SR_RECORD_STORE.removeItem('sr-battle-party-v1'); saver.schedule(); } /* 宿で休む：戦いの HP・MP の引きつぎを消す（消すと次の戦いは全回復。戦いの「休む」と同じ。2026-12-05 サニー） */
+    /* その行のごほうび（give）。once の旗があれば一度だけ（第1章 v07 CH1-06A 救出の礼。読み直しても二重にもらわない。2026-12-06） */
+    if (/** @type {any} */ (l)?.give && !msgActed.has('give' + msgAt)) { msgActed.add('give' + msgAt); const g = /** @type {any} */ (l), once = g.once || ''; lineNotes[msgAt] = once && record.flags[once] ? [] : applyEffects(record, { ...g.give, flags: once ? { [once]: true } : {} }); saver.schedule(); }
     if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); for (const k of [/** @type {any} */ (l).se].flat()) sound.play(k); } /* その行の効果音（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.fx && !msgActed.has('fx' + msgAt)) { msgActed.add('fx' + msgAt); const c = 'fx-' + /** @type {any} */ (l).fx; document.body.classList.remove('fx-quake', 'fx-dread'); void document.body.offsetWidth; document.body.classList.add(c); setTimeout(() => document.body.classList.remove(c), 1600); } /* 一大事の揺れ・暗い赤（2026-12-05 サニー「もっと怖さや一大事な感じを」） */
     if (/** @type {any} */ (l)?.hold && !msgActed.has('hold' + msgAt)) { msgActed.add('hold' + msgAt); lineHoldUntil = performance.now() + /** @type {any} */ (l).hold; } /* さらっと流せないよう、少しだけ止める */
@@ -622,7 +624,7 @@ async function boot() {
     if (sceneOn) drawNovel(l);
     if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
     else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
-    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (last ? msgNotes.map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
+    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (lineNotes[msgAt] || []).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
@@ -635,7 +637,7 @@ async function boot() {
   const flagsOk = (/** @type {Record<string, boolean>|undefined} */ need) => !need || Object.entries(need).every(([k, v]) => !!record.flags[k] === !!v);
   const chooseOf = (/** @type {any} */ l) => (l.choose || []).filter((/** @type {any} */ c) => flagsOk(c.need));
   const goTalk = (/** @type {string} */ key) => {
-    msgActed.clear(); msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
+    msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
     const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n))); msgNotes = msgNotes.filter((n) => !/^手記：/.test(String(n))); if (hadQuest) { const q = questNow(); if (q) msgNotes.push(q); } /* お知らせは続きの終わりへ持ちこす。手記の案内は、いまの段で作り直す */
     msgAt = 0; msgSerial++; storyBub = storyBubble(key); const sc = isScene(msgLines) && !storyBub; if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; if (storyBub) chatOn = true; else if (chatOn) { chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); } drawMsg();
   };
@@ -645,7 +647,7 @@ async function boot() {
     if (m && msgBox.hidden) {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
-      msgActed.clear(); msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
+      msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
       msgAt = 0; msgSerial++; msgNotes = m.notes; storyBub = storyBubble(m.dialogue || ''); sceneOn = isScene(msgLines) && !storyBub; if (sceneOn) openNovel(); else closeNovel();
       chatOn = storyBub || (!sceneOn && !m.notes.length && isChat(m, m.dialogue || '')); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
       drawMsg(); msgBox.hidden = false;
@@ -654,6 +656,7 @@ async function boot() {
   };
   /** 会話の終わりに本や手帳を開く時、開くまでのあいだ（約0.35秒）は「話す」を受けない時刻（2026-12-02：早く何度も押すと、本が開く前にオットーへもう一度話しかけ、同じ会話がくり返された） */ let thenHold = 0;
   let lineHoldUntil = 0;
+  /** @type {Record<number, string[]>} その行で手に入れた物のお知らせ（行の give） */ let lineNotes = {};
   const closeMsg = () => {
     if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
