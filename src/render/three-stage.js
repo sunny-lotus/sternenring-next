@@ -2322,7 +2322,7 @@ export function createThreeStage(canvasEl, assets) {
       sp.material.opacity = fade; sp.visible = show;
     }
   }
-  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true) {
+  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true, /** @type {{x:number,y:number}[]} */ actors = []) {
     if (markRoot !== root) { markObjs = new Map(); markRoot = root; }
     if (!root || !map) return;
     const want = new Set(list.map((m) => m.id));
@@ -2330,12 +2330,14 @@ export function createThreeStage(canvasEl, assets) {
       if (markObjs.has(m.id)) continue;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
-      sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28 });
+      sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28, x: m.x, y: m.y, npc: m.npc, lift: 0 });
     }
     for (const [id, o] of markObjs) {
       const on = want.has(id); o.fade = Math.max(0, Math.min(1, o.fade + (on ? .05 : -.08)));
       if (!on && o.fade <= 0) { root.remove(o.sp); o.sp.material.dispose(); markObjs.delete(id); continue; }
-      o.sp.visible = show; o.sp.material.opacity = o.fade; o.sp.position.y = o.baseY + Math.sin(now * 2.2 + o.ph) * .12;
+      /* 主人公・仲間がしるしのマスか、その1マス奥に立つと、羽根ペンが顔に重なった（2026-12-05 自動改善：森の帰り道の印がヴォルトの顔の上に）。頭の上までふわっと上げる */
+      const on2 = !o.npc && actors.some((a) => Math.abs(a.x - o.x) < .8 && a.y - o.y > -1.3 && a.y - o.y < .8); /* 同じマスか、1マス奥（手前の羽根ペンが顔にかかる） */ o.lift += ((on2 ? CHIBI_H + .55 - 1.6 : 0) - o.lift) * .12;
+      o.sp.visible = show; o.sp.material.opacity = o.fade; o.sp.position.y = o.baseY + o.lift + Math.sin(now * 2.2 + o.ph) * .12;
     }
   }
   function updateSparkles(/** @type {{id:string,x:number,y:number}[]} */ list, /** @type {number} */ now, show = true) {
@@ -2664,7 +2666,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateEmotes(view.emotes || [], !intro);
-      updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook')); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
+      updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
       const seen = new Set();
       for (const a0 of view.actors) {

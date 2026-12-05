@@ -37,3 +37,9 @@ test('目当てが画面の外：縁の矢印（2026-12-05）', () => {
   assert.ok(main.includes('placeRouteEdge(fv);') && main.includes("!!field.state.message || intro.blocking") && main.includes("getElementById('battle-overlay')"), '会話・表紙・メニューの間は出さない');
   assert.ok(html.includes('<div id="route-edge" aria-hidden="true">') && html.includes('#route-edge.on { opacity: 1; }'));
 });
+
+test('しるしのマスか1マス奥に主人公・仲間が立つと、羽根ペンを頭の上へ上げる（顔に重ならない。2026-12-05）', () => {
+  const s = readFileSync(new URL('../src/render/three-stage.js', import.meta.url), 'utf8');
+  assert.ok(s.includes("view.actors || []);") && s.includes('a.y - o.y > -1.3 && a.y - o.y < .8') && s.includes('o.baseY + o.lift +'));
+  assert.ok(s.includes('!o.npc && actors.some'), '町の人の頭の上のしるしは前から頭の上なので動かさない');
+});
