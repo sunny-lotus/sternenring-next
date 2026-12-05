@@ -1694,6 +1694,7 @@
     playOrder = B.previewOrder(8); playOrderT = B.t;
     var sa0 = SR.skills[c.skill]; playCut = u.hero && sa0 && (sa0.kind === 'attack' || c.skill === 'basic') ? u.id : null;
     var start = B.events.length;
+    TUT.acted(u, c);
     B.act(c);
     play(B.events.slice(start), newTurn);
   }
@@ -2156,6 +2157,45 @@
     document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
   })();
 
+  /* ---- 戦いの案内（2026-12-05 サニー「戦闘チュートリアルを作成してほしい」）----
+     フィールドの物語の戦いだけ（?tut=first：森の初めての戦い／?tut=boss：男との戦い）。ライオンが吹き出しで話し、押すボタンを金の枠で光らせる。
+     初めての戦い：攻撃 → 青いゲージ（ブレイクゲージ）の説明 → ヴォルトの導機術「解析」でブレイクしやすく → ナハトの刀剣術「崩し斬り」でブレイク。
+     男との戦い：魔法が使える → 強い攻撃を受けたら魔法「小回復」。文は Claude の仮（シナリオ室に整えてもらう） */
+  var TUT = (function () {
+    var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {} };
+    if (kind !== 'first' && kind !== 'boss') return off;
+    function nm(id) { var a = SR.skills[id]; return (a && a.label) || id; }   // 画面の技の名前（解析＝アナライズ など）
+    function hp70() { return B.heroes.some(function (h) { return h.pos < 3 && h.hp > 0 && h.hp < h.maxHp * 0.8; }); }   // 強い攻撃を受けて HP が8割を切ったら
+    var S = kind === 'first' ? [
+      { text: 'まずは「攻撃」しよう。これが戦いの基本だ。', hl: '.bub[data-id="basic"]', ok: function (u, a) { return a && a.kind === 'attack'; } },
+      { text: '敵の下の青いゲージが減ったね。これがブレイクゲージ。0にすると「ブレイク」！ ブレイクした敵はしばらく動けず、大きなダメージが入るよ。', tap: true, pt: '.hdu.enemy .bar.k' },
+      { who: 'V', text: '仲間には、それぞれ得意技がある。ヴォルトの導機術「' + nm('解析') + '」で、敵をブレイクしやすくしよう。', hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
+      { who: 'N', text: 'いまだ！ ナハトの刀剣術「' + nm('崩し斬り') + '」でブレイクだ！', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
+      { wait: function () { return B.stat.breaks > 0; }, text: 'ブレイクできたね！ ブレイクした敵は動けず、大きなダメージが入る。この調子で、崩してはブレイクだ。', tap: true }
+    ] : [
+      { text: 'この世界では、魔法が使える！ ヴォルトの「魔法」の中にあるよ。', tap: true, pt: '.bub[data-id="common"]' },
+      { who: 'V', wait: hp70, text: '強い攻撃を受けた！ 魔法「' + nm('小回復') + '」で回復だ！', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
+    ];
+    var i = 0, box = null;
+    function cur() { return S[i]; }
+    function show() { return st.mode === 'menu' || st.mode === 'list' || st.mode === 'target'; }
+    function draw() {
+      document.querySelectorAll('.tut-hl').forEach(function (e) { e.classList.remove('tut-hl'); });
+      var s = cur(), u = st.actor;
+      var vis = s && show() && (!s.who || (u && u.id === s.who)) && (!s.wait || s.wait());
+      if (!box) { box = document.createElement('div'); box.id = 'tutBox'; box.innerHTML = '<img src="../assets/ui/guide/lion_face.webp" alt=""><p></p><button type="button" class="btn" data-nav data-act="tutOk">わかった</button>'; $('battle').appendChild(box); }
+      box.classList.toggle('on', !!vis);
+      if (!vis) return;
+      box.querySelector('p').textContent = s.text;
+      box.classList.toggle('tap', !!s.tap);
+      var sel = s.hl || s.pt; if (sel) document.querySelectorAll(sel).forEach(function (e) { e.classList.add('tut-hl'); });
+    }
+    function next() { i++; draw(); }
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap) next(); } }, true);
+    return { on: true, draw: draw, acted: function (u, c) { var s = cur(); if (s && !s.tap && s.ok && (!s.wait || s.wait()) && (!s.who || u.id === s.who) && s.ok(u, SR.skills[c.skill])) i++; }, step: function () { return i; } };
+  })();
+  SR.tut = TUT;   // 試し・テスト用
+
   // 吹き出しの選択肢（右はし）
   function menuHTML() {
     var u = st.actor, opts = B.options(u);
@@ -2194,6 +2234,7 @@
     else if (m === 'play') h = '<div class="hdrow"><button class="btn" data-nav data-act="fast">早送り</button>' + (st.auto ? '<button class="btn" data-nav data-act="autoOff">自動をやめる</button>' : '') + '</div>';
     else if (m === 'result') h = resultHTML();
     p.innerHTML = h;
+    TUT.draw();
     if (m === 'result') animateResult();   // 2026-11-22 結果の演出
     nav.refresh();
   }

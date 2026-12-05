@@ -784,7 +784,9 @@ SR.level = (function () {
     try { if (rest.items || rest.mats) SRS.setItem('sr-field-inbox-v1', JSON.stringify(rest)); else SRS.removeItem('sr-field-inbox-v1'); } catch (e) {}
   }
   var can = SR.canLearn;
+  SR.starterSkills = { V: ['小回復'] };   // 第1章から魔法を使える（2026-12-05 サニー「第１章で魔法は初めから使えるようにしようか」）。ナハトは魔法を使わない（原初は伏せる）
   SR.canLearn = function (tree, who, id) {
+    if (SR.starterSkills[who] && SR.starterSkills[who].indexOf(id) >= 0) return true;
     try { var fs = JSON.parse(SRS.getItem('sr-field-skills-v1') || '{}'); if (fs[who] && fs[who].indexOf(id) >= 0) return true; } catch (e) {}
     return can(tree, who, id);
   };

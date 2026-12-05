@@ -466,7 +466,7 @@ export function createField(data) {
       return true;
     },
     /** その場で戦闘を始める @param {string} battle */
-    fight(battle) { if (state.battle) return false; state.battle = { id: 'dev', battle, mapId: state.mapId, random: true }; return true; },
+    fight(battle, id) { if (state.battle) return false; state.battle = { id: id || 'dev', battle, mapId: state.mapId, random: true }; return true; }, /* id：物語の戦いの名で始めると、その戦いの案内が出る（確かめ用。2026-12-05） */
     /** 戦いの手記の再戦（物語の旗は立てない。ランダムの戦いと同じあつかい。2026-12-05） @param {string} battle */
     rematch(battle) { if (state.battle) return false; state.battle = { id: 'rematch', battle, mapId: state.mapId, random: true }; return true; },
     /** ランダムの戦闘を起こさない（true）／起こす @param {boolean} off */

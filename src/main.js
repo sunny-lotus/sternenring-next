@@ -810,12 +810,13 @@ async function boot() {
     const L = { nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' };
     return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${joinedIds().map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
   };
-  const openBattle = (/** @type {{battle:string}} */ b) => {
+  /** 物語の戦い → 戦いの案内の種類 */ const TUT_OF = /** @type {Record<string, string>} */ ({ 'erde-tutorial': 'first', 'erde-boss': 'boss' });
+  const openBattle = (/** @type {{battle:string, id?:string}} */ b) => {
     if (statusUi) { const sb = statusUi; statusUi = null; sb.remove(); } // 開発者の窓・メニューから戦闘を始めたら、窓は閉じる（開いたままだと、戦闘のあと歩けなかった。2026-11-23 作者「逃げたら歩けなくなった」）
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`;
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}${TUT_OF[b.id || ''] ? '&tut=' + TUT_OF[b.id || ''] : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);
@@ -832,7 +833,7 @@ async function boot() {
   /** @param {any} m */
   const devAction = (m) => {
     if (m.action === 'warp') { if (!statusUi?.classList.contains('devwin')) closeStatus(); field.dev.warp(m.value); }
-    else if (m.action === 'fight') { closeStatus(); setTimeout(() => field.dev.fight(m.value), 550); }
+    else if (m.action === 'fight') { closeStatus(); setTimeout(() => field.dev.fight(m.value, m.id), 550); }
     else if (m.action === 'random') field.dev.setNoRandom(m.off);
     else if (m.action === 'revive') field.dev.reviveFoes();
     else if (m.action === 'retry') { for (const k of ['tryHerbs', 'tryCamp', 'tryStone']) delete record.flags[k]; saver.schedule(); }
