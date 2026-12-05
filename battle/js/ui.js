@@ -611,7 +611,7 @@
     var carried = null; try { carried = JSON.parse(SRS.getItem('sr-battle-party-v1')); } catch (e) { carried = SR.party && SR.party.carry(); }
     return {
       mp: function (u) { var x = carried && carried[u.id]; return x && x.mp != null ? Math.max(0, Math.min(Math.round(u.maxMp), Math.round(x.mp))) + ' / ' + Math.round(u.maxMp) : String(Math.round(u.maxMp)); },
-      hp: function (u) { var x = carried && carried[u.id]; return x ? (x.down ? 0 : Math.round(x.hp * u.maxHp)) + ' / ' + Math.round(u.maxHp) : String(Math.round(u.maxHp)); }
+      hp: function (u) { var x = carried && carried[u.id]; if (!x) return String(Math.round(u.maxHp)); var r = x.down ? 0 : x.hp; return (r <= 0.3 ? '<i class="hpl">' + Math.round(r * u.maxHp) + '</i>' : Math.round(r * u.maxHp)) + ' / ' + Math.round(u.maxHp); }   /* 3割以下・倒れている時は、いまの数を赤茶に（2026-12-05 自動改善：だれを休ませるか、ひと目で） */
     };
   }
   // メニュー：左に仲間、右にコマンド

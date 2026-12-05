@@ -57,3 +57,7 @@ test('メニューの最初の頁も、HP・MP は「いま / 最大」（2026-1
   assert.ok(ui.includes(`<span class="m">MP <b>' + N.mp(u) + '</b></span>`));
   assert.ok(ui.includes('var N = nowStats(), mem = SR.fieldCtx && SR.fieldCtx.members;'));
 });
+
+test('HP が3割以下・倒れている時は、いまの数を赤茶に（2026-12-05）', () => {
+  assert.ok(ui.includes(`return (r <= 0.3 ? '<i class="hpl">' + Math.round(r * u.maxHp) + '</i>' : Math.round(r * u.maxHp)) + ' / ' + Math.round(u.maxHp);`));
+});
