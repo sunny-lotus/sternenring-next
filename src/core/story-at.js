@@ -6,7 +6,7 @@ export const STORY_STEPS = ['meal', 'alarm', 'saved', 'asked', 'witness', 'cloth
 /** 開発者メニューの札と同じ呼び名（読み直した後の知らせに使う） */
 export const STORY_LABELS = { before: 'はじめ（物語の前）', meal: '食事のあと', alarm: '騒ぎ', saved: '助けたあと', asked: '話を聞く', witness: '目撃を聞いた', cloth: '布を見つけた', solved: '謎を解いた', chase: '追いかける', road: '森の道', trace: '跡を見つけた', fought: '敵を退けた', caught: '追いついた', ended: '終わったあと' };
 /** 西の森の途中（追いかける と 終わったあと のあいだ）。ERDE_DONE をどこまで立てるか（2026-12-02 確かめ用：森の場面を、町から歩かずに見られるように） */
-export const ERDE_POINTS = { road: 1, trace: 2, fought: 3, caught: 5 };
+export const ERDE_POINTS = { road: 1, trace: 2, fought: 4, caught: 5 }; /* v07（2026-12-06）：ブックヌックに入って（deep）から、通せんぼの魔獣と戦う（fought） */
 
 /** 区切りより後で立つ旗と、その旗が立つ区切り（その区切りより前に戻したら消す）。
  *  data の set から決めた（同じ set に区切りの旗があればその区切り、無ければ「立つ条件の区切り」の次）。tests/story-at.test.mjs が data と食い違わないか見る（2026-12-02） */
@@ -18,7 +18,7 @@ export const FLAG_STEP = {
   'story.norn.gate': 'ended', // 追いかけた後の門
 };
 /** 「終わったあと」に飛ぶ時にそろえる、西の森（エルデ）の旗。そろえないと、手記の目当てが「西門を出て、森の道で跡を追う」のままだった（2026-12-02） */
-const ERDE_DONE = ['story.erde.road', 'story.erde.trace', 'story.erde.fought', 'story.erde.deep', 'story.erde.caught', 'story.erde.won'];
+const ERDE_DONE = ['story.erde.road', 'story.erde.trace', 'story.erde.deep', 'story.erde.fought', 'story.erde.caught', 'story.erde.won'];
 /** data の set に無い旗（謎の画面・手帳・戦いが立てる）は、名前の形で */
 const LATER = [
   { before: 'asked', re: /^(mys\.norn-elze\.(?!migrated)|book\.norn-elze\.)/ }, // 謎の旗の残り（「話を聞く」より前には無い）

@@ -8,9 +8,8 @@ const src = readFileSync(new URL('../battle/js/data.js', import.meta.url), 'utf8
 
 test('エルデ森林のランダムの戦いと、はじめの戦いは、第1章用（ch1normal・ch1swarm）', () => {
   for (const f of ['erde-deep', 'erde-forest-east', 'erde-forest-fork']) assert.deepEqual(J(`data/maps/${f}.json`).randomEncounters.battles, ['ch1normal', 'ch1swarm'], f);
-  const fork = J('data/maps/erde-forest-fork.json');
-  const fights = JSON.stringify(fork).match(/"id":"erde-tutorial","battle":"[a-z0-9]+"/g);
-  assert.ok(fights.length >= 2 && fights.every((x) => x.endsWith('"ch1first"')), 'はじめての戦いは魔獣1体（2026-12-05 サニー）');
+  const bn = J('data/maps/erde-bn1.json'), foe = (bn.encounters || []).find((e) => e.id === 'erde-tutorial');
+  assert.equal(foe?.battle, 'ch1first', 'はじめての戦いは魔獣1体（2026-12-05 サニー）。v07：ブックヌックの入口の通せんぼ（2026-12-06）');
   assert.equal(J('data/maps.all.json')['erde-forest-fork'].randomEncounters.battles[0], 'ch1normal');
 });
 

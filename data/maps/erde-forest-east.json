@@ -205,6 +205,33 @@
         },
         {}
       ]
+    },
+    {
+      "id": "story-erde-trace",
+      "x": 24,
+      "y": 16,
+      "rx": 3,
+      "ry": 1,
+      "trigger": "step",
+      "note": "第1章 v07「4 探索」（tools/apply-ch1-v07.cjs 778-7。gen-erde-grid.cjs で地図を作り直したら、このスクリプトを流しなおす）",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.erde.road": true,
+              "story.erde.trace": false
+            }
+          },
+          "dialogue": "story.erde.2",
+          "set": {
+            "flags": {
+              "story.erde.trace": true
+            }
+          },
+          "mark": true
+        },
+        {}
+      ]
     }
   ],
   "roads": [

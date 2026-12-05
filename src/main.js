@@ -466,7 +466,7 @@ async function boot() {
   const bubbleEl = $('bubble'); let chatOn = false, chatSpk = /** @type {any} */ (null), storyBub = false;
   /* 第1章「4 探索」から先の物語は、絵の場面（ノベル）でなく、ちびキャラの頭の上の吹き出しで進める（2026-12-06 サニー「4探索以降はちびキャラの吹き出しで進めていきたい」）。
      その場にちびキャラがいる人（仲間・町の人）の言葉は吹き出し、いない人の言葉と地の文は、いつもの窓 */
-  const BUBBLE_STORY = /^story.(erde.([4-9]|6b)|norn.(8|9))/;
+  const BUBBLE_STORY = /^story.(erde.(\d|6b)|norn.(gate|go-west|8|9))/; /* v07（778-7）：西門へ向かうところから（横丁・西門・森の入口・小道） */
   const storyBubble = (/** @type {string} */ key) => BUBBLE_STORY.test(key) && !!renderers.paper?.screenAt && mode === 'paper';
   const storySpk = (/** @type {any} */ l) => { // 吹き出しを出す相手（いなければ null）
     const v = field.view(), a = l?.member || l?.actor;

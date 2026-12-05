@@ -54,7 +54,7 @@ test('1〜3 は一続き（v07）：串焼きから戻ってこない人まで�
   assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'] && flags['story.norn.cloth'], '物語の旗もそろう（手記・オットー・路地の包みは出さない）');
   assert.ok(bookState(b, flags).solved);
   assert.equal(b.after, 'mystery.norn-elze.ending');
-  const en = resolveTalk(D.lines[b.after], { party: ['nacht', 'volt'] }); assert.ok(en.at(-1).set['story.norn.chase'] && !en.at(-1).go, '約束のあと、店前で操作に戻る（西門へ自動で移さない）');
+  const en = resolveTalk(D.lines[b.after], { party: ['nacht', 'volt'] }); assert.ok(en.at(-1).set['story.norn.chase'] && (!en.at(-1).go || en.at(-1).go === 'story.norn.go-west') && !en.at(-1).goto, '約束のあと、店前で操作に戻る（西門へ自動で移さない。続くのはヴォルトの吹き出しだけ：CH1-04A）');
   assert.ok(!D.lines['story.norn.3-hub'], '行き先を選ぶ形は使わない');
 });
 test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {

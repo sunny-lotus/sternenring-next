@@ -110,7 +110,12 @@ export function createField(data) {
   /** まだ倒していない、見えている敵（そのマスにいれば） @param {number} x @param {number} y */
   function encounterAt(x, y) {
     const list = data.maps[state.mapId].encounters || [];
-    return list.find((/** @type {any} */ e) => e.x === x && e.y === y && !state.defeated.includes(`${state.mapId}:${e.id}`) && state.foeRest !== `${state.mapId}:${e.id}`) || null;
+    return list.find((/** @type {any} */ e) => x >= e.x && x < e.x + (e.w || 1) && y >= e.y && y < e.y + (e.h || 1) && !foeGone(state.mapId, e) && state.foeRest !== `${state.mapId}:${e.id}`) || null;
+  }
+  /** 倒した見えている敵か。goneWhen の旗がそろっていても倒したことにする（物語の通せんぼの敵は、記録を読み直しても消えたまま。第1章 v07 4 探索、2026-12-06）。
+   *  w・h：通路の幅いっぱいに立つ敵（そのどのマスに入ろうとしても戦い） @param {string} mapId @param {any} e */
+  function foeGone(mapId, e) {
+    return state.defeated.includes(`${mapId}:${e.id}`) || (!!e.goneWhen && Object.entries(e.goneWhen.flags || {}).every(([k, v]) => !!data.record?.flags?.[k] === v));
   }
   /**
    * 戦闘が終わったら呼ぶ。win なら、その敵を倒したことにする（そのマスは通れるようになり、板も消える）。lose・escape なら敵は残る
@@ -244,7 +249,7 @@ export function createField(data) {
     // 見えている敵（マップの encounters）：まだ倒していない敵のマスへ進もうとすると戦闘になる（2026-11-22 作者「森に敵が見えていて、ぶつかると戦闘」）
     const lock = storyLockNow();
     const foe = lock ? null : encounterAt(nx, ny); // 物語のあいだは戦闘にならない
-    if (foe) { state.battle = { id: foe.id, battle: foe.battle, mapId: state.mapId }; return false; }
+    if (foe) { state.battle = { id: foe.id, battle: foe.battle, mapId: state.mapId, ...(foe.win ? { win: foe.win } : {}), ...(foe.after ? { after: foe.after } : {}) }; return false; } /* win・after：勝ったら旗を立て、勝ったあとの言葉（物語の通せんぼの敵。2026-12-06） */
     if (npcAt(nx, ny)) return false; // 町の人のマスは通れない
     if (walkerNear(nx, ny) || seatedAt(nx, ny)) return false; // 歩いている人・座っている人にもぶつかる
     if (closedGateAt(nx, ny)) return false; // 閉じている仕掛けの扉
@@ -333,6 +338,7 @@ export function createField(data) {
     if (state.transitionLeft > 0) {
       state.transitionLeft = Math.max(0, state.transitionLeft - dt);
       input.clearQueue(); // 暗転中の連打で扉へ戻らないように捨てる
+      if (state.transitionLeft <= 0 && stepEvent()) { for (const a of state.actors) a.animMs = 0; } /* 着いたマスの「踏むと始まる出来事」も（ブックヌックに入ったときの吹き出し。第1章 v07 CH1-04C、2026-12-06） */
       return;
     }
     let carry = 0;
@@ -408,7 +414,7 @@ export function createField(data) {
       mapId: state.mapId,
       battle: state.battle ? { ...state.battle } : null,
       message: state.message ? { ...state.message, notes: [...state.message.notes] } : null,
-      defeated: [...state.defeated],
+      defeated: [...state.defeated, ...(data.maps[state.mapId].encounters || []).filter((/** @type {any} */ e) => e.goneWhen && foeGone(state.mapId, e)).map((/** @type {any} */ e) => `${state.mapId}:${e.id}`)],
       openGates: gatesOf(state.mapId).filter((g) => g.isOpen).map((g) => g.id), // 開いた仕掛けの扉
       gateProgress: Object.fromEntries(gatesOf(state.mapId).map((g) => [g.id, g.prog])), // 仕掛けの扉の旗がそろった割合（扉の紋の光り方。2026-11-25 シナリオ室「紋が、半分だけ光っている」）
       transition: state.arriveKind || !transitionMs ? 0 : state.transitionLeft / transitionMs,

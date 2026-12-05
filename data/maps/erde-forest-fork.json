@@ -208,56 +208,6 @@
           "dialogue": "map.erde.signpost"
         }
       ]
-    },
-    {
-      "id": "story-erde-trace",
-      "x": 16,
-      "y": 24,
-      "rx": 1,
-      "trigger": "step",
-      "note": "第1章 v02「4 探索」（Claude の仮の置き場所。tools/apply-ch1-v02.py）",
-      "pages": [
-        {
-          "when": {
-            "flags": {
-              "story.erde.road": true,
-              "story.erde.trace": false
-            }
-          },
-          "dialogue": "story.erde.2",
-          "set": {
-            "flags": {
-              "story.erde.trace": true
-            }
-          },
-          "fight": {
-            "id": "erde-tutorial",
-            "battle": "ch1first",
-            "win": {
-              "story.erde.fought": true
-            }
-          },
-          "mark": true
-        },
-        {
-          "when": {
-            "flags": {
-              "story.erde.trace": true,
-              "story.erde.fought": false
-            }
-          },
-          "dialogue": "story.erde.2b",
-          "fight": {
-            "id": "erde-tutorial",
-            "battle": "ch1first",
-            "win": {
-              "story.erde.fought": true
-            }
-          },
-          "mark": true
-        },
-        {}
-      ]
     }
   ],
   "roads": [

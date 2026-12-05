@@ -9907,89 +9907,77 @@
           "text": "二人は店を離れ、西門へ急いだ。",
           "set": {
             "story.norn.chase": true
-          }
+          },
+          "go": "story.norn.go-west"
         }
       ],
       "v07": "778-6"
     },
     "story.norn.go-west": {
       "scene": "story.norn.go-west",
-      "title": "西門へ",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "title": "横丁から西門へ",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04A）",
       "lines": [
-        "（西門の方を確かめよう。西の通りから、門へ向かう。）"
-      ]
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "西門なら、この横丁を抜けた方が近いな"
+        }
+      ],
+      "v07": "778-7"
     },
     "story.erde.1": {
       "scene": "story.erde.1",
-      "title": "村へ続く道",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_森入口_接続文差替え_v01.md",
+      "title": "森の入口",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04A）",
       "lines": [
-        "木漏れ日の明るい、踏み固められた道。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "荷を持って、人まで連れてるんだ。まだ追いつける"
+        },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "normal",
-          "text": "この道は、隣の村まで続いてる"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "見落とさないように行こう"
-        },
-        "道には、いくつもの足跡が残っている。"
-      ]
+          "text": "足跡が残ってないか、見ながら行こう"
+        }
+      ],
+      "v07": "778-7"
     },
     "story.erde.2": {
       "scene": "story.erde.2",
-      "title": "南へ道を外れた痕跡",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "title": "小道を確かめる",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04B）",
       "lines": [
-        "茂みの枝が、不自然に折れている。その下では、落ち葉が踏み荒らされていた。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "ヴォルト。こっち"
-        },
-        "ヴォルトが足元を調べる。",
         {
           "who": "ヴォルト",
           "actor": "volt",
-          "face": "serious",
-          "text": "道から入ってる。二人分か……？"
+          "face": "normal",
+          "text": "ナハト、ちょっと待って。こっちにも道がある"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
-          "face": "serious",
-          "text": "道から隠れるなら、こっちかもしれないね"
+          "face": "normal",
+          "text": "そっちへ入った跡があるのか？"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "道を追われてるなら、隠れたくもなるだろ"
-        },
-        "踏み荒らされた跡が、南の森へ続いている。二人はそちらを確かめる。",
-        "茂みが揺れた。行く手に、敵が現れる。",
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "来るぞ、ナハト"
+          "text": "足跡がある。小道の奥へ続いてるな"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
-          "face": "serious",
-          "text": "ここで足止めは困るな"
+          "face": "normal",
+          "text": "少し確かめよう。見落として先へ行くのも困る"
         }
-      ]
+      ],
+      "v07": "778-7"
     },
     "story.erde.2b": {
       "scene": "story.erde.2b",
@@ -10008,30 +9996,29 @@
     },
     "story.erde.4": {
       "scene": "story.erde.4",
-      "title": "奥の森",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "title": "深い森の入口",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04C）",
       "lines": [
-        "木々が重なり、太い根や苔むした岩が道を狭める。途切れ途切れの跡が、奥へ続いている。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "ずいぶん歩きにくい方へ来たな"
-        },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "normal",
-          "text": "追う方も同じだと思ってるんだろ"
+          "text": "……木が深いな。向こうの道が、もう見えない"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
           "face": "normal",
-          "text": "そこは当たってる"
+          "text": "帰り道まで見失うなよ。宿がまた遠くなる"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "分かってる。まずはエルゼだ"
         }
-      ]
+      ],
+      "v07": "778-7"
     },
     "story.erde.5": {
       "scene": "story.erde.5",
@@ -10479,18 +10466,39 @@
     },
     "story.norn.gate": {
       "scene": "story.norn.gate",
-      "title": "西門",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索の入口。Claude の仮の一文）",
+      "title": "西門の門番",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04A）",
       "lines": [
-        "西門。この先は、森へ続く道だ。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "ルッツさんの話だと、男はこっちへ走っていった"
+          "text": "すみません。人質を連れた男を追ってきたんですが"
+        },
+        {
+          "who": "門番",
+          "npc": "story-gatekeeper",
+          "text": "ああ。騎士が二人、後を追っている"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "男は、どっちへ逃げた？"
+        },
+        {
+          "who": "門番",
+          "npc": "story-gatekeeper",
+          "text": "村へ続く森の道だ。騎士たちも、そっちへ向かった"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "ありがとうございます。行こう、ナハト"
         }
-      ]
+      ],
+      "v07": "778-7"
     },
     "story.norn.6c-tray": {
       "scene": "story.norn.6c-tray",
@@ -10777,6 +10785,20 @@
           "text": "まず、近くにいる人に話を聞いてみよう",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp",
           "then": "book:norn-elze"
+        }
+      ]
+    },
+    "story.erde.4b": {
+      "scene": "story.erde.4b",
+      "title": "道が空いた",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04D）",
+      "v07": "778-7",
+      "lines": [
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "よし、道が空いた。先へ進もう"
         }
       ]
     }

@@ -212,6 +212,34 @@
         },
         {}
       ]
+    },
+    {
+      "id": "story-erde-deep",
+      "x": 18,
+      "y": 28,
+      "rx": 2,
+      "ry": 0,
+      "trigger": "step",
+      "note": "第1章 v07「4 探索」（tools/apply-ch1-v07.cjs 778-7。gen-erde-grid.cjs で地図を作り直したら、このスクリプトを流しなおす）",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.chase": true,
+              "story.erde.deep": false
+            }
+          },
+          "dialogue": "story.erde.4",
+          "set": {
+            "flags": {
+              "story.erde.trace": true,
+              "story.erde.deep": true
+            }
+          },
+          "mark": true
+        },
+        {}
+      ]
     }
   ],
   "roads": [
@@ -1700,7 +1728,18 @@
       },
       {
         "band": "mid",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:monster",
+            "x": 16.5,
+            "y": 26,
+            "w": 4,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05,
+            "encounter": "erde-tutorial"
+          }
+        ]
       },
       {
         "band": "actors",
@@ -1721,5 +1760,28 @@
     ],
     "note": "エルデ森林：道（roads）の外だけ。8歩をこえたら1歩ごとに8%（2026-11-26 サニー「エンカウントりつは戻していいや　道はエンカウントしないから」で元の率に。2026-11-26 サニー「道を外れるとモンスターをランダムエンカウントするということの駆け引き」）"
   },
-  "battlePlace": "forest"
+  "battlePlace": "forest",
+  "encounters": [
+    {
+      "id": "erde-tutorial",
+      "x": 16,
+      "y": 27,
+      "w": 5,
+      "h": 1,
+      "battle": "ch1first",
+      "win": {
+        "story.erde.fought": true
+      },
+      "after": "story.erde.4b",
+      "goneWhen": {
+        "flags": {
+          "story.erde.fought": true
+        }
+      },
+      "symbol": [
+        "battle/img/enemies/sr-norma.png"
+      ],
+      "note": "通せんぼの魔獣（CH1-04D）。入口の口を通らないと奥へ行けない。森ではじめての戦いなら戦いの案内（id erde-tutorial）。第1章 v07「4 探索」（tools/apply-ch1-v07.cjs 778-7。gen-erde-grid.cjs で地図を作り直したら、このスクリプトを流しなおす）"
+    }
+  ]
 }

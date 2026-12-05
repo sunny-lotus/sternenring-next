@@ -58,7 +58,7 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
     O('ああ、頼む。気をつけてな'),
     { text: 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。', fig: '', figFx: 'leave', go: 'story.norn.4' },
   ];
-  if (mi >= 0) { L.splice(mi + 1, L.length - mi - 1, ...C02); changed++; }
+  if (mi >= 0 && S.v07 !== '778-1') { L.splice(mi + 1, L.length - mi - 1, ...C02); changed++; }
   S.source = SRC + '（1 導入・2 交流）'; S.v07 = '778-1';
   // 3 の頭にあった「エルゼの出発」は 2 の終わりへ移した（v07 の順）。4 から外す
   const L4 = D.lines['story.norn.4'].lines;
@@ -241,6 +241,43 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
       lines: [{ ...V('まず、近くにいる人に話を聞いてみよう'), face: 'serious', bg: D.lines['story.norn.6a'].lines[0].bg, then: 'book:norn-elze' }] };
     changed++;
   }
+}
+
+
+// ---- 778-7・778-8　4 探索（CH1-04A〜D）：横丁→西門の門番→森の入口→C3 側の小道→ブックヌックの入口→通せんぼの魔獣。みな吹き出し（ED13） ----
+{
+  const sv = (o) => ({ ...o, face: 'serious' });
+  const GK = (t) => ({ who: '門番', npc: 'story-gatekeeper', text: t });
+  const put = (k, title, part, lines) => { const S = D.lines[k] || (D.lines[k] = { scene: k }); if (S.v07 === '778-7') return; Object.assign(S, { title, source: SRC + '（' + part + '）', v07: '778-7', lines }); delete S.status; changed++; };
+  put('story.norn.go-west', '横丁から西門へ', 'CH1-04A', [V('西門なら、この横丁を抜けた方が近いな')]);
+  put('story.norn.gate', '西門の門番', 'CH1-04A', [sv(V('すみません。人質を連れた男を追ってきたんですが')), GK('ああ。騎士が二人、後を追っている'), sv(N('男は、どっちへ逃げた？')), GK('村へ続く森の道だ。騎士たちも、そっちへ向かった'), sv(V('ありがとうございます。行こう、ナハト'))]);
+  put('story.erde.1', '森の入口', 'CH1-04A', [sv(N('荷を持って、人まで連れてるんだ。まだ追いつける')), V('足跡が残ってないか、見ながら行こう')]);
+  put('story.erde.2', '小道を確かめる', 'CH1-04B', [V('ナハト、ちょっと待って。こっちにも道がある'), N('そっちへ入った跡があるのか？'), sv(V('足跡がある。小道の奥へ続いてるな')), N('少し確かめよう。見落として先へ行くのも困る')]);
+  put('story.erde.4', '深い森の入口', 'CH1-04C', [V('……木が深いな。向こうの道が、もう見えない'), N('帰り道まで見失うなよ。宿がまた遠くなる'), sv(V('分かってる。まずはエルゼだ'))]);
+  put('story.erde.4b', '道が空いた', 'CH1-04D', [V('よし、道が空いた。先へ進もう')]);
+  /* 結末の約束のあと、店の前で操作が始まるときにヴォルトの一言（CH1-04A の最初） */
+  { const L = D.lines['mystery.norn-elze.ending'].lines, last = L.at(-1); if (typeof last === 'object' && !last.go) { last.go = 'story.norn.go-west'; changed++; } }
+
+  const mp = (id) => path.join(__dirname, '..', 'data', 'maps', id + '.json');
+  const edit = (id, fn) => { const M = JSON.parse(fs.readFileSync(mp(id), 'utf8')); if (fn(M)) { fs.writeFileSync(mp(id), JSON.stringify(M, null, 2) + '\n'); changed++; } };
+  const note = '第1章 v07「4 探索」（tools/apply-ch1-v07.cjs 778-7。gen-erde-grid.cjs で地図を作り直したら、このスクリプトを流しなおす）';
+  /* 西門の門番（固有のちび絵が無いので、名前のない町の人の絵で仮。美術室へ依頼） */
+  edit('norn-west-street', (M) => { if (M.npcs.some((n) => n.id === 'story-gatekeeper')) return false; M.npcs.push({ id: 'story-gatekeeper', sprite: 'mob03', tone: '#5a5a6a', x: 4, y: 5, dir: 'down', status: 'provisional', turn: false, note: '西門の門番（' + note + '）。絵は仮' }); return true; });
+  /* 森の入口：西門から入ってすぐ（今のまま story-erde-road） */
+  /* 小道（CH1-04B）：森の道から南の C3 へ下りる口の手前。前の分かれ道の南（旧 B3 へ）の戦いと、B3 の「奥の森」はやめる */
+  edit('erde-forest-east', (M) => { if (M.events.some((e) => e.id === 'story-erde-trace')) return false; M.events.push({ id: 'story-erde-trace', x: 24, y: 16, rx: 3, ry: 1, trigger: 'step', note, pages: [{ when: { flags: { 'story.erde.road': true, 'story.erde.trace': false } }, dialogue: 'story.erde.2', set: { flags: { 'story.erde.trace': true } }, mark: true }, {}] }); return true; });
+  edit('erde-forest-fork', (M) => { const n = M.events.length; M.events = M.events.filter((e) => e.id !== 'story-erde-trace'); return M.events.length !== n; });
+  edit('erde-b3', (M) => { const n = M.events.length; M.events = M.events.filter((e) => e.id !== 'story-erde-deep'); return M.events.length !== n; });
+  /* ブックヌック：入ったところで吹き出し（CH1-04C）。入口の口（南のはしの5マス）の上に、通せんぼの魔獣（CH1-04D）。勝つと消え、記録を読み直しても消えたまま */
+  edit('erde-bn1', (M) => {
+    let ch = false;
+    if (!M.events.some((e) => e.id === 'story-erde-deep')) { M.events.push({ id: 'story-erde-deep', x: 18, y: 28, rx: 2, ry: 0, trigger: 'step', note, pages: [{ when: { flags: { 'story.norn.chase': true, 'story.erde.deep': false } }, dialogue: 'story.erde.4', set: { flags: { 'story.erde.trace': true, 'story.erde.deep': true } }, mark: true }, {}] }); ch = true; }
+    M.encounters = M.encounters || [];
+    if (!M.encounters.some((e) => e.id === 'erde-tutorial')) { M.encounters.push({ id: 'erde-tutorial', x: 16, y: 27, w: 5, h: 1, battle: 'ch1first', win: { 'story.erde.fought': true }, after: 'story.erde.4b', goneWhen: { flags: { 'story.erde.fought': true } }, symbol: ['battle/img/enemies/sr-norma.png'], note: '通せんぼの魔獣（CH1-04D）。入口の口を通らないと奥へ行けない。森ではじめての戦いなら戦いの案内（id erde-tutorial）。' + note }); ch = true; }
+    const mid = M.stage.layers.find((l) => l.band === 'mid');
+    if (!mid.items.some((i) => i.encounter === 'erde-tutorial')) { mid.items.push({ asset: 'placeholder:monster', x: 16.5, y: 26, w: 4, h: 1, standH: 3.0, zOffset: 0.05, encounter: 'erde-tutorial' }); ch = true; }
+    return ch;
+  });
 }
 
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');

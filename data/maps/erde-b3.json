@@ -96,32 +96,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "story-erde-deep",
-      "x": 20,
-      "y": 3,
-      "rx": 1,
-      "trigger": "step",
-      "note": "第1章 v02「4 探索」。2026-12-05 マップ組み直しで森の奥の入口から B3 へ（tools/gen-erde-grid.cjs）",
-      "pages": [
-        {
-          "when": {
-            "flags": {
-              "story.erde.fought": true,
-              "story.erde.deep": false
-            }
-          },
-          "dialogue": "story.erde.4",
-          "set": {
-            "flags": {
-              "story.erde.deep": true
-            }
-          },
-          "mark": true
-        },
-        {}
-      ]
     }
   ],
   "roads": [

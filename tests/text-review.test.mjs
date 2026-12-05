@@ -18,7 +18,7 @@ test('文の直し：表の新しい文が、データの同じ場所に入っ�
     const v = p.jsonPointer.replace(/^\//, '').split('/').reduce((o, k) => (Array.isArray(o) ? o[Number(k)] : o[k]), doc);
     assert.equal(v, p.new.replace('盆を持った人', '包みを抱えた人'), p.id); n++; /* 盆は届け物の包みに替えた（2026-12-02 サニー。直しの考え方はそのまま） */
   }
-  assert.ok(n >= 19, String(n)); /* 22 から、v07 で書きかえた推理本・町のヘルガの話を外した（2026-12-06） */
+  assert.ok(n >= 16, String(n)); /* 22 から、v07 で書きかえた推理本・町のヘルガの話・4 探索の会話を外した（2026-12-06） */
 });
 
 test('文の直し：屋台の説明の文（TXT-010）と、情報が足りない時の文（TXT-009 の考え方）', async () => {

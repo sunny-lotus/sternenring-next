@@ -807,6 +807,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "story-gatekeeper",
+      "sprite": "mob03",
+      "tone": "#5a5a6a",
+      "x": 4,
+      "y": 5,
+      "dir": "down",
+      "status": "provisional",
+      "turn": false,
+      "note": "西門の門番（第1章 v07「4 探索」（tools/apply-ch1-v07.cjs 778-7。gen-erde-grid.cjs で地図を作り直したら、このスクリプトを流しなおす））。出入口の4マスより外（サニー「出入口の前にモブを立たせない」）。絵は仮"
     }
   ],
   "alleyWalls": [
