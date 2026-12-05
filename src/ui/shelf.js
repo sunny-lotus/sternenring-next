@@ -9,6 +9,17 @@ import { arrowNav } from './keynav.js';
 /**
  * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void, minis?: () => { id: string, title: string, best: number, note?: string, open: () => void, ready: boolean, thumb?: string, rank?: string, tier?: number }[] }} o
  */
+/** 開いた時に選んだ本を見せる。少し（44px まで）はみ出すだけなら送らず、上の題を切らない。大きく外れている時だけ、まん中まで送る */
+export function pickScroll(itemTop, itemBottom, viewTop, viewBottom) {
+  if (itemTop >= viewTop && itemBottom - viewBottom <= 44) return 'none';
+  return 'center';
+}
+function showPick(el) {
+  const pg = el.closest('.sh-page'); if (!pg) return;
+  const r = el.getBoundingClientRect(), v = pg.getBoundingClientRect();
+  if (pickScroll(r.top, r.bottom, v.top, v.bottom) === 'center') el.scrollIntoView?.({ block: 'center' });
+}
+
 export function createShelf({ cases, books, record, field, enterStory, openBook, onChange, minis = () => [], onBack = () => {} }) { /* onBack：読む人が閉じた時だけ（本・短編・ミニゲームへ進んだ時は呼ばない。2026-12-04 自動改善） */
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
   document.body.append(box);
@@ -33,7 +44,7 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
     if (field.state.message) return; box.hidden = false; draw();
     /* 矢印を押したとき、最初に「つぎに読む」の本（まだ・途中のいちばん上）を選ぶ。前は右上の「閉じる」から始まった（2026-12-04 自動改善） */
     const nx = box.querySelector('.sh-list:not(.sh-mini) .sh-st.new, .sh-list:not(.sh-mini) .sh-st.mid')?.closest('button'); nx?.setAttribute('data-navstart', '');
-    if (!document.body.classList.contains('touch-ui')) { const st = /** @type {HTMLElement|null} */ (nx || box.querySelector('.sh-list button')); st?.focus({ preventScroll: true }); st?.scrollIntoView?.({ block: 'nearest' }); } /* 開いた時から、その本を選んでおく（キー・パッドの人は、何も選ばれていない所から1回押す手間がいらない。マウスの時は枠は出ない＝:focus-visible。2026-12-04 自動改善） */
+    if (!document.body.classList.contains('touch-ui')) { const st = /** @type {HTMLElement|null} */ (nx || box.querySelector('.sh-list button')); st?.focus({ preventScroll: true }); if (st) showPick(st); } /* 開いた時から、その本を選んでおく（キー・パッドの人は、何も選ばれていない所から1回押す手間がいらない。マウスの時は枠は出ない＝:focus-visible。2026-12-04 自動改善） */ /* 少しだけはみ出す時は送らない（スマホ横で 17px 送られ、題の「本棚」が上で切れていた。2026-12-05） */
   }
   function close() { box.hidden = true; }
   const back = () => { close(); onBack(); };
