@@ -43,3 +43,8 @@ test('しるしのマスか1マス奥に主人公・仲間が立つと、羽根�
   assert.ok(s.includes("view.actors || []);") && s.includes('a.y - o.y > -1.3 && a.y - o.y < .8') && s.includes('o.baseY + o.lift +'));
   assert.ok(s.includes('!o.npc && actors.some'), '町の人の頭の上のしるしは前から頭の上なので動かさない');
 });
+
+test('手帳の調べた物の絵：低い画面では幅も画面の高さに合わせる（800×600 でスクロールバーが出ていた。2026-12-05）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('#notebook .nb-img { display: block; margin: 4px auto 6px; max-width: min(100%, 260px, 36vh);'));
+});
