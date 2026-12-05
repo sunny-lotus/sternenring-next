@@ -13,17 +13,11 @@ def put(src, name, size, q, mode):
     if size: im = im.resize(size, Image.LANCZOS)
     im.save(os.path.join(DST, name), 'WEBP', quality=q, method=6)
     out.append({'file': name, 'from': src, 'sha256_from': hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]})
-put('場面.png', 'scene.webp', None, 86, 'RGB')
-# 2026-12-05 ルッツの立ち絵を年齢を直した v03 にしたので、場面の絵のルッツ（左、前の細い姿）の上に v03 を同じ大きさで重ねる（美術室の場面の絵が直るまでの仮。
-#  帽子の上 y≈157・目 y≈237 を場面の絵から測り、v03 の目 y=193・顔の中心 x=512 を合わせて 0.54 倍。台の上 y=420 から下は台の後ろなので消す）
-import numpy as np
-V3 = os.path.join(os.path.dirname(SRC), '第1章ノベル_v03_ルッツ年齢', 'lutz_poseA_normal.png')
-sc = Image.open(os.path.join(SRC, '場面.png')).convert('RGBA'); lz = Image.open(V3).convert('RGBA'); S = 0.54
-lz = lz.resize((round(lz.width * S), round(lz.height * S)), Image.LANCZOS); ox, oy = round(217 - 512 * S), round(237 - 193 * S)
-big = Image.new('RGBA', (sc.width + 400, sc.height + 400), (0, 0, 0, 0)); big.alpha_composite(lz, (ox + 200, oy + 200))
-lay = np.array(big.crop((200, 200, 200 + sc.width, 200 + sc.height))); lay[420:, :, 3] = 0
-sc.alpha_composite(Image.fromarray(lay)); sc.convert('RGB').save(os.path.join(DST, 'scene.webp'), 'WEBP', quality=86, method=6)
-out.append({'file': 'scene.webp', 'overlay': 'lutz v03（' + os.path.basename(os.path.dirname(V3)) + '）', 'sha256_from': hashlib.sha256(open(V3, 'rb').read()).hexdigest()[:16]})
+# 場面の絵は、美術室がルッツ（左）だけ年齢を直した v02（2026-12-05 ART-LUTZ-PORTRAIT-AGE-20261205 revision3：v03 の立ち絵を同じ範囲に合成。
+#  ルッツの四角 [80,140,300,280] の外は v01 と1画素も変わらない）。前に Claude が v03 を重ねていた仮は、これで要らなくなったので消した
+V2 = os.path.join(os.path.dirname(SRC), '本の謎_エルゼはどこへ_v02_ルッツ年齢')
+p = os.path.join(V2, '場面.png'); Image.open(p).convert('RGB').save(os.path.join(DST, 'scene.webp'), 'WEBP', quality=86, method=6)
+out.append({'file': 'scene.webp', 'from': '../本の謎_エルゼはどこへ_v02_ルッツ年齢/場面.png', 'sha256_from': hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]})
 for i in range(1, 7): put(f'荷袋{i}.png', f'b{i}.webp', (256, 320), 90, 'RGBA')
 # 盆の絵（tray.webp）は写さない（2026-12-02 手がかりを届け物の包みに替え、どこにも出なくなったため。元の 盆.png は美術室の所に残る）
 # 路地の包み（2026-12-02 美術室 ART-CH1-PARCEL-20261202。生成りの布に赤茶の二本線、上で一つ結び。768×480 の原寸から、会話のまん中の絵の大きさへ）

@@ -4,13 +4,8 @@
   "files": [
     {
       "file": "scene.webp",
-      "from": "場面.png",
-      "sha256_from": "5bbfb27612dfe254"
-    },
-    {
-      "file": "scene.webp",
-      "overlay": "lutz v03（第1章ノベル_v03_ルッツ年齢）",
-      "sha256_from": "7385d184d2c756e7"
+      "from": "../本の謎_エルゼはどこへ_v02_ルッツ年齢/場面.png",
+      "sha256_from": "d59893318f161be0"
     },
     {
       "file": "b1.webp",
