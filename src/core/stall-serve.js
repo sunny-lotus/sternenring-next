@@ -40,8 +40,8 @@ export const STORY_ORDERS = /** @type {Order[]} */ ([
   [it('pork', 'sauce'), it('chicken', 'sauce')],
   [it('chicken', 'salt'), it('pork', 'salt'), it('pork', 'sauce')],
 ]);
-/** 見本の間のエルゼの言葉（シナリオ室 2026-12-02 の初回案内。2文目は「持ち手に紙を巻いたら、」を外した） */
-export const TUTOR = ['注文の本数を取って、タレか塩を付けてね。', '私に渡して。お客さんには私が渡すから。'];
+/** 見本の間のエルゼの言葉（台本 v07 CH1-02B。紙を巻く手順は無し） */
+export const TUTOR = ['注文を見て、肉の種類と本数をそろえてね', '塩かタレを付けたら、渡すお客さんを選んで。私が届けるから'];
 /** はじめの客の声（シナリオ室 2026-12-02「塩を一本、お願い」） */
 export const FIRST_CALL = '塩を一本、お願い';
 
