@@ -95,7 +95,8 @@ test('どの物語の時でも、手記の目当てがその時に合う（「�
   const { questList } = await import('../src/core/quests.js');
   const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
   const main = (at) => { const f = {}; setStoryAt(f, at); return questList(f, q, [], []).find((e) => e.kind === 'main'); };
-  assert.equal(main('ended').state, 'done');
+  assert.match(main('ended').goal, /銀鹿亭/, '章の終わりのあとは、銀鹿亭へ（v07 CH1-06A。2026-12-06）');
+  { const f = {}; setStoryAt(f, 'ended'); f['scene.day01'] = true; assert.equal(questList(f, q, [], []).find((e) => e.kind === 'main').state, 'done', '宿で夕飯の場面を見たら、手記の第1章は終わり'); }
   assert.equal(main('chase').goal, '横丁を抜けて西門へ。門の外の森の道を追う');
   let last = -1; for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', 'chase', ...Object.keys(ERDE_POINTS), 'ended']) { const n = main(at).done.length; assert.ok(n >= last, at); last = n; }
 });

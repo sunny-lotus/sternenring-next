@@ -688,4 +688,6 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   assert.ok(endLines.filter((l) => l.give).length === 1 && endLines.find((l) => l.give).once, '救出の礼は一度だけ');
   const talkOtto = () => { input.pressAction(); run(field, input, 40); return said(); };
   assert.equal(talkOtto(), 'story.norn.help-again');
+  assert.ok(field.questMarks().some((k) => k.id === 'story-inn-door' && k.main), '章のあと、銀鹿亭の入口に金の羽根ペン（v07 CH1-06A）');
+  record.flags['scene.day01'] = true; assert.ok(!field.questMarks().some((k) => k.id === 'story-inn-door'), '宿で夕飯の場面を見たら消える');
 });

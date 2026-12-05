@@ -94,6 +94,13 @@
         "done": "エルゼを連れて帰り、ルッツに荷を返した。",
         "status": "provisional",
         "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
+      },
+      {
+        "flag": "scene.day01",
+        "goal": "この通りの先の、銀鹿亭へ",
+        "done": "銀鹿亭に着き、夕飯を頼んだ。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 CH1-06A の銀鹿亭の案内に合わせて Claude が足した（仮）"
       }
     ],
     "end": "第1章は、ここまで"

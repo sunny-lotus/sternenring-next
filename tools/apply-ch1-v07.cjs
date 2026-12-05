@@ -407,5 +407,20 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+
+// ---- 779-3　結末のあと、銀鹿亭の入口に金の羽根ペン（CH1-06A「さっき話した銀鹿亭、この通りを行った先だ」）。宿で夕飯の場面（scene.day01）を見たら消える ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'norn-inn-street.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  if (!M.events.some((e) => e.id === 'story-inn-door')) {
+    M.events.push({ id: 'story-inn-door', x: 20, y: 4, trigger: 'step', note: '銀鹿亭の入口のしるし（言葉なし。第1章 v07 CH1-06A。tools/apply-ch1-v07.cjs 779-3）', pages: [{ when: { flags: { 'story.norn.ended': true, 'scene.day01': false } }, mark: true, main: true }, {}] });
+    fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++;
+  }
+  const QP = path.join(__dirname, '..', 'data', 'quests.json'), Q = JSON.parse(fs.readFileSync(QP, 'utf8'));
+  if (!Q.main.steps.some((s) => s.flag === 'scene.day01')) {
+    Q.main.steps.push({ flag: 'scene.day01', goal: 'この通りの先の、銀鹿亭へ', done: '銀鹿亭に着き、夕飯を頼んだ。', status: 'provisional', goalNote: '2026-12-06 台本 v07 CH1-06A の銀鹿亭の案内に合わせて Claude が足した（仮）' });
+    fs.writeFileSync(QP, JSON.stringify(Q, null, 2) + '\n'); changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

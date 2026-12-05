@@ -554,6 +554,26 @@
         }
       ],
       "note": "2026-11-30：路地の北の出口のマス。追うと決めたあと、ここへ進むと終わりの文が出る（field.js：物語のあいだ、出口のマスに物語の出来事があればそれを起こす）"
+    },
+    {
+      "id": "story-inn-door",
+      "x": 20,
+      "y": 4,
+      "trigger": "step",
+      "note": "銀鹿亭の入口のしるし（言葉なし。第1章 v07 CH1-06A。tools/apply-ch1-v07.cjs 779-3）",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "scene.day01": false
+            }
+          },
+          "mark": true,
+          "main": true
+        },
+        {}
+      ]
     }
   ],
   "collision": [
