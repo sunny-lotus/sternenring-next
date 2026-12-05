@@ -2173,24 +2173,68 @@
       { who: 'N', text: 'いまだ！ ナハトの刀剣術「' + nm('崩し斬り') + '」でブレイクだ！', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
       { wait: function () { return B.stat.breaks > 0; }, hint: 'あと少し！ 青いゲージが0になるまで、攻撃や崩し斬りを続けよう。', text: 'ブレイクできたね！ ブレイクした敵は動けず、大きなダメージが入る。この調子で、崩してはブレイクだ。', tap: true }
     ] : [
-      { text: 'この世界では、魔法が使える！ ヴォルトの「魔法」の中にあるよ。', tap: true, pt: '.bub[data-id="common"]' },
+      { who: 'V', text: 'この世界では、魔法が使える！ ヴォルトの「魔法」の中にあるよ。', tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
       { who: 'V', wait: hp70, text: '強い攻撃を受けた！ 魔法「' + nm('小回復') + '」で回復だ！', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
-    var i = 0, box = null;
+    var i = 0, box = null, dim = null, lock = null, follow = 0;
     function cur() { return S[i]; }
     function show() { return st.mode === 'menu' || st.mode === 'list' || st.mode === 'target'; }
+    /* 2026-12-05 サニー「チュートリアルはその選択以外できないように」「注目してほしいところ以外を暗くして、その隣にライオンが指さして説明」：
+       ・暗幕（#tutDim）は注目する所だけ穴があく（大きな影で穴の外を暗くする）。注目する所が無い説明は全体を暗くする
+       ・押せるのは注目する札と「わかった」だけ（ほかの札は disabled。キーボード・コントローラーも同じ）。狙いを選ぶ場面は、敵を選べるように閉じない
+       ・ライオン（全身・たてがみが全部見える）と吹き出しを、注目する所のとなりに置き、矢印でさす */
+    function rectOf(els) {
+      var r = null; els.forEach(function (e) { var b = e.getBoundingClientRect(); if (!b.width) return; r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) } : { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; });
+      return r;
+    }
+    function unlock() { if (lock) lock.forEach(function (e) { e.disabled = false; }); lock = null; }
+    function place(r) {
+      var W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, x, y, side;
+      if (!r) { x = Math.max(12, W * .04); y = Math.max(H * .36, 150); side = 'none'; }
+      else if (r.left > W * .55) { x = r.left - bw - 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'right'; }   // 注目する所が右 → 左にならんで右をさす
+      else { x = r.right + 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'left'; if (x + bw > W - 8) { x = Math.max(8, (r.left + r.right) / 2 - bw / 2); y = r.top - bh - 14; side = 'down'; } }
+      box.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, x))) + 'px'; box.style.top = Math.round(Math.max(8, Math.min(H - bh - 8, y))) + 'px';
+      box.setAttribute('data-side', side);
+    }
     function draw() {
       document.querySelectorAll('.tut-hl').forEach(function (e) { e.classList.remove('tut-hl'); });
+      unlock();
       var s = cur(), u = st.actor;
       var hint = s && s.hint && s.wait && !s.wait();   // まだ条件がそろわない間の、ひとこと（ブレイクまでのあいだ など）
       var vis = s && show() && (!s.who || (u && u.id === s.who)) && (!s.wait || s.wait() || hint);
-      if (!box) { box = document.createElement('div'); box.id = 'tutBox'; box.innerHTML = '<img src="../assets/ui/guide/lion_face.webp" alt=""><p></p><button type="button" class="btn" data-nav data-act="tutOk">わかった</button>'; $('battle').appendChild(box); }
-      box.classList.toggle('on', !!vis);
+      if (!box) {
+        box = document.createElement('div'); box.id = 'tutBox';
+        box.innerHTML = '<img src="../assets/ui/guide/lion_full.webp" alt=""><div class="tw"><p></p><button type="button" class="btn" data-nav data-act="tutOk">わかった</button></div><i class="ar" aria-hidden="true"></i>';
+        dim = document.createElement('div'); dim.id = 'tutDim';
+        $('battle').appendChild(dim); $('battle').appendChild(box);
+      }
+      box.classList.toggle('on', !!vis); dim.classList.remove('on');
       if (!vis) return;
       box.querySelector('p').textContent = hint ? s.hint : s.text;
       box.classList.toggle('tap', !!s.tap && !hint);
-      if (hint) return;
-      var sel = s.hl || s.pt; if (sel) document.querySelectorAll(sel).forEach(function (e) { e.classList.add('tut-hl'); });
+      if (hint) { place(null); box.setAttribute('data-side', 'none'); return; }
+      var sel = s.hl || s.pt, els = sel ? Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (e) { return e.offsetParent; }) : [];
+      els.forEach(function (e) { e.classList.add('tut-hl'); });
+      var pick = st.mode === 'target';
+      if (!pick) {   // 狙いを選ぶ場面のほかは、暗くして、ほかの札を押せなくする
+        dim.classList.add('on');
+        lock = Array.prototype.slice.call(document.querySelectorAll('#panel button, #battle .hdrow button')).filter(function (b) { return !b.disabled && !(s.hl && b.matches(s.hl)); });
+        lock.forEach(function (b) { b.disabled = true; });
+      }
+      fit(els, pick);
+      /* 敵や札は出てくる時に動くので、しばらく測り直して穴とライオンを追いかける（2026-12-05 自動改善：穴が画面の外の位置を測っていた） */
+      clearInterval(follow); var n = 0;
+      follow = setInterval(function () { if (++n > 12 || !box.classList.contains('on')) { clearInterval(follow); return; } fit(els, pick); }, 150);
+    }
+    function fit(els, pick) {
+      var r = rectOf(els);
+      if (r) r = { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(innerWidth, r.right), bottom: Math.min(innerHeight, r.bottom) };
+      if (r && (r.right - r.left < 4 || r.bottom - r.top < 2)) r = null;   // 画面の外なら穴をあけない
+      if (!pick) {
+        if (r) { dim.style.left = (r.left - 6) + 'px'; dim.style.top = (r.top - 6) + 'px'; dim.style.width = (r.right - r.left + 12) + 'px'; dim.style.height = (r.bottom - r.top + 12) + 'px'; dim.classList.remove('all'); }
+        else dim.classList.add('all');
+      }
+      place(pick ? null : r);
     }
     function next() { i++; draw(); }
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap) next(); } }, true);

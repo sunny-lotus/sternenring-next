@@ -34,11 +34,28 @@ test('男との戦い：魔法が使える → 強い攻撃を受けたら魔法
 
 test('押すボタンは内がわの金の光（斜めに切った札でも見える）', () => {
   assert.ok(html.includes('box-shadow:inset 0 0 0 3px #ffd27a,inset 0 0 24px rgba(255,210,122,.8) !important;animation:tutBub'));
-  assert.ok(html.includes('#tutBox button{display:none;pointer-events:auto;align-self:flex-end;flex:none;white-space:nowrap;'));
 });
 
-test('ブレイクまでのあいだは「あと少し！」のひとこと。吹き出しは技の説明の窓の下（2026-12-05 自動改善で見て直した）', () => {
+test('ブレイクまでのあいだは「あと少し！」のひとこと（暗くしない）。案内の間は技の説明の窓を出さない', () => {
   assert.ok(ui.includes("hint: 'あと少し！ 青いゲージが0になるまで、攻撃や崩し斬りを続けよう。'"));
-  assert.ok(ui.includes('box.querySelector(\'p\').textContent = hint ? s.hint : s.text;'));
-  assert.ok(html.includes('#tutBox{position:absolute;left:max(2vw,12px);top:max(34vh,200px);'));
+  assert.ok(ui.includes("box.querySelector('p').textContent = hint ? s.hint : s.text;"));
+  assert.ok(ui.includes("if (hint) { place(null); box.setAttribute('data-side', 'none'); return; }"));
+  assert.ok(html.includes('body:has(#tutBox.on) #tip{display:none !important}'));
+});
+
+// 2026-12-05 サニー「チュートリアルはその選択以外できないように」「注目してほしいところ以外を暗くして、その隣にライオンが指さして説明」「ライオンの鬣、全部見えるように」
+test('注目する所のほかは暗幕。押せるのはその札と「わかった」だけ', () => {
+  assert.ok(html.includes('#tutDim{position:fixed;z-index:9000;'));
+  assert.ok(html.includes('box-shadow:0 0 0 200vmax rgba(6,6,16,.66)'));
+  assert.ok(ui.includes("lock = Array.prototype.slice.call(document.querySelectorAll('#panel button, #battle .hdrow button')).filter(function (b) { return !b.disabled && !(s.hl && b.matches(s.hl)); });"));
+  assert.ok(ui.includes('function unlock() { if (lock) lock.forEach(function (e) { e.disabled = false; }); lock = null; }'));
+  assert.ok(ui.includes("var pick = st.mode === 'target';"), '狙いを選ぶ場面は閉じない');
+});
+
+test('ライオンは全身（たてがみが全部見える）で、注目する所のとなりから矢印でさす。動く敵は追いかける', () => {
+  assert.ok(ui.includes('<img src="../assets/ui/guide/lion_full.webp" alt="">'));
+  assert.ok(ui.includes('<i class="ar" aria-hidden="true"></i>'));
+  assert.ok(ui.includes("else if (r.left > W * .55) { x = r.left - bw - 14;"));
+  assert.ok(ui.includes('follow = setInterval(function () {'));
+  assert.ok(ui.includes("{ who: 'V', text: 'この世界では、魔法が使える！"), '魔法の説明はヴォルトの番に、魔法の札をさす');
 });
