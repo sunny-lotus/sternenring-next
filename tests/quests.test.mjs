@@ -31,6 +31,7 @@ test('メインの旗は、どれも地図のどこかで立てられる', () =>
   for (const f of readdirSync(new URL('../data/maps/', import.meta.url))) {
     const m = JSON.parse(readFileSync(new URL('../data/maps/' + f, import.meta.url), 'utf8'));
     for (const e of [...(m.events || []), ...(m.npcs || [])]) for (const p of e.pages || []) for (const [k, v] of Object.entries(p.set?.flags || {})) if (v === true) set.add(k);
+    for (const e of m.encounters || []) for (const [k, v] of Object.entries(e.win || {})) if (v === true) set.add(k); /* 見えている敵に勝って立つ旗（通せんぼの魔獣。2026-12-06） */
   }
   for (const s of Q.main.steps) assert.ok(set.has(s.flag), s.flag);
 });

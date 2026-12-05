@@ -81,7 +81,7 @@ test('謎が解けた後の手記の目当ては「オットーに知らせる�
   const { questList } = await import('../src/core/quests.js');
   const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
   const goal = (f) => questList(f, q, [], []).find((e) => e.kind === 'main').goal;
-  const f = {}; setStoryAt(f, 'cloth'); assert.equal(goal(f), '推理の手帳で考えて、オットーに知らせる');
+  const f = {}; setStoryAt(f, 'cloth'); assert.equal(goal(f), '地図に出来事を置いて、エルゼの行方を考える');
   setStoryAt(f, 'solved'); assert.equal(goal(f), 'オットーに知らせる');
   setStoryAt(f, 'chase'); assert.notEqual(goal(f), 'オットーに知らせる');
 });
@@ -96,7 +96,7 @@ test('どの物語の時でも、手記の目当てがその時に合う（「�
   const q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
   const main = (at) => { const f = {}; setStoryAt(f, at); return questList(f, q, [], []).find((e) => e.kind === 'main'); };
   assert.equal(main('ended').state, 'done');
-  assert.equal(main('chase').goal, '西門を出て、森の道で跡を追う');
+  assert.equal(main('chase').goal, '横丁を抜けて西門へ。門の外の森の道を追う');
   let last = -1; for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', 'chase', ...Object.keys(ERDE_POINTS), 'ended']) { const n = main(at).done.length; assert.ok(n >= last, at); last = n; }
 });
 

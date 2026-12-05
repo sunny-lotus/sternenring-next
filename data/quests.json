@@ -26,8 +26,9 @@
       {
         "flag": "story.norn.asked",
         "goal": "オットーの話を聞く",
-        "done": "エルゼが、届け物に出たきり戻っていないと聞いた。",
-        "status": "provisional"
+        "done": "エルゼが戻らず、荷を盗まれたルッツが駆けこんできた。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "mys.norn-elze.clue.tray",
@@ -36,49 +37,63 @@
           "story.norn.witness",
           "mys.norn-elze.clue.tray"
         ],
-        "goal": "話を聞き、拾った包みを確かめる",
-        "done": "二人の話を聞き、包みはエルゼが持ち出した物と分かった。",
-        "status": "provisional"
+        "goal": "近くの人に話を聞き、包みをオットーに見せる",
+        "done": "ルッツとヘルガの話を聞き、包みはエルゼの物と分かった。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.norn.chase",
-        "goal": "推理の手帳で考えて、オットーに知らせる",
-        "done": "エルゼは人質に。オットーに追跡を託された。",
+        "goal": "地図に出来事を置いて、エルゼの行方を考える",
+        "done": "エルゼは西門の外へ連れていかれたらしい。オットーに、連れて帰ると約束した。",
         "status": "provisional",
         "after": {
           "flag": "mys.norn-elze.solved",
           "goal": "オットーに知らせる"
-        }
+        },
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.erde.road",
-        "goal": "西門を出て、森の道で跡を追う",
-        "done": "村へ続く森の道に入った。",
-        "status": "provisional"
+        "goal": "横丁を抜けて西門へ。門の外の森の道を追う",
+        "done": "門番に男の行き先を聞き、森の道に入った。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.erde.trace",
-        "goal": "道を外れた跡を探す",
-        "done": "南の森へ続く、二人分の跡を見つけた。",
-        "status": "provisional"
+        "goal": "森の道で、足跡を探しながら進む",
+        "done": "南へ下りる小道に、足跡を見つけた。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.erde.deep",
-        "goal": "行く手の敵を退け、奥の森へ",
-        "done": "敵を退け、途切れ途切れの跡を追って奥の森へ入った。",
-        "status": "provisional"
+        "goal": "小道の先の、深い森へ",
+        "done": "木の深い森に入った。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
+      },
+      {
+        "flag": "story.erde.fought",
+        "goal": "道をふさぐ魔獣を退ける",
+        "done": "道をふさぐ魔獣を退けた。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.erde.caught",
-        "goal": "跡をたどって、森の奥へ",
-        "done": "森の奥で、エルゼを連れた男に追いついた。",
-        "status": "provisional"
+        "goal": "深い森の奥へ進む",
+        "done": "奥の空き地で、エルゼを連れた男に追いついた。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       },
       {
         "flag": "story.norn.ended",
         "goal": "エルゼを連れて、オットーの店へ帰る",
-        "done": "エルゼを連れて帰り、もう一度みんなで串焼きを食べた。",
-        "status": "provisional"
+        "done": "エルゼを連れて帰り、ルッツに荷を返した。",
+        "status": "provisional",
+        "goalNote": "2026-12-06 台本 v07 の流れに合わせて Claude が書きかえ（仮。シナリオ室に整えてもらう）"
       }
     ],
     "end": "第1章は、ここまで"

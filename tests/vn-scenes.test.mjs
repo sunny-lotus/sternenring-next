@@ -73,7 +73,7 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
   assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
   assert.ok(end('mystery.norn-elze.ending').set?.['story.norn.chase'], 'v07：連れて帰る約束（本のあと）で追跡が始まる');
   const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
-  const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、拾った包みを確かめる"'));
+  const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"近くの人に話を聞き、包みをオットーに見せる"'));
 });
 
 test('星獣の場面：まん中に星獣の絵（仮・戦いの絵をなめらかに大きく。サニー「仮で、ドットではなく」）。姿を消す行で消える', () => {
@@ -139,7 +139,7 @@ test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないもの
   const all = ['data/dialogue.json', 'data/mysteries.json', 'data/quests.json', 'data/books.json'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
   const left = all.split('\n').filter((l) => l.includes('盆'));
   assert.ok(left.length <= 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
-  for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', 'この二本線、うちの布だ。エルゼに持たせた包みだ', '拾った包みを確かめる', 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。', 'じゃあ、頼まれてた届け物、行ってくるね']) assert.ok(all.includes(k), k);
+  for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', 'この二本線、うちの布だ。エルゼに持たせた包みだ', 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。', 'じゃあ、頼まれてた届け物、行ってくるね']) assert.ok(all.includes(k), k);
 });
 
 test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」、saved は 5 の最後の退避の行で立つ。食事の終わりは4行、手記の文も', () => {
