@@ -144,3 +144,8 @@ test('はしの矢印は、上は地名・手帳、下は「調べる」に重�
   assert.equal(edgePoint(400, 80, 800, 600, { ...M, see: 40 }), null, '上の方でも画面に見えていれば矢印は出さない');
   assert.deepEqual(edgePoint(-300, 300, 800, 600, 40), edgePoint(-300, 300, 800, 600, { t: 40, r: 40, b: 40, l: 40 }), '数でも同じ');
 });
+
+test('右はしの矢印は、右下の丸いボタンの上に置く（2026-12-05）', () => {
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(m.includes("if (tops.length) e.y = Math.min(e.y, Math.min(...tops) - 30);"));
+});
