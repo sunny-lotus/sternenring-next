@@ -89,3 +89,11 @@ test('手記の「ほか○つ済み」は、指で押す画面で押せる所�
   const b = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(b.includes('@media (pointer:coarse){#questBox .qd li.qmore summary{padding:12px 16px 12px 0;margin:-12px 0}}'));
 });
+
+test('地図の「となりの地域へ」は字を大きく、押せる所を広く（2026-12-05）', () => {
+  const b = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
+  const u = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
+  assert.ok(b.includes('#mapBox .tm-gate,#mapBox .tm-gate-hit{cursor:pointer}#mapBox .tm-gate-hit:hover+.tm-gate{fill:#c26a12}'));
+  assert.ok(u.includes(`'" font-size="' + (g.region ? GF : 12) + '" fill="'`));
+  assert.ok(u.includes(`'<rect class="tm-gate-hit"`) && u.includes(`data-greg="' + g.region + '" aria-hidden="true"/>'`), '見えない四角も押すと地域の地図へ（タブ順には入れない）');
+});
