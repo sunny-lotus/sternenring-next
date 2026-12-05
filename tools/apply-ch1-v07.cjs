@@ -464,5 +464,11 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+// ---- 779-14　5 決戦：男にも立ち絵（2026-12-06 サニー「男の立ち絵がない」）。仮の絵 portrait.thief（tools/make-ch1-man-portrait.py）。台詞は変えない ----
+{
+  const L = D.lines['story.erde.5']?.lines;
+  if (L) L.forEach((l, i) => { if (l && typeof l === 'object' && l.who === '男' && l.actor !== 'thief') { L[i] = { ...l, actor: 'thief' }; changed++; } });
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

@@ -177,6 +177,7 @@ async function boot() {
   // 手帳・本の謎・本棚を開く／閉じるとき、メニューと同じ本の音（2026-11-30。音は今ある sfx.book.open・close）
   for (const id of ['notebook', 'bookpz', 'shelf']) { const el = $(id); let was = el.hidden; new MutationObserver(() => { if (el.hidden === was) return; was = el.hidden; sound.play(el.hidden ? 'sfx.book.close' : 'sfx.book.open'); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); }
   // 物語の時（確かめ用。2026-11-26 夜 サニー「違うタイミングでテストさせてよ」）：ノルン導入の旗を、その時までは立て、そのあとは下ろす。?story=alarm などでも
+  /** @type {any} */ (window).SR_TALK = (/** @type {string} */ key) => { if (!field.state.message) field.state.message = { event: 'dev', dialogue: key, notes: [] }; }; /* 確かめ用：会話をすぐ開く（開発者が場面の絵を見るため。記録は変えない） */
   /** @type {any} */ (window).SR_STORY_AT = () => storyNow(record.flags); // 開発者メニューの「物語の時」が、いまの所に印をつけるのに読む（読むだけ）
   const setStoryAt = (/** @type {string} */ at) => storyAt(record.flags, at); // その区切りより後の旗（謎を解いた等）も消す（2026-12-02。src/core/story-at.js）
   const dropStoryParam = () => { const u = new URL(location.href); if (u.searchParams.has('story')) { u.searchParams.delete('story'); history.replaceState(null, '', u); } }; // 一度だけ使う（読み直すたびに戻らないように。2026-11-26 夜 サニー「いつもこれ」）

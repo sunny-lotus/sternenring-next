@@ -7218,6 +7218,24 @@
       "source": "道具 tools/add-ch1-npc-portraits.py（0.75倍、ふつうの顔とちがう所を切り出し）",
       "sourceArt": "pixel/元絵/第1章ノベル_v03_ルッツ年齢/lutz_poseA_*.png（美術室 ART-LUTZ-PORTRAIT-AGE-20261205）",
       "sha256": "f9ccc4ca5c892d46626be6ff2efa4b160ca9daac88659ed54c04a37916a2ad1c"
+    },
+    {
+      "id": "portrait.thief",
+      "kind": "portrait",
+      "path": null,
+      "body": "assets/portraits/thief/body.png",
+      "size": [
+        768,
+        1152
+      ],
+      "faces": {},
+      "noFlip": true,
+      "status": "provisional",
+      "name": "男",
+      "note": "仮：戦闘の絵の元の水彩の全身。決戦用の立ち絵（ふだん・怒り）が届いたら差し替える",
+      "source": "道具 tools/make-ch1-man-portrait.py",
+      "sourceArt": "pixel/元絵/第1章_男の戦闘絵_v01/ch1_man_battle_source.png",
+      "sha256": "306251c4a8b8bafe53e2e99c458a4b8983620914f809fcf4b599089d2189c827"
     }
   ],
   "party": [
