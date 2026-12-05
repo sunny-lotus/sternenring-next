@@ -105,7 +105,8 @@ test('コントローラー・矢印キーでも遊べる：矢印で印を動�
 
 test('屋台のはじめの頁に、コントローラー・キーの案内（指の画面では出さない）', () => {
   const src = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
-  assert.ok(src.includes('<p class="kb-keys">←→ でむずかしさ・A（Enter）ではじめる・B（Esc）で閉じる</p>'));
+  assert.ok(src.includes("<p class=\"kb-keys\">←→ でむずかしさ・A（Enter）で${firstTime() ? 'ライオンと練習' : 'はじめる'}・B（Esc）で閉じる</p>"), 'はじめては「ライオンと練習」、2回目からは「はじめる」（2026-12-05）');
+  assert.ok(src.includes(`else if (scene === 'title' && firstTime()) { tut = true;`), 'はじめては Enter でも練習');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /body\.touch-ui #kushi \.kb-keys \{ display: none; \}/);
 });

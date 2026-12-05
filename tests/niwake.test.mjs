@@ -123,5 +123,6 @@ test('はじめの頁：いちばんの記録は、むずかしさのボタン�
 
 test('荷分けのはじめの頁のキーの案内：←→ はむずかしさ（はじめの頁で ←→ を押すとむずかしさが変わるので）', () => {
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
-  assert.ok(src.includes('<p class="nw-keys">←→ でむずかしさ・Enter ではじめる・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>'));
+  assert.ok(src.includes("<p class=\"nw-keys\">←→ でむずかしさ・Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>"), 'はじめては「ライオンと練習」（2026-12-05）');
+  assert.ok(src.includes("if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start();"), 'はじめては Enter でも練習');
 });
