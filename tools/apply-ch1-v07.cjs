@@ -466,7 +466,7 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
-// ---- 779-14　5 決戦：男にも立ち絵（2026-12-06 サニー「男の立ち絵がない」）。仮の絵 portrait.thief（tools/make-ch1-man-portrait.py）。台詞は変えない ----
+// ---- 779-14　5 決戦：男にも立ち絵（2026-12-06 サニー「男の立ち絵がない」）。portrait.thief（はじめ仮の絵、779-23 で美術室の立ち絵に。tools/add-ch1-clearing-vn.py）。台詞は変えない ----
 {
   const L = D.lines['story.erde.5']?.lines;
   if (L) L.forEach((l, i) => { if (l && typeof l === 'object' && l.who === '男' && l.actor !== 'thief') { L[i] = { ...l, actor: 'thief' }; changed++; } });
@@ -513,6 +513,14 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   addAct('story.erde.2', 0, { walk: ['down:2'] });                   // 04B 「こっちにも道がある」：足跡の小道へ2歩入る
   addAct('story.erde.4', 0, { walk: ['up:2', '=up'] });             // 04C 深い森の入口：2歩奥へ進んで見上げる
   addAct('story.erde.4e', 0, { walk: ['=up'] });                     // 04E 「止まって」：止まって奥（空き地）を向く
+}
+
+// ---- 779-23　5 決戦のノベルに美術室の絵（第1章_決戦VN_v01、tools/add-ch1-clearing-vn.py）：背景を空き地の夜に、騎士の言葉に立ち絵、男の強い言葉は怒りの顔。台詞は変えない ----
+{
+  const OLD = 'assets/backdrops/erde_night_v01.jpg', NEW = 'assets/backdrops/novel/bg_erde_clearing.webp';
+  for (const k of ['story.erde.5', 'story.erde.6b', 'story.erde.7']) (D.lines[k]?.lines || []).forEach((l, i, L) => { if (l && typeof l === 'object' && l.bg === OLD) { L[i] = { ...l, bg: NEW }; changed++; } });
+  (D.lines['story.erde.7']?.lines || []).forEach((l, i, L) => { if (l && typeof l === 'object' && l.who === '騎士' && l.actor !== 'knight') { L[i] = { ...l, actor: 'knight' }; changed++; } });
+  (D.lines['story.erde.5']?.lines || []).forEach((l, i, L) => { if (l && typeof l === 'object' && l.actor === 'thief' && /^(止まれ|どけっ)/.test(l.text) && l.face !== 'angry') { L[i] = { ...l, face: 'angry' }; changed++; } });
 }
 
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');

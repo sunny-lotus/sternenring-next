@@ -10038,7 +10038,7 @@
       "lines": [
         {
           "text": "男は木の幹の前で、エルゼの腕をつかんでいた。",
-          "bg": "assets/backdrops/erde_night_v01.jpg",
+          "bg": "assets/backdrops/novel/bg_erde_clearing.webp",
           "music": "hush"
         },
         "もう片方の手には縄がある。",
@@ -10059,7 +10059,8 @@
         {
           "who": "男",
           "text": "止まれ。それ以上、近づくな",
-          "actor": "thief"
+          "actor": "thief",
+          "face": "angry"
         },
         {
           "who": "エルゼ",
@@ -10095,7 +10096,8 @@
         {
           "who": "男",
           "text": "どけっ！",
-          "actor": "thief"
+          "actor": "thief",
+          "face": "angry"
         },
         "男が武器を振り上げる。ナハトはつかんでいた腕を放し、一歩引いて刀を抜いた。",
         {
@@ -10115,7 +10117,7 @@
       "lines": [
         {
           "text": "男は、まだ武器を構えている。",
-          "bg": "assets/backdrops/erde_night_v01.jpg",
+          "bg": "assets/backdrops/novel/bg_erde_clearing.webp",
           "music": "hush"
         },
         {
@@ -10134,7 +10136,7 @@
       "lines": [
         {
           "text": "ヴォルトは、男の足元に置かれていた荷袋を拾い上げた。",
-          "bg": "assets/backdrops/erde_night_v01.jpg",
+          "bg": "assets/backdrops/novel/bg_erde_clearing.webp",
           "music": "hush"
         },
         {
@@ -10179,7 +10181,8 @@
         "木々の間から、男を追っていた騎士二人が姿を現した。",
         {
           "who": "騎士",
-          "text": "戦いの音を聞いて来た。その娘は、無事か？"
+          "text": "戦いの音を聞いて来た。その娘は、無事か？",
+          "actor": "knight"
         },
         {
           "who": "ヴォルト",
@@ -10189,7 +10192,8 @@
         },
         {
           "who": "騎士",
-          "text": "ああ、こちらで引き受ける。助かった"
+          "text": "ああ、こちらで引き受ける。助かった",
+          "actor": "knight"
         },
         "騎士の一人が男のそばへ向かい、もう一人が三人に道を空けた。"
       ],
