@@ -62,7 +62,11 @@ function readMessage() {
   const raw = lines[key], ls = Array.isArray(raw) ? raw : Array.isArray(raw?.lines) ? raw.lines : raw ? [raw] : [];
   if (key === 'story.norn.8') sawEnd = true;
   log.push(`${field.state.mapId}｜${key}（${ls.length}行）${ls.some((l) => l.mini) ? '［' + ls.filter((l) => l.mini).map((l) => l.mini).join('・') + '］' : ''}`);
+  for (const l of ls) if (l && typeof l === 'object' && l.give && !(l.once && record.flags[l.once])) { applyEffects(record, { ...l.give, flags: l.once ? { [l.once]: true } : {} }); log.push('　ごほうび ' + JSON.stringify(l.give)); } /* 行のごほうび（一度だけ。main.js と同じ） */
   for (const l of ls) if (l && typeof l === 'object' && l.set) for (const [k, v] of Object.entries(l.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } /* 行の set も、遊ぶ時（main.js）と同じに立てる（2026-12-02：本を開く前の会話 3-book で包みが見つかる） */
+  /* 最後の行の go：町へもどらずに次の会話へ（main.js と同じ。ページの戦いはそのまま残る） */
+  const go = ls.at(-1)?.go; if (typeof go === 'string' && lines[go]) { field.state.message = { ...field.state.message, dialogue: go }; return; }
+  if (ls.at(-1)?.fight && field.state.message) field.state.message.fight = ls.at(-1).fight; /* 会話の行の物語の戦い（町の星獣。main.js と同じ） */
   field.closeMessage(); run(100);
   /* 会話の最後で推理本を開く（then: book:<本>）：地図の本（第1章 v07）は、話を全部聞き・包みを見せ・札を正しく置いて解いたことにして、after の会話へ（2026-12-06） */
   const th = ls.at(-1)?.then, b = typeof th === 'string' && th.startsWith('book:') ? books.find((x) => x.id === th.slice(5)) : null;
