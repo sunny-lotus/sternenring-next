@@ -451,5 +451,18 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   if (B2 !== B) { fs.writeFileSync(BP, B2); changed++; }
 }
 
+
+// ---- 779-10　話の途中の見出し（「――戻ってこない人――」など）を消す（2026-12-06 サニー「戻ってこない人もいらない」）。章の終わりの「――第1章・終――」は残す。見出しの行の背景・曲は次の行へ移す ----
+{
+  for (const [key, sc] of Object.entries(D.lines)) {
+    const L = sc && sc.lines; if (!Array.isArray(L) || !L.length) continue;
+    const first = L[0], t = typeof first === 'string' ? first : first && first.text;
+    if (!t || !/^――.+――$/.test(t) || /終/.test(t) || L.length < 2) continue;
+    const next = typeof L[1] === 'string' ? { text: L[1] } : { ...L[1] };
+    for (const k of ['bg', 'music']) if (first[k] && next[k] === undefined) next[k] = first[k];
+    L.splice(0, 2, next); changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

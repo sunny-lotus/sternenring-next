@@ -89,6 +89,15 @@ async function boot() {
     const flags = { ...record.flags, [k]: true }, next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); /* 旗を書いた直後に呼ばれるので、いま立つ旗も足して数える。どの順でもよい段（all）は「（2／3）」 */
     return next ? '手記：' + stepGoal(next, flags) : null;
   };
+  const notQuest = (/** @type {any} */ n) => !/^手記：/.test(String(n));
+  let questLogKey = '';
+  /** 手記の目当てを、左上に小さな記録の一行で出す（数秒で消える。2026-12-06） @param {string} text */
+  const questLog = (text) => {
+    let el = document.getElementById('quest-log'); if (!el) { el = document.createElement('div'); el.id = 'quest-log'; el.setAttribute('role', 'status'); document.body.append(el); }
+    el.innerHTML = '<img src="assets/ui/menu/quest_quill_main.webp" alt=""><span></span>'; /** @type {HTMLElement} */ (el.querySelector('span')).textContent = text.replace(/^手記：/, '');
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(/** @type {any} */ (questLog).t); /** @type {any} */ (questLog).t = setTimeout(() => el?.classList.remove('on'), 4200);
+  };
   /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }, steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); return next ? '手記：' + stepGoal(next, flags) : null; };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '前提を手帳に書きこんだ'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
@@ -560,7 +569,9 @@ async function boot() {
     if (img.getAttribute('src') !== f.file) img.src = f.file;
     img.hidden = false;
   };
+  let novelSettleT = 0;
   const openNovel = () => {
+    if (novel.hidden) { novel.classList.remove('settled'); clearTimeout(novelSettleT); novelSettleT = setTimeout(() => novel.classList.add('settled'), 320); } /* 出てくる動き（novel-in）は一度だけ。ゆれる演出のあとにやり直して一瞬消えていた（2026-12-06 サニー「星獣が登場する辺りから一瞬ビジュアルノベルの画面が消える」） */
     const order = field.state.actors.map((/** @type {any} */ a) => a.id);
     setFig('');
     const bg0 = msgLines.find((l) => l.bg)?.bg; vnOn = !!bg0; novel.classList.toggle('vn', vnOn); if (bg0) setVnBg(bg0);
@@ -577,7 +588,7 @@ async function boot() {
     vnSpk = ''; npcOn = ''; npcSeat.classList.add('empty'); npcSeat.classList.remove('enter', 'hop', 'jump'); novel.classList.remove('trio');
     novel.hidden = false; msgBox.classList.add('novel');
   };
-  const closeNovel = () => { npcOn = ''; npcSeat.classList.add('empty'); novel.classList.remove('trio'); setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
+  const closeNovel = () => { novel.classList.remove('settled'); npcOn = ''; npcSeat.classList.add('empty'); novel.classList.remove('trio'); setFig(''); novel.hidden = true; msgBox.classList.remove('novel'); vnOn = false; novel.classList.remove('vn', 'vn-field'); };
   const drawNovel = (/** @type {{actor?:string, face?:string, who?:string, act?:any[], bg?:string, fig?:string}|undefined} */ l) => {
     if (vnOn && l?.bg) setVnBg(l.bg);
     const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden; /* 絵を消す行に leave があれば、走り去る動きを見せてから消す */
@@ -634,7 +645,8 @@ async function boot() {
     if (sceneOn) drawNovel(l);
     if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
     else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
-    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (lineNotes[msgAt] || []).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
+    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (lineNotes[msgAt] || []).filter(notQuest).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.filter(notQuest).map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
+    { const q = [...(lineNotes[msgAt] || []), ...(last ? msgNotes : [])].find((n) => !notQuest(n)); if (q && questLogKey !== msgSerial + ':' + msgAt) { questLogKey = msgSerial + ':' + msgAt; questLog(last && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || String(q) : String(q)); } } /* 手記の目当ては会話の箱に入れず、画面の左上に小さく（2026-12-06 サニー「手記の表記はいらない入れるなら小さく別のログ的にみせるくらい」）。会話の記録（L）にも残る */
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
@@ -681,7 +693,8 @@ async function boot() {
       if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);
       if (String(e?.then || '').startsWith('book:')) { const id = String(e?.then).slice(5); setTimeout(() => bookPuzzle.open(id), 350); } } /* 物語の本（第1章の推理）を開く */
     const closedEv = field.state.message?.event || '', closedShop = /** @type {any} */ (field.state.message)?.shop || null;
-    field.closeMessage(); input.takeAction(); msgBox.hidden = true; closeNovel();
+    field.closeMessage(); input.takeAction(); msgBox.hidden = true;
+    if (field.state.battle && vnOn) { const ser = msgSerial; setTimeout(() => { if (msgSerial === ser && msgBox.hidden) closeNovel(); }, 1400); } else closeNovel(); /* 会話から物語の戦いへ：ノベルの絵は、エンカウントの演出が画面をおおうまで残す（前は一瞬町の画面がのぞいた。2026-12-06 サニー「星獣が登場する辺りから一瞬ビジュアルノベルの画面が消える」） */
     if (closedShop) setTimeout(() => openShop(closedShop), 120); /* 店の人と話し終えたら、店（持ち物のページで買う・作る）を開く */
     if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } /* 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） */
     chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）

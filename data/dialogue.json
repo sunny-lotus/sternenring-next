@@ -6842,10 +6842,6 @@
       "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（3 事件）",
       "lines": [
         {
-          "text": "――祭りの音が変わる――",
-          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
-        },
-        {
           "text": "通りの向こうで何かが割れ、悲鳴が上がった。",
           "faces": {
             "otto": "serious",
@@ -6943,7 +6939,8 @@
           "music": "hush",
           "fx": "quake",
           "hold": 1400,
-          "se": "sfx.story.crash"
+          "se": "sfx.story.crash",
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
           "who": "町の人",
@@ -7081,11 +7078,10 @@
       "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（3 CH1-03D）",
       "lines": [
         {
-          "text": "――戻ってこない人――",
+          "text": "店先へ戻ると、オットーが通りの向こうを何度も見ていた。",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp",
           "music": "hush"
         },
-        "店先へ戻ると、オットーが通りの向こうを何度も見ていた。",
         {
           "who": "オットー",
           "actor": "otto",
