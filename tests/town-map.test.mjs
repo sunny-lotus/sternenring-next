@@ -56,7 +56,7 @@ test('いま立っている所：外では主人公の位置、建物の中で�
 test('エルデ森林の区画が並ぶ（分かれ道がまん中、村は西、ノルン寄りは東、森の奥は南。村の南に A3〜A5：2026-12-05 サニーのマップ案）。東の門はノルンの西の通りへ（2026-11-30 サニー「他の場所もお願い」）', () => {
   const L = townLayout(d.maps, { center: 'erde-forest-fork', prefix: 'erde-' });
   const at = Object.fromEntries(L.cells.map((c) => [c.id, [c.x, c.y]]));
-  assert.deepEqual(at, { 'erde-forest-fork': [0, 0], 'erde-forest-east': [1, 0], 'erde-village': [-1, 0], 'erde-b3': [0, 1], 'erde-deep': [0, 2], 'erde-a3': [-1, 1], 'erde-a4': [-1, 2], 'erde-a5': [-1, 3], 'erde-a1': [-1, -1], 'erde-b1': [0, -1], 'erde-c1': [1, -1], 'erde-b5': [0, 3], 'erde-c5': [1, 3], 'erde-c4': [1, 2] });
+  assert.deepEqual(at, { 'erde-forest-fork': [0, 0], 'erde-forest-east': [1, 0], 'erde-village': [-1, 0], 'erde-b3': [0, 1], 'erde-deep': [0, 2], 'erde-a3': [-1, 1], 'erde-a4': [-1, 2], 'erde-a5': [-1, 3], 'erde-a1': [-1, -1], 'erde-b1': [0, -1], 'erde-c1': [1, -1], 'erde-b5': [0, 3], 'erde-c5': [1, 3], 'erde-c4': [1, 2], 'erde-c3': [1, 1] });
   assert.ok(L.gates.some((g) => g.from === 'erde-forest-east' && g.side === 'E' && g.to === 'norn-west-street'));
   assert.equal(L.cells.find((c) => c.id === 'erde-forest-fork').title, '分かれ道'); /* 地方の名前は、区画の名前から外す */
 });

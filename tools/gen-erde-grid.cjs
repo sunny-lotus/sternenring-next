@@ -30,6 +30,8 @@ const CELLS = {
   'erde-b5': { title: 'エルデ森林・南の小道', seed: 1701, links: { n: { map: 'erde-deep', exit: 'south', arrive: { x: 17, y: 27, dir: 'up' } }, w: 'erde-a5', e: 'erde-c5' }, treasures: [[33, 4, 'fo-se']] },
   'erde-c5': { title: 'エルデ森林・南東のはし', seed: 1801, links: { w: 'erde-b5' }, treasures: [[10, 5, 'fo-ne']] },
   // C4：魔女の家の東（東は草原へ。草原はまだ）
+  // C3：西門の手前。1章ブックヌック（ダンジョン）の入口がある（サニー「1章ブックヌックってところがダンジョンになっていて、ボスがそこにいる」12/5）
+  'erde-c3': { title: 'エルデ森林・西門の手前', seed: 1351, links: { n: { map: 'erde-forest-east', exit: 'south', arrive: { x: 24, y: 18, dir: 'up' } } }, treasures: [[6, 15, 'fo-se']], gate: { x: 28.5, door: 30, to: 'erde-bn1' } },
   'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
 };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
@@ -55,6 +57,14 @@ function build(id, C) {
     const to = typeof C.links[side] === 'string' ? { map: C.links[side], exit: NAME[OPP[side]], arrive: ARRIVE[OPP[side]] } : { ...C.links[side], arrive: C.links[side].arrive };
     for (let k = 0; k < 3; k++) { const [i, j] = side === 'w' || side === 'e' ? [x, y + k] : [x + k, y]; g[j][i] = 'D'; }
     exits.push({ id: { n: 'north', s: 'south', w: 'west', e: 'east' }[side], x, y, span: 3, dir: DOOR[side][2], effect: DOOR[side][3], to });
+  }
+  if (C.gate) { // ダンジョンの門（森の試しの区画と同じ古い門の絵。門の暗がりに中の眺め）。門の前まで道
+    const G = C.gate, d = G.door;
+    road([[cx, cy], [d, cy], [d, 4]]);
+    for (let y = 1; y <= 3; y++) for (let x = d - 2; x <= d + 1; x++) g[y][x] = '#';
+    g[3][d] = 'D';
+    back.push({ asset: 'placeholder:dungeon-gate', x: G.x, y: 1, w: 4, h: 3, standH: 5, zOffset: 0.1, doorExit: 'bn-gate', peek: 'assets/interiors/test-dungeon/peek.webp', peekAspect: 1.6, peekPose: { rel: [0.006, 2.824, 8.144], q: [-0.0872, 0, 0, 0.9962], fov: 75, aspect: 1.6 }, note: '1章ブックヌックの入口（絵は森の試しの区画の古い門を借りている。専用の絵は美術室へ）' });
+    exits.push({ id: 'bn-gate', x: d, y: 3, dir: 'up', effect: 'nook-in', to: { map: G.to, exit: 'front-gate', arrive: { x: 12, y: 32, dir: 'up' } } });
   }
   for (const [x, y, kind] of C.treasures || []) { const eid = `sparkle-${id}-${x}-${y}`, flag = `sparkle.${id}.${x}-${y}`; events.push({ id: eid, x, y, trigger: 'examine', sparkle: { flag }, status: 'provisional', pages: [{ when: { flags: { [flag]: true } }, dialogue: 'sparkle.empty' }, { dialogue: `sparkle.${kind}`, set: { flags: { [flag]: true } }, give: TREASURE[kind] }] }); treasureAt.push([x, y]); }
   // 落とし物へは、道から木のない細い小道（けもの道）を残す。L字にまん中の道へ（木でかこまれて届かない、をなくす）
@@ -83,7 +93,7 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths, orbs: ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: { camera: CAM, floor: 'soil', townArt: C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'dungeon-gate': 'gate_old.webp' } } : FOREST_ART, paths, orbs: ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE,
   });
 }
@@ -130,6 +140,23 @@ function door(m, id, side, at, to) {
   carve(m, [[9, 13], [32, 13]]); door(m, 'east', 'e', 12, { map: 'erde-c4', exit: 'west', arrive: ARRIVE.w });
   write(m);
 }
+{ // ノルン寄り（C2）：南の出口から西門の手前（C3）へ
+  const m = read('erde-forest-east');
+  carve(m, [[23, 7], [24, 12], [24, 18]]); door(m, 'south', 's', 23, { map: 'erde-c3', exit: 'north', arrive: ARRIVE.n });
+  write(m);
+}
+{ // 1章ブックヌック（ダンジョン）：森の試しのダンジョン（test-dungeon）の形と見た目を借りる。レバーの仕掛け・番人・祭壇は外し、奥の部屋で男に追いつく
+  const t = read('test-dungeon'), id = 'erde-bn1';
+  const m = JSON.parse(JSON.stringify(t));
+  Object.assign(m, { id, title: '1章ブックヌック', provenance: '2026-12-05 サニーのマップ案「1章ブックヌック（ダンジョン）、ボスはそこにいる」。形と見た目は test-dungeon（森の試しのダンジョン）から tools/gen-erde-grid.cjs で写した仮。' });
+  delete m.gates; delete m.encounters;
+  m.exits = [{ ...t.exits[0], to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 4, dir: 'down' } } }];
+  m.events = t.events.filter((e) => e.id.startsWith('sparkle-')).map((e) => { const c = JSON.parse(JSON.stringify(e).replaceAll('sparkle-du-', 'sparkle-bn1-')); const old = e.sparkle.flag, nf = old.replace('sparkle.du-', 'sparkle.erde-bn1.'); c.sparkle.flag = nf; for (const p of c.pages) { if (p.when?.flags?.[old] !== undefined) p.when.flags = { [nf]: p.when.flags[old] }; if (p.set?.flags?.[old] !== undefined) p.set.flags = { [nf]: p.set.flags[old] }; } return c; }); // 落とし物の旗は、試しのダンジョンと分ける（言葉はそのまま）
+  // 男に追いつく所（今まで森の奥の北の木立）：まん中の広い部屋を横切る所。物語の旗・会話・戦いはそのまま
+  let ev = null; for (const src of ['erde-deep', id]) { try { const s2 = read(src); const k = s2.events.findIndex((e) => e.id === 'story-erde-catch'); if (k >= 0) { ev = s2.events[k]; if (src !== id) { s2.events.splice(k, 1); write(s2); } break; } } catch (e) {} }
+  if (ev) m.events.push({ ...ev, x: 12, y: 9, rx: 7, ry: 0, note: '第1章 v02「5 追いつく」と決戦。2026-12-05 マップ組み直しで森の奥から1章ブックヌックの奥へ（tools/gen-erde-grid.cjs）' });
+  write(m);
+}
 // a3 の北の出入口が着く所：村の南の出入口のすぐ内がわ
 { const m = read('erde-a3'); m.exits.find((e) => e.id === 'north').to.arrive = { x: 18, y: 18, dir: 'up' }; write(m); }
 
@@ -137,7 +164,7 @@ function door(m, id, side, at, to) {
 {
   const wp = path.join(__dirname, '..', 'data', 'world.json'), ap = path.join(__dirname, '..', 'data', 'audio.json');
   const wtxt = fs.readFileSync(wp, 'utf8'), atxt = fs.readFileSync(ap, 'utf8');
-  const ids = Object.keys(CELLS);
+  const ids = [...Object.keys(CELLS), 'erde-bn1'];
   // どちらも「"erde-forest-east"」の行のあとに足す（JSON の並びと書き方をそのまま残すため、文字で足す）
   let w = wtxt; for (const id of ids.slice().reverse()) if (!w.includes(`"${id}"`)) w = w.replace(/(\n(\s*)"erde-forest-east",)/, `$1\n$2"${id}",`);
   let a = atxt; for (const id of ids.slice().reverse()) if (!a.includes(`"${id}":`)) a = a.replace(/(\n(\s*)"erde-forest-east": "([^"]+)",)/, `$1\n$2"${id}": "$3",`);

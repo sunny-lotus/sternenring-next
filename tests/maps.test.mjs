@@ -79,7 +79,7 @@ test('隣のマップへの出入口の前に、町の人も歩く人もいな�
 
 test('ノルンの新しい骨格と森・村・魔女の家（2026-11-25 STORY-NORN-MAP）：どの地図も、出入口から出入口へ歩いて行け、着く所は通れる。東門→商店通り→広場→北門、広場→銀鹿亭の通り・西門、森→村、分かれ道→魔女の家がつながる', async () => {
   const { mapQuery } = await import('../src/core/map.js');
-  const NEW = ['norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se', 'erde-a1', 'erde-b1', 'erde-c1', 'erde-b3', 'erde-a3', 'erde-a4', 'erde-a5', 'erde-b5', 'erde-c5', 'erde-c4'];
+  const NEW = ['norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se', 'erde-a1', 'erde-b1', 'erde-c1', 'erde-b3', 'erde-a3', 'erde-a4', 'erde-a5', 'erde-b5', 'erde-c5', 'erde-c4', 'erde-c3', 'erde-bn1'];
   const IN = { left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] };
   for (const id of NEW) {
     const m = d.maps[id], q = mapQuery(m, d.collision);
