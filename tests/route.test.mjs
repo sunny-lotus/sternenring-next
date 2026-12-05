@@ -79,3 +79,8 @@ test('メニュー（battle/）：ページの見出しの動きも、設定「�
   assert.ok(h.includes('body.field-page.calm-motion #title .mpage.pg-headin .mhead h2,body.field-page.calm-motion #title .mpage.pg-headin .mbody::after{animation:none}'));
   assert.ok(!h.includes('body.calm-motion #fxLayer'));
 });
+
+test('屋台の手伝い：低い画面（スマホ横）でもお客さんの顔を 60px に（46px だと顔が小さかった。2026-12-05）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('@media (max-height: 420px) { #yatai .yt-page { padding: 6px 10px; gap: 4px; } #yatai .yt-face { width: 60px; height: 60px; }'));
+});
