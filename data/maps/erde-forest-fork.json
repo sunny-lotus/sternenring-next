@@ -215,7 +215,7 @@
           },
           "fight": {
             "id": "erde-tutorial",
-            "battle": "normal",
+            "battle": "ch1normal",
             "win": {
               "story.erde.fought": true
             }
@@ -232,7 +232,7 @@
           "dialogue": "story.erde.2b",
           "fight": {
             "id": "erde-tutorial",
-            "battle": "normal",
+            "battle": "ch1normal",
             "win": {
               "story.erde.fought": true
             }
@@ -1955,8 +1955,8 @@
     "rate": 0.08,
     "minSteps": 8,
     "battles": [
-      "normal",
-      "swarm"
+      "ch1normal",
+      "ch1swarm"
     ],
     "note": "エルデ森林：道（roads）の外だけ。8歩をこえたら1歩ごとに8%（2026-11-26 サニー「エンカウントりつは戻していいや　道はエンカウントしないから」で元の率に。2026-11-26 サニー「道を外れるとモンスターをランダムエンカウントするということの駆け引き」）"
   }

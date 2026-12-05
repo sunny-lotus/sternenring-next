@@ -489,6 +489,13 @@ SR.encounters = {
   twins: { era: 3, name: '双子の大獣', note: 'ボス級が2体。溜めの時期がずれる（緊張感ありはHP2.5倍の各15000）', engine: '集団', config: {}, party: ['twin', 'twin'], bgm: 'boss' },
   random: { name: 'おまかせ（ランダム）', note: '毎回ちがう相手と戦う', random: true },
 };
+/* 第1章（エルデ森林）の戦い（2026-12-05 サニー「そもそも第１章はチュートリアルだから、回復しなくても楽勝にしてほしい」）。
+   見た目・名前・決まりは通常戦・子獣の群れと同じで、敵の攻撃だけを弱くする（他の章・コロシアムの通常戦は変えない）。tools/sim-battle.mjs で確かめた数は tests/ch1-easy.test.mjs */
+(function () {
+  var E = SR.encounters;
+  E.ch1normal = Object.assign({}, E.normal, { note: '第1章のチュートリアル用。通常戦の敵の攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', config: Object.assign({}, E.normal.config, { atk: 0.35 }) });
+  E.ch1swarm = Object.assign({}, E.swarm, { note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
+})();
 
 // コマンドの分類：light=基本攻撃 / basic=ブレイブ攻撃 / スキル（攻撃・守り・回復補助）/ defend=防御
 SR.category = function (id) {

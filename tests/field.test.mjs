@@ -660,7 +660,7 @@ test('第1章 v02「4 探索」（2026-12-01）：西門の先の道を歩くと
   tap(field, input, 'left'); tap(field, input, 'right'); assert.equal(said(), null, '一度見たら、もう始まらない');
   assert.ok(field.dev.warpTo('erde-forest-fork', 16, 22, 'down')); run(field, input, 1200);
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2');
-  assert.equal(field.state.battle?.battle, 'normal'); /* 言葉を閉じると、今ある通常戦 */
+  assert.equal(field.state.battle?.battle, 'ch1normal'); /* 言葉を閉じると、今ある通常戦（第1章用の弱い攻撃。2026-12-05） */
   field.endBattle('escape'); assert.notEqual(record.flags['story.erde.fought'], true);
   tap(field, input, 'up'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2b'); /* 逃げると、もう一度踏めばまた戦い */
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true);
