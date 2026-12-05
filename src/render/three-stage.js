@@ -1490,7 +1490,7 @@ export function createThreeStage(canvasEl, assets) {
     const mat = (map, rough = 0.95) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
     const plane = (w, h, m, pos, rot) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(...pos); p.rotation.set(...rot); p.receiveShadow = true; root.add(p); return p; };
     // 箱の内側：床・左右の壁・奥の壁・天井
-    { const fm = mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
+    { const fm = forest && map.stage?.floor === 'soil' ? mat(texOf(mapCanvas(map, 32))) /* 森の箱：外の森と同じ土の床に、正しい道の小道の絵（道が見えなかった。2026-12-06 サニー「ブックヌック見づらい」） */ : mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
     plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6)), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
     const rightWall = plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
@@ -1621,7 +1621,7 @@ export function createThreeStage(canvasEl, assets) {
     // 本棚の前を照らす部屋のやわらかい灯り（入る・出るとき、遠くから本棚が見える）と、箱の中のうすい月明かり
     const NIGHT_HOME = home && !DAY ? 0.6 : 1; // 民家の夜は前からの光を6割に（2026-12-03：窓の外は夜なのに昼と同じ明るさだった。消さずに弱める）
     const room = new THREE.SpotLight(0xffd9a8, 60 * S * S * NIGHT_HOME, 40 * S, 0.55, 0.7, 1.6); room.position.set(W / 2 - 2 * S, 9 * S, H + 10 * S); room.target.position.set(W / 2, HT / 2, H); root.add(room, room.target);
-    root.add(dungeon ? new THREE.AmbientLight(0x4a5478, 0.5) : forest ? new THREE.AmbientLight(0x7aa894, 0.6) /* 森の箱：青緑の明るさ（暖かい色だと木がセピアに見えた。2026-12-06） */ : home ? new THREE.AmbientLight(0xfff2e2, DAY ? 0.7 : 0.42) : new THREE.AmbientLight(0x5a4030, 0.3)); // 建物の中は暖かく暗めに
+    root.add(dungeon ? new THREE.AmbientLight(0x4a5478, 0.5) : forest ? new THREE.AmbientLight(0x7aa894, 0.8) /* 森の箱：青緑の明るさ（暖かい色だと木がセピアに見えた。2026-12-06） */ : home ? new THREE.AmbientLight(0xfff2e2, DAY ? 0.7 : 0.42) : new THREE.AmbientLight(0x5a4030, 0.3)); // 建物の中は暖かく暗めに
     { const shelfL = new THREE.PointLight(0xffc890, 30 * S * NIGHT_HOME, 14 * S, 1.4); shelfL.position.set(W / 2, HT * 0.55, H + 3 * S); root.add(shelfL); } // 額縁と本棚を前から照らす（2026-11-22 作者「客室もブックヌックぽく」：本棚が暗くて見えなかった）
     if (map.heights || map.stage?.look === 'home') buildLevels(W, H); // 2026-11-29 家・店の部屋も（高さが無くても、左・右・奥の壁の扉を描く）
     // 仮の客（地図の stage.npcs）：sit＝卓の奥の椅子に座る（下半身は卓の天板にかくれるよう、座面の高さまで沈める）、stand＝立つ。
