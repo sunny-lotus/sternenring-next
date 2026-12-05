@@ -1,3 +1,4 @@
+// 注意（2026-12-06）：この道具は今の data/maps をそのまま作り直せない。あとから別の道具・手で直した所が多く、単独で流すと家族の部屋（-fam）が消え、流しなおしの順（add-family-rooms → add-town-props → add-wall-lamps → apply-npc-identity → add-ground-decals → gen-erde-grid → gen-norn-alleys → build-maps-all）でも 150 枚ほど変わる。町の地図を直すときは、この道具を流さず、tools/gen-erde-grid.cjs の「今ある地図の直し」に足す。
 // ノルンの町の新しい骨格と、エルデ森林・小さな村・魔女の家への道（2026-11-25 STORY-NORN-MAP-20261125 revision 2）。
 // 作者「じゃあ、さっきの絵の地図に加えて今話したことをもとにクロードにつくってもらおうか」（世界観・シナリオ室「Claude引渡し_ノルンとエルデ森林の地図制作_v01.md」、
 // 参考図 ノルン_全体配置案_v01.png、ノルン全体の文字地図_v01.md、決定記録、エルデ森林と魔女の家_地理記録）。歩いて位置関係を確かめるための内部試作（status provisional）。
@@ -434,7 +435,8 @@ function district(id, title, seed, opt) {
 // ---------- 銀鹿亭前の通りの東の出入口を、新しい広場の左下へつなぎかえる ----------
 {
   const m = read('norn-inn-street'), e = m.exits.find((x) => x.id === 'east-street');
-  e.to = { map: 'norn-square', exit: 'inn-street', arrive: { x: 1, y: 24, dir: 'right' } };
+  // 2026-12-06 サニー「銀鹿亭の右側は南門前」：広場の左下ではなく、南の通りの西（inn-main）へ。南の通りの inn-main は tools/gen-erde-grid.cjs が作るので、ここでは行き先だけ書き、下の出入口の検証では見送る（laterLink。gen-erde-grid.cjs が出入口ごと書きなおすと消える）
+  e.to = { map: 'norn-south-street', exit: 'inn-main', arrive: { x: 1, y: 6, dir: 'right' } }; e.laterLink = true;
   e.note = '2026-11-25 STORY-NORN-MAP：新しい中央広場の左下（広場の西南）へ。前の広場（norn-plaza）は見比べ用に残した';
   write(m);
 }
@@ -721,7 +723,7 @@ function district(id, title, seed, opt) {
   const IN = { left: [1, 0, 'right'], right: [-1, 0, 'left'], up: [0, 1, 'down'], down: [0, -1, 'up'] };
   for (const id of ids) for (const e of maps[id].exits) {
     if (id === 'norn-inn-street' && !['east-street', 'north'].includes(e.id)) continue;
-    const t = maps[e.to.map]; if (!t) continue; const b = t.exits.find((x) => x.id === e.to.exit); if (!b) throw new Error(`${id}.${e.id} の行き先 ${e.to.map}.${e.to.exit} が無い`);
+    if (e.laterLink) continue; const t = maps[e.to.map]; if (!t) continue; const b = t.exits.find((x) => x.id === e.to.exit); if (!b) throw new Error(`${id}.${e.id} の行き先 ${e.to.map}.${e.to.exit} が無い`);
     if (b.to.map !== id || b.to.exit !== e.id) throw new Error(`${id}.${e.id} と ${e.to.map}.${b.id} が双方向でない`);
     const [dx, dy, d] = IN[b.dir]; e.to.arrive = { x: b.x + dx, y: b.y + dy, dir: d };
   }
