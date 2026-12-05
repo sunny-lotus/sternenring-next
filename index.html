@@ -555,6 +555,7 @@
   #menu-btn:active { background: rgba(201,162,94,.55); }
   @media (pointer: coarse), (max-width: 820px) { #menu-btn { display: block; } }
   body.cover #menu-btn, #msg:not([hidden]) ~ #menu-btn { opacity: 0; pointer-events: none; }
+  body.cover #status-toggle { visibility: hidden; } /* 表紙のあいだは右上の「メニュー」も出さない（まだ本をひらく前で、押しても読む物がない。スマホの丸ボタンと同じ。2026-12-05 自動改善） */
   /* 設定の統一（2026-11-22）：右上はメニューだけ。音・曲・表示・内装はメニューの「設定」へ。カメラは、調整のパネルが開いているあいだだけ「カメラ：閉じる」を出す */
   #sound-toggle, #bgm-toggle, #room-toggle, #render-toggle { display: none !important; }
   #cam-toggle:not([aria-pressed="true"]) { display: none !important; }
