@@ -2213,7 +2213,7 @@
       var vis = s && show() && (!s.who || (u && u.id === s.who)) && (!s.wait || s.wait() || hint);
       if (!box) {
         box = document.createElement('div'); box.id = 'tutBox';
-        box.innerHTML = '<img src="../assets/ui/guide/lion_full.webp" alt=""><div class="tw"><p></p><button type="button" class="btn" data-nav data-act="tutOk">わかった</button></div><i class="ar" aria-hidden="true"></i>';
+        box.innerHTML = '<img src="../assets/ui/guide/lion_full.webp" alt=""><div class="tw"><p></p><div class="tf"><span class="pips" aria-hidden="true"></span><button type="button" class="btn" data-nav data-act="tutOk">わかった</button></div></div><i class="ar" aria-hidden="true"></i>';
         dim = document.createElement('div'); dim.id = 'tutDim';
         $('battle').appendChild(dim); $('battle').appendChild(box);
       }
@@ -2221,6 +2221,8 @@
       if (!vis) return;
       box.querySelector('p').innerHTML = fmt(hint ? s.hint : s.text);
       box.classList.toggle('tap', !!s.tap && !hint);
+      /* いま何番目か（2026-12-05 自動改善。案763：ほかのゲームの案内でよくある「手順の点」。済んだ点は金、いまの点は大きく光る） */
+      box.querySelector('.pips').innerHTML = S.length > 1 ? S.map(function (_, k) { return '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>'; }).join('') : '';
       if (hint) { place(null); box.setAttribute('data-side', 'none'); return; }
       var sel = s.hl || s.pt, els = sel ? Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (e) { return e.offsetParent; }) : [];
       els.forEach(function (e) { e.classList.add('tut-hl'); });
