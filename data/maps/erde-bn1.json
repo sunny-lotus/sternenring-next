@@ -177,7 +177,7 @@
             "after": "story.erde.7",
             "goto": {
               "map": "norn-inn-street",
-              "x": 10,
+              "x": 25,
               "y": 11,
               "dir": "left",
               "dialogue": "story.norn.8"
@@ -202,7 +202,7 @@
             "after": "story.erde.7",
             "goto": {
               "map": "norn-inn-street",
-              "x": 10,
+              "x": 25,
               "y": 11,
               "dir": "left",
               "dialogue": "story.norn.8"

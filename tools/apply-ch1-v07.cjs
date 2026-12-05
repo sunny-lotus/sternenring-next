@@ -432,5 +432,24 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   Object.assign(M.npcs.find((n) => n.id === 'story-man'), { x: 20, y: 4, dir: 'left', showWhen: SW });
   if (JSON.stringify(M.npcs) !== before) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
 }
+
+// ---- 779-7　オットーの屋台を通りのまん中へ、はじまりは屋台の前（2026-12-06 サニー「オットーの位置もう少しエリア中央に」「銀鹿亭の前が始まりじゃなくて、オットーの屋台」） ----
+// 屋台の絵（6,11）と花屋（21,11）を入れかえる（どちらも3×2で、通れないマスの形は同じ）。オットーは屋台の右（24,11）、手伝いのエルゼは左（20,12）。
+// はじまりの場所は spawns.stall（屋台の前 22,13 上向き）。前に (22,13) にいた町の人と、カメラの前に来る子どもはずらす。森から戻る所（goto）もオットーの横へ
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'norn-inn-street.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8')), before = JSON.stringify(M);
+  for (const l of M.stage.layers) for (const it of l.items) { if (it.asset === 'placeholder:stall' && it.x === 6 && it.y === 11) it.x = 21; else if (it.asset === 'placeholder:flower-stall' && it.x === 21 && it.y === 11) it.x = 6; }
+  const at = (id, x, y, dir) => { const n = M.npcs.find((q) => q.id === id); if (n) Object.assign(n, { x, y, dir }); };
+  at('story-otto', 24, 11, 'left'); at('story-helper', 20, 12, 'right'); at('life-st-woman', 28, 13, 'up'); at('life-st-child', 16, 13, 'up');
+  const o = M.npcs.find((q) => q.id === 'story-otto'); if (o && o.note) o.note = o.note.replace('屋台（6,11）', '屋台（21,11。2026-12-06 通りのまん中へ）');
+  M.spawns.stall = { x: 22, y: 13, dir: 'up' };
+  if (JSON.stringify(M) !== before) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+  const WP = path.join(__dirname, '..', 'data', 'world.json'), W = JSON.parse(fs.readFileSync(WP, 'utf8'));
+  if (W.start.spawn !== 'stall') { W.start.spawn = 'stall'; fs.writeFileSync(WP, JSON.stringify(W, null, 2) + '\n'); changed++; }
+  const BP = path.join(__dirname, '..', 'data', 'maps', 'erde-bn1.json'), B = fs.readFileSync(BP, 'utf8');
+  const B2 = B.replace(/("goto": \{\s*"map": "norn-inn-street",\s*"x": )10(,\s*"y": )11/, '$125$211');
+  if (B2 !== B) { fs.writeFileSync(BP, B2); changed++; }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

@@ -23,14 +23,15 @@ function walkTo(field, input, d, tx, ty) {
 
 // 2026-11-22 景観案で、始まりと宿の入口を見開き「銀鹿亭前の通り」(norn-inn-street) へ移した。歩きの基本の確かめは広い広場で行う
 const PLAZA = { map: 'norn-plaza', spawn: 'default' };
+const INN = { map: 'norn-inn-street', spawn: 'default' }; // 銀鹿亭前（20,6）。2026-12-06 はじまりはオットーの屋台の前になったので、宿の入口を試すテストはここから
 const STREET_TO_DOOR = [['up', 2]]; // (20,6)→(20,5)→宿の入口(20,4)（2026-12-05 銀鹿亭を通りのまん中へ）
 const walk = (f, i, route) => { for (const [dir, n] of route) tap(f, i, dir, n); };
 
-test('開始位置：銀鹿亭前の通り(20,6)で下向き（宿から出て通りへ向かう）、ヴォルトは後ろ(8,5)', () => {
+test('開始位置：オットーの屋台の前(22,13)で上向き（2026-12-06 サニー「銀鹿亭の前が始まりじゃなくて、オットーの屋台」）、ヴォルトは後ろ', () => {
   const { field } = makeField();
   assert.equal(field.state.mapId, 'norn-inn-street');
-  assert.deepEqual(pos(field), { x: 20, y: 6, dir: 'down' });
-  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y], [20, 5]);
+  assert.deepEqual(pos(field), { x: 22, y: 13, dir: 'up' });
+  assert.deepEqual([field.state.actors[1].x, field.state.actors[1].y], [22, 14]);
 });
 
 test('1歩＝1マス、歩く途中は補間される', () => {
@@ -118,7 +119,7 @@ test('ヴォルトは足あと列をたどる（プレイヤーの1歩前の位�
 });
 
 test('並び直し：広場に下向きで着くと、後ろ(5,5)は扉なので横(6,6)', () => {
-  const { d } = makeField();
+  const { d } = makeField(INN);
   const q = mapQuery(d.maps['norn-plaza'], d.collision);
   assert.deepEqual(placeFollower(q, { x: 5, y: 6, dir: 'down' }), { x: 6, y: 6 });
   const q2 = mapQuery(d.maps['silver-deer-1f'], d.collision);
@@ -129,7 +130,7 @@ test('並び直し：広場に下向きで着くと、後ろ(5,5)は扉なので
 });
 
 test('銀鹿亭前の通り → 銀鹿亭一階：宿の入口で転送、上向きで(10,11)、ヴォルトは外と同じ並びで真後ろ(10,12)（2026-11-23 作者「同じ並び、同じ向きでそのまま」「主人公も奥へ進む」）', () => {
-  const { field, input } = makeField();
+  const { field, input } = makeField(INN);
   walk(field, input, STREET_TO_DOOR);
   assert.equal(field.state.mapId, 'silver-deer-1f');
   assert.deepEqual(pos(field), { x: 13, y: 13, dir: 'up' });
@@ -156,7 +157,7 @@ test('往復ループしない：扉へ向かうキーを押し続けても転�
 });
 
 test('往復ループしない：転送直後の暗転中の連打は捨てる', () => {
-  const { field, input, d } = makeField();
+  const { field, input, d } = makeField(INN);
   walk(field, input, [['up', 1]]);
   input.press('up'); input.release('up');
   run(field, input, 170 + (d.world.effects?.['nook-in']?.leaveMs ?? 0) + 20); // 扉に着いて、入る演出の「離れる」時間のあと転送
@@ -168,7 +169,7 @@ test('往復ループしない：転送直後の暗転中の連打は捨てる',
 });
 
 test('2往復：銀鹿亭前 → 一階 → 銀鹿亭前 → 一階 → 銀鹿亭前', () => {
-  const { field, input } = makeField();
+  const { field, input } = makeField(INN);
   for (let k = 0; k < 2; k++) {
     if (k === 0) walk(field, input, STREET_TO_DOOR); else tap(field, input, 'up');
     assert.equal(field.state.mapId, 'silver-deer-1f');
@@ -265,7 +266,7 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   const { loadAll } = await import('./helpers.mjs');
   const { createField } = await import('../src/core/field.js');
   const d = loadAll(), record = createRecord();
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
+  const field = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: INN }, party: d.ledger.party, record });
   const input = new InputState({ buffer: d.world.inputBuffer });
   const m = d.maps['norn-inn-street'], otto = m.npcs.find((n) => n.id === 'story-otto');
   const talk = (x, y, face) => { walkTo(field, input, d, x, y); tap(field, input, face); input.pressAction(); run(field, input, 20); const k = field.state.message?.dialogue; field.closeMessage(); return k; };
@@ -416,7 +417,7 @@ test('ランダムの戦闘：街道の上では起きず、街道の外では�
 });
 
 test('広い出入口（3マス）：出たのと同じ列に着く（銀鹿亭前の東のいちばん下 → 南の通りと南門の西の出入口のいちばん下。2026-12-06 サニー「銀鹿亭の右側は南門前」）', () => {
-  const { field, input, d } = makeField(); // 銀鹿亭前 (20,6)
+  const { field, input, d } = makeField(INN); // 銀鹿亭前 (20,6)
   tap(field, input, 'down', 2); tap(field, input, 'right', 22); // (42,8)（2026-12-05 銀鹿亭を通りのまん中 x=20 へ）（2026-11-23 家を大きくして通りを44マスに）
   assert.deepEqual(pos(field), { x: 42, y: 8, dir: 'right' });
   input.press('right'); input.release('right'); run(field, input, field.stepMs + 20); // 東の出入口の下の段 (43,8)
@@ -427,7 +428,7 @@ test('広い出入口（3マス）：出たのと同じ列に着く（銀鹿亭�
 });
 
 test('隊列：setParty で並びを変えると、先頭がいまの場所に立ち、後ろはその順に並ぶ', () => {
-  const { field, d } = makeField();
+  const { field, d } = makeField(INN);
   const people = [...d.ledger.party, ...(d.ledger.cast || [])];
   const want = ['flare', 'nacht', 'licht', 'serena', 'volt'];
   const before = pos(field);
@@ -462,7 +463,7 @@ test('調べる：向いている先の出来事を動かし、記録に書く�
 });
 
 test('開発者メニュー：ワープ・すぐ戦う・ランダムの戦闘なし・倒した敵を戻す', () => {
-  const { field, input } = makeField();
+  const { field, input } = makeField(INN);
   assert.equal(field.dev.warp('test-forest'), true);
   assert.equal(field.state.mapId, 'test-forest');
   assert.deepEqual(pos(field), { x: 8, y: 7, dir: 'right' });
@@ -481,7 +482,7 @@ test('開発者メニュー：ワープ・すぐ戦う・ランダムの戦闘�
 });
 
 test('扉の音のために：宿の入口を通ると、離れるあいだも着いたあとも view.effect.exit が通った出入口の id（2026-11-23）', () => {
-  const { field, input, d } = makeField();
+  const { field, input, d } = makeField(INN);
   tap(field, input, 'up', 1);
   input.press('up'); input.release('up'); run(field, input, field.stepMs + 20);
   assert.deepEqual([field.view().effect?.phase, field.view().effect?.exit], ['leave', 'inn-door']);
@@ -510,7 +511,7 @@ test('奥へ（試し）：広場の北の道は「背景に入りこむ」演�
 });
 
 test('歩く速さ（開発者の窓）：setStepScale で1マスの時間が変わり、1でもとに戻る（2026-11-23）', () => {
-  const { field, d } = makeField();
+  const { field, d } = makeField(INN);
   const base = d.world.stepMs;
   assert.equal(field.stepMs, base);
   field.setStepScale(2); assert.equal(field.stepMs, base / 2);
@@ -530,7 +531,7 @@ test('SHIFT で走る：押している間は1マスの時間が短く、同じ�
 });
 
 test('確かめ用のワープ：行けるマスへは移る、行けないマス・ないマップでは何もしない（2026-11-23 作者「テストの時ワープとか使ったら？」）', () => {
-  const { field } = makeField();
+  const { field } = makeField(INN);
   assert.equal(field.warp('test-forest', 58, 4, 'up'), true);
   assert.equal(field.state.mapId, 'test-forest');
   assert.deepEqual(pos(field), { x: 58, y: 4, dir: 'up' });
@@ -604,7 +605,7 @@ test('新しい町の人（2026-11-26 STORY-NIGHT-TOWN-LIFE）：ふだん1→�
 });
 
 test('頭の上の吹き出し（2026-11-26 ART-NIGHT-EMOTE）：act の emote で出て、仲間の頭の上の位置を返し、時間がたつか会話が終わると消える', () => {
-  const { field, input } = makeField();
+  const { field, input } = makeField(INN);
   field.sceneAct([{ emote: 'surprise', who: 'nacht', ms: 1000 }, { emote: 'note', who: 'nobody' }]);
   const e = field.view().emotes; assert.equal(e.length, 1); assert.equal(e[0].type, 'surprise'); assert.deepEqual([e[0].x, e[0].y], [pos(field).x, pos(field).y]); // いない人の吹き出しは出さない
   run(field, input, 1100); assert.equal(field.view().emotes.length, 0);
@@ -612,7 +613,7 @@ test('頭の上の吹き出し（2026-11-26 ART-NIGHT-EMOTE）：act の emote �
 });
 
 test('会話で仲間が話し手のほうを向く（2026-11-26 学びノート題3）：{look: id} で、先頭の主人公以外の仲間がその人のほうを向く', () => {
-  const { field } = makeField();
+  const { field } = makeField(INN);
   const [lead, f1] = field.state.actors; f1.dir = 'up';
   field.sceneAct([{ look: lead.id }]);
   const dx = lead.x - f1.x, dy = lead.y - f1.y, want = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');

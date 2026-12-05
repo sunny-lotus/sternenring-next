@@ -187,7 +187,7 @@
   ],
   "start": {
     "map": "norn-inn-street",
-    "spawn": "default"
+    "spawn": "stall"
   },
   "stepMs": 160,
   "transitionMs": 240,

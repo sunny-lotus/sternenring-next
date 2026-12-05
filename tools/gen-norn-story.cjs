@@ -107,7 +107,7 @@ const flags = (o) => ({ flags: Object.fromEntries(Object.entries(o).map(([k, v])
 const m = read('data/maps/norn-inn-street.json');
 m.npcs = (m.npcs || []).filter((n) => !String(n.id).startsWith('story-'));
 m.npcs.push({
-  id: 'story-otto', sprite: 'mob01', tone: '#7a4a2a', x: 9, y: 11, dir: 'left', status: 'provisional', wantSprite: 'otto',
+  id: 'story-otto', sprite: 'mob01', tone: '#7a4a2a', x: 24, y: 11, dir: 'left', status: 'provisional', wantSprite: 'otto',
   note: 'オットー（串焼き屋）。絵は固有のちび絵（2026-11-29、地図では借りた絵の sprite のまま、読み込むときに固有の絵へ。tools/add-npc50-sprites.py）。屋台（6,11）がオットーの店',
   pages: [
     { when: flags({ chase: true }), dialogue: F + 'wait' },
@@ -120,7 +120,7 @@ m.npcs.push({
 });
 // 6a はオットー：助けたあと（saved）で、まだ目撃を聞いていないとき
 m.npcs.find((n) => n.id === 'story-otto').pages.splice(2, 1, { when: flags({ saved: true, witness: false }), dialogue: F + '6a', set: flags({ asked: true }), mark: true }, { when: flags({ saved: true }), dialogue: F + 'wait' });
-m.npcs.push({ id: 'story-helper', sprite: 'mob04', tone: '#5a6a4a', x: 5, y: 12, dir: 'right', status: 'provisional', hideWhen: flags({ alarm: true }), turn: false,
+m.npcs.push({ id: 'story-helper', sprite: 'mob04', tone: '#5a6a4a', x: 20, y: 12, dir: 'right', status: 'provisional', hideWhen: flags({ alarm: true }), turn: false,
   note: '店の手伝い（名前・年齢・性別・オットーとの関係は付けない仮の人物）。祭りの音が変わったあとは見えなくなる' });
 for (const n of m.npcs.filter((n) => n.id.startsWith('story-'))) {
   const row = m.collision[n.y]; if (row[n.x] !== '.') throw new Error(`${n.id} の所 (${n.x},${n.y}) が床でない`);
