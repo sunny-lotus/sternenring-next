@@ -200,6 +200,8 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     const mid = sq.stage.layers.find((l) => l.band === 'mid'); mid.items = mid.items.filter((i) => !i.innClosed);
     mid.items.push({ asset: 'placeholder:planter', x: 0.5, y: 23, w: 2, h: 1, standH: 1.4, zOffset: 0.02, innClosed: true }, { asset: 'placeholder:flowerbed', x: 0.5, y: 24, w: 2, h: 1, standH: 1.1, zOffset: 0.02, innClosed: true }, { asset: 'placeholder:planter', x: 0.5, y: 25, w: 2, h: 1, standH: 1.4, zOffset: 0.02, innClosed: true });
     sq.innClosed = true; }
+  // ノルンの北東・南東の東のはしは城壁（となりは城壁の外の王道 A1・A3。サニー「ノルンの北東のマップの右なんかも壁になるはずだよねー」12/6）。地図の右はしに立てて町の中へ向ける（side: 'left'）
+  for (const id of ['norn-ne', 'norn-se']) { const m = read(id), back = m.stage.layers.find((l) => l.band === 'back'); back.items = back.items.filter((i) => !i.eastWall); back.items.push({ asset: 'placeholder:town-wall', x: m.width - 1, y: 1, w: 1, h: m.height - 2, standH: 4.6, zOffset: 0.02, side: 'left', eastWall: true }); write(m); }
   write(sq);
   write(so); write(inn);
 }

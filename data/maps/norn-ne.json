@@ -472,6 +472,17 @@
             "zOffset": 0.03,
             "art": "house_f_corner.webp",
             "doorExit": "room-04"
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 43,
+            "y": 1,
+            "w": 1,
+            "h": 14,
+            "standH": 4.6,
+            "zOffset": 0.02,
+            "side": "left",
+            "eastWall": true
           }
         ]
       },
