@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nextExit, exitTile } from '../src/core/route.js';
+import { nextExit, exitTile, edgePoint } from '../src/core/route.js';
 
 const maps = JSON.parse(readFileSync(new URL('../data/maps.all.json', import.meta.url), 'utf8'));
 
@@ -26,4 +26,14 @@ test('遠いマップでも、最初の一歩の出入口を返す。幅のあ�
 test('しるし：物語のしるしが今のマップに無ければ、目当てへ向かう出入口に金の羽根ペン', () => {
   const f = readFileSync(new URL('../src/core/field.js', import.meta.url), 'utf8');
   assert.ok(f.includes("out.push({ id: 'route:' + ex.id, x: t.x, y: t.y, npc: false, main: true })"));
+});
+
+test('目当てが画面の外：縁の矢印（2026-12-05）', () => {
+  assert.equal(edgePoint(400, 300, 800, 600, 40), null, '画面の中なら出さない');
+  const l = edgePoint(-200, 300, 800, 600, 40); assert.deepEqual([Math.round(l.x), Math.round(l.y), Math.round(l.deg)], [40, 300, 180], '左の外→左の縁、左向き');
+  const r = edgePoint(1600, 900, 800, 600, 40); assert.equal(Math.round(r.x), 760); assert.ok(r.y > 300 && r.y < 560 && r.deg > 0 && r.deg < 90, '右下の外→右の縁、右下向き');
+  const d = edgePoint(400, 2000, 800, 600, 40); assert.deepEqual([Math.round(d.x), Math.round(d.y), Math.round(d.deg)], [400, 560, 90]);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(main.includes('placeRouteEdge(fv);') && main.includes("!!field.state.message || intro.blocking") && main.includes("getElementById('battle-overlay')"), '会話・表紙・メニューの間は出さない');
+  assert.ok(html.includes('<div id="route-edge" aria-hidden="true">') && html.includes('#route-edge.on { opacity: 1; }'));
 });

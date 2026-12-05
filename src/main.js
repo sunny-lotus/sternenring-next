@@ -5,6 +5,7 @@ import { setStoryAt as storyAt, storyNow, STORY_LABELS } from './core/story-at.j
 import { loadGameData, getJson } from './data.js';
 import { InputState } from './core/input.js';
 import { createField } from './core/field.js';
+import { edgePoint } from './core/route.js';
 import { resolveTalk, isScene } from './core/talk.js';
 import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
@@ -475,6 +476,16 @@ async function boot() {
     bubbleEl.style.opacity = '1'; { const bx = bubbleX(window.innerWidth, bubbleEl.offsetWidth, s.x); bubbleEl.style.left = bx.cx + 'px'; bubbleEl.style.setProperty('--tail-dx', bx.dx + 'px'); } /* 吹き出しは幅ぶん画面の中に収め、しっぽだけ話す人の方へずらす（2026-12-03：はしの人では半分が画面の外に出た） */ bubbleEl.style.top = Math.round(Math.max(70, bubbleEl.offsetHeight + 74, s.y) /* 上は地名の札（上から約 45px）の下まで（2026-12-03：上から 7px まで上がって札に重なった） */) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };
   bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
+  /* 目当て（金の羽根ペン）が画面の外にある時、画面の縁に金の矢印（2026-12-05 自動改善）。西の通りの西門のように、印が画面の端や外だと見落とす。
+     会話・本・ミニゲームなど「調べる」ボタンが隠れている間と、表紙・ブックヌックの出入りの間は出さない。0.15秒に1回だけ測る */
+  const routeEl = $('route-edge'), actEl = $('act-btn'); let routeAt = 0;
+  const placeRouteEdge = (/** @type {any} */ fv) => {
+    const now = performance.now(); if (now - routeAt < 150) return; routeAt = now;
+    const m = (fv.marks || []).find((/** @type {any} */ k) => k.main), busy = !m || !!field.state.message || intro.blocking || mode !== 'paper' || (fv.effect?.kind || '').startsWith('nook') || !!document.getElementById('battle-overlay') /* メニュー・戦い */ || getComputedStyle(actEl).visibility === 'hidden';
+    const s = busy ? null : renderers.paper?.screenAt?.(m.x, m.y, 1.6), e = s && edgePoint(s.x, s.y, window.innerWidth, window.innerHeight, 40);
+    routeEl.classList.toggle('on', !!e);
+    if (e) { routeEl.style.left = e.x + 'px'; routeEl.style.top = e.y + 'px'; routeEl.style.setProperty('--deg', e.deg + 'deg'); }
+  };
   // 会話（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：dialogue.lines の値は1行の文か、行の並び（文字列か {who:話す人, text}）。
   // 押すたびに次の行へ。最後の行で、手に入れたもののお知らせ（金の字）も出す
   const msgActed = new Set(); // この会話で演出をすませた行
@@ -727,6 +738,7 @@ async function boot() {
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
+    placeRouteEdge(fv);
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
     const now = performance.now();
     perf.drawMs = now - t0; perf.frames++; perf.worstMs = Math.max(perf.worstMs, now - perf.last); perf.last = now;

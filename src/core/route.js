@@ -39,3 +39,18 @@ export function exitTile(e, collision) {
   if (x === e.x + (across ? 0 : h) && y === e.y + (across ? h : 0) && floor(x + ix, y + iy)) { x += ix; y += iy; } /* 端そのものには置かない */
   return { x, y };
 }
+
+/**
+ * 目当ての印が画面の外にある時、画面の縁のどこに「こっち」の矢印を出すか（2026-12-05 自動改善）。
+ * 中心から印へ向かう線が、縁から m だけ内側の四角とぶつかる所。印が画面の中なら null。
+ * deg は矢印の向き（0＝右、90＝下。画面の座標なので y は下向き）。
+ * @param {number} sx @param {number} sy 印の画面の位置 @param {number} W @param {number} H @param {number} m 縁からの余白
+ * @returns {{ x: number, y: number, deg: number } | null}
+ */
+export function edgePoint(sx, sy, W, H, m) {
+  if (sx >= m && sx <= W - m && sy >= m && sy <= H - m) return null;
+  const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy;
+  if (!dx && !dy) return null;
+  const k = Math.min(dx ? (W / 2 - m) / Math.abs(dx) : Infinity, dy ? (H / 2 - m) / Math.abs(dy) : Infinity);
+  return { x: cx + dx * k, y: cy + dy * k, deg: Math.atan2(dy, dx) * 180 / Math.PI };
+}

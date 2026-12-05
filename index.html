@@ -430,6 +430,14 @@
   #msg::after { content: "▼"; position: absolute; right: 12px; bottom: 6px; font-size: 11px; color: #c9a050; animation: msg-blink 1s infinite; }
   @keyframes msg-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
   @keyframes msg-blink { 50% { opacity: .2; } }
+  /* 目当てが画面の外：縁に金の矢印（2026-12-05）。羽根ペンと同じ金。ふわっと出て、向きへ小さく行き来する */
+  #route-edge { position: fixed; left: 0; top: 0; z-index: 30; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+  #route-edge.on { opacity: 1; }
+  #route-edge i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; transform: rotate(var(--deg, 0deg)); }
+  #route-edge i::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,214,120,.7), rgba(255,214,120,0) 70%); }
+  #route-edge i::after { content: ''; position: absolute; left: 15px; top: 12px; border-left: 22px solid #f2c45a; border-top: 12px solid transparent; border-bottom: 12px solid transparent; filter: drop-shadow(0 0 3px rgba(60,30,0,.8)); animation: route-nudge 1.4s ease-in-out infinite; }
+  @keyframes route-nudge { 50% { transform: translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { #route-edge i::after { animation: none; } }
   #act-btn { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); z-index: 40; width: 72px; height: 72px; border-radius: 50%; background: rgba(27,26,34,.42); border: 1px solid rgba(232,223,202,.6); box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #f3e6c4; font: 14px "Shippori Mincho B1", serif; }
   #act-btn:active { background: rgba(201,162,94,.55); }
   /* 推理の手帳（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）：ゲームの上に重ねる紙の手帳。スマホでも読める字の大きさ */
@@ -619,6 +627,7 @@ window.SR_PRE = (() => {
 <div id="dev-pos" hidden></div>
 <div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
+<div id="route-edge" aria-hidden="true"><i></i></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>
 <div id="pageturn" hidden aria-hidden="true"><div class="under"></div><div class="flapwrap"><div class="flap"></div></div></div>
 <div id="rotate" aria-live="polite"><div class="phone"></div><p>スマホを横にしてね</p></div>
