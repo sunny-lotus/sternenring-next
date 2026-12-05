@@ -393,6 +393,7 @@
   body.fx-dread::after { animation: sr-dread 1.6s ease-out both; }
   @keyframes sr-dread { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { body.fx-quake #paper, body.fx-quake #novel, body.fx-dread #paper, body.fx-dread #novel { animation: none; } }
+  body.calm.fx-quake #paper, body.calm.fx-quake #novel, body.calm.fx-dread #paper, body.calm.fx-dread #novel { animation: none; } /* 設定「メニューの動き：少なく」でも画面を揺らさない（縁の暗い赤は残る。2026-12-05） */
   #novel .vnfig.fx-drop { animation: fx-drop .7s cubic-bezier(.3,1.3,.5,1) both; } @keyframes fx-drop { 0% { opacity: 0; transform: translateX(-50%) translateY(-18%) rotate(-6deg); } 60% { opacity: 1; transform: translateX(-50%) translateY(2%) rotate(1deg); } 100% { transform: translateX(-50%); } } /* 包みが地面に落ちている（少し上から落ちて、ころんと止まる） */
   #novel .vnfig.fx-loom { animation: fx-loom 1.5s cubic-bezier(.2,.8,.3,1) both; } @keyframes fx-loom { 0% { opacity: 0; transform: translateX(-50%) translateY(10%) scale(1.18); filter: brightness(0) drop-shadow(0 0 0 rgba(0,0,0,0)); } 45% { opacity: 1; filter: brightness(.15) drop-shadow(0 0 24px rgba(150,0,0,.8)); } 100% { transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); } } /* 星獣が現れる：大きな黒い影が前へせり出し、赤くにじんでから姿が見える（2026-12-05 サニー「一大事な感じを」） */
   #novel .vnfig.fx-leave { animation: fx-leave 1.1s ease-in both; } @keyframes fx-leave { to { transform: translateX(40%); opacity: 0; } }
@@ -437,7 +438,7 @@
   #route-edge i::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,214,120,.7), rgba(255,214,120,0) 70%); }
   #route-edge i::after { content: ''; position: absolute; left: 15px; top: 12px; border-left: 22px solid #f2c45a; border-top: 12px solid transparent; border-bottom: 12px solid transparent; filter: drop-shadow(0 0 3px rgba(60,30,0,.8)); animation: route-nudge 1.4s ease-in-out infinite; }
   @keyframes route-nudge { 50% { transform: translateX(4px); } }
-  @media (prefers-reduced-motion: reduce) { #route-edge i::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #route-edge i::after { animation: none; } } body.calm #route-edge i::after { animation: none; }
   #act-btn { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); z-index: 40; width: 72px; height: 72px; border-radius: 50%; background: rgba(27,26,34,.42); border: 1px solid rgba(232,223,202,.6); box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #f3e6c4; font: 14px "Shippori Mincho B1", serif; }
   #act-btn:active { background: rgba(201,162,94,.55); }
   /* 推理の手帳（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）：ゲームの上に重ねる紙の手帳。スマホでも読める字の大きさ */

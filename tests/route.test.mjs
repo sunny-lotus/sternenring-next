@@ -58,3 +58,10 @@ test('地図の拡大図を開いている間、下の説明の一行を隠す�
   const h = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
   assert.ok(h.includes('#mapBox:has(> .tm-big) .tm-note{visibility:hidden}'));
 });
+
+test('設定「メニューの動き：少なく」（body.calm）でも、一大事の画面の揺れと縁の矢印の行き来を止める（2026-12-05）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('body.calm.fx-quake #paper, body.calm.fx-quake #novel, body.calm.fx-dread #paper, body.calm.fx-dread #novel { animation: none; }'));
+  assert.ok(h.includes('body.calm #route-edge i::after { animation: none; }'));
+  assert.ok(h.includes('body.fx-dread::after { animation: sr-dread'), '縁の暗い赤（動きではない）は残す');
+});
