@@ -156,6 +156,7 @@ async function boot() {
     const fights = Object.keys(F).filter((k) => k.startsWith('fought.') && F[k]).map((k) => k.slice(7));
     if (F['story.erde.fought'] && !fights.includes('ch1normal')) fights.push('ch1normal'); /* この記録を始める前に勝った物語の戦い */
     if (F['story.erde.won'] && !fights.includes('ch1man')) fights.push('ch1man');
+    if (params.get('seizu') === '1' && !fights.includes('seizuBoss')) fights.push('seizuBoss'); /* 星図の試し（?seizu=1 の時だけ。2026-12-05） */
     return { at,
       minis: shelfMinis().filter((m) => m.ready).map(({ open: _o, ...m }) => m),
       books: shelfBooks.filter((b) => !b.needAny || b.needAny.some((/** @type {string} */ k) => F[k])).map((b) => { const s = bookState(b, F); return { id: b.id, title: b.title, thumb: b.scene?.image || '', again: !!b.needAny, state: s.solved ? 'done' : s.heard.length ? 'doing' : 'todo' }; }),
@@ -814,7 +815,7 @@ async function boot() {
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}${params.get('ring') === '1' ? '&ring=1' : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`;
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext()}${muteQ}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`;
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);

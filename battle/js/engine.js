@@ -6,10 +6,9 @@ SR.Battle = function (opts) {
   var C = SR.C, skills = SR.skills;
   var kit = SR.kits[opts.kit], enc = SR.encounters[opts.encounter];
   var tune = SR.tunes[opts.tune || 'sandbox'];
-  /* 星の環（2026-12-05 サニー「3 星の環」：ブーストの代わり。試しは ?ring=1 の時だけ）：ブーストを消し、攻め・守り・読みの星を味方の動きで灯す。3つそろうと次の技が星の技 */
-  if (opts.ring) tune = Object.assign({}, tune, { boost: null });
+  if (enc.noBoost) tune = Object.assign({}, tune, { boost: null });   // 第1章は崩す攻撃とブレイクだけ／星図のボスもブーストなし（2026-12-05 サニー）
   this.tune = tune;
-  this.ring = { on: !!opts.ring, lit: {}, ready: false };
+  var Z = this.seizu = { on: !!enc.seizu, cfg: enc.seizu || null, chart: null, lit: [], heat: 0, idle: 0, pow: 0, n: 0 };   // 星図（強いボス）
   var self = this;
   var rng = (opts.seed >>> 0) || 1;
   function random() { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; }
@@ -101,7 +100,7 @@ SR.Battle = function (opts) {
     if (!src.hero && g > 1 && (src.lv || 1) <= E) g = 1;
     return g;
   }
-  function atkMulOf(src) { return src.hero ? 1 : (SR.enemyAtkMulAt ? SR.enemyAtkMulAt(src.lv || 1) : SR.enemyAtkMul || 1); }
+  function atkMulOf(src) { return src.hero ? 1 : (SR.enemyAtkMulAt ? SR.enemyAtkMulAt(src.lv || 1) : SR.enemyAtkMul || 1) * (Z.on && Z.pow && src === enemies[0] ? 1 + Z.cfg.powStep * Z.pow : 1); }   // 星図を放っておくと強まる
   enemies.forEach(function (e) { var st = SR.lvScale ? strongScale(e.lv || 1, SR.lvScale) : null; if (st != null) e.dgs = Math.min(e.gs || 1, st); });   // 2026-11-24 味方より強い敵の攻撃の強さ
   heroes.concat(enemies).forEach(function (u) { var bz = isBoss || u.type === "twin", hs = !u.hero && SR.enemyHpScale ? hpScaleOf(u, bz) * (bz ? 1 : SR.normalHpMul || 1) : u.gs; u.hp = Math.round(u.hp * S * hs); u.maxHp = Math.round(u.maxHp * S * hs); if (u.heal) u.heal *= S * hs; });   // 敵の回復はHPの倍率に合わせる
   heroes.forEach(function (u) { var h = Math.min(SR.HP_CAP || 9999, SR.heroHp ? SR.heroHp(u.lv || 1) : u.maxHp); u.hf = h / u.maxHp; u.maxHp = h; u.hp = h; });   // 味方のHPはゆるい伸び。受けるダメージ・回復も hf をかける
@@ -207,6 +206,7 @@ SR.Battle = function (opts) {
     var wn = dst.hero ? 0 : (dst.weak && hasSt(dst, dst.weak) ? 1 : 0) + (dst.weak2 && hasSt(dst, dst.weak2) ? 1 : 0);
     if (wn) kd *= dst.weak2 ? C.weak2K[wn] : SR.statusFx.weakK;   // 弱点が二つあるボスは、片方で1.5倍・両方で2.5倍
     else if (!dst.hero && tune.bossK && (isBoss || dst.type === 'twin')) kd *= tune.bossK;   // ボス級は弱点の状態が付いていないとブレイクゲージが減りにくい
+    if (!dst.hero && Z.on && dst === enemies[0]) kd *= Z.heat > 0 ? Z.cfg.heatK : Z.cfg.hardK;   // 星図のボス：ふだんは固く、綻びのあいだは崩れやすい
     if (!dst.hero && dst.charge && tune.chargeK) kd *= tune.chargeK;   // 溜めているあいだはスキだらけ：ブレイクゲージが削れやすい
     if (!dst.hero && dst.openK > 0) kd *= C.openK;   // 大技・全体攻撃の直後のすき
     if (!dst.hero && dst.lonelyK && enemies.some(function (x) { return x !== dst && x.type === dst.type && x.hp <= 0; })) kd *= dst.lonelyK;   // 片方が倒れるとブレイクゲージがゆるむ
@@ -538,7 +538,6 @@ SR.Battle = function (opts) {
         if (u.supportPower) hp *= 1.04;
         if (u.limitBreak && hits === 1 && !a.all && !a.scatter) hp *= SR.LIMIT_BREAK.single || 1;   // 限界突破：1発の技が重い
         if (u.boostMul > 1 && a.id !== 'basic') { hp *= u.boostMul; if (boostCfg && boostCfg.kd) kd *= 1 + (u.boostMul - 1) * boostCfg.kd; }
-        if (u.starKd) { kd *= u.starKd; if (a.id === 'basic') hp *= u.boostMul; } /* 星の技：ブレイクゲージも多く削る（基本の攻撃も強く） */
         var willBreak = !broken(e) && a.brave && e.k <= kd;
         if (a.breakBonus && willBreak) hp *= a.breakBonus;
         var before = broken(e);
@@ -563,6 +562,22 @@ SR.Battle = function (opts) {
   // ================= アクティブカウント（2026-11-21 手元の試作） =================
   // 1回の番で動くのは1人だけ。素早さが高いほど番が早く、何度も回ってくる。
   // 「〇ターン」はその人の番の数で数える（守り・無防備など：本人の番が始まるたびに1減る／状態：本人の番の終わりに1減る）。
+  // ---- 星図（2026-12-05 サニー）：お題の印を味方の動きで灯す。全部そろうとボスが綻び、崩しが通る ----
+  function nextChart() { var sets = Z.cfg.sets, k = sets.length > 1 ? Math.floor(random() * sets.length) : 0; if (sets.length > 1 && sets[k] === Z.chart) k = (k + 1) % sets.length; Z.chart = sets[k]; Z.lit = Z.chart.map(function () { return false; }); Z.idle = 0; Z.n++; Z.last = -1; }
+  function seizuLight(u, a, gained) {
+    if (!Z.on || Z.heat > 0 || !Z.chart || !enemies[0] || enemies[0].hp <= 0) return;
+    var m = SR.seizuMarks(u, a, gained), i = Z.chart.findIndex(function (k, j) { return !Z.lit[j] && m.indexOf(k) >= 0; });
+    if (i < 0) return;
+    Z.lit[i] = true; Z.last = i; Z.idle = 0;
+    if (Z.lit.every(Boolean)) { Z.heat = Z.cfg.heat; Z.chart = null; emit('星図が完成！ ' + enemies[0].name + 'の守りが綻びた（' + Z.heat + 'ターン、崩す攻撃が通る）', { target: enemies[0].id, seizu: 'heat' }, 1000); }
+    else emit('星図の「' + SR.SEIZU.names[m.filter(function (k) { return k === Z.chart[i]; })[0]] + '」が灯った', { seizu: 'lit' }, 450);
+  }
+  function seizuTick() {   // ボスの番の始まり
+    if (Z.heat > 0) { if (--Z.heat === 0) { nextChart(); emit('綻びが閉じた。新しい星図が浮かぶ', { seizu: 'new' }, 700); } return; }
+    if (++Z.idle >= Z.cfg.idle && Z.pow < Z.cfg.powMax) { Z.pow++; Z.idle = 0; emit('星図が組まれないまま…' + enemies[0].name + 'の力が増した（攻撃+' + Math.round(Z.cfg.powStep * Z.pow * 100) + '%）', { target: enemies[0].id, seizu: 'pow' }, 800); }
+  }
+  this.seizuMarks = function (u, a) { return SR.seizuMarks(u, a, null); };
+  if (Z.on) nextChart();
   var now = 0;
   function iv(u) { return C.ctBase / Math.max(10, u.speed || 60) * (hasSt(u, 'shock') ? SR.statusFx.shockDelay : 1); }
   this.iv = iv;
@@ -602,6 +617,7 @@ SR.Battle = function (opts) {
     if (!quick) {
       if (u.pressure > 0) u.pressure--;
       TICK.forEach(function (k) { if (u[k] > 0) u[k]--; });
+      if (Z.on && u === enemies[0] && u.hp > 0) seizuTick();
     }
     if (broken(u)) {   // ブレイク明け：この番は休み、ブレイクゲージが全回復
       u.brk = false; u.k = u.maxK;
@@ -672,8 +688,7 @@ SR.Battle = function (opts) {
     if (bn) { u.bp -= bn; u.boostLast = true; }
     self.lastWeight = SR.weight(a) + (u.id === 'L' && SR.phenList(SR.attackPhen(u, a)).indexOf('強撃') >= 0 ? 0.1 : 0);   // 大剣は重い
     u.boostN = bn; u.boostMul = bn ? boostCfg.mult[bn] : 1;
-    var R = self.ring, starHit = R.on && R.ready && ['attack', 'heal', 'energy'].indexOf(a.kind) >= 0;
-    if (starHit) { u.boostMul = SR.RING.mul; u.starKd = SR.RING.kd; R.ready = false; R.lit = {}; emit(u.name + '：星の技！', { target: u.id, star: true }, 650); }
+    var zb = Z.on ? enemies[0] : null, stB = zb ? Object.assign({}, zb.st) : null;
     var wasDown = downFront().slice();
     perform(u, a, target);
     // 2026-11-22 残心：刀剣術の攻撃を、続けてもう一太刀（2回目は威力0.7倍）
@@ -694,8 +709,8 @@ SR.Battle = function (opts) {
       });
     }
     if (u.id !== 'N') { var ex = SR.actionExp(a); if (ex) { var lg = self.expLog[u.id] || (self.expLog[u.id] = {}); lg[ex[0]] = (lg[ex[0]] || 0) + ex[1]; } }   // 行動で体系の経験値
-    u.boostN = 0; u.boostMul = 1; u.starKd = 0;
-    if (R.on && !R.ready) { var sk = SR.ringKind(a); if (sk && !R.lit[sk]) { R.lit[sk] = true; R.last = sk; if (SR.RING.kinds.every(function (k) { return R.lit[k]; })) { R.ready = true; emit('星の環がそろった！ 次の技が星の技になる', { ring: true }, 650); } } }
+    u.boostN = 0; u.boostMul = 1;
+    if (zb) seizuLight(u, a, Object.keys(zb.st || {}).some(function (k) { return zb.st[k] > (stB[k] || 0); }));
     // 起き上がった人は、少しあとに番が来る
     wasDown.forEach(function (v) { if (v.hp > 0) v.at = now + iv(v) * 0.5; });
     return endTurn(false);
@@ -888,6 +903,7 @@ SR.Battle = function (opts) {
     if (has(u, '急所観測') && e.analyzed) kd *= 1.2;
     var wn = weakOnCount(e);
     if (wn) kd *= e.weak2 ? C.weak2K[wn] : SR.statusFx.weakK; else if (tune.bossK && bossish(e)) kd *= tune.bossK;
+    if (Z.on && e === enemies[0]) kd *= Z.heat > 0 ? Z.cfg.heatK : Z.cfg.hardK;   // 星図のボス（見こみも本番とおなじに）
     if (e.charge && tune.chargeK) kd *= tune.chargeK;
     if (e.openK > 0) kd *= C.openK;
     if (e.kPhen) pl.forEach(function (p) { if (e.kPhen[p]) kd *= e.kPhen[p]; });
@@ -1003,6 +1019,7 @@ SR.Battle = function (opts) {
       if (a.kind === 'ward') { var wv = team.filter(function (v) { return v.exposed > 0 || v.exhausted; })[0]; if (wv) { add(o.id, wv, 45 - mpPen, 'ward'); return; } var sv = team.filter(function (v) { return Object.keys(v.st || {}).length; })[0]; if (sv) add(o.id, sv, 16 + Object.keys(sv.st).length * 4 - mpPen, 'ward'); return; }
       if (a.kind === 'rally') { var rv = team.filter(function (v) { return v.recoilLeft > 0 || v.exposed > 0; })[0]; if (rv) { add(o.id, rv, 40 - mpPen, 'rally'); return; } var kv = team.filter(function (v) { return !broken(v) && v.k < v.maxK * .45; }).sort(function (x, y) { return x.k - y.k; })[0]; if (kv && th.foes.length) add(o.id, kv, 14 + (1 - kv.k / kv.maxK) * 20 - mpPen, 'rally'); return; }
     });
+    if (Z.on && Z.chart && !Z.heat) cands.forEach(function (c) { var m = SR.seizuMarks(u, skills[c.skill], null); if (Z.chart.some(function (k, j) { return !Z.lit[j] && m.indexOf(k) >= 0; })) c.s += 30; });   // 星図の空いた印を灯せる手を、少し選びやすく（人らしく組み立てる）
     if (!cands.length) return { skill: 'defend' };
     cands.forEach(function (c) { c.s *= 0.93 + random() * 0.14; });   // 人らしい迷い
     cands.sort(function (x, y) { return y.s - x.s; });

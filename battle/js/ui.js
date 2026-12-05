@@ -915,7 +915,7 @@
     if (!colo && SR.party && !chainOn) SR.party.rest();
     B = new SR.Battle({ kit: pick.kit, encounter: encKey, tune: pick.tune, seed: (Date.now() & 0xffffffff) >>> 0,
       bag: colo ? colo.bag : SR.bag ? SR.bag.carry() : null,   // アイテムは1種類3個まで持っていく（コロシアムは最初に持っていった分を使い回す）
-      carry: colo ? colo.carry : chainOn ? SR.party.carry() : null, mpRegenMul: colo || chainOn ? SR.chainMpRegen : 1, enemyLv: coLv, ring: FP.get('ring') === '1' }); /* 星の環の試し（?ring=1。2026-12-05） */
+      carry: colo ? colo.carry : chainOn ? SR.party.carry() : null, mpRegenMul: colo || chainOn ? SR.chainMpRegen : 1, enemyLv: coLv });
     $('title').classList.add('hidden'); $('battle').classList.remove('hidden');
     $('log').innerHTML = ''; lastCmds = null; prevBar = {};
     var coloTag = colo ? 'コロシアム「' + SR.COLO[colo.key].name + '」' + (colo.round + 1) + '戦目・敵Lv' + coLv + '　' : '';
@@ -2101,15 +2101,16 @@
     b.onclick = function () { camMode = camMode === 'fixed' ? 'auto' : 'fixed'; try { SRS.setItem('sr_cam', camMode); } catch (e) {} lbl(); if (SR.stage3d) SR.stage3d.setCamMode(camMode); };
   })();
 
-  /* 星の環（2026-12-05 サニー「3 星の環」。?ring=1 の試し）：ブーストの宝石の場所に、攻め・守り・読みの3つの星。灯った星は金に光り、3つそろうと環ごと光る */
-  function ringRow() {
-    var R = B.ring, STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>';
-    var s = SR.RING.kinds.map(function (k) { return '<span class="rs' + (R.lit[k] || R.ready ? ' lit' : '') + (R.last === k && !R.ready ? ' new' : '') + '">' + STAR + '<small>' + SR.RING.names[k] + '</small></span>'; }).join('');
-    return '<div class="bst ring' + (R.ready ? ' ready' : '') + '" aria-label="星の環 ' + SR.RING.kinds.filter(function (k) { return R.lit[k]; }).map(function (k) { return SR.RING.names[k]; }).join('・') + (R.ready ? '（そろった：次の技が星の技）' : '') + '"><span class="bt">星の環</span><span class="rstars">' + s + '</span><span class="be">' + (R.ready ? '<b>星の技</b>' : '') + '</span></div>';
+  /* 星図（2026-12-05 サニー）：ブーストの宝石の場所に、お題の印を星で並べる。灯ると金、全部そろうと「綻び」（あと何ターン） */
+  function seizuRow() {
+    var Z = B.seizu, N = SR.SEIZU.names, STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>';
+    if (Z.heat > 0) return '<div class="bst seizu heat" aria-label="綻び あと' + Z.heat + 'ターン"><span class="bt">星図</span><span class="be"><b>綻び</b> あと' + Z.heat + '</span></div>';
+    var c = Z.chart || [], s = c.map(function (k, i) { return '<span class="rs' + (Z.lit[i] ? ' lit' : '') + (Z.last === i ? ' new' : '') + '" title="' + SR.SEIZU.tips[k] + '">' + STAR + '<small>' + N[k] + '</small></span>'; }).join('<i class="sz-ln"></i>');
+    return '<div class="bst seizu' + (Z.pow ? ' pow' : '') + '" aria-label="星図 ' + c.map(function (k, i) { return N[k] + (Z.lit[i] ? '（灯った）' : ''); }).join('・') + '"><span class="bt">星図</span><span class="rstars">' + s + '</span></div>';
   }
   // ブースト：宝石をタップして力をこめる（こめた数だけ光る）
   function boostRow(u) {
-    if (B.ring && B.ring.on) return ringRow();
+    if (B.seizu && B.seizu.on) return seizuRow();
     if (!B.boostCfg) return '';
     var max = B.boostCfg.max, n = st.boost || 0, m = B.boostCfg.mult, g = '';
     for (var i = 1; i <= max; i++) {

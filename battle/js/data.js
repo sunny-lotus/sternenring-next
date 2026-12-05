@@ -493,8 +493,15 @@ SR.encounters = {
    見た目・名前・決まりは通常戦・子獣の群れと同じで、敵の攻撃だけを弱くする（他の章・コロシアムの通常戦は変えない）。tools/sim-battle.mjs で確かめた数は tests/ch1-easy.test.mjs */
 (function () {
   var E = SR.encounters;
-  E.ch1normal = Object.assign({}, E.normal, { note: '第1章のチュートリアル用。通常戦の敵の攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', config: Object.assign({}, E.normal.config, { atk: 0.35 }) });
-  E.ch1swarm = Object.assign({}, E.swarm, { note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
+  E.ch1normal = Object.assign({}, E.normal, { noBoost: true, note: '第1章のチュートリアル用。通常戦の敵の攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', config: Object.assign({}, E.normal.config, { atk: 0.35 }) });
+  E.ch1swarm = Object.assign({}, E.swarm, { noBoost: true, note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
+  E.ch1man.noBoost = true;   // 第1章は崩す攻撃とブレイクだけ（2026-12-05 サニー）：ブーストを出さない
+  E.ch1man.config = Object.assign({}, E.ch1man.config, { atk: 0.85 });   // ブーストなしでも自動で 200回に197回勝ち・残りHP 58%（ブーストありの時とおなじくらい）
+  // 星図の試し（2026-12-05 サニー「とりあえずつくって！」）：第2章からの強いボスの形。手記の戦いに ?seizu=1 の時だけ出る
+  E.seizuBoss = Object.assign({}, E.ch1man, { img: 'js-prince', foeName: '星図の強敵', name: '星図の強敵（試し）', fname: '星図の強敵（試し）', noBoost: true, bgm: 'boss',
+    note: '星図の試し。守りが固く（ブレイクゲージの削り0.2倍）、星図を完成させると3ターン「綻び」（削り1.4倍）。星図を3ターン放っておくと攻撃+15%（3回まで）',
+    config: Object.assign({}, E.ch1man.config, { hp: 1100, maxHp: 1100, k: 100, maxK: 100, atk: 0.5 }),   // 自動で 200回に137回勝ち・残りHP 28%（星図を組みながら）
+    seizu: { sets: [['kiru', 'tsuku'], ['shiraberu', 'kiru', 'tsuku'], ['mamoru', 'tsuku', 'kiru']], heat: 3, hardK: 0.2, heatK: 1.4, idle: 3, powStep: 0.15, powMax: 3 } });
 })();
 
 // コマンドの分類：light=基本攻撃 / basic=ブレイブ攻撃 / スキル（攻撃・守り・回復補助）/ defend=防御
@@ -1020,12 +1027,15 @@ SR.coloBest = (function () {
   try { d = JSON.parse(SRS.getItem(KEY)) || {}; } catch (e) {}
   return { get: function (k) { return d[k] || 0; }, put: function (k, n) { if (n > (d[k] || 0)) { d[k] = n; try { SRS.setItem(KEY, JSON.stringify(d)); } catch (e) {} return true; } return false; } };
 })();
-// 星の環（2026-12-05 サニー「3 星の環」：ブーストの代わり。試しは ?ring=1）。第1章は動きの種類で3つの星。数は仮（戦闘室と相談）
-SR.RING = { kinds: ['seme', 'mamori', 'yomi'], names: { seme: '攻め', mamori: '守り', yomi: '読み' }, mul: 1.5, kd: 1.3 };
-SR.ringKind = function (a) {
-  if (!a || a.item || a.id === 'wait') return '';
-  if (a.kind === 'attack') return 'seme';
-  if (['defend', 'cover', 'guard', 'protect', 'kProtect', 'kBarrier', 'heal', 'revive'].indexOf(a.kind) >= 0) return 'mamori';
-  if (['scan', 'analyze', 'aim'].indexOf(a.kind) >= 0) return 'yomi';
-  return '';
+// 星図（2026-12-05 サニー「強いボスに出会うと星図が出てきて、その条件の通りに組み立てないとだんだんと難しくなる。星図を完成させると…崩す攻撃が通るようになる」）
+// 強いボスは守りが固く、ふつうの崩しはほとんど通らない。星図のお題（印）を味方の動きで灯し、全部そろうとボスが「綻び」て崩しが通る。放っておくとボスが強まる。数は仮（戦闘室と相談）
+SR.SEIZU = { names: { kiru: '斬る', tsuku: '突く', utsu: '打つ', mamoru: '守る', shiraberu: '調べる', midasu: '乱す' },
+  tips: { kiru: '斬撃の攻撃', tsuku: '貫通の攻撃', utsu: '衝撃・強撃の攻撃', mamoru: '防御・かばう・守りの技', shiraberu: '調べる・解析', midasu: '相手に状態異常をつける' } };
+SR.seizuMarks = function (u, a, gained) {   // gained：この行動でボスに状態異常がついたか（null なら技の説明から見こむ）
+  var m = []; if (!a || a.item || a.id === 'wait') return m;
+  if (a.kind === 'attack') { var pl = SR.phenList(SR.attackPhen(u, a)); if (pl.indexOf('斬撃') >= 0) m.push('kiru'); if (pl.indexOf('貫通') >= 0) m.push('tsuku'); if (pl.indexOf('衝撃') >= 0 || pl.indexOf('強撃') >= 0) m.push('utsu'); }
+  if (['defend', 'cover', 'guard', 'protect', 'kProtect', 'kBarrier', 'teamKProtect'].indexOf(a.kind) >= 0) m.push('mamoru');
+  if (['scan', 'analyze', 'aim'].indexOf(a.kind) >= 0) m.push('shiraberu');
+  if (gained || (gained == null && a.inflict)) m.push('midasu');
+  return m;
 };
