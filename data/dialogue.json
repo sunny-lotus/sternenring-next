@@ -55,7 +55,8 @@
           },
           {
             "who": "店の人",
-            "text": "泊まりの部屋は二階だよ。"
+            "text": "泊まりの部屋は二階だよ。",
+            "go": "inn.rest.ask"
           }
         ],
         [
@@ -73,7 +74,8 @@
           },
           {
             "who": "店の人",
-            "text": "ふふ、常連さんの特権よ。"
+            "text": "ふふ、常連さんの特権よ。",
+            "go": "inn.rest.ask"
           }
         ],
         [
@@ -91,7 +93,8 @@
           },
           {
             "who": "店の人",
-            "text": "元気な人は好きよ。"
+            "text": "元気な人は好きよ。",
+            "go": "inn.rest.ask"
           }
         ],
         {
@@ -110,7 +113,8 @@
             },
             {
               "member": "serena",
-              "text": "ありがとうございます。いただきます。"
+              "text": "ありがとうございます。いただきます。",
+              "go": "inn.rest.ask"
             }
           ]
         },
@@ -125,7 +129,8 @@
           },
           {
             "who": "店の人",
-            "text": "そうなのよ。おかげさまでね。"
+            "text": "そうなのよ。おかげさまでね。",
+            "go": "inn.rest.ask"
           }
         ]
       ]
@@ -10611,7 +10616,39 @@
           "then": "book:norn-elze"
         }
       ]
-    }
+    },
+    "inn.rest.ask": [
+      {
+        "who": "店の人",
+        "text": "（仮）ひと休みしていくかい？",
+        "choose": [
+          {
+            "label": "休む",
+            "go": "inn.rest.yes"
+          },
+          {
+            "label": "やめておく",
+            "go": "inn.rest.no"
+          }
+        ]
+      }
+    ],
+    "inn.rest.yes": [
+      {
+        "who": "店の人",
+        "text": "（仮）ゆっくりおやすみ。"
+      },
+      {
+        "text": "（仮）しばらく休んだ。みんなの HP と MP が元にもどった。",
+        "rest": true
+      }
+    ],
+    "inn.rest.no": [
+      {
+        "who": "店の人",
+        "text": "（仮）いつでもどうぞ。"
+      }
+    ]
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",
   "sparkleNote": "2026-11-24 作者「きらきら光るオーブがあるところはアイテムが隠されているとかも」「イベントを適当に」：光る所の言葉と、落とし物の小さな話（仮・Claude 作。正式な台詞は4室へ）",
@@ -10619,5 +10656,6 @@
   "examineNote": "2026-11-25 作者「全部やっておいて」：調べる物・銀鹿亭の客と店の人の言葉は tools/gen-examine-talk.cjs が { pick } にした仮の文（Claude 作）。base はもとの文",
   "sceneNote": "2026-11-25：scene.* は立ち絵の出る会話（tools/gen-novel-scenes.cjs）。台本は世界観・シナリオ室の会話イベント台本_v01（provisional・作者確認待ち）。face は表情、顔の絵が無い人は名前だけ",
   "dungeonNote": "2026-11-25：du.* と dungeon.altar.* は世界観・シナリオ室のダンジョン謎解き_会話差替え_v01（provisional・担当室の内部採用）。仕掛け・旗・報酬は tools/gen-dungeon-puzzle.cjs",
-  "storyNote": "2026-11-25：story.norn.* は世界観・シナリオ室「ノルン導入から追跡開始_試作シナリオ_v01」（provisional・担当室の内部試作採用）を tools/gen-norn-story.cjs が写したもの。story.norn.end・wait・alley はClaudeの画面のお知らせ"
+  "storyNote": "2026-11-25：story.norn.* は世界観・シナリオ室「ノルン導入から追跡開始_試作シナリオ_v01」（provisional・担当室の内部試作採用）を tools/gen-norn-story.cjs が写したもの。story.norn.end・wait・alley はClaudeの画面のお知らせ",
+  "innRestNote": "2026-12-05 サニー「銀鹿亭で休むとHP・MPが戻るようにします」：カウンターの会話の終わりに「休む／やめておく」。休む＝戦いのHP・MPの引きつぎ（sr-battle-party-v1）を消して全回復。文は（仮）で、シナリオの部屋に本番の文を頼む"
 }

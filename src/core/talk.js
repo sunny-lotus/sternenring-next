@@ -63,6 +63,7 @@ export function resolveTalk(raw, o = {}) {
     if (typeof x.go === 'string') line.go = x.go;
     if (x.set && typeof x.set === 'object') line.set = x.set;
     if (typeof x.then === 'string') line.then = x.then;
+    if (x.rest === true) /** @type {any} */ (line).rest = true; // 休む：この行を出すとき、戦いの HP・MP の引きつぎを消して全回復（2026-12-05 サニー「銀鹿亭で休むとHP・MPが戻るように」）
     if (Array.isArray(x.choose)) line.choose = x.choose.filter((/** @type {any} */ c) => c && typeof c.label === 'string' && typeof c.go === 'string');
     if (typeof x.mini === 'string') line.mini = x.mini;
     if (typeof x.chapter === 'string') line.chapter = x.chapter; if (typeof x.title === 'string') line.title = x.title; /* 章の終わりの札の文字（2026-12-01） */ // ミニゲーム：この行で開き、終わると次の行へ（2026-12-01 串焼き屋の手伝い）
