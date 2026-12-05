@@ -152,7 +152,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
       g.push(`<g class="${solved ? '' : 'hit'}${card && !solved ? ' bp-drop' : ''}" ${solved ? '' : `data-spot="${esc(p.id)}"`}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${cd ? '#fffaf0' : 'rgba(255,250,240,.55)'}" stroke="${p.gate ? '#5a4632' : '#8a6a44'}" stroke-width="${p.gate ? 6 : 3}" stroke-dasharray="${cd ? '' : '10 8'}"/>` +
         (p.gate ? `<path d="M${p.x + 14},${p.y + p.h - 8} L${p.x + 14},${p.y + 30} Q${p.x + 40},${p.y + 4} ${p.x + 66},${p.y + 30} L${p.x + 66},${p.y + p.h - 8}" fill="none" stroke="#5a4632" stroke-width="7"/>` : '') /* 門は、門の形の印と太い枠（門の前の通りと見分ける） */ +
         `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 30}" font-size="26" font-weight="700" text-anchor="middle" fill="${ink}">${esc(p.label)}</text>` +
-        (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 40, p.w - 16, 0, 20)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 72}" font-size="22" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : '（あいている）'}</text>`) + '</g>'); }
+        (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 38, p.w - 16, 0, 25)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 72}" font-size="22" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : '（あいている）'}</text>`) + '</g>'); }
     /* 逃げた道（自動で描く。線を引かせない）：札の順（南門前→広場→西門前→西門）に、枠と枠のあいだを赤い矢印で。枠の上には重ねない */
     if (solved) { const order = M.cards.map((/** @type {any} */ x) => at(x.at)), edge = (/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) => Math.min(Math.abs(dx) ? (p.w / 2 + 6) / Math.abs(dx) : 9, Math.abs(dy) ? (p.h / 2 + 6) / Math.abs(dy) : 9);
       g.push('<defs><marker id="bp-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b0392a"/></marker></defs>');
@@ -160,7 +160,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
         g.push(`<line class="bp-route" x1="${ax + dx * t0}" y1="${ay + dy * t0}" x2="${ax + dx * t1}" y2="${ay + dy * t1}" stroke="#b0392a" stroke-width="10" stroke-linecap="round" marker-end="url(#bp-arrow)"/>`); } }
     /* 手元の札（まだ置いていない札）と、拾った包み */
     const hand = got.filter((/** @type {any} */ x) => !pl[x.id]);
-    hand.forEach((/** @type {any} */ x, /** @type {number} */ i) => g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, 34 + i * 262, top + 22, 250, card === x.id ? 1 : 0)}</g>`));
+    hand.forEach((/** @type {any} */ x, /** @type {number} */ i) => g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, 34 + i * 262, top + 14, 250, card === x.id ? 1 : 0, 31)}</g>`));
     if (!got.length) g.push(`<text x="60" y="${top + 74}" font-size="26" fill="#5a3a22">${esc(M.empty)}</text>`);
     if (hasItem) { const [ix, iy, iw] = M.item.rect; g.push(`<g class="${shown || solved ? '' : 'hit'}${holding ? ' sel' : ''}" ${shown || solved ? '' : 'data-item="1"'}><rect x="${ix}" y="${iy}" width="${iw}" height="${iw + 34}" rx="10" fill="${holding ? '#fbe7b4' : '#fffaf0'}" stroke="${holding ? '#e8a92a' : '#7a5a36'}" stroke-width="${holding ? 7 : 2.5}"/><image href="${esc(M.item.img)}" x="${ix + 8}" y="${iy + 4}" width="${iw - 16}" height="${iw - 16}"/><text x="${ix + iw / 2}" y="${iy + iw + 22}" font-size="20" text-anchor="middle" fill="${ink}">${esc(shown ? M.item.known : M.item.label)}</text></g>`); }
     return g.join('');
@@ -260,7 +260,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     /* 物を選んだ時は、「これにする」のボタンが見える所まで右の頁を送る（2026-12-02 スマホ横：聞いた話が4つあると、選んだ物の表とボタンが頁の下にかくれた）。上は選んだ物の見出しまで */
     else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp="choose"]')); if (pg && b) { const need = b.getBoundingClientRect().bottom - pg.getBoundingClientRect().bottom + 10; if (need > 0) pg.scrollTop += need; } }
     /* 吹き出しが下の組み立て台（部品のボタン）にかかるなら、上へずらす。ただし話す人の頭より上へは出さない（2026-12-02 ヘルガの長い話が「持ち手」の段をかくしていた） */
-    { const t = /** @type {HTMLElement|null} */ (box.querySelector('.bp-talk')), wrap = /** @type {HTMLElement|null} */ (box.querySelector('.bp-scenewrap')), parts = [...box.querySelectorAll('[data-part]')];
+    { const t = /** @type {HTMLElement|null} */ (box.querySelector('.bp-talk')), wrap = /** @type {HTMLElement|null} */ (box.querySelector('.bp-scenewrap')), parts = [...box.querySelectorAll('[data-part], svg.bp-scene > g[data-card], [data-item]')]; /* 地図の本の手元の札・包みにもかけない（2026-12-06 サニー「札が見えないしサワレナイ」：オットーの吹き出しが札の列をかくしていた） */
       if (t && wrap && parts.length) { /* 部品のボタンだけでなく、段の名前（持ち手・白い布）にもかけない。段の名前はボタンより約 46（絵の大きさ）上（2026-12-05 ヘルガの話が「持ち手」の字にかかっていた） */
         const svg = /** @type {SVGSVGElement|null} */ (parts[0].closest('svg.bp-scene')), unit = svg ? svg.getBoundingClientRect().height / (svg.viewBox?.baseVal?.height || 900) : 0;
         const fit = () => { const top = Math.min(...parts.map((e) => e.getBoundingClientRect().top)) - 50 * unit, over = t.getBoundingClientRect().bottom - (top - 4);
@@ -288,17 +288,49 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   /** 地図の本のさわり方。扱ったら true @param {Element} t @param {string|null|undefined} who @param {string|null|undefined} bp */
   function mapClick(t, who, bp) {
     const M = cur.map, cd = t.closest('[data-card]')?.getAttribute('data-card'), sp = t.closest('[data-spot]')?.getAttribute('data-spot');
-    if (t.closest('[data-item]')) { holding = !holding; card = null; say = ''; return true; } /* 包みを持つ → オットーにさわって見せる */
+    if (t.closest('[data-item]')) { holding = !holding; card = null; say = ''; spoke = null; return true; } /* 包みを持つ → オットーにさわって見せる */
     if (who === 'keeper' && holding) { holding = false; applyEffects(record, { flags: { ['book.' + cur.id + '.shown']: true, ...(cur.alsoSet?.shown || {}) } }); onChange(); keeperSay = M.item.say; spoke = 'keeper'; say = ''; return true; }
     if (who === 'keeper') { keeperSay = F()['book.' + cur.id + '.shown'] ? M.item.say : null; spoke = 'keeper'; say = ''; return true; }
-    if (cd && !sp) { card = card === cd ? null : cd; holding = false; say = ''; return true; } /* 手元の札を選ぶ（もう一度さわるとやめる） */
-    if (sp) { if (cd && !card) { card = cd; delete placed[cd]; say = ''; return true; } /* 置いた札をさわると、手に取りなおす */
+    if (cd && !sp) { card = card === cd ? null : cd; holding = false; say = ''; spoke = null; return true; } /* 手元の札を選ぶ（もう一度さわるとやめる） */
+    if (sp) { spoke = null; if (cd && !card) { card = cd; delete placed[cd]; say = ''; return true; } /* 置いた札をさわると、手に取りなおす */
       if (card) { for (const k of Object.keys(placed)) if (placed[k] === sp) delete placed[k]; placed[card] = sp; card = null; say = ''; return true; } return false; }
     if (bp === 'answer' && Object.keys(placed).length < M.cards.length) return true; /* 札を全部置くまでは答えない（Enter を押しても、まちがいに数えない） */
     if (bp === 'answer') { const r = mapAnswer(cur, F(), placed); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}) } }); onChange(); say = ''; card = null; spoke = null; scoreIt(false); } else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); } return true; }
     if (bp === 'hint') { hint++; say = mapHint(cur, F()); return true; }
     return false;
   }
+  /* ひっぱって置く・渡す（2026-12-06 サニー「包みをドラックしてオットーに渡したい」）：地図の本で、手元の札は地図の場所へ、包みはオットーへ指（マウス）でひっぱって離す。
+     さわって選ぶ→さわって置く、の形もそのまま使える。少し動かしたらひっぱり（8px）、離した所の下にある物で決める */
+  /** @type {{kind:'card'|'item', id:string, x:number, y:number, on:boolean, ghost:HTMLElement|null}|null} */ let drag = null; let dragEndAt = 0;
+  box.addEventListener('pointerdown', (e) => {
+    if (!cur?.map || bookState(cur, F()).solved) return;
+    const t = /** @type {Element} */ (e.target), cd = t.closest('svg.bp-scene > g[data-card]')?.getAttribute('data-card'), it = t.closest('[data-item]');
+    if (!cd && !it) return;
+    drag = { kind: it ? 'item' : 'card', id: cd || 'item', x: e.clientX, y: e.clientY, on: false, ghost: null };
+    try { /** @type {Element} */ (box).setPointerCapture?.(e.pointerId); } catch { /* 何もしない */ }
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    if (!drag.on) { drag.on = true; const src = /** @type {Element|null} */ (drag.kind === 'item' ? box.querySelector('[data-item]') : box.querySelector(`svg.bp-scene > g[data-card="${drag.id}"]`)); const r = src?.getBoundingClientRect();
+      const gh = document.createElement('div'); gh.className = 'bp-ghost'; if (drag.kind === 'item') { const im = /** @type {any} */ (src?.querySelector('image')); gh.innerHTML = `<img src="${esc(String(im?.getAttribute('href') || ''))}" alt="">`; } else gh.textContent = String(cur.map.cards.find((/** @type {any} */ x) => x.id === drag?.id)?.text || '');
+      if (r) { gh.style.width = Math.min(r.width, 220) + 'px'; } document.body.append(gh); drag.ghost = gh; src?.classList.add('bp-dragging'); spoke = null; box.querySelector('.bp-talk')?.remove(); }
+    if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
+    const under = document.elementFromPoint(e.clientX, e.clientY); box.querySelectorAll('.bp-over').forEach((g) => g.classList.remove('bp-over'));
+    const tgt = drag.kind === 'item' ? under?.closest('[data-who="keeper"]') : under?.closest('[data-spot]'); tgt?.classList.add('bp-over');
+  });
+  const endDrag = (/** @type {PointerEvent} */ e, /** @type {boolean} */ drop) => {
+    const d0 = drag; drag = null; if (!d0) return; d0.ghost?.remove(); box.querySelectorAll('.bp-over, .bp-dragging').forEach((g) => g.classList.remove('bp-over', 'bp-dragging'));
+    if (!d0.on) return; dragEndAt = performance.now(); /* ひっぱったあとの click は、さわったことにしない */
+    if (!drop || !cur?.map) { draw(); return; }
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (d0.kind === 'item') { const k = under?.closest('[data-who="keeper"]'); if (k) { holding = true; card = null; mapClick(k, 'keeper', null); } }
+    else { const sp = under?.closest('[data-spot]'); if (sp) { card = d0.id; holding = false; delete placed[d0.id]; mapClick(sp, null, null); } }
+    draw();
+  };
+  box.addEventListener('pointerup', (e) => endDrag(e, true));
+  box.addEventListener('pointercancel', (e) => endDrag(e, false));
+  box.addEventListener('click', (e) => { if (performance.now() - dragEndAt < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
   const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));

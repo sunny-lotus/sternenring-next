@@ -483,6 +483,9 @@
   /* かくれた手がかり（名札も光もなし。指の形にもしない）と、なぞの表（2026-12-01 サニー「盆は名札とか無しであってタップして、手がかりを見つける」「盆を見る必要性は今感じられない」） */
   /* 絵の中の人から出る吹き出し（2026-12-02 サニー「タップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えて…」）。しっぽ（--tail）は話す人の位置を指す */
   #bookpz .bp-scenewrap { position: relative; } #bookpz .bp-scenewrap .bp-scene { display: block; }
+  #bookpz svg.bp-scene > g[data-card], #bookpz [data-item] { touch-action: none; cursor: grab; } #bookpz .bp-dragging { opacity: .35; } #bookpz .bp-over rect { stroke: #e8a92a; stroke-width: 8; fill: rgba(251,231,180,.75); } /* ひっぱって置く・渡す（2026-12-06） */
+  .bp-ghost { position: fixed; z-index: 200; pointer-events: none; transform: translate(-50%, -60%) rotate(-3deg); background: #fffdf6; color: #3a2c1e; border: 3px solid #e8a92a; border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.35; box-shadow: 0 6px 14px rgba(0,0,0,.4); max-width: 220px; }
+  .bp-ghost img { display: block; width: 100%; height: auto; }
   #bookpz .bp-talk { position: absolute; left: 1.5%; right: 1.5%; padding: .6em .8em .35em; border-radius: 12px; background: #fffaf0; color: #3a2a1c; border: 2px solid #6e3a22; box-shadow: 0 3px 8px rgba(0,0,0,.35); font-size: .92em; line-height: 1.5; white-space: pre-line; pointer-events: none; animation: bp-talk-in .18s ease-out; z-index: 2; }
   #bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; } /* 長い話は字を少し小さく（行の分け方はそのまま） */ #bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em; padding: 0 .6em; border-radius: 999px; background: #6e3a22; color: #fff6e0; font-size: .78em; line-height: 1.6; letter-spacing: .1em; } /* 名前は、ふちに乗せた札（1行ぶん低くして、顔をかくさない） */
   #bookpz .bp-talk::before { content: ''; position: absolute; left: calc(var(--tail) - 1.5% - 8px); top: -9px; width: 14px; height: 14px; background: #fffaf0; border-left: 2px solid #6e3a22; border-top: 2px solid #6e3a22; transform: rotate(45deg); }
