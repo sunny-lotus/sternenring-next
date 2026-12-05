@@ -25,7 +25,13 @@ test('東門の外の王道は、町のマス目に入れず、商店通りと�
   assert.ok(Math.max(...L.cells.map((c) => c.x)) === 1, '東のはしは北東・商店通り・南東の列');
   assert.ok(L.gates.some((g) => g.from === 'norn-east-street' && g.to === 'norn-kingsroad' && g.side === 'E'), '東門の外への出口');
   const K = townLayout(d.maps, { center: 'norn-kingsroad', prefix: 'norn-kingsroad' });
-  assert.deepEqual(K.cells.map((c) => c.id), ['norn-kingsroad']); assert.ok(K.gates.some((g) => g.to === 'norn-east-street'), '王道からは町へもどる出口');
+  assert.ok(K.gates.some((g) => g.to === 'norn-east-street'), '王道からは町へもどる出口');
+  /* 王道は2列×5段（2026-12-06 キュー775-5）：今の王道は A2（東門の外）。どの段も左右がつながる。1段目の北にカルディアとガステルの門 */
+  const at = Object.fromEntries(K.cells.map((c) => [c.id, [c.x, c.y]]));
+  assert.deepEqual(at, { 'norn-kingsroad': [0, 0], 'norn-kingsroad-a1': [0, -1], 'norn-kingsroad-b1': [1, -1], 'norn-kingsroad-b2': [1, 0], 'norn-kingsroad-a3': [0, 1], 'norn-kingsroad-b3': [1, 1], 'norn-kingsroad-a4': [0, 2], 'norn-kingsroad-b4': [1, 2], 'norn-kingsroad-a5': [0, 3], 'norn-kingsroad-b5': [1, 3] });
+  for (const r of [-1, 0, 1, 2, 3]) { const [a, b] = Object.keys(at).filter((k) => at[k][1] === r).sort((p, q) => at[p][0] - at[q][0]); assert.ok(K.links.some(([p, q]) => [p, q].sort().join() === [a, b].sort().join()), r + '段目の左右がつながる'); }
+  assert.ok(d.maps['norn-kingsroad-a1'].events.some((e) => e.pages[0].dialogue === 'map.norn.gate-permit') && d.maps['norn-kingsroad-b1'].events.some((e) => e.pages[0].dialogue === 'map.norn.gate-gastel'), '北の門は調べると今の言葉');
+  assert.equal(d.maps['meadow-e'].exits.find((e) => e.id === 'east').to.map, 'norn-kingsroad-a4');
 });
 
 test('建物の中にいるときは、その建物のある外の区画が分かる', () => {

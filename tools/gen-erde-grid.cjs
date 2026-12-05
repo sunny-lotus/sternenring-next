@@ -36,11 +36,25 @@ const CELLS = {
   // ノルンの南の草原：3列×2段（キュー775-4。サニーの地図 12/5）。どの段も左右に道が通る。まん中の列は北のノルン南門から南へ。東のはし（王道）はまだ
   'meadow-w': { look: 'meadow', title: 'ノルン南の草原・西', seed: 2101, links: { w: 'erde-c4', e: 'meadow-c' }, treasures: [[8, 5, 'fo-se']] },
   'meadow-c': { look: 'meadow', title: 'ノルン南の草原・南門の前', seed: 2201, links: { n: { map: 'norn-south-street', exit: 'south-gate', arrive: { x: 12, y: 25, dir: 'up' } }, w: 'meadow-w', e: 'meadow-e', s: 'meadow-s' }, treasures: [[33, 16, 'fo-ne']] },
-  'meadow-e': { look: 'meadow', title: 'ノルン南の草原・東', seed: 2301, links: { w: 'meadow-c' }, treasures: [[30, 5, 'fo-sw']] },
+  'meadow-e': { look: 'meadow', title: 'ノルン南の草原・東', seed: 2301, links: { w: 'meadow-c', e: 'norn-kingsroad-a4' }, treasures: [[30, 5, 'fo-sw']] },
   'meadow-sw': { look: 'meadow', title: 'ノルン南の草原・南西', seed: 2401, links: { w: 'erde-c5', e: 'meadow-s' }, treasures: [[10, 16, 'fo-sw']] },
   'meadow-s': { look: 'meadow', title: 'ノルン南の草原・南', seed: 2501, links: { n: 'meadow-c', w: 'meadow-sw', e: 'meadow-se' }, treasures: [[7, 4, 'fo-se']] },
-  'meadow-se': { look: 'meadow', title: 'ノルン南の草原・南東', seed: 2601, links: { w: 'meadow-s' }, treasures: [[31, 15, 'fo-ne']] },
+  'meadow-se': { look: 'meadow', title: 'ノルン南の草原・南東', seed: 2601, links: { w: 'meadow-s', e: 'norn-kingsroad-a5' }, treasures: [[31, 15, 'fo-ne']] },
+  // 東の王道：2列（A＝ノルン寄り・B＝東）×5段（キュー775-5。サニー「王道も全て右と左はつながってるよ」）。A2 は今ある「東門の外・王道」（norn-kingsroad）。
+  // 1段目の北に、カルディアとガステルの大門（門の先はまだ通れない。調べると今の門の言葉）
+  'norn-kingsroad-a1': { look: 'kingsroad', title: '王道・カルディアの門の前', seed: 3101, northGate: 'kardia', links: { e: 'norn-kingsroad-b1', s: { map: 'norn-kingsroad', exit: 'north', arrive: { x: 19, y: 1, dir: 'down' } } } },
+  'norn-kingsroad-b1': { look: 'kingsroad', title: '王道・ガステルの門の前', seed: 3201, northGate: 'gastel', links: { w: 'norn-kingsroad-a1', s: 'norn-kingsroad-b2' } },
+  'norn-kingsroad-b2': { look: 'kingsroad', title: '王道・東', seed: 3202, links: { w: { map: 'norn-kingsroad', exit: 'east', arrive: { x: 38, y: 6, dir: 'left' } }, n: 'norn-kingsroad-b1', s: 'norn-kingsroad-b3' } },
+  'norn-kingsroad-a3': { look: 'kingsroad', title: '王道・南へ', seed: 3103, links: { n: { map: 'norn-kingsroad', exit: 'south', arrive: { x: 19, y: 30, dir: 'up' } }, e: 'norn-kingsroad-b3', s: 'norn-kingsroad-a4' } },
+  'norn-kingsroad-b3': { look: 'kingsroad', title: '王道・東の道', seed: 3203, links: { w: 'norn-kingsroad-a3', n: 'norn-kingsroad-b2', s: 'norn-kingsroad-b4' } },
+  'norn-kingsroad-a4': { look: 'kingsroad', title: '王道・草原の東', seed: 3104, links: { w: 'meadow-e', e: 'norn-kingsroad-b4', n: 'norn-kingsroad-a3', s: 'norn-kingsroad-a5' } },
+  'norn-kingsroad-b4': { look: 'kingsroad', title: '王道・東の野', seed: 3204, links: { w: 'norn-kingsroad-a4', n: 'norn-kingsroad-b3', s: 'norn-kingsroad-b5' } },
+  'norn-kingsroad-a5': { look: 'kingsroad', title: '王道・南のはし', seed: 3105, links: { w: 'meadow-se', e: 'norn-kingsroad-b5', n: 'norn-kingsroad-a4' } },
+  'norn-kingsroad-b5': { look: 'kingsroad', title: '王道・南東のはし', seed: 3205, links: { w: 'norn-kingsroad-a5', n: 'norn-kingsroad-b4' } },
 };
+// 王道の絵：今の王道（東門の外）と同じ町の絵。道（roads）は石畳、ほかは芝生。奥は王道の景色（カルディア・ガステル・レグナス城）
+const KROAD = read('norn-kingsroad'), KR_ART = KROAD.stage.townArt, KR_BACK = KROAD.stage.layers.find((l) => l.band === 'backdrop').items[0], KR_ORBS = KROAD.stage.orbs;
+const KR_GATES = { kardia: { asset: 'placeholder:kardia-great-gate', x: 9, y: 1, w: 9, h: 3, standH: 11, zOffset: 0.08, showH: 11 }, gastel: { asset: 'placeholder:gastel-great-gate', x: 22, y: 1, w: 9, h: 3, standH: 11, zOffset: 0.08, showH: 11 } }; // 今の王道にあった大門の板（A2 からは消して1段目へ。何度流しても同じになるよう、ここに書く）
 // 草原の絵：森の板（やぶ・岩・野の花・広葉の木）に、地面は町の芝生（土の小道はそのまま森の小道の絵）
 const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp' } };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
@@ -74,6 +88,13 @@ function build(id, C) {
     for (let k = -1; k <= 1; k++) g[0][d + k] = 'D';
     exits.push({ id: 'bn-gate', x: d - 1, y: 0, span: 3, dir: 'up', effect: 'dive', to: { map: C.gate.to, exit: 'front-gate', arrive: { x: BN.door + 1, y: BN.H - 2, dir: 'up' } } });
   }
+  if (C.northGate) { // 北のはしに大門（3段の壁と門の板）。門の前の3マスは調べると今の言葉。門の先は通れない
+    for (let y = 1; y <= 3; y++) for (let x = 1; x < W - 1; x++) g[y][x] = '#';
+    road([[cx, cy], [MX + 1, cy], [MX + 1, 4]]);
+    const gt = KR_GATES[C.northGate] || KR_GATES.kardia;
+    back.push({ asset: 'placeholder:third-wall', x: 1, y: 1, w: W - 2, h: 3, standH: 8, zOffset: 0.02 }, { ...gt, x: MX - 3, y: 1 });
+    for (let k = 0; k < 3; k++) events.push({ id: `${C.northGate}-gate-${MX + k}`, x: MX + k, y: 4, trigger: 'examine', status: 'provisional', pages: [{ dialogue: C.northGate === 'kardia' ? 'map.norn.gate-permit' : 'map.norn.gate-gastel' }] });
+  }
   for (const [x, y, kind] of C.treasures || []) { const eid = `sparkle-${id}-${x}-${y}`, flag = `sparkle.${id}.${x}-${y}`; events.push({ id: eid, x, y, trigger: 'examine', sparkle: { flag }, status: 'provisional', pages: [{ when: { flags: { [flag]: true } }, dialogue: 'sparkle.empty' }, { dialogue: `sparkle.${kind}`, set: { flags: { [flag]: true } }, give: TREASURE[kind] }] }); treasureAt.push([x, y]); }
   // 落とし物へは、道から木のない細い小道（けもの道）を残す。L字にまん中の道へ（木でかこまれて届かない、をなくす）
   const trail = new Set(); for (const [tx, ty] of treasureAt) { const sx = Math.sign(cx - tx), sy = Math.sign(cy - ty); for (let x = tx; x !== cx + sx && sx; x += sx) trail.add(x + ',' + ty); for (let y = ty; y !== cy + sy && sy; y += sy) trail.add(cx + ',' + y); }
@@ -99,7 +120,18 @@ function build(id, C) {
       else if (e > 1 && r < 0.075) mid.push({ asset: 'placeholder:wildflowers', x, y, w: 1, h: 1, standH: 0.5, zOffset: 0.01, showH: 0.5, solid: false });
     }
   }
-  for (const { x, y } of C.look === 'meadow' ? [] : cells) {
+  if (C.look === 'kingsroad') { // 王道：ひらけた芝生。はしに町の木、道ぞいにときどき街灯（今の王道と同じ板）
+    const edge = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (back.length + mid.length >= 140) break;
+      if (g[y][x] !== '.' || onRoad(x, y) || nearT(x, y)) continue;
+      const r = R(), e = edge(x, y);
+      if (e <= 1 && r < 0.3) { wall(x, y); mid.push({ asset: 'placeholder:tree', x, y, w: 1, h: 1, standH: 6, zOffset: 0.05 }); }
+      else if (e > 1 && near(x, y) <= 2 && r < 0.07) { wall(x, y); mid.push({ asset: 'placeholder:lamp', x, y, w: 1, h: 1, standH: 3.8, zOffset: 0.05 }); }
+      else if (e > 2 && r < 0.02) { wall(x, y); mid.push({ asset: 'placeholder:tree-small', x, y, w: 1, h: 1, standH: 3, zOffset: 0.05 }); }
+    }
+  }
+  for (const { x, y } of C.look ? [] : cells) {
     if (back.length + mid.length >= 140) break;
     const r = R(), front = roads.some((q) => x >= q.x && x < q.x + q.w && y >= q.y + q.h && y < q.y + q.h + 4);
     if (r < 0.45 && !front) { const s = Math.round((4.4 + R() * 1.4) * 10) / 10; wall(x, y); back.push({ asset: 'placeholder:pine', x, y, w: 1, h: 1, standH: s, zOffset: 0, showH: s }); }
@@ -108,18 +140,29 @@ function build(id, C) {
   const first = Object.keys(C.links)[0];
   write({
     format: 'sternenring-next-map', version: 1, id, title: C.title, kind: 'exterior', status: 'provisional',
-    provenance: (C.look === 'meadow' ? '2026-12-06 サニーのマップ案（草原 3列×2段）から' : '2026-12-05 サニーのマップ案（森 3列×5段）から') + ' tools/gen-erde-grid.cjs で作った区画。木・道のくねり・落とし物の場所は仮。',
+    provenance: (C.look === 'kingsroad' ? '2026-12-06 サニーのマップ案（王道 2列×5段）から' : C.look === 'meadow' ? '2026-12-06 サニーのマップ案（草原 3列×2段）から' : '2026-12-05 サニーのマップ案（森 3列×5段）から') + ' tools/gen-erde-grid.cjs で作った区画。木・道のくねり・落とし物の場所は仮。',
     width: W, height: H, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' },
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
-    randomEncounters: FOREST_RE,
+    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    ...(C.look === 'kingsroad' ? {} : { randomEncounters: FOREST_RE }), // 王道は敵が出ない（今の王道と同じ）
   });
 }
 for (const [id, C] of Object.entries(CELLS)) build(id, C);
 
 // ---- 今ある地図へのつなぎ目 ----
+{ // 今の王道（A2・東門の外）：北の大門は1段目（A1・B1）へ移し、北・東・南に出入口
+  const m = read('norn-kingsroad');
+  for (const L of m.stage.layers) if (L.items) L.items = L.items.filter((i) => !/great-gate|third-wall/.test(i.asset));
+  m.events = m.events.filter((e) => !/^(kardia|gastel)-gate-|^kingsroad-south$/.test(e.id));
+  m.collision = m.collision.map((row, y) => (y >= 1 && y <= 3 ? '#' + '.'.repeat(m.width - 2) + '#' : row)); // 壁のあった3段を、ひらけた芝生に
+  carve(m, [[19, 4], [19, 0]]); door(m, 'north', 'n', 18, { map: 'norn-kingsroad-a1', exit: 'south', arrive: ARRIVE.s });
+  carve(m, [[19, 29], [19, 31]]); door(m, 'south', 's', 18, { map: 'norn-kingsroad-a3', exit: 'north', arrive: ARRIVE.n });
+  door(m, 'east', 'e', 5, { map: 'norn-kingsroad-b2', exit: 'west', arrive: ARRIVE.w });
+  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr); m.stage.paved.push({ x: 18, y: 0, w: 3, h: 4, kr: 1 }, { x: 18, y: 28, w: 3, h: 4, kr: 1 }, { x: 26, y: 4, w: 14, h: 4, kr: 1 });
+  write(m);
+}
 { // ノルンの南門（門の塔のあいだ x 11〜13）を、草原へ開ける（キュー775-4。今までは「門の先は未定」で出られなかった）
   const m = read('norn-south-street'), x0 = 11, Y = m.height - 1;
   m.collision = m.collision.map((row, y) => (y === Y ? row.slice(0, x0) + 'DDD' + row.slice(x0 + 3) : y === Y - 1 ? row.slice(0, x0) + '...' + row.slice(x0 + 3) : row));
@@ -145,7 +188,7 @@ function carve(m, pts, w = 3) {
   m.collision = m.collision.map((row, y) => row.split('').map((c, x) => (cells.has(x + ',' + y) && c === '#' ? '.' : c)).join(''));
   const key = JSON.stringify(pts); m.stage.paths = (m.stage.paths || []).filter((p) => JSON.stringify(p.src) !== key); m.stage.paths.push({ pts: pts.map(([x, y]) => [x + 0.5, y + 0.5]), w: w - 0.6, src: pts });
   m.roads = (m.roads || []).filter((r) => r.src !== key);
-  for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; const x = Math.min(a[0], b[0]) - 1, y = Math.min(a[1], b[1]) - 1; m.roads.push({ x, y, w: Math.abs(a[0] - b[0]) + w, h: Math.abs(a[1] - b[1]) + w, src: key }); }
+  for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; const x = Math.max(0, Math.min(a[0], b[0]) - 1), y = Math.max(0, Math.min(a[1], b[1]) - 1); m.roads.push({ x, y, w: Math.min(m.width - x, Math.abs(a[0] - b[0]) + w), h: Math.min(m.height - y, Math.abs(a[1] - b[1]) + w), src: key }); }
 }
 /** 今ある地図のはしに出入口（3マス）をあける */
 function door(m, id, side, at, to) {
@@ -233,5 +276,6 @@ function door(m, id, side, at, to) {
   // どちらも「"erde-forest-east"」の行のあとに足す（JSON の並びと書き方をそのまま残すため、文字で足す）
   let w = wtxt; for (const id of ids.slice().reverse()) if (!w.includes(`"${id}"`)) w = w.replace(/(\n(\s*)"erde-forest-east",)/, `$1\n$2"${id}",`);
   let a = atxt; for (const id of ids.slice().reverse()) if (!a.includes(`"${id}":`)) a = a.replace(/(\n(\s*)"erde-forest-east": "([^"]+)",)/, `$1\n$2"${id}": "$3",`);
+  { const kb = (a.match(/"norn-kingsroad": "([^"]+)"/) || [])[1]; if (kb) for (const id of ids.filter((i) => i.startsWith('norn-kingsroad-'))) a = a.replace(new RegExp('("' + id + '": )"[^"]+"'), '$1"' + kb + '"'); }
   if (w !== wtxt) fs.writeFileSync(wp, w); if (a !== atxt) fs.writeFileSync(ap, a);
 }

@@ -37,6 +37,57 @@
           "dir": "left"
         }
       }
+    },
+    {
+      "id": "north",
+      "x": 18,
+      "y": 0,
+      "span": 3,
+      "dir": "up",
+      "effect": "dive",
+      "to": {
+        "map": "norn-kingsroad-a1",
+        "exit": "south",
+        "arrive": {
+          "x": 20,
+          "y": 20,
+          "dir": "up"
+        }
+      }
+    },
+    {
+      "id": "south",
+      "x": 18,
+      "y": 31,
+      "span": 3,
+      "dir": "down",
+      "effect": "emerge",
+      "to": {
+        "map": "norn-kingsroad-a3",
+        "exit": "north",
+        "arrive": {
+          "x": 20,
+          "y": 1,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "east",
+      "x": 39,
+      "y": 5,
+      "span": 3,
+      "dir": "right",
+      "effect": "page",
+      "to": {
+        "map": "norn-kingsroad-b2",
+        "exit": "west",
+        "arrive": {
+          "x": 1,
+          "y": 11,
+          "dir": "right"
+        }
+      }
     }
   ],
   "spawns": {
@@ -48,78 +99,6 @@
   },
   "events": [
     {
-      "id": "kardia-gate-12",
-      "x": 12,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-permit"
-        }
-      ]
-    },
-    {
-      "id": "kardia-gate-13",
-      "x": 13,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-permit"
-        }
-      ]
-    },
-    {
-      "id": "kardia-gate-14",
-      "x": 14,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-permit"
-        }
-      ]
-    },
-    {
-      "id": "gastel-gate-25",
-      "x": 25,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-gastel"
-        }
-      ]
-    },
-    {
-      "id": "gastel-gate-26",
-      "x": 26,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-gastel"
-        }
-      ]
-    },
-    {
-      "id": "gastel-gate-27",
-      "x": 27,
-      "y": 4,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.norn.gate-gastel"
-        }
-      ]
-    },
-    {
       "id": "kingsroad-signpost",
       "x": 27,
       "y": 16,
@@ -130,29 +109,17 @@
           "dialogue": "map.norn.signpost"
         }
       ]
-    },
-    {
-      "id": "kingsroad-south",
-      "x": 19,
-      "y": 30,
-      "trigger": "examine",
-      "status": "provisional",
-      "pages": [
-        {
-          "dialogue": "map.road-unbuilt"
-        }
-      ]
     }
   ],
   "collision": [
-    "########################################",
-    "########################################",
-    "########################################",
-    "########################################",
+    "##################DDD###################",
     "#......................................#",
-    "##.....................................#",
-    "##.....................................#",
-    "##.....................................#",
+    "#......................................#",
+    "#......................................#",
+    "#......................................#",
+    "##.....................................D",
+    "##.....................................D",
+    "##.....................................D",
     "##.....................................#",
     "##.....................................#",
     "##.....................................#",
@@ -176,7 +143,7 @@
     "##.....................................#",
     "##............................#...#....#",
     "#......................................#",
-    "########################################"
+    "##################DDD###################"
   ],
   "stage": {
     "camera": {
@@ -431,6 +398,27 @@
         "y": 14,
         "w": 14,
         "h": 5
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "w": 3,
+        "h": 4,
+        "kr": 1
+      },
+      {
+        "x": 18,
+        "y": 28,
+        "w": 3,
+        "h": 4,
+        "kr": 1
+      },
+      {
+        "x": 26,
+        "y": 4,
+        "w": 14,
+        "h": 4,
+        "kr": 1
       }
     ],
     "orbs": {
@@ -465,35 +453,6 @@
       {
         "band": "back",
         "items": [
-          {
-            "asset": "placeholder:third-wall",
-            "x": 1,
-            "y": 1,
-            "w": 38,
-            "h": 3,
-            "standH": 8,
-            "zOffset": 0.02
-          },
-          {
-            "asset": "placeholder:kardia-great-gate",
-            "x": 9,
-            "y": 1,
-            "w": 9,
-            "h": 3,
-            "standH": 11,
-            "zOffset": 0.08,
-            "showH": 11
-          },
-          {
-            "asset": "placeholder:gastel-great-gate",
-            "x": 22,
-            "y": 1,
-            "w": 9,
-            "h": 3,
-            "standH": 11,
-            "zOffset": 0.08,
-            "showH": 11
-          },
           {
             "asset": "placeholder:town-wall",
             "x": 1,
@@ -747,6 +706,54 @@
         "band": "front",
         "items": []
       }
+    ],
+    "paths": [
+      {
+        "pts": [
+          [
+            19.5,
+            4.5
+          ],
+          [
+            19.5,
+            0.5
+          ]
+        ],
+        "w": 2.4,
+        "src": [
+          [
+            19,
+            4
+          ],
+          [
+            19,
+            0
+          ]
+        ]
+      },
+      {
+        "pts": [
+          [
+            19.5,
+            29.5
+          ],
+          [
+            19.5,
+            31.5
+          ]
+        ],
+        "w": 2.4,
+        "src": [
+          [
+            19,
+            29
+          ],
+          [
+            19,
+            31
+          ]
+        ]
+      }
     ]
   },
   "walkers": [
@@ -893,6 +900,22 @@
           }
         }
       ]
+    }
+  ],
+  "roads": [
+    {
+      "x": 18,
+      "y": 0,
+      "w": 3,
+      "h": 7,
+      "src": "[[19,4],[19,0]]"
+    },
+    {
+      "x": 18,
+      "y": 28,
+      "w": 3,
+      "h": 4,
+      "src": "[[19,29],[19,31]]"
     }
   ]
 }
