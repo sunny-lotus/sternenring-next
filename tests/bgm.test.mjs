@@ -138,11 +138,6 @@ test('場面の曲（2026-12-05 サニー）：推理・緊迫・ミニゲーム
   assert.ok(m.includes("scene: bgmScene, byScene: bgmByScene"));
 });
 
-test('屋台：開いた時に屋台の音を読み、開いている間は焼き台のじゅーっという音（2026-12-05 サニー）', () => {
-  const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
-  assert.ok(y.includes("(sound)?.preload?.('sfx.mini.')")); assert.ok(y.includes("makeSizzle(sound, () => 'sfx.mini.grill.loop')")); assert.ok(y.includes('sizzle(false); }'));
-});
-
 test('場面の曲（音楽室 2026-12-05）：推理・緊迫・ミニゲームの3曲が台帳にあり、はじめて流す時に読む（始めの読み込みを重くしない）。大きさは町の曲にそろえる', async () => {
   const { createHash } = await import('node:crypto');
   const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));

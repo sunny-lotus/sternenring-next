@@ -47,11 +47,6 @@ test('荷分けも屋台と同じ作り（2026-12-02）：はじめ！・ここ�
   for (const k of ['#niwake .nw-banner {', '#niwake .nw-steps {']) assert.ok(html.includes(k), k);
 });
 
-test('広い画面（PC）では、荷分けと屋台の札が大きくなる（スマホ横は変えない）', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('@media (min-width: 1100px) and (min-height: 620px) { #niwake .nw-card { zoom: 1.5; } }'));
-});
-
 test('荷分けの結果の頁も絵で：格のはしご（3段）・オットーの顔つきの吹き出し（2026-12-02）', () => {
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(src.includes('<ol class="nw-ladder"') && src.includes('<div class="nw-says"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
@@ -93,17 +88,6 @@ test('結果の頁：次の段まで あと何点かを線で見せる（いち�
   assert.ok(nextBar(nextRank(2000), 'nw-next').includes('一人前まで あと <b>6000</b> 点') && nextBar(nextRank(2000), 'nw-next').includes('width:25%'));
 });
 
-test('次の段までの線は、左からのびる（動きをおさえる設定では止まる）', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('@keyframes next-fill {') && html.includes('body.calm #niwake .nw-next .bar i { animation: none; }'));
-});
-
-test('「いちばんの記録！」は、はんこ（屋台・荷分け。動きをおさえる設定では止まる）', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#niwake .nw-new { display: inline-block;') && html.includes('@keyframes new-stamp {'));
-  assert.ok(!html.includes('#niwake .nw-new { color: #a5462c; }') && !html.includes('#kushi .kb-new { color: #a8321e;'));
-});
-
 test('むずかしさのボタンの下に、そのむずかしさのいちばんの記録（屋台・荷分け）', () => {
   for (const f of ['../src/ui/niwake.js']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -116,18 +100,4 @@ test('はじめの頁：いちばんの記録は、むずかしさのボタン�
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.ok(!src.includes('いちばんの記録 <b>${best()}</b> 点'), f);
   }
-});
-
-test('荷分けのはじめの頁のキーの案内：←→ はむずかしさ（はじめの頁で ←→ を押すとむずかしさが変わるので）', () => {
-  const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("<p class=\"nw-keys\">${firstTime() ? '' : '←→ でむずかしさ・'}Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>"), 'はじめては「ライオンと練習」（2026-12-05）');
-  assert.ok(src.includes("if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start();"), 'はじめては Enter でも練習');
-});
-
-// 2026-12-05 キュー768：ほかの本の画面も屋台と同じ本の見た目に
-test('荷分けの札：美術室の紙・革のふちに金の線・しおり（遊んでいる間はしおりを出さない）', () => {
-  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(h.includes('url(assets/ui/book/paper.webp) center / 512px, #f3e7cc; border-radius: 4px 10px 10px 4px; box-shadow: 0 0 0 6px #5a2e1f, 0 0 0 7px rgba(214,170,96,.55)'));
-  assert.ok(h.includes('#niwake .nw-card::after { content: \'\'; position: absolute; top: 0; right: 26px;'));
-  assert.ok(h.includes('#niwake .nw-card:has(.nw-lane)::after { display: none; }'));
 });

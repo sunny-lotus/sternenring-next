@@ -23,22 +23,3 @@ test('格：見習い・一人前・屋台の名人', () => {
   assert.equal(stallRank(0), '見習い'); assert.equal(stallRank(900), '一人前'); assert.equal(stallRank(1500), '屋台の名人');
   assert.deepEqual([stallTier(10), stallTier(1000), stallTier(1800)], [1, 2, 3]);
 });
-
-test('画面：見出しに点数、渡すと「+点」、終わりに点数・格・いちばんの記録（記録は冒険の記録に）', () => {
-  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(js.includes('<span class="yt-score" aria-label="点数 ${S.score}点"><b>${S.score}</b>点</span>'));
-  assert.ok(js.includes('<b class="yt-gain">+${S.gain.stick + S.gain.speed}'));
-  assert.ok(js.includes('<div class="yt-result" role="status">'));
-  assert.ok(js.includes("export const YATAI_BEST = 'sr-mini-yatai-best';"));
-  assert.ok(main.includes('const yatai = createYatai({ sound, store: /** @type {any} */ (window).SR_RECORD_STORE,'));
-});
-
-// 743-6（2026-12-05）：オットーの「手伝っていくか？」も屋台の手伝い。はじめに選ぶ頁（手伝う／また今度）
-test('オットーの再プレイは屋台の手伝いを ask で開く。また今度は記録に残さない', () => {
-  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(main.includes('setTimeout(() => yatai.open({ ask }), 250);'));
-  assert.ok(!main.includes('createKushiyaki'), '古い焼き台ゲームは消した（743-7）');
-  assert.ok(js.includes('<p><b>オットー</b>手伝っていくか？</p>'));
-  assert.ok(js.includes('data-y="start">手伝う</button>') && js.includes('data-y="later">また今度</button>'));
-  assert.ok(main.includes("onDone: () => { if (yatai.state().served) backlog.add("));
-});

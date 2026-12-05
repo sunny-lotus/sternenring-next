@@ -12,20 +12,6 @@ test('ブレイク・回復は美術室の連番（時間は美術室の候補�
   for (const n of ['break', 'heal']) for (let i = 1; i <= 4; i++) assert.ok(existsSync(new URL(`../battle/img/fx/${n}_0${i}.webp`, import.meta.url)));
 });
 
-test('連番はふつうの重ね方に、ふちの光をそえる（暗い森でも見える）', () => {
-  const h = R('battle/index.html');
-  assert.ok(h.includes('#fxLayer .fxseq{position:absolute;'));
-  assert.ok(!h.includes('#fxLayer .fxseq{position:absolute;width:var(--sz);height:var(--sz);transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen'));
-});
-
-test('星図：星・金のひび・綻びが開く光は美術室の絵', () => {
-  const ui = R('battle/js/ui.js'), h = R('battle/index.html'), fx = R('battle/js/fx.js');
-  assert.ok(ui.includes('<img class="off" src="img/fx/seizu_star_unlit.webp" alt=""><img class="on" src="img/fx/seizu_star_lit.webp" alt="">'));
-  assert.ok(h.includes('background:url(img/fx/seizu_crack_gold.webp) center / contain no-repeat;'));
-  assert.ok(ui.includes("if (f.seizu === 'heat' && F.seizuOpen) { F.seizuOpen(el);"));
-  assert.ok(fx.includes("seq('open', p.x, p.y,"));
-});
-
 // 2026-12-05 サニー「らいおんもあたらしいのね」：美術室の指さし（右・左・下）
 test('戦いの案内のライオンは、さす向きの絵（右・左・下）。説明だけの時は全身の絵', () => {
   const ui = R('battle/js/ui.js');

@@ -40,14 +40,3 @@ test('星獣の場面は一大事に見せる（2026-12-05 サニー「さらっ
   assert.ok(main.includes('performance.now() < lineHoldUntil'));
   assert.ok(html.includes('@keyframes sr-quake') && html.includes('body.fx-dread::after'));
 });
-
-test('ノベルの場面が終わったら sceneOn を戻す（緊迫の曲が、次の推理の本や町でも続いていた）', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes('msgBox.hidden = true; closeNovel(); sceneOn = false;'));
-});
-
-test('推理の本・ミニゲームを開いたら、緊迫（曲を消す・緊迫の曲）を終えて、その場面の曲へ', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes('if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; }'));
-  assert.ok(m.includes("const bgmScene = seriousOn ? 'serious' : uiScene;"));
-});

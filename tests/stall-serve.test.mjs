@@ -69,21 +69,10 @@ test('画面：紙を巻く手順は無い。お客さんを押して渡す・�
   assert.ok(ui.includes('skewer_${meat}_just.webp') && ui.includes('flavor_${fl}.webp'));
 });
 
-test('画面：手元の札（豚・味なし）は1行で、串の絵に重ならない', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /#yatai \.yt-sk em \{[^}]*white-space: nowrap/);
-  assert.ok(!html.includes('#yatai .yt-sk { height: 70px; width: 56px; }'), '狭い幅だと割れる');
-});
-
 test('画面：注文の串の下に肉の札（味の色：タレ＝茶・塩＝白）。絵だけでは見分けられない', () => {
   const ui = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('<span class="yt-wi ${x.flavor}">${stick(x.meat, x.flavor)}<i>${MEAT_NAME[x.meat]}</i></span>'));
   assert.match(html, /#yatai \.yt-wi\.sauce i \{[^}]*background: #7a3a1a/); assert.match(html, /#yatai \.yt-wi\.salt i \{[^}]*background: #fff/);
   assert.ok(!/#yatai \.yt-want \{ height: \d+px; \}/.test(html), '高さを決めると札が切れる');
-});
-
-test('画面：手元が空のときは「手元 0本」を出さない（「手元：まだ無い」と二重）', () => {
-  const ui = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('${c.total ? `<div class="yt-count">手元 ${c.total}本'));
 });

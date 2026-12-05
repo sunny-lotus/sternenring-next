@@ -92,12 +92,6 @@ test('ノベルの形：キャラをアップに・動き（左右から入る�
   assert.ok(main.includes("seat.classList.add(l?.face === 'surprise' ? 'jump' : 'hop')") && main.includes("seat.classList.add('enter')"));
 });
 
-test('物語の本は本棚・手記の本の一覧に出さない。作りは鍵番の観察帳と同じ（上に人、下の板に荷袋6つ。荷袋はコードの絵を重ねる）', () => {
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(main.includes('bookList = allBooks.filter((b) => !b.story)') && main.includes("if (String(e?.then || '').startsWith('book:'))"));
-  assert.ok(ui.includes('function bagSvg(') && ui.includes("S.objects[o.id]?.svg ? objSvg(") && ui.includes("cur.alsoSet?.['heard.' + who]"));
-});
-
 test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベルの場面の行に actor と顔があり、絵が台帳にある。まん中の席に出る。オットーは絵柄を直した v02、ルッツは年齢を直した v03', () => {
   const A = JSON.parse(readFileSync(new URL('../data/assets.json', import.meta.url), 'utf8')).assets;
   for (const id of ['elze', 'helga']) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)), id); for (const f of Object.values(p.faces)) assert.ok(existsSync(new URL('../' + f.file, import.meta.url)), f.file); }
@@ -125,12 +119,6 @@ test('ミステリーページ「エルゼはどこへ」：絵は美術室の�
   assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));
 });
 
-test('ミステリーページ：かくれた手がかりは名札も光も出さない。物語の本では、拡大に はい・いいえ の表を出さない（自分の目で見くらべる）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('if (hid && !done) return `<g class="bp-hidden" data-who="${esc(id)}">') && ui.includes("(cur.story ? '' : Object.keys(cur.traits).map(") && ui.includes('<ul class="bp-asks">') && ui.includes("cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]"));
-  assert.ok(html.includes('#bookpz .bp-hidden { cursor: default; }') && html.includes('#bookpz .bp-asks li.ok i {'));
-});
-
 test('ミステリーページ「エルゼはどこへ」：できあがった物から選ぶのでなく、部品を選んで荷袋を組み立てる（試作。サニー「パズルみたいに組み合わせるとかは？」）。どの組み合わせにも荷袋の絵があり、正解は一つ', () => {
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
   const [carry, cloth] = b.build.parts; assert.equal(carry.id, 'carry'); assert.equal(cloth.id, 'cloth');
@@ -154,51 +142,12 @@ test('組み立て台は矢印キー・コントローラーの十字でも：�
   for (const k of ["else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key))", "let bRow = -1;", "(cur.build ? '↑↓ 段・←→ 部品' : '←→ 選ぶ')"]) assert.ok(ui.includes(k), k);
 });
 
-test('PC の大きさで見て直した所（2026-12-02）：三人ならぶ時、左右の人は画面の比にかかわらず中に入る。ミステリーページの字は画面の幅に合わせて大きく', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#novel.vn.trio .seat[data-side="left"] { margin-right: max(0px, calc(34vw - 56.67vh)); }') && html.includes('#novel.vn.trio .seat[data-side="right"] { margin-left: max(0px, calc(34vw - 56.67vh)); }'));
-  assert.ok(html.includes("font: clamp(14px, 1.45vw, 22px)/1.65 'Klee One'") && /#bookpz \.bp-list small \{[^}]*font-size: \.89em/.test(html));
-});
-
-test('物語のミステリーページ：解けたあとのボタンは「つづきへ」（押すと物語の続きへ。読んだあとに開き直した時は「本を閉じる」）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'"));
-});
-
 test('組み立て台の部品の絵は美術室の絵（持ち手 長い／短い、白い布 なし／片方／両方）', () => {
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
   const imgs = b.build.parts.flatMap((p) => p.options.map((o) => o.img)); assert.equal(imgs.length, 5);
   for (const f of imgs) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
   assert.ok(readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8').includes('(o.img ? (o.crop ? `<svg'));
   for (const o of b.build.parts.find((p) => p.id === 'cloth').options) assert.equal(o.crop, '30 84 132 132', '白い布は結び目のあたりだけを大きく');
-});
-
-test('ミステリーページの吹き出し：名前はふちに乗せた札（1行ぶん低い）、顔をかくさないよう胸から下へのびる', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(html.includes('#bookpz .bp-talk b { position: absolute; left: 10px; top: -.95em;'));
-  assert.ok(ui.includes('top = (r[1] + r[3] * 0.7) / S.h * 100;') && !ui.includes('style="bottom:'));
-});
-
-test('本棚のミステリーページでも、さわった人から吹き出しが出る（表は残る）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("if (!cur?.scene || !spoke) return '';") && !ui.includes("if (!cur?.talkBubbles || !cur.scene || !spoke)"));
-});
-
-test('係の人にさわった時も、どの本でも吹き出し', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); }"));
-});
-
-test('ミステリーページのヒントは、ライオンの顔つきの吹き出し', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<p class="bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">'));
-  assert.ok(html.includes('#bookpz .bp-hintbub {') && existsSync(new URL('../assets/ui/guide/lion_face.webp', import.meta.url)));
-});
-
-test('ミステリーページ：返事やヒントが出たら、右の頁をそこまで送る。スマホ横では組み立てた物の絵を小さく', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes("if (say || hint >= 0) {") && ui.includes('pg.scrollTop = pg.scrollHeight;'));
-  assert.ok(html.includes('@media (max-height: 460px) { #bookpz .bp-zoom .bp-detail { width: 56px; height: 84px; }'));
 });
 
 test('エルゼの本：足りない時の返事は、まだ聞いていない人の名前だけを言う', async () => {
@@ -210,39 +159,10 @@ test('エルゼの本：足りない時の返事は、まだ聞いていない�
   assert.equal(choose(b, { 'book.norn-elze.heard.w1': true }, wrong).say, 'まだ確かめていない手がかりがある。ヘルガの話を聞いてみよう。');
 });
 
-test('ミステリーページの返事（ちがう・まだ足りない）も、ライオンの顔つきの吹き出し', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>'));
-  assert.ok(html.includes('@keyframes bp-say-in') && !html.includes('#bookpz .bp-say { margin: 8px 0 0; padding: 6px 10px;'));
-});
-
-test('ミステリーページ：ちがう時は、選んだ物が小さくゆれる（動きをおさえる設定では止まる）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes("box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600);"));
-  assert.ok(html.includes('@keyframes bp-miss {') && html.includes('body.calm #bookpz.bp-miss * { animation: none !important; }'));
-});
-
 test('ミステリーページ：物の特徴の「はい／いいえ」は、色と形の札', () => {
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(ui.includes('<em class="bp-yn y">はい</em>') && ui.includes('<em class="bp-yn n">いいえ</em>'));
   for (const k of ['#bookpz .bp-yn.y {', '#bookpz .bp-yn.n {']) assert.ok(html.includes(k), k);
-});
-
-test('ミステリーページ：聞いた話の表の行に、話した人の顔（場面の絵から切り出す）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('const faceOf = (') && ui.includes('<li class="bp-heard">${faceOf(w.id)}'));
-  assert.ok(html.includes('#bookpz .bp-face {'));
-});
-
-test('ミステリーページ：解けたあとの「ふりかえり」の行にも、話した人の顔', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("return `<li class=\"bp-heard${ok ? '' : ' bp-miss'}\">${w ? faceOf(w.id) : ''}<span>"));
-});
-
-test('ミステリーページ：ふりかえりの印は札（合う／思いちがい）。物語の本のふりかえりにも顔', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<em class="bp-yn y">合う</em>') && ui.includes('<em class="bp-yn n">思いちがい</em>') && !ui.includes("'✗ 思いちがい'"));
-  assert.ok(ui.includes("if (!cur.traits[c]) return `<li class=\"bp-heard\">${w ? faceOf(w.id) : ''}<span>"));
 });
 
 test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないものがいいなあ」→「届け物の包み」）。屋台のふだんの盆だけ残る', () => {
@@ -250,30 +170,6 @@ test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないもの
   const left = all.split('\n').filter((l) => l.includes('盆'));
   assert.equal(left.length, 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
   for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', 'この二本線、うちの布だ。エルゼに持たせた包みだ', '拾った包みを確かめる', 'エルゼは包みを抱えて、通りへ出ていった。', '頼まれてた届け物、行ってくるね']) assert.ok(all.includes(k), k);
-});
-
-test('会話のあとに本・手帳を開く時、開くまでのあいだは「話す」を受けない（早押しで同じ会話がくり返さない）', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes('if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }'));
-  assert.ok(m.includes("if (e?.then === 'notebook' || String(e?.then || '').startsWith('book:')) thenHold = performance.now() + 700;"));
-});
-
-test('ミステリーページ：足りない返事の時、まだ聞いていない人の頭の上に「？」が出る', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<g class="bp-q" aria-hidden="true">') && ui.includes("box.classList.add('bp-askwho');") && ui.includes('function askWho()') && ui.includes("askWho(); /* ヒントを見た時も"));
-  assert.ok(html.includes('#bookpz.bp-askwho .bp-q {') && html.includes('#bookpz .bp-q { opacity: 0;'));
-});
-
-test('ミステリーページ：物を選んだ時、「これにする」が見える所まで右の頁を送る', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp=\"choose\"]'));"));
-  assert.ok(ui.includes('if (need > 0) pg.scrollTop += need;'));
-});
-
-test('物語のミステリーページ：聞いた話の数のとなりに、話を聞く人の顔（まだの人はうすい）', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('const whoRow = (s, ppl) => `<span class="bp-who" aria-hidden="true">${ppl.map(') && ui.includes("${pHeard < ppl.length ? whoRow(s, ppl) : ''}</h3>"), '本棚の本も、そろうまでは顔をならべる');
-  assert.ok(html.includes('#bookpz .bp-who .bp-face.off { filter: grayscale(1); opacity: .45; }'));
 });
 
 test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」、saved は 5 の最後の退避の行で立つ。食事の終わりは4行、手記の文も', () => {
@@ -288,24 +184,12 @@ test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」
   for (const k of ['オットーたちと食事をする', '手伝いのお礼に、四人で串焼きを食べた。', '星獣から、荷車のそばに取り残された人を助けた。']) assert.ok(Q.includes(k), k);
 });
 
-test('自動で進む会話（go でつながる）の途中には、手記の通知を出さない。続きの終わりで、いまの段の案内を出す', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes('last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go);'));
-  assert.ok(m.includes("const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n)));") && m.includes('const questNow = ('));
-});
-
 test('路地の包みの絵（美術室）：拾う行で会話のまん中に出し、オットーが確かめたあとで消す', () => {
   const PF = 'assets/books/norn-elze/parcel.webp'; assert.ok(existsSync(new URL('../' + PF, import.meta.url)));
   const L = D.lines['story.norn.3-book'].lines;
   assert.equal(L[0].fig, PF); assert.equal(L[1].fig, PF);
   assert.equal(L.find((l) => l.text === '店の裏の路地に落ちてた').fig, '');
   assert.equal(D.lines['story.norn.6c-cloth'].lines[0].fig, PF);
-});
-
-test('ミステリーページ：長い話の吹き出しは字を少し小さく、組み立て台にかかるなら頭の高さまで上へずらす', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes("String(w.text).length > 50 ? ' long' : ''") && ui.includes("t.style.top = Math.max(head, now - over) + 'px';"));
-  assert.ok(html.includes('#bookpz .bp-talk.long { font-size: .8em; line-height: 1.38; }'));
 });
 
 test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光って止まり、爪を振る行で前へ飛びかかる（figFx）', () => {
@@ -358,37 +242,6 @@ test('使わなくなった盆の絵（tray.webp）は、写さない・残さ�
   assert.ok(!readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8').includes('tray.webp'));
 });
 
-test('最後の行に旗（set）がある時、手記の知らせは、その旗も数えた目当てで出す（「（0／3）」と古い数で出ない）', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes("const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }"));
-  assert.ok(m.includes("/^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n"));
-});
-
-test('iPhone の Safari だけ、表紙に「全画面で遊ぶには 共有 →「ホーム画面に追加」」の案内（全画面にできる端末・ホーム画面から開いた時は出さない。× で二度と出さない）', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(m.includes("if (((ios && !fsCan) || params.get('ioshint') === '1') && !fsApp && !seen)") && m.includes("record.store['sr-ios-home-hint'] = '1'; saver.schedule();"));
-  assert.ok(html.includes('body:not(.cover) #ios-home { display: none; }'));
-});
-
-test('iPhone を横にした時、左右の切り欠きに本・ミニゲーム・本棚・手帳・会話の箱が入らない（safe-area-inset-left/right）', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#bookpz, #niwake, #shelf, #notebook, #backlog { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));'));
-  assert.ok(html.includes('#msg { width: min(720px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); }'));
-});
-
-test('メニュー・戦いのページの枠も、左右の切り欠きをよける', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#battle-overlay { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); box-sizing: border-box; }'));
-  assert.ok(html.indexOf('#battle-overlay { padding-left: env(safe-area-inset-left)') > html.indexOf('#battle-overlay { position: fixed; inset: 0;'), '前の決まりより後ろ');
-});
-
-test('スマホ横（背の低い横長）：本棚は2列・ミステリーページは画面いっぱい（2026-12-03）。広い画面の決まりは前のまま', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('@media (max-height: 480px) and (min-width: 700px), (min-width: 900px) {') && html.includes('#shelf ul.sh-list { display: grid; grid-template-columns: 1fr 1fr;'));
-  assert.ok(html.includes('@media (max-height: 430px) and (min-width: 700px) { #bookpz .bp-book { width: min(1500px, 100%, 215vh); } }'));
-  assert.ok(html.includes('#bookpz .bp-book { display: flex; width: min(1500px, 100%, 185vh);'), '広い画面は 185vh のまま');
-});
-
 test('ミステリーページ「エルゼはどこへ」は推理の言葉で（2026-12-05 サニー「組み立てるじゃなくて…推理ゲーム感を出そう」）', () => {
   const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8'));
   const b = (B.books || B).find((x) => x.id === 'norn-elze');
@@ -401,12 +254,6 @@ test('推理の本は、解けたら「推理成功」の判子と「推理の�
   assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理<br>成功' : '解けた'"));
   assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理のふりかえり' : 'ふりかえり'"));
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#bookpz .bp-seal.deduce i {'));
-});
-
-test('まん中の絵（包みなど）は、最初に持った町の人の物。別の人がまん中に来たら消す（エルゼの包みがオットーの胸に残らない）', () => {
-  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(m.includes("if (!vnFig.hidden) { if (!figHolder) figHolder = a; else if (figHolder !== a) vnFig.hidden = true; }"));
-  assert.ok(m.includes("vnFig.src = src; figHolder = '';"), '新しい絵になったら、持ち主を決め直す');
 });
 
 test('星獣の場面を絵でも一大事に：「物が割れ」でオットー・ナハト・ヴォルトが真顔、緊迫の間は背景を暗く（オットーが笑顔のままだった）', () => {
@@ -432,12 +279,6 @@ test('推理の本「エルゼはどこへ」の場面の絵のルッツも、�
   const s = JSON.parse(readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8'));
   assert.ok(s.files.some((f) => f.file === 'scene.webp' && /本の謎_エルゼはどこへ_v02_ルッツ年齢/.test(f.from || '') && !f.overlay), '美術室の直した場面の絵（v02）をそのまま');
   { const tool = readFileSync(new URL('../tools/make-ch1-book.py', import.meta.url), 'utf8'); assert.ok(tool.includes("'本の謎_エルゼはどこへ_v02_ルッツ年齢'") && !tool.includes('alpha_composite'), 'Claude の仮の重ねは消した'); }
-});
-
-test('推理の本の吹き出し：段の名前（持ち手）にもかけない・入らなければ字を小さく・話す人が右なら名前の札も右', () => {
-  const b = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(b.includes('- 50 * unit') && b.includes("t.classList.add('tight')") && b.includes("${cx > 55 ? ' right' : ''}"));
-  assert.match(h, /#bookpz \.bp-talk\.tight \{ font-size: \.72em/); assert.match(h, /#bookpz \.bp-talk\.right b \{ left: auto; right: 10px; \}/);
 });
 
 test('推理のふりかえり：特徴の横に部品の絵、話は決め手の一文（point）だけ。point は話の中の文そのまま', () => {

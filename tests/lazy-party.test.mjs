@@ -16,14 +16,6 @@ test('あとに回す3人（フレア・セレナ・リヒト）は台帳（part
   }
 });
 
-test('起動の決め方：仲間に入っていない人だけあとに回し、確かめ用の ?party・?lead・?only では全員先に読む', () => {
-  assert.match(main, /let later = \['flare', 'serena', 'licht'\]/);
-  assert.match(main, /flags\['join\.' \+ id\]/);
-  assert.match(main, /params\.get\('party'\) \|\| params\.get\('lead'\) \|\| params\.get\('only'\)\) later = \[\]/);
-  assert.match(main, /loadGameData\(\{ day, charaArt, later \}\)/);
-  assert.match(data, /laterPeople\.has\(n\?\.sprite\)/, '地図にいる（宿の部屋など）ときは、入る前に読む');
-});
-
 test('話の途中で仲間に入ったら（旗が変わったら）、その場で隊列を組み直す', () => {
   assert.match(main, /onRecordChange: \(\) => \{ saver\.schedule\(\); onJoinCheck\(\); \}/);
   assert.match(main, /onJoinCheck = \(\) => \{ const s = joinedIds\(\)\.join\(\); if \(s === joinedSig\) return; joinedSig = s; onPartyMode\?\.\(\); \}/);

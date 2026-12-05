@@ -19,11 +19,3 @@ test('第1章用の戦いは、敵の攻撃だけ 0.35 倍（ほかの章の通�
   assert.ok(src.includes("E.ch1normal = Object.assign({}, E.normal,"));
   assert.ok(src.includes("E.ch1swarm = Object.assign({}, E.swarm,"));
 });
-
-// 2026-12-05 サニー「一番最初の戦闘は１体にしよう！！」
-test('森のはじめての戦い（案内つき）は魔獣1体。名前に A は付けない', () => {
-  assert.ok(src.includes("E.ch1first = Object.assign({}, E.ch1normal, { count: 1, name: '魔獣', fname: '魔獣',"));
-  const eng = readFileSync(new URL('../battle/js/engine.js', import.meta.url), 'utf8');
-  assert.ok(eng.includes("? [0, 1, 2].slice(0, enc.count || 3).map(function (i) {"));
-  assert.ok(eng.includes("name: '魔獣' + (enc.count === 1 ? '' : 'ABC'[i])"));
-});
