@@ -7236,6 +7236,64 @@
       "source": "道具 tools/make-ch1-man-portrait.py",
       "sourceArt": "pixel/元絵/第1章_男の戦闘絵_v01/ch1_man_battle_source.png",
       "sha256": "306251c4a8b8bafe53e2e99c458a4b8983620914f809fcf4b599089d2189c827"
+    },
+    {
+      "id": "chara.story-man.chibi.walk",
+      "path": "assets/characters/story-man/chibi-walk.png",
+      "frame": [
+        46,
+        92
+      ],
+      "anchor": [
+        23,
+        90
+      ],
+      "frames": 4,
+      "frameMs": 160,
+      "sha256": "f0c1699621844873ed2805dd1f880fb428159bcd1079637d7cb29b3135a6e3a3",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01。右向きは元絵が無いので正面で代用、歩きのコマも無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01/ch1_man_front・side・back.png",
+      "art": "assets/characters/story-man/art-walk.webp"
+    },
+    {
+      "id": "chara.story-man.chibi.idle",
+      "path": "assets/characters/story-man/chibi-idle.png",
+      "frame": [
+        46,
+        92
+      ],
+      "anchor": [
+        23,
+        90
+      ],
+      "frames": 1,
+      "frameMs": 400,
+      "sha256": "5195a0586fe045135593535827303e0fca2bacbf8db174299eb24df2694b1cd5",
+      "kind": "sheet",
+      "directions": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "noFlip": true,
+      "status": "provisional",
+      "style": "chibi",
+      "lazy": true,
+      "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_男と騎士_ちび_v01。右向きは元絵が無いので正面で代用、歩きのコマも無いので立ち姿のくり返し",
+      "sourceArt": "pixel/元絵/第1章_男と騎士_ちび_v01/ch1_man_front・side・back.png",
+      "art": "assets/characters/story-man/art-idle.webp"
     }
   ],
   "party": [
@@ -7878,6 +7936,16 @@
       "npc50": true,
       "fallback": "mob03",
       "note": "名前のある町の人（フーベルト）。固有のちび絵 provisional。元絵 EM01"
+    },
+    {
+      "id": "story-man",
+      "name": "男",
+      "walk": "chara.story-man.chibi.walk",
+      "idle": "chara.story-man.chibi.idle",
+      "mob": true,
+      "ownArt": true,
+      "fallback": "mob03",
+      "note": "第1章の男（強盗。名前なし）。固有のちび絵 provisional。右向き・歩き・腕をつかむ姿は美術室に依頼ずみ"
     }
   ]
 }

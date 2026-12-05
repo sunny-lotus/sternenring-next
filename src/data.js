@@ -51,7 +51,7 @@ export async function loadGameData(opt = {}) {
   const maps = Object.fromEntries(await Promise.all(world.maps.map(async (/** @type {string} */ id) => [id, await getJson(`data/maps/${id}.json`)])));
   // 名前のある町の人は、その人の固有の絵で（2026-11-29 50人のちび絵。tools/add-npc50-sprites.py）：台帳の cast に町の人の id と同じ id があれば、地図の借りた絵（mob01〜04）の代わりにそれを使う
   const artFirst = !!(opt.charaArt || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chara') === 'art')); // 下の artMode と同じ（own を決めるために先に）
-  const own = new Set((ledger.cast || []).filter((/** @type {any} */ c) => c.npc50 && (!c.artOnly || artFirst)).map((/** @type {any} */ c) => c.id)); // artOnly：元の絵しか無い人（推理短編の店の三人）は、元の絵で遊ぶときだけ
+  const own = new Set((ledger.cast || []).filter((/** @type {any} */ c) => (c.npc50 || c.ownArt) && (!c.artOnly || artFirst)).map((/** @type {any} */ c) => c.id)); // artOnly：元の絵しか無い人（推理短編の店の三人）は、元の絵で遊ぶときだけ。ownArt：50人のほかに固有の絵がある人（第1章の男。tools/add-ch1-man-chibi.py）
   for (const m of Object.values(maps)) for (const n of [...(m.npcs || []), ...(m.walkers || []), ...(m.stage?.npcs || [])]) if (n && own.has(n.id) && n.sprite !== n.id) { n.borrowed = n.sprite; n.sprite = n.id; n.ownSprite = true; if (n.tone) { n.borrowedTone = n.tone; delete n.tone; } } // 借りた絵の色かえ（tone）は、固有の絵には使わない
   /** @type {Record<string, Record<string, number[]>>} */
   const regions = {};
