@@ -17,11 +17,6 @@ test('本棚のミニゲーム帳：絵・格のはんこ・まだ記録なし',
   for (const r of ['#shelf .sh-rank {', '#shelf .sh-rank.r2 {', '#shelf .sh-rank.r3 {']) assert.ok(html.includes(r), r);
 });
 
-test('格の目安は結果の頁（rankOf）とそろっている', async () => {
-  const { rankOf } = await import('../src/ui/kushiyaki.js');
-  const tier = (best) => (best >= 5200 ? 3 : best >= 2700 ? 2 : 1);
-  for (const b of [1, 2699, 2700, 5199, 5200, 9000]) assert.equal(['見習い', '一人前', '屋台の名人'][tier(b) - 1], rankOf(b));
-});
 
 test('本棚のミニゲームの行：格の札のとなりに、3つのひし形で段を見せる（上の段があるのが絵で分かる）', () => {
   const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

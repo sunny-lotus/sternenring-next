@@ -24,7 +24,6 @@ import { createBacklog, faceCrop } from './ui/backlog.js';
 import { townOf, shownTitle } from './ui/place-card.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
-import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
 import { createYatai, YATAI_BEST } from './ui/yatai.js';
 import { stallRank, stallTier } from './core/stall-serve.js';
 import { createNiwake, rankOf as niwakeRank, tierOf as niwakeTier, BEST_KEY as NIWAKE_BEST } from './ui/niwake.js';
@@ -505,7 +504,6 @@ async function boot() {
   /* 会話の途中のミニゲーム（2026-12-01 第1章 v02 の串焼き屋の手伝い）：行に mini があると開き、終わると次の行へ */
   const miniDone = () => { msgActed.add('minidone' + msgAt); if (!field.state.message) return; if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); } else closeMsg(); }; /* ミニゲーム・章の終わりの札が終わったら、会話の次の行へ（最後の行なら会話を閉じる） */
   const niwake = createNiwake({ sound, onDone: () => { saver.schedule(); backToShelf(); }, store: /** @type {any} */ (window).SR_RECORD_STORE });
-  const kushi = createKushiyaki({ sound, onDone: () => { miniDone(); backToShelf(); }, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
   const yatai = createYatai({ sound, store: /** @type {any} */ (window).SR_RECORD_STORE, onDone: () => { if (yatai.state().served) backlog.add({ text: '屋台の手伝い：' + yatai.state().served + '人に渡した（' + yatai.state().score + '点）', key: msgSerial + ':yatai', note: true }); /* また今度（0人）は記録しない */ miniDone(); backToShelf(); } }); /* 終えたら、会話の記録に一行（2026-12-03） */ /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
@@ -605,7 +603,7 @@ async function boot() {
     if (/** @type {any} */ (l)?.hold && !msgActed.has('hold' + msgAt)) { msgActed.add('hold' + msgAt); lineHoldUntil = performance.now() + /** @type {any} */ (l).hold; } /* さらっと流せないよう、少しだけ止める */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
     if (l?.mini === 'yatai' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; setTimeout(() => yatai.open(), 250); }
-    if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => (ask ? yatai.open({ ask: true }) : kushi.open({ story: true })), 250); } /* 743-6：オットーの再プレイも屋台の手伝い（串焼きを一つに） */ /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
+    if (String(l?.mini || '').startsWith('kushiyaki') && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); miniFromShelf = false; const ask = l?.mini === 'kushiyaki-again'; setTimeout(() => yatai.open({ ask }), 250); } /* 743-6：オットーの再プレイも屋台の手伝い（串焼きを一つに） */ /* kushiyaki-again：章のあとの再プレイ。はじめに「手伝う／また今度」を選べる（参加は任意） */
     { const ev = field.state.message?.event || '', spk = l?.member || l?.actor || l?.npc || (l?.who && ev.startsWith('npc:') ? ev.slice(4) : null); if (spk) field.sceneAct([{ look: spk }]);
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
       if (l?.npc) { const v = field.view(), sp = v.npcs.find((/** @type {any} */ n) => n.id === l.npc), who = new Set(msgLines.map((x) => x.npc).filter(Boolean)); if (sp) for (const n of v.npcs) if (n.id !== sp.id && who.has(n.id)) { const dx = sp.x - n.x, dy = sp.y - n.y; field.state.npcFace[n.id] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } } } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ
@@ -646,7 +644,7 @@ async function boot() {
   const closeMsg = () => {
     if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
-    if (kushi.isOpen() || yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
+    if (yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ
@@ -742,7 +740,7 @@ async function boot() {
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     novel.classList.toggle('tense', bgm.hushed || seriousOn); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
-    const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #kushi:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
     if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
     const bgmScene = seriousOn ? 'serious' : uiScene;
     const b = decideBgm({ mapId: field.state.mapId, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });

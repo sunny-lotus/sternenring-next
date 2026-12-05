@@ -186,7 +186,7 @@ test('依頼の残り（音楽室 2026-12-05）：爪・割れる・逃げる足
   const L4 = D.lines['story.norn.4'].lines, i = L4.findIndex((l) => l.text === '星獣だ！'); assert.equal(L4[i - 1].se, 'sfx.story.crash', '「星獣だ！」の前の行で物が割れる');
   const talk = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(talk.includes('Array.isArray(x.se)') && main.includes('[/** @type {any} */ (l).se].flat()'), '1行に2つ以上の効果音');
-  const { grillPut, GRILL_PUTS } = await import('../src/ui/kushiyaki.js');
+  const { grillPut, GRILL_PUTS } = await import('../src/ui/grill-sound.js');
   assert.deepEqual([0, 0.5, 0.99, 1].map((r) => grillPut(() => r)), [GRILL_PUTS[0], GRILL_PUTS[1], GRILL_PUTS[2], GRILL_PUTS[2]]);
   const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   assert.ok(y.includes('play(grillPut())') && y.includes("play('sfx.mini.charcoal-pop')"), '屋台：置く音は3種から、炭はときどき');

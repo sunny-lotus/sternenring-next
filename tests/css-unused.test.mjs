@@ -13,7 +13,6 @@ const SCREENS = {
   shelf: { js: 'src/ui/shelf.js' },
   backlog: { js: 'src/ui/backlog.js' },
   niwake: { js: 'src/ui/niwake.js' },
-  kushi: { js: 'src/ui/kushiyaki.js', dynamic: ['z-'] },
   notebook: { js: 'src/ui/notebook.js' },
 };
 

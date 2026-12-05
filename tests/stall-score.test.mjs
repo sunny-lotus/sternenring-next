@@ -36,7 +36,8 @@ test('画面：見出しに点数、渡すと「+点」、終わりに点数・�
 // 743-6（2026-12-05）：オットーの「手伝っていくか？」も屋台の手伝い。はじめに選ぶ頁（手伝う／また今度）
 test('オットーの再プレイは屋台の手伝いを ask で開く。また今度は記録に残さない', () => {
   const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(main.includes('setTimeout(() => (ask ? yatai.open({ ask: true }) : kushi.open({ story: true })), 250);'));
+  assert.ok(main.includes('setTimeout(() => yatai.open({ ask }), 250);'));
+  assert.ok(!main.includes('createKushiyaki'), '古い焼き台ゲームは消した（743-7）');
   assert.ok(js.includes('<p><b>オットー</b>手伝っていくか？</p>'));
   assert.ok(js.includes('data-y="start">手伝う</button>') && js.includes('data-y="later">また今度</button>'));
   assert.ok(main.includes("onDone: () => { if (yatai.state().served) backlog.add("));

@@ -4,7 +4,7 @@
 // 紙を巻く手順は無し。時間切れなし。最初の1人は見本（1人だけ並び、エルゼが案内し、次に押す所が光る）。
 // 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。{ mini: 'kushiyaki-again' }（オットーの「手伝っていくか？」）も、ここを ask で開く（743-6）。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
-import { makeSizzle, grillPut } from './kushiyaki.js';
+import { makeSizzle, grillPut } from './grill-sound.js';
 import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS, stallRank, stallTier } from '../core/stall-serve.js';
 /** いちばんの点の置き場（冒険の記録の store。2026-12-05 点数を足した） */
 export const YATAI_BEST = 'sr-mini-yatai-best';

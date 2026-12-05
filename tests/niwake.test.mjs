@@ -92,8 +92,6 @@ test('結果の頁：次の段まで あと何点かを線で見せる（いち�
   assert.equal(nextRank(14000), null); assert.equal(nextBar(null, 'x'), '');
   assert.deepEqual(nextRank(2700, [2700, 5200], ['一人前', '屋台の名人']), { name: '屋台の名人', left: 2500, part: 0 });
   assert.ok(nextBar(nextRank(2000), 'nw-next').includes('一人前まで あと <b>6000</b> 点') && nextBar(nextRank(2000), 'nw-next').includes('width:25%'));
-  const ks = readFileSync(new URL('../src/ui/kushiyaki.js', import.meta.url), 'utf8');
-  assert.ok(ks.includes("nextBar(nextRank(score, [2700, 5200], ['一人前', '屋台の名人']), 'kb-next')"));
 });
 
 test('次の段までの線は、左からのびる（動きをおさえる設定では止まる）', () => {
@@ -108,14 +106,14 @@ test('「いちばんの記録！」は、はんこ（屋台・荷分け。動�
 });
 
 test('むずかしさのボタンの下に、そのむずかしさのいちばんの記録（屋台・荷分け）', () => {
-  for (const f of ['../src/ui/kushiyaki.js', '../src/ui/niwake.js']) {
+  for (const f of ['../src/ui/niwake.js']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.ok(src.includes("const bestOf = (k) => { try { return Number(store?.getItem(BEST_KEY + (k === 'normal' ? '' : '-' + k)) || 0) || 0; }") && src.includes('${bestOf(k) ? `<small>${bestOf(k)}</small>` : \'\'}'), f);
   }
 });
 
 test('はじめの頁：いちばんの記録は、むずかしさのボタンの下にだけ出す（説明の行にはくり返さない）', () => {
-  for (const f of ['../src/ui/kushiyaki.js', '../src/ui/niwake.js']) {
+  for (const f of ['../src/ui/niwake.js']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.ok(!src.includes('いちばんの記録 <b>${best()}</b> 点'), f);
   }
