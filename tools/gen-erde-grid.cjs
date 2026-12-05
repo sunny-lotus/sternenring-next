@@ -55,6 +55,8 @@ const CELLS = {
 // 王道の絵：今の王道（東門の外）と同じ町の絵。道（roads）は石畳、ほかは芝生。奥は王道の景色（カルディア・ガステル・レグナス城）
 const KROAD = read('norn-kingsroad'), KR_ART = KROAD.stage.townArt, KR_BACK = KROAD.stage.layers.find((l) => l.band === 'backdrop').items[0], KR_ORBS = KROAD.stage.orbs;
 const KR_GATES = { kardia: { asset: 'placeholder:kardia-great-gate', x: 9, y: 1, w: 9, h: 3, standH: 11, zOffset: 0.08, showH: 11 }, gastel: { asset: 'placeholder:gastel-great-gate', x: 22, y: 1, w: 9, h: 3, standH: 11, zOffset: 0.08, showH: 11 } }; // 今の王道にあった大門の板（A2 からは消して1段目へ。何度流しても同じになるよう、ここに書く）
+// 草原の奥はノルンの壁と町並み（サニー「平原の背景はノルンの壁と街並みにしたい」12/6）：南の通りと同じ背景の絵
+const NORN_BACK = read('norn-south-street').stage.layers.find((l) => l.band === 'backdrop').items[0];
 // 草原の絵：森の板（やぶ・岩・野の花・広葉の木）に、地面は町の芝生（土の小道はそのまま森の小道の絵）
 const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp' } };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
@@ -145,13 +147,21 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...(C.look === 'meadow' ? NORN_BACK : FOREST_BACK), w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     ...(C.look === 'kingsroad' ? {} : { randomEncounters: FOREST_RE }), // 王道は敵が出ない（今の王道と同じ）
   });
 }
 for (const [id, C] of Object.entries(CELLS)) build(id, C);
 
 // ---- 今ある地図へのつなぎ目 ----
+{ // 南の通りの前の段（y 14〜16）の西のはしを、銀鹿亭前の通りの東のはしへ（サニー「写真のところが銀鹿亭に繋がる道にしたい」12/6。今までは行き止まり）
+  const so = read('norn-south-street'), inn = read('norn-inn-street'), Y = 14;
+  door(so, 'inn-street', 'w', Y, { map: 'norn-inn-street', exit: 'south-street', arrive: { x: inn.width - 2, y: Y + 1, dir: 'left' } });
+  so.stage.paved = so.stage.paved.filter((p) => !p.inn); so.stage.paved.push({ x: 0, y: Y, w: 2, h: 3, inn: 1 });
+  door(inn, 'south-street', 'e', Y, { map: 'norn-south-street', exit: 'inn-street', arrive: { x: 1, y: Y + 1, dir: 'right' } });
+  inn.stage.paved = inn.stage.paved.filter((p) => !p.so); inn.stage.paved.push({ x: 34, y: 13, w: 10, h: 4, so: 1 });
+  write(so); write(inn);
+}
 { // 今の王道（A2・東門の外）：北の大門は1段目（A1・B1）へ移し、北・東・南に出入口
   const m = read('norn-kingsroad');
   for (const L of m.stage.layers) if (L.items) L.items = L.items.filter((i) => !/great-gate|third-wall/.test(i.asset));
