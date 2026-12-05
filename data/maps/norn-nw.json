@@ -537,6 +537,17 @@
             "h": 1,
             "standH": 5.2,
             "zOffset": 0.27
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 0,
+            "y": 1,
+            "w": 1,
+            "h": 14,
+            "standH": 4.6,
+            "zOffset": 0.02,
+            "side": true,
+            "westWall": true
           }
         ]
       },

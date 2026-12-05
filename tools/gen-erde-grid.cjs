@@ -154,6 +154,7 @@ function build(id, C) {
     for (let y = 1; y < H - 1; y += 2) if (!gap(y)) { /* 並木はさかいのはしの列（A の東・B の西。となりの地図と同じ線） */ wall(mx, y); mid.push({ asset: 'placeholder:tree', x: mx, y, w: 1, h: 1, standH: 6, zOffset: 0.05 }); }
     // 道の両がわに、同じ間をあけて街灯（今の王道 A2 と同じ並べ方）
     for (let y = (C.northGate ? 6 : 3); y < H - 1; y += 4) if (!cross(y)) for (const x of [mx ? KR.x0 - 1 : KR.x1 + 1]) if (g[y][x] === '.') { wall(x, y); mid.push({ asset: 'placeholder:lamp', x, y, w: 1, h: 1, standH: 3.8, zOffset: 0.05 }); }
+    if (!C.links.s) { /* 王道の南のはし：この先はまだ通れないので、道をふさぐ柵と立て札で行き止まりを描く（サニー「道っぽいものは全てつなげるか、それか行き止まりを描くか」12/6） */ for (let x = KR.x0; x <= KR.x1; x++) wall(x, H - 2); mid.push({ asset: 'placeholder:fence', x: KR.x0, y: H - 2, w: KR.x1 - KR.x0 + 1, h: 1, standH: 1.5, zOffset: 0.05, deadEnd: true }, { asset: 'placeholder:signpost', x: (mx ? KR.x0 - 1 : KR.x1 + 1), y: H - 3, w: 1, h: 1, standH: 2.6, zOffset: 0.05, deadEnd: true }); wall(mx ? KR.x0 - 1 : KR.x1 + 1, H - 3); }
     const edge = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (back.length + mid.length >= 140) break;
@@ -202,6 +203,13 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     sq.innClosed = true; }
   // ノルンの北東・南東の東のはしは城壁（となりは城壁の外の王道 A1・A3。サニー「ノルンの北東のマップの右なんかも壁になるはずだよねー」12/6）。地図の右はしに立てて町の中へ向ける（side: 'left'）
   for (const id of ['norn-ne', 'norn-se']) { const m = read(id), back = m.stage.layers.find((l) => l.band === 'back'); back.items = back.items.filter((i) => !i.eastWall); back.items.push({ asset: 'placeholder:town-wall', x: m.width - 1, y: 1, w: 1, h: m.height - 2, standH: 4.6, zOffset: 0.02, side: 'left', eastWall: true }); write(m); }
+  // 西のはし（北西・銀鹿亭前）も、通りがはしまで来ているので城壁で行き止まりに（サニー「道っぽいものは全てつなげるか、それか行き止まりを描くか」12/6）
+  for (const [id, x0] of [['norn-nw', 0], ['norn-inn-street', 1]]) { const m = read(id), back = m.stage.layers.find((l) => l.band === 'back'); back.items = back.items.filter((i) => !i.westWall); back.items.push({ asset: 'placeholder:town-wall', x: 0, y: 1, w: x0 + 1, h: m.height - 2, standH: 4.6, zOffset: 0.02, side: true, westWall: true }); write(m); }
+  { // 南門前の東の通り（y15〜16）は南東へつなぐ（今まで東のはしで切れていた）
+    const se = read('norn-se'); // so は上で読んだもの（下でまとめて書く）
+    door(so, 'east-2', 'e', 14, { map: 'norn-se', exit: 'west-2', arrive: { x: 1, y: 9, dir: 'right' } }); so.stage.paved = so.stage.paved.filter((p) => !p.seLink); so.stage.paved.push({ x: 23, y: 14, w: 3, h: 3, seLink: 1 });
+    door(se, 'west-2', 'w', 9, { map: 'norn-south-street', exit: 'east-2', arrive: { x: so.width - 2, y: 14, dir: 'left' } });
+    write(se); }
   write(sq);
   write(so); write(inn);
 }
@@ -228,7 +236,7 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     if (m.krRow) { m.collision = m.collision.map((row, y) => (m.krRow.includes(y) && row[m.width - 2] === '#' ? row.slice(0, m.width - 2) + '.' + row.slice(m.width - 1) : row)); delete m.krRow; }
     for (let y = 1; y < m.height - 1; y += 2) if ((y < 4 || y > 8) && (y < 15 || y > 17)) mid.push({ asset: 'placeholder:tree', x: m.width - 1, y, w: 1, h: 1, standH: 6, zOffset: 0.05, krRow: true }); // 並木は東のはし（B の西のはしと同じ線）に1列
     }
-  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13)); m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
+  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13) && !(p.x === 1 && p.y === 4 && p.w === 38)); // 前の版の横の道（ノルンの城壁へ突き当たっていた）ものける m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
   m.stage.townArt.ground.square = 'tex_cobble_square.webp';
   write(m);
 }
