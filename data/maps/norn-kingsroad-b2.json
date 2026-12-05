@@ -83,76 +83,40 @@
   "events": [],
   "roads": [
     {
-      "x": 0,
-      "y": 9,
-      "w": 12,
-      "h": 4
-    },
-    {
-      "x": 9,
-      "y": 9,
-      "w": 13,
-      "h": 5
-    },
-    {
-      "x": 19,
+      "x": 13,
       "y": 0,
-      "w": 3,
-      "h": 5
+      "w": 13,
+      "h": 22
     },
     {
-      "x": 17,
-      "y": 2,
-      "w": 5,
-      "h": 6
-    },
-    {
-      "x": 17,
-      "y": 5,
-      "w": 5,
-      "h": 9
-    },
-    {
-      "x": 19,
-      "y": 17,
-      "w": 3,
-      "h": 5
-    },
-    {
-      "x": 18,
-      "y": 16,
-      "w": 4,
-      "h": 4
-    },
-    {
-      "x": 18,
-      "y": 11,
-      "w": 4,
-      "h": 8
+      "x": 0,
+      "y": 10,
+      "w": 13,
+      "h": 3
     }
   ],
   "collision": [
     "###################DDD##################",
-    "#.#...#..#.............#...##....##..###",
-    "##.....................................#",
-    "##.............#............#..........#",
-    "##.....................#..............##",
+    "##.#..##...........................#...#",
     "#.....................................##",
-    "#.......#.............................##",
-    "#.......#..............................#",
+    "##..........#.............#............#",
+    "#..........................#...........#",
+    "##.....................................#",
+    "#............................#.....#..##",
+    "##..........#.............#.#.........##",
+    "#......................................#",
+    "#......................................#",
+    "D.....................................##",
+    "D...............................#......#",
+    "D......................................#",
     "#.....................................##",
     "#......................................#",
-    "D......................................#",
-    "D......................................#",
-    "D......................#...............#",
-    "#.....................................##",
-    "#..#..#................................#",
+    "##..........#.............#........#...#",
+    "#......#...............................#",
     "##.....................................#",
-    "#........................#.............#",
-    "#................................#..#..#",
-    "##..................................#..#",
-    "#......................#...............#",
-    "#.#.##.....#..#.#.......####......#.#.##",
+    "#......................................#",
+    "##..........#.............#...........##",
+    "#.....##......................#.#....###",
     "###################DDD##################"
   ],
   "stage": {
@@ -392,52 +356,16 @@
     },
     "paved": [
       {
-        "x": 0,
-        "y": 9,
-        "w": 12,
-        "h": 4
-      },
-      {
-        "x": 9,
-        "y": 9,
-        "w": 13,
-        "h": 5
-      },
-      {
-        "x": 19,
+        "x": 13,
         "y": 0,
-        "w": 3,
-        "h": 5
+        "w": 13,
+        "h": 22
       },
       {
-        "x": 17,
-        "y": 2,
-        "w": 5,
-        "h": 6
-      },
-      {
-        "x": 17,
-        "y": 5,
-        "w": 5,
-        "h": 9
-      },
-      {
-        "x": 19,
-        "y": 17,
-        "w": 3,
-        "h": 5
-      },
-      {
-        "x": 18,
-        "y": 16,
-        "w": 4,
-        "h": 4
-      },
-      {
-        "x": 18,
-        "y": 11,
-        "w": 4,
-        "h": 8
+        "x": 0,
+        "y": 10,
+        "w": 13,
+        "h": 3
       }
     ],
     "orbs": {
@@ -466,6 +394,17 @@
             "h": 1,
             "standH": 24,
             "w": 40
+          },
+          {
+            "asset": "placeholder:third-wall",
+            "x": 0,
+            "y": 0.4,
+            "w": 40,
+            "h": 1,
+            "standH": 7,
+            "sink": 0.7,
+            "farWall": true,
+            "note": "遠くの第三城壁（北の門の段で本物の壁）"
           }
         ]
       },
@@ -478,98 +417,8 @@
         "items": [
           {
             "asset": "placeholder:tree",
-            "x": 2,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 6,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 9,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 23,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 27,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 28,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 33,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 34,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 37,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 38,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
             "x": 1,
-            "y": 2,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 6,
@@ -585,53 +434,8 @@
             "zOffset": 0.05
           },
           {
-            "asset": "placeholder:lamp",
-            "x": 15,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 3.8,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree-small",
-            "x": 28,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 3,
-            "zOffset": 0.05
-          },
-          {
             "asset": "placeholder:tree",
             "x": 1,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:lamp",
-            "x": 23,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 3.8,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 38,
-            "y": 4,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 38,
             "y": 5,
             "w": 1,
             "h": 1,
@@ -639,75 +443,12 @@
             "zOffset": 0.05
           },
           {
-            "asset": "placeholder:tree-small",
-            "x": 8,
-            "y": 6,
-            "w": 1,
-            "h": 1,
-            "standH": 3,
-            "zOffset": 0.05
-          },
-          {
             "asset": "placeholder:tree",
-            "x": 38,
-            "y": 6,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:lamp",
-            "x": 8,
+            "x": 1,
             "y": 7,
             "w": 1,
             "h": 1,
-            "standH": 3.8,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 38,
-            "y": 8,
-            "w": 1,
-            "h": 1,
             "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:lamp",
-            "x": 23,
-            "y": 12,
-            "w": 1,
-            "h": 1,
-            "standH": 3.8,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 38,
-            "y": 13,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:lamp",
-            "x": 3,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 3.8,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:lamp",
-            "x": 6,
-            "y": 14,
-            "w": 1,
-            "h": 1,
-            "standH": 3.8,
             "zOffset": 0.05
           },
           {
@@ -720,53 +461,89 @@
             "zOffset": 0.05
           },
           {
-            "asset": "placeholder:tree-small",
-            "x": 25,
-            "y": 16,
-            "w": 1,
-            "h": 1,
-            "standH": 3,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree-small",
-            "x": 33,
-            "y": 17,
-            "w": 1,
-            "h": 1,
-            "standH": 3,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree-small",
-            "x": 36,
-            "y": 17,
-            "w": 1,
-            "h": 1,
-            "standH": 3,
-            "zOffset": 0.05
-          },
-          {
             "asset": "placeholder:tree",
             "x": 1,
-            "y": 18,
+            "y": 17,
             "w": 1,
             "h": 1,
             "standH": 6,
             "zOffset": 0.05
           },
           {
-            "asset": "placeholder:tree-small",
-            "x": 36,
-            "y": 18,
+            "asset": "placeholder:tree",
+            "x": 1,
+            "y": 19,
             "w": 1,
             "h": 1,
-            "standH": 3,
+            "standH": 6,
             "zOffset": 0.05
           },
           {
             "asset": "placeholder:lamp",
-            "x": 23,
+            "x": 12,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 26,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 12,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 26,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 12,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 26,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 12,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 26,
             "y": 19,
             "w": 1,
             "h": 1,
@@ -775,8 +552,8 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 2,
-            "y": 20,
+            "x": 3,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 6,
@@ -784,8 +561,8 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 4,
-            "y": 20,
+            "x": 6,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 6,
@@ -793,8 +570,8 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 5,
-            "y": 20,
+            "x": 7,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 6,
@@ -802,8 +579,8 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 11,
-            "y": 20,
+            "x": 35,
+            "y": 1,
             "w": 1,
             "h": 1,
             "standH": 6,
@@ -811,52 +588,124 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 14,
-            "y": 20,
+            "x": 38,
+            "y": 2,
             "w": 1,
             "h": 1,
             "standH": 6,
             "zOffset": 0.05
           },
           {
-            "asset": "placeholder:tree",
-            "x": 16,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 24,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 25,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
-            "x": 26,
-            "y": 20,
-            "w": 1,
-            "h": 1,
-            "standH": 6,
-            "zOffset": 0.05
-          },
-          {
-            "asset": "placeholder:tree",
+            "asset": "placeholder:tree-small",
             "x": 27,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 29,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 35,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 38,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 28,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 38,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 38,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 32,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 38,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 35,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 7,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 38,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 6,
             "y": 20,
             "w": 1,
             "h": 1,
@@ -865,7 +714,7 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 34,
+            "x": 7,
             "y": 20,
             "w": 1,
             "h": 1,
@@ -874,7 +723,25 @@
           },
           {
             "asset": "placeholder:tree",
-            "x": 36,
+            "x": 30,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 32,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "standH": 6,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 37,
             "y": 20,
             "w": 1,
             "h": 1,
