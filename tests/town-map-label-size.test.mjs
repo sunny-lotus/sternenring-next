@@ -15,3 +15,9 @@ test('「いまここ」は絵のある区画では絵の右下の札（名前�
   assert.ok(src.includes('<g class="tm-here">'));
   assert.ok(src.includes('LB = 26'));
 });
+
+test('地図の「店」の札と羽根ペンも大きく（スマホ横で字 6px・羽根 12px だった）', () => {
+  assert.ok(src.includes('var QS = 34'));
+  assert.ok(src.includes('height="28" rx="5" fill="#7a4a22"'));
+  assert.ok(src.includes('font-size="19" font-weight="700" text-anchor="middle" fill="#fff6e0">店</text>'));
+});
