@@ -3,7 +3,7 @@
 // ゲームの画面の上に、見開きの本を開く（別のページへ移らない）。左のページ＝場面の絵（いまは仮：コードで描いた SVG。美術・演出室の絵が届いたら差しかえ）、
 // 右のページ＝話・拡大・答え。人物に触れると話を聞いて手帳に書き、鍵に触れると拡大と特徴（字でも出す。色だけに頼らない）、「これにする」で答える。
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
-import { bookState, choose, fits } from '../core/book-puzzle.js';
+import { bookState, choose, fits, mysteryScore } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
 
@@ -25,7 +25,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
   /* 選んだ物の枠：木の台の上で茶色の線は見えにくかったので、明るいクリーム色の太い線に（2026-12-03） */
-  /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1; /** @type {string|null} */ let seen = null; /* seen：いま見ている物の手がかり（かばんなど。拡大の絵を出す） */
+  /** @type {any} */ let cur = null; /** @type {string|null} */ let sel = null; let say = '', hint = -1, misses = 0; /** @type {any} */ let result = null; /* 推理の点：この本を開いてからのヒント・まちがいの数と、解けた時の点（2026-12-05） */ /** @type {string|null} */ let seen = null; /* seen：いま見ている物の手がかり（かばんなど。拡大の絵を出す） */
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   const F = () => record.flags;
   /** 鍵の絵（持ち手の形・歯の数・白い布を、形で描き分ける） @param {any} k @param {number} x @param {number} y @param {number} s */
@@ -177,12 +177,22 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   /** 話を聞く人の顔をならべる。まだの人はうすい（だれが残っているかを絵で。2026-12-02） @param {any} s @param {any[]} ppl */
   const whoRow = (s, ppl) => `<span class="bp-who" aria-hidden="true">${ppl.map((w) => faceOf(w.id).replace('class="bp-face"', `class="bp-face${s.heard.some((/** @type {any} */ h) => h.id === w.id) ? '' : ' off'}"`)).join('')}</span>`;
   const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');
+  const BEST = (/** @type {string} */ id) => 'sr-book-best-' + id, store = /** @type {any} */ (window).SR_RECORD_STORE || null;
+  /** 解けた時の点を出し、いちばんの記録を残す @param {boolean} guessed */
+  function scoreIt(guessed) {
+    result = mysteryScore({ hints: hint + 1, misses, guessed }); const old = Number(store?.getItem(BEST(cur.id)) || 0);
+    result.best = Math.max(old, result.score); result.newBest = result.score > old; result.hints = hint + 1; result.misses = misses;
+    if (result.newBest) try { store?.setItem(BEST(cur.id), String(result.score)); } catch (e) { /* 記録できなくても遊べる */ }
+  }
+  const scoreLine = () => { const best = Number(store?.getItem(BEST(cur.id)) || 0); if (!result && !best) return '';
+    return result ? `<p class="bp-score"><span>推理の点</span><b>${result.score}</b><small>点</small><i class="bp-rank t${result.tier}">${result.rank}</i><em>ヒント ${result.hints}・まちがい ${result.misses}　${result.newBest ? 'いちばんの記録！' : 'いちばん ' + result.best + '点'}</em></p>`
+      : `<p class="bp-score"><span>いちばんの記録</span><b>${best}</b><small>点</small></p>`; };
   function side() {
     const s = bookState(cur, F());
     if (s.solved) {
       const k = cur.objects.find((/** @type {any} */ o) => o.id === cur.answer.target);
       const why = cur.answer.requiredClues.map((/** @type {string} */ c) => { const w = cur.witnesses.find((/** @type {any} */ x) => x.clue === c); const late = !s.heard.some((/** @type {any} */ x) => x.clue === c) ? '<em class="bp-late">あとで分かった</em>' : ''; if (!cur.traits[c]) return `<li class="bp-heard">${w ? faceOf(w.id) : ''}<span>${late}<small>${esc(w?.tag || w?.who)}　${markKeys(esc(w?.text), cur.keywords)}</small></span></li>`; const ok = fits(cur, k, c), T = cur.traits[c], part = cur.build?.parts.find((/** @type {any} */ p) => p.id === T.field)?.options.find((/** @type {any} */ o) => o.v === T.value); return `<li class="bp-heard${ok ? '' : ' bp-miss'}">${w ? faceOf(w.id) : ''}<span>${late}${part?.img ? `<img class="bp-trait" src="${esc(part.img)}" alt="">` : ''}${esc(T.label)}${ok ? '<em class="bp-yn y">合う</em>' : '<em class="bp-yn n">思いちがい</em>'}<br><small>（${esc(w?.who)}${quote(markKeys(esc(T.point || w?.text), cur.keywords))}）</small></span></li>`; /* 特徴の部品の絵と、決め手になった一文だけ（point。話の全文は長くて読まれない。2026-12-05） */ /* ふりかえりの行にも、話した人の顔（2026-12-02） */ }).join('');
-      return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>${cur.ruleLabel === '推理' ? '推理のふりかえり' : 'ふりかえり'}：${esc(cur.build ? cur.build.parts.map((/** @type {any} */ p) => p.options.find((/** @type {any} */ o) => o.v === k?.[p.id])?.label || '').join('・') : k?.text || k?.label)}</h3><ul class="bp-list">${why}</ul>` +
+      return `<p class="bp-line"><b>${esc(cur.ending.who)}</b>「${esc(cur.ending.text)}」</p><h3>${cur.ruleLabel === '推理' ? '推理のふりかえり' : 'ふりかえり'}：${esc(cur.build ? cur.build.parts.map((/** @type {any} */ p) => p.options.find((/** @type {any} */ o) => o.v === k?.[p.id])?.label || '').join('・') : k?.text || k?.label)}</h3><ul class="bp-list">${why}</ul>` + scoreLine() +
         (cur.skill ? `<div class="bp-skill"><b>${esc(String(cur.skill.name).replace(/（仮）$/, ''))}</b>を覚えた<br><small>${esc(cur.skill.learning)}</small></div>` : '') + `<div class="bp-foot"><span class="bp-seal${F()['book.' + cur.id + '.guessed'] ? ' guess' : ''}${cur.ruleLabel === '推理' && !F()['book.' + cur.id + '.guessed'] ? ' deduce' : ''}" aria-hidden="true"><i>${F()['book.' + cur.id + '.guessed'] ? '当たり' : cur.ruleLabel === '推理' ? '推理<br>成功' : '解けた'}</i></span>${cur.story ? '' : '<button type="button" data-bp="again">はじめから読む</button>'}<button type="button" class="go" data-bp="close">${cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'}</button></div>`;
     }
     const ppl = cur.witnesses.filter((/** @type {any} */ w) => w.kind !== 'thing'), pHeard = s.heard.filter((/** @type {any} */ w) => w.kind !== 'thing').length;
@@ -212,7 +222,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
         if (fit() > 0) { t.classList.add('tight'); fit(); } } } /* 頭より上へ出せず、まだかかる時は、字を小さくする */
   }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
@@ -224,8 +234,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     else if (t.closest('[data-part]')) { const g = /** @type {Element} */ (t.closest('[data-part]')), pid = String(g.getAttribute('data-part')), raw = String(g.getAttribute('data-v')), opt = cur.build.parts.find((/** @type {any} */ p) => p.id === pid)?.options.find((/** @type {any} */ o) => String(o.v) === raw); if (opt) { built[pid] = opt.v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; draw(); } } /* 部品を選ぶ：そろったら、できた荷袋が答えの候補（sel）になる */
     else if (bp === 'hint') { hint++; say = ''; /* ライオンは一度に1つだけ話す（返事とヒントを重ねない） */ askWho(); /* ヒントを見た時も、まだ聞いていない人に「？」（2026-12-02） */ draw(); }
     else if (bp === 'close') close();
-    else if (bp === 'again') { built = {}; applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
-    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}), ...(r.guessed ? Object.assign({}, ...Object.entries(cur.alsoSet || {}).filter(([k]) => k.startsWith('heard.')).map(([, v]) => v)) : {}) } }); onChange(); say = ''; } /* 当たり（話がそろう前に正解）でも、物語は先へ進めるよう旗をそろえる */ else { say = r.say || ''; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); askWho(); /* ちがう時：選んだ物（絵の中の物・組み立てた物）が小さく横にゆれる。字を読む前に「ちがった」が分かる（2026-12-02） */ } draw(); }
+    else if (bp === 'again') { built = {}; applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; misses = 0; result = null; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
+    else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}), ...(r.guessed ? Object.assign({}, ...Object.entries(cur.alsoSet || {}).filter(([k]) => k.startsWith('heard.')).map(([, v]) => v)) : {}) } }); onChange(); say = ''; scoreIt(!!r.guessed); } /* 当たり（話がそろう前に正解）でも、物語は先へ進めるよう旗をそろえる */ else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); askWho(); /* ちがう時：選んだ物（絵の中の物・組み立てた物）が小さく横にゆれる。字を読む前に「ちがった」が分かる（2026-12-02） */ } draw(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる

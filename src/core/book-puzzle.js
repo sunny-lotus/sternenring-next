@@ -61,3 +61,10 @@ export function uniqueAnswer(b) {
   const ok = b.objects.filter((o) => matchesAnswer(b, o));
   return ok.length === 1 && ok[0].id === b.answer.target;
 }
+
+/** 推理の点（2026-12-05 サニー「ミニゲーム系はみんなスコア的なものが欲しい」キュー768）：1000点から、ヒント1つで120・まちがい1回で150・話がそろう前の当たりで250を引く（100点より下にはしない）
+ * @param {{ hints: number, misses: number, guessed?: boolean }} r */
+export function mysteryScore({ hints, misses, guessed }) {
+  const score = Math.max(100, 1000 - 120 * Math.max(0, hints) - 150 * Math.max(0, misses) - (guessed ? 250 : 0));
+  return { score, rank: score >= 900 ? '名探偵' : score >= 600 ? '腕利き' : '見習い', tier: score >= 900 ? 3 : score >= 600 ? 2 : 1 };
+}
