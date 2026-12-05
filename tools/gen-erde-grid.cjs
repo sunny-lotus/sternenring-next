@@ -236,7 +236,7 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     if (m.krRow) { m.collision = m.collision.map((row, y) => (m.krRow.includes(y) && row[m.width - 2] === '#' ? row.slice(0, m.width - 2) + '.' + row.slice(m.width - 1) : row)); delete m.krRow; }
     for (let y = 1; y < m.height - 1; y += 2) if ((y < 4 || y > 8) && (y < 15 || y > 17)) mid.push({ asset: 'placeholder:tree', x: m.width - 1, y, w: 1, h: 1, standH: 6, zOffset: 0.05, krRow: true }); // 並木は東のはし（B の西のはしと同じ線）に1列
     }
-  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13) && !(p.x === 1 && p.y === 4 && p.w === 38)); // 前の版の横の道（ノルンの城壁へ突き当たっていた）ものける m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
+  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13) && !(p.x === 1 && p.y === 4 && p.w === 38)); /* 前の版の横の道（ノルンの城壁へ突き当たっていた）ものける */ m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
   m.stage.townArt.ground.square = 'tex_cobble_square.webp';
   write(m);
 }

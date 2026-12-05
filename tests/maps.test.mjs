@@ -93,3 +93,18 @@ test('ノルンの新しい骨格と森・村・魔女の家（2026-11-25 STORY-
   for (const [a, b] of [['norn-kingsroad', 'norn-east-street'], ['norn-east-street', 'norn-square'], ['norn-square', 'norn-north-gate'], ['norn-square', 'norn-west-street'], ['norn-west-street', 'erde-forest-east'], ['erde-forest-east', 'erde-forest-fork'], ['erde-forest-fork', 'erde-village'], ['erde-forest-fork', 'erde-b3'], ['erde-b3', 'erde-deep'], ['norn-inn-street', 'norn-south-street'], ['norn-north-gate', 'norn-ne'], ['norn-north-gate', 'norn-nw'], ['norn-ne', 'norn-east-street'], ['norn-nw', 'norn-west-street'], ['norn-east-street', 'norn-se'], ['norn-se', 'norn-south-street'], ['norn-west-street', 'norn-inn-street']]) assert.ok(link(a, b) && link(b, a), `${a} ⇄ ${b}`); // 四地区もふくめ、町じゅうが道でつながる（2026-11-26）
   assert.ok(!link('erde-deep', 'erde-village')); // 魔女の家は村への通り道にしない
 });
+
+test('王道の地図：南北の出入口は石畳の道の上にある（道の石畳が消えていないか）', () => {
+  // 2026-12-06：生成道具の注記が石畳を足す命令まで止め、東門の外（A2）の王道が芝生だけになったまま公開した
+  const bad = [];
+  for (const m of Object.values(d.maps)) {
+    if (!/^norn-kingsroad(-[ab][0-9])?$/.test(m.id)) continue;
+    const paved = m.stage?.paved || [];
+    for (const e of m.exits || []) {
+      if (e.dir !== 'up' && e.dir !== 'down') continue;
+      const yIn = e.dir === 'up' ? e.y + 1 : e.y - 1;
+      for (let k = 0; k < (e.span || 1); k++) if (!paved.some((p) => e.x + k >= p.x && e.x + k < p.x + p.w && yIn >= p.y && yIn < p.y + p.h)) bad.push(`${m.id}.${e.id} (${e.x + k},${yIn})`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
