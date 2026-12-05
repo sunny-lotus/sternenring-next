@@ -12,8 +12,8 @@ test('本棚のミニゲーム帳：絵・格のはんこ・まだ記録なし',
   assert.ok(shelf.includes('<img class="sh-thumb" src="${esc(m.thumb)}" alt="">'));
   assert.ok(shelf.includes('<em class="sh-rank r${m.tier || 1}">'));
   assert.ok(shelf.includes("'まだ記録なし'"));
-  assert.ok(main.includes("thumb: 'assets/mini/kushiyaki/grill_bright.webp'")); assert.ok(main.includes("rank: best ? rankOf(best) : ''"));
-  assert.ok(main.includes("tier: best >= 5200 ? 3 : best >= 2700 ? 2 : 1"));
+  assert.ok(main.includes("thumb: 'assets/mini/kushiyaki/grill_bright.webp'"));
+  assert.ok(main.includes("rank: b2 ? niwakeRank(b2) : ''"), '格のはんこは荷分けに残る');
   for (const r of ['#shelf .sh-rank {', '#shelf .sh-rank.r2 {', '#shelf .sh-rank.r3 {']) assert.ok(html.includes(r), r);
 });
 
@@ -44,4 +44,11 @@ test('本棚の進み具合は色つきの札（まだ・途中・終わり）',
 test('本棚は見出しで分ける（ミニゲーム帳／謎解きの本／覚えた心得）。行ごとに「ミニゲーム帳・」をくり返さない', () => {
   const shelf = readFileSync(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
   assert.ok(shelf.includes("${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本") && !shelf.includes('ミニゲーム帳・'));
+});
+
+// 743-5（2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」）
+test('ミニゲーム帳の串焼きは一つ：名前は串焼き屋の屋台、開くと屋台の手伝い（6人・点数なし）', () => {
+  assert.ok(main.includes("{ id: 'kushiyaki', title: '串焼き屋の屋台', best: 0, note: '物語と同じ6人のお客・点数はつけない', ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }"));
+  assert.ok(!main.includes("{ id: 'yatai', title: '屋台の手伝い'"), '屋台の手伝いの札は消した');
+  assert.ok(!main.includes('kushi.open(); }, thumb'), '古い焼き台ゲームは本棚から開かない');
 });
