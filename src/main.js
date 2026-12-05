@@ -696,6 +696,7 @@ async function boot() {
     if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
+    if (field.state.autoWalk?.length || (field.state.actors[0].from && !vnOn)) { input.takeAction(); return true; } /* 勝手に歩いているあいだは、会話を先へ進めない（歩き終えてから次の行） */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
     if (msgLines[msgAt]?.choose && chooseOf(msgLines[msgAt]).length) { input.takeAction(); return true; } // 行き先を選ぶまで進めない
     if (msgAt < msgLines.length - 1) { msgAt++; drawMsg(); input.takeAction(); return true; } // 次の行へ

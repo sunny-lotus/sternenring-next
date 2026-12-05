@@ -40,6 +40,7 @@ export function createField(data) {
     /** @type {{ event:string, dialogue:string|null, notes:string[] }|null} 調べた出来事の言葉（出ているあいだフィールドは止まる） */ message: null,
     /** @type {string[]} 倒した見えている敵（"マップ:敵の id"） */ defeated: [],
     /** @type {Record<string, any>} 会話の演出で出した人や敵（会話が終わると消える） */ cast: {},
+    /** @type {string[]} 会話の行の walk で、主人公（と仲間）が勝手に歩く向きの列（2026-12-06 サニー「自動イベント…勝手にちびキャラが進んでいく」） */ autoWalk: [],
     /** @type {Record<string, {type:string, t:number, dur:number}>} 頭の上の吹き出し（2026-11-26 美術・演出室 ART-NIGHT-EMOTE。会話の act の emote で出し、時間がたつか会話が終わると消える） */ emotes: {},
     /** 歩き回る町の人の時計（ミリ秒） */ clock: 0,
     /** @type {string|null} 家に入ったときの一場面（地図の homeScenes。家族の会話。2026-11-29）：この家にいるあいだだけ、そろう人がいる。家を出ると null */ homeScene: null,
@@ -244,6 +245,8 @@ export function createField(data) {
         if (t) for (const f of state.actors.slice(1)) { if (f.id === a.look || f.from) continue; const dx = t.x - f.x, dy = t.y - f.y; if (dx || dy) f.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
         continue;
       }
+      if (a.walk) { for (const w of [].concat(a.walk)) { const [d, n] = String(w).split(':'); for (let k = 0; k < (Number(n) || 1); k++) state.autoWalk.push(d); } continue; } // {walk: ['down:2', 'left', '=up']}（'=up' は歩き終えてからみんな上を向く）：主人公が向きの順に歩き、仲間はいつものようについてくる。言葉が出ていても歩く
+      if (a.turn) { for (const f of state.actors) f.dir = a.turn; continue; } // {turn: 'up'}：みんな同じ向きに（止まって奥を見る）
       if (a.emote) { state.emotes[a.who] = { type: a.emote, t: 0, dur: a.ms || 1800 }; continue; } // {emote: surprise|question|silence|idea|note, who: 仲間の id・演出の人の id・町の人の id, ms}
       if (a.spawn) state.cast[a.spawn] = { id: a.spawn, sprite: a.sprite, img: a.img, h: a.h, tone: a.tone, fx: a.x, fy: a.y, tx: a.x, ty: a.y, t: 1, dur: 0, dir: a.dir || 'down' };
       const c = state.cast[a.move || a.face || a.hide]; if (!c) continue;
@@ -264,7 +267,7 @@ export function createField(data) {
     const nx = p.x + dx, ny = p.y + dy;
     // 見えている敵（マップの encounters）：まだ倒していない敵のマスへ進もうとすると戦闘になる（2026-11-22 作者「森に敵が見えていて、ぶつかると戦闘」）
     const lock = storyLockNow();
-    const foe = lock ? null : encounterAt(nx, ny); // 物語のあいだは戦闘にならない
+    const foe = lock || state.autoWalk.length || autoOn ? null : encounterAt(nx, ny); // 物語のあいだは戦闘にならない
     if (foe) { state.battle = { id: foe.id, battle: foe.battle, mapId: state.mapId, ...(foe.win ? { win: foe.win } : {}), ...(foe.after ? { after: foe.after } : {}) }; return false; } /* win・after：勝ったら旗を立て、勝ったあとの言葉（物語の通せんぼの敵。2026-12-06） */
     if (npcAt(nx, ny)) return false; // 町の人のマスは通れない
     if (walkerNear(nx, ny) || seatedAt(nx, ny)) return false; // 歩いている人・座っている人にもぶつかる
@@ -334,6 +337,13 @@ export function createField(data) {
    * @param {number} dt ミリ秒
    * @param {import('./input.js').InputState} input
    */
+  let autoOn = false;
+  /** 会話の walk の1歩ずつ（言葉が出ているあいだも進む）。出口・踏むと始まる出来事・敵は起こさない @param {number} dt */
+  function autoTick(dt) {
+    if (moving()) { for (const a of state.actors) if (a.from) { a.t += dt; a.animMs += dt; } if (player().t < stepMs) return; for (const a of state.actors) if (a.from) { a.from = null; a.t = 0; } }
+    let d = state.autoWalk.shift(); while (d && d[0] === '=') { for (const x of state.actors) x.dir = d.slice(1); d = state.autoWalk.shift(); } /* '=up'：歩き終えたところで、みんなその向きに */ autoOn = !!d;
+    if (!d || !tryStep(d, 0)) { if (!d) for (const a of state.actors) a.animMs = 0; if (d) state.autoWalk = []; autoOn = false; }
+  }
   function update(dt, input) {
     for (const c of Object.values(state.cast)) if (c.t < 1) c.t = Math.min(1, c.t + dt / c.dur);
     // 家族の会話がまだ読まれていない家では、そろった人が順に頭に♪を出す（にぎやかに話している気配。5秒ごとに一人。読み終えたら出さない。2026-11-29）
@@ -344,7 +354,7 @@ export function createField(data) {
     for (const [k, e] of Object.entries(state.emotes)) { e.t += dt; if (e.t >= e.dur) delete state.emotes[k]; } // 吹き出しは時間で消える // 演出の人や敵は、会話の間も動く
     if (!state.message) state.clock += dt; // 歩き回る町の人（walkers）の時計。話しているあいだは止める（話し相手が歩き去らないように）
     if (state.battle) { input.clearQueue(); return; } // 戦闘中はフィールドを止める
-    if (state.message) { input.clearQueue(); input.takeAction?.(); return; } // 言葉が出ているあいだも止める（閉じるのは画面の係：closeMessage）
+    if (state.message) { if (state.autoWalk.length || (autoOn && moving())) autoTick(dt); input.clearQueue(); input.takeAction?.(); return; } // 言葉が出ているあいだも止める（閉じるのは画面の係：closeMessage）
     if (state.leaving) { // 出入口の演出の「離れる」あいだ
       state.leaving.left = Math.max(0, state.leaving.left - dt);
       input.clearQueue();

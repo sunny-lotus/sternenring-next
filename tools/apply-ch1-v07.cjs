@@ -505,5 +505,15 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+// ---- 779-17　自動イベントで、ちびキャラが勝手に進む（2026-12-06 サニー「自動イベントを作成して欲しい、プレイヤー操作ではなく、勝手にちびキャラが進んでいく 台本にもあります」）。
+//      台本 v07 の「フィールドの自動会話」で、行の act に walk（歩く向きの列）を足す。台詞は変えない ----
+{
+  const addAct = (key, i, act) => { const L = D.lines[key]?.lines; if (!L || !L[i] || typeof L[i] !== 'object') return; const cur = L[i].act || []; if (cur.some((x) => JSON.stringify(x) === JSON.stringify(act))) return; L[i] = { ...L[i], act: [...cur, act] }; changed++; };
+  addAct('story.norn.gate', 0, { walk: ['up', '=right'] });          // 04A 西門前：門番の前まで進んで向き合う
+  addAct('story.erde.2', 0, { walk: ['down:2'] });                   // 04B 「こっちにも道がある」：足跡の小道へ2歩入る
+  addAct('story.erde.4', 0, { walk: ['up:2', '=up'] });             // 04C 深い森の入口：2歩奥へ進んで見上げる
+  addAct('story.erde.4e', 0, { walk: ['=up'] });                     // 04E 「止まって」：止まって奥（空き地）を向く
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');
