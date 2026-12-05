@@ -73,3 +73,9 @@ test('OS の「動きを減らす」で止める動きは、設定「メニュ�
   const byJs = new Set(['#battle-overlay .bcover']); /* メニューの紙めくりは main.js の calmMenu() で、少なくの時は最初から出さない */
   for (const s of sels.filter((x) => !byJs.has(x))) assert.ok(h.includes('body.calm ' + s) || h.includes('body.calm' + s.replace(/^body/, '')), s + ' の calm 版が無い');
 });
+
+test('メニュー（battle/）：ページの見出しの動きも、設定「メニューの動き：少なく」（calm-motion）で止める。戦いの演出（#fxLayer）は戦闘の相談で決めるので変えない（2026-12-05）', () => {
+  const h = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('body.field-page.calm-motion #title .mpage.pg-headin .mhead h2,body.field-page.calm-motion #title .mpage.pg-headin .mbody::after{animation:none}'));
+  assert.ok(!h.includes('body.calm-motion #fxLayer'));
+});
