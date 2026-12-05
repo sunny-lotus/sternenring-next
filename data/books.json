@@ -898,9 +898,8 @@
       "status": "provisional",
       "author": "Claude（第1章 3 推理を本の謎の形に。文はシナリオ室の推理の事件 norn-elze から）",
       "title": "エルゼはどこへ",
-      "type": "探し絵＋人物の証言",
-      "objWord": "特徴",
-      "talkRest": "絵の中の人にさわって、手がかりを聞こう。",
+      "type": "地図に出来事を置く推理",
+      "talkRest": "絵の中の人にさわって、話を聞こう。",
       "heardWord": "手がかり",
       "ruleLabel": "推理",
       "after": "mystery.norn-elze.ending",
@@ -912,103 +911,46 @@
         {
           "id": "w1",
           "who": "ルッツ",
-          "text": "騒ぎの中で、荷袋を取られたんだ。高い品が入ってた。\n片方の持ち手に、白い布を巻いてある。\n叫んだが、男は西門の方へ走っていった。",
-          "clue": "cloth"
+          "text": "荷を盗まれたのは、南門前の通りだ。\n男を追って広場まで行ったが、人波に紛れて見失っちまった。",
+          "clue": "lutz"
         },
         {
           "id": "w2",
           "who": "ヘルガ",
-          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの。\n近くにいた、包みを抱えた人をつかんで。『近づくな』って、その人を前に立たせたのよ。\n持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった。",
-          "clue": "shoulder"
+          "text": "西門前の通りで、この包みを拾ったの。",
+          "clue": "helga"
+        },
+        {
+          "id": "w3",
+          "who": "門番",
+          "text": "女を人質にした盗人が、西門を出ていったらしい。",
+          "clue": "gate",
+          "hidden": true
         }
       ],
-      "traits": {
-        "cloth": {
-          "field": "cloth",
-          "value": "one",
-          "label": "片方の持ち手に白い布",
-          "point": "片方の持ち手に、白い布を巻いてある。"
-        },
-        "shoulder": {
-          "field": "carry",
-          "value": "shoulder",
-          "label": "肩に掛けられる長い持ち手",
-          "point": "荷袋は肩に掛けたまま、その人を連れていった。"
-        }
-      },
-      "objects": [
-        {
-          "id": "b1",
-          "label": "荷袋1",
-          "carry": "shoulder",
-          "cloth": "none"
-        },
-        {
-          "id": "b2",
-          "label": "荷袋2",
-          "carry": "hand",
-          "cloth": "one"
-        },
-        {
-          "id": "b3",
-          "label": "荷袋3",
-          "carry": "shoulder",
-          "cloth": "both"
-        },
-        {
-          "id": "b4",
-          "label": "荷袋4",
-          "carry": "shoulder",
-          "cloth": "one"
-        },
-        {
-          "id": "b5",
-          "label": "荷袋5",
-          "carry": "hand",
-          "cloth": "both"
-        },
-        {
-          "id": "b6",
-          "label": "荷袋6",
-          "carry": "hand",
-          "cloth": "none"
-        }
-      ],
-      "answer": {
-        "target": "b4",
-        "requiredClues": [
-          "cloth",
-          "shoulder"
-        ]
-      },
-      "wrong": "その荷袋だと、聞いた話のどれかと合わない。持ち手と白い布を、もう一度推理してみよう。",
-      "needMore": "まだ確かめていない手がかりがある。ルッツとヘルガの話を聞いてみよう。",
-      "hints": [
-        "ルッツとヘルガの話に、荷袋の特徴が出てくる。",
-        "白い布は、持ち手の「片方」だけ。",
-        "肩に掛けられる長い持ち手で、白い布は片方だけ。"
-      ],
+      "objects": [],
       "ending": {
         "who": "ナハト",
         "text": "……つながった"
       },
-      "keywords": [
-        "包み",
-        "白い布",
-        "西門の方",
-        "前に立たせた"
-      ],
       "alsoSet": {
         "heard.w1": {
           "story.norn.merchant": true,
           "mys.norn-elze.clue.merchant": true,
-          "mys.norn-elze.clue.gate": true,
           "mys.norn-elze.r2.merchant": true
         },
         "heard.w2": {
           "story.norn.witness": true,
           "mys.norn-elze.clue.witness": true,
           "mys.norn-elze.r2.witness": true
+        },
+        "heard.w3": {
+          "mys.norn-elze.clue.gate": true
+        },
+        "shown": {
+          "story.norn.cloth": true,
+          "mys.norn-elze.clue.tray": true,
+          "mys.norn-elze.r2.tray": true
         },
         "solved": {
           "mys.norn-elze.solved": true,
@@ -1038,6 +980,12 @@
             128,
             231,
             292
+          ],
+          "w3": [
+            1104,
+            268,
+            84,
+            140
           ]
         },
         "objects": {
@@ -1097,61 +1045,104 @@
           }
         }
       },
-      "draw": "bags",
-      "shelf": "見つかった荷袋（さわると拡大）",
-      "rule": "二人の話から、エルゼを連れていった男の荷袋を推理しよう。",
-      "build": {
-        "made": "推理した荷袋",
-        "empty": "特徴を選ぼう",
-        "rest": "話に合う特徴を下の台で選んで、男の荷袋を推理しよう。",
-        "top": 505,
-        "parts": [
+      "talkBubbles": true,
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-03E）",
+      "v07": "778-5",
+      "map": {
+        "top": 425,
+        "guard": [
+          1118,
+          296,
+          56,
+          104
+        ],
+        "rule": "近くの人に話を聞き、分かった出来事を地図に置こう",
+        "empty": "話を聞くと、出来事の札がここに出る。",
+        "cards": [
           {
-            "id": "carry",
-            "label": "持ち手",
-            "preview": "hand",
-            "options": [
-              {
-                "v": "shoulder",
-                "label": "長い",
-                "img": "assets/books/norn-elze/part_handle_long.webp"
-              },
-              {
-                "v": "hand",
-                "label": "短い",
-                "img": "assets/books/norn-elze/part_handle_short.webp"
-              }
-            ]
+            "id": "c1",
+            "text": "荷を盗まれた",
+            "from": "w1",
+            "at": "s1"
           },
           {
-            "id": "cloth",
-            "label": "白い布",
-            "preview": "none",
-            "options": [
-              {
-                "v": "none",
-                "label": "なし",
-                "img": "assets/books/norn-elze/part_cloth_none.webp",
-                "crop": "30 84 132 132"
-              },
-              {
-                "v": "one",
-                "label": "片方",
-                "img": "assets/books/norn-elze/part_cloth_one.webp",
-                "crop": "30 84 132 132"
-              },
-              {
-                "v": "both",
-                "label": "両方",
-                "img": "assets/books/norn-elze/part_cloth_both.webp",
-                "crop": "30 84 132 132"
-              }
-            ]
+            "id": "c2",
+            "text": "男を見失った",
+            "from": "w1",
+            "at": "s2"
+          },
+          {
+            "id": "c3",
+            "text": "包みが落ちていた",
+            "from": "w2",
+            "at": "s3"
+          },
+          {
+            "id": "c4",
+            "text": "人質を連れた男が、西門を出たらしい",
+            "from": "w3",
+            "at": "s4"
           }
-        ]
-      },
-      "talkBubbles": true,
-      "needMoreWho": "まだ確かめていない手がかりがある。{who}の話を聞いてみよう。"
+        ],
+        "spots": [
+          {
+            "id": "s1",
+            "label": "南門前の通り",
+            "x": 900,
+            "y": 722,
+            "w": 240,
+            "h": 140
+          },
+          {
+            "id": "s2",
+            "label": "広場",
+            "x": 610,
+            "y": 548,
+            "w": 240,
+            "h": 140
+          },
+          {
+            "id": "s3",
+            "label": "西門前の通り",
+            "x": 320,
+            "y": 722,
+            "w": 240,
+            "h": 140
+          },
+          {
+            "id": "s4",
+            "label": "西門",
+            "x": 40,
+            "y": 548,
+            "w": 240,
+            "h": 140,
+            "gate": true
+          }
+        ],
+        "item": {
+          "from": "w2",
+          "img": "assets/books/norn-elze/parcel.webp",
+          "rect": [
+            1040,
+            452,
+            120
+          ],
+          "label": "拾った包み",
+          "known": "エルゼの包み",
+          "say": "この二本線……エルゼに持たせた包みだ"
+        },
+        "cardSay": "札を置く場所を、地図でさわろう。",
+        "holdSay": "包みを持っている。オットーにさわって見せよう。",
+        "needMore": "まだ聞いていない話や、確かめていない物があるみたいだ",
+        "wrong": "誰が、どこで見た出来事だったか、もう一度確かめよう",
+        "solvedSay": "逃げた道がつながった",
+        "hints": {
+          "hidden": "少し離れたところにも、人はいないかな",
+          "item": "この包みに心当たりがないか、聞いてみよう",
+          "talk": "近くの人に話を聞き、分かった出来事を地図に置こう",
+          "place": "誰が、どこで見た出来事だったか、もう一度確かめよう"
+        }
+      }
     }
   ]
 }

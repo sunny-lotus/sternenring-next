@@ -291,7 +291,7 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   assert.equal(answer(cs, record.flags, 'plaza').ok, false);
   { const r = answer(cs, record.flags, 'west'); assert.ok(r.ok); Object.assign(record.flags, r.set); } /* 問いは一つ */
   assert.equal(record.flags['mys.norn-elze.solved'], true);
-  assert.equal(atOtto(), 'story.norn.6c-7');
+  assert.equal(atOtto(), 'mystery.norn-elze.ending'); /* v07：解いたあとは「連れて帰る約束」（2026-12-06） */
   assert.equal(atOtto(), 'story.norn.go-west'); /* 第1章 v02（2026-12-01）：託したあとは一連が終わり、オットーは西門へ向かうよう案内する（前の版の「ここまで」の文はなくした） */
   assert.equal(record.flags['story.norn.chase'], true);
   assert.ok(!marked().some((id) => /^story-|life-st-(cart|woman)/.test(id))); // 見終わると、物語のしるしは残らない

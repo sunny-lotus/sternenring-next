@@ -1654,7 +1654,7 @@
               "mys.norn-elze.solved": true
             }
           },
-          "dialogue": "story.norn.6c-7",
+          "dialogue": "mystery.norn-elze.ending",
           "set": {
             "flags": {
               "story.norn.chase": true
@@ -1691,7 +1691,7 @@
               "story.norn.merchant": true
             }
           },
-          "dialogue": "story.norn.3-book",
+          "dialogue": "story.norn.3-again",
           "mark": true
         },
         {
@@ -1702,7 +1702,7 @@
               "story.norn.chase": false
             }
           },
-          "dialogue": "story.norn.3-book"
+          "dialogue": "story.norn.3-again"
         },
         {
           "when": {

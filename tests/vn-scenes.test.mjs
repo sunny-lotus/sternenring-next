@@ -33,26 +33,30 @@ test('ノベルの形：仲間は話さなくてもその場にいる・地の�
   assert.ok(!html.includes('#novel.vn.away'), '絵を下げる決まりは消した');
 });
 
-test('1〜3 は一続き：串焼きから戻ってこない人まで町へもどらず、本の謎「エルゼはどこへ」（荷袋を一つ選ぶ）が開く。解いて閉じると、分かったこと → 追跡を託す（サニー「推理ゲームはあの本の中みたいにして欲しい」）', async () => {
-  const { bookState, choose, uniqueAnswer } = await import('../src/core/book-puzzle.js');
+test('1〜3 は一続き（v07）：串焼きから戻ってこない人まで町へもどらず、推理本「エルゼはどこへ」（地図に出来事を置く）が開く。解いて閉じると、連れて帰る約束（2026-12-06）', async () => {
+  const { bookState, mapAnswer, mapCards, mapHint } = await import('../src/core/book-puzzle.js');
   const books = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books, b = books.find((x) => x.id === 'norn-elze');
-  assert.ok(b && b.story && !b.skill && uniqueAnswer(b), '物語の本・技なし・正解は一つ');
+  assert.ok(b && b.story && !b.skill && b.map, '物語の本・技なし・地図の本');
   const flags = { 'story.norn.meal': true }, seen = []; let key = 'story.norn.1-3', opened = null;
-  for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || e.fight?.after || null; } /* 物語の戦い（町の星獣）のあとは after の会話へ（v07 778-3b） */
-  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.5b', 'story.norn.6a', 'story.norn.3-book']);
+  for (let g = 0; g < 20 && key; g++) { seen.push(key); const ls = resolveTalk(D.lines[key], { party: ['nacht', 'volt'] }), e = ls[ls.length - 1]; for (const [k, v] of Object.entries(e.set || {})) flags[k] = v; if (e.then) opened = e.then; key = e.go || e.fight?.after || null; }
+  assert.deepEqual(seen, ['story.norn.1-3', 'story.norn.4', 'story.norn.5', 'story.norn.5b', 'story.norn.6a']);
   assert.equal(opened, 'book:norn-elze');
-  { const g = choose(b, flags, 'b4'); assert.ok(g.ok && g.guessed && g.set['book.norn-elze.guessed'], '正しい荷袋なら、話を聞く前でも通る（当たり）。サニー「当てずっぽうでできるのに、システム的にできないの違和感」'); assert.equal(choose(b, flags, 'b1').say, b.needMore, 'まちがいで話も足りない時は、話を聞くよう すすめる'); }
-  assert.equal(b.draw, 'bags'); assert.equal(b.objects.length, 6); assert.deepEqual(b.answer.requiredClues, ['cloth', 'shoulder']); assert.deepEqual(b.witnesses.map((w) => w.who), ['ルッツ', 'ヘルガ'], '盆は本に入れない（サニー「お盆見つける必要なくないこれ」）。本の前の会話で見つかる');
+  const right = Object.fromEntries(b.map.cards.map((c) => [c.id, c.at]));
+  assert.equal(mapCards(b, flags).length, 0, '話を聞く前は札が無い');
+  assert.equal(mapHint(b, flags), '少し離れたところにも、人はいないかな', '見つけていない門番');
   for (const w of b.witnesses) Object.assign(flags, { ['book.norn-elze.heard.' + w.id]: true }, b.alsoSet['heard.' + w.id]);
-  assert.equal(choose(b, flags, 'b2').ok, false, '片方に白い布でも、肩に掛けられない荷袋はちがう');
-  const r = choose(b, flags, 'b4'); assert.ok(r.ok && !r.guessed, '話がそろってからなら「解けた」'); Object.assign(flags, r.set, b.alsoSet.solved);
-  assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'], '物語の旗もそろう（手記・オットー）');
+  assert.equal(mapCards(b, flags).length, 4);
+  assert.equal(mapHint(b, flags), 'この包みに心当たりがないか、聞いてみよう');
+  assert.equal(mapAnswer(b, flags, right).why, 'more', '包みをオットーに見せるまで正解にしない');
+  Object.assign(flags, { 'book.norn-elze.shown': true }, b.alsoSet.shown);
+  assert.equal(mapAnswer(b, flags, { ...right, c3: 's4', c4: 's3' }).say, '誰が、どこで見た出来事だったか、もう一度確かめよう', '西門前の通りと西門を取りちがえた');
+  const r = mapAnswer(b, flags, right); assert.ok(r.ok); Object.assign(flags, r.set, b.alsoSet.solved);
+  assert.ok(flags['mys.norn-elze.solved'] && flags['story.norn.merchant'] && flags['story.norn.witness'] && flags['mys.norn-elze.clue.tray'] && flags['story.norn.cloth'], '物語の旗もそろう（手記・オットー・路地の包みは出さない）');
   assert.ok(bookState(b, flags).solved);
   assert.equal(b.after, 'mystery.norn-elze.ending');
-  const en = resolveTalk(D.lines[b.after], { party: ['nacht', 'volt'] }); assert.equal(en[en.length - 1].go, 'story.norn.6c-7');
+  const en = resolveTalk(D.lines[b.after], { party: ['nacht', 'volt'] }); assert.ok(en.at(-1).set['story.norn.chase'] && !en.at(-1).go, '約束のあと、店前で操作に戻る（西門へ自動で移さない）');
   assert.ok(!D.lines['story.norn.3-hub'], '行き先を選ぶ形は使わない');
 });
-
 test('行き先の選択・次の会話へ続ける仕組み（main.js）', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#msg.choosing::after { content: none; }'), '選ぶ時は ▼ を出さない');
@@ -66,7 +70,7 @@ test('背景は美術室の第1章ノベルの背景4（店先・路地・荷車
   for (const [k, f] of [['story.norn.1-3', 'bg_otto_stall'], ['story.norn.5', 'bg_beast_street'], ['story.norn.6m', 'bg_cart_street'], ['story.norn.3-alley', 'bg_back_alley'], ['story.norn.3-book', 'bg_back_alley'], ['story.norn.6c-7', 'bg_otto_stall']]) assert.equal(bg(k), NB + f + '.webp', k);
   const end = (k) => { const ls = resolveTalk(D.lines[k], { party: ['nacht', 'volt'] }); return ls[ls.length - 1]; };
   assert.ok(!end('story.norn.5').set?.['story.norn.asked'] && end('story.norn.6a').set?.['story.norn.asked']);
-  assert.ok(!end('mystery.norn-elze.ending').set?.['story.norn.chase'] && end('story.norn.6c-7').set?.['story.norn.chase']);
+  assert.ok(end('mystery.norn-elze.ending').set?.['story.norn.chase'], 'v07：連れて帰る約束（本のあと）で追跡が始まる');
   const Q = JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8'));
   const goals = JSON.stringify(Q); assert.ok(goals.includes('"オットーの話を聞く"') && goals.includes('"話を聞き、拾った包みを確かめる"'));
 });
@@ -107,56 +111,21 @@ test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベル�
   assert.ok(html.includes('<div class="seat npc empty" data-side="center">') && html.includes('#novel.vn .seat.npc { display: block;'));
 });
 
-test('ミステリーページ「エルゼはどこへ」：絵は美術室の本物（場面・荷袋6つ）。盆は本に入れず、本の前の会話で見つかる。まだ話を聞いていない人は光る', () => {
+test('推理本「エルゼはどこへ」（v07）：場面の絵と包みの絵がある。門番は名札なしで奥に小さく（さわって見つける）。札4枚は4つの場所に1枚ずつ、門は枠と印で門の前の通りと見分ける', () => {
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
-  for (const f of [b.scene.image, ...Object.values(b.scene.objects).map((o) => o.detail)]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
-  assert.ok(!Object.values(b.scene.objects).some((o) => o.svg), 'コードの絵は使わない');
-  /* 盆は本から外した（サニー 2026-12-01「お盆見つける必要なくないこれ」）：荷袋を組み立てる謎に関わらないので、本を開く前の会話（story.norn.3-book）でナハトが拾い、オットーが確かめる */
-  assert.ok(!b.witnesses.some((w) => w.kind === 'thing') && !b.asks && !b.scene.things && !b.scene.people.w3);
-  { const pre = resolveTalk(D.lines['story.norn.3-book'], { party: ['nacht', 'volt'] }); assert.ok(pre[0].text.includes('赤茶の二本線が入った布の包みが落ちている') && pre.some((l) => l.who === 'オットー' && l.text.includes('この二本線、うちの布だ'))); const e = pre[pre.length - 1]; assert.equal(e.then, 'book:norn-elze'); assert.ok(e.set['mys.norn-elze.clue.tray'] && e.set['story.norn.cloth']); }
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(ui.includes('<h3>見つけた物</h3>') && ui.includes("' bp-new' : ''") && ui.includes("const quote = (t) => (t.startsWith('「') ? t : '「' + t + '」');"));
-  assert.ok(html.includes('#bookpz .hit.bp-new rect:first-child {') && html.includes('body.calm #bookpz .hit.bp-new rect:first-child { animation: none; }'));
+  for (const f of [b.scene.image, b.map.item.img]) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
+  assert.deepEqual(b.witnesses.map((w) => w.who), ['ルッツ', 'ヘルガ', '門番']); assert.ok(b.witnesses[2].hidden && b.scene.people.w3);
+  assert.deepEqual(b.map.cards.map((c) => c.at).sort(), b.map.spots.map((p) => p.id).sort(), '場所ごとに札が1枚');
+  for (const c of b.map.cards) assert.ok(b.witnesses.some((w) => w.id === c.from), c.id);
+  assert.equal(b.map.spots.filter((p) => p.gate).length, 1);
+  assert.ok(b.witnesses[2].text.endsWith('らしい。'), '門番の話は「らしい」のまま（直接見たことにしない）');
 });
-
-test('ミステリーページ「エルゼはどこへ」：できあがった物から選ぶのでなく、部品を選んで荷袋を組み立てる（試作。サニー「パズルみたいに組み合わせるとかは？」）。どの組み合わせにも荷袋の絵があり、正解は一つ', () => {
-  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
-  const [carry, cloth] = b.build.parts; assert.equal(carry.id, 'carry'); assert.equal(cloth.id, 'cloth');
-  let n = 0, hit = 0;
-  for (const c of carry.options) for (const k of cloth.options) { const o = b.objects.filter((x) => x.carry === c.v && x.cloth === k.v); assert.equal(o.length, 1, c.v + '+' + k.v); assert.ok(b.scene.objects[o[0].id].detail); n++; if (o[0].id === b.answer.target) hit++; }
-  assert.equal(n, 6); assert.equal(hit, 1);
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  for (const s of ['function buildPanel(solved)', "if (cur.build) return `<svg viewBox", "built[pid] = opt.v; sel = builtObj()?.id || null;", "cur = b; built = {}; bRow = -1; spoke = null; sel = null;"]) assert.ok(ui.includes(s), s);
-});
-
 test('ミステリーページ「エルゼはどこへ」：証言は、さわった人から出る吹き出しで一人ずつ（サニー 2026-12-02「タップすると吹き出しでセリフが出て、他の人をタップすると前の人は消えて…」）。右の頁に証言をならべない', () => {
   const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
   assert.equal(b.talkBubbles, true);
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const s of ['function talkBubble()', "if (!cur?.scene || !spoke) return '';", 'spoke = who; draw(); }', "+ (cur.talkBubbles ? `<p class=\"bp-rest\">", '<div class="bp-scenewrap">${scene()}${talkBubble()}</div>']) assert.ok(ui.includes(s), s);
   for (const r of ['#bookpz .bp-talk {', '#bookpz .bp-talk::before {', 'body.calm #bookpz .bp-talk { animation: none; }']) assert.ok(html.includes(r), r);
-});
-
-test('組み立て台は矢印キー・コントローラーの十字でも：↑↓ で段、←→ で部品。印はキーを使ってから出す', () => {
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  for (const k of ["else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key))", "let bRow = -1;", "(cur.build ? '↑↓ 段・←→ 部品' : '←→ 選ぶ')"]) assert.ok(ui.includes(k), k);
-});
-
-test('組み立て台の部品の絵は美術室の絵（持ち手 長い／短い、白い布 なし／片方／両方）', () => {
-  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
-  const imgs = b.build.parts.flatMap((p) => p.options.map((o) => o.img)); assert.equal(imgs.length, 5);
-  for (const f of imgs) assert.ok(f && existsSync(new URL('../' + f, import.meta.url)), String(f));
-  assert.ok(readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8').includes('(o.img ? (o.crop ? `<svg'));
-  for (const o of b.build.parts.find((p) => p.id === 'cloth').options) assert.equal(o.crop, '30 84 132 132', '白い布は結び目のあたりだけを大きく');
-});
-
-test('エルゼの本：足りない時の返事は、まだ聞いていない人の名前だけを言う', async () => {
-  const { choose } = await import('../src/core/book-puzzle.js');
-  const b = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((x) => x.id === 'norn-elze');
-  const wrong = b.objects.find((o) => o.id !== b.answer.target).id;
-  assert.equal(choose(b, {}, wrong).say, 'まだ確かめていない手がかりがある。ルッツとヘルガの話を聞いてみよう。');
-  assert.equal(choose(b, { 'book.norn-elze.heard.w2': true }, wrong).say, 'まだ確かめていない手がかりがある。ルッツの話を聞いてみよう。');
-  assert.equal(choose(b, { 'book.norn-elze.heard.w1': true }, wrong).say, 'まだ確かめていない手がかりがある。ヘルガの話を聞いてみよう。');
 });
 
 test('ミステリーページ：物の特徴の「はい／いいえ」は、色と形の札', () => {
@@ -244,10 +213,9 @@ test('使わなくなった盆の絵（tray.webp）は、写さない・残さ�
 test('ミステリーページ「エルゼはどこへ」は推理の言葉で（2026-12-05 サニー「組み立てるじゃなくて…推理ゲーム感を出そう」）', () => {
   const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8'));
   const b = (B.books || B).find((x) => x.id === 'norn-elze');
-  assert.equal(b.ruleLabel, '推理'); assert.match(b.rule, /推理しよう/); assert.equal(b.heardWord, '手がかり');
+  assert.equal(b.ruleLabel, '推理'); assert.equal(b.heardWord, '手がかり');
   const words = JSON.stringify(b); assert.ok(!/組み立て|部品/.test(words), '画面に出る字に「組み立て」「部品」を残さない');
 });
-
 test('推理の本は、解けたら「推理成功」の判子と「推理のふりかえり」（2026-12-05）', () => {
   const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(ui.includes("cur.ruleLabel === '推理' ? '推理<br>成功' : '解けた'"));
@@ -280,9 +248,3 @@ test('推理の本「エルゼはどこへ」の場面の絵のルッツも、�
   { const tool = readFileSync(new URL('../tools/make-ch1-book.py', import.meta.url), 'utf8'); assert.ok(tool.includes("'本の謎_エルゼはどこへ_v02_ルッツ年齢'") && !tool.includes('alpha_composite'), 'Claude の仮の重ねは消した'); }
 });
 
-test('推理のふりかえり：特徴の横に部品の絵、話は決め手の一文（point）だけ。point は話の中の文そのまま', () => {
-  const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((b) => b.id === 'norn-elze');
-  for (const [c, t] of Object.entries(B.traits)) { const w = B.witnesses.find((x) => x.clue === c); assert.ok(t.point && w.text.includes(t.point), c); }
-  const ui = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('class="bp-trait"') && ui.includes('T.point || w?.text'));
-});

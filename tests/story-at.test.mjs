@@ -114,7 +114,7 @@ test('どの物語の時でも（終わったあと以外）、物語の羽根�
   const maps = readdirSync(new URL('../data/maps/', import.meta.url)).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(new URL('../data/maps/' + n, import.meta.url), 'utf8')));
   for (const at of ['before', ...STORY_STEPS.slice(0, 6), 'solved', 'chase', ...Object.keys(ERDE_POINTS)]) {
     const f = {}; setStoryAt(f, at); const marks = [];
-    for (const m of maps) for (const e of [...(m.events || []), ...(m.npcs || [])]) { if (!e.pages) continue; const p = pickPage({ flags: f }, e.pages); if (p?.mark && String(p.dialogue || '').startsWith('story.')) marks.push(e.id); }
+    for (const m of maps) for (const e of [...(m.events || []), ...(m.npcs || [])]) { if (!e.pages) continue; const p = pickPage({ flags: f }, e.pages); if (p?.mark && /^(story|mystery)./.test(String(p.dialogue || ''))) marks.push(e.id); /* 解いたあとの約束は mystery.norn-elze.ending（v07） */ }
     assert.ok(marks.length > 0, at + ' に物語の印が無い');
   }
 });

@@ -3,7 +3,7 @@
 // ゲームの画面の上に、見開きの本を開く（別のページへ移らない）。左のページ＝場面の絵（いまは仮：コードで描いた SVG。美術・演出室の絵が届いたら差しかえ）、
 // 右のページ＝話・拡大・答え。人物に触れると話を聞いて手帳に書き、鍵に触れると拡大と特徴（字でも出す。色だけに頼らない）、「これにする」で答える。
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
-import { bookState, choose, fits, mysteryScore } from '../core/book-puzzle.js';
+import { bookState, choose, fits, mysteryScore, mapCards, mapAnswer, mapHint } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
 
@@ -104,6 +104,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
      下の板を「組み立て台」にして、部品（持ち手・白い布）を一つずつ選ぶと、左に荷袋の絵ができあがる。できた荷袋が sel になり、右の頁の「これにする」で答える。
      部品の絵はコードの絵（bagSvg）、できあがりは美術室の荷袋の絵（scene.objects の detail） */
   /** @type {Record<string, any>} */ let built = {};
+  /* 地図の本（cur.map。第1章 v07 CH1-03E 2026-12-06）：placed＝札→場所、card＝選んでいる札、holding＝包みを持っている（オットーにさわると見せる）、keeperSay＝オットーの返事 */
+  /** @type {Record<string, string>} */ let placed = {}; /** @type {string|null} */ let card = null; let holding = false; /** @type {string|null} */ let keeperSay = null;
   /** 組み立て台：矢印キー・コントローラーの十字で選んでいる段（-1＝キーをまだ使っていない。使ってから印を出す。指の時は出さない） */ let bRow = -1;
   /** 「？」の印を消す時計 @type {any} */ let askT = 0;
   /** まだ話を聞いていない人がいたら、その人の頭の上に「？」を3秒ほど出す */
@@ -133,6 +135,39 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     });
     return g.join('');
   }
+  /** 背景の奥の門番（仮のコードの絵。美術室の場面の絵 v03 待ち）：遠くに小さく立つ人。さわると話が聞ける */
+  function guardSvg() { const g = cur.map?.guard; if (!g) return ''; const [x, y, w, h] = g, ink = '#2a2420';
+    return `<g class="bp-guard" aria-hidden="true" transform="translate(${x + w / 2},${y + h})"><line x1="${w * 0.3}" y1="${-h}" x2="${w * 0.3}" y2="0" stroke="${ink}" stroke-width="3"/><path d="M${w * 0.3 - 5},${-h} L${w * 0.3},${-h - 12} L${w * 0.3 + 5},${-h} Z" fill="#cfc6b4"/><circle cx="0" cy="${-h * 0.78}" r="${w * 0.17}" fill="#c9a888" stroke="${ink}" stroke-width="1.5"/><path d="M${-w * 0.2},${-h * 0.86} Q0,${-h * 1.02} ${w * 0.2},${-h * 0.86} Z" fill="#6a6a72"/><path d="M${-w * 0.28},0 L${-w * 0.22},${-h * 0.62} Q0,${-h * 0.7} ${w * 0.22},${-h * 0.62} L${w * 0.28},0 Z" fill="#4a5262" stroke="${ink}" stroke-width="1.5"/></g>`; }
+  /** 地図の板（下の台）：上に手に入った札、下に町の地図と4つの場所。解けたら逃げた道を描く @param {boolean} solved */
+  function mapPanel(solved) {
+    const S = cur.scene, M = cur.map, top = M.top || 425, ink = '#3a2c1e', got = mapCards(cur, F()), spots = /** @type {any[]} */ (M.spots), at = (/** @type {string} */ id) => spots.find((p) => p.id === id);
+    const shown = !!F()['book.' + cur.id + '.shown'], hasItem = M.item && F()['book.' + cur.id + '.heard.' + M.item.from];
+    const g = [`<rect x="0" y="${top}" width="${S.w}" height="${S.h - top}" fill="#c78d52"/><rect x="14" y="${top + 10}" width="${S.w - 28}" height="${S.h - top - 22}" rx="10" fill="#d9a468" stroke="#7a4c28" stroke-width="4"/>`];
+    /* 地図（羊皮紙）：道は細い線、場所は札を置く枠 */
+    const my = top + 112; g.push(`<rect x="34" y="${my}" width="${S.w - 68}" height="${S.h - my - 26}" rx="12" fill="#f3e6c8" stroke="#8a6a44" stroke-width="3"/>`);
+    const c = (/** @type {any} */ p) => [p.x + p.w / 2, p.y + p.h / 2];
+    g.push(`<polyline points="${spots.map((p) => c(p).join(',')).join(' ')}" fill="none" stroke="#c9b48e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`);
+    const pl = solved ? Object.fromEntries(M.cards.map((/** @type {any} */ x) => [x.id, x.at])) : placed; /* 解けたあと（開きなおした時も）は、正しい場所に札を出す */
+    for (const p of spots) { const here = Object.keys(pl).find((k) => pl[k] === p.id), cd = here && M.cards.find((/** @type {any} */ x) => x.id === here);
+      g.push(`<g class="${solved ? '' : 'hit'}${card && !solved ? ' bp-drop' : ''}" ${solved ? '' : `data-spot="${esc(p.id)}"`}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${cd ? '#fffaf0' : 'rgba(255,250,240,.55)'}" stroke="${p.gate ? '#5a4632' : '#8a6a44'}" stroke-width="${p.gate ? 6 : 3}" stroke-dasharray="${cd ? '' : '10 8'}"/>` +
+        (p.gate ? `<path d="M${p.x + 14},${p.y + p.h - 8} L${p.x + 14},${p.y + 30} Q${p.x + 40},${p.y + 4} ${p.x + 66},${p.y + 30} L${p.x + 66},${p.y + p.h - 8}" fill="none" stroke="#5a4632" stroke-width="7"/>` : '') /* 門は、門の形の印と太い枠（門の前の通りと見分ける） */ +
+        `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 30}" font-size="26" font-weight="700" text-anchor="middle" fill="${ink}">${esc(p.label)}</text>` +
+        (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 40, p.w - 16, 0, 20)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 72}" font-size="22" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : '（あいている）'}</text>`) + '</g>'); }
+    /* 逃げた道（自動で描く。線を引かせない）：札の順（南門前→広場→西門前→西門）に、枠と枠のあいだを赤い矢印で。枠の上には重ねない */
+    if (solved) { const order = M.cards.map((/** @type {any} */ x) => at(x.at)), edge = (/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) => Math.min(Math.abs(dx) ? (p.w / 2 + 6) / Math.abs(dx) : 9, Math.abs(dy) ? (p.h / 2 + 6) / Math.abs(dy) : 9);
+      g.push('<defs><marker id="bp-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b0392a"/></marker></defs>');
+      for (let i = 0; i + 1 < order.length; i++) { const A = order[i], B = order[i + 1]; if (!A || !B) continue; const [ax, ay] = c(A), [bx, by] = c(B), dx = bx - ax, dy = by - ay, t0 = edge(A, dx, dy), t1 = 1 - edge(B, dx, dy); if (t1 <= t0) continue;
+        g.push(`<line class="bp-route" x1="${ax + dx * t0}" y1="${ay + dy * t0}" x2="${ax + dx * t1}" y2="${ay + dy * t1}" stroke="#b0392a" stroke-width="10" stroke-linecap="round" marker-end="url(#bp-arrow)"/>`); } }
+    /* 手元の札（まだ置いていない札）と、拾った包み */
+    const hand = got.filter((/** @type {any} */ x) => !pl[x.id]);
+    hand.forEach((/** @type {any} */ x, /** @type {number} */ i) => g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, 34 + i * 262, top + 22, 250, card === x.id ? 1 : 0)}</g>`));
+    if (!got.length) g.push(`<text x="60" y="${top + 74}" font-size="26" fill="#5a3a22">${esc(M.empty)}</text>`);
+    if (hasItem) { const [ix, iy, iw] = M.item.rect; g.push(`<g class="${shown || solved ? '' : 'hit'}${holding ? ' sel' : ''}" ${shown || solved ? '' : 'data-item="1"'}><rect x="${ix}" y="${iy}" width="${iw}" height="${iw + 34}" rx="10" fill="${holding ? '#fbe7b4' : '#fffaf0'}" stroke="${holding ? '#e8a92a' : '#7a5a36'}" stroke-width="${holding ? 7 : 2.5}"/><image href="${esc(M.item.img)}" x="${ix + 8}" y="${iy + 4}" width="${iw - 16}" height="${iw - 16}"/><text x="${ix + iw / 2}" y="${iy + iw + 22}" font-size="20" text-anchor="middle" fill="${ink}">${esc(shown ? M.item.known : M.item.label)}</text></g>`); }
+    return g.join('');
+  }
+  /** 出来事の札（紙の札に字） @param {any} x @param {number} px @param {number} py @param {number} w @param {number} on */
+  function cardSvg(x, px, py, w, on, fs = 23) { const n = Math.max(5, Math.floor((w - 24) / (fs + 1.5))), t = String(x.text), ls = []; for (let i = 0; i < t.length; i += n) ls.push(t.slice(i, i + n));
+    return `<rect x="${px}" y="${py}" width="${w}" height="${Math.max(fs * 3, 22 + ls.length * (fs + 5))}" rx="8" fill="${on ? '#fbe7b4' : '#fffdf6'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 6 : 2}"/><text x="${px + 12}" y="${py + fs + 11}" font-size="${fs}" fill="#3a2c1e">${ls.map((l, i) => `<tspan x="${px + 12}" dy="${i ? fs + 5 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }
   /** 本物の場面の絵（美術・演出室の絵と位置表）：絵をページに貼り、位置表の触れる範囲を重ねる。名札・番号は字で重ねる（絵には焼きこまない） */
   function artScene() {
     const S = cur.scene, s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
@@ -146,6 +181,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
       if (hid && !done) return `<g class="bp-hidden" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/></g>`;
       return `<g class="hit${!done && id !== 'keeper' && !s.solved ? ' bp-new' : ''}" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/>${tag(x + w / 2, y + h - 48, names[id] + (done ? (hid ? '・見つけた' : '・済') : ''), w + 20)}${!done && id !== 'keeper' && !s.solved ? `<g class="bp-q" aria-hidden="true"><circle cx="${x + w / 2}" cy="${y + 34}" r="30" fill="#fffaf0" stroke="#a5462c" stroke-width="5"/><text x="${x + w / 2}" y="${y + 50}" font-size="44" font-weight="700" text-anchor="middle" fill="#a5462c">？</text></g>` : ''}</g>`; }).join(''); /* bp-q：足りない返事の時、まだ聞いていない人の頭の上に「？」が出る（2026-12-02 だれに聞けばよいかを絵で） */
     const drawn = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => S.objects[o.id]?.svg ? objSvg(o, x + w / 2, y + h * 0.36, w / 70) : ''; /* 絵に物が描かれていない本：コードの絵を重ねる */
+    if (cur.map) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${guardSvg()}${ppl}${mapPanel(s.solved)}</svg>`;
     if (cur.build) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${buildPanel(s.solved)}</svg>`;
     const objs = cur.objects.map((/** @type {any} */ o) => { const r = S.objects[o.id]?.rect; if (!r) return ''; const [x, y, w, h] = r; const on = sel === o.id && !s.solved;
       if (s.solved) return o.id === cur.answer.target ? `<g class="bp-win"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="16" fill="rgba(255,214,120,.3)" stroke="#f2b33d" stroke-width="12" filter="url(#bp-glow)"/>${drawn(o, x, y, w, h)}${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label, w + 20)}</g>` : `${drawn(o, x, y, w, h)}<rect class="bp-dim" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(246,239,223,.55)"/>`; // 解けたら：正解に金のふち、ほかは薄く（2026-11-30）
@@ -157,7 +193,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   function talkBubble() {
     if (!cur?.scene || !spoke) return ''; /* 2026-12-02：本棚の本でも、さわった人から吹き出しが出る（聞いた話の表は右の頁に残る。talkBubbles の本は表を出さない） */
     const S = cur.scene, r = S.people[spoke]; if (!r) return '';
-    const w = spoke === 'keeper' ? { who: cur.opening.who, text: cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
+    const w = spoke === 'keeper' ? { who: cur.opening.who, text: keeperSay || cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
     const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.7) / S.h * 100; /* その人の胸のあたりから下へ。顔はかくさない（2026-12-02 絵の下はしに合わせて上へのばす形も試したが、顔がかくれて、だれの言葉か分からなくなったのでやめた） */
     return `<div class="bp-talk${String(w.text).length > 50 ? ' long' : ''}${cx > 55 ? ' right' : ''}" data-head="${((r[1] + r[3] * 0.45) / S.h * 100).toFixed(1)}" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
   }
@@ -187,7 +223,18 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
   const scoreLine = () => { const best = Number(store?.getItem(BEST(cur.id)) || 0); if (!result && !best) return '';
     return result ? `<p class="bp-score"><span>推理の点</span><b>${result.score}</b><small>点</small><i class="bp-rank t${result.tier}">${result.rank}</i><em>ヒント ${result.hints}・まちがい ${result.misses}　${result.newBest ? 'いちばんの記録！' : 'いちばん ' + result.best + '点'}</em></p>`
       : `<p class="bp-score"><span>いちばんの記録</span><b>${best}</b><small>点</small></p>`; };
+  /** 地図の本の右の頁 */
+  function mapSide() {
+    const s = bookState(cur, F()), M = cur.map, ppl = cur.witnesses, pHeard = s.heard.length, n = Object.keys(placed).length;
+    if (s.solved) return `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(M.solvedSay)}</span></p>` + scoreLine() + `<div class="bp-foot"><span class="bp-seal deduce" aria-hidden="true"><i>推理<br>成功</i></span><button type="button" class="go" data-bp="close">${cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'}</button></div>`;
+    const step = holding ? M.holdSay : card ? M.cardSay : '';
+    return `<p class="bp-rule">${esc(M.rule)}</p><p class="bp-rest">${esc(cur.talkRest)}　<small class="bp-count${pHeard >= ppl.length ? ' all' : ''}">${esc(cur.heardWord || '聞いた話')} ${pHeard}／${ppl.length}</small>${whoRow(s, ppl.filter((/** @type {any} */ w) => !w.hidden || s.heard.some((/** @type {any} */ h) => h.id === w.id)))}</p>` +
+      (step ? `<p class="bp-line">${esc(step)}</p>` : '') + `<p class="bp-rest">札 ${n}／${M.cards.length} を置いた</p>` +
+      (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` : '') +
+      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' disabled' : ''}>答える</button></div><p class="bp-keys">キー：1〜${ppl.filter((/** @type {any} */ w) => !w.hidden).length} 話を聞く・Enter 答える・H ヒント・Esc 閉じる</p>`;
+  }
   function side() {
+    if (cur.map) return mapSide();
     const s = bookState(cur, F());
     if (s.solved) {
       const k = cur.objects.find((/** @type {any} */ o) => o.id === cur.answer.target);
@@ -222,12 +269,13 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
         if (fit() > 0) { t.classList.add('tight'); fit(); } } } /* 頭より上へ出せず、まだかかる時は、字を小さくする */
   }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
     const t = /** @type {Element} */ (e.target); if (!cur) return;
     const who = t.closest('[data-who]')?.getAttribute('data-who'), key = t.closest('[data-key]')?.getAttribute('data-key'), bp = t.closest('[data-bp]')?.getAttribute('data-bp');
+    if (cur.map && !bookState(cur, F()).solved && mapClick(t, who, bp)) { draw(); return; }
     if (who && who !== 'keeper') { applyEffects(record, { flags: { ['book.' + cur.id + '.heard.' + who]: true, ...(cur.alsoSet?.['heard.' + who] || {}) } }); onChange(); const w0 = cur.witnesses.find((/** @type {any} */ w) => w.id === who); say = w0?.hidden && w0.found ? w0.found : ''; seen = cur.scene?.things?.[who] ? who : null; if (seen) sel = null; spoke = who; draw(); }
     else if (who === 'keeper') { spoke = 'keeper'; say = ''; draw(); } /* 係の人も、どの本でも吹き出しで（2026-12-02。前は本棚の本だけ右の頁の字に出していた。はじめの言葉は右の頁の上にいつも出ている） */
     else if (key) { sel = key; say = ''; seen = null; spoke = null; draw(); }
@@ -237,6 +285,20 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     else if (bp === 'again') { built = {}; applyEffects(record, { flags: { ['book.' + cur.id + '.solved']: false, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => ['book.' + cur.id + '.heard.' + w.id, false])) } }); onChange(); sel = null; say = ''; hint = -1; misses = 0; result = null; draw(); } // はじめから読む：聞いた話と解けた印を消す。覚えた技はそのまま（もう一度解いても二度は覚えない）
     else if (bp === 'choose' && sel) { const r = choose(cur, F(), sel); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}), ...(r.guessed ? Object.assign({}, ...Object.entries(cur.alsoSet || {}).filter(([k]) => k.startsWith('heard.')).map(([, v]) => v)) : {}) } }); onChange(); say = ''; scoreIt(!!r.guessed); } /* 当たり（話がそろう前に正解）でも、物語は先へ進めるよう旗をそろえる */ else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); askWho(); /* ちがう時：選んだ物（絵の中の物・組み立てた物）が小さく横にゆれる。字を読む前に「ちがった」が分かる（2026-12-02） */ } draw(); }
   });
+  /** 地図の本のさわり方。扱ったら true @param {Element} t @param {string|null|undefined} who @param {string|null|undefined} bp */
+  function mapClick(t, who, bp) {
+    const M = cur.map, cd = t.closest('[data-card]')?.getAttribute('data-card'), sp = t.closest('[data-spot]')?.getAttribute('data-spot');
+    if (t.closest('[data-item]')) { holding = !holding; card = null; say = ''; return true; } /* 包みを持つ → オットーにさわって見せる */
+    if (who === 'keeper' && holding) { holding = false; applyEffects(record, { flags: { ['book.' + cur.id + '.shown']: true, ...(cur.alsoSet?.shown || {}) } }); onChange(); keeperSay = M.item.say; spoke = 'keeper'; say = ''; return true; }
+    if (who === 'keeper') { keeperSay = F()['book.' + cur.id + '.shown'] ? M.item.say : null; spoke = 'keeper'; say = ''; return true; }
+    if (cd && !sp) { card = card === cd ? null : cd; holding = false; say = ''; return true; } /* 手元の札を選ぶ（もう一度さわるとやめる） */
+    if (sp) { if (cd && !card) { card = cd; delete placed[cd]; say = ''; return true; } /* 置いた札をさわると、手に取りなおす */
+      if (card) { for (const k of Object.keys(placed)) if (placed[k] === sp) delete placed[k]; placed[card] = sp; card = null; say = ''; return true; } return false; }
+    if (bp === 'answer' && Object.keys(placed).length < M.cards.length) return true; /* 札を全部置くまでは答えない（Enter を押しても、まちがいに数えない） */
+    if (bp === 'answer') { const r = mapAnswer(cur, F(), placed); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}) } }); onChange(); say = ''; card = null; spoke = null; scoreIt(false); } else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600); } return true; }
+    if (bp === 'hint') { hint++; say = mapHint(cur, F()); return true; }
+    return false;
+  }
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
   const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -251,7 +313,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
       draw();
     }
     else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (e.key === 'ArrowRight' ? -1 : 0) : k) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : 'choose'); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : cur.map ? 'answer' : 'choose'); }
     else if ((e.key === 'h' || e.key === 'H') && !solved) { e.preventDefault(); press('hint'); }
     else if (/^[1-9]$/.test(e.key) && !solved) { const w = cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]; if (w) { e.preventDefault(); box.querySelector(`[data-who="${w.id}"] rect`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }
   }, true);

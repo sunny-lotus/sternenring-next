@@ -148,5 +148,100 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+
+// ---- 778-5　推理本を v07 の形に（CH1-03E 地図と出来事の推理本）・778-6 連れて帰る約束（CH1-03F） ----
+// 聞き込み（ルッツ・ヘルガ・背景の門番）→ 包みをオットーに見せる → 出来事の札4枚を地図に置いて答える → 逃げた道が自動で描かれる
+{
+  const BP = path.join(__dirname, '..', 'data', 'books.json'), BJ = JSON.parse(fs.readFileSync(BP, 'utf8'));
+  const b = BJ.books.find((x) => x.id === 'norn-elze');
+  if (b && !b.map) {
+    for (const k of ['draw', 'build', 'traits', 'answer', 'shelf', 'wrong', 'needMore', 'needMoreWho', 'hints', 'objWord', 'rule', 'keywords']) delete b[k];
+    b.objects = [];
+    b.type = '地図に出来事を置く推理'; b.source = SRC + '（CH1-03E）'; b.v07 = '778-5';
+    b.talkRest = '絵の中の人にさわって、話を聞こう。';
+    b.witnesses = [
+      { id: 'w1', who: 'ルッツ', text: '荷を盗まれたのは、南門前の通りだ。\n男を追って広場まで行ったが、人波に紛れて見失っちまった。', clue: 'lutz' },
+      { id: 'w2', who: 'ヘルガ', text: '西門前の通りで、この包みを拾ったの。', clue: 'helga' },
+      { id: 'w3', who: '門番', text: '女を人質にした盗人が、西門を出ていったらしい。', clue: 'gate', hidden: true },
+    ];
+    b.scene.people.w3 = [1104, 268, 84, 140];
+    b.map = {
+      top: 425, guard: [1118, 296, 56, 104],
+      rule: '近くの人に話を聞き、分かった出来事を地図に置こう',
+      empty: '話を聞くと、出来事の札がここに出る。',
+      cards: [
+        { id: 'c1', text: '荷を盗まれた', from: 'w1', at: 's1' },
+        { id: 'c2', text: '男を見失った', from: 'w1', at: 's2' },
+        { id: 'c3', text: '包みが落ちていた', from: 'w2', at: 's3' },
+        { id: 'c4', text: '人質を連れた男が、西門を出たらしい', from: 'w3', at: 's4' },
+      ],
+      spots: [
+        { id: 's1', label: '南門前の通り', x: 900, y: 722, w: 240, h: 140 },
+        { id: 's2', label: '広場', x: 610, y: 548, w: 240, h: 140 },
+        { id: 's3', label: '西門前の通り', x: 320, y: 722, w: 240, h: 140 },
+        { id: 's4', label: '西門', x: 40, y: 548, w: 240, h: 140, gate: true },
+      ],
+      item: { from: 'w2', img: 'assets/books/norn-elze/parcel.webp', rect: [1040, 452, 120], label: '拾った包み', known: 'エルゼの包み', say: 'この二本線……エルゼに持たせた包みだ' },
+      cardSay: '札を置く場所を、地図でさわろう。',
+      holdSay: '包みを持っている。オットーにさわって見せよう。',
+      needMore: 'まだ聞いていない話や、確かめていない物があるみたいだ',
+      wrong: '誰が、どこで見た出来事だったか、もう一度確かめよう',
+      solvedSay: '逃げた道がつながった',
+      hints: { hidden: '少し離れたところにも、人はいないかな', item: 'この包みに心当たりがないか、聞いてみよう', talk: '近くの人に話を聞き、分かった出来事を地図に置こう', place: '誰が、どこで見た出来事だったか、もう一度確かめよう' },
+    };
+    b.alsoSet = {
+      'heard.w1': { 'story.norn.merchant': true, 'mys.norn-elze.clue.merchant': true, 'mys.norn-elze.r2.merchant': true },
+      'heard.w2': { 'story.norn.witness': true, 'mys.norn-elze.clue.witness': true, 'mys.norn-elze.r2.witness': true },
+      'heard.w3': { 'mys.norn-elze.clue.gate': true },
+      shown: { 'story.norn.cloth': true, 'mys.norn-elze.clue.tray': true, 'mys.norn-elze.r2.tray': true },
+      solved: { 'mys.norn-elze.solved': true, 'mys.norn-elze.q.where': true },
+    };
+    fs.writeFileSync(BP, JSON.stringify(BJ, null, 2) + '\n'); changed++;
+  }
+  // 戻ってこない人の最後（ヴォルト「まず、近くにいる人に話を聞いてみよう」）から、そのまま本を開く（路地で包みを拾う場面は v07 に無い：包みはヘルガが拾った）
+  const L6 = D.lines['story.norn.6a'].lines, last = L6.at(-1);
+  if (last.go === 'story.norn.3-book') { delete last.go; last.then = 'book:norn-elze'; changed++; }
+  // 778-6：本を閉じたら「連れて帰る約束」（ナハトの推測・オットーは店で待つ）。店前で操作に戻す
+  const E = D.lines['mystery.norn-elze.ending'];
+  if (!E.v07) {
+    const bg = E.lines[0].bg;
+    E.title = '連れて帰る約束'; E.source = SRC + '（CH1-03F）'; E.v07 = '778-6';
+    E.lines = [
+      { ...N('エルゼが、その男に連れていかれたのかもしれない。西門を確かめよう'), face: 'serious', bg },
+      { ...O('エルゼが……。俺も行く。店は後でいい'), face: 'serious' },
+      { ...N('エルゼが戻ってきた時、誰もいないと困るだろ。ここで待っててくれ'), face: 'serious' },
+      'オットーは言い返しかけたが、通りへ踏み出すのをためらった。',
+      { ...O('……分かった。頼む、エルゼを連れて帰ってくれ'), face: 'serious' },
+      { ...N('ああ。連れて帰る'), face: 'serious' },
+      { text: '二人は店を離れ、西門へ急いだ。', set: { 'story.norn.chase': true } },
+    ];
+    changed++;
+  }
+}
+
+
+// ---- 778-5 の続き：町の人の聞き込み（v02）を止め、オットーに話しかけると推理本を開きなおす ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'norn-inn-street.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  let mc = 0;
+  for (const e of [...(M.events || []), ...(M.npcs || [])]) { /* オットーは npcs、町の人は events */
+    const before = (e.pages || []).length;
+    for (const p of e.pages || []) {
+      if (p.dialogue === 'story.norn.3-book') { p.dialogue = 'story.norn.3-again'; mc++; } /* 本を閉じたあと、オットーに話しかけると本を開きなおす */
+      if (p.dialogue === 'story.norn.6c-7' && p.when?.flags?.['mys.norn-elze.solved']) { p.dialogue = 'mystery.norn-elze.ending'; mc++; } /* 解いたあと、約束の前に閉じていたら約束から */
+    }
+    if (e.pages && e.pages.length !== before) mc++;
+  }
+  if (mc) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+  /* 町で本を閉じて歩いた時のルッツ（6m）・ヘルガ（6b）の話も、推理本と同じ v07 の言葉に（聞いた旗は本と同じ） */
+  { const L = D.lines['story.norn.6m'].lines; if (!D.lines['story.norn.6m'].v07) { const end = L.at(-1), lu = (t) => ({ who: 'ルッツ', actor: 'lutz', face: 'troubled', text: t }); D.lines['story.norn.6m'].lines = [L[0], lu('荷を盗まれたのは、南門前の通りだ'), { ...lu('男を追って広場まで行ったが、人波に紛れて見失っちまった'), set: end.set }]; D.lines['story.norn.6m'].v07 = '778-5'; changed++; } }
+  { const S = D.lines['story.norn.6b'], L = S.lines; if (!S.v07) { const end = L.at(-1); S.lines = [{ ...L[0], text: '西門前の通りで、この包みを拾ったの' , ...(end.set ? { set: end.set } : {}) }]; S.v07 = '778-5'; changed++; } }
+  if (!D.lines['story.norn.3-again']) {
+    D.lines['story.norn.3-again'] = { title: 'エルゼの行方を考える', source: SRC + '（CH1-03D の最後の行）', v07: '778-5',
+      lines: [{ ...V('まず、近くにいる人に話を聞いてみよう'), face: 'serious', bg: D.lines['story.norn.6a'].lines[0].bg, then: 'book:norn-elze' }] };
+    changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

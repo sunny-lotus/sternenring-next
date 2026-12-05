@@ -12,7 +12,7 @@ import { activeCases, caseState, answer } from '../src/core/mystery.js';
 const J = (p) => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const world = J('data/world.json'), collision = J('data/collision.json'), ledger = J('data/assets.json');
 const maps = Object.fromEntries(world.maps.map((id) => [id, J('data/maps/' + id + '.json')]));
-const lines = J('data/dialogue.json').lines, cases = J('data/mysteries.json').cases;
+const lines = J('data/dialogue.json').lines, cases = J('data/mysteries.json').cases, books = J('data/books.json').books;
 const record = createRecord();
 const field = createField({ maps, collision, world, party: ledger.party.filter((p) => p.id === 'nacht' || p.id === 'volt'), record });
 const input = new InputState({ buffer: world.inputBuffer });
@@ -64,6 +64,14 @@ function readMessage() {
   log.push(`${field.state.mapId}｜${key}（${ls.length}行）${ls.some((l) => l.mini) ? '［' + ls.filter((l) => l.mini).map((l) => l.mini).join('・') + '］' : ''}`);
   for (const l of ls) if (l && typeof l === 'object' && l.set) for (const [k, v] of Object.entries(l.set)) { if (v) record.flags[k] = true; else delete record.flags[k]; } /* 行の set も、遊ぶ時（main.js）と同じに立てる（2026-12-02：本を開く前の会話 3-book で包みが見つかる） */
   field.closeMessage(); run(100);
+  /* 会話の最後で推理本を開く（then: book:<本>）：地図の本（第1章 v07）は、話を全部聞き・包みを見せ・札を正しく置いて解いたことにして、after の会話へ（2026-12-06） */
+  const th = ls.at(-1)?.then, b = typeof th === 'string' && th.startsWith('book:') ? books.find((x) => x.id === th.slice(5)) : null;
+  if (b?.map && !record.flags['book.' + b.id + '.solved']) {
+    const set = { ['book.' + b.id + '.shown']: true, ['book.' + b.id + '.solved']: true, ['book.' + b.id + '.afterRead']: true, ...(b.alsoSet?.shown || {}), ...(b.alsoSet?.solved || {}) };
+    for (const w of b.witnesses) Object.assign(set, { ['book.' + b.id + '.heard.' + w.id]: true }, b.alsoSet?.['heard.' + w.id] || {});
+    applyEffects(record, { flags: set }); log.push('推理本：' + b.id + ' を解いた（地図に札4枚）');
+    if (b.after) field.state.message = { event: 'book-after', dialogue: b.after, notes: [] };
+  }
 }
 
 for (let guard = 0; guard < 1500; guard++) {

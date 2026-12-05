@@ -68,3 +68,27 @@ export function mysteryScore({ hints, misses, guessed }) {
   const score = Math.max(100, 1000 - 120 * Math.max(0, hints) - 150 * Math.max(0, misses) - (guessed ? 250 : 0));
   return { score, rank: score >= 900 ? '名探偵' : score >= 600 ? '腕利き' : '見習い', tier: score >= 900 ? 3 : score >= 600 ? 2 : 1 };
 }
+
+/* 地図に出来事を置く本（map。第1章 v07 CH1-03E「地図と出来事の推理本」2026-12-06）：
+   人の話を聞くと出来事の札が手に入り、札を地図の場所に置いて「答える」。包みは持ち主に見せて確かめる（shown）。
+   旗：book.<本>.heard.<人>（話を聞いた）・book.<本>.shown（包みを確かめた）・book.<本>.solved。置いた場所は旗にしない（その場の並べ方） */
+/** 手に入った札（話を聞いた人の札だけ） @param {any} b @param {Record<string, boolean>} flags */
+export function mapCards(b, flags) { return (b.map?.cards || []).filter((/** @type {any} */ c) => flags['book.' + b.id + '.heard.' + c.from]); }
+/** 札を地図に置いて答える。足りない話・確かめていない物があるうちは正解にしない（台本 v07：「未取得の証言や包みの同定を終えるまで、正解扱いにしない」）
+ * @param {any} b @param {Record<string, boolean>} flags @param {Record<string, string>} placed 札の id → 場所の id
+ * @returns {{ ok: boolean, say?: string, set?: Record<string, boolean>, why?: 'more'|'wrong' }} */
+export function mapAnswer(b, flags, placed) {
+  const M = b.map, all = b.witnesses.every((/** @type {any} */ w) => flags['book.' + b.id + '.heard.' + w.id]) && (!M.item || flags['book.' + b.id + '.shown']);
+  const right = M.cards.every((/** @type {any} */ c) => placed[c.id] === c.at);
+  if (!all) return { ok: false, why: 'more', say: M.needMore };
+  if (!right) return { ok: false, why: 'wrong', say: M.wrong };
+  return { ok: true, set: { ['book.' + b.id + '.solved']: true } };
+}
+/** 地図の本のヒント：まだの事に合わせて選ぶ（見つけていない人 → 確かめていない物 → 置き方） @param {any} b @param {Record<string, boolean>} flags */
+export function mapHint(b, flags) {
+  const M = b.map, H = M.hints;
+  if (b.witnesses.some((/** @type {any} */ w) => w.hidden && !flags['book.' + b.id + '.heard.' + w.id])) return H.hidden;
+  if (M.item && flags['book.' + b.id + '.heard.' + M.item.from] && !flags['book.' + b.id + '.shown']) return H.item;
+  if (b.witnesses.some((/** @type {any} */ w) => !flags['book.' + b.id + '.heard.' + w.id])) return H.talk;
+  return H.place;
+}

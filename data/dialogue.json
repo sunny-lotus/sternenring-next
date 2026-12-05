@@ -7140,12 +7140,12 @@
           "actor": "volt",
           "face": "serious",
           "text": "まず、近くにいる人に話を聞いてみよう",
-          "go": "story.norn.3-book",
           "set": {
             "story.norn.asked": true,
             "mys.norn-elze.open": true,
             "mys.norn-elze.clue.p1": true
-          }
+          },
+          "then": "book:norn-elze"
         }
       ],
       "v07": "778-4"
@@ -7158,30 +7158,13 @@
       "lines": [
         {
           "who": "ヘルガ",
-          "text": "荷袋を肩に掛けた男が、騎士二人に行く手をふさがれたの",
+          "text": "西門前の通りで、この包みを拾ったの",
           "bg": "assets/backdrops/novel/bg_back_alley.webp",
           "actor": "helga",
           "face": "troubled"
-        },
-        {
-          "who": "ヘルガ",
-          "text": "近くにいた、包みを抱えた人をつかんで。『近づくな』って、その人を前に立たせたのよ",
-          "actor": "helga",
-          "face": "troubled"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "男は、どんな荷を？"
-        },
-        {
-          "who": "ヘルガ",
-          "text": "持ち手の片方に白い布。荷袋は肩に掛けたまま、その人を連れていった",
-          "actor": "helga",
-          "face": "troubled"
         }
-      ]
+      ],
+      "v07": "778-5"
     },
     "story.norn.6c-cloth": {
       "scene": "story.norn.6c-cloth",
@@ -9849,29 +9832,24 @@
         },
         {
           "who": "ルッツ",
-          "text": "騒ぎの中で、荷袋を取られたんだ。高い品が入ってた",
           "actor": "lutz",
-          "face": "troubled"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "どんな荷？"
+          "face": "troubled",
+          "text": "荷を盗まれたのは、南門前の通りだ"
         },
         {
           "who": "ルッツ",
-          "text": "片方の持ち手に、白い布を巻いてある。叫んだが、男は西門の方へ走っていった",
+          "actor": "lutz",
+          "face": "troubled",
+          "text": "男を追って広場まで行ったが、人波に紛れて見失っちまった",
           "set": {
             "story.norn.merchant": true,
             "mys.norn-elze.clue.merchant": true,
             "mys.norn-elze.clue.gate": true,
             "mys.norn-elze.r2.merchant": true
-          },
-          "actor": "lutz",
-          "face": "troubled"
+          }
         }
-      ]
+      ],
+      "v07": "778-5"
     },
     "mystery.norn-elze.generic": {
       "scene": "mystery.norn-elze.generic",
@@ -9889,31 +9867,50 @@
     },
     "mystery.norn-elze.ending": {
       "scene": "mystery.norn-elze.ending",
-      "title": "推理：分かったこと",
+      "title": "連れて帰る約束",
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_推理_根拠の組直し_v01.md（シナリオ室 CH1-REASON-02・03）",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-03F）",
       "lines": [
         {
           "who": "ナハト",
           "actor": "nacht",
           "face": "serious",
-          "text": "あの包みを持っていたのはエルゼ。荷の特徴も、盗まれた物と合う",
+          "text": "エルゼが、その男に連れていかれたのかもしれない。西門を確かめよう",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
         },
         {
-          "who": "ヴォルト",
-          "actor": "volt",
+          "who": "オットー",
+          "actor": "otto",
           "face": "serious",
-          "text": "男はエルゼを盾に逃げたんだな。まず西門の方を確かめよう"
+          "text": "エルゼが……。俺も行く。店は後でいい"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
-          "face": "normal",
-          "text": "オットーに伝えよう",
-          "go": "story.norn.6c-7"
+          "face": "serious",
+          "text": "エルゼが戻ってきた時、誰もいないと困るだろ。ここで待っててくれ"
+        },
+        "オットーは言い返しかけたが、通りへ踏み出すのをためらった。",
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "serious",
+          "text": "……分かった。頼む、エルゼを連れて帰ってくれ"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ああ。連れて帰る"
+        },
+        {
+          "text": "二人は店を離れ、西門へ急いだ。",
+          "set": {
+            "story.norn.chase": true
+          }
         }
-      ]
+      ],
+      "v07": "778-6"
     },
     "story.norn.go-west": {
       "scene": "story.norn.go-west",
@@ -10765,6 +10762,21 @@
           "set": {
             "story.norn.saved": true
           }
+        }
+      ]
+    },
+    "story.norn.3-again": {
+      "title": "エルゼの行方を考える",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-03D の最後の行）",
+      "v07": "778-5",
+      "lines": [
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "まず、近くにいる人に話を聞いてみよう",
+          "bg": "assets/backdrops/novel/bg_otto_stall.webp",
+          "then": "book:norn-elze"
         }
       ]
     }
