@@ -108,13 +108,13 @@
     {
       "x": 0,
       "y": 10,
-      "w": 1,
+      "w": 10,
       "h": 3
     },
     {
       "x": 0,
       "y": 16,
-      "w": 1,
+      "w": 10,
       "h": 3
     }
   ],
@@ -284,7 +284,8 @@
       "base": "assets/town/norn/",
       "ground": {
         "paved": "tex_cobble_street.webp",
-        "grass": "tex_grass.webp"
+        "grass": "tex_grass.webp",
+        "square": "tex_cobble_square.webp"
       },
       "boards": {
         "house-*": [
@@ -387,13 +388,13 @@
       {
         "x": 0,
         "y": 10,
-        "w": 1,
+        "w": 10,
         "h": 3
       },
       {
         "x": 0,
         "y": 16,
-        "w": 1,
+        "w": 10,
         "h": 3
       }
     ],

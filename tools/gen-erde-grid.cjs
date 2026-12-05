@@ -125,8 +125,8 @@ function build(id, C) {
   if (C.look === 'kingsroad') { // 王道は左（A）と右（B）の地図に1本ずつ、まっすぐ南北に（今の王道 A2 と同じ幅 x 13〜25）。左右へは段のまん中で横切る（サニー「王道は左マップと右マップに2本あるイメージ」12/6）
     const KR = krCol(id), top = C.links.n ? 0 : C.northGate ? 4 : 1, bot = C.links.s ? H - 1 : H - 2;
     roads.push({ x: KR.x0, y: top, w: KR.x1 - KR.x0 + 1, h: bot - top + 1 });
-    if (C.northGate) roads.push({ x: 1, y: 4, w: W - 2, h: 6 }); // 門の前は広い広場（サニー「王道、門の前は基本広く広場に」12/6）
-    for (const side of ['w', 'e']) if (C.links[side]) for (const ry of [MY, ...krSideRows(id, C, side)]) roads.push(side === 'w' ? { x: 0, y: ry, w: KR.x0, h: 3 } : { x: KR.x1 + 1, y: ry, w: W - KR.x1 - 1, h: 3 });
+    if (C.northGate) roads.push({ x: 1, y: 4, w: W - 2, h: 6, plaza: true }); // 門の前は広い広場（サニー「王道、門の前は基本広く広場に」12/6）
+    for (const side of ['w', 'e']) if (C.links[side]) for (const ry of [MY, ...krSideRows(id, C, side)]) roads.push(side === 'w' ? { x: 0, y: ry, w: KR.x1 + 1, h: 3 } : { x: KR.x0, y: ry, w: W - KR.x0, h: 3 }); // 横の口は道の上まで通す（はしの1マスだけだと縦の道あつかいになり、わだちが横切った）
   }
   const onRoad = (x, y) => roads.some((r) => x >= r.x - 1 && x < r.x + r.w + 1 && y >= r.y - 1 && y < r.y + r.h + 1);
   const nearT = (x, y) => treasureAt.some(([tx, ty]) => Math.abs(tx - x) <= 1 && Math.abs(ty - y) <= 1);
@@ -177,7 +177,7 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: C.look === 'kingsroad' && (first === 'n' || first === 's') ? { ...ARRIVE[first], x: krCol(id).door + 1 } : ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : /^erde-[abc]1$/.test(id) ? FOREST_WALL_ART : C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'book-nook': 'booknook_placeholder.webp' } } : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...backFor(id, C), w: W }, ...(C.look === 'meadow' ? nornWall(id, C) : topWall(id))] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: { ...KR_ART, ground: { ...KR_ART.ground, square: 'tex_cobble_square.webp' } }, paved: roads.map(({ x, y, w, h, plaza }) => (plaza ? { x, y, w, h, plaza } : { x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : /^erde-[abc]1$/.test(id) ? FOREST_WALL_ART : C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'book-nook': 'booknook_placeholder.webp' } } : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...backFor(id, C), w: W }, ...(C.look === 'meadow' ? nornWall(id, C) : topWall(id))] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     ...(C.look === 'kingsroad' ? {} : { randomEncounters: FOREST_RE }), // 王道は敵が出ない（今の王道と同じ）
   });
 }
@@ -226,7 +226,8 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
     if (m.krRow) { m.collision = m.collision.map((row, y) => (m.krRow.includes(y) && row[m.width - 2] === '#' ? row.slice(0, m.width - 2) + '.' + row.slice(m.width - 1) : row)); delete m.krRow; }
     for (let y = 1; y < m.height - 1; y += 2) if ((y < 4 || y > 8) && (y < 15 || y > 17)) mid.push({ asset: 'placeholder:tree', x: m.width - 1, y, w: 1, h: 1, standH: 6, zOffset: 0.05, krRow: true }); // 並木は東のはし（B の西のはしと同じ線）に1列
     }
-  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13)); m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 38, y: 5, w: 2, h: 3, kr: 1 }, { x: 38, y: 15, w: 2, h: 3, kr: 1 });
+  m.stage.paved = (m.stage.paved || []).filter((p) => !p.kr && !(p.x === 13 && p.y === 0 && p.w === 13)); m.stage.paved.push({ x: 30, y: 0, w: 9, h: m.height, kr: 1 }, { x: 13, y: 14, w: 17, h: 5, kr: 1 }, { x: 30, y: 5, w: 10, h: 3, kr: 1 }, { x: 30, y: 15, w: 10, h: 3, kr: 1 }, { x: 5, y: 11, w: 9, h: 11, kr: 1, plaza: true }); // 最後はノルン東門の前の広場（わだち無し。サニー「門の前は基本広く広場に」12/6）
+  m.stage.townArt.ground.square = 'tex_cobble_square.webp';
   write(m);
 }
 { // ノルンの南門（門の塔のあいだ x 11〜13）を、草原へ開ける（キュー775-4。今までは「門の先は未定」で出られなかった）

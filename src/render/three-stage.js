@@ -445,8 +445,11 @@ function cobbleFloor(g, map, T, W, H) { // 石畳：角の丸い四角い石が�
     // （2026-11-26 サニー「この白い線は通りに沿ってほしい」「石畳の車輪の後」：東西の通りを横切っていた）。縦に長い道・広場の縦の部分はそのまま
     const im = TOWN_IMG?.[TOWN_CFG?.ground?.paved], S = (4 * T) / (im?.naturalWidth || 1024), paved = map.stage?.paved || [{ x: 0, y: 0, w: map.width, h: map.height }];
     g.fillStyle = pat; g.fillRect(0, 0, W, H);
-    for (const p of paved) if (p.w > p.h && !p.plaza) { pat.setTransform(new DOMMatrix().rotate(90).scale(S, S)); g.fillStyle = pat; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); }
-    pat.setTransform(new DOMMatrix().scale(S, S)); for (const p of paved) if (p.w <= p.h && !p.plaza) { g.fillStyle = pat; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); } // 縦の道を上に重ねる（交わる所は縦の向き）
+    // わだちの位置は道ごとに合わせる（絵のわだちは1枚＝4マスのまん中）。幅7マス以上の道は、まん中から左右に2マスずつの2本（行きと帰りの車の跡）、細い道はまん中に1本
+    // （2026-12-06 サニー「車輪が通った跡の位置を考えて欲しい」：絵を左上から並べるだけだと、跡が道のはしや半端な所に出ていた）
+    const rut = (x0, n) => (x0 + n / 2 + (n >= 7 ? 2 : 0) - 2) * T;
+    for (const p of paved) if (p.w > p.h && !p.plaza) { pat.setTransform(new DOMMatrix().translate(0, rut(p.y, p.h)).rotate(90).scale(S, S)); g.fillStyle = pat; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); }
+    for (const p of paved) if (p.w <= p.h && !p.plaza) { pat.setTransform(new DOMMatrix().translate(rut(p.x, p.w), 0).scale(S, S)); g.fillStyle = pat; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); } // 縦の道を上に重ねる（交わる所は縦の向き）
     // 広場（paved の plaza: true）は、わだちの無い扇形の石畳（2026-11-26 サニー「広場とかはいらないかなこの線」）
     const sq = townPattern(g, 'square', T, 4); if (sq) for (const p of paved) if (p.plaza) { g.fillStyle = sq; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); }
     return;
