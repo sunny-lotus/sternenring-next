@@ -2164,17 +2164,22 @@
   var TUT = (function () {
     var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {} };
     if (kind !== 'first' && kind !== 'boss') return off;
+    /* 文の印（2026-12-05 サニー「ライオンのテキストが単調だから見やすく」）：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金の強め。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
+    function fmt(t) {
+      return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })
+        .replace(/\[\[(.+?)\]\]/g, '<b class="tk">$1</b>').replace(/\{\{(.+?)\}\}/g, '<b class="tg">$1</b>').replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<b class="tb">$1</b>').replace(/\n/g, '<br>');
+    }
     function nm(id) { var a = SR.skills[id]; return (a && a.label) || id; }   // 画面の技の名前（解析＝アナライズ など）
     function hp70() { return B.heroes.some(function (h) { return h.pos < 3 && h.hp > 0 && h.hp < h.maxHp * 0.8; }); }   // 強い攻撃を受けて HP が8割を切ったら
     var S = kind === 'first' ? [
-      { text: 'まずは「攻撃」しよう。これが戦いの基本だ。', hl: '.bub[data-id="basic"]', ok: function (u, a) { return a && a.kind === 'attack'; } },
-      { text: '敵の下の青いゲージが減ったね。これがブレイクゲージ。0にすると「ブレイク」！ ブレイクした敵はしばらく動けず、大きなダメージが入るよ。', tap: true, pt: '.hdu.enemy .bar.k' },
-      { who: 'V', text: '仲間には、それぞれ得意技がある。ヴォルトの導機術「' + nm('解析') + '」で、敵をブレイクしやすくしよう。', hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
-      { who: 'N', text: 'いまだ！ ナハトの刀剣術「' + nm('崩し斬り') + '」でブレイクだ！', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
-      { wait: function () { return B.stat.breaks > 0; }, hint: 'あと少し！ 青いゲージが0になるまで、攻撃や崩し斬りを続けよう。', text: 'ブレイクできたね！ ブレイクした敵は動けず、大きなダメージが入る。この調子で、崩してはブレイクだ。', tap: true }
+      { text: 'まずは [[攻撃]] を選んでみよう。', hl: '.bub[data-id="basic"]', ok: function (u, a) { return a && a.kind === 'attack'; } },
+      { text: '{{青いブレイクゲージ}}を0にすると<<ブレイク>>！\nしばらく敵が動けず、大ダメージを狙えるよ。', tap: true, pt: '.hdu.enemy .bar.k' },
+      { who: 'V', text: 'ヴォルトの導機術 [[' + nm('解析') + ']] で、\n敵を<<ブレイク>>しやすくしよう。', hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
+      { who: 'N', text: 'ナハトの刀剣術 [[' + nm('崩し斬り') + ']] を使おう。', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
+      { wait: function () { return B.stat.breaks > 0; }, hint: 'あと少し！ [[攻撃]] や [[' + nm('崩し斬り') + ']] で、\n{{青いゲージ}}を0にしよう。', text: '<<ブレイク成功！>>\n敵が動けないうちに、大ダメージを狙おう。', tap: true }
     ] : [
-      { who: 'V', text: 'この世界では、魔法が使える！ ヴォルトの「魔法」の中にあるよ。', tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
-      { who: 'V', wait: hp70, text: '強い攻撃を受けた！ 魔法「' + nm('小回復') + '」で回復だ！', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
+      { who: 'V', text: 'ヴォルトは魔法も使えるよ。\n[[魔法]] の中を見てみよう。', tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
+      { who: 'V', wait: hp70, text: '{{HP}}が減ったね。\nヴォルトの魔法 [[' + nm('小回復') + ']] で回復しよう。', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
     var i = 0, box = null, dim = null, lock = null, follow = 0;
     function cur() { return S[i]; }
@@ -2210,7 +2215,7 @@
       }
       box.classList.toggle('on', !!vis); dim.classList.remove('on');
       if (!vis) return;
-      box.querySelector('p').textContent = hint ? s.hint : s.text;
+      box.querySelector('p').innerHTML = fmt(hint ? s.hint : s.text);
       box.classList.toggle('tap', !!s.tap && !hint);
       if (hint) { place(null); box.setAttribute('data-side', 'none'); return; }
       var sel = s.hl || s.pt, els = sel ? Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (e) { return e.offsetParent; }) : [];

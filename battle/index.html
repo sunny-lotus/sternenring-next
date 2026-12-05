@@ -888,7 +888,12 @@ body:has(#tutBox.on) #tip{display:none !important} /* 案内の間は技の説�
 #tutBox.on{display:flex;animation:tutIn .35s ease-out}@keyframes tutIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #tutBox img{width:auto;height:min(118px,22vh);flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))} /* 全身の絵：たてがみが全部見える */
 #tutBox .tw{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
-#tutBox p{margin:0;background:#fff8e6;color:#3a2a14;border:2px solid #c9a050;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#tutBox p{margin:0;background:#fff8e6;color:#3a2a14;border:2px solid #c9a050;border-radius:14px;padding:12px 16px;font-size:17px;line-height:1.75;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+/* 文の印：押す札・技は金の札、ゲージ・HP は青、ブレイクは赤金（2026-12-05 サニー「単調だから見やすく」） */
+#tutBox p b{font-weight:800}
+#tutBox p .tk{display:inline-block;margin:0 2px;padding:0 8px;border-radius:6px;background:linear-gradient(#3a2a52,#22183a);color:#ffd27a;border:1px solid #c9a050;line-height:1.5;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#tutBox p .tg{color:#1f6fc4;border-bottom:3px solid rgba(80,160,255,.55)}
+#tutBox p .tb{color:#c0392b;font-size:1.12em;letter-spacing:.04em}
 #tutBox button{display:none;pointer-events:auto;flex:none;white-space:nowrap}#tutBox.tap button{display:block}
 #tutBox .ar{display:none;flex:none;width:0;height:0;border:14px solid transparent;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))} /* ライオンがさす矢印（指さしの絵は美術室に依頼） */
 #tutBox[data-side=right]{flex-direction:row-reverse}#tutBox[data-side=right] .ar{display:block;border-left:20px solid #ffd27a;border-right:0;animation:tutPokeR .9s ease-in-out infinite;order:-1}

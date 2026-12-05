@@ -25,7 +25,8 @@ import { townOf, shownTitle } from './ui/place-card.js';
 import { markKeys } from './ui/keywords.js';
 import { createShelf } from './ui/shelf.js';
 import { createKushiyaki, rankOf } from './ui/kushiyaki.js';
-import { createYatai } from './ui/yatai.js';
+import { createYatai, YATAI_BEST } from './ui/yatai.js';
+import { stallRank, stallTier } from './core/stall-serve.js';
 import { createNiwake, rankOf as niwakeRank, tierOf as niwakeTier, BEST_KEY as NIWAKE_BEST } from './ui/niwake.js';
 import { createChapterEnd } from './ui/chapter-end.js';
 import { symbolSvg } from './ui/symbol.js';
@@ -148,7 +149,7 @@ async function boot() {
   let journalAt = '', fromJournal = '';
   /** @type {() => any[]} */ let shelfMinis = () => [];
   const backToShelf = () => { if (!miniFromShelf) return; miniFromShelf = false; if (fromJournal) { journalAt = fromJournal; fromJournal = ''; setTimeout(() => openStatus('quest'), 300); return; } setTimeout(() => shelf.open(), 300); };
-  const shelf = createShelf({ onBack: () => { if (backToMenu.shelf) { backToMenu.shelf = false; menuFocus = 'storyBtn'; setTimeout(() => openStatus(), 60); } }, cases: mysteryCases, books: shelfBooks, record, field, enterStory, openBook: (id) => { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookPuzzle.open(id); }, onChange: () => saver.schedule(), minis: shelfMinis = () => { return [/* 743-5（2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」）：二つあった串焼きを一つに。名前は串焼き屋の屋台、遊び方は屋台の手伝い（6人のお客・点数なし） */ { id: 'kushiyaki', title: '串焼き屋の屋台', best: 0, note: '物語と同じ6人のお客・点数はつけない', ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }, thumb: 'assets/mini/kushiyaki/grill_bright.webp' },
+  const shelf = createShelf({ onBack: () => { if (backToMenu.shelf) { backToMenu.shelf = false; menuFocus = 'storyBtn'; setTimeout(() => openStatus(), 60); } }, cases: mysteryCases, books: shelfBooks, record, field, enterStory, openBook: (id) => { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookPuzzle.open(id); }, onChange: () => saver.schedule(), minis: shelfMinis = () => { return [/* 743-5（2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」）：二つあった串焼きを一つに。名前は串焼き屋の屋台、遊び方は屋台の手伝い（6人のお客・点数なし） */ (() => { const yb = Number(record.store[YATAI_BEST] || 0) || 0; /* 点数（2026-12-05 サニー「ミニゲーム系はみんなスコア的なものが欲しい」） */ return { id: 'kushiyaki', title: '串焼き屋の屋台', best: yb, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }, thumb: 'assets/mini/kushiyaki/grill_bright.webp', rank: yb ? stallRank(yb) : '', tier: stallTier(yb) }; })(),
       (() => { const b2 = Math.max(...['', '-easy', '-hard'].map((k) => Number(record.store[NIWAKE_BEST + k] || 0) || 0)); /* むずかしさごとの記録の中で、いちばん高い点 */ return { id: 'niwake', title: '荷分け', best: b2, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; niwake.open(); }, thumb: 'assets/backdrops/novel/bg_cart_street.webp', rank: b2 ? niwakeRank(b2) : '', tier: niwakeTier(b2) }; })()]; } }); /* 荷分け（2026-12-01 サニー「もっと、ミニゲームやりたい」）：屋台と同じく、オットーの店を手伝ったあとから */ /* 2026-12-01：本棚にも屋台の絵と、いちばんの記録の格（結果の頁と同じはんこ） */ // 本棚（短編と本の謎の一覧。2026-11-30）
   /* 手記の目次がメニューから読む：ミニゲーム・謎解きの本・勝ったことのある戦い（2026-12-05） */
   /** @type {any} */ (window).SR_JOURNAL = () => {
@@ -506,7 +507,7 @@ async function boot() {
   const niwake = createNiwake({ sound, onDone: () => { saver.schedule(); backToShelf(); }, store: /** @type {any} */ (window).SR_RECORD_STORE });
   const kushi = createKushiyaki({ sound, onDone: () => { miniDone(); backToShelf(); }, store: /** @type {any} */ (window).SR_RECORD_STORE }); /* store：いちばんの記録（sr-mini-kushiyaki-best）を冒険の記録に */
   const chapEnd = createChapterEnd({ onDone: miniDone });
-  const yatai = createYatai({ sound, onDone: () => { backlog.add({ text: '屋台の手伝い：' + yatai.state().served + '人に渡した', key: msgSerial + ':yatai', note: true }); miniDone(); backToShelf(); } }); /* 終えたら、会話の記録に一行（2026-12-03） */ /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
+  const yatai = createYatai({ sound, store: /** @type {any} */ (window).SR_RECORD_STORE, onDone: () => { backlog.add({ text: '屋台の手伝い：' + yatai.state().served + '人に渡した', key: msgSerial + ':yatai', note: true }); miniDone(); backToShelf(); } }); /* 終えたら、会話の記録に一行（2026-12-03） */ /* 屋台の手伝い（物語用。2026-12-02 DEV-CH1-OPENING-STALL-20261202）：本数と味をそろえて、紙を巻き、先頭の客へ */
   /** @type {{who?:string, text:string, member?:string}[]} */ let msgLines = []; let msgAt = 0; /** @type {string[]} */ let msgNotes = []; /** @type {Record<string, number>} */ const talkLast = {};
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] || c);
   // 立ち絵の会話（2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」・2026-11-25 美術・演出室の立ち絵_v01）：

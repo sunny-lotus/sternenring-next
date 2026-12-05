@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // 2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」（キュー 743）
-test('屋台の手伝いの本は、串焼き屋の屋台と同じ茶色の枠と紙の頁', () => {
+// 2026-12-05 サニー「後ろの本のビジュアルもよくしてほしい」：革の表紙・金の押し線・美術室の紙・綴じ目の影・頁の小口・しおり
+test('屋台の手伝いの本：革の表紙に金の線、紙の絵の頁、綴じ目の影、下に頁の小口、しおりのリボン', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('#yatai .yt-book { position: relative; display: flex; width: min(980px, 100%); height: min(560px, 100%); background: #5a2f22; padding: 8px;'));
-  assert.ok(html.includes('#yatai .yt-page.left { border-radius: 6px 2px 2px 6px; background: linear-gradient(90deg, #f3e7cc 86%, #dcc79e); }'));
+  assert.ok(html.includes('#yatai .yt-book { position: relative; display: flex; width: min(980px, 100%); height: min(560px, 100%); background: radial-gradient(120% 90% at 30% 20%, #7a4430, #4e271b 60%, #3a1c13);'));
+  assert.ok(html.includes("#yatai .yt-book::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(214,170,96,.45);"));
+  assert.ok(html.includes('url(assets/ui/book/paper.webp) center / 512px, #f3e7cc; }'));
+  assert.ok(html.includes('background: url(assets/ui/book/page_edges.webp) center / 100% 100% no-repeat;'));
+  assert.ok(html.includes('background: url(assets/ui/book/ribbon.webp) center top / 100% 100% no-repeat;'));
+  assert.ok(html.includes('#yatai .yt-btn.yt-close { position: absolute;'), 'おわるは右下（[data-y] の relative に負けない）');
   assert.ok(!html.includes('#yatai .yt-page.left { border-right: 2px dashed'));
 });
 
@@ -38,4 +43,10 @@ test('手元は木の盆、タレ・塩はつぼと小皿そのものを押す�
   assert.ok(!html.includes('#yatai .yt-btn.flav'));
   assert.ok(html.includes('#yatai .yt-btn.back { flex: .45 1 0;'));
   assert.ok(!html.includes('#yatai .yt-btn.sauce { background: #f3d2b4; }'));
+});
+
+test('タレのつぼ・塩の小皿は美術室の絵', () => {
+  const js = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('<img class="yt-fl" src="assets/mini/kushiyaki/sauce_pot.webp" alt=""><i>タレ</i>'));
+  assert.ok(js.includes('<img class="yt-fl" src="assets/mini/kushiyaki/salt_dish.webp" alt=""><i>塩</i>'));
 });

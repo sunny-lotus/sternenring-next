@@ -53,6 +53,16 @@ export function orderText(o) {
   return [...m].map(([k, n]) => { const [meat, fl] = k.split(':'); return MEAT_NAME[/** @type {Meat} */ (meat)] + 'の' + FLAVOR_NAME[/** @type {Flavor} */ (fl)] + K[n] + '本'; }).join('、');
 }
 
+/* 点数（2026-12-05 サニー「ミニゲーム系はみんなスコア的なものが欲しい」。数は Claude の仮）：
+   渡した串1本 100点 ＋ 早く渡せた分（席に着いてから0秒で150点、1秒ごとに10点へる）− まちがえて渡そうとした1回 30点 */
+export const PTS_PER_STICK = 100, SPEED_MAX = 150, SPEED_STEP = 10, MISS_PTS = 30;
+/** 格（いちばんの点で決める。結果の頁・ミニゲーム帳のはんこ） */
+export const RANKS = /** @type {[number, string][]} */ ([[1500, '屋台の名人'], [900, '一人前'], [0, '見習い']]);
+/** @param {number} score */
+export const stallRank = (score) => (RANKS.find(([n]) => score >= n) || RANKS[RANKS.length - 1])[1];
+/** @param {number} score 1〜3 */
+export const stallTier = (score) => (score >= RANKS[0][0] ? 3 : score >= RANKS[1][0] ? 2 : 1);
+
 /** @param {Order[]} [orders] */
 export function newStall(orders = STORY_ORDERS) {
   const s = {
@@ -60,6 +70,7 @@ export function newStall(orders = STORY_ORDERS) {
     /** 並んでいる人（注文の番号。空いている席は -1） */ seats: /** @type {number[]} */ ([]),
     next: 0, stock: { ...START_STOCK }, refill: 0, turn: /** @type {Meat} */ ('chicken'),
     hand: /** @type {Skewer[]} */ ([]), sel: -1, done: false, served: 0, mistakes: 0, msg: '',
+    time: 0, score: 0, /** 席に着いた時刻（注文の番号ごと） */ arrived: /** @type {Record<number, number>} */ ({}), /** さっき渡した人の点（画面の「+180」） */ gain: /** @type {{ stick: number, speed: number }|null} */ (null),
   };
   fillSeats(s);
   return s;
@@ -70,13 +81,13 @@ export function newStall(orders = STORY_ORDERS) {
 function fillSeats(s) {
   const want = s.served < GUIDED ? 1 : SEATS;
   s.seats = s.seats.filter((i) => i >= 0);
-  while (s.seats.length < want && s.next < s.orders.length) s.seats.push(s.next++);
+  while (s.seats.length < want && s.next < s.orders.length) { s.arrived[s.next] = s.time; s.seats.push(s.next++); }
 }
 
 /** 時間を進める（焼き台に串がたまる）。たまった時 true @param {Stall} s @param {number} ms */
 export function tick(s, ms) {
   if (s.done) return false;
-  s.refill += ms; let grew = false;
+  s.time += ms; s.refill += ms; let grew = false;
   while (s.refill >= REFILL_MS) {
     s.refill -= REFILL_MS;
     const order = s.turn === 'pork' ? /** @type {Meat[]} */ (['chicken', 'pork']) : /** @type {Meat[]} */ (['pork', 'chicken']);
@@ -144,7 +155,10 @@ export const matches = (s, seat) => s.hand.length > 0 && !whyNot(s, seat);
 /** エルゼに渡す → エルゼがその席の人へ @param {Stall} s @param {number} seat */
 export function serve(s, seat) {
   if (s.done) return false;
-  const w = whyNot(s, seat); if (w) { if (s.hand.length) s.mistakes++; return fail(s, w); }
+  const w = whyNot(s, seat); if (w) { if (s.hand.length) { s.mistakes++; s.score = Math.max(0, s.score - MISS_PTS); } return fail(s, w); }
+  const oi = s.seats[seat], waited = Math.max(0, s.time - (s.arrived[oi] ?? s.time));
+  const g = { stick: PTS_PER_STICK * s.orders[oi].length, speed: Math.max(0, SPEED_MAX - Math.floor(waited / 1000) * SPEED_STEP) };
+  s.score += g.stick + g.speed; s.gain = g;
   s.seats[seat] = -1; s.served++; s.hand = []; s.sel = -1; s.msg = '';
   fillSeats(s);
   if (s.served >= s.orders.length) s.done = true;

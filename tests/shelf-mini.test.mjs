@@ -47,8 +47,9 @@ test('本棚は見出しで分ける（ミニゲーム帳／謎解きの本／�
 });
 
 // 743-5（2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」）
-test('ミニゲーム帳の串焼きは一つ：名前は串焼き屋の屋台、開くと屋台の手伝い（6人・点数なし）', () => {
-  assert.ok(main.includes("{ id: 'kushiyaki', title: '串焼き屋の屋台', best: 0, note: '物語と同じ6人のお客・点数はつけない', ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }"));
+test('ミニゲーム帳の串焼きは一つ：名前は串焼き屋の屋台、開くと屋台の手伝い。いちばんの点と格のはんこ', () => {
+  assert.ok(main.includes("return { id: 'kushiyaki', title: '串焼き屋の屋台', best: yb, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }"));
+  assert.ok(main.includes("rank: yb ? stallRank(yb) : '', tier: stallTier(yb)"));
   assert.ok(!main.includes("{ id: 'yatai', title: '屋台の手伝い'"), '屋台の手伝いの札は消した');
   assert.ok(!main.includes('kushi.open(); }, thumb'), '古い焼き台ゲームは本棚から開かない');
 });

@@ -5,19 +5,21 @@
 // 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
 import { makeSizzle, grillPut } from './kushiyaki.js';
-import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS } from '../core/stall-serve.js';
+import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS, stallRank, stallTier } from '../core/stall-serve.js';
+/** いちばんの点の置き場（冒険の記録の store。2026-12-05 点数を足した） */
+export const YATAI_BEST = 'sr-mini-yatai-best';
 
 const IMG = 'assets/mini/kushiyaki/';
 const CUSTOMERS = ['customer_regular_01', 'customer_regular_02', 'customer_regular_03', 'customer_hurry', 'customer_bulk', 'customer_regular_02'];
 
-/** @param {{ onDone: () => void, sound?: { play: (k: string) => void } }} o */
-export function createYatai({ onDone, sound }) {
+/** @param {{ onDone: () => void, sound?: { play: (k: string) => void }, store?: { getItem: (k: string) => string|null, setItem: (k: string, v: string) => void } }} o */
+export function createYatai({ onDone, sound, store }) {
   const box = document.createElement('div'); box.id = 'yatai'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '屋台の手伝い');
   document.body.append(box);
   /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内を、書きかわるたびに読む */
   const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500;
+  let ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500, best = 0, newBest = false;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** 串の絵（肉＋味） @param {string} meat @param {string|null} fl */
@@ -35,7 +37,7 @@ export function createYatai({ onDone, sound }) {
     const grill = MEATS.map((m) => `<button type="button" class="yt-gr yt-bin ${m}${cueC(m)}" data-y="${m}" aria-label="${MEAT_NAME[m]}を取る（${S.stock[m]}本）"${S.stock[m] ? '' : ' aria-disabled="true"'}>${[...Array(STOCK_MAX)].map((_, k) => (k < S.stock[m] ? stick(m, null).replace('yt-stick', 'yt-stick' + (grown === m && k === S.stock[m] - 1 ? ' new' : '')) : '<span class="yt-stick empty"></span>')).join('')}<i class="yt-grl">${MEAT_NAME[m]} ${S.stock[m]}</i></button>`).join(''); /* 焼き台の串そのものを押して取る（2026-12-05 サニー「ボタンじゃなくて、もうそのものをタッチする形式にしてほしい」） */
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel ? ' sel' : ''}" data-sk="${i}" aria-label="${MEAT_NAME[k.meat]}の${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串">${stick(k.meat, k.flavor)}<em${k.flavor ? '' : ' class="none"'}>${MEAT_NAME[k.meat]}・${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}</em></button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     box.innerHTML = `<div class="yt-book">
-      <section class="yt-page left"><h2>注文帳 <small>${S.served}／${S.orders.length}</small><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
+      <section class="yt-page left"><h2>注文帳 <small>${S.served}／${S.orders.length}</small><span class="yt-score" aria-label="点数 ${S.score}点"><b>${S.score}</b>点</span><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
         <div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><small>${esc(orderText(q))}</small></span>`).join('')}</div>` : seats}</div>
         ${ended || g ? '' : '<p class="yt-tip">注文に合う串がそろったら、そのお客さんを押す</p>'}</section>
       <section class="yt-page right${ended ? ' over' : ''}">
@@ -43,13 +45,14 @@ export function createYatai({ onDone, sound }) {
         <div class="yt-hand${shake ? ' shake' : ''}" aria-label="手元">${hand}</div>
         ${c.total ? `<div class="yt-count">手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>` : ''}
         <div class="yt-row">
-          <!-- タレ・塩の絵は Claude の仮（placeholder、美術室へ依頼中） --><button type="button" data-y="sauce" class="yt-obj sauce${cueC('sauce')}" aria-label="タレを付ける"><svg class="yt-fl" viewBox="0 0 40 40" aria-hidden="true"><path d="M23 3 L29 17" stroke="#c9a06a" stroke-width="3" stroke-linecap="round"/><path d="M28 15 l3 6" stroke="#5a2a10" stroke-width="4" stroke-linecap="round"/><ellipse cx="20" cy="17" rx="13" ry="4" fill="#3a1606"/><path d="M7 17 Q6 33 14 36 L26 36 Q34 33 33 17 Z" fill="#a8683a" stroke="#5a3418" stroke-width="1.5"/><path d="M8 22 Q20 26 32 22" stroke="#7a4420" stroke-width="2" fill="none"/><path d="M11 17 q1 6 3 7" stroke="#5a220e" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i>タレ</i></button>
-          <button type="button" data-y="salt" class="yt-obj salt${cueC('salt')}" aria-label="塩を付ける"><svg class="yt-fl" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="30" rx="16" ry="5" fill="#cfd8e2" stroke="#7d93ab" stroke-width="1.5"/><path d="M4 28 Q20 40 36 28" fill="#e9eef4" stroke="#7d93ab" stroke-width="1.5"/><path d="M9 28 Q20 14 31 28 Z" fill="#fff" stroke="#b8c6d4" stroke-width="1"/><g fill="#fff" stroke="#9ab0c6" stroke-width=".8"><rect x="16" y="6" width="3" height="3" transform="rotate(20 17 7)"/><rect x="23" y="10" width="2.5" height="2.5"/><rect x="11" y="13" width="2.5" height="2.5" transform="rotate(35 12 14)"/></g></svg><i>塩</i></button>
+          <!-- タレのつぼ・塩の小皿は美術室の絵（pixel/元絵/屋台_タレと塩_v01、2026-12-05） --><button type="button" data-y="sauce" class="yt-obj sauce${cueC('sauce')}" aria-label="タレを付ける"><img class="yt-fl" src="assets/mini/kushiyaki/sauce_pot.webp" alt=""><i>タレ</i></button>
+          <button type="button" data-y="salt" class="yt-obj salt${cueC('salt')}" aria-label="塩を付ける"><img class="yt-fl" src="assets/mini/kushiyaki/salt_dish.webp" alt=""><i>塩</i></button>
           <button type="button" data-y="back" class="yt-btn back${cueC('back')}"${S.hand.length ? '' : ' disabled'}>戻す</button>
         </div>
       </section>
       ${S.msg ? `<p class="yt-why" role="alert">${esc(S.msg)}</p>` : ''}
       ${g || ended ? `<div class="yt-elze"><span class="face" aria-hidden="true"></span><p><b>エルゼ</b>${esc(ended ? '全部渡せた！　ありがとう、助かったよ' : g)}</p></div>` : ''}
+      ${ended ? `<div class="yt-result" role="status"><small>屋台の手伝い</small><b class="yt-total">${S.score}<i>点</i></b><em class="yt-rank r${stallTier(S.score)}">${esc(stallRank(S.score))}</em><p>${newBest ? '<span class="yt-new">いちばんの記録！</span>' : best ? `いちばんの記録 ${best}点` : ''}${S.mistakes ? `　まちがい ${S.mistakes}回` : '　まちがいなし'}</p></div>` : ''}
       ${ended ? '<button type="button" data-y="close" class="yt-btn serve ready yt-close cue">おわる</button>' : ''}
     </div>`;
   }
@@ -60,7 +63,7 @@ export function createYatai({ onDone, sound }) {
     const r = k === 'pork' || k === 'chicken' ? take(S, k) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'seat' ? serve(S, seat) : false;
     /* 効果音は焼き台ゲームと同じ物（取る・タレ・塩・渡す・まちがい・終わり。2026-12-05 サニー「効果音などもたくさん使ってほしい」） */
     if (!r && S.msg) { shake = '1'; play('sfx.mini.miss'); } else if (r) play(k === 'seat' ? 'sfx.mini.serve' : k === 'sauce' ? 'sfx.mini.tare' : k === 'salt' ? 'sfx.mini.salt' : k === 'back' ? 'sfx.ui.select' : 'sfx.mini.take');
-    if (S.done) { ended = true; stop(); setTimeout(() => play('sfx.mini.end'), 500); }
+    if (S.done) { ended = true; stop(); setTimeout(() => play('sfx.mini.end'), 500); try { best = Number(store?.getItem(YATAI_BEST) || 0) || 0; } catch { best = 0; } newBest = S.score > best; if (newBest) { best = S.score; try { store?.setItem(YATAI_BEST, String(S.score)); } catch { /* 覚えられなくても遊べる */ } } }
     draw();
     if (r && k === 'seat') thanks(who, seat);
     if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す */
@@ -69,7 +72,7 @@ export function createYatai({ onDone, sound }) {
   function thanks(who, seat) {
     const pg = box.querySelector('.yt-page.left'); if (!pg || !who) return;
     const el = document.createElement('div'); el.className = 'yt-thanks'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<img class="yt-face" src="${IMG}${who}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt="">`;
+    el.innerHTML = `<img class="yt-face" src="${IMG}${who}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt="">${S.gain ? `<b class="yt-gain">+${S.gain.stick + S.gain.speed}${S.gain.speed >= 100 ? '<small>はやい！</small>' : ''}</b>` : ''}`;
     const f = /** @type {HTMLElement|null} */ (pg.querySelectorAll('.yt-cust')[seat] || pg.querySelector('.yt-cust'));
     if (f) { el.style.left = f.offsetLeft - 4 + 'px'; el.style.top = f.offsetTop - 4 + 'px'; el.style.width = f.offsetWidth + 8 + 'px'; el.style.height = f.offsetHeight + 8 + 'px'; }
     pg.append(el); setTimeout(() => el.remove(), 950);
