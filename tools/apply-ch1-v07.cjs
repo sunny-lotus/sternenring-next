@@ -523,5 +523,16 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   (D.lines['story.erde.5']?.lines || []).forEach((l, i, L) => { if (l && typeof l === 'object' && l.actor === 'thief' && /^(止まれ|どけっ)/.test(l.text) && l.face !== 'angry') { L[i] = { ...l, face: 'angry' }; changed++; } });
 }
 
+// ---- 779-29　推理本の地図台と門番は美術室の絵（本の謎_エルゼはどこへ_v03、tools/add-elze-book-v03.py）：場面の絵に門番が描いてあるので、コードの仮の門番（map.guard）は外す。地図の板は map.board の絵 ----
+{
+  const BP = path.join(__dirname, '..', 'data', 'books.json'), BJ = JSON.parse(fs.readFileSync(BP, 'utf8'));
+  const b = BJ.books.find((x) => x.id === 'norn-elze');
+  if (b?.map && (b.map.guard || b.map.board !== 'assets/books/norn-elze/map_board.webp')) {
+    delete b.map.guard; b.map.board = 'assets/books/norn-elze/map_board.webp';
+    b.scene.source = 'pixel/元絵/本の謎_エルゼはどこへ_v03（場面.png・地図台.png。位置表は v03 の位置表.json と同じ）';
+    fs.writeFileSync(BP, JSON.stringify(BJ, null, 2) + '\n'); changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

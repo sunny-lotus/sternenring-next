@@ -135,22 +135,20 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     });
     return g.join('');
   }
-  /** 背景の奥の門番（仮のコードの絵。美術室の場面の絵 v03 待ち）：遠くに小さく立つ人。さわると話が聞ける */
-  function guardSvg() { const g = cur.map?.guard; if (!g) return ''; const [x, y, w, h] = g, ink = '#2a2420';
-    return `<g class="bp-guard" aria-hidden="true" transform="translate(${x + w / 2},${y + h})"><line x1="${w * 0.3}" y1="${-h}" x2="${w * 0.3}" y2="0" stroke="${ink}" stroke-width="3"/><path d="M${w * 0.3 - 5},${-h} L${w * 0.3},${-h - 12} L${w * 0.3 + 5},${-h} Z" fill="#cfc6b4"/><circle cx="0" cy="${-h * 0.78}" r="${w * 0.17}" fill="#c9a888" stroke="${ink}" stroke-width="1.5"/><path d="M${-w * 0.2},${-h * 0.86} Q0,${-h * 1.02} ${w * 0.2},${-h * 0.86} Z" fill="#6a6a72"/><path d="M${-w * 0.28},0 L${-w * 0.22},${-h * 0.62} Q0,${-h * 0.7} ${w * 0.22},${-h * 0.62} L${w * 0.28},0 Z" fill="#4a5262" stroke="${ink}" stroke-width="1.5"/></g>`; }
   /** 地図の板（下の台）：上に手に入った札、下に町の地図と4つの場所。解けたら逃げた道を描く @param {boolean} solved */
   function mapPanel(solved) {
     const S = cur.scene, M = cur.map, top = M.top || 425, ink = '#3a2c1e', got = mapCards(cur, F()), spots = /** @type {any[]} */ (M.spots), at = (/** @type {string} */ id) => spots.find((p) => p.id === id);
     const shown = !!F()['book.' + cur.id + '.shown'], hasItem = M.item && F()['book.' + cur.id + '.heard.' + M.item.from];
-    const g = [`<rect x="0" y="${top}" width="${S.w}" height="${S.h - top}" fill="#c78d52"/><rect x="14" y="${top + 10}" width="${S.w - 28}" height="${S.h - top - 22}" rx="10" fill="#d9a468" stroke="#7a4c28" stroke-width="4"/>`];
+    const MB = M.board; /* 地図台の絵（美術室 v03。羊皮紙・枠・道・西門の印が描いてある）があれば、それを貼る。無い本はコードで描く */
+    const g = MB ? [`<image href="${esc(MB)}" x="0" y="${top}" width="${S.w}" height="${S.h - top}"/>`] : [`<rect x="0" y="${top}" width="${S.w}" height="${S.h - top}" fill="#c78d52"/><rect x="14" y="${top + 10}" width="${S.w - 28}" height="${S.h - top - 22}" rx="10" fill="#d9a468" stroke="#7a4c28" stroke-width="4"/>`];
     /* 地図（羊皮紙）：道は細い線、場所は札を置く枠 */
-    const my = top + 112; g.push(`<rect x="34" y="${my}" width="${S.w - 68}" height="${S.h - my - 26}" rx="12" fill="#f3e6c8" stroke="#8a6a44" stroke-width="3"/>`);
+    const my = top + 112; if (!MB) g.push(`<rect x="34" y="${my}" width="${S.w - 68}" height="${S.h - my - 26}" rx="12" fill="#f3e6c8" stroke="#8a6a44" stroke-width="3"/>`);
     const c = (/** @type {any} */ p) => [p.x + p.w / 2, p.y + p.h / 2];
-    g.push(`<polyline points="${spots.map((p) => c(p).join(',')).join(' ')}" fill="none" stroke="#c9b48e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`);
+    if (!MB) g.push(`<polyline points="${spots.map((p) => c(p).join(',')).join(' ')}" fill="none" stroke="#c9b48e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`);
     const pl = solved ? Object.fromEntries(M.cards.map((/** @type {any} */ x) => [x.id, x.at])) : placed; /* 解けたあと（開きなおした時も）は、正しい場所に札を出す */
     for (const p of spots) { const here = Object.keys(pl).find((k) => pl[k] === p.id), cd = here && M.cards.find((/** @type {any} */ x) => x.id === here);
-      g.push(`<g class="${solved ? '' : 'hit'}${card && !solved ? ' bp-drop' : ''}" ${solved ? '' : `data-spot="${esc(p.id)}"`}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${cd ? '#fffaf0' : 'rgba(255,250,240,.55)'}" stroke="${p.gate ? '#5a4632' : '#8a6a44'}" stroke-width="${p.gate ? 6 : 3}" stroke-dasharray="${cd ? '' : '10 8'}"/>` +
-        (p.gate ? `<path d="M${p.x + 14},${p.y + p.h - 8} L${p.x + 14},${p.y + 30} Q${p.x + 40},${p.y + 4} ${p.x + 66},${p.y + 30} L${p.x + 66},${p.y + p.h - 8}" fill="none" stroke="#5a4632" stroke-width="7"/>` : '') /* 門は、門の形の印と太い枠（門の前の通りと見分ける） */ +
+      g.push(`<g class="${solved ? '' : 'hit'}${card && !solved ? ' bp-drop' : ''}" ${solved ? '' : `data-spot="${esc(p.id)}"`}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${cd ? '#fffaf0' : MB ? 'transparent' : 'rgba(255,250,240,.55)'}" stroke="${MB && !cd ? (card && !solved ? '#e8a92a' : 'none') : p.gate ? '#5a4632' : '#8a6a44'}" stroke-width="${p.gate ? 6 : 3}" stroke-dasharray="${cd ? '' : '10 8'}"/>` +
+        (p.gate && !MB ? `<path d="M${p.x + 14},${p.y + p.h - 8} L${p.x + 14},${p.y + 30} Q${p.x + 40},${p.y + 4} ${p.x + 66},${p.y + 30} L${p.x + 66},${p.y + p.h - 8}" fill="none" stroke="#5a4632" stroke-width="7"/>` : '') /* 門は、門の形の印と太い枠（門の前の通りと見分ける） */ +
         `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 30}" font-size="26" font-weight="700" text-anchor="middle" fill="${ink}">${esc(p.label)}</text>` +
         (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 38, p.w - 16, 0, 25)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 72}" font-size="22" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : '（あいている）'}</text>`) + '</g>'); }
     /* 逃げた道（自動で描く。線を引かせない）：札の順（南門前→広場→西門前→西門）に、枠と枠のあいだを赤い矢印で。枠の上には重ねない */
@@ -186,7 +184,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
       if (hid && !done) return `<g class="bp-hidden" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/></g>`;
       return `<g class="hit${!done && id !== 'keeper' && !s.solved ? ' bp-new' : ''}" data-who="${esc(id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="transparent"/>${tag(x + w / 2, y + h - 48, names[id] + (done ? (hid ? '・見つけた' : '・済') : ''), w + 20)}${!done && id !== 'keeper' && !s.solved ? `<g class="bp-q" aria-hidden="true"><circle cx="${x + w / 2}" cy="${y + 34}" r="30" fill="#fffaf0" stroke="#a5462c" stroke-width="5"/><text x="${x + w / 2}" y="${y + 50}" font-size="44" font-weight="700" text-anchor="middle" fill="#a5462c">？</text></g>` : ''}</g>`; }).join(''); /* bp-q：足りない返事の時、まだ聞いていない人の頭の上に「？」が出る（2026-12-02 だれに聞けばよいかを絵で） */
     const drawn = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => S.objects[o.id]?.svg ? objSvg(o, x + w / 2, y + h * 0.36, w / 70) : ''; /* 絵に物が描かれていない本：コードの絵を重ねる */
-    if (cur.map) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${guardSvg()}${ppl}${mapPanel(s.solved)}</svg>`;
+    if (cur.map) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${mapPanel(s.solved)}</svg>`;
     if (cur.build) return `<svg viewBox="0 0 ${S.w} ${S.h}" class="bp-scene" aria-label="場面の絵"><image href="${esc(S.image)}" x="0" y="0" width="${S.w}" height="${S.h}"/>${ppl}${buildPanel(s.solved)}</svg>`;
     const objs = cur.objects.map((/** @type {any} */ o) => { const r = S.objects[o.id]?.rect; if (!r) return ''; const [x, y, w, h] = r; const on = sel === o.id && !s.solved;
       if (s.solved) return o.id === cur.answer.target ? `<g class="bp-win"><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="16" fill="rgba(255,214,120,.3)" stroke="#f2b33d" stroke-width="12" filter="url(#bp-glow)"/>${drawn(o, x, y, w, h)}${o.text ? cardText(o.text, x, y, w) : tag(x + w / 2, y + h - 34, o.label, w + 20)}</g>` : `${drawn(o, x, y, w, h)}<rect class="bp-dim" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(246,239,223,.55)"/>`; // 解けたら：正解に金のふち、ほかは薄く（2026-11-30）

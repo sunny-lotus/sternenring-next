@@ -3,11 +3,6 @@
   "status": "provisional",
   "files": [
     {
-      "file": "scene.webp",
-      "from": "../本の謎_エルゼはどこへ_v02_ルッツ年齢/場面.png",
-      "sha256_from": "d59893318f161be0"
-    },
-    {
       "file": "b1.webp",
       "from": "荷袋1.png",
       "sha256_from": "1c72413072f3201a"
@@ -66,6 +61,16 @@
       "file": "part_cloth_both.webp",
       "from": "部品\\part_cloth_both.png",
       "sha256_from": "dfaa7cadc9a504e1"
+    },
+    {
+      "file": "scene.webp",
+      "from": "../本の謎_エルゼはどこへ_v03/場面.png",
+      "sha256_from": "bc7ac41e6ab08c90"
+    },
+    {
+      "file": "map_board.webp",
+      "from": "../本の謎_エルゼはどこへ_v03/地図台.png",
+      "sha256_from": "3db2ee6ef51e466a"
     }
   ]
 }

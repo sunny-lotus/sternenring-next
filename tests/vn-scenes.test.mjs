@@ -245,7 +245,8 @@ test('星獣が現れる行：黒い影がせり出して姿が見える（figFx
 
 test('推理の本「エルゼはどこへ」の場面の絵のルッツも、年齢を直した v03（立ち絵と同じ人に見える）', () => {
   const s = JSON.parse(readFileSync(new URL('../assets/books/norn-elze/source.json', import.meta.url), 'utf8'));
-  assert.ok(s.files.some((f) => f.file === 'scene.webp' && /本の謎_エルゼはどこへ_v02_ルッツ年齢/.test(f.from || '') && !f.overlay), '美術室の直した場面の絵（v02）をそのまま');
+  assert.ok(s.files.some((f) => f.file === 'scene.webp' && /本の謎_エルゼはどこへ_v03/.test(f.from || '') && !f.overlay), '美術室の場面の絵（v03：ルッツの年齢を直した v02 に、奥の門番を描きこんだ版）をそのまま'); /* 2026-12-06 v03 */
+  { const B = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url), 'utf8')).books.find((b) => b.id === 'norn-elze'); assert.ok(!B.map.guard && existsSync(new URL('../' + B.map.board, import.meta.url)), '門番は絵の中。地図台の絵がある'); }
   { const tool = readFileSync(new URL('../tools/make-ch1-book.py', import.meta.url), 'utf8'); assert.ok(tool.includes("'本の謎_エルゼはどこへ_v02_ルッツ年齢'") && !tool.includes('alpha_composite'), 'Claude の仮の重ねは消した'); }
 });
 
