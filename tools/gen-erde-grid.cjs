@@ -140,6 +140,7 @@ function build(id, C) {
   if (C.look === 'kingsroad') { // 王道：ひらけた芝生。はしに町の木、道ぞいにときどき街灯（今の王道と同じ板）
     // 並木：左右の地図のさかい（A の東のはし・B の西のはし）に一列。2本の道のあいだの「車線」の代わり（サニー「並木が車線の代わり」12/6）
     const mx = /-a[0-9]$/.test(id) ? W - 2 : 1, cross = (y) => y >= MY - 1 && y <= MY + 3;
+    if (/-a[13]$/.test(id)) back.push({ asset: 'placeholder:town-wall', x: 0, y: 1, w: 1, h: H - 2, standH: 4.6, zOffset: 0.02, side: true, note: '西どなりはノルン（A1＝北東、A3＝南東）：ノルンの城壁（東門の外 A2 と同じ）。2026-12-06' });
     for (let y = 1; y < H - 1; y += 2) if (!cross(y) && g[y][mx] === '.') { wall(mx, y); mid.push({ asset: 'placeholder:tree', x: mx, y, w: 1, h: 1, standH: 6, zOffset: 0.05 }); }
     // 道の両がわに、同じ間をあけて街灯（今の王道 A2 と同じ並べ方）
     for (let y = (C.northGate ? 6 : 3); y < H - 1; y += 4) if (!cross(y)) for (const x of [KR.x0 - 1, KR.x1 + 1]) if (g[y][x] === '.') { wall(x, y); mid.push({ asset: 'placeholder:lamp', x, y, w: 1, h: 1, standH: 3.8, zOffset: 0.05 }); }

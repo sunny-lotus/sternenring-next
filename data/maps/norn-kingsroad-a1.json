@@ -438,6 +438,17 @@
             "standH": 11,
             "zOffset": 0.08,
             "showH": 11
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 0,
+            "y": 1,
+            "w": 1,
+            "h": 20,
+            "standH": 4.6,
+            "zOffset": 0.02,
+            "side": true,
+            "note": "西どなりはノルン（A1＝北東、A3＝南東）：ノルンの城壁（東門の外 A2 と同じ）。2026-12-06"
           }
         ]
       },
