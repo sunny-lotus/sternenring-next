@@ -119,3 +119,8 @@ test('推理の本の名札：「済」はいつも下の行に（そろえる�
   const b = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8');
   assert.ok(b.includes("if (fit(ls) < fs * 0.85 || /・(済|見つけた)$/.test(t)) ls = splitTag(t);"));
 });
+
+test('屋台の「渡した数」の串の絵は、串に見える大きさ（2026-12-05）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('#yatai .yt-pips i { width: 13px; height: 28px;'));
+});
