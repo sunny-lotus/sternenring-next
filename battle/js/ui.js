@@ -1775,6 +1775,7 @@
     if (f.kheal) popup(el, 'ブレイクゲージ+' + f.kheal, 'heal');
     if (f.mheal) popup(el, 'MP+' + f.mheal, 'mp');
     if (f.maxCut) popup(el, '最大HP-' + f.maxCut, 'kd');
+    if (f.seizu === 'heat' && F.seizuOpen) { F.seizuOpen(el); hold = Math.max(hold, 900); }
     if (f.revive) { F.revive(el); hold = Math.max(hold, 1000); }
     if (f.broke) { F.breakHit(el, hero); hold = Math.max(hold, hero ? 800 : 1150); }
     if (f.down) {
@@ -2108,7 +2109,7 @@
 
   /* 星図（2026-12-05 サニー）：ブーストの宝石の場所に、お題の印を星で並べる。灯ると金、全部そろうと「綻び」（あと何ターン） */
   function seizuRow() {
-    var Z = B.seizu, N = SR.SEIZU.names, STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z"/></svg>';
+    var Z = B.seizu, N = SR.SEIZU.names, STAR = '<i class="sz-st" aria-hidden="true"><img class="off" src="img/fx/seizu_star_unlit.webp" alt=""><img class="on" src="img/fx/seizu_star_lit.webp" alt=""></i>';   // 星は美術室の絵（灯っていない灰青・灯った金。2026-12-05）
     if (Z.heat > 0) return '<div class="bst seizu heat" aria-label="綻び あと' + Z.heat + 'ターン"><span class="bt">星図</span><span class="be"><b>綻び</b> あと' + Z.heat + '</span></div>';
     var c = Z.chart || [], s = c.map(function (k, i) { return '<span class="rs' + (Z.lit[i] ? ' lit' : '') + (Z.last === i ? ' new' : '') + '" title="' + SR.SEIZU.tips[k] + '">' + STAR + '<small>' + N[k] + '</small></span>'; }).join('<i class="sz-ln"></i>');
     return '<div class="bst seizu' + (Z.pow ? ' pow' : '') + '" aria-label="星図 ' + c.map(function (k, i) { return N[k] + (Z.lit[i] ? '（灯った）' : ''); }).join('・') + '"><span class="bt">星図</span><span class="rstars">' + s + '</span></div>';

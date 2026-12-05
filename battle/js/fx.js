@@ -98,7 +98,7 @@ window.SR = window.SR || {};
     return d;
   }
   // 美術室の連番の絵（戦い_エフェクト_v01・2026-12-05）：同じ中心の4枚を、決めた時間で切りかえる。img/fx/〈名〉_01〜04.webp
-  var SEQ = { break: { f: 'break_0', ms: [70, 80, 110, 140] }, heal: { f: 'heal_0', ms: [110, 130, 130, 150] } };
+  var SEQ = { break: { f: 'break_0', ms: [70, 80, 110, 140] }, heal: { f: 'heal_0', ms: [110, 130, 130, 150] }, open: { f: 'seizu_open_0', ms: [70, 80, 110, 140] } };
   function seq(name, x, y, size) {
     var s = SEQ[name]; if (!s) return null;
     var tot = s.ms.reduce(function (a, b) { return a + b; }, 0) + 120;
@@ -190,6 +190,7 @@ window.SR = window.SR || {};
       }
     },
     // ブレイク（2026-11-22 サニー：もっとかっこよく）：まわりが沈み、衝撃の輪・ひび・ガラスの破片。BREAK の文字が中央から開く
+    seizuOpen: function (el) { var p = at(el); seq('open', p.x, p.y, Math.max(240, Math.min(400, p.w * .45))); quake(2); },   // 星図が完成：ボスの守りに金の光が開く（美術室の連番。2026-12-05）
     healGlow: function (el) { var p = at(el); seq('heal', p.x, p.y - 10, 170); },   // 回復：美術室の光がふわっと上がる連番（2026-12-05）
     breakHit: function (el, hero) {
       var p = at(el);

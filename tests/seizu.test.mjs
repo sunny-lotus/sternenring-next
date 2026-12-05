@@ -63,7 +63,7 @@ test('星図の段はブーストの宝石の場所。手記の戦いには ?sei
   const ui = R('battle/js/ui.js'), html = R('battle/index.html'), main = R('src/main.js');
   assert.ok(ui.includes('if (B.seizu && B.seizu.on) return seizuRow();'));
   assert.ok(ui.includes('<b>綻び</b> あと'));
-  assert.ok(html.includes('#battle.hd .bst.seizu .rs.lit svg{fill:#ffd27a'));
+  assert.ok(html.includes('#battle.hd .bst.seizu .rs.lit .sz-st .on{opacity:1;'), '灯った星は美術室の金の星（2026-12-05）');
   assert.ok(main.includes("if (params.get('seizu') === '1' && !fights.includes('seizuBoss')) fights.push('seizuBoss');"));
   assert.ok(!ui.includes('ringRow') && !R('battle/js/engine.js').includes('opts.ring'), '星の環の試しは星図に置きかえた');
 });
