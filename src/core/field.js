@@ -201,6 +201,20 @@ export function createField(data) {
     data.onRecordChange?.();
     return true;
   }
+  /**
+   * その場の町の人の話を、話しかけたのと同じに始める（となりに立っていなくても。2026-12-06 サニー「プロローグ直後はもうすぐにビジュアルノベル」：台本 v07 CH1-01B は、プロローグのあと自動で串焼きの場面）。
+   * 話せない（会話中・戦い中・その人がいない・言葉のページが無い）ときは false
+   * @param {string} id
+   */
+  function talkTo(id) {
+    const rec = data.record; if (!rec || state.message || state.battle || state.leaving) return false;
+    const npc = (data.maps[state.mapId].npcs || []).find((/** @type {any} */ n) => n.id === id && npcShown(n)); if (!npc?.pages) return false;
+    const page = pickPage(rec, npc.pages.filter((/** @type {any} */ pg) => sceneOk(pg))); if (!page?.dialogue) return false;
+    const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
+    state.message = { event: 'npc:' + npc.id, dialogue: page.dialogue, notes, ...(page.fight ? { fight: page.fight } : {}) };
+    data.onRecordChange?.();
+    return true;
+  }
   /** 向いている先に、話せる人（talk）か調べる物（look）があるか。無ければ null（画面の「調べる」ボタンの見た目に使う。2026-11-29） */
   function facing() {
     if (state.message || state.leaving || state.battle) return null;
@@ -484,7 +498,7 @@ export function createField(data) {
   };
 
   return {
-    state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks,
+    state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks, talkTo,
     /** 地図からのワープ（2026-11-30 サニー「地図でワープできるように」）：いま行けるか。戦闘中・移動中・会話中・物語の一連のあいだ（storyLock）は行けない */
     canTravel() { return !state.battle && !state.leaving && !state.message && !storyLockNow(); },
     /**

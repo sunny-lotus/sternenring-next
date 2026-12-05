@@ -334,6 +334,15 @@ async function boot() {
   // プロローグ（2026-11-25 サニー「オープニングを作成してほしい」「演出のあるテキストプロローグ」）：はじめての冒険で、表紙を押したあと、本がひらく前に流す。
   // 文は data/prologue.json。一度見たら旗 prologue.seen で次から出ない（?prologue=1 でもう一度、?prologue=0 で出さない。?warp のときも出さない）
   let prologueOn = false, prologueDone = false;
+  /* プロローグのあとは、そのまま串焼きの場面（台本 v07 CH1-01B「開始：プロローグ終了後、自動」。2026-12-06 サニー「プロローグ直後はもうすぐにビジュアルノベルだよ」）：
+     本が開いて町が見えたら、少し置いてオットーの話を始める。もう食べた（story.norn.meal）なら始めない。openingWait：0＝しない、1＝本が開くのを待つ、それより大きい数＝始める時刻 */
+  let openingWait = 0;
+  const OPENING = { npc: 'story-otto', done: 'story.norn.meal', delayMs: 300 };
+  const openingTick = () => {
+    if (!openingWait || intro.blocking || field.state.message || field.state.battle || field.state.transitionLeft > 0) return;
+    const now = performance.now(); if (openingWait === 1) { openingWait = now + OPENING.delayMs; return; } if (now < openingWait) return;
+    openingWait = 0; if (!record.flags[OPENING.done]) field.talkTo(OPENING.npc);
+  };
   const playPrologue = async () => {
     const pd = await getJson('data/prologue.json').catch(() => null); if (!pd || !pd.lines?.length) return;
     const box = $('prologue'), lines = /** @type {HTMLElement} */ (box.querySelector('.lines')), motes = /** @type {HTMLElement} */ (box.querySelector('.motes'));
@@ -372,7 +381,7 @@ async function boot() {
     if (why === 'cover-click' && fsCan && !fsApp && !fsOn() && window.matchMedia?.('(pointer: coarse)').matches) fsEnter();
     if (!prologueDone && wantPrologue()) { // まずプロローグ（音はここで有効にする：押した操作の中でないと鳴らせない）
       prologueDone = true; sound.unlock(why); bgm.unlock(why);
-      playPrologue().then(() => startFromCover(why)); return;
+      playPrologue().then(() => { openingWait = 1; startFromCover(why); }); return;
     }
     prologueDone = true;
     if (!intro.press(why, performance.now())) return;
@@ -992,7 +1001,7 @@ async function boot() {
     const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done', 'gone'); // 結果の画面の中にも同じボタンがあるので、左上のは隠す（2つ並んでいた。2026-12-04 自動改善）
   });
   // 演出中は歩かない。方向の入力が来たら演出を終える（その入力では歩かない）。ステータスを開いているあいだも歩かない
-  startLoop((dt) => { syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
+  startLoop((dt) => { openingTick(); syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
   $('status').hidden = true;
   // 確認用の読み取り口（状態を書きかえない）。検証役・自動確認がマップと位置を読むために使う。
   window.STERNENRING_NEXT = Object.freeze({
