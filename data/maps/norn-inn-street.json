@@ -1378,7 +1378,9 @@
           "when": {
             "flags": {
               "story.norn.asked": true,
-              "story.norn.merchant": false
+              "story.norn.merchant": false,
+              "story.norn.chase": false,
+              "mys.norn-elze.solved": false
             }
           },
           "dialogue": "story.norn.6m",
@@ -1423,7 +1425,9 @@
           "when": {
             "flags": {
               "story.norn.asked": true,
-              "story.norn.witness": false
+              "story.norn.witness": false,
+              "story.norn.chase": false,
+              "mys.norn-elze.solved": false
             }
           },
           "dialogue": "story.norn.6b",

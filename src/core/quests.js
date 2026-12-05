@@ -30,7 +30,8 @@ export function questList(flags, data, cases = [], books = []) {
   const m = data.main;
   if (m) {
     const steps = m.steps || [];
-    const k = steps.findIndex((s) => !stepDone(s, flags)); // まだ済んでいない最初の段＝いまの目当て
+    /* まだ済んでいない最初の段＝いまの目当て。あとの段が済んでいれば、その前の段も済み（推理を先に解くと、ルッツ・ヘルガの話を聞く段が残ったままだった。2026-12-05 サニー「ルッツとヘルガにじかに話を聞きに行くクエストが残っている？」） */
+    const k = steps.findIndex((s, i) => !stepDone(s, flags) && !steps.slice(i + 1).some((t) => stepDone(t, flags) || !!(t.after && flags[t.after.flag]))); /* 次の段の after（謎が解けた）が立っても、その前は済み */
     const doneSteps = (k < 0 ? steps : steps.slice(0, k)).map((s) => s.done);
     out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? (m.end || 'この章は、ここまで') : stepGoal(steps[k], flags), done: doneSteps });
   }
