@@ -65,3 +65,11 @@ test('設定「メニューの動き：少なく」（body.calm）でも、一�
   assert.ok(h.includes('body.calm #route-edge i::after { animation: none; }'));
   assert.ok(h.includes('body.fx-dread::after { animation: sr-dread'), '縁の暗い赤（動きではない）は残す');
 });
+
+test('OS の「動きを減らす」で止める動きは、設定「メニューの動き：少なく」（body.calm）でもみな止める（2026-12-05）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sels = [...h.matchAll(/@media \(prefers-reduced-motion: reduce\) \{ ([^{]+?) \{/g)].map((m) => m[1].split(',')[0].trim());
+  assert.ok(sels.length >= 20);
+  const byJs = new Set(['#battle-overlay .bcover']); /* メニューの紙めくりは main.js の calmMenu() で、少なくの時は最初から出さない */
+  for (const s of sels.filter((x) => !byJs.has(x))) assert.ok(h.includes('body.calm ' + s) || h.includes('body.calm' + s.replace(/^body/, '')), s + ' の calm 版が無い');
+});
