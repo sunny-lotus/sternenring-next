@@ -497,8 +497,14 @@ SR.encounters = {
   // 森のはじめての戦い（案内つき）は魔獣1体（2026-12-05 サニー「一番最初の戦闘は１体にしよう！！」）
   E.ch1first = Object.assign({}, E.ch1normal, { count: 1, name: '魔獣', fname: '魔獣', note: '第1章のはじめての戦い（戦いの案内つき）。通常戦の魔獣Aを1体だけ' });
   E.ch1swarm = Object.assign({}, E.swarm, { noBoost: true, note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
+  /* 第1章（森の戦い・男）は、ブレイクしたら長く止まる（2026-12-05 サニー「ブレイクしても一瞬で治るし、最初のチュートリアル的なところなんだからやさしくしてあげようよ」）：
+     ふつうは順番が半分下がり、解けたあと次の番が早く来る（0.6）。第1章は順番が1.5下がり、解けたあとも早まらない */
+  [E.ch1normal, E.ch1first, E.ch1swarm, E.ch1man].forEach(function (e) { e.brkDelay = 1.5; e.releaseWeight = 1; });
   E.ch1man.noBoost = true;   // 第1章は崩す攻撃とブレイクだけ（2026-12-05 サニー）：ブーストを出さない
-  E.ch1man.config = Object.assign({}, E.ch1man.config, { atk: 0.85 });   // ブーストなしでも自動で 200回に197回勝ち・残りHP 58%（ブーストありの時とおなじくらい）
+  /* 2026-12-05 サニー「男つよくない？」：自動（うまい手）では勝てても、人らしい手（攻撃多め・ときどき技・HPが減ったら回復）では 200回に46回しか勝てなかった。
+     攻撃の強さ 0.85→0.6・HP 900→750（緊張感ありで1313）に。人らしい手で 200回に192回勝ち・残りHP 53%、自動で 200回とも勝ち・残りHP 78%（tools/sim-battle.mjs）。
+     下のブレイクを長くしたあとは、人らしい手でも 200回とも勝ち・残りHP 72%、自動で残りHP 84% */
+  E.ch1man.config = Object.assign({}, E.ch1man.config, { atk: 0.6, hp: 750, maxHp: 750 });
   // 星図の試し（2026-12-05 サニー「とりあえずつくって！」）：第2章からの強いボスの形。手記の戦いに ?seizu=1 の時だけ出る
   E.seizuBoss = Object.assign({}, E.ch1man, { img: 'js-prince', foeName: '星図の強敵', name: '星図の強敵（試し）', fname: '星図の強敵（試し）', noBoost: true, bgm: 'boss',
     note: '星図の試し。守りが固く（ブレイクゲージの削り0.2倍）、星図を完成させると3ターン「綻び」（削り1.4倍）。星図を3ターン放っておくと攻撃+15%（3回まで）',

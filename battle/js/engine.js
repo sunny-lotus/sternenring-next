@@ -8,6 +8,8 @@ SR.Battle = function (opts) {
   var tune = SR.tunes[opts.tune || 'sandbox'];
   if (enc.noBoost) tune = Object.assign({}, tune, { boost: null });   // 第1章は崩す攻撃とブレイクだけ／星図のボスもブーストなし（2026-12-05 サニー）
   this.tune = tune;
+  /* ブレイクで下がる順番・ブレイク明けの早さは、戦いごとに変えられる（2026-12-05 サニー「ブレイクしても一瞬で治る」「最初はやさしく」：第1章は長く止まる） */
+  var brkDelay = enc.brkDelay != null ? enc.brkDelay : SR.C.brkDelay, releaseWeight = enc.releaseWeight != null ? enc.releaseWeight : SR.C.releaseWeight;
   var Z = this.seizu = { on: !!enc.seizu, cfg: enc.seizu || null, chart: null, lit: [], heat: 0, idle: 0, pow: 0, n: 0 };   // 星図（強いボス）
   var self = this;
   var rng = (opts.seed >>> 0) || 1;
@@ -222,7 +224,7 @@ SR.Battle = function (opts) {
       kd = Math.round(kd);   // ブレイクゲージは整数で計算する（画面の数字どおりにブレイクする）
       dst.k = brave ? Math.max(0, dst.k - kd) : Math.max(Math.min(dst.k, 1), dst.k - kd);
       if (dst.k === 0 && brave) {
-        dst.brk = true; if (dst !== self.cur) dst.at += iv(dst) * C.brkDelay; else dst.brkLate = true; stat[dst.hero ? 'allyBreaks' : 'breaks']++; brokeNow = true;
+        dst.brk = true; if (dst !== self.cur) dst.at += iv(dst) * brkDelay; else dst.brkLate = true; stat[dst.hero ? 'allyBreaks' : 'breaks']++; brokeNow = true;
         if (cover && dst === cover.protector) cover = null;
         var fs = tune.foeStack; if (fs && !dst.hero && dst.brkN < fs.max) { dst.brkN++; dst.maxK = Math.round(dst.baseMaxK * (1 - fs.k * dst.brkN)); dst.stackNow = dst.brkN; }
         if (breakCut && dst.hero) { var cutBy = Math.min(dst.maxHp - dst.baseMaxHp * (tune.breakMaxHpFloor || .5), dst.baseMaxHp * breakCut); if (cutBy > 0) { dst.maxHp -= cutBy; dst.hp = Math.min(dst.hp, dst.maxHp); dst.cutNow = Math.round(cutBy); } }
@@ -648,11 +650,11 @@ SR.Battle = function (opts) {
       Object.keys(u.st).forEach(function (s) { u.st[s]--; if (u.st[s] <= 0 || u.hp <= 0) delete u.st[s]; });
     }
     var w = self.lastWeight || 1; self.lastWeight = 1;
-    if (u.released && skipped) w = C.releaseWeight;   // ブレイク明けの敵は、次の番が早く来る
+    if (u.released && skipped) w = releaseWeight;   // ブレイク明けの敵は、次の番が早く来る
     else u.released = false;
     if (u.hasteSelf) { w *= 0.5; u.hasteSelf = false; }
     u.at = now + iv(u) * w;
-    if (u.brkLate) { u.at += iv(u) * C.brkDelay; u.brkLate = false; }
+    if (u.brkLate) { u.at += iv(u) * brkDelay; u.brkLate = false; }
     if (u.twinGo && u.hp > 0 && !broken(u)) {   // 2026-11-22 二段構え：続けてもう一度
       u.twinGo = false; u.at = now + 0.001; u.quick = true; u.twinSecond = true;
       emit(u.name + 'の二段構え！ 続けてもう一度動ける（技のMPは2倍）', { target: u.id }, 600);
@@ -839,7 +841,7 @@ SR.Battle = function (opts) {
       if (a.link) a.with.forEach(function (c) { var v = unit(c), s = v && of(v); if (a.join && s && v.pos < 3) s.at += iv(v) * 0.35; });
       if (a.kind === 'attack') {   // ブレイクしそうな相手は、順番が下がる
         var hitE = a.all || a.scatter ? living() : tg && !tg.hero ? [tg] : [];
-        hitE.forEach(function (e) { var r = self.estimate(cu.id, a.id, e.id), s = of(e); if (r && s && !r.brk && a.brave && r.kd >= e.k) { s.at += iv(e) * C.brkDelay; s.brk = true; } });
+        hitE.forEach(function (e) { var r = self.estimate(cu.id, a.id, e.id), s = of(e); if (r && s && !r.brk && a.brave && r.kd >= e.k) { s.at += iv(e) * brkDelay; s.brk = true; } });
       }
     }
     list = []; var resQ = reserveAlive().slice();
@@ -850,7 +852,7 @@ SR.Battle = function (opts) {
         label = !u.hero && u.charge === 2 ? '大技' : 'いま';
         s.first = false;
         w = u.hero ? 1 : 1;
-      } else if (s.brk) { label = 'ブレイク明け（休み）'; s.brk = false; if (!u.hero) w = C.releaseWeight; }
+      } else if (s.brk) { label = 'ブレイク明け（休み）'; s.brk = false; if (!u.hero) w = releaseWeight; }
       else if (u.hero) { s.tn++; label = u.exhausted && s.tn === u.turns + 1 ? '動けない' : ''; }
       else {
         s.tn++;
