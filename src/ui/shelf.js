@@ -20,7 +20,7 @@ function showPick(el) {
   if (pickScroll(r.top, r.bottom, v.top, v.bottom) === 'center') el.scrollIntoView?.({ block: 'center' });
 }
 
-export function createShelf({ cases, books, record, field, enterStory, openBook, onChange, minis = () => [], onBack = () => {} }) { /* onBack：読む人が閉じた時だけ（本・短編・ミニゲームへ進んだ時は呼ばない。2026-12-04 自動改善） */
+export function createShelf({ cases: allCases, books: allBooks, record, field, enterStory, openBook, onChange, minis = () => [], onBack = () => {} }) { /* onBack：読む人が閉じた時だけ（本・短編・ミニゲームへ進んだ時は呼ばない。2026-12-04 自動改善） */
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
   document.body.append(box);
   const esc = (/** @type {any} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
@@ -28,6 +28,8 @@ export function createShelf({ cases, books, record, field, enterStory, openBook,
   const stChip = (/** @type {string} */ t, /** @type {string} */ k) => `<em class="sh-st ${k}">${esc(t)}</em>`;
   function draw() {
     const F = record.flags; let no = 0; // 段の番号（キーの 1〜9）
+    const books = allBooks.filter((b) => !b.needAny || b.needAny.some((/** @type {string} */ k) => F[k])); /* needAny：どれかの旗が立つまで出さない本（第1章の推理のもう一度。2026-12-05） */
+    const cases = allCases.filter((c) => c.shelf !== false); /* shelf: false の短編は本棚に出さない（返し忘れた灯り。2026-12-05 サニー「１はなしで」） */
     const story = cases.filter((c) => !c.story).map((c) => { /* 物語の中の推理（story: true）は本棚に出さない（2026-12-01） */ const s = caseState(c, F); const st = s.closed ? '読み終えた' : s.solved ? '結びの前' : s.open ? `調べている途中（手掛かり ${s.found.length}／${s.total}）` : 'まだ'; const img = c.thumb || Object.values(c.images || {})[0] || ''; /* 短編の行にも小さい絵（その話の絵の1枚目。ほかの行とそろえる。2026-12-02） */ const th = img ? `<img class="sh-thumb${s.closed ? ' done' : ''}" src="${esc(img)}" alt="" loading="lazy">` : ''; return `<li class="sh-row"><button type="button" data-story="${esc(c.id)}"${th ? ' class="sh-has"' : ''}>${th}<span class="sh-txt"><b><i class="sh-no">${++no}</i>${esc(c.title)}</b><small>短編${stChip(st, s.closed ? 'done' : s.solved || s.open ? 'mid' : 'new')}</small></span></button>${s.solved ? `<button type="button" class="sh-again" data-again="${esc(c.id)}">はじめから</button>` : ''}</li>`; }).join('');
     const bks = books.map((b) => { const s = bookState(b, F); const st = s.solved ? '解けた' : s.heard.length ? `途中（話 ${s.heard.length}／${b.witnesses.length}）` : 'まだ'; const th = b.scene?.image ? `<img class="sh-thumb${s.solved ? ' done' : ''}" src="${esc(b.scene.image)}" alt="" loading="lazy">` : ''; /* 本の場面の絵を小さく（2026-11-30 自動改善：4冊とも美術室の絵になった） */
       return `<li><button type="button" data-book="${esc(b.id)}"${th ? ' class="sh-has"' : ''}>${th}<span class="sh-txt"><b><i class="sh-no">${++no}</i>${esc(b.title)}</b><small>ミステリーページ${stChip(st, s.solved ? 'done' : s.heard.length ? 'mid' : 'new')}</small></span></button></li>`; }).join('');

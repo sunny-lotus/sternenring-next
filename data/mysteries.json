@@ -5,6 +5,8 @@
   "cases": [
     {
       "id": "lantern",
+      "shelf": false,
+      "shelfNote": "2026-12-05 サニー「１はなしで、１を今回の第１章の謎解きにして何度もできるように」：本棚・手記から外した（データと試しの店は残す）",
       "title": "返し忘れた灯り",
       "status": "provisional",
       "map": "test-mystery",

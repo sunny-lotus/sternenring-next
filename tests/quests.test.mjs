@@ -20,10 +20,10 @@ test('メイン：はじめは最初の目当て、旗が進むと次の目当�
 
 test('サブ：短編と本の謎が並び、解けた本は「すんだ」', () => {
   const subs = questList({ 'book.observe.solved': true, 'book.observe.heard.w1': true }, Q, M.cases, B.books).filter((q) => q.kind === 'sub');
-  assert.equal(subs.length, M.cases.filter((c) => !c.story).length + B.books.length); /* 物語の中の推理（story: true）はサブにしない（2026-12-01） */
+  assert.equal(subs.length, M.cases.filter((c) => !c.story && c.shelf !== false).length + B.books.length); /* 本棚から外した短編（shelf: false）も出さない（2026-12-05） */ /* 物語の中の推理（story: true）はサブにしない（2026-12-01） */
   assert.equal(subs.find((q) => q.id === 'book:observe').state, 'done');
   assert.equal(subs.find((q) => q.id === 'book:sorting').state, 'todo');
-  assert.equal(subs.find((q) => q.id === 'case:lantern').state, 'todo');
+  assert.ok(!subs.some((q) => q.id === 'case:lantern')); /* 返し忘れた灯りは外した（2026-12-05 サニー「１はなしで」） */
 });
 
 test('メインの旗は、どれも地図のどこかで立てられる', () => {
@@ -54,7 +54,7 @@ test('手記：聞きこみの段（ルッツ・ヘルガ・盆の確かめ）�
 });
 
 test('手記：短編の札にも本棚と同じ絵（thumb か、調べた物の最初の絵。2026-12-03）', () => {
-  const c = M.cases.find((x) => x.id === 'lantern');
+  const c = { ...M.cases.find((x) => x.id === 'lantern'), shelf: undefined }; /* 本棚から外した短編でも、絵の決まりは同じ */
   const q = questList({}, Q, [c], []).find((x) => x.id === 'case:lantern');
   const want = c.thumb || Object.values(c.images || {})[0];
   assert.ok(want, '灯りの短編に絵がある');
