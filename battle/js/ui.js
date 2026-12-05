@@ -2197,7 +2197,7 @@
       return r;
     }
     var LION_POINT = { right: 'lion_point_right', left: 'lion_point_left', down: 'lion_point_down' };
-    try { Object.keys(LION_POINT).forEach(function (k) { new Image().src = '../assets/ui/guide/' + LION_POINT[k] + '.webp'; }); } catch (e) {}   // 先に読んでおく
+    try { Object.keys(LION_POINT).forEach(function (k) { new Image().src = '../assets/ui/guide/' + LION_POINT[k] + '.webp?v=3'; }); } catch (e) {}   // 先に読んでおく
     function unlock() { if (lock) lock.forEach(function (e) { e.disabled = false; }); lock = null; }
     function place(r) {
       var W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, x, y, side;
@@ -2206,7 +2206,7 @@
       else { x = r.right + 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'left'; if (x + bw > W - 8) { x = Math.max(8, (r.left + r.right) / 2 - bw / 2); y = r.top - bh - 14; side = 'down'; } }
       box.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, x))) + 'px'; box.style.top = Math.round(Math.max(8, Math.min(H - bh - 8, y))) + 'px';
       box.setAttribute('data-side', side);
-      var im = box.querySelector('img'), src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp'; if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);   // さす向きの絵（美術室 相棒_ライオン_案内_v01 指さし。2026-12-05）
+      var im = box.querySelector('img'), src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp?v=3'; if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);   // さす向きの絵（美術室 相棒_ライオン_案内_v01 指さし。2026-12-05）
     }
     function draw() {
       document.querySelectorAll('.tut-hl').forEach(function (e) { e.classList.remove('tut-hl'); });
