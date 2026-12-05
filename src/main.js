@@ -482,7 +482,7 @@ async function boot() {
   const placeRouteEdge = (/** @type {any} */ fv) => {
     const now = performance.now(); if (now - routeAt < 150) return; routeAt = now;
     const m = (fv.marks || []).find((/** @type {any} */ k) => k.main), busy = !m || !!field.state.message || intro.blocking || mode !== 'paper' || (fv.effect?.kind || '').startsWith('nook') || !!document.getElementById('battle-overlay') /* メニュー・戦い */ || getComputedStyle(actEl).visibility === 'hidden';
-    const s = busy ? null : renderers.paper?.screenAt?.(m.x, m.y, 1.6), e = s && edgePoint(s.x, s.y, window.innerWidth, window.innerHeight, 40);
+    const s = busy ? null : renderers.paper?.screenAt?.(m.x, m.y, 1.6), e = s && edgePoint(s.x, s.y, window.innerWidth, window.innerHeight, { t: 112, r: 40, b: 84, l: 40, see: 40 });
     routeEl.classList.toggle('on', !!e);
     if (e) { routeEl.style.left = e.x + 'px'; routeEl.style.top = e.y + 'px'; routeEl.style.setProperty('--deg', e.deg + 'deg'); const r = e.deg * Math.PI / 180; routeEl.style.setProperty('--qx', Math.round(-Math.cos(r) * 40) + 'px'); routeEl.style.setProperty('--qy', Math.round(-Math.sin(r) * 40) + 'px'); } /* 羽根ペンは矢印の内側（画面のまん中より）に（2026-12-05） */
   };

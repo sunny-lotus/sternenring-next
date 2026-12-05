@@ -48,9 +48,12 @@ export function exitTile(e, collision) {
  * @returns {{ x: number, y: number, deg: number } | null}
  */
 export function edgePoint(sx, sy, W, H, m) {
-  if (sx >= m && sx <= W - m && sy >= m && sy <= H - m) return null;
+  /* m：はしからの間。数なら四方同じ。{ t, r, b, l, see } なら矢印を置く所は別々（2026-12-05：上は地名・手帳、下は「調べる」に重ならないよう広く）。
+     見えているかどうかは see（なければ四方の小さいほう）で決める（目当てが上の方に見えている時まで矢印を出さない） */
+  const M = typeof m === 'number' ? { t: m, r: m, b: m, l: m } : m, v = M.see ?? Math.min(M.t, M.r, M.b, M.l);
+  if (sx >= v && sx <= W - v && sy >= v && sy <= H - v) return null;
   const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy;
   if (!dx && !dy) return null;
-  const k = Math.min(dx ? (W / 2 - m) / Math.abs(dx) : Infinity, dy ? (H / 2 - m) / Math.abs(dy) : Infinity);
+  const k = Math.min(dx ? (dx > 0 ? W - M.r - cx : cx - M.l) / Math.abs(dx) : Infinity, dy ? (dy > 0 ? H - M.b - cy : cy - M.t) / Math.abs(dy) : Infinity);
   return { x: cx + dx * k, y: cy + dy * k, deg: Math.atan2(dy, dx) * 180 / Math.PI };
 }

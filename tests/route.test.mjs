@@ -132,3 +132,15 @@ test('画面のはしの矢印に、メインの羽根ペンを添える（2026-
   assert.ok(h.includes('background: url(assets/ui/menu/quest_quill_main.webp)'));
   assert.ok(m.includes("routeEl.style.setProperty('--qx', Math.round(-Math.cos(r) * 40) + 'px')"));
 });
+
+test('はしの矢印は、上は地名・手帳、下は「調べる」に重ならない（2026-12-05）', () => {
+  const M = { t: 112, r: 40, b: 84, l: 40, see: 40 };
+  const up = edgePoint(400, -500, 800, 600, M);
+  assert.ok(up && Math.abs(up.y - 112) < 0.01 && up.deg < 0, '上に外れたら y=112');
+  const dn = edgePoint(400, 1500, 800, 600, M);
+  assert.ok(dn && Math.abs(dn.y - (600 - 84)) < 0.01, '下に外れたら y=516');
+  const lf = edgePoint(-300, 300, 800, 600, M);
+  assert.ok(lf && Math.abs(lf.x - 40) < 0.01);
+  assert.equal(edgePoint(400, 80, 800, 600, { ...M, see: 40 }), null, '上の方でも画面に見えていれば矢印は出さない');
+  assert.deepEqual(edgePoint(-300, 300, 800, 600, 40), edgePoint(-300, 300, 800, 600, { t: 40, r: 40, b: 40, l: 40 }), '数でも同じ');
+});
