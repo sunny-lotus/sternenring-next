@@ -2,7 +2,7 @@
 // 屋台の手伝い（物語用の画面）。決まりは src/core/stall-serve.js。
 // 2026-12-05 サニーの遊び方に作り直し：左の頁＝並んだ3人の注文（押すと、エルゼがその人へ渡す）、右の頁＝焼き台（豚と鳥が時間でたまる）・手元・タレ／塩・戻す。
 // 紙を巻く手順は無し。時間切れなし。最初の1人は見本（1人だけ並び、エルゼが案内し、次に押す所が光る）。
-// 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。本棚の焼き台ゲーム（kushiyaki）は別のまま。
+// 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。{ mini: 'kushiyaki-again' }（オットーの「手伝っていくか？」）も、ここを ask で開く（743-6）。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
 import { makeSizzle, grillPut } from './kushiyaki.js';
 import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS, stallRank, stallTier } from '../core/stall-serve.js';
@@ -19,13 +19,17 @@ export function createYatai({ onDone, sound, store }) {
   /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内を、書きかわるたびに読む */
   const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500, best = 0, newBest = false;
+  let asking = false, ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500, best = 0, newBest = false;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** 串の絵（肉＋味） @param {string} meat @param {string|null} fl */
   const stick = (meat, fl) => `<span class="yt-stick"><img src="${IMG}skewer_${meat}_just.webp" alt="">${fl ? `<img class="fl" src="${IMG}flavor_${fl}.webp" alt="">` : ''}</span>`;
 
   function draw() {
+    /* 743-6（2026-12-05）：オットーの「手伝っていくか？」（会話の kushiyaki-again）は、まず選ぶ頁。手伝う＝始める、また今度＝そのまま会話の次へ */
+    if (asking) { let b = 0; try { b = Number(store?.getItem(YATAI_BEST) || 0) || 0; } catch { b = 0; }
+      box.innerHTML = `<div class="yt-book"><section class="yt-page left" aria-hidden="true"></section><section class="yt-page right" aria-hidden="true"></section><div class="yt-ask" role="group" aria-label="屋台の手伝い"><small>ミニゲーム帳</small><h2>串焼き屋の屋台</h2><div class="yt-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>手伝っていくか？</p></div><p class="yt-rule">6人のお客さんに、注文どおりの串を渡す。早く渡すほど点が高い。</p>${b ? `<p class="yt-bestline">いちばんの記録 ${b}点 <em class="yt-rank r${stallTier(b)}">${esc(stallRank(b))}</em></p>` : ''}<div class="yt-askrow"><button type="button" class="yt-btn ready" data-y="start">手伝う</button><button type="button" class="yt-btn" data-y="later">また今度</button></div></div></div>`;
+      /** @type {HTMLElement|null} */ (box.querySelector('[data-y="start"]'))?.focus(); return; }
     { const t = S.msg || (ended ? '全部渡せた' : guide(S)); if (live.textContent !== t) live.textContent = t; }
     const g = guide(S), cue = cueOf(S), c = handCount(S);
     const cueC = (/** @type {string} */ k) => (cue === k ? ' cue' : '');
@@ -57,6 +61,7 @@ export function createYatai({ onDone, sound, store }) {
     </div>`;
   }
   function act(/** @type {string} */ k, /** @type {number} */ seat = -1) {
+    if (asking) { if (k === 'start') { asking = false; play('sfx.ui.select'); begin(); } else if (k === 'later') { asking = false; close(); } return; }
     if (ended) { if (k === 'close') close(); return; }
     shake = '';
     const who = seat >= 0 ? CUSTOMERS[S.seats[seat] % CUSTOMERS.length] : '';
@@ -97,6 +102,7 @@ export function createYatai({ onDone, sound, store }) {
   });
   window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 豚・2 鳥・3 タレ・4 塩・5 戻す、7・8・9 で上から1・2・3人目に渡す、←→で手元の串を選ぶ */
     if (box.hidden) return; e.stopPropagation();
+    if (asking) { if (e.key === 'Escape') { e.preventDefault(); act('later'); } return; } /* 選ぶ頁では数字キーを使わない（Enter・Space はボタンが受ける） */
     const m = /** @type {Record<string, string>} */ ({ 1: 'pork', 2: 'chicken', 3: 'sauce', 4: 'salt', 5: 'back' })[e.key];
     if (m) { e.preventDefault(); act(m); return; }
     const sIdx = ({ 7: 0, 8: 1, 9: 2 })[/** @type {'7'|'8'|'9'} */ (e.key)];
@@ -104,7 +110,9 @@ export function createYatai({ onDone, sound, store }) {
     if ((e.key === 'Enter' || e.key === ' ') && ended) { e.preventDefault(); close(); return; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (e.key === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
-  function open() { try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
+  /** @param {{ ask?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） */
+  function open(opt = {}) { asking = !!opt.ask; try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
+  function begin() { S = newStall(); ended = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
   function close() { stop(); box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };
 }
