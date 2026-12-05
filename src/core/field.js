@@ -49,7 +49,9 @@ export function createField(data) {
   // 町の人（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：マップの npcs。立っているマスは通れない。向かいあって調べると話す（pages は出来事と同じ形）
   /** @param {number} x @param {number} y */
   // hideWhen：その旗がそろうと、その町の人はいなくなる（2026-11-25 ノルン導入の試作：事件のあと店の手伝いがいない）
-  const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!data.record?.flags?.[k] === v));
+  // showWhen：その旗がそろっているあいだだけ、その人がいる（2026-12-06 第1章 v07 CH1-04E：奥の空き地の男とエルゼは、見つける前だけ立つ）
+  const flagsShow = (/** @type {any} */ n, /** @type {any} */ f) => (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!f?.[k] === v)) && (!n.showWhen || Object.entries(n.showWhen.flags || {}).every(([k, v]) => !!f?.[k] === v));
+  const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && flagsShow(n, data.record?.flags);
   // 歩いている人・座っている人（2026-11-26 サニー「あるいている、座っている人にもぶつかり判定、話もできるように」）：
   // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、座っている人（stage.npcs の pose: sit）は座っているマスを通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
   const walkerNear = (/** @type {number} */ x, /** @type {number} */ y) => walkersNow().find((w) => w.pages && Math.abs(w.x - x) < 0.75 && Math.abs(w.y - y) < 0.75) || null;
@@ -400,7 +402,7 @@ export function createField(data) {
     const partyOk = (/** @type {any} */ x) => !x.party || x.party.every((/** @type {string} */ id) => state.actors.some((a) => a.id === id));
     const out = [], lock = storyLockNow();
     for (const [mapId, m] of Object.entries(data.maps)) {
-      for (const e of [...(m.events || []), ...(m.npcs || []).filter((/** @type {any} */ n) => !n.scene && (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!rec.flags?.[k] === v)))]) {
+      for (const e of [...(m.events || []), ...(m.npcs || []).filter((/** @type {any} */ n) => !n.scene && flagsShow(n, rec.flags))]) {
         if (!e.pages) continue; const pg = pickPage(rec, e.pages.filter((/** @type {any} */ g) => !g.scene && partyOk(g)));
         if (pg?.mark && (!lock || isStory(lock.L, e.id, pg))) out.push({ map: mapId, main: pg.main ?? String(pg.dialogue || '').startsWith('story.'), /* main：言葉の無いしるし（宿の入口など）もメインの金の羽根ペンに（2026-12-06） */ x: e.x, y: e.y, id: e.id }); /* id：その人（手記で、立ち絵のある相手なら顔を出す。2026-12-04） */ /* x・y：その人・物のマス（地図の大きい絵に、羽根ペンの場所を出す。2026-11-30） */
       }

@@ -422,5 +422,15 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   }
 }
 
+
+// ---- 779-5　奥の空き地（CH1-04E）：深い森に入ってから男を退けるまで、エルゼと男が空き地の口から見える所に立つ（吹き出しのあいだも見えるように won まで） ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-bn1.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8')), before = JSON.stringify(M.npcs), SW = { flags: { 'story.erde.deep': true, 'story.erde.won': false } };
+  const el = M.npcs.find((n) => n.id === 'story-helper');
+  if (el) Object.assign(el, { x: 19, y: 4, dir: 'right', showWhen: SW });
+  if (!M.npcs.some((n) => n.id === 'story-man')) M.npcs.push({ id: 'story-man', sprite: 'mob03', tone: '#3e3430', x: 20, y: 4, dir: 'left', status: 'provisional', turn: false, showWhen: SW, note: 'エルゼの腕をつかむ男（強盗。名前なし。第1章 v07 CH1-04E・05A。絵は仮）' });
+  Object.assign(M.npcs.find((n) => n.id === 'story-man'), { x: 20, y: 4, dir: 'left', showWhen: SW });
+  if (JSON.stringify(M.npcs) !== before) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+}
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

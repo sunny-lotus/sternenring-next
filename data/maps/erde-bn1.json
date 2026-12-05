@@ -297,9 +297,9 @@
       "id": "story-helper",
       "sprite": "mob04",
       "tone": "#5a6a4a",
-      "x": 21,
+      "x": 19,
       "y": 4,
-      "dir": "left",
+      "dir": "right",
       "status": "provisional",
       "turn": false,
       "hideWhen": {
@@ -307,7 +307,30 @@
           "story.norn.ended": true
         }
       },
-      "note": "エルゼ（1章ブックヌックの奥の空き地）"
+      "note": "エルゼ（1章ブックヌックの奥の空き地）",
+      "showWhen": {
+        "flags": {
+          "story.erde.deep": true,
+          "story.erde.won": false
+        }
+      }
+    },
+    {
+      "id": "story-man",
+      "sprite": "mob03",
+      "tone": "#3e3430",
+      "x": 20,
+      "y": 4,
+      "dir": "left",
+      "status": "provisional",
+      "turn": false,
+      "showWhen": {
+        "flags": {
+          "story.erde.deep": true,
+          "story.erde.won": false
+        }
+      },
+      "note": "エルゼを連れた男（強盗。名前なし。第1章 v07 CH1-04E・05A。見つける前だけ立つ。絵は仮）"
     }
   ],
   "collision": [
