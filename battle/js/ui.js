@@ -1771,7 +1771,7 @@
         if (allDown) hold = Math.max(hold, 900);   // とどめの一撃はゆっくり見せる
       }
     }
-    if (f.heal) popup(el, '+' + f.heal, 'heal');
+    if (f.heal) { popup(el, '+' + f.heal, 'heal'); if (!f.revive && F.healGlow) F.healGlow(el); }
     if (f.kheal) popup(el, 'ブレイクゲージ+' + f.kheal, 'heal');
     if (f.mheal) popup(el, 'MP+' + f.mheal, 'mp');
     if (f.maxCut) popup(el, '最大HP-' + f.maxCut, 'kd');

@@ -97,6 +97,18 @@ window.SR = window.SR || {};
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, ms || 1200);
     return d;
   }
+  // 美術室の連番の絵（戦い_エフェクト_v01・2026-12-05）：同じ中心の4枚を、決めた時間で切りかえる。img/fx/〈名〉_01〜04.webp
+  var SEQ = { break: { f: 'break_0', ms: [70, 80, 110, 140] }, heal: { f: 'heal_0', ms: [110, 130, 130, 150] } };
+  function seq(name, x, y, size) {
+    var s = SEQ[name]; if (!s) return null;
+    var tot = s.ms.reduce(function (a, b) { return a + b; }, 0) + 120;
+    var d = add('fxseq ' + name, '<img src="img/fx/' + s.f + '1.webp" alt="">', tot, x, y, { '--sz': size + 'px' });
+    var img = d.firstChild, t = 0;
+    s.ms.forEach(function (ms, i) { if (i) setTimeout(function () { img.src = 'img/fx/' + s.f + (i + 1) + '.webp'; }, t); t += ms; });
+    return d;
+  }
+  // 先に読んでおく（はじめの1回で絵が遅れて出ないように）
+  try { Object.keys(SEQ).forEach(function (k) { for (var i = 1; i <= 4; i++) { var im = new Image(); im.src = 'img/fx/' + SEQ[k].f + i + '.webp'; } }); } catch (e) {}
   // ユニットの中心（#field の中での位置）
   function at(el) {
     var f = field().getBoundingClientRect();
@@ -178,11 +190,13 @@ window.SR = window.SR || {};
       }
     },
     // ブレイク（2026-11-22 サニー：もっとかっこよく）：まわりが沈み、衝撃の輪・ひび・ガラスの破片。BREAK の文字が中央から開く
+    healGlow: function (el) { var p = at(el); seq('heal', p.x, p.y - 10, 170); },   // 回復：美術室の光がふわっと上がる連番（2026-12-05）
     breakHit: function (el, hero) {
       var p = at(el);
       if (hero) { add('fxflash red', '', 400); add('fxword red sm', 'BREAK', 1150, clampX(p.x, p.w, 70), p.y); quake(2); return; }
       SR.fx.shatter(p.x, p.y);   // 画面が割れる
       add('fxbk-dim', '', 1300);
+      seq('break', p.x, p.y, Math.max(220, Math.min(380, p.w * .42)));   // 美術室の青いガラスが割れて開く連番（2026-12-05）
       // 2026-11-24 サニー「ブレイクの前のチープなエフェクト部分は消して欲しい」：敵のまわりの光の玉・輪・白いひびの線・小さな破片は消した（画面が割れる演出と BREAK の文字は残す）
       add('fxbk-title', '<i class="ln"></i><b data-t="BREAK">BREAK</b><i class="ln"></i><small>守りが崩れた　順番が下がる</small>', 1500, p.w / 2, Math.max(70, Math.min(p.h * .42, p.y - 20)));
       try { if (SR.stage3d && SR.stage3d.hit && el && el.id) SR.stage3d.hit(el.id.replace(/^u-/, ''), 3, '#9fe0ff'); } catch (e) {}
