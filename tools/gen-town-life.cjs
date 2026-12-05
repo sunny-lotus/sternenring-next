@@ -28,7 +28,7 @@ const street = {
     { id: 'life-st-woman', sprite: 'mob02', tone: '#6a5a7a', x: 22, y: 13, dir: 'up', pages: talk('st-woman',
       [W('婦人', 'この花、今日はやけに色がいいの。'), W('婦人', '窓辺に飾ると、部屋が明るくなるのよ。一輪だけでもね。')],
       [W('婦人', 'かごがいっぱい。もう少し買ったら、持って帰れなくなるわ。')]) },
-    { id: 'life-st-child', sprite: 'mob03', tone: '#5a7a4a', x: 20, y: 10, dir: 'up', pages: talk('st-child',
+    { id: 'life-st-child', sprite: 'mob03', tone: '#5a7a4a', x: 24, y: 10, dir: 'left' /* 2026-12-06 はじめの場所（20,6）のカメラのすぐ前で半透明の大きな影になっていたので、右へずらした */, pages: talk('st-child',
       [W('子ども', 'ねえ、知ってる？　この通りの石だたみ、ぜんぶ数えた人はいないんだって。'), W('子ども', 'ぼく、きのう三百まで数えて、わかんなくなった。')],
       [W('子ども', '三百一、三百二……あれ、どこまで数えたっけ。')]) },
     { id: 'life-st-waiter', sprite: 'mob04', tone: '#8a7a5a', x: 11, y: 5, dir: 'down', pages: talk('st-waiter',

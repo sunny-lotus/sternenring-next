@@ -1525,9 +1525,9 @@
       "id": "life-st-child",
       "sprite": "mob03",
       "tone": "#5a7a4a",
-      "x": 20,
+      "x": 24,
       "y": 10,
-      "dir": "up",
+      "dir": "left",
       "pages": [
         {
           "when": {
