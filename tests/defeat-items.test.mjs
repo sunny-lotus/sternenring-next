@@ -49,5 +49,11 @@ test('ステータスの HP は、引きつぎ中なら「いま / 最大」（�
 
 test('ステータスの MP も、引きつぎ中なら「いま / 最大」', () => {
   assert.ok(ui.includes("<dt class=\"m\">MP</dt><dd>' + mpNow(u) + '</dd>"));
-  assert.ok(ui.includes('var mpNow = function (u)'));
+  assert.ok(ui.includes('mp: function (u) { var x = carried && carried[u.id];'));
+});
+
+test('メニューの最初の頁も、HP・MP は「いま / 最大」（2026-12-05：ステータスと同じ数に）', () => {
+  assert.ok(ui.includes(`'<div class="rps"><span class="hp">HP <b>' + N.hp(u) + '</b></span>`));
+  assert.ok(ui.includes(`<span class="m">MP <b>' + N.mp(u) + '</b></span>`));
+  assert.ok(ui.includes('var N = nowStats(), mem = SR.fieldCtx && SR.fieldCtx.members;'));
 });

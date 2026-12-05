@@ -604,18 +604,28 @@
     var i = SR.level.info(id);
     return '<span class="lvb"><i style="width:' + (i.next ? Math.round(i.cur / i.next * 100) : 100) + '%"></i></span><small>' + (i.next ? '次のLvまで ' + (i.next - i.cur) : 'Lv最大') + '</small>';
   }
+  /* いまのHP・MP（2026-12-01）：ふつうの戦いは HP・MP を引きつぐ。引きつぎ中は「いま / 最大」、倒れていれば 0。
+     保存から読み直す（先に読んでおいたメニューでは、SR.party が戦う前のままだった）。
+     2026-12-05 自動改善：メニューの最初の頁も同じ数にした（ステータスは 381 / 500 なのに、メニューは「HP 500」で、けがが見えなかった） */
+  function nowStats() {
+    var carried = null; try { carried = JSON.parse(SRS.getItem('sr-battle-party-v1')); } catch (e) { carried = SR.party && SR.party.carry(); }
+    return {
+      mp: function (u) { var x = carried && carried[u.id]; return x && x.mp != null ? Math.max(0, Math.min(Math.round(u.maxMp), Math.round(x.mp))) + ' / ' + Math.round(u.maxMp) : String(Math.round(u.maxMp)); },
+      hp: function (u) { var x = carried && carried[u.id]; return x ? (x.down ? 0 : Math.round(x.hp * u.maxHp)) + ' / ' + Math.round(u.maxHp) : String(Math.round(u.maxHp)); }
+    };
+  }
   // メニュー：左に仲間、右にコマンド
   function drawMenu() {
     var box = $('menuParty'); if (!box) return;
     var P; try { P = partyNow(); } catch (e) { box.innerHTML = ''; return; }
-    var mem = SR.fieldCtx && SR.fieldCtx.members; /* フィールドから ?members=NV で開いたら、まだ仲間でない人は出さない（2026-12-01 第1章は二人だけ。戦いの engine.js と同じ決め方） */
+    var N = nowStats(), mem = SR.fieldCtx && SR.fieldCtx.members; /* フィールドから ?members=NV で開いたら、まだ仲間でない人は出さない（2026-12-01 第1章は二人だけ。戦いの engine.js と同じ決め方） */
     box.innerHTML = P.list.filter(function (u) { return !mem || !mem.length || u.id === 'N' || mem.indexOf(u.id) >= 0; }).map(function (u) {
       var front = u.pos < 3;
       return '<div class="rpm' + (front ? '' : ' res') + '"' + (FIELD ? ' data-nav data-member="' + u.id + '" role="button" tabindex="0" aria-label="' + u.name + 'のステータス"' : '') + '><div class="rpf"><img src="img/' + SR.img[u.id] + '_face.jpg?v=6" alt=""></div>' +
         '<div class="rpn"><b>' + u.name + '</b><span>' + SR.uniqueName(u.id) + (front ? '' : '・控え') + '</span></div>' +
         '<div class="rpl"><em>Lv</em><b>' + (u.lv || 1) + '</b></div>' +
         '<div class="rpx">' + lvBar(u.id) + '</div>' +
-        '<div class="rps"><span class="hp">HP <b>' + Math.round(u.maxHp) + '</b></span><span class="k">ブレイクゲージ <b>' + Math.round(u.maxK) + '</b></span><span class="m">MP <b>' + Math.round(u.maxMp) + '</b></span></div></div>';
+        '<div class="rps"><span class="hp">HP <b>' + N.hp(u) + '</b></span><span class="k">ブレイクゲージ <b>' + Math.round(u.maxK) + '</b></span><span class="m">MP <b>' + N.mp(u) + '</b></span></div></div>';
     }).join('');
     var G = SR.growth, info = $('menuInfo');
     var hereT = ''; if (FIELD) try { hereT = (parent.document.getElementById('map-title') || {}).textContent || ''; } catch (e) { hereT = ''; } /* メニューにも、いまいる所（フィールドの左上の地名と同じ。2026-12-04 自動改善） */
@@ -624,10 +634,7 @@
   }
   // ステータス：今の育ち・装備で戦いを始めたときの数字を見せる
   function drawStatus() {
-    /* いまのHP（2026-12-01）：ふつうの戦いは HP を引きつぐのに、ここは最大HPだけで、減っているのが見えなかった。引きつぎ中は「いま / 最大」、倒れていれば 0 */
-    var carried = null; try { carried = JSON.parse(SRS.getItem('sr-battle-party-v1')); } catch (e) { carried = SR.party && SR.party.carry(); }   /* 保存から読み直す（先に読んでおいたメニューでは、SR.party が戦う前のままだった） */
-    var mpNow = function (u) { var x = carried && carried[u.id]; return x && x.mp != null ? Math.max(0, Math.min(Math.round(u.maxMp), Math.round(x.mp))) + ' / ' + Math.round(u.maxMp) : String(Math.round(u.maxMp)); };   /* MP も引きつぐので、いまの値を（2026-12-01） */
-    var hpNow = function (u) { var x = carried && carried[u.id]; return x ? (x.down ? 0 : Math.round(x.hp * u.maxHp)) + ' / ' + Math.round(u.maxHp) : String(Math.round(u.maxHp)); };
+    var N = nowStats(), mpNow = N.mp, hpNow = N.hp;
     var box = $('statusBox'); if (!box) return;
     var key = Object.keys(SR.encounters).find(function (k) { return !SR.encounters[k].random; });
     var T; try { T = new SR.Battle({ kit: pick.kit, encounter: key, tune: pick.tune, seed: 1 }); } catch (e) { box.innerHTML = '<div class="small">読み込めなかった</div>'; return; }
