@@ -206,7 +206,9 @@
         "tree-small": "../town/norn/tree_small.webp",
         "well": "../town/norn/well.webp",
         "tree-broad": "tree_broad.webp",
-        "wildflowers": "garden_wildflowers_patch.webp"
+        "wildflowers": "garden_wildflowers_patch.webp",
+        "town-wall": "../town/norn/town_wall.webp",
+        "gate-tower": "../town/norn/gate_tower.webp"
       }
     },
     "paths": [

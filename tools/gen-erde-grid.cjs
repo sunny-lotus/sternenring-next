@@ -61,7 +61,9 @@ const KR_GATES = { kardia: { asset: 'placeholder:kardia-great-gate', x: 9, y: 1,
 // 草原の奥はノルンの壁と町並み（サニー「平原の背景はノルンの壁と街並みにしたい」12/6）：南の通りと同じ背景の絵
 const NORN_BACK = read('norn-south-street').stage.layers.find((l) => l.band === 'backdrop').items[0];
 // 草原の絵：森の板（やぶ・岩・野の花・広葉の木）に、地面は町の芝生（土の小道はそのまま森の小道の絵）
-const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp' } };
+const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp', 'town-wall': '../town/norn/town_wall.webp', 'gate-tower': '../town/norn/gate_tower.webp' } };
+// 草原の北の段（ノルンのすぐ南）：奥にノルンの城壁を立てる。南門のある段（北に出入口）は、門のところをあけて門の塔を2本（サニー「平原の背景はノルンの壁と街並みにしたい」12/6。遠景の絵だけでは壁が小さかった）
+const nornWall = (id, C) => { if (!/^meadow-[wce]$/.test(id)) return []; const seg = (x0, x1) => ({ asset: 'placeholder:town-wall', x: x0, y: 0.5, w: x1 - x0, h: 1, standH: 4.2, nornWall: true }); return C.links.n ? [seg(0, MX - 1), seg(MX + 4, W)] : [seg(0, W)]; };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
 const DOOR = { n: [MX, 0, 'up', 'dive'], s: [MX, H - 1, 'down', 'emerge'], w: [0, MY, 'left', 'page'], e: [W - 1, MY, 'right', 'page'] };
 const ARRIVE = { n: { x: MX + 1, y: 1, dir: 'down' }, s: { x: MX + 1, y: H - 2, dir: 'up' }, w: { x: 1, y: MY + 1, dir: 'right' }, e: { x: W - 2, y: MY + 1, dir: 'left' } };
@@ -122,6 +124,7 @@ function build(id, C) {
   const near = (x, y) => Math.min(...roads.map((r) => Math.hypot(Math.max(r.x - x, 0, x - (r.x + r.w - 1)), Math.max(r.y - y, 0, y - (r.y + r.h - 1)))), 99);
   const cells = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (g[y][x] === '.' && !onRoad(x, y) && !nearT(x, y) && !trail.has(x + ',' + y)) cells.push({ x, y, k: near(x, y) * (0.6 + R()) });
   cells.sort((a, b) => a.k - b.k);
+  if (C.look === 'meadow' && /^meadow-[wce]$/.test(id) && C.links.n) back.push({ asset: 'placeholder:gate-tower', x: MX - 2, y: 0, w: 2, h: 1, standH: 8, zOffset: 0.05 }, { asset: 'placeholder:gate-tower', x: MX + 3, y: 0, w: 2, h: 1, standH: 8, zOffset: 0.05 }); // 南門の門の塔
   if (C.look === 'meadow') { // 草原：ひらけた草地。はしだけに広葉の木（ここから先は出られない、のしるし）、中はぽつぽつ やぶ・岩・野の花
     const edge = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
@@ -163,7 +166,7 @@ function build(id, C) {
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }, ...(C.northGate ? [] : [farWall(id, W)])] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'book-nook': 'booknook_placeholder.webp' } } : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...(C.look === 'meadow' ? NORN_BACK : FOREST_BACK), w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: C.look === 'kingsroad' ? { camera: CAM, floor: 'cobble', townArt: KR_ART, paved: roads.map(({ x, y, w, h }) => ({ x, y, w, h })), orbs: KR_ORBS, layers: [{ band: 'backdrop', items: [{ ...KR_BACK, w: W }, ...(C.northGate ? [] : [farWall(id, W)])] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] } : { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : C.gate ? { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'book-nook': 'booknook_placeholder.webp' } } : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...(C.look === 'meadow' ? NORN_BACK : FOREST_BACK), w: W }, ...(C.look === 'meadow' ? nornWall(id, C) : [])] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     ...(C.look === 'kingsroad' ? {} : { randomEncounters: FOREST_RE }), // 王道は敵が出ない（今の王道と同じ）
   });
 }
