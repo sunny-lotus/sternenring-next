@@ -200,11 +200,6 @@
   #backlog .bl-list b.party { color: #3a5f8a; } /* 仲間（ナハトたち）の名前は藍色。会話の窓の水色と同じ考え（2026-12-04） */ #backlog .bl-list li.bl-cont > b { display: none; } #backlog .bl-list li.bl-cont { padding-top: 0; } #backlog .bl-list li:has(+ li.bl-cont) { border-bottom-color: transparent; padding-bottom: 2px; } /* 同じ人が続けて話した行は名前を出さず、間の点線も消して一まとまりに（2026-12-04 自動改善） */
   #msg .note.quest img { width: 1.35em; height: 1.35em; vertical-align: -0.3em; margin-right: 4px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
   #msg .note.item img { width: 2em; height: 2em; vertical-align: -0.6em; margin-right: 6px; filter: drop-shadow(0 0 3px rgba(255,240,200,.6)); } /* 手に入れた持ち物の絵：暗い窓の上で沈まないよう大きめに、ふちに淡い光（2026-12-03） */
-  .region-card { position: fixed; left: 50%; top: 34%; z-index: 55; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px; pointer-events: none; animation: region-card 3.4s ease-in-out forwards; }
-  .region-card b { font: 700 clamp(22px, 4.2vw, 38px) "Shippori Mincho B1", serif; letter-spacing: .32em; color: #fff3c8; text-shadow: 0 0 10px rgba(0,0,0,.85), 0 2px 3px rgba(0,0,0,.9); white-space: nowrap; }
-  .region-card i { display: block; width: clamp(30px, 8vw, 90px); height: 1px; background: linear-gradient(90deg, transparent, #e8c372, transparent); }
-  @keyframes region-card { 0% { opacity: 0; letter-spacing: .12em; } 18% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .region-card { animation-duration: 2.4s; } } body.calm .region-card { animation-duration: 2.4s; } /* 設定「メニューの動き：少なく」でも同じ（2026-12-05） */
   /* スマホはボタンを出さない（2026-11-26 夜 サニー「UIを基本なしにしたい、動かしている間は何もなし」）：1回タップ＝調べる、2回タップ＝メニュー、左半分のドラッグ＝歩く。?ui=1 で出す */
   body.touch-ui #act-btn, body.touch-ui #menu-btn, body.touch-ui #hud, body.touch-ui #pad, body.touch-ui #topright > :not(#dev-toggle) { display: none !important; }
   /* めくる紙（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：右のはしを軸に、指の動きにあわせて紙が左へ回って画面をおおう。--p＝めくれた量 0〜1 */
