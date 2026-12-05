@@ -2200,7 +2200,7 @@
       { who: 'V', wait: hp70, text: '{{HP}}が減ったね。\nヴォルトの魔法 [[' + nm('小回復') + ']] で回復しよう。', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
     if (kind === 'boss-short') S = S.slice(1);   // 戦い直し（2回目から）は短く：魔法の札の説明は省き、HP が減ったときの回復の一言だけ（2026-12-06 キュー763）
-    var i = 0, box = null, dim = null, lock = null, follow = 0;
+    var i = 0, box = null, dim = null, lock = null, follow = 0, tap = null;
     function cur() { return S[i]; }
     function show() { return st.mode === 'menu' || st.mode === 'list' || st.mode === 'target'; }
     /* 2026-12-05 サニー「チュートリアルはその選択以外できないように」「注目してほしいところ以外を暗くして、その隣にライオンが指さして説明」：
@@ -2233,9 +2233,11 @@
         box = document.createElement('div'); box.id = 'tutBox';
         box.innerHTML = '<img src="../assets/ui/guide/lion_full.webp" alt=""><div class="tw"><p></p><div class="tf"><span class="pips" aria-hidden="true"></span><button type="button" class="btn" data-nav data-act="tutOk">わかった</button></div></div><i class="ar" aria-hidden="true"></i>';
         dim = document.createElement('div'); dim.id = 'tutDim';
-        $('battle').appendChild(dim); $('battle').appendChild(box);
+        /* やってみせる手（2026-12-06 自動改善。キュー763）：押してほしい札の上で、押すしぐさの光の輪が広がる（スマホのゲームの案内でよくある「ここをタップ」の波紋） */
+        tap = document.createElement('div'); tap.id = 'tutTap'; tap.setAttribute('aria-hidden', 'true'); tap.innerHTML = '<i></i><i></i><b></b>';
+        $('battle').appendChild(dim); $('battle').appendChild(box); $('battle').appendChild(tap);
       }
-      box.classList.toggle('on', !!vis); dim.classList.remove('on');
+      box.classList.toggle('on', !!vis); dim.classList.remove('on'); tap.classList.remove('on');
       if (!vis) return;
       box.querySelector('p').innerHTML = fmt(hint ? s.hint : s.text);
       box.classList.toggle('tap', !!s.tap && !hint);
@@ -2264,6 +2266,9 @@
         else dim.classList.add('all');
       }
       place(pick ? null : r);
+      /* 押す札（.sk が出ていれば技の札、なければ吹き出し）の上に、押すしぐさの輪。説明だけの段（tap）と狙いを選ぶ場面では出さない */
+      var s = cur(), t = !pick && s && s.hl && !s.tap ? (els.filter(function (e) { return e.classList.contains('sk'); })[0] || els[0]) : null, b = t && t.getBoundingClientRect();
+      if (b && b.width && b.top < innerHeight && b.bottom > 0) { tap.style.left = Math.round(b.left + b.width * (b.width > 90 ? 0.8 : 0.5)) + 'px'; /* 横長の札は右寄りに（まん中だと札の字に輪がかかる） */ tap.style.top = Math.round(b.top + b.height / 2) + 'px'; tap.classList.add('on'); } else tap.classList.remove('on');
     }
     function next() { i++; draw(); }
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap) next(); } }, true);
