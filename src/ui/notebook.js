@@ -92,12 +92,11 @@ export function createNotebook({ cases, record, field, onChange }) {
       else if (e.key === 'Backspace' && mode === 'ask') click('[data-nb="read"]');
       return;
     } // 開いているあいだ、キーはゲームに渡さない
-    if ((e.key === 'n' || e.key === 'N') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !btn.hidden) { e.preventDefault(); e.stopPropagation(); open(); }
   }, true);
-  /** 毎コマ：調べている途中の事件があるときだけ「手帳」を出す。結末を読み終えたら、結びの選択を開く */
+  /** 毎コマ：結末を読み終えたら、結びの選択を開く */
   function sync() {
     const free = box.hidden && !field.state.message && !document.body.classList.contains('intro'); // 表紙・始まりの演出のあいだは開かない（2026-11-30：結末の途中で閉じて読み直すと、表紙の上に結びの選択が出ていた）
-    const show = free && activeCases(cases, record.flags).length > 0; if (btn.hidden === show) btn.hidden = !show;
+    /* 左上の「手帳」ボタンは出さない（2026-12-05 サニー「左上の手帳のやつも古いやつだよね」：推理はミステリーページへ移った。手帳は物語の流れから開く時だけ） */
     if (free && pendingLast(cases, record.flags).length) open();
   }
   return { sync, open, close, isOpen: () => !box.hidden };

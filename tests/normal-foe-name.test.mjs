@@ -5,6 +5,6 @@ import { readFile } from 'node:fs/promises';
 
 test('通常戦の名前は魔獣', async () => {
   const eng = await readFile(new URL('../battle/js/engine.js', import.meta.url), 'utf8');
-  assert.ok(eng.includes("name: '魔獣' + 'ABC'[i]"));
+  assert.ok(eng.includes("name: '魔獣' + (enc.count === 1 ? '' : 'ABC'[i])")); // 1体だけの時は A を付けない（2026-12-05）
   assert.ok(!eng.includes("name: '敵' + 'ABC'[i]"));
 });

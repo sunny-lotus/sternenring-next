@@ -708,6 +708,9 @@ function pageCanvasNew(map) { // 羊皮紙のページ（見開きの大きさ�
   return canvas(PW, PH, (g) => {
     const R = rnd(3); g.fillStyle = '#e9dcbc'; g.fillRect(0, 0, PW, PH); if (BOOK_IMG.paper_page) fillTiled(g, BOOK_IMG.paper_page, PW, PH, 0.75); // 届いた紙の絵（2026-11-24 美術・演出室）
     g.drawImage(mc, ox, oy);
+    if (map.kind === 'exterior' && map.stage?.floor === 'soil') { // 森の奥のふち：木の根もとから奥へ、地面をだんだん暗く（奥の光が木の影の届かない帯を明るく照らし、木が浮いて見えた。2026-12-05 サニー「浮いているように見える」）
+      const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(12,9,7,1)'); dk.addColorStop(0.3, 'rgba(12,9,7,.8)'); dk.addColorStop(0.6, 'rgba(14,10,8,.35)'); dk.addColorStop(1, 'rgba(14,10,8,0)'); g.fillStyle = dk; g.fillRect(ox, oy, mc.width, 4 * T);
+    }
     const W = PW, H = PH;
     for (const side of [0, 1]) { // ページごとの、ふちの焼けと飾り線
       const x0 = side * W / 2, gr = g.createRadialGradient(x0 + W / 4, H / 2, 40, x0 + W / 4, H / 2, W * 0.4); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(90,60,20,.26)');

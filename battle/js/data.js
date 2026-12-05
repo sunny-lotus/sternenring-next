@@ -494,6 +494,8 @@ SR.encounters = {
 (function () {
   var E = SR.encounters;
   E.ch1normal = Object.assign({}, E.normal, { noBoost: true, note: '第1章のチュートリアル用。通常戦の敵の攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', config: Object.assign({}, E.normal.config, { atk: 0.35 }) });
+  // 森のはじめての戦い（案内つき）は魔獣1体（2026-12-05 サニー「一番最初の戦闘は１体にしよう！！」）
+  E.ch1first = Object.assign({}, E.ch1normal, { count: 1, name: '魔獣', fname: '魔獣', note: '第1章のはじめての戦い（戦いの案内つき）。通常戦の魔獣Aを1体だけ' });
   E.ch1swarm = Object.assign({}, E.swarm, { noBoost: true, note: '第1章のチュートリアル用。子獣の群れの攻撃を 0.35 倍に（回復なしで6連戦 200回とも勝ちぬけ、残りHP 平均40%）', party: E.swarm.party.slice(), config: Object.assign({}, E.swarm.config, { atk: 0.35 }) });
   E.ch1man.noBoost = true;   // 第1章は崩す攻撃とブレイクだけ（2026-12-05 サニー）：ブーストを出さない
   E.ch1man.config = Object.assign({}, E.ch1man.config, { atk: 0.85 });   // ブーストなしでも自動で 200回に197回勝ち・残りHP 58%（ブーストありの時とおなじくらい）

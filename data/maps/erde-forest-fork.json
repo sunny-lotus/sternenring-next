@@ -215,7 +215,7 @@
           },
           "fight": {
             "id": "erde-tutorial",
-            "battle": "ch1normal",
+            "battle": "ch1first",
             "win": {
               "story.erde.fought": true
             }
@@ -232,7 +232,7 @@
           "dialogue": "story.erde.2b",
           "fight": {
             "id": "erde-tutorial",
-            "battle": "ch1normal",
+            "battle": "ch1first",
             "win": {
               "story.erde.fought": true
             }

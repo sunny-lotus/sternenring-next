@@ -89,7 +89,7 @@ async function boot() {
     return next ? '手記：' + stepGoal(next, flags) : null;
   };
   /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }, steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); return next ? '手記：' + stepGoal(next, flags) : null; };
-  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '手帳がひらいた。前提を手帳に書きこんだ（左上の「手帳」・N キー）'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
+  const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '前提を手帳に書きこんだ'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
   mysteryCases = (await mysteriesP).cases || [];
@@ -154,7 +154,7 @@ async function boot() {
   /** @type {any} */ (window).SR_JOURNAL = () => {
     const F = record.flags, at = journalAt; journalAt = '';
     const fights = Object.keys(F).filter((k) => k.startsWith('fought.') && F[k]).map((k) => k.slice(7));
-    if (F['story.erde.fought'] && !fights.includes('ch1normal')) fights.push('ch1normal'); /* この記録を始める前に勝った物語の戦い */
+    if (F['story.erde.fought'] && !fights.includes('ch1first')) fights.push('ch1first'); /* この記録を始める前に勝った物語の戦い */
     if (F['story.erde.won'] && !fights.includes('ch1man')) fights.push('ch1man');
     if (params.get('seizu') === '1' && !fights.includes('seizuBoss')) fights.push('seizuBoss'); /* 星図の試し（?seizu=1 の時だけ。2026-12-05） */
     return { at,
