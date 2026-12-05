@@ -675,7 +675,7 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   assert.ok(field.view().defeated.includes('erde-bn1:erde-tutorial'), '勝つと消える');
   { const f2 = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record }); f2.dev.warpTo('erde-bn1', 18, 28, 'up'); assert.ok(f2.view().defeated.includes('erde-bn1:erde-tutorial'), '記録を読み直しても消えたまま'); }
   assert.ok(field.dev.warpTo('erde-bn1', 18, 9, 'up')); run(field, input, 1200); /* 追いつく所は、1章ブックヌック（ダンジョン）（深い森の迷路）の奥の空き地の口（2026-12-06 サニー「ダンジョンは深い森的なダンジョン」） */
-  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(said(), 'story.erde.5');
+  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(said(), 'story.erde.4e'); assert.equal(JSON.parse((await import('node:fs')).readFileSync('data/dialogue.json', 'utf8')).lines['story.erde.4e'].lines.at(-1).go, 'story.erde.5', '空き地の発見（吹き出し）から決戦のノベルへ');
   assert.equal(record.flags['story.erde.caught'], true);
   /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
   assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */

@@ -16,10 +16,11 @@ test('2 交流・3 事件と推理の場面は、はじめの行に背景（絵�
   }
 });
 
-test('4 探索（森）からは歩く形のまま（背景を敷かない）', () => {
+test('4 探索（森）は歩く形のまま（背景を敷かない）。5 決戦（追いつく・戦闘後）は絵の場面（v07 ED13、2026-12-06）', () => {
+  const VN = new Set(['story.erde.5', 'story.erde.6b', 'story.erde.7']);
   for (const k of Object.keys(D.lines).filter((k) => k.startsWith('story.erde.'))) {
     const v = D.lines[k], ls = Array.isArray(v) ? v : v.lines || [];
-    assert.ok(!ls.some((l) => l && l.bg), k);
+    assert.equal(ls.some((l) => l && l.bg), VN.has(k), k);
   }
 });
 

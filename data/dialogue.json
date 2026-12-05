@@ -10022,233 +10022,164 @@
     },
     "story.erde.5": {
       "scene": "story.erde.5",
-      "title": "追いつく・決戦",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（4 探索。置き場所は Claude の仮）",
+      "title": "縛って逃げようとする男",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-05A）",
       "lines": [
         {
-          "text": "人の声が聞こえる。二人は木々の間から先を見る。",
+          "text": "男は木の幹の前で、エルゼの腕をつかんでいた。",
+          "bg": "assets/backdrops/erde_night_v01.jpg",
           "music": "hush"
         },
+        "もう片方の手には縄がある。",
+        "奪った荷袋は、足元に置いてある。",
         {
           "who": "男",
-          "text": "静かにしてろ。追手が行けば、放してやる"
+          "text": "じっとしてろ。追っ手が来たら、ほどいてもらえ"
+        },
+        "ナハトが木々の陰から、空き地へ踏み出す。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "その子から手を離せ"
+        },
+        "男は縄を握ったまま振り向いた。",
+        {
+          "who": "男",
+          "text": "止まれ。それ以上、近づくな"
         },
         {
           "who": "エルゼ",
-          "text": "……本当に？"
+          "actor": "elze",
+          "face": "surprise",
+          "text": "ナハト……！　ヴォルトも……"
         },
-        "男は答えず、道の方をうかがう。傍らには奪った荷。エルゼはまだ、その手の届く場所にいる。",
-        "二人が木陰へ身を寄せる。",
+        "ナハトは足を止めた。",
+        "ヴォルトはエルゼと目を合わせ、小さくうなずいた。",
+        "男はナハトたちをにらみながら、エルゼの腕に縄を回そうとした。",
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "troubled",
+          "text": "放して……！"
+        },
+        "エルゼが腕を引く。男の視線が、一瞬そちらへそれた。",
+        "ナハトが踏み込み、男の腕をつかんだ。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "ヴォルト、今だ！"
+        },
+        "ヴォルトがエルゼの手を取り、男から引き離した。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "追いついたな"
+          "text": "こっちへ！"
         },
+        "男は縄を放り出し、空いた手で武器を抜いた。",
         {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "ああ。エルゼから離したい"
+          "who": "男",
+          "text": "どけっ！"
         },
+        "男が武器を振り上げる。ナハトはつかんでいた腕を放し、一歩引いて刀を抜いた。",
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "serious",
-          "text": "ナハトが目を引いてくれ。俺がエルゼを"
+          "text": "エルゼ、木の陰に隠れててくれ"
         },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "頼む"
-        },
-        "ヴォルトが木々の陰を回る。ナハトは、男から見える場所へ出る。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "探したよ"
-        },
-        "男が振り向き、エルゼの腕をつかむ。",
-        {
-          "who": "男",
-          "text": "止まれ！"
-        },
-        "ナハトは足を止める。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "その子を迎えに来た"
-        },
-        {
-          "who": "男",
-          "text": "騎士の仲間か？"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "串焼き屋の客"
-        },
-        {
-          "who": "男",
-          "text": "ふざけるな！"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "さっきまで、一緒に食べてたんだよ"
-        },
-        "エルゼがナハトを見る。声を出しかけ、口を閉じる。",
-        {
-          "who": "男",
-          "text": "近づけば、こいつがどうなるか――"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "分かった。ここにいる"
-        },
-        "ナハトは、刀へ伸ばしかけていた手を離す。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "でも、その荷物まで抱えて逃げるのは無理だろ"
-        },
-        "男の視線が足元の荷へ落ちる。その隙に、ヴォルトがエルゼへ手を伸ばす。",
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "エルゼ、こっち！"
-        },
-        "エルゼが身を引く。男がつかみ直そうとした瞬間、ナハトが踏み込み、短刀を持つ腕を弾いて二人の間へ入る。ヴォルトはエルゼと後ろへ下がった。",
-        {
-          "who": "男",
-          "text": "この……！"
-        },
-        "男が武器を構え直す。ナハトは刀を抜く。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "ヴォルト、頼んだ"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "分かってる！"
-        }
-      ]
+        "エルゼが離れたのを確かめ、ヴォルトはナハトの隣へ並んだ。"
+      ],
+      "v07": "778-9"
     },
     "story.erde.6b": {
       "scene": "story.erde.6b",
-      "title": "決戦（もう一度）",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（5 決戦。戦いの種類は Claude の仮）",
-      "lines": [
-        "男は、まだ武器を構えている。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "serious",
-          "text": "ヴォルト、頼んだ"
-        },
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "serious",
-          "text": "分かってる！"
-        }
-      ]
-    },
-    "story.erde.7": {
-      "scene": "story.erde.7",
-      "title": "戦闘後",
-      "status": "provisional",
-      "source": "production/claude/scenario/第1章_構成と台本_相談稿_v02_20261201.md（5 決戦。戦いの種類は Claude の仮）",
+      "title": "男との決戦（もう一度）",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-05B）",
       "lines": [
         {
-          "text": "男の武器が地面へ落ちる。拾おうとした手の先へ、ナハトが刃を向ける。",
+          "text": "男は、まだ武器を構えている。",
+          "bg": "assets/backdrops/erde_night_v01.jpg",
           "music": "hush"
         },
         {
-          "who": "ナハト",
-          "actor": "nacht",
+          "who": "ヴォルト",
+          "actor": "volt",
           "face": "serious",
-          "text": "もうやめよう"
-        },
-        "男は手を引っ込める。ナハトが男を見張る間に、ヴォルトがエルゼへ向き直る。",
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "怪我は？"
-        },
-        {
-          "who": "エルゼ",
-          "text": "……大丈夫。腕が、少し痛いだけ"
-        },
-        "ヴォルトが手を差し出す。エルゼは手を借りて立つが、膝が揺れる。",
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "急がなくていい"
-        },
-        "エルゼはうなずき、息を吐く。",
-        {
-          "who": "エルゼ",
-          "text": "オットーさんは？"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "店で待ってる"
-        },
-        {
-          "who": "エルゼ",
-          "text": "怒ってるかな"
-        },
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "normal",
-          "text": "まずは顔を見せよう。話は、それから"
-        },
-        "遠くで人を呼ぶ声がする。道を引き返してきた騎士たちの声。",
-        {
-          "who": "ヴォルト",
-          "actor": "volt",
-          "face": "normal",
-          "text": "こっちだ！"
-        },
-        "騎士二人が現れ、男と取り戻された荷を見て足を止める。",
-        {
-          "who": "騎士",
-          "text": "無事だったか"
-        },
-        "エルゼが小さくうなずく。一人が男を引き受け、もう一人が周囲を確かめる。",
-        {
-          "who": "騎士",
-          "text": "助かった。ここからは我々が"
-        },
-        "ナハトがエルゼたちの方へ戻る。",
-        {
-          "who": "ナハト",
-          "actor": "nacht",
-          "face": "smile",
-          "text": "帰ろうか"
+          "text": "エルゼ、木の陰に隠れててくれ"
         }
-      ]
+      ],
+      "v07": "778-9"
+    },
+    "story.erde.7": {
+      "scene": "story.erde.7",
+      "title": "エルゼと荷を取り戻す",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-05C）",
+      "lines": [
+        {
+          "text": "ヴォルトは、男の足元に置かれていた荷袋を拾い上げた。",
+          "bg": "assets/backdrops/erde_night_v01.jpg",
+          "music": "hush"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "これも持って帰ろう。ルッツさんが待ってる"
+        },
+        "ナハトは刀を収め、木の陰へ声をかけた。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "エルゼ、歩けるか？"
+        },
+        "エルゼは小さくうなずき、木の陰から出てきた。",
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "troubled",
+          "text": "うん……。来てくれて、ありがとう"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "帰ろう。オットーさんに、無事な顔を見せないとな"
+        },
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "troubled",
+          "text": "……うん。オットーさん、心配してるよね"
+        },
+        "エルゼは目元をぬぐい、二人のそばへ歩み寄った。",
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "ああ。店で待ってる。帰って、安心させてやろう"
+        },
+        "木々の間から、男を追っていた騎士二人が姿を現した。",
+        {
+          "who": "騎士",
+          "text": "戦いの音を聞いて来た。その娘は、無事か？"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "ああ。この子は、俺たちが町まで送っていく。男の方は頼めるか？"
+        },
+        {
+          "who": "騎士",
+          "text": "ああ、こちらで引き受ける。助かった"
+        },
+        "騎士の一人が男のそばへ向かい、もう一人が三人に道を空けた。"
+      ],
+      "v07": "778-9"
     },
     "story.norn.back": {
       "scene": "story.norn.back",
@@ -10799,6 +10730,27 @@
           "actor": "volt",
           "face": "normal",
           "text": "よし、道が空いた。先へ進もう"
+        }
+      ]
+    },
+    "story.erde.4e": {
+      "scene": "story.erde.4e",
+      "title": "奥の空き地",
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（CH1-04E）",
+      "v07": "778-9",
+      "lines": [
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "serious",
+          "text": "……ヴォルト、止まって"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "serious",
+          "text": "……エルゼだ",
+          "go": "story.erde.5"
         }
       ]
     }

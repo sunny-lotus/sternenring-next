@@ -280,5 +280,64 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   });
 }
 
+
+// ---- 778-9　奥の空き地の発見（CH1-04E 吹き出し）→ 5 決戦（CH1-05A〜C ノベル）。背景はエルデの夜を仮に（美術室へ依頼） ----
+{
+  const BG = 'assets/backdrops/erde_night_v01.jpg'; /* 男の絵は、戦闘の小さな絵を出すとエルゼの立ち絵に重なったので出さない（名前だけ。美術室へ依頼） */
+  const sv = (o) => ({ ...o, face: 'serious' });
+  const M_ = (t, extra = {}) => ({ who: '男', text: t, ...extra });
+  const K = (t) => ({ who: '騎士', text: t });
+  const El = (t, face = 'troubled') => ({ who: 'エルゼ', actor: 'elze', face, text: t });
+  const put = (k, title, part, lines) => { const S = D.lines[k] || (D.lines[k] = { scene: k }); if (S.v07 === '778-9') return; Object.assign(S, { title, source: SRC + '（' + part + '）', v07: '778-9', lines }); delete S.status; changed++; };
+  put('story.erde.4e', '奥の空き地', 'CH1-04E', [sv(N('……ヴォルト、止まって')), { ...sv(V('……エルゼだ')), go: 'story.erde.5' }]);
+  put('story.erde.5', '縛って逃げようとする男', 'CH1-05A', [
+    { text: '男は木の幹の前で、エルゼの腕をつかんでいた。', bg: BG, music: 'hush' },
+    'もう片方の手には縄がある。',
+    '奪った荷袋は、足元に置いてある。',
+    M_('じっとしてろ。追っ手が来たら、ほどいてもらえ'),
+    'ナハトが木々の陰から、空き地へ踏み出す。',
+    sv(N('その子から手を離せ')),
+    '男は縄を握ったまま振り向いた。',
+    M_('止まれ。それ以上、近づくな'),
+    El('ナハト……！　ヴォルトも……', 'surprise'),
+    'ナハトは足を止めた。',
+    'ヴォルトはエルゼと目を合わせ、小さくうなずいた。',
+    '男はナハトたちをにらみながら、エルゼの腕に縄を回そうとした。',
+    El('放して……！'),
+    'エルゼが腕を引く。男の視線が、一瞬そちらへそれた。',
+    'ナハトが踏み込み、男の腕をつかんだ。',
+    sv(N('ヴォルト、今だ！')),
+    'ヴォルトがエルゼの手を取り、男から引き離した。',
+    sv(V('こっちへ！')),
+    '男は縄を放り出し、空いた手で武器を抜いた。',
+    M_('どけっ！'),
+    '男が武器を振り上げる。ナハトはつかんでいた腕を放し、一歩引いて刀を抜いた。',
+    sv(V('エルゼ、木の陰に隠れててくれ')),
+    'エルゼが離れたのを確かめ、ヴォルトはナハトの隣へ並んだ。',
+  ]);
+  put('story.erde.6b', '男との決戦（もう一度）', 'CH1-05B', [{ text: '男は、まだ武器を構えている。', bg: BG, music: 'hush' }, sv(V('エルゼ、木の陰に隠れててくれ'))]);
+  put('story.erde.7', 'エルゼと荷を取り戻す', 'CH1-05C', [
+    { text: 'ヴォルトは、男の足元に置かれていた荷袋を拾い上げた。', bg: BG, music: 'hush' },
+    V('これも持って帰ろう。ルッツさんが待ってる'),
+    'ナハトは刀を収め、木の陰へ声をかけた。',
+    N('エルゼ、歩けるか？'),
+    'エルゼは小さくうなずき、木の陰から出てきた。',
+    El('うん……。来てくれて、ありがとう'),
+    V('帰ろう。オットーさんに、無事な顔を見せないとな'),
+    El('……うん。オットーさん、心配してるよね'),
+    'エルゼは目元をぬぐい、二人のそばへ歩み寄った。',
+    N('ああ。店で待ってる。帰って、安心させてやろう'),
+    '木々の間から、男を追っていた騎士二人が姿を現した。',
+    K('戦いの音を聞いて来た。その娘は、無事か？'),
+    V('ああ。この子は、俺たちが町まで送っていく。男の方は頼めるか？'),
+    K('ああ、こちらで引き受ける。助かった'),
+    '騎士の一人が男のそばへ向かい、もう一人が三人に道を空けた。',
+  ]);
+  /* 追いつく所のはじめのページは 04E の吹き出しから（続きの 5 で戦いへ。ページの fight はそのまま） */
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-bn1.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  const pg = M.events.find((e) => e.id === 'story-erde-catch')?.pages?.[0];
+  if (pg && pg.dialogue === 'story.erde.5') { pg.dialogue = 'story.erde.4e'; fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');
