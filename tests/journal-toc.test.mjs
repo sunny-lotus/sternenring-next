@@ -26,3 +26,8 @@ test('戦いの手記：勝った戦いを覚えて、再戦は物語の旗を�
 test('ミニゲームから戻ると、手記のミニゲームの章へ', () => {
   assert.ok(main.includes("if (fromJournal) { journalAt = fromJournal; fromJournal = ''; setTimeout(() => openStatus('quest'), 300); return; }"));
 });
+
+test('目次の章ごとに絵（ぱっと見で分かる。2026-12-05 サニー）', () => {
+  assert.ok(ui.includes("var JIC = { trip: '../assets/ui/menu/quest_quill_main.webp', mini: '../assets/mini/kushiyaki/grill_bright.webp', nazo: '../assets/books/norn-elze/scene.webp', fight: 'img/enemies/sr-norma.png' };"));
+  assert.ok(ui.includes('<span class="jic" aria-hidden="true">'));
+});
