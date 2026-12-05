@@ -27,3 +27,11 @@ test('右の頁は串焼きと同じ焼き台の絵（左に豚・右に鳥）�
   assert.ok(js.includes('<img class="yt-meat" src="${IMG}meat_${m}.webp" alt="">'));
   assert.ok(!html.includes('.yt-bin .yt-sticks'));
 });
+
+test('手元は木の盆、タレ・塩は丸い札、戻すは小さく（743-4）', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('background: url(assets/mini/kushiyaki/serving_board.webp) center / 100% 100% no-repeat; } /* 手元は串焼きと同じ木の盆'));
+  assert.ok(html.includes('#yatai .yt-btn.flav { border-radius: 999px;'));
+  assert.ok(html.includes('#yatai .yt-btn.back { flex: .45 1 0;'));
+  assert.ok(!html.includes('#yatai .yt-btn.sauce { background: #f3d2b4; }'));
+});

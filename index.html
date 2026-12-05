@@ -100,18 +100,18 @@
   #yatai .yt-bin[aria-disabled=true] { opacity: .55; } #yatai .yt-bin.cue { animation: yt-cue 1.1s ease-in-out infinite; }
   #yatai .yt-meat { width: 36px; height: 36px; flex: none; object-fit: contain; } #yatai .yt-bin b { font-size: 16px; } #yatai .yt-bin small { font-size: 12px; color: #8a6a4a; margin-left: auto; padding-right: 16px; }
   #yatai .yt-refill { height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255,240,210,.15); overflow: hidden; } #yatai .yt-refill i { display: block; height: 100%; background: #f0a040; transition: width .1s linear; } /* 次の1本が焼けるまで */
-  #yatai .yt-hand { display: flex; gap: 6px; min-height: 76px; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; padding: 2px; }
+  #yatai .yt-hand { display: flex; gap: 6px; min-height: 76px; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; padding: 6px 12px; border-radius: 8px; background: url(assets/mini/kushiyaki/serving_board.webp) center / 100% 100% no-repeat; } /* 手元は串焼きと同じ木の盆（2026-12-05 743-4） */
   #yatai .yt-hand.shake { animation: yt-shake .35s; } @keyframes yt-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  #yatai .yt-sk { position: relative; width: 60px; height: 76px; flex: none; border: 2px solid transparent; border-radius: 8px; background: rgba(255,250,240,.6); padding: 0; cursor: pointer; }
-  #yatai .yt-sk .yt-stick { position: absolute; left: 50%; top: 2px; width: 26px; height: 54px; transform: translateX(-50%); }
-  #yatai .yt-sk em { position: absolute; left: 0; right: 0; bottom: 1px; font-style: normal; font-size: 11px; font-weight: bold; white-space: nowrap; letter-spacing: -.03em; } /* 「豚・味なし」が2行に割れて串の絵に重なっていた（スマホ横 2026-12-05） */ #yatai .yt-sk.sauce em { color: #7a2e12; } #yatai .yt-sk.salt em { color: #2c5a8a; } #yatai .yt-sk em.none { color: #8a6a4a; font-weight: normal; }
+  #yatai .yt-sk { position: relative; width: 60px; height: 76px; flex: none; border: 2px solid transparent; border-radius: 8px; background: transparent; padding: 0; cursor: pointer; }
+  #yatai .yt-sk .yt-stick { position: absolute; left: 50%; top: 2px; width: 26px; height: 54px; transform: translateX(-50%); } #yatai .yt-sk .yt-stick img { filter: drop-shadow(0 0 1px rgba(60,30,10,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.5)); } /* 豚の串は色がうすく、木の盆の上で見えにくかった（743-4） */
+  #yatai .yt-sk em { position: absolute; left: 0; right: 0; bottom: 1px; font-style: normal; font-size: 11px; font-weight: bold; white-space: nowrap; letter-spacing: -.03em; background: rgba(255,250,240,.88); border-radius: 6px; } /* 木の盆の上でも読めるよう、字の下に白い札 */ /* 「豚・味なし」が2行に割れて串の絵に重なっていた（スマホ横 2026-12-05） */ #yatai .yt-sk.sauce em { color: #7a2e12; } #yatai .yt-sk.salt em { color: #2c5a8a; } #yatai .yt-sk em.none { color: #8a6a4a; font-weight: normal; }
   #yatai .yt-sk.sel { border-color: #e0a030; box-shadow: 0 0 0 3px rgba(240,190,90,.5); }
-  #yatai .yt-empty { margin: auto 0; font-size: 13px; color: #8a6a4a; }
+  #yatai .yt-empty { margin: auto 0; font-size: 13px; color: #fff3d8; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   #yatai .yt-count { font-size: 13px; color: #5a3e24; }
   #yatai .yt-row { display: flex; gap: 6px; }
   #yatai .yt-btn { flex: 1 1 0; min-height: 42px; border-radius: 8px; border: 2px solid #6e3a22; background: #fff6e0; color: #3a2a1c; font: inherit; font-size: 15px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 8px; }
   #yatai .yt-btn:disabled { opacity: .4; cursor: default; }
-  #yatai .yt-btn.sauce { background: #f3d2b4; } #yatai .yt-btn.salt { background: #e4ecf4; } #yatai .yt-btn.back { flex: .7 1 0; background: #efe6d4; }
+  #yatai .yt-btn.flav { border-radius: 999px; border: 2px solid #c9a050; letter-spacing: .2em; } #yatai .yt-btn.sauce { background: linear-gradient(#8a3a1a, #5a220e); color: #fff7e0; } #yatai .yt-btn.salt { background: linear-gradient(#f6f2e8, #d8d0c0); } /* タレ・塩は串焼きと同じ丸い札（743-4） */ #yatai .yt-btn.back { flex: .45 1 0; min-height: 34px; align-self: center; font-size: 13px; font-weight: normal; background: #efe6d4; } /* 戻すは小さく */ #yatai .yt-btn.sauce::after { background: rgba(255,240,210,.25) !important; color: #fff3d8 !important; } /* 濃いタレの上のキー番号 */
   #yatai .yt-btn.ready { background: #6e3a22; color: #fff6e0; }
   #yatai .yt-btn.cue { animation: yt-cue 1.1s ease-in-out infinite; } @keyframes yt-cue { 50% { box-shadow: 0 0 0 5px rgba(255,200,90,.75); } }
   #yatai .yt-why.out { opacity: 0; transition: opacity .45s; } #yatai .yt-why { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); margin: 0; padding: 4px 14px; border-radius: 999px; background: #a5462c; color: #fff6e0; font-size: 14px; white-space: nowrap; z-index: 3; }
