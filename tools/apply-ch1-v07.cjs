@@ -1,0 +1,71 @@
+// 第1章を台本 v07（完成版）に合わせる（2026-12-06 夜 サニー「台本が出来上がったので寝ている間に作っておいてね」）。
+// 元：制作共有/production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（世界観・シナリオ室）。
+// 今の第1章は v02（tools/apply-ch1-v02.py）で作ってある。演出（背景・立ち絵・表情・動き）は生かし、文と流れだけを v07 にそろえる。
+// 作業キュー 778-1〜 を上から。何度流しても同じ結果。使い方：<node> tools/apply-ch1-v07.cjs
+const fs = require('fs'), path = require('path');
+const DP = path.join(__dirname, '..', 'data', 'dialogue.json');
+const D = JSON.parse(fs.readFileSync(DP, 'utf8'));
+const SRC = 'production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md';
+const txt = (l) => (typeof l === 'string' ? l : l?.text || '');
+const say = (who, actor, face) => (text, extra = {}) => ({ who, actor, face, text, ...extra });
+const N = say('ナハト', 'nacht', 'normal'), Ns = say('ナハト', 'nacht', 'smile');
+const V = say('ヴォルト', 'volt', 'normal'), Vs = say('ヴォルト', 'volt', 'smile');
+const O = say('オットー', 'otto', 'normal'), Os = say('オットー', 'otto', 'smile');
+const E = say('エルゼ', 'elze', 'normal'), Es = say('エルゼ', 'elze', 'smile');
+let changed = 0;
+const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === from); if (i < 0) return; L[i] = typeof L[i] === 'string' ? to : { ...L[i], text: to }; changed++; };
+
+// ---- 778-1　1 導入・2 交流（CH1-01B・02A・02C） ----
+{
+  const S = D.lines['story.norn.1-3'], L = S.lines;
+  // 02A：紙を巻く描写は 12/5 の屋台の変更でなくなった（ED01）。追加の串は箱運びの前に受け取る（ED02）
+  replaceText(L, 'エルゼは串焼きに紙を巻き、持ち手を客へ向けて差し出した。', 'エルゼは焼き上がった串を受け取り、待っていた客へ渡した。');
+  replaceText(L, '客と入れ替わるように、木箱を抱えた男が店先へやってきた。', '店主が二人に追加の串を渡すと、客と入れ替わるように、木箱を抱えた男が店先へやってきた。');
+  replaceText(L, 'エルゼは注文に返事をしながら、焼き上がった串に次々と紙を巻いていく。', 'エルゼは注文に返事をしながら、客へ串を渡していく。');
+  // 02C：ミニゲームのあと（手間賃・食事・名前・銀鹿亭の案内・二人の関係・エルゼの出発）
+  const mi = L.findIndex((l) => l && typeof l === 'object' && l.mini);
+  const after = L[mi + 1], act = after && typeof after === 'object' ? after.act : undefined;
+  // エルゼ・オットーは落ち着いた顔で（笑顔は場面全体で2回まで：サニー「笑いっぱなしにしない」 tests/vn-scenes.test.mjs）
+  const C02 = [
+    { text: '最後の客を見送り、エルゼがほっと息をついた。', ...(act ? { act } : {}) },
+    E('ふう……二人がいてくれて助かったよ'),
+    V('見てるより、ずっと忙しいな'),
+    E('今日は特にね。いつもは、もう少し落ち着いてるんだけど'),
+    O('二人とも、ありがとな。ほら、約束の手間賃だ'),
+    Ns('ありがとう。宿代の足しになる'),
+    O('それと、串も食ってけ。働いた後の方が、うまいぞ'),
+    E('二人とも、こっちに座って。一緒に食べよう'),
+    'エルゼが腰掛けの端へ寄り、二人の座る場所を空けた。',
+    'オットーは焼き上がった串を皿に盛り、三人の前へ置いた。',
+    E('いただきます！'),
+    'エルゼは串を一本取り、熱い肉をふうふうと冷ました。',
+    'オットーも串を一本取り、焼き台のそばに腰を下ろした。',
+    O('そういや、兄さんたち、名前を聞いてなかったな'),
+    Vs('俺はヴォルト。こっちはナハト'),
+    O('二人とも、祭りを見に来たのか？'),
+    V('宿を探してたんですが、ここの匂いにつられまして'),
+    O('宿か。銀鹿亭には、もう行ってみたか？'),
+    V('いえ、まだ。どの辺ですか？'),
+    O('この通りを行った先だ。銀色の鹿の看板が目印だ'),
+    Vs('ありがとう。食べたら行ってみます'),
+    Ns('ほら、腹ごしらえして正解だったろ'),
+    V('その分、しっかり働いたけどな'),
+    E('二人って、付き合い長いの？'),
+    Ns('まあな。こいつの小言にも慣れたよ'),
+    V('慣れるより、聞いてくれよ'),
+    'エルゼはくすっと笑い、食べ終えた串を皿に置いた。',
+    E('じゃあ、頼まれてた届け物、行ってくるね', { fig: 'assets/books/norn-elze/parcel.webp', figFx: 'drop', se: 'sfx.story.cloth' }),
+    O('ああ、頼む。気をつけてな'),
+    { text: 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。', fig: '', figFx: 'leave', go: 'story.norn.4' },
+  ];
+  if (mi >= 0) { L.splice(mi + 1, L.length - mi - 1, ...C02); changed++; }
+  S.source = SRC + '（1 導入・2 交流）'; S.v07 = '778-1';
+  // 3 の頭にあった「エルゼの出発」は 2 の終わりへ移した（v07 の順）。4 から外す
+  const L4 = D.lines['story.norn.4'].lines;
+  const drop = ['四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。', 'エルゼは包みを抱えて、通りへ出ていった。'];
+  const a = L4.findIndex((l) => txt(l) === drop[0]), b = L4.findIndex((l) => txt(l) === drop[1]);
+  if (a >= 0 && b >= a) { L4.splice(a, b - a + 1); changed++; }
+}
+
+fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
+console.log('第1章 v07：' + changed + ' か所');

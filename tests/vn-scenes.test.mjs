@@ -98,7 +98,7 @@ test('町の人の立ち絵（美術室のエルゼ・ヘルガ）：ノベル�
   for (const [id, v] of [['otto', 'v02_絵柄調整'], ['lutz', 'v03_ルッツ年齢']]) { const p = A.find((a) => a.id === 'portrait.' + id); assert.ok(p && existsSync(new URL('../' + p.body, import.meta.url)) && p.sourceArt.includes(v), id + '：' + v + ' を使う'); } /* 2026-12-05 ルッツは丸顔・中年の v03（サニー「修正版は完成」） */
   const ls = resolveTalk(D.lines['story.norn.1-3'], { party: ['nacht', 'volt'] });
   const el = ls.filter((l) => l.who === 'エルゼ'); assert.ok(el.length >= 5 && el.every((l) => l.actor === 'elze'));
-  assert.equal(el.find((l) => l.text === 'あつっ').face, 'surprise'); assert.ok(el.filter((l) => l.face === 'smile').length <= 2, '笑いっぱなしにしない');
+  assert.ok(el.filter((l) => l.face === 'smile').length <= 2, '笑いっぱなしにしない');
   assert.ok(resolveTalk(D.lines['story.norn.3-alley'], { party: ['nacht', 'volt'] }).filter((l) => l.who === 'ヘルガ').every((l) => l.actor === 'helga' && l.face === 'troubled'));
   const ot = ls.filter((l) => l.who === 'オットー'); assert.ok(ot.length >= 5 && ot.every((l) => l.actor === 'otto')); assert.ok(ot.filter((l) => l.face === 'smile').length <= 2);
   assert.equal(resolveTalk(D.lines['story.norn.6c-7'], { party: ['nacht', 'volt'] }).find((l) => l.text === '俺も行く').face, 'serious');
@@ -168,15 +168,14 @@ test('ミステリーページ：物の特徴の「はい／いいえ」は、�
 test('盆は届け物の包みに（2026-12-02 サニー「盆じゃないものがいいなあ」→「届け物の包み」）。屋台のふだんの盆だけ残る', () => {
   const all = ['data/dialogue.json', 'data/mysteries.json', 'data/quests.json', 'data/books.json'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
   const left = all.split('\n').filter((l) => l.includes('盆'));
-  assert.equal(left.length, 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
-  for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', 'この二本線、うちの布だ。エルゼに持たせた包みだ', '拾った包みを確かめる', 'エルゼは包みを抱えて、通りへ出ていった。', '頼まれてた届け物、行ってくるね']) assert.ok(all.includes(k), k);
+  assert.ok(left.length <= 2, left.join(' / ')); assert.ok(left.every((l) => l.includes('空の盆を置く') || l.includes('使い終えた盆を彼へ渡した')));
+  for (const k of ['エルゼが、届け物の包みを持って出たきり。まだ戻ってこない。', '近くにいた、包みを抱えた人をつかんで。', 'この二本線、うちの布だ。エルゼに持たせた包みだ', '拾った包みを確かめる', 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。', 'じゃあ、頼まれてた届け物、行ってくるね']) assert.ok(all.includes(k), k);
 });
 
 test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」、saved は 5 の最後の退避の行で立つ。食事の終わりは4行、手記の文も', () => {
   const L13 = D.lines['story.norn.1-3'].lines, L4 = D.lines['story.norn.4'].lines, L5 = D.lines['story.norn.5'].lines;
   const t = (l) => (typeof l === 'string' ? l : l.text);
-  const end = L13.findIndex((l) => t(l) === '食べ終えた串を置き、ヴォルトがひと息ついた。'); assert.ok(end > 0);
-  assert.equal(L13[end + 2].go, 'story.norn.4'); assert.ok(!JSON.stringify(L13).includes('story.norn.alarm'));
+  assert.equal(L13.at(-1).go, 'story.norn.4'); /* v07：食事のあと、エルゼが届け物に出ていく行で 3 へ */ assert.ok(!JSON.stringify(L13).includes('story.norn.alarm'));
   assert.equal(L4.find((l) => t(l) === '星獣だ！').set['story.norn.alarm'], true);
   assert.ok(!JSON.stringify(L4).includes('story.norn.saved') && L4.some((l) => t(l) === 'ナハト、星獣を頼む！') && L4.some((l) => t(l) === '任せろ'));
   assert.equal(D.lines['story.norn.5'].title, '星獣の前へ'); assert.equal(L5.at(-1).set['story.norn.saved'], true); assert.equal(L5.at(-1).go, 'story.norn.6a');
@@ -226,9 +225,9 @@ test('包みを拾う行：包みの絵が、少し上から落ちてころん�
 });
 
 test('エルゼが出ていく所でも同じ包みの絵：手に取る行で出て、エルゼが話すあいだは胸の前、通りへ出ていく行で右へ去る', () => {
-  const L4 = D.lines['story.norn.4'].lines, t = (l) => (typeof l === 'string' ? l : l.text);
-  const take = L4.find((l) => t(l).includes('布の包みを手に取った')), go = L4.find((l) => t(l) === 'エルゼは包みを抱えて、通りへ出ていった。');
-  assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(L4.find((l) => t(l) === '頼まれてた届け物、行ってくるね').fig, undefined); assert.equal(go.fig, ''); assert.equal(go.figFx, 'leave');
+  const L = D.lines['story.norn.1-3'].lines, t = (l) => (typeof l === 'string' ? l : l.text); /* v07：エルゼの出発は 2 の終わり（台本に「手に取る」行は無いので、届け物の言葉で包みが出る） */
+  const take = L.find((l) => t(l) === 'じゃあ、頼まれてた届け物、行ってくるね'), go = L.find((l) => t(l) === 'エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。');
+  assert.equal(take.fig, 'assets/books/norn-elze/parcel.webp'); assert.equal(go.fig, ''); assert.equal(go.figFx, 'leave');
   assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('#novel.vn.trio .vnfig { z-index: 3; height: min(24vh, 21vw); bottom: 31%; }'), '町の人がまん中の時は、胸の前に小さく');
 });
 

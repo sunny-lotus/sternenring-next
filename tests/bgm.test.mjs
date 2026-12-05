@@ -119,7 +119,7 @@ test('物語の効果音（2026-12-05 実録）：布・荷車・鐘を台帳に
   for (const id of ['sfx.story.cloth', 'sfx.story.cart', 'sfx.story.bell']) {
     const s = A.sounds.find((x) => x.id === id); assert.ok(s && existsSync(new URL('../' + s.path, import.meta.url)), id); assert.equal(s.license, 'CC0-1.0');
   }
-  assert.equal(D['story.norn.4'].lines[1].se, 'sfx.story.cloth'); assert.deepEqual(D['story.norn.4'].lines[7].se, ['sfx.story.crowd-run', 'sfx.story.cart']);
+  assert.equal(D['story.norn.1-3'].lines.find((l) => l.text === 'じゃあ、頼まれてた届け物、行ってくるね').se, 'sfx.story.cloth'); /* v07：エルゼの出発は 2 の終わり */ assert.ok(D['story.norn.4'].lines.some((l) => JSON.stringify(l.se) === JSON.stringify(['sfx.story.crowd-run', 'sfx.story.cart'])));
   assert.equal(D['story.norn.8'].lines[0].se, 'sfx.story.bell');
   const ids = new Set(A.sounds.map((x) => x.id));
   const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { for (const k of (o.se ? [o.se].flat() : [])) assert.ok(ids.has(k), k); Object.values(o).forEach(walk); } };

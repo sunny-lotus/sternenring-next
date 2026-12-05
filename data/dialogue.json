@@ -6529,8 +6529,8 @@
           "face": "smile",
           "text": "ありがとう、オットーさん"
         },
-        "エルゼは串焼きに紙を巻き、持ち手を客へ向けて差し出した。",
-        "客と入れ替わるように、木箱を抱えた男が店先へやってきた。",
+        "エルゼは焼き上がった串を受け取り、待っていた客へ渡した。",
+        "店主が二人に追加の串を渡すと、客と入れ替わるように、木箱を抱えた男が店先へやってきた。",
         {
           "who": "配達の男",
           "text": "オットーさん、頼まれてた荷物だ。ここに置くよ"
@@ -6614,7 +6614,7 @@
           "who": "客",
           "text": "こっちにも三本、頼む！"
         },
-        "エルゼは注文に返事をしながら、焼き上がった串に次々と紙を巻いていく。",
+        "エルゼは注文に返事をしながら、客へ串を渡していく。",
         {
           "who": "オットー",
           "actor": "otto",
@@ -6650,7 +6650,7 @@
           "mini": "yatai"
         },
         {
-          "text": "客足が落ち着き、エルゼが空の盆を置く。",
+          "text": "最後の客を見送り、エルゼがほっと息をついた。",
           "act": [
             {
               "move": "c1",
@@ -6680,85 +6680,160 @@
         },
         {
           "who": "エルゼ",
-          "text": "助かった。今日は、包んでも包んでも追いつかなくて",
           "actor": "elze",
-          "face": "smile"
+          "face": "normal",
+          "text": "ふう……二人がいてくれて助かったよ"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "見てるより、ずっと忙しいな"
+        },
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "今日は特にね。いつもは、もう少し落ち着いてるんだけど"
         },
         {
           "who": "オットー",
-          "text": "二人とも、ありがとな。約束の分だ",
           "actor": "otto",
-          "face": "smile"
-        },
-        "オットーが報酬を渡す。焼き台には、四人分の串が残してあった。",
-        {
-          "who": "オットー",
-          "text": "座ってな。こいつで最後だ",
-          "actor": "otto",
-          "face": "normal"
+          "face": "normal",
+          "text": "二人とも、ありがとな。ほら、約束の手間賃だ"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
+          "face": "smile",
+          "text": "ありがとう。宿代の足しになる"
+        },
+        {
+          "who": "オットー",
+          "actor": "otto",
           "face": "normal",
-          "text": "エルゼは何本？"
+          "text": "それと、串も食ってけ。働いた後の方が、うまいぞ"
         },
         {
           "who": "エルゼ",
-          "text": "一本……いや、二本",
           "actor": "elze",
-          "face": "normal"
+          "face": "normal",
+          "text": "二人とも、こっちに座って。一緒に食べよう"
+        },
+        "エルゼが腰掛けの端へ寄り、二人の座る場所を空けた。",
+        "オットーは焼き上がった串を皿に盛り、三人の前へ置いた。",
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "いただきます！"
+        },
+        "エルゼは串を一本取り、熱い肉をふうふうと冷ました。",
+        "オットーも串を一本取り、焼き台のそばに腰を下ろした。",
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "normal",
+          "text": "そういや、兄さんたち、名前を聞いてなかったな"
         },
         {
           "who": "ヴォルト",
           "actor": "volt",
           "face": "smile",
-          "text": "腹減ってたんだな"
+          "text": "俺はヴォルト。こっちはナハト"
         },
         {
-          "who": "エルゼ",
-          "text": "匂いだけ、ずっと嗅いでたから",
-          "actor": "elze",
-          "face": "normal"
+          "who": "オットー",
+          "actor": "otto",
+          "face": "normal",
+          "text": "二人とも、祭りを見に来たのか？"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "宿を探してたんですが、ここの匂いにつられまして"
+        },
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "normal",
+          "text": "宿か。銀鹿亭には、もう行ってみたか？"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "いえ、まだ。どの辺ですか？"
+        },
+        {
+          "who": "オットー",
+          "actor": "otto",
+          "face": "normal",
+          "text": "この通りを行った先だ。銀色の鹿の看板が目印だ"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "smile",
+          "text": "ありがとう。食べたら行ってみます"
         },
         {
           "who": "ナハト",
           "actor": "nacht",
-          "face": "normal",
-          "text": "それはつらいな"
+          "face": "smile",
+          "text": "ほら、腹ごしらえして正解だったろ"
         },
-        "オットーが焼き上がった串を配る。エルゼは受け取ると、すぐにかじった。",
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "その分、しっかり働いたけどな"
+        },
         {
           "who": "エルゼ",
-          "text": "あつっ",
           "actor": "elze",
-          "face": "surprise"
+          "face": "normal",
+          "text": "二人って、付き合い長いの？"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "smile",
+          "text": "まあな。こいつの小言にも慣れたよ"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "慣れるより、聞いてくれよ"
+        },
+        "エルゼはくすっと笑い、食べ終えた串を皿に置いた。",
+        {
+          "who": "エルゼ",
+          "actor": "elze",
+          "face": "normal",
+          "text": "じゃあ、頼まれてた届け物、行ってくるね",
+          "fig": "assets/books/norn-elze/parcel.webp",
+          "figFx": "drop",
+          "se": "sfx.story.cloth"
         },
         {
           "who": "オットー",
-          "text": "毎日見てるだろうが",
           "actor": "otto",
-          "face": "normal"
-        },
-        "ヴォルトが笑う。ナハトも串を口へ運ぶ。",
-        "店先に腰掛け、四人で食べる。通りでは、祭りの音楽が続いていた。",
-        "食べ終えた串を置き、ヴォルトがひと息ついた。",
-        {
-          "who": "ヴォルト",
-          "text": "ごちそうさん。よく食ったな",
-          "face": "smile",
-          "actor": "volt"
+          "face": "normal",
+          "text": "ああ、頼む。気をつけてな"
         },
         {
-          "go": "story.norn.4",
-          "who": "ナハト",
-          "text": "働いたからな",
-          "face": "smile",
-          "actor": "nacht"
+          "text": "エルゼは赤茶の二本線が入った布の包みを抱え、通りへ出ていった。",
+          "fig": "",
+          "figFx": "leave",
+          "go": "story.norn.4"
         }
       ],
       "status": "provisional",
-      "source": "production/claude/scenario/第1章_導入と屋台ミニゲーム_相談記録_20261202.md（本編開始〜接客見本。orders/DEV-CH1-OPENING-STALL-20261202）＋ 第1章_構成と台本_相談稿_v02_20261201.md（ミニゲームの後〜食事）"
+      "source": "production/claude/scenario/第1章_全6パート_制作台本_完成版_v07.md（1 導入・2 交流）",
+      "v07": "778-1"
     },
     "story.norn.4": {
       "scene": "NORN-4",
@@ -6769,29 +6844,6 @@
         {
           "text": "――祭りの音が変わる――",
           "bg": "assets/backdrops/novel/bg_otto_stall.webp"
-        },
-        {
-          "text": "四人の食事が終わる。エルゼが、赤茶の二本線の入った布の包みを手に取った。",
-          "fig": "assets/books/norn-elze/parcel.webp",
-          "figFx": "drop",
-          "se": "sfx.story.cloth"
-        },
-        {
-          "who": "エルゼ",
-          "text": "頼まれてた届け物、行ってくるね",
-          "actor": "elze",
-          "face": "normal"
-        },
-        {
-          "who": "オットー",
-          "text": "ああ、頼む",
-          "actor": "otto",
-          "face": "normal"
-        },
-        {
-          "text": "エルゼは包みを抱えて、通りへ出ていった。",
-          "fig": "",
-          "figFx": "leave"
         },
         {
           "text": "通りの向こうで物が割れ、悲鳴が上がる。",
