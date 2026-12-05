@@ -239,7 +239,8 @@
         "bench": "../town/norn/bench.webp",
         "door-pots": "../town/norn/door_pots.webp",
         "tree-small": "../town/norn/tree_small.webp",
-        "well": "../town/norn/well.webp"
+        "well": "../town/norn/well.webp",
+        "third-wall": "../town/norn/third_wall.webp"
       }
     },
     "paths": [
@@ -325,6 +326,16 @@
             "h": 1,
             "standH": 26,
             "w": 40
+          },
+          {
+            "asset": "placeholder:third-wall",
+            "x": 0,
+            "y": 0.4,
+            "w": 40,
+            "h": 1,
+            "standH": 8,
+            "forestWall": true,
+            "note": "森の北は城壁（通れない）"
           }
         ]
       },
