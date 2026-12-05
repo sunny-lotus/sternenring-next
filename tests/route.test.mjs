@@ -48,3 +48,8 @@ test('手帳の調べた物の絵：低い画面では幅も画面の高さに�
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('#notebook .nb-img { display: block; margin: 4px auto 6px; max-width: min(100%, 260px, 36vh);'));
 });
+
+test('手記の「地図で見る」：押した時も真ん中合わせ（translateY(-50%)）を保つ。前は共通の :active が上書きして下へすべり、押せなかった（2026-12-05）', () => {
+  const h = readFileSync(new URL('../battle/index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('#questBox .qe.main>.qmap{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}body.field-page #questBox .qe.main>.qmap:active{transform:translateY(-50%) translateY(1px) scale(.97)}'));
+});
