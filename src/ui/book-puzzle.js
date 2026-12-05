@@ -155,7 +155,9 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     if (solved) { const order = M.cards.map((/** @type {any} */ x) => at(x.at)), edge = (/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) => Math.min(Math.abs(dx) ? (p.w / 2 + 6) / Math.abs(dx) : 9, Math.abs(dy) ? (p.h / 2 + 6) / Math.abs(dy) : 9);
       g.push('<defs><marker id="bp-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b0392a"/></marker></defs>');
       for (let i = 0; i + 1 < order.length; i++) { const A = order[i], B = order[i + 1]; if (!A || !B) continue; const [ax, ay] = c(A), [bx, by] = c(B), dx = bx - ax, dy = by - ay, t0 = edge(A, dx, dy), t1 = 1 - edge(B, dx, dy); if (t1 <= t0) continue;
-        g.push(`<line class="bp-route" x1="${ax + dx * t0}" y1="${ay + dy * t0}" x2="${ax + dx * t1}" y2="${ay + dy * t1}" stroke="#b0392a" stroke-width="10" stroke-linecap="round" marker-end="url(#bp-arrow)"/>`); } }
+        g.push(`<line class="bp-route" x1="${ax + dx * t0}" y1="${ay + dy * t0}" x2="${ax + dx * t1}" y2="${ay + dy * t1}" stroke="#b0392a" stroke-width="10" stroke-linecap="round" marker-end="url(#bp-arrow)"/>`); }
+      /* 逃げた順の番号（2026-12-06 自動改善）：枠と枠のあいだが近く、矢印が短くて順が読みにくい。枠の右上に赤い丸の 1〜4 */
+      order.forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (p) g.push(`<g class="bp-order" aria-hidden="true"><circle cx="${p.x + p.w - 6}" cy="${p.y + 6}" r="24" fill="#b0392a" stroke="#fffaf0" stroke-width="4"/><text x="${p.x + p.w - 6}" y="${p.y + 16}" font-size="28" font-weight="700" text-anchor="middle" fill="#fffaf0">${k + 1}</text></g>`); }); }
     /* 手元の札（まだ置いていない札）と、拾った包み */
     const hand = got.filter((/** @type {any} */ x) => !pl[x.id]);
     /* 手元の札：包みの左までに札の数だけ並べ、どの札も2行に入る字の大きさに（2026-12-06：長い札「人質を連れた男が、西門を出たらしい」が3行になって包みと地図にかかっていた） */
