@@ -70,8 +70,8 @@ test('猫の見張り帳（追加の新作2・一人だけ思いちがい）：�
 test('名札を2行に折る所：「・済」は名前と分けて下へ、長い名前は「の」の後。言葉の途中で折らない（2026-12-04）', async () => {
   const { splitTag } = await import('../src/ui/book-puzzle.js');
   assert.deepEqual(splitTag('持ち主の女の子'), ['持ち主の', '女の子']);
-  assert.deepEqual(splitTag('持ち主の女の子・済'), ['持ち主の', '女の子・済']);
-  assert.deepEqual(splitTag('となりの見習い・済'), ['となりの', '見習い・済']);
+  assert.deepEqual(splitTag('持ち主の女の子・済'), ['持ち主の', '女の子', '済']);
+  assert.deepEqual(splitTag('となりの見習い・済'), ['となりの', '見習い', '済']);
   assert.deepEqual(splitTag('おばあさん'), ['おばあさん']);
   assert.deepEqual(splitTag('配達の子・済'), ['配達の子', '済']); /* 短い名前は途中で折らない（配達の／子・済 にしない） */
   assert.deepEqual(splitTag('待っていた客・済'), ['待っていた客', '済']);

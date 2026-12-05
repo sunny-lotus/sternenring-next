@@ -16,7 +16,7 @@ import { markKeys } from './keywords.js';
 /** 名札を2行に折る所：「・済」は名前と分けて下の行へ、名前は「の」の後で（言葉の途中で折らない）。無ければ折らない（2026-12-04） @param {string} t @returns {string[]} */
 export function splitTag(t) {
   const m = t.match(/^(.+)・(済|見つけた)$/);
-  if (m) { if (m[1].length <= 5) return [m[1], m[2]]; const b = splitTag(m[1]); return b.length === 2 ? [b[0], b[1] + '・' + m[2]] : [m[1], m[2]]; } /* 名前はまとめて残し、「済」は下の行へ（配達の子／済）。長い名前だけ名前の中で折る（持ち主の／女の子・済） */
+  if (m) { if (m[1].length <= 5) return [m[1], m[2]]; const b = splitTag(m[1]); return b.length === 2 ? [b[0], b[1], m[2]] : [m[1], m[2]]; } /* 名前はまとめて残し、「済」は下の行へ（配達の子／済）。長い名前だけ名前の中で折り、「済」はそれでも自分の行に（持ち主の／女の子／済。2026-12-05：「見習い・済」だけ形がちがった） */
   let best = 0, bestLen = Infinity;
   for (let i = 3; i <= t.length - 3; i++) { if (t[i - 1] !== 'の') continue; const n = Math.max(i, t.length - i); if (n < bestLen) { bestLen = n; best = i; } } /* 2字以下の行は作らない */
   return best ? [t.slice(0, best), t.slice(best)] : [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
