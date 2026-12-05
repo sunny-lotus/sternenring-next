@@ -246,8 +246,8 @@
   "collision": [
     "###################DDD####################",
     "###################...#..###############.#",
-    "##################.....#################.#",
-    "##################.....#################.#",
+    "###################....#################.#",
+    "###################....#################.#",
     "#####D##########D#.....#######D###D#####.#",
     "#........................................#",
     "##########.......................######..#",
@@ -518,6 +518,13 @@
         "w": 42,
         "h": 30,
         "plaza": true
+      },
+      {
+        "x": 17,
+        "y": 0,
+        "w": 7,
+        "h": 6,
+        "alley": 1
       }
     ],
     "orbs": {
@@ -674,6 +681,28 @@
             "prop": true,
             "solid": false,
             "festival": true
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 17,
+            "y": 1,
+            "w": 1,
+            "h": 4,
+            "standH": 3.4,
+            "zOffset": 0.02,
+            "side": true,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 23,
+            "y": 1,
+            "w": 1,
+            "h": 4,
+            "standH": 3.4,
+            "zOffset": 0.02,
+            "side": true,
+            "alley": true
           }
         ]
       },
@@ -955,6 +984,50 @@
             "h": 1,
             "standH": 3.8,
             "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:laundry",
+            "x": 17.5,
+            "y": 3,
+            "w": 6,
+            "h": 1,
+            "standH": 4.6,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:lantern-string",
+            "x": 17.5,
+            "y": 4,
+            "w": 6,
+            "h": 1,
+            "standH": 5.2,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:crates",
+            "x": 18,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 1.3,
+            "zOffset": 0.05,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:barrels",
+            "x": 18,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 1.3,
+            "zOffset": 0.05,
+            "alley": true
           }
         ]
       },
@@ -1172,5 +1245,9 @@
         }
       ]
     }
+  ],
+  "alleyWalls": [
+    "18,2",
+    "18,3"
   ]
 }

@@ -791,6 +791,13 @@
         "w": 10,
         "h": 4,
         "so": 1
+      },
+      {
+        "x": 13,
+        "y": 0,
+        "w": 3,
+        "h": 6,
+        "alley": 1
       }
     ],
     "orbs": {
@@ -1051,6 +1058,28 @@
             "prop": true,
             "solid": false,
             "wallLamp": true
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 13,
+            "y": 1,
+            "w": 1,
+            "h": 4,
+            "standH": 3.4,
+            "zOffset": 0.02,
+            "side": true,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:town-wall",
+            "x": 15,
+            "y": 1,
+            "w": 1,
+            "h": 4,
+            "standH": 3.4,
+            "zOffset": 0.02,
+            "side": true,
+            "alley": true
           }
         ]
       },
@@ -1376,6 +1405,30 @@
             "showH": 1,
             "zOffset": 0.04,
             "sw": true
+          },
+          {
+            "asset": "placeholder:laundry",
+            "x": 13.5,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 4.6,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "alley": true
+          },
+          {
+            "asset": "placeholder:lantern-string",
+            "x": 13.5,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 5.2,
+            "zOffset": 0.3,
+            "prop": true,
+            "solid": false,
+            "alley": true
           }
         ]
       },
