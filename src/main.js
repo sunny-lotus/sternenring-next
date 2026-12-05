@@ -35,6 +35,7 @@ import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } f
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX } from './core/bubble-place.js';
+import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -826,13 +827,13 @@ async function boot() {
     const L = { nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' };
     return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${(solo ? ['nacht'] : joinedIds()).map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
   };
-  /** 物語の戦い → 戦いの案内の種類 */ const TUT_OF = /** @type {Record<string, string>} */ ({ 'erde-tutorial': 'first', 'erde-boss': 'boss' });
   const openBattle = (/** @type {{battle:string, id?:string}} */ b) => {
     if (statusUi) { const sb = statusUi; statusUi = null; sb.remove(); } // 開発者の窓・メニューから戦闘を始めたら、窓は閉じる（開いたままだと、戦闘のあと歩けなかった。2026-11-23 作者「逃げたら歩けなくなった」）
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
+    const bm = d.maps[field.state.mapId] || {}, tut = battleTut(/** @type {any} */ (b), record.flags, bm.battlePlace === 'forest' || /forest/.test(bm.id || '')); if (tut) saver.schedule(); /* 戦いの案内は森ではじめての戦いで一度だけ（v07 CH1-04D） */
     const box = document.createElement('div'); box.id = 'battle-overlay';
-    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext(!!(/** @type {any} */ (b).solo))}${muteQ}${TUT_OF[b.id || ''] ? '&tut=' + TUT_OF[b.id || ''] : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
+    box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext(!!(/** @type {any} */ (b).solo))}${muteQ}${tut ? '&tut=' + tut : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
     document.body.appendChild(box); battleUi = { box, outcome: null };
     bgm.setHidden(true);
