@@ -159,7 +159,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     const S = cur.scene, r = S.people[spoke]; if (!r) return '';
     const w = spoke === 'keeper' ? { who: cur.opening.who, text: cur.opening.text } : cur.witnesses.find((/** @type {any} */ x) => x.id === spoke); if (!w) return '';
     const cx = (r[0] + r[2] / 2) / S.w * 100, top = (r[1] + r[3] * 0.7) / S.h * 100; /* その人の胸のあたりから下へ。顔はかくさない（2026-12-02 絵の下はしに合わせて上へのばす形も試したが、顔がかくれて、だれの言葉か分からなくなったのでやめた） */
-    return `<div class="bp-talk${String(w.text).length > 50 ? ' long' : ''}" data-head="${((r[1] + r[3] * 0.45) / S.h * 100).toFixed(1)}" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
+    return `<div class="bp-talk${String(w.text).length > 50 ? ' long' : ''}${cx > 55 ? ' right' : ''}" data-head="${((r[1] + r[3] * 0.45) / S.h * 100).toFixed(1)}" style="top:${top.toFixed(1)}%;--tail:${cx.toFixed(1)}%"><b>${esc(w.who)}</b>${markKeys(esc(w.text), cur.keywords)}</div>`;
   }
   function scene() {
     if (cur.scene) return artScene();
@@ -204,8 +204,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter }) {
     else if (sel) { const pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')), b = /** @type {HTMLElement|null} */ (box.querySelector('[data-bp="choose"]')); if (pg && b) { const need = b.getBoundingClientRect().bottom - pg.getBoundingClientRect().bottom + 10; if (need > 0) pg.scrollTop += need; } }
     /* 吹き出しが下の組み立て台（部品のボタン）にかかるなら、上へずらす。ただし話す人の頭より上へは出さない（2026-12-02 ヘルガの長い話が「持ち手」の段をかくしていた） */
     { const t = /** @type {HTMLElement|null} */ (box.querySelector('.bp-talk')), wrap = /** @type {HTMLElement|null} */ (box.querySelector('.bp-scenewrap')), parts = [...box.querySelectorAll('[data-part]')];
-      if (t && wrap && parts.length) { const top = Math.min(...parts.map((e) => e.getBoundingClientRect().top)), over = t.getBoundingClientRect().bottom - (top - 4);
-        if (over > 0) { const wr = wrap.getBoundingClientRect(), head = Number(t.dataset.head || 0) / 100 * wr.height, now = t.getBoundingClientRect().top - wr.top; t.style.top = Math.max(head, now - over) + 'px'; } } }
+      if (t && wrap && parts.length) { /* 部品のボタンだけでなく、段の名前（持ち手・白い布）にもかけない。段の名前はボタンより約 46（絵の大きさ）上（2026-12-05 ヘルガの話が「持ち手」の字にかかっていた） */
+        const svg = /** @type {SVGSVGElement|null} */ (parts[0].closest('svg.bp-scene')), unit = svg ? svg.getBoundingClientRect().height / (svg.viewBox?.baseVal?.height || 900) : 0;
+        const fit = () => { const top = Math.min(...parts.map((e) => e.getBoundingClientRect().top)) - 50 * unit, over = t.getBoundingClientRect().bottom - (top - 4);
+          if (over > 0) { const wr = wrap.getBoundingClientRect(), head = Number(t.dataset.head || 0) / 100 * wr.height, now = t.getBoundingClientRect().top - wr.top; t.style.top = Math.max(head, now - over) + 'px'; }
+          return t.getBoundingClientRect().bottom - (top - 4); };
+        if (fit() > 0) { t.classList.add('tight'); fit(); } } } /* 頭より上へ出せず、まだかかる時は、字を小さくする */
   }
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; box.hidden = false; draw(); }

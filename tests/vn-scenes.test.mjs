@@ -433,3 +433,9 @@ test('推理の本「エルゼはどこへ」の場面の絵のルッツも、�
   assert.ok(s.files.some((f) => f.file === 'scene.webp' && /lutz v03/.test(f.overlay || '')));
   assert.ok(readFileSync(new URL('../tools/make-ch1-book.py', import.meta.url), 'utf8').includes("'第1章ノベル_v03_ルッツ年齢'"));
 });
+
+test('推理の本の吹き出し：段の名前（持ち手）にもかけない・入らなければ字を小さく・話す人が右なら名前の札も右', () => {
+  const b = readFileSync(new URL('../src/ui/book-puzzle.js', import.meta.url), 'utf8'), h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(b.includes('- 50 * unit') && b.includes("t.classList.add('tight')") && b.includes("${cx > 55 ? ' right' : ''}"));
+  assert.match(h, /#bookpz \.bp-talk\.tight \{ font-size: \.72em/); assert.match(h, /#bookpz \.bp-talk\.right b \{ left: auto; right: 10px; \}/);
+});
