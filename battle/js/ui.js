@@ -821,8 +821,8 @@
         mini: minis.length ? minis.length + 'つ' : 'まだない',
         nazo: books.length ? books.filter(function (b) { return b.state === 'done' && !b.again; }).length + '／' + books.filter(function (b) { return !b.again; }).length + ' 冊 解けた' : 'まだない',
         fight: fights.length ? fights.length + '種の戦い・再戦できる' : 'まだない' };
-      /* 章ごとの絵（2026-12-05 サニー「ぱっと見、どれが何の手記かわからないから見た目でわかるように」）：いまある絵を仮に使う。章の扉絵は美術室へ依頼中 */
-      var JIC = { trip: '../assets/ui/menu/quest_quill_main.webp', mini: '../assets/mini/kushiyaki/grill_bright.webp', nazo: '../assets/books/norn-elze/scene.webp', fight: 'img/enemies/sr-norma.png' };
+      /* 章ごとの絵（2026-12-05 サニー「ぱっと見、どれが何の手記かわからないから見た目でわかるように」）：美術室の章の扉絵（pixel/元絵/手記_章の扉絵_v01。旅＝羽根ペンと地図、ミニゲーム＝屋台、謎解き＝本と虫めがね、戦い＝刀と杖） */
+      var JIC = { trip: '../assets/ui/journal/journey.webp', mini: '../assets/ui/journal/minigames.webp', nazo: '../assets/ui/journal/mystery.webp', fight: '../assets/ui/journal/battle.webp' };
       box.innerHTML = '<ol class="jtoc">' + JCH.map(function (c, i) { return '<li class="j-' + c[0] + '"><button type="button" data-nav data-jt="' + c[0] + '"><span class="jic" aria-hidden="true"><img src="' + JIC[c[0]] + '" alt=""></span><i class="jno">' + '一二三四'.charAt(i) + '</i><b>' + esc(c[1]) + '</b><span class="jdots" aria-hidden="true"></span><small>' + esc(sub[c[0]]) + '</small></button></li>'; }).join('') + '</ol>';
       return;
     }

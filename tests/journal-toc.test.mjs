@@ -1,7 +1,7 @@
 // 手記の目次（2026-12-05 サニー「目次みたいにしてほしい・本棚のボタンいらない・旅の手記（クエスト）・ミニゲームの手記（仮）・謎解きの手記・戦いの手記（再戦ができる）」）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const ui = readFileSync(new URL('../battle/js/ui.js', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
@@ -28,6 +28,7 @@ test('ミニゲームから戻ると、手記のミニゲームの章へ', () =>
 });
 
 test('目次の章ごとに絵（ぱっと見で分かる。2026-12-05 サニー）', () => {
-  assert.ok(ui.includes("var JIC = { trip: '../assets/ui/menu/quest_quill_main.webp', mini: '../assets/mini/kushiyaki/grill_bright.webp', nazo: '../assets/books/norn-elze/scene.webp', fight: 'img/enemies/sr-norma.png' };"));
+  assert.ok(ui.includes("var JIC = { trip: '../assets/ui/journal/journey.webp', mini: '../assets/ui/journal/minigames.webp', nazo: '../assets/ui/journal/mystery.webp', fight: '../assets/ui/journal/battle.webp' };"), '美術室の章の扉絵（769）');
+  for (const n of ['journey', 'minigames', 'mystery', 'battle']) assert.ok(existsSync(new URL('../assets/ui/journal/' + n + '.webp', import.meta.url)), n);
   assert.ok(ui.includes('<span class="jic" aria-hidden="true">'));
 });
