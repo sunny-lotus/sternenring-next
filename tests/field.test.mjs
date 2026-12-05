@@ -415,15 +415,15 @@ test('ランダムの戦闘：街道の上では起きず、街道の外では�
   assert.equal(field.state.wildSteps, 0);
 });
 
-test('広い出入口（3マス）：出たのと同じ列に着く（銀鹿亭前の東のいちばん下 → 中央広場の左下の出入口のいちばん下。2026-11-25 STORY-NORN-MAP で広場をつなぎかえた）', () => {
+test('広い出入口（3マス）：出たのと同じ列に着く（銀鹿亭前の東のいちばん下 → 南の通りと南門の西の出入口のいちばん下。2026-12-06 サニー「銀鹿亭の右側は南門前」）', () => {
   const { field, input, d } = makeField(); // 銀鹿亭前 (20,6)
   tap(field, input, 'down', 2); tap(field, input, 'right', 22); // (42,8)（2026-12-05 銀鹿亭を通りのまん中 x=20 へ）（2026-11-23 家を大きくして通りを44マスに）
   assert.deepEqual(pos(field), { x: 42, y: 8, dir: 'right' });
   input.press('right'); input.release('right'); run(field, input, field.stepMs + 20); // 東の出入口の下の段 (43,8)
   assert.deepEqual(field.view().effect.at, { x: 43, y: 8 }, '踏んだマス');
   run(field, input, d.world.effects.page.leaveMs + 20);
-  assert.equal(field.state.mapId, 'norn-square');
-  assert.deepEqual(pos(field), { x: 1, y: 25, dir: 'right' }, '広場の左下の出入口の下の段の隣');
+  assert.equal(field.state.mapId, 'norn-south-street');
+  assert.deepEqual(pos(field), { x: 1, y: 8, dir: 'right' }, '南の通りの西の出入口の下の段の隣');
 });
 
 test('隊列：setParty で並びを変えると、先頭がいまの場所に立ち、後ろはその順に並ぶ', () => {

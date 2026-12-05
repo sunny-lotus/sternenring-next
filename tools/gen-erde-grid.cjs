@@ -179,6 +179,12 @@ for (const [id, C] of Object.entries(CELLS)) build(id, C);
   so.stage.paved = so.stage.paved.filter((p) => !p.inn); so.stage.paved.push({ x: 0, y: Y, w: 2, h: 3, inn: 1 });
   door(inn, 'south-street', 'e', Y, { map: 'norn-south-street', exit: 'inn-street', arrive: { x: 1, y: Y + 1, dir: 'right' } });
   inn.stage.paved = inn.stage.paved.filter((p) => !p.so); inn.stage.paved.push({ x: 34, y: 13, w: 10, h: 4, so: 1 });
+  // 銀鹿亭前の右（東）は南門前（サニー「銀鹿亭の右側は南門前って言わなかった？」12/6）：銀鹿亭前の大通り（y 6〜8）の東のはしも、中央広場ではなく南の通りの西のはし（y 6〜8）へ。
+  // 中央広場は銀鹿亭前ととなりあわない（3×3 の町で、銀鹿亭前は左下・中央広場はまん中）ので、広場の西南の出入口（銀鹿亭前へ）はふさぐ
+  door(inn, 'east-street', 'e', 6, { map: 'norn-south-street', exit: 'inn-main', arrive: { x: 1, y: 6, dir: 'right' } });
+  door(so, 'inn-main', 'w', 6, { map: 'norn-inn-street', exit: 'east-street', arrive: { x: inn.width - 2, y: 6, dir: 'left' } });
+  so.stage.paved = so.stage.paved.filter((p) => !p.innMain); so.stage.paved.push({ x: 0, y: 6, w: 2, h: 3, innMain: 1 });
+  const sq = read('norn-square'); sq.exits = sq.exits.filter((e) => e.id !== 'inn-street'); sq.collision = sq.collision.map((row, y) => (y >= 23 && y <= 25 ? '#' + row.slice(1) : row)); write(sq);
   write(so); write(inn);
 }
 { // 今の王道（A2・東門の外）：北の大門は1段目（A1・B1）へ移し、北・東・南に出入口

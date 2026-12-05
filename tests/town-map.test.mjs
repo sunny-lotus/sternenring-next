@@ -15,7 +15,7 @@ test('ノルンの9つの区画が、ぶつからずに 3×3 に並ぶ（中央�
   assert.deepEqual(at['norn-west-street'], [-1, 0]); assert.deepEqual(at['norn-east-street'], [1, 0]);
   assert.deepEqual(at['norn-inn-street'], [-1, 1]); assert.deepEqual(at['norn-nw'], [-1, -1]); assert.deepEqual(at['norn-ne'], [1, -1]); assert.deepEqual(at['norn-se'], [1, 1]);
   for (const c of L.cells) assert.ok(c.title && !c.title.startsWith('ノルン・'), c.id + ' の短い名前');
-  assert.ok(L.links.some(([a, b]) => [a, b].sort().join() === ['norn-inn-street', 'norn-square'].sort().join()), '銀鹿亭前と中央広場はつながっている');
+  assert.ok(L.links.some(([a, b]) => [a, b].sort().join() === ['norn-inn-street', 'norn-south-street'].sort().join()), '銀鹿亭前の右（東）は南の通りと南門（2026-12-06 サニー「銀鹿亭の右側は南門前」）');
   assert.ok(L.gates.some((g) => g.from === 'norn-west-street' && g.side === 'W'), '西門の外への出口');
 });
 
