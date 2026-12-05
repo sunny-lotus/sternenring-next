@@ -124,3 +124,11 @@ test('屋台の「渡した数」の串の絵は、串に見える大きさ（20
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(h.includes('#yatai .yt-pips i { width: 13px; height: 28px;'));
 });
+
+test('画面のはしの矢印に、メインの羽根ペンを添える（2026-12-05）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(h.includes('<div id="route-edge" aria-hidden="true"><i></i><b></b></div>'));
+  assert.ok(h.includes('background: url(assets/ui/menu/quest_quill_main.webp)'));
+  assert.ok(m.includes("routeEl.style.setProperty('--qx', Math.round(-Math.cos(r) * 40) + 'px')"));
+});

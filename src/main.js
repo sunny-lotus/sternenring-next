@@ -484,7 +484,7 @@ async function boot() {
     const m = (fv.marks || []).find((/** @type {any} */ k) => k.main), busy = !m || !!field.state.message || intro.blocking || mode !== 'paper' || (fv.effect?.kind || '').startsWith('nook') || !!document.getElementById('battle-overlay') /* メニュー・戦い */ || getComputedStyle(actEl).visibility === 'hidden';
     const s = busy ? null : renderers.paper?.screenAt?.(m.x, m.y, 1.6), e = s && edgePoint(s.x, s.y, window.innerWidth, window.innerHeight, 40);
     routeEl.classList.toggle('on', !!e);
-    if (e) { routeEl.style.left = e.x + 'px'; routeEl.style.top = e.y + 'px'; routeEl.style.setProperty('--deg', e.deg + 'deg'); }
+    if (e) { routeEl.style.left = e.x + 'px'; routeEl.style.top = e.y + 'px'; routeEl.style.setProperty('--deg', e.deg + 'deg'); const r = e.deg * Math.PI / 180; routeEl.style.setProperty('--qx', Math.round(-Math.cos(r) * 40) + 'px'); routeEl.style.setProperty('--qy', Math.round(-Math.sin(r) * 40) + 'px'); } /* 羽根ペンは矢印の内側（画面のまん中より）に（2026-12-05） */
   };
   // 会話（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：dialogue.lines の値は1行の文か、行の並び（文字列か {who:話す人, text}）。
   // 押すたびに次の行へ。最後の行で、手に入れたもののお知らせ（金の字）も出す
