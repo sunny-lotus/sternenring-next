@@ -123,3 +123,11 @@ test('荷分けのはじめの頁のキーの案内：←→ はむずかしさ�
   assert.ok(src.includes("<p class=\"nw-keys\">${firstTime() ? '' : '←→ でむずかしさ・'}Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>"), 'はじめては「ライオンと練習」（2026-12-05）');
   assert.ok(src.includes("if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start();"), 'はじめては Enter でも練習');
 });
+
+// 2026-12-05 キュー768：ほかの本の画面も屋台と同じ本の見た目に
+test('荷分けの札：美術室の紙・革のふちに金の線・しおり（遊んでいる間はしおりを出さない）', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(h.includes('url(assets/ui/book/paper.webp) center / 512px, #f3e7cc; border-radius: 4px 10px 10px 4px; box-shadow: 0 0 0 6px #5a2e1f, 0 0 0 7px rgba(214,170,96,.55)'));
+  assert.ok(h.includes('#niwake .nw-card::after { content: \'\'; position: absolute; top: 0; right: 26px;'));
+  assert.ok(h.includes('#niwake .nw-card:has(.nw-lane)::after { display: none; }'));
+});
