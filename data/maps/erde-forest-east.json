@@ -1840,6 +1840,62 @@
         "band": "front",
         "items": []
       }
+    ],
+    "groundDecals": [
+      {
+        "draw": "steps",
+        "x": 24.35,
+        "z": 11.2,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      },
+      {
+        "draw": "steps",
+        "x": 24.65,
+        "z": 12.5,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      },
+      {
+        "draw": "steps",
+        "x": 24.35,
+        "z": 13.8,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      },
+      {
+        "draw": "steps",
+        "x": 24.65,
+        "z": 15.100000000000001,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      },
+      {
+        "draw": "steps",
+        "x": 24.35,
+        "z": 16.400000000000002,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      },
+      {
+        "draw": "steps",
+        "x": 24.65,
+        "z": 17.700000000000003,
+        "w": 0.7,
+        "d": 1.4,
+        "rot": 0,
+        "note": "小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）"
+      }
     ]
   },
   "randomEncounters": {

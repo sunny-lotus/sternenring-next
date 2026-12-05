@@ -396,5 +396,16 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   if (mc) { fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++; }
 }
 
+
+// ---- 779-2　森の道から南（C3）へ下りる小道に足跡（CH1-04B「足跡がある。小道の奥へ続いてるな」）。地面に寝かせた足跡の絵（draw: 'steps'） ----
+{
+  const MP = path.join(__dirname, '..', 'data', 'maps', 'erde-forest-east.json'), M = JSON.parse(fs.readFileSync(MP, 'utf8'));
+  M.stage.groundDecals = M.stage.groundDecals || [];
+  if (!M.stage.groundDecals.some((g) => g.draw === 'steps')) {
+    for (let z = 11.2, i = 0; z < 18.6; z += 1.3, i++) M.stage.groundDecals.push({ draw: 'steps', x: 24.5 + (i % 2 ? 0.15 : -0.15), z, w: 0.7, d: 1.4, rot: 0, note: '小道の足跡（第1章 v07 CH1-04B。tools/apply-ch1-v07.cjs）' });
+    fs.writeFileSync(MP, JSON.stringify(M, null, 2) + '\n'); changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

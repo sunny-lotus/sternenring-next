@@ -2212,7 +2212,10 @@ export function createThreeStage(canvasEl, assets) {
     };
     // 地面に寝かせて敷く絵（2026-11-29 魔女の庭の飛び石。地図の stage.groundDecals：{board, x, z, w, d, rot}。絵は townArt.boards の名前で読む）。
     // 前は地面の絵に描きこむ形で試して、出たり出なかったりした。ここでは出口の光と同じく、地面の少し上に薄い板を寝かせる
+    /* 足跡（draw: 'steps'。第1章 v07 CH1-04B「足跡がある。小道の奥へ続いてるな」。2026-12-06 自動改善）：靴の跡を左右ちがいに2つ、土より少し暗く。絵が届くまでのコードの絵 */
+    const stepsT = texOf(canvas(64, 128, (g, w, h) => { g.fillStyle = 'rgba(40,24,12,.42)'; const print = (cx, cy) => { g.beginPath(); g.ellipse(cx, cy, 7, 13, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(cx, cy + 20, 6, 7, 0, 0, Math.PI * 2); g.fill(); }; print(20, 18); print(44, 76); }));
     for (const g of map.stage?.groundDecals || []) {
+      if (g.draw === 'steps') { decal(stepsT, g.w || 0.7, g.d || 1.4, g.x, g.z, g.rot || 0); continue; }
       const im = TOWN_IMG?.[map.stage.townArt?.boards?.[g.board]]; if (!im) continue;
       const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
       decal(t, g.w, g.d, g.x, g.z, g.rot || 0);
