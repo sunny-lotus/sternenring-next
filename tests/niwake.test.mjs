@@ -68,7 +68,7 @@ test('荷分けのむずかしさ（2026-12-02）：やさしいは前半ふつ�
   assert.ok(count('hard', 5000) > 0 && count('normal', 5000) === 0);
   assert.ok(count('hard', 50000) > count('normal', 50000) && count('normal', 50000) > count('easy', 50000));
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  for (const k of ["BEST_KEY + '-' + pickLevel()", 'levelRow() + `<div class="nw-foot">', "b.hasAttribute('data-lv')"]) assert.ok(src.includes(k), k);
+  for (const k of ["BEST_KEY + '-' + pickLevel()", "(firstTime() ? '' : levelRow()) + `<div class=\"nw-foot\">", "b.hasAttribute('data-lv')"]) assert.ok(src.includes(k), k);
   assert.ok(main.includes("['', '-easy', '-hard'].map((k) => Number(record.store[NIWAKE_BEST + k] || 0) || 0)"));
 });
 
@@ -123,6 +123,6 @@ test('はじめの頁：いちばんの記録は、むずかしさのボタン�
 
 test('荷分けのはじめの頁のキーの案内：←→ はむずかしさ（はじめの頁で ←→ を押すとむずかしさが変わるので）', () => {
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("<p class=\"nw-keys\">←→ でむずかしさ・Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>"), 'はじめては「ライオンと練習」（2026-12-05）');
+  assert.ok(src.includes("<p class=\"nw-keys\">${firstTime() ? '' : '←→ でむずかしさ・'}Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>"), 'はじめては「ライオンと練習」（2026-12-05）');
   assert.ok(src.includes("if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start();"), 'はじめては Enter でも練習');
 });

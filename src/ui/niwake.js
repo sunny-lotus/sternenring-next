@@ -147,7 +147,7 @@ export function createNiwake({ onDone, sound, store }) {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。</p>` +
         `<ol class="nw-steps"><li><b>1</b>${crateHtml({ mark: '肉', kind: '', left: 1 }, false)}<span>前の箱の印を見る</span></li><li><b>2</b><i class="nw-shelfpic">${markSvg('肉', 30)}</i><span>同じ印の棚を押す</span></li><li><b>3</b>${crateHtml({ mark: '炭', kind: 'heavy', left: 2 }, false)}<span>「重」は2回押す</span></li><li><b>4</b>${crateHtml({ mark: '野菜', kind: 'rush', left: 1 }, false)}<span>金の「急ぎ」はすぐしまうと2倍</span></li></ol>` + /* 文より絵で（サニー「テキストだけでは情報はキャッチできない」） */
         (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
-        levelRow() + `<div class="nw-foot">${firstTime() ? '<button type="button" class="go" data-k="tut">ライオンと練習</button><button type="button" data-k="start">はじめる</button>' : '<button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button>'}<button type="button" data-k="end">閉じる</button></div><p class="nw-keys">←→ でむずかしさ・Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>`);
+        (firstTime() ? '' : levelRow()) + `<div class="nw-foot">${firstTime() ? '<button type="button" class="go" data-k="tut">ライオンと練習</button><button type="button" data-k="start">はじめる</button>' : '<button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button>'}<button type="button" data-k="end">閉じる</button></div><p class="nw-keys">${firstTime() ? '' : '←→ でむずかしさ・'}Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>`);
       return;
     }
     if (scene === 'end') {
@@ -186,7 +186,7 @@ export function createNiwake({ onDone, sound, store }) {
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
-    if (scene === 'title' && (key === 'arrowleft' || key === 'arrowright')) { e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); setLevel(ks[Math.max(0, Math.min(ks.length - 1, n))]); draw(); return; } /* ←→ でむずかしさ（屋台と同じ） */
+    if (scene === 'title' && !firstTime() && (key === 'arrowleft' || key === 'arrowright')) { /* はじめては「むずかしさ」を出さない（2026-12-05） */ e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); setLevel(ks[Math.max(0, Math.min(ks.length - 1, n))]); draw(); return; } /* ←→ でむずかしさ（屋台と同じ） */
     if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault();
     const i = /** @type {Record<string, number>} */ ({ arrowleft: 0, arrowdown: 1, arrowright: 2, 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2 })[key];
