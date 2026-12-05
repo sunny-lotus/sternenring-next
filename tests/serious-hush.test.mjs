@@ -33,9 +33,9 @@ test('星獣の場面は一大事に見せる（2026-12-05 サニー「さらっ
   const { resolveTalk } = await import('../src/core/talk.js');
   const d = JSON.parse(R('data/dialogue.json')).lines;
   const l4 = resolveTalk(d['story.norn.4'], { party: [], key: 'story.norn.4' });
-  const k = l4.findIndex((l) => l.fx === 'quake'); assert.ok(k >= 0 && l4[k].text.includes('物が割れ')); assert.ok(l4[k].hold >= 1000); /* v07 でエルゼの出発が 2 へ移り、行の番号がずれた */
+  const k = l4.findIndex((l) => l.fx === 'quake'); assert.ok(k >= 0 && l4[k].text.includes('割れ')); assert.ok(l4[k].hold >= 1000); /* v07 でエルゼの出発が 2 へ移り、行の番号がずれた */
   assert.equal(l4[k + 1].fx, 'dread');
-  const l5 = resolveTalk(d['story.norn.5'], { party: [], key: 'story.norn.5' }); assert.equal(l5[4].fx, 'quake');
+  const l5 = resolveTalk(d['story.norn.5'], { party: [], key: 'story.norn.5' }); assert.equal(l5.find((l) => l.figFx === 'lunge').fx, 'quake');
   const main = R('src/main.js'), html = R('index.html');
   assert.ok(main.includes('performance.now() < lineHoldUntil'));
   assert.ok(html.includes('@keyframes sr-quake') && html.includes('body.fx-dread::after'));

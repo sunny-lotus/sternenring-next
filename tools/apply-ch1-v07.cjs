@@ -67,5 +67,47 @@ const replaceText = (L, from, to) => { const i = L.findIndex((l) => txt(l) === f
   if (a >= 0 && b >= a) { L4.splice(a, b - a + 1); changed++; }
 }
 
+
+// ---- 778-3　3 事件（CH1-03A 祭りの空気が変わる・03B 町の星獣戦・03C 救助の後） ----
+// 町の星獣戦は、今は会話の中の攻防で見せる（物語の戦いにするのは戦闘室と決めてから：作業キュー 778-3b）
+{
+  const S4 = D.lines['story.norn.4'], L4 = S4.lines;
+  const at = (t) => L4.find((l) => txt(l) === t);
+  const crash = L4.find((l) => l && l.fx === 'quake'), alarm = L4.find((l) => l && l.set && l.set['story.norn.alarm']);
+  const run = L4.find((l) => l && Array.isArray(l.se)), vMove = L4.find((l) => l && l.who === 'ヴォルト' && l.act);
+  if (crash && alarm && !S4.v07) {
+    const head = L4.slice(0, L4.indexOf(crash));
+    S4.lines = [...head,
+      { ...crash, text: '通りの向こうで何かが割れ、悲鳴が上がった。' },
+      { ...alarm, text: '星獣だ！　なんで町の中に……逃げろ！' },
+      { who: 'オットー', actor: 'otto', face: 'serious', text: '門の内側まで来たってのか……？' },
+      { text: '通りの奥から、人々が押し寄せるように逃げてきた。', ...(run ? { se: run.se, hold: run.hold } : {}) },
+      '逃げる人々の向こうで、大きな獣が低く唸った。',
+      'ナハトは立ち上がり、刀の柄に手をかけた。',
+      { ...V('ナハト、あの人、荷車に足を挟まれてる！'), face: 'serious' },
+      { ...N('あの人を頼む。星獣は俺が引きつける'), face: 'serious', ...(vMove ? { act: vMove.act } : {}), go: 'story.norn.5' },
+    ];
+    S4.v07 = '778-3'; changed++;
+  }
+  const S5 = D.lines['story.norn.5'], L5 = S5.lines;
+  if (!S5.v07) {
+    const first = L5[0], clash = L5.find((l) => l && l.figFx === 'lunge'), still = L5.find((l) => l && l.figFx === 'still'), leave = L5.at(-1);
+    S5.lines = [
+      { ...first, text: 'ヴォルトが荷車へ駆け寄る。その前へ飛び出し、ナハトが刀を抜いた。' },
+      { ...clash, text: '星獣がナハトへ飛びかかる。ナハトが振り下ろされた爪を刀で受け流すと、獣の爪が石畳をかすめた。' },
+      V('今、持ち上げる。合図したら足を抜いてくれ！'),
+      { ...N('……どうした？'), figFx: still ? still.figFx : 'still' },
+      { text: '星獣は牙を収めると、身をひるがえして走り去った。', act: leave.act, fig: '', figFx: 'leave' },
+      V('ナハト、助け出したぞ！'),
+      N('ああ。星獣は逃げた'),
+      'ナハトは獣が去った方へ目を向け、刀を収めた。',
+      N('腹ごなしにしては、激しかったな'),
+      Vs('もう一本くらい食えそうか？'),
+      { ...N('食えるけど、今度こそ宿が先だな'), go: leave.go, set: leave.set },
+    ];
+    S5.source = SRC + '（3 事件 03A〜C）'; S5.v07 = '778-3'; changed++;
+  }
+}
+
 fs.writeFileSync(DP, JSON.stringify(D, null, 2) + '\n');
 console.log('第1章 v07：' + changed + ' か所');

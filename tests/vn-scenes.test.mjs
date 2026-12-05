@@ -176,8 +176,8 @@ test('救助場面（シナリオ室 2026-12-02）：alarm は「星獣だ！」
   const L13 = D.lines['story.norn.1-3'].lines, L4 = D.lines['story.norn.4'].lines, L5 = D.lines['story.norn.5'].lines;
   const t = (l) => (typeof l === 'string' ? l : l.text);
   assert.equal(L13.at(-1).go, 'story.norn.4'); /* v07：食事のあと、エルゼが届け物に出ていく行で 3 へ */ assert.ok(!JSON.stringify(L13).includes('story.norn.alarm'));
-  assert.equal(L4.find((l) => t(l) === '星獣だ！').set['story.norn.alarm'], true);
-  assert.ok(!JSON.stringify(L4).includes('story.norn.saved') && L4.some((l) => t(l) === 'ナハト、星獣を頼む！') && L4.some((l) => t(l) === '任せろ'));
+  assert.equal(L4.find((l) => t(l).startsWith('星獣だ！')).set['story.norn.alarm'], true);
+  assert.ok(!JSON.stringify(L4).includes('story.norn.saved') && L4.some((l) => t(l) === 'ナハト、あの人、荷車に足を挟まれてる！') && L4.at(-1).go === 'story.norn.5');
   assert.equal(D.lines['story.norn.5'].title, '星獣の前へ'); assert.equal(L5.at(-1).set['story.norn.saved'], true); assert.equal(L5.at(-1).go, 'story.norn.6a');
   const Q = JSON.stringify(JSON.parse(readFileSync(new URL('../data/quests.json', import.meta.url), 'utf8')));
   for (const k of ['オットーたちと食事をする', '手伝いのお礼に、四人で串焼きを食べた。', '星獣から、荷車のそばに取り残された人を助けた。']) assert.ok(Q.includes(k), k);
@@ -193,8 +193,8 @@ test('路地の包みの絵（美術室）：拾う行で会話のまん中に�
 
 test('救助の場面：星獣の絵が、ぴたりと止まる行で白く光って止まり、爪を振る行で前へ飛びかかる（figFx）', () => {
   const L5 = D.lines['story.norn.5'].lines;
-  assert.equal(L5.find((l) => String(l.text).includes('ぴたりと止まる')).figFx, 'still');
-  assert.equal(L5.find((l) => String(l.text).includes('爪を振り下ろした')).figFx, 'lunge');
+  assert.equal(L5.find((l) => String(l.text).includes('どうした')).figFx, 'still');
+  assert.equal(L5.find((l) => String(l.text).includes('振り下ろされた爪')).figFx, 'lunge');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(m.includes("vnFig.classList.add('fx-' + fx);") && html.includes('@keyframes fx-still') && html.includes('@keyframes fx-lunge'));
 });
@@ -205,15 +205,15 @@ test('会話を読みこむ時、figFx（まん中の絵の動き）も行に渡
 });
 
 test('救助の場面：星獣が走り去る行（絵を消す行）で、右へ走り去る動きを見せてから消す', () => {
-  const L5 = D.lines['story.norn.5'].lines, last = L5.at(-1);
-  assert.equal(last.fig, ''); assert.equal(last.figFx, 'leave');
+  const L5 = D.lines['story.norn.5'].lines, last = L5.find((l) => l.fig === ''); /* v07：去ったあとに救助の後（03C）が続く */
+  assert.ok(last.text.includes('走り去った')); assert.equal(last.fig, ''); assert.equal(last.figFx, 'leave');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("const leaving = /** @type {any} */ (l)?.fig === '' && /** @type {any} */ (l)?.figFx === 'leave' && !vnFig.hidden;") && m.includes('figLeaveT = setTimeout('));
 });
 
 test('救助の場面：星獣が飛びかかる行で、ナハトの立ち絵が受け流す動き（seatFx）', () => {
   const ls = resolveTalk(D.lines['story.norn.5'], { party: ['nacht', 'volt'] });
-  const hit = ls.find((l) => String(l.text).includes('爪を振り下ろした'));
+  const hit = ls.find((l) => String(l.text).includes('振り下ろされた爪'));
   assert.deepEqual(hit.seatFx, { nacht: 'parry' }); assert.equal(hit.figFx, 'lunge');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(m.includes("seat.classList.add('fx-' + sfx);") && html.includes('@keyframes fx-parry'));
@@ -259,7 +259,7 @@ test('星獣の場面を絵でも一大事に：「物が割れ」でオット�
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const t = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8');
-  const l = D.lines['story.norn.4'].lines.find((x) => x.text === '通りの向こうで物が割れ、悲鳴が上がる。');
+  const l = D.lines['story.norn.4'].lines.find((x) => x.text === '通りの向こうで何かが割れ、悲鳴が上がった。');
   assert.deepEqual(l.faces, { otto: 'serious', nacht: 'serious', volt: 'serious' }); assert.equal(l.music, 'hush');
   assert.ok(t.includes('(line).faces = x.faces'));
   assert.ok(m.includes("const fc = /** @type {any} */ (l)?.faces?.[npcOn]; if (fc) setFace(npcSeat, portraitOf(npcOn), fc);"));

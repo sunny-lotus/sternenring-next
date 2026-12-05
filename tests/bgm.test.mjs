@@ -160,7 +160,7 @@ test('怖さの音（音楽室 2026-12-05）：「星獣だ！」で星獣の咆
   const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
   const roar = L.sounds.find((s) => s.id === 'sfx.story.beast-roar');
   assert.ok(roar && existsSync(new URL('../' + roar.path, import.meta.url)) && roar.license === 'CC0-1.0');
-  const find = (o) => (o && typeof o === 'object' ? (o.text === '星獣だ！' ? o : Object.values(o).map(find).find(Boolean)) : null); const hit = find(D);
+  const find = (o) => (o && typeof o === 'object' ? (o.set?.['story.norn.alarm'] ? o : Object.values(o).map(find).find(Boolean)) : null); const hit = find(D);
   assert.ok(hit && hit.se === 'sfx.story.beast-roar', '「星獣だ！」で咆哮');
   const salt = L.sounds.find((s) => s.id === 'sfx.mini.salt');
   assert.equal(salt.path, 'assets/audio/mini/salt_shake_v02.mp3'); assert.ok(existsSync(new URL('../' + salt.path, import.meta.url)));
@@ -175,10 +175,10 @@ test('依頼の残り（音楽室 2026-12-05）：爪・割れる・逃げる足
   }
   const all = []; const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.text && o.se) all.push(o); Object.values(o).forEach(walk); } }; walk(D);
   const se = (t) => all.find((o) => o.text.startsWith(t))?.se;
-  assert.equal(se('次の瞬間、星獣が爪を振り下ろした'), 'sfx.story.claw');
-  assert.deepEqual(se('逃げる人波'), ['sfx.story.crowd-run', 'sfx.story.cart'], '足音と荷車を同時に');
+  assert.equal(se('星獣がナハトへ飛びかかる'), 'sfx.story.claw');
+  assert.deepEqual(se('通りの奥から、人々が押し寄せる'), ['sfx.story.crowd-run', 'sfx.story.cart'], '足音と荷車を同時に');
   assert.equal(se('こっちの包みね'), 'sfx.story.wrapping-paper');
-  const L4 = D.lines['story.norn.4'].lines, i = L4.findIndex((l) => l.text === '星獣だ！'); assert.equal(L4[i - 1].se, 'sfx.story.crash', '「星獣だ！」の前の行で物が割れる');
+  const L4 = D.lines['story.norn.4'].lines, i = L4.findIndex((l) => l.set?.['story.norn.alarm']); assert.equal(L4[i - 1].se, 'sfx.story.crash', '「星獣だ！」の前の行で物が割れる');
   const talk = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(talk.includes('Array.isArray(x.se)') && main.includes('[/** @type {any} */ (l).se].flat()'), '1行に2つ以上の効果音');
   const { grillPut, GRILL_PUTS } = await import('../src/ui/grill-sound.js');
