@@ -36,3 +36,9 @@ test('押すボタンは内がわの金の光（斜めに切った札でも見�
   assert.ok(html.includes('box-shadow:inset 0 0 0 3px #ffd27a,inset 0 0 24px rgba(255,210,122,.8) !important;animation:tutBub'));
   assert.ok(html.includes('#tutBox button{display:none;pointer-events:auto;align-self:flex-end;flex:none;white-space:nowrap;'));
 });
+
+test('ブレイクまでのあいだは「あと少し！」のひとこと。吹き出しは技の説明の窓の下（2026-12-05 自動改善で見て直した）', () => {
+  assert.ok(ui.includes("hint: 'あと少し！ 青いゲージが0になるまで、攻撃や崩し斬りを続けよう。'"));
+  assert.ok(ui.includes('box.querySelector(\'p\').textContent = hint ? s.hint : s.text;'));
+  assert.ok(html.includes('#tutBox{position:absolute;left:max(2vw,12px);top:max(34vh,200px);'));
+});

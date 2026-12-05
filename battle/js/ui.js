@@ -2171,7 +2171,7 @@
       { text: '敵の下の青いゲージが減ったね。これがブレイクゲージ。0にすると「ブレイク」！ ブレイクした敵はしばらく動けず、大きなダメージが入るよ。', tap: true, pt: '.hdu.enemy .bar.k' },
       { who: 'V', text: '仲間には、それぞれ得意技がある。ヴォルトの導機術「' + nm('解析') + '」で、敵をブレイクしやすくしよう。', hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
       { who: 'N', text: 'いまだ！ ナハトの刀剣術「' + nm('崩し斬り') + '」でブレイクだ！', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
-      { wait: function () { return B.stat.breaks > 0; }, text: 'ブレイクできたね！ ブレイクした敵は動けず、大きなダメージが入る。この調子で、崩してはブレイクだ。', tap: true }
+      { wait: function () { return B.stat.breaks > 0; }, hint: 'あと少し！ 青いゲージが0になるまで、攻撃や崩し斬りを続けよう。', text: 'ブレイクできたね！ ブレイクした敵は動けず、大きなダメージが入る。この調子で、崩してはブレイクだ。', tap: true }
     ] : [
       { text: 'この世界では、魔法が使える！ ヴォルトの「魔法」の中にあるよ。', tap: true, pt: '.bub[data-id="common"]' },
       { who: 'V', wait: hp70, text: '強い攻撃を受けた！ 魔法「' + nm('小回復') + '」で回復だ！', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
@@ -2182,12 +2182,14 @@
     function draw() {
       document.querySelectorAll('.tut-hl').forEach(function (e) { e.classList.remove('tut-hl'); });
       var s = cur(), u = st.actor;
-      var vis = s && show() && (!s.who || (u && u.id === s.who)) && (!s.wait || s.wait());
+      var hint = s && s.hint && s.wait && !s.wait();   // まだ条件がそろわない間の、ひとこと（ブレイクまでのあいだ など）
+      var vis = s && show() && (!s.who || (u && u.id === s.who)) && (!s.wait || s.wait() || hint);
       if (!box) { box = document.createElement('div'); box.id = 'tutBox'; box.innerHTML = '<img src="../assets/ui/guide/lion_face.webp" alt=""><p></p><button type="button" class="btn" data-nav data-act="tutOk">わかった</button>'; $('battle').appendChild(box); }
       box.classList.toggle('on', !!vis);
       if (!vis) return;
-      box.querySelector('p').textContent = s.text;
-      box.classList.toggle('tap', !!s.tap);
+      box.querySelector('p').textContent = hint ? s.hint : s.text;
+      box.classList.toggle('tap', !!s.tap && !hint);
+      if (hint) return;
       var sel = s.hl || s.pt; if (sel) document.querySelectorAll(sel).forEach(function (e) { e.classList.add('tut-hl'); });
     }
     function next() { i++; draw(); }
