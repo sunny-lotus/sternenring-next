@@ -170,7 +170,7 @@ async function boot() {
     return { at,
       minis: shelfMinis().filter((m) => m.ready).map(({ open: _o, ...m }) => m),
       books: shelfBooks.filter((b) => !b.needAny || b.needAny.some((/** @type {string} */ k) => F[k])).map((b) => { const s = bookState(b, F); return { id: b.id, title: b.title, thumb: b.scene?.image || '', again: !!b.needAny, state: s.solved ? 'done' : s.heard.length ? 'doing' : 'todo' }; }),
-      fights };
+      fights, tuts: { first: !!F['tut.first'], boss: !!F['tut.boss'] } }; /* 戦いの手記の「遊び方」：教わった案内だけ（2026-12-06） */
   };
   let backToMenu = { log: false, shelf: false }, menuFocus = ''; /* menuFocus：戻った時に選んでおくボタン（logBtn・storyBtn） */ /* メニューの「会話の記録」「本棚」から開いた時は、閉じるとメニューへ戻る（2026-12-04 自動改善：閉じると町に出てしまい、パッドで遊ぶと迷った） */
   const backlog = createBacklog({ onBack: () => { if (backToMenu.log) { backToMenu.log = false; menuFocus = 'logBtn'; setTimeout(() => openStatus(), 60); } }, blocked: () => document.body.classList.contains('intro') || !!document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #shelf:not([hidden]), #battle-overlay') }); // 会話の記録（L キー。2026-11-30）

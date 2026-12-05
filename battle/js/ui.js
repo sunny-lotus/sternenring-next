@@ -806,6 +806,25 @@
   /* 手記の目次（2026-12-05 サニー「目次みたいにしてほしい／本棚のボタンいらない／旅の手記（クエスト）・ミニゲームの手記（仮）・謎解きの手記・戦いの手記（再戦ができる）」）。
      手記を開くと、本のはじめの目次。押すとその章。章の上の「目次へ」で戻る。ミニゲーム・本・再戦はフィールド（親）が開く（sr-journal） */
   var jAt = 'toc';
+  /* 戦いの案内の文（ライオン）。戦いの中の案内と、戦いの手記の「遊び方」で同じ文を使う。文の印：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
+  function tutNm(id) { var a = SR.skills[id]; return (a && a.label) || id; }   // 画面の技の名前（解析＝アナライズ など）
+  function tutFmt(t) {
+    return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })
+      .replace(/\[\[(.+?)\]\]/g, '<b class="tk">$1</b>').replace(/\{\{(.+?)\}\}/g, '<b class="tg">$1</b>').replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<b class="tb">$1</b>').replace(/\n/g, '<br>');
+  }
+  var TUT_T = { gauge: '{{青いブレイクゲージ}}を0にすると<<ブレイク>>！\nしばらく敵が動けず、大ダメージを狙えるよ。',
+    analyze: function () { return 'ヴォルトの導機術 [[' + tutNm('解析') + ']] で、\n敵を<<ブレイク>>しやすくしよう。'; },
+    kuzushi: function () { return 'ナハトの刀剣術 [[' + tutNm('崩し斬り') + ']] を使おう。'; },
+    magic: 'ヴォルトは魔法も使えるよ。\n[[魔法]] の中を見てみよう。' };
+  /* 戦いの手記の「遊び方」（2026-12-06 自動改善。キュー763「手記に遊び方」）：ライオンに一度教わったことを、あとから読み返せる。
+     教わる前の項目は出さない（序盤は情報を少なく）。回復の一文は、案内の「HPが減ったね」をその場でなくても読める形にした仮の文（シナリオ室へ依頼） */
+  function jHow(t) {
+    var H = [];
+    if (t && t.first) H.push({ h: 'ブレイク', l: [TUT_T.gauge, TUT_T.analyze(), TUT_T.kuzushi()] });
+    if (t && t.boss) H.push({ h: '回復', l: [TUT_T.magic, '{{HP}}が減ったら、ヴォルトの魔法 [[' + tutNm('小回復') + ']] で回復しよう。'] });
+    if (!H.length) return '';
+    return '<section class="jhow"><h3><img src="../assets/ui/guide/lion_full.webp?v=3" alt="">遊び方<small>ライオンに教わったこと</small></h3>' + H.map(function (x) { return '<div class="jh"><b class="jht">' + x.h + '</b>' + x.l.map(function (l) { return '<p>' + tutFmt(l) + '</p>'; }).join('') + '</div>'; }).join('') + '</section>';
+  }
   var JCH = [['trip', '旅の手記'], ['mini', 'ミニゲームの手記（仮）'], ['nazo', '謎解きの手記'], ['fight', '戦いの手記']];
   function drawQuests(keep) {
     var box = document.getElementById('questBox'); if (!box) return;
@@ -835,7 +854,7 @@
     if (jAt === 'nazo') list = books.map(function (b) { return card({ kind: 'book', id: b.id, title: b.title, thumb: b.thumb ? '../' + b.thumb : '', sub: b.again ? '第1章の推理・何度でも' : 'ミステリーページ・' + tag[b.state], act: b.again ? 'もう一度' : b.state === 'done' ? '読み返す' : '開く' }); }).join('');
     if (jAt === 'fight') list = fights.filter(function (k) { return SR.encounters[k]; }).map(function (k) { var e = SR.encounters[k], t0 = e.party && SR.enemyTypes[e.party[0]], img = e.img || (e.imgs && e.imgs[0]) || (t0 && t0.img); return card({ kind: 'fight', id: k, title: e.fname || e.foeName || e.name, thumb: img ? 'img/enemies/' + img + '.png' : '', pix: true, sub: /^ch1/.test(k) ? '第1章' : '', act: '再戦' }); }).join('');
     var empty = { mini: 'まだ遊んだミニゲームがない。', nazo: 'まだ謎解きの本がない。', fight: 'まだ勝った戦いがない。勝つと、ここから何度でも戦える。' };
-    box.innerHTML = back + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
+    box.innerHTML = back + (jAt === 'fight' ? jHow(J && J.tuts) : '') + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); jAt = b.getAttribute('data-jt'); drawQuests(true); var f = document.querySelector('#questBox [data-jt], #questBox .jcard, #questBox [data-nav]'); if (f && f.focus) f.focus(); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox .jcard'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-journal', kind: b.getAttribute('data-jk'), id: b.getAttribute('data-jid') }, location.origin); } catch (er) {} });
@@ -2168,20 +2187,16 @@
     var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {} };
     if (kind !== 'first' && kind !== 'boss' && kind !== 'boss-short') return off;
     /* 文の印（2026-12-05 サニー「ライオンのテキストが単調だから見やすく」）：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金の強め。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
-    function fmt(t) {
-      return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })
-        .replace(/\[\[(.+?)\]\]/g, '<b class="tk">$1</b>').replace(/\{\{(.+?)\}\}/g, '<b class="tg">$1</b>').replace(/&lt;&lt;(.+?)&gt;&gt;/g, '<b class="tb">$1</b>').replace(/\n/g, '<br>');
-    }
-    function nm(id) { var a = SR.skills[id]; return (a && a.label) || id; }   // 画面の技の名前（解析＝アナライズ など）
+    var fmt = tutFmt, nm = tutNm;
     function hp70() { return B.heroes.some(function (h) { return h.pos < 3 && h.hp > 0 && h.hp < h.maxHp * 0.8; }); }   // 強い攻撃を受けて HP が8割を切ったら
     var S = kind === 'first' ? [
       { text: 'まずは [[攻撃]] を選んでみよう。', hl: '.bub[data-id="basic"]', ok: function (u, a) { return a && a.kind === 'attack'; } },
-      { text: '{{青いブレイクゲージ}}を0にすると<<ブレイク>>！\nしばらく敵が動けず、大ダメージを狙えるよ。', tap: true, pt: '.hdu.enemy .bar.k' },
-      { who: 'V', text: 'ヴォルトの導機術 [[' + nm('解析') + ']] で、\n敵を<<ブレイク>>しやすくしよう。', hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
-      { who: 'N', text: 'ナハトの刀剣術 [[' + nm('崩し斬り') + ']] を使おう。', hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
+      { text: TUT_T.gauge, tap: true, pt: '.hdu.enemy .bar.k' },
+      { who: 'V', text: TUT_T.analyze(), hl: '.bub[data-id="unique"], .sk[data-id="解析"]', ok: function (u, a) { return u.id === 'V' && a && a.owner === 'V'; } },
+      { who: 'N', text: TUT_T.kuzushi(), hl: '.bub[data-id="unique"], .sk[data-id="崩し斬り"]', ok: function (u, a) { return u.id === 'N' && a && a.owner === 'N'; } },
       { wait: function () { return B.stat.breaks > 0; }, hint: 'あと少し！ [[攻撃]] や [[' + nm('崩し斬り') + ']] で、\n{{青いゲージ}}を0にしよう。', text: '<<ブレイク成功！>>\n敵が動けないうちに、大ダメージを狙おう。', tap: true }
     ] : [
-      { who: 'V', text: 'ヴォルトは魔法も使えるよ。\n[[魔法]] の中を見てみよう。', tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
+      { who: 'V', text: TUT_T.magic, tap: true, pt: '.bub[data-id="common"]' },   // ヴォルトの番に、魔法の札をさして話す
       { who: 'V', wait: hp70, text: '{{HP}}が減ったね。\nヴォルトの魔法 [[' + nm('小回復') + ']] で回復しよう。', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
     if (kind === 'boss-short') S = S.slice(1);   // 戦い直し（2回目から）は短く：魔法の札の説明は省き、HP が減ったときの回復の一言だけ（2026-12-06 キュー763）

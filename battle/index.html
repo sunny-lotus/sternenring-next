@@ -890,10 +890,14 @@ body:has(#tutBox.on) #tip{display:none !important} /* 案内の間は技の説�
 #tutBox .tw{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
 #tutBox p{margin:0;background:#fff8e6;color:#3a2a14;border:2px solid #c9a050;border-radius:14px;padding:12px 16px;font-size:17px;line-height:1.75;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 /* 文の印：押す札・技は金の札、ゲージ・HP は青、ブレイクは赤金（2026-12-05 サニー「単調だから見やすく」） */
-#tutBox p b{font-weight:800}
-#tutBox p .tk{display:inline-block;margin:0 2px;padding:0 8px;border-radius:6px;background:linear-gradient(#3a2a52,#22183a);color:#ffd27a;border:1px solid #c9a050;line-height:1.5;box-shadow:0 1px 0 rgba(0,0,0,.25)}
-#tutBox p .tg{color:#1f6fc4;border-bottom:3px solid rgba(80,160,255,.55)}
-#tutBox p .tb{color:#c0392b;font-size:1.12em;letter-spacing:.04em}
+#tutBox p b,#questBox .jhow p b{font-weight:800}
+#tutBox p .tk,#questBox .jhow .tk{display:inline-block;margin:0 2px;padding:0 8px;border-radius:6px;background:linear-gradient(#3a2a52,#22183a);color:#ffd27a;border:1px solid #c9a050;line-height:1.5;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#tutBox p .tg,#questBox .jhow .tg{color:#1f6fc4;border-bottom:3px solid rgba(80,160,255,.55)}
+#tutBox p .tb,#questBox .jhow .tb{color:#c0392b;font-size:1.12em;letter-spacing:.04em}
+/* 戦いの手記の「遊び方」（2026-12-06）：ライオンに教わったことを読み返す。案内の吹き出しと同じ文の印 */
+#questBox .jhow{margin:0 0 12px;padding:10px 14px 12px;background:#fff8e6;border:2px solid #c9a050;border-radius:14px}
+#questBox .jhow h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:18px;color:#5a3a1a}#questBox .jhow h3 img{width:44px;height:44px;object-fit:contain}#questBox .jhow h3 small{font-size:13px;color:#8a6a44;font-weight:600}
+#questBox .jhow .jh{display:grid;gap:4px;padding:6px 0;border-top:1px dashed #d8bf8a}#questBox .jhow .jht{font-size:15px;color:#7a4a22}#questBox .jhow p{margin:0;font-size:15px;line-height:1.7;color:#3a2a14}
 #tutBox .pips{display:flex;gap:6px;align-items:center;padding:2px 10px;border-radius:10px;background:rgba(20,14,30,.72);box-shadow:0 2px 6px rgba(0,0,0,.4)}#tutBox .pips:empty{display:none}
 #tutBox .pips i{width:8px;height:8px;border-radius:50%;background:rgba(255,248,230,.28);border:1px solid rgba(201,160,80,.55)}#tutBox .pips i.d{background:#c9a050;border-color:#c9a050}#tutBox .pips i.c{width:11px;height:11px;background:#ffd27a;border-color:#fff3c4;box-shadow:0 0 6px rgba(255,210,122,.9)} /* 案内の何番目か */
 #tutBox .tf{display:flex;align-items:center;gap:10px}
@@ -2105,7 +2109,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1205"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261206d"></script>
+<script src="js/ui.js?v=20261206e"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=20261206d"></script>
 </body>
