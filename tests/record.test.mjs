@@ -83,7 +83,7 @@ test('出来事の結果をまとめて書き、お知らせを返す。ペー�
   const pages = [{ when: { flags: { herb: true } }, dialogue: 'again' }, { dialogue: 'first', give: { gold: 50, intimacy: { volt: 1 }, openLink: ['volt'], skills: [{ who: 'volt', skill: '試しの技' }] }, set: { flags: { herb: true } } }];
   assert.equal(pickPage(r, pages).dialogue, 'first');
   const notes = applyEffects(r, { ...pages[1].give, flags: pages[1].set.flags });
-  assert.deepEqual(notes, ['銅貨を50枚手に入れた', 'ヴォルトは「試しの技」を覚えた', 'ナハトとヴォルトの連携技が開いた', 'ヴォルトとの親密度が上がった']);
+  assert.deepEqual(notes, ['お金を50手に入れた', 'ヴォルトは「試しの技」を覚えた', 'ナハトとヴォルトの連携技が開いた', 'ヴォルトとの親密度が上がった']);
   assert.equal(pickPage(r, pages).dialogue, 'again');
   assert.equal(goldOf(r), 50);
 });

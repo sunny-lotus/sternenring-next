@@ -849,7 +849,8 @@ SR.coinSplit = function (n) {
   SR.COINS.forEach(function (c) { var k = Math.floor(n / c.n); if (k > 0) { out.push({ c: c, k: k }); n -= k * c.n; } });
   return out;
 };
-SR.moneyText = function (n) { var s = SR.coinSplit(n); return s.length ? s.map(function (x) { return x.c.name + x.k; }).join('・') : '銅貨0'; };
+/* 2026-12-06 サニー「金貨何枚とか分かりづらいので普通に桁でいいです」：見せるのは 1,550 のような数字だけ（中の数え方＝銅貨の数はそのまま） */
+SR.moneyText = function (n) { return Math.max(0, Math.floor(n || 0)).toLocaleString('ja-JP'); };
 // 前の「金貨」の数字（ゲームの中だけの単位）を、銅貨の数え方へ一度だけ直す（×10）
 (function () {
   try {
@@ -862,13 +863,7 @@ SR.moneyText = function (n) { var s = SR.coinSplit(n); return s.length ? s.map(f
 })();
 
 // 2026-11-22 サニー：お金は1つの数字で、右から2けた＝銅（銅貨・大銅貨）、3〜4けた目＝銀（銀貨・大銀貨）、5けた目から＝金（金貨・大金貨）の色で見せる
-SR.moneyHTML = function (n) {
-  n = Math.max(0, Math.floor(n || 0));
-  var s = String(n), cu = s.slice(-2), ag = s.slice(-4, -2), au = s.slice(0, -4);
-  if (s.length < 2) cu = s;
-  return '<span class="money mnum" title="' + SR.moneyText(n) + '">' +
-    (au ? '<b class="au">' + au + '</b>' : '') + (ag ? '<b class="ag">' + ag + '</b>' : '') + '<b class="cu">' + cu + '</b></span>';
-};
+SR.moneyHTML = function (n) { return '<span class="money mnum"><b class="cu">' + SR.moneyText(n) + '</b></span>'; }; /* 2026-12-06 桁の数字だけ（前は銅・銀・金の色分け） */
 
 // 戦場に立つドット絵（2026-11-22 サニー：戦場はドット絵、カットインは水彩）。RPG本体の絵（4方向×4コマ、左右反転はしない）
 // row 1 ＝左向き（味方は右側に立って左の敵を向く）。fill＝コマの中で人が占める高さ、foot＝足もとの下の余白
@@ -972,9 +967,9 @@ skill('清め薬', 'item', 0, 0, { kind: 'item', item: true, fx: 'cure', label: 
 skill('気付け薬', 'item', 0, 0, { kind: 'revive', item: true, amount: 0.3, label: '気付け薬' });     // 倒れた仲間一人：HP30%で起き上がる
 SR.ITEMS = {
   '薬草': { price: 120, fx: '仲間一人のHPを最大HPの35%回復', recipe: { '野草': 2 }, fee: 0 },
-  '霊水': { price: 200, fx: '仲間一人のMPを35回復', recipe: { '澄んだ水': 1, '光る苔': 1 }, fee: 20 },
-  '清め薬': { price: 150, fx: '仲間一人の悪い状態（やけど・出血・凍結・暗闇など）を全部治す', recipe: { '野草': 1, '白い塩': 1 }, fee: 10 },
-  '気付け薬': { price: 500, fx: '倒れた仲間一人を、HP30%で起こす', recipe: { '苦い根': 2, '澄んだ水': 1 }, fee: 60 }
+  '霊水': { price: 200, fx: '仲間一人のMPを35回復', recipe: { '澄んだ水': 1, '光る苔': 1 }, fee: 0 },
+  '清め薬': { price: 150, fx: '仲間一人の悪い状態（やけど・出血・凍結・暗闇など）を全部治す', recipe: { '野草': 1, '白い塩': 1 }, fee: 0 },
+  '気付け薬': { price: 500, fx: '倒れた仲間一人を、HP30%で起こす', recipe: { '苦い根': 2, '澄んだ水': 1 }, fee: 0 }
 };
 SR.MATERIALS = { '野草': '道ばたや森に生える草。薬草のもと', '澄んだ水': '湧き水。霊水や薬に使う', '光る苔': '星の光をためる苔', '白い塩': '清めに使う塩', '苦い根': '気付け薬の苦み' };
 SR.matDrop = { normal: [1, 2], boss: [3, 5] };   // 勝ったときに拾える素材の数（はんい）

@@ -152,12 +152,12 @@ export function formationOf(rec) {
  * 出来事の結果をまとめて記録に書く（マップの出来事の pages[].set・give から）。
  * @param {AdventureRecord} rec
  * @param {{ flags?: Record<string, boolean|number|string>, gold?: number, exp?: Record<string, number>, skills?: {who:string, skill:string}[], intimacy?: Record<string, number>, openLink?: string[] }} eff
- * @returns {string[]} 画面に出すお知らせ（例：「銅貨を50枚手に入れた」）
+ * @returns {string[]} 画面に出すお知らせ（例：「お金を50手に入れた」）
  */
 export function applyEffects(rec, eff) {
   const notes = [];
   for (const [k, v] of Object.entries(eff.flags || {})) rec.flags[k] = v;
-  if (eff.gold) { giveGold(rec, eff.gold); notes.push(`銅貨を${eff.gold}枚手に入れた`); }
+  if (eff.gold) { giveGold(rec, eff.gold); notes.push(`お金を${eff.gold.toLocaleString('ja-JP')}手に入れた`); }
   for (const kind of /** @type {const} */ (['items', 'mats'])) for (const [name, n] of Object.entries(eff[kind] || {})) if (n > 0) { giveThing(rec, kind, name, n); notes.push(`${name}を${n}つ手に入れた`); }
   for (const [who, n] of Object.entries(eff.exp || {})) { giveExp(rec, who, n); notes.push(`${NAME_JA[who] ?? who}は経験値を${n}手に入れた`); }
   for (const s of eff.skills || []) if (learnSkill(rec, s.who, s.skill)) notes.push(`${NAME_JA[s.who] ?? s.who}は「${s.skill}」を覚えた`);

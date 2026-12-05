@@ -449,7 +449,7 @@ test('調べる：向いている先の出来事を動かし、記録に書く�
   const here = pos(field); assert.deepEqual([here.x, here.y], [20, 10]);
   input.pressAction(); run(field, input, 20);
   assert.equal(field.view().message.dialogue, 'forest.herbs.first');
-  assert.deepEqual(field.view().message.notes, ['銅貨を30枚手に入れた']);
+  assert.deepEqual(field.view().message.notes, ['お金を30手に入れた']);
   assert.equal(goldOf(record), 30); assert.equal(changed, 1);
   tap(field, input, 'left'); assert.deepEqual(pos(field), here, '言葉が出ているあいだは歩けない');
   field.closeMessage();
