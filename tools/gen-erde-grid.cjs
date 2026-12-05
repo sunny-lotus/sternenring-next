@@ -28,12 +28,21 @@ const CELLS = {
   'erde-b3': { title: 'エルデ森林・森の奥へ', seed: 1601, links: { n: { map: 'erde-forest-fork', exit: 'south', arrive: { x: 16, y: 24, dir: 'up' } }, s: { map: 'erde-deep', exit: 'north', arrive: { x: 16, y: 1, dir: 'down' } } }, treasures: [[7, 16, 'fo-sw']], story: 'story-erde-deep' },
   // 5段目：東西に一本（東は草原へ。草原はまだ）。B5 は魔女の家（森の奥＝B4）の南
   'erde-b5': { title: 'エルデ森林・南の小道', seed: 1701, links: { n: { map: 'erde-deep', exit: 'south', arrive: { x: 17, y: 27, dir: 'up' } }, w: 'erde-a5', e: 'erde-c5' }, treasures: [[33, 4, 'fo-se']] },
-  'erde-c5': { title: 'エルデ森林・南東のはし', seed: 1801, links: { w: 'erde-b5' }, treasures: [[10, 5, 'fo-ne']] },
+  'erde-c5': { title: 'エルデ森林・南東のはし', seed: 1801, links: { w: 'erde-b5', e: 'meadow-sw' }, treasures: [[10, 5, 'fo-ne']] },
   // C4：魔女の家の東（東は草原へ。草原はまだ）
   // C3：西門の手前。1章ブックヌック（ダンジョン）の入口がある（サニー「1章ブックヌックってところがダンジョンになっていて、ボスがそこにいる」12/5）
   'erde-c3': { title: 'エルデ森林・西門の手前', seed: 1351, links: { n: { map: 'erde-forest-east', exit: 'south', arrive: { x: 24, y: 18, dir: 'up' } } }, treasures: [[6, 15, 'fo-se']], gate: { door: 30, to: 'erde-bn1' } },
-  'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
+  'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { e: 'meadow-w', w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
+  // ノルンの南の草原：3列×2段（キュー775-4。サニーの地図 12/5）。どの段も左右に道が通る。まん中の列は北のノルン南門から南へ。東のはし（王道）はまだ
+  'meadow-w': { look: 'meadow', title: 'ノルン南の草原・西', seed: 2101, links: { w: 'erde-c4', e: 'meadow-c' }, treasures: [[8, 5, 'fo-se']] },
+  'meadow-c': { look: 'meadow', title: 'ノルン南の草原・南門の前', seed: 2201, links: { n: { map: 'norn-south-street', exit: 'south-gate', arrive: { x: 12, y: 25, dir: 'up' } }, w: 'meadow-w', e: 'meadow-e', s: 'meadow-s' }, treasures: [[33, 16, 'fo-ne']] },
+  'meadow-e': { look: 'meadow', title: 'ノルン南の草原・東', seed: 2301, links: { w: 'meadow-c' }, treasures: [[30, 5, 'fo-sw']] },
+  'meadow-sw': { look: 'meadow', title: 'ノルン南の草原・南西', seed: 2401, links: { w: 'erde-c5', e: 'meadow-s' }, treasures: [[10, 16, 'fo-sw']] },
+  'meadow-s': { look: 'meadow', title: 'ノルン南の草原・南', seed: 2501, links: { n: 'meadow-c', w: 'meadow-sw', e: 'meadow-se' }, treasures: [[7, 4, 'fo-se']] },
+  'meadow-se': { look: 'meadow', title: 'ノルン南の草原・南東', seed: 2601, links: { w: 'meadow-s' }, treasures: [[31, 15, 'fo-ne']] },
 };
+// 草原の絵：森の板（やぶ・岩・野の花・広葉の木）に、地面は町の芝生（土の小道はそのまま森の小道の絵）
+const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp' } };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
 const DOOR = { n: [MX, 0, 'up', 'dive'], s: [MX, H - 1, 'down', 'emerge'], w: [0, MY, 'left', 'page'], e: [W - 1, MY, 'right', 'page'] };
 const ARRIVE = { n: { x: MX + 1, y: 1, dir: 'down' }, s: { x: MX + 1, y: H - 2, dir: 'up' }, w: { x: 1, y: MY + 1, dir: 'right' }, e: { x: W - 2, y: MY + 1, dir: 'left' } };
@@ -78,7 +87,19 @@ function build(id, C) {
   const near = (x, y) => Math.min(...roads.map((r) => Math.hypot(Math.max(r.x - x, 0, x - (r.x + r.w - 1)), Math.max(r.y - y, 0, y - (r.y + r.h - 1)))), 99);
   const cells = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (g[y][x] === '.' && !onRoad(x, y) && !nearT(x, y) && !trail.has(x + ',' + y)) cells.push({ x, y, k: near(x, y) * (0.6 + R()) });
   cells.sort((a, b) => a.k - b.k);
-  for (const { x, y } of cells) {
+  if (C.look === 'meadow') { // 草原：ひらけた草地。はしだけに広葉の木（ここから先は出られない、のしるし）、中はぽつぽつ やぶ・岩・野の花
+    const edge = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (back.length + mid.length >= 140) break;
+      if (g[y][x] !== '.' || onRoad(x, y) || nearT(x, y) || trail.has(x + ',' + y)) continue;
+      const r = R(), e = edge(x, y);
+      if (e <= 1 && r < (e === 1 && y > 1 ? 0.3 : 0.5)) { const sh = Math.round((3.6 + R() * 1.2) * 10) / 10; wall(x, y); back.push({ asset: 'placeholder:tree-broad', x, y, w: 1, h: 1, standH: sh, zOffset: 0, showH: sh }); }
+      else if (e > 1 && r < 0.025) { wall(x, y); mid.push({ asset: 'placeholder:bush', x, y, w: 1, h: 1, standH: 1, zOffset: 0.02, showH: 1 }); }
+      else if (e > 1 && r < 0.04) { wall(x, y); mid.push({ asset: 'placeholder:rock', x, y, w: 1, h: 1, standH: 0.8, zOffset: 0.02, showH: 0.8 }); }
+      else if (e > 1 && r < 0.075) mid.push({ asset: 'placeholder:wildflowers', x, y, w: 1, h: 1, standH: 0.5, zOffset: 0.01, showH: 0.5, solid: false });
+    }
+  }
+  for (const { x, y } of C.look === 'meadow' ? [] : cells) {
     if (back.length + mid.length >= 140) break;
     const r = R(), front = roads.some((q) => x >= q.x && x < q.x + q.w && y >= q.y + q.h && y < q.y + q.h + 4);
     if (r < 0.45 && !front) { const s = Math.round((4.4 + R() * 1.4) * 10) / 10; wall(x, y); back.push({ asset: 'placeholder:pine', x, y, w: 1, h: 1, standH: s, zOffset: 0, showH: s }); }
@@ -87,18 +108,25 @@ function build(id, C) {
   const first = Object.keys(C.links)[0];
   write({
     format: 'sternenring-next-map', version: 1, id, title: C.title, kind: 'exterior', status: 'provisional',
-    provenance: '2026-12-05 サニーのマップ案（森 3列×5段）から tools/gen-erde-grid.cjs で作った区画。木・道のくねり・落とし物の場所は仮。',
+    provenance: (C.look === 'meadow' ? '2026-12-06 サニーのマップ案（草原 3列×2段）から' : '2026-12-05 サニーのマップ案（森 3列×5段）から') + ' tools/gen-erde-grid.cjs で作った区画。木・道のくねり・落とし物の場所は仮。',
     width: W, height: H, tileSize: 32, legend: { '.': 'floor', '#': 'wall', D: 'door' },
     ground: { tileset: 'tiles.pipoya-town', fill: 'paving', wall: 'wall', rows: null },
     exits, spawns: { default: ARRIVE[first] }, events, roads,
     collision: g.map((r) => r.join('')),
-    stage: { camera: CAM, floor: 'soil', townArt: FOREST_ART, paths, orbs: ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
+    stage: { camera: CAM, floor: 'soil', townArt: C.look === 'meadow' ? MEADOW_ART : FOREST_ART, paths, orbs: C.look === 'meadow' ? { count: 12, alpha: 0.5, color: [1, 0.95, 0.7], size: 0.7, note: '草原：日なたの粒（仮）' } : ORBS, layers: [{ band: 'backdrop', items: [{ ...FOREST_BACK, w: W }] }, { band: 'back', items: back }, { band: 'mid', items: mid }, { band: 'actors', items: [] }, { band: 'front', items: [] }] },
     randomEncounters: FOREST_RE,
   });
 }
 for (const [id, C] of Object.entries(CELLS)) build(id, C);
 
 // ---- 今ある地図へのつなぎ目 ----
+{ // ノルンの南門（門の塔のあいだ x 11〜13）を、草原へ開ける（キュー775-4。今までは「門の先は未定」で出られなかった）
+  const m = read('norn-south-street'), x0 = 11, Y = m.height - 1;
+  m.collision = m.collision.map((row, y) => (y === Y ? row.slice(0, x0) + 'DDD' + row.slice(x0 + 3) : y === Y - 1 ? row.slice(0, x0) + '...' + row.slice(x0 + 3) : row));
+  m.exits = m.exits.filter((e) => e.id !== 'south-gate');
+  m.exits.push({ id: 'south-gate', x: x0, y: Y, span: 3, dir: 'down', effect: 'emerge', to: { map: 'meadow-c', exit: 'north', arrive: ARRIVE.n } });
+  write(m);
+}
 { // 村（A2）の南のはし：柵と花壇のあいだ（x 17〜19）を南へ。土の道も足す
   const m = read('erde-village'), x0 = 17;
   m.exits = m.exits.filter((e) => e.id !== 'south');

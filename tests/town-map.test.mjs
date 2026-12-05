@@ -75,3 +75,13 @@ test('ミニマップ：いまいる区画に、立っている所の赤い点�
   assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {}, spot: { u: 0.5, v: 0.5 } }).match(/class="mm-me"/g) || []).length, 1);
   assert.equal((minimapSvg({ ...L, here: 'norn-square', marks: {} }).match(/mm-me/g) || []).length, 0, '位置が分からなければ出さない');
 });
+
+test('ノルン南の草原は 3列×2段。南門の前がまん中の上、西は森（C4・C5）へ、南門からノルンへもどれる（2026-12-06 キュー775-4）', () => {
+  const L = townLayout(d.maps, { center: 'meadow-c', prefix: 'meadow-' });
+  const at = Object.fromEntries(L.cells.map((c) => [c.id, [c.x, c.y]]));
+  assert.deepEqual(at, { 'meadow-c': [0, 0], 'meadow-w': [-1, 0], 'meadow-e': [1, 0], 'meadow-s': [0, 1], 'meadow-sw': [-1, 1], 'meadow-se': [1, 1] });
+  const ex = (id, e) => d.maps[id].exits.find((x) => x.id === e)?.to;
+  assert.equal(ex('meadow-c', 'north').map, 'norn-south-street'); assert.equal(ex('norn-south-street', 'south-gate').map, 'meadow-c');
+  assert.equal(ex('meadow-w', 'west').map, 'erde-c4'); assert.equal(ex('erde-c4', 'east').map, 'meadow-w');
+  assert.equal(ex('meadow-sw', 'west').map, 'erde-c5'); assert.equal(ex('erde-c5', 'east').map, 'meadow-sw');
+});

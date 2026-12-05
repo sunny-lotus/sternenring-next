@@ -106,7 +106,7 @@ async function boot() {
   /* 地方ごとの地図（2026-11-30 サニー「地図いい感じ他の場所もお願い」）：地方＝まん中の区画と、区画の id の頭。並びは出入口のつながりから作る（town-map.js）。
      地方の名前は、いまある地図の名前から取っただけ（正本の地名を決めるものではない）。地図のページは、ふだんはいまいる地方を出し、行ったことのある地方へ切りかえられる */
   /* 東門の外の王道は、町（壁の内）のマス目からはずし、別の地方として持つ。町の地図では東門からの出口（→）で出る（2026-11-30 サニー「マップ的に北東と南東の右がない」） */
-  const REGIONS = [{ id: 'norn', name: 'ノルン', center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] }, { id: 'erde', name: 'エルデ森林', center: 'erde-forest-fork', prefix: 'erde-' }, { id: 'kingsroad', name: '王道', center: 'norn-kingsroad', prefix: 'norn-kingsroad' }];
+  const REGIONS = [{ id: 'norn', name: 'ノルン', center: 'norn-square', prefix: 'norn-', exclude: ['norn-kingsroad'] }, { id: 'erde', name: 'エルデ森林', center: 'erde-forest-fork', prefix: 'erde-' }, { id: 'kingsroad', name: '王道', center: 'norn-kingsroad', prefix: 'norn-kingsroad' }, { id: 'meadow', name: 'ノルン南の草原', center: 'meadow-c', prefix: 'meadow-' }]; /* 草原（2026-12-06 キュー775-4） */
   const townCache = /** @type {Record<string, any>} */ ({});
   const regionLayout = (/** @type {any} */ r) => townCache[r.id] || (townCache[r.id] = townLayout(d.maps, { center: r.center, prefix: r.prefix, exclude: r.exclude }));
   /** その区画がある地方 @param {string|null} id */
