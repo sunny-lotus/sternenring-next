@@ -1017,6 +1017,19 @@ function swayMaterial(m, amp, ph, h) {
   m.customProgramCacheKey = () => (key ? key() : '') + '-sway';
   return m;
 }
+/** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
+const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12] }; // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
+function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHangA = { value: amp }; sh.uniforms.uHangP = { value: ph }; sh.uniforms.uHangW = { value: w }; sh.uniforms.uHangH = { value: h }; sh.uniforms.uHangD = { value: dep };
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uHangA;\nuniform float uHangP;\nuniform float uHangW;\nuniform float uHangH;\nuniform float uHangD;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float xn = position.x / (uHangW * 0.5); float ex = clamp(1.0 - xn * xn, 0.0, 1.0); float dy = clamp((uHangH * 0.5 - position.y) / (uHangH * uHangD), 0.0, 1.0); float k = ex * dy;\n    transformed.x += uHangA * k * (sin(uSwayT * 1.3 + uHangP + position.x * 0.7) + 0.3 * sin(uSwayT * 3.1 + uHangP * 1.3));\n    transformed.z += uHangA * 0.8 * k * sin(uSwayT * 2.0 + uHangP + position.x * 1.4); }');
+  };
+  m.customProgramCacheKey = () => (key ? key() : '') + '-hang';
+  return m;
+}
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
@@ -2100,7 +2113,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) { holeMaterial(mesh.material); const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
+      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1]); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
