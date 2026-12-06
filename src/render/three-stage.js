@@ -2679,6 +2679,34 @@ export function createThreeStage(canvasEl, assets) {
       c.sp.position.set(x, c.y + Math.sin(now * 0.05 + c.ph) * 0.1, STAR_Z + 0.02); c.sp.material.opacity = c.op * Math.max(0, edge);
     }
   }
+  // 夜の草原の地面の霧（2026-12-07 自動改善）：夜の草原で、地面すれすれを、うすい霧の帯がいくつか、ゆっくり東へ流れる（夜の野でよく見る、低くたなびく霧）。
+  // 地面の板はカメラが低くて見えないので、立てた横長の帯（スプライト）にする。人より手前の帯は人の足もとをうっすらかくす。風のひと吹きでは速く流れる
+  let mist = null, mistRoot = null; const MIST_N = 10, MIST_SPEED = 0.18, MIST_COLOR = 0xc4cee6, MIST_GUST = 0.8, MIST_OP = 0.5;
+  function updateMist(/** @type {number} */ now, show = true) {
+    if (mistRoot !== root) {
+      mistRoot = root; mist = null;
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+        const g = new THREE.Group(), list = [], W = map.width + 8;
+        for (let i = 0; i < MIST_N; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nightCloudTex, color: MIST_COLOR, depthWrite: false, transparent: true, opacity: 0 }));
+          const sw = 5 + (i % 3) * 1.5; sp.scale.set(sw, sw * 0.2, 1); g.add(sp);
+          const row = 2 + ((i * 5) % Math.max(1, map.height - 4)); // 奥から手前まで、行をばらす
+          list.push({ sp, x0: (i / MIST_N) * W + ((i * 13) % 7) * 0.5, row, sp2: MIST_SPEED * (0.7 + (i % 4) * 0.15), op: MIST_OP + (i % 3) * 0.06, ph: i * 2.1, sw });
+        }
+        root.add(g); mist = { g, list, W };
+      }
+    }
+    if (!mist) return;
+    mist.g.visible = show;
+    for (const m of mist.list) { // 地図のはしでうすく消えて、西のはしからまた出る。濃さは、ゆっくりふくらんだり、うすくなったり
+      const x = -4 + ((m.x0 + now * m.sp2) % mist.W), edge = Math.max(0, Math.min(1, (x + 4) / 3, (mist.W - 4 - x) / 3));
+      const tx = Math.max(0, Math.min(map.width - 1, Math.round(x))), ground = heightOf(map, tx, m.row) * HU;
+      const gx = x + MIST_GUST * gustAt(root.localToWorld(gustW.set(x, 0, m.row)).x);
+      m.sp.position.set(gx, ground + 0.2 + Math.sin(now * 0.3 + m.ph) * 0.04, m.row + 0.5);
+      m.sp.scale.x = m.sw * (1 + 0.15 * Math.sin(now * 0.2 + m.ph));
+      m.sp.material.opacity = m.op * edge * (0.75 + 0.25 * Math.sin(now * 0.25 + m.ph * 1.3));
+    }
+  }
   // 昼の空をわたる鳥の群れ（2026-12-06 自動改善）：昼の草原の空を、小さな鳥が5羽、くの字に並んで羽ばたきながら横切る。しばらく間をあけて、また来る。
   // ひらけた野の広さを、空の動きで見せる（野外のフィールドでよく見る演出）。夜は星、昼は鳥。空の高さは星と同じ、画面に見える帯
   let birds = null, birdsRoot = null;
@@ -3503,7 +3531,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateNightClouds(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3901,7 +3929,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateNightClouds(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
