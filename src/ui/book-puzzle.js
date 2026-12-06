@@ -106,6 +106,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   /** @type {Record<string, any>} */ let built = {};
   /* 地図の本（cur.map。第1章 v07 CH1-03E 2026-12-06）：placed＝札→場所、card＝選んでいる札、holding＝包みを持っている（オットーにさわると見せる）、keeperSay＝オットーの返事 */
   /** @type {Record<string, string>} */ let placed = {}; /** @type {string|null} */ let card = null; let holding = false; /** @type {string|null} */ let keeperSay = null;
+  /* 新しく手に入った札（2026-12-06 自動改善）：札が手元に来た時刻。来てから 1.8 秒は、上から落ちてきて光る（描きなおしても動きが途中から続くよう、経った分だけ animation-delay を負に） */ /** @type {Record<string, number>} */ let gotAt = {};
   /** 組み立て台：矢印キー・コントローラーの十字で選んでいる段（-1＝キーをまだ使っていない。使ってから印を出す。指の時は出さない） */ let bRow = -1;
   /** 「？」の印を消す時計 @type {any} */ let askT = 0;
   /** まだ話を聞いていない人がいたら、その人の頭の上に「？」を3秒ほど出す */
@@ -165,7 +166,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     /* 札ごとに幅を変える：短い札は1行、長い札は2行。みんな同じ字の大きさで、包みの左に入るいちばん大きな字にする */
     let fs = 31, ws = /** @type {number[]} */ ([]);
     for (; fs >= 18; fs--) { const u = fs + 1.5; ws = hand.map((/** @type {any} */ x) => { const n = String(x.text).length, one = n * u + 24; return Math.ceil(one <= 300 ? one : Math.ceil(n / 2) * u + 24); }); if (ws.reduce((a, b) => a + b, 0) <= area) break; }
-    let hx = 34; hand.forEach((/** @type {any} */ x, /** @type {number} */ k) => { g.push(`<g class="hit${card === x.id ? ' sel' : ''}" data-card="${esc(x.id)}">${cardSvg(x, hx, top + 14, ws[k], card === x.id ? 1 : 0, fs)}</g>`); hx += ws[k] + 10; });
+    let hx = 34; const now = performance.now(); hand.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (!(x.id in gotAt)) gotAt[x.id] = now; const age = now - gotAt[x.id], fresh = age < 1800;
+      g.push(`<g class="hit${card === x.id ? ' sel' : ''}${fresh ? ' bp-fresh' : ''}"${fresh ? ` style="animation-delay:${-Math.round(age)}ms"` : ''} data-card="${esc(x.id)}">${cardSvg(x, hx, top + 14, ws[k], card === x.id ? 1 : 0, fs)}</g>`); hx += ws[k] + 10; });
     if (!got.length) g.push(`<text x="60" y="${top + 74}" font-size="26" fill="#5a3a22">${esc(M.empty)}</text>`);
     if (hasItem) { const [ix, iy, iw] = M.item.rect; g.push(`<g class="${shown || solved ? '' : 'hit'}${holding ? ' sel' : ''}" ${shown || solved ? '' : 'data-item="1"'}><rect x="${ix}" y="${iy}" width="${iw}" height="${iw + 34}" rx="10" fill="${holding ? '#fbe7b4' : '#fffaf0'}" stroke="${holding ? '#e8a92a' : '#7a5a36'}" stroke-width="${holding ? 7 : 2.5}"/><image href="${esc(M.item.img)}" x="${ix + 8}" y="${iy + 4}" width="${iw - 16}" height="${iw - 16}"/><text x="${ix + iw / 2}" y="${iy + iw + 22}" font-size="20" text-anchor="middle" fill="${ink}">${esc(shown ? M.item.known : M.item.label)}</text></g>`); }
     return g.join('');
@@ -276,7 +278,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
         if (fit() > 0) { t.classList.add('tight'); fit(); } } } /* 頭より上へ出せず、まだかかる時は、字を小さくする */
   }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; gotAt = Object.fromEntries(b.map ? mapCards(b, F()).map((/** @type {any} */ x) => [x.id, -1e9]) : []); bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   box.addEventListener('click', (e) => {
     if (e.target === box) { close(); return; }
