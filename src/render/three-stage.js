@@ -2707,6 +2707,50 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 夜の草原の地面の霧（2026-12-07 自動改善）：夜の草原で、地面すれすれを、うすい霧の帯がいくつか、ゆっくり東へ流れる（夜の野でよく見る、低くたなびく霧）。
   // 地面の板はカメラが低くて見えないので、立てた横長の帯（スプライト）にする。人より手前の帯は人の足もとをうっすらかくす。風のひと吹きでは速く流れる
+  // 森の月の光の帯（2026-12-07 自動改善）：夜のエルデ森林で、木のあいだから青白い光の帯が斜めに地面へ差しこみ、足もとにうすい光だまり。帯の中を小さな粒がただよう。濃さはゆっくり息をする（舞台の明かりのような森）
+  let beams = null, beamsRoot = null; const BEAM_FX = [0.2, 0.52, 0.83], BEAM_W = 1.5, BEAM_H = 7, BEAM_TILT = 0.22, BEAM_OP = 0.45, BEAM_POOL_OP = 0.38, BEAM_COLOR = 0x9fb8e6, BEAM_MOTES = 4;
+  const beamTex = texOf(canvas(64, 256, (g, w, h) => { // 光の帯：左右のふちはやわらかく、下（地面）に近いほど明るく、上へうすれる
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = 1 - y / (h - 1), side = Math.sin(Math.PI * x / (w - 1)) ** 1.6; // v：下 0 → 上 1
+      const a = side * Math.min(1, v / 0.06) * (1 - v) ** 0.7 * (1 - 0.15 * Math.sin(y * 0.21 + x * 0.05));
+      const i = (y * w + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * Math.max(0, a));
+    }
+    g.putImageData(img, 0, 0);
+  }));
+  function updateBeams(/** @type {number} */ now, show = true) {
+    if (beamsRoot !== root) {
+      beamsRoot = root; beams = null;
+      if (root && map && !interior && !DAY && /^erde-/.test(map.id || '') && map.collision) {
+        const g = new THREE.Group(), list = [], H = map.height, mid = Math.floor(H / 2);
+        for (const [n, f] of BEAM_FX.entries()) { // 地図の左・まん中・右で、歩ける地面のマスをさがす（まん中の行から上下へ）
+          const x0 = Math.round((map.width - 1) * f); let ty = -1;
+          for (let d = 0; d < H && ty < 0; d++) for (const y of [mid - d, mid + d]) if (ty < 0 && y > 0 && y < H - 1 && !isWallAt(map, x0, y)) ty = y;
+          if (ty < 0) continue;
+          const ground = heightOf(map, x0, ty) * HU, bx = x0 + 0.5, bz = ty + 0.3;
+          const add = { color: BEAM_COLOR, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 };
+          const beam = new THREE.Mesh(new THREE.PlaneGeometry(BEAM_W, BEAM_H), new THREE.MeshBasicMaterial({ map: beamTex, ...add }));
+          beam.position.set(bx + Math.sin(BEAM_TILT) * BEAM_H / 2, ground + Math.cos(BEAM_TILT) * BEAM_H / 2, bz); beam.rotation.z = -BEAM_TILT; g.add(beam); // 上が右（月の方）へかたむく。根もとは地面のマスに
+          const pool = new THREE.Mesh(new THREE.PlaneGeometry(BEAM_W * 1.5, BEAM_W * 1.5), new THREE.MeshBasicMaterial({ map: glowTex, ...add }));
+          pool.rotation.x = -Math.PI / 2; pool.position.set(bx, ground + 0.03, bz + 0.2); pool.scale.y = 0.7; g.add(pool);
+          const motes = Array.from({ length: BEAM_MOTES }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, ...add, color: 0xdfe8ff })); sp.scale.set(0.07, 0.07, 1); g.add(sp); return { sp, ph: i / BEAM_MOTES + n * 0.37 }; });
+          list.push({ beam, pool, motes, bx, bz, ground, ph: n * 2.3 });
+        }
+        root.add(g); beams = { g, list };
+      }
+    }
+    if (!beams) return;
+    beams.g.visible = show;
+    for (const b of beams.list) {
+      const br = 0.75 + 0.25 * Math.sin(now * 0.35 + b.ph) * Math.sin(now * 0.13 + b.ph * 1.7); // ゆっくり息をする（雲が月を横切るように）
+      b.beam.material.opacity = BEAM_OP * br; b.pool.material.opacity = BEAM_POOL_OP * br;
+      for (const m of b.motes) { // 帯の中を、ゆっくり下りながら左右にゆれる粒（帯のかたむきにそって）
+        const u = (now / 11 + m.ph) % 1, hgt = (1 - u) * BEAM_H * 0.7, along = Math.sin(BEAM_TILT) * hgt;
+        m.sp.position.set(b.bx + along + Math.sin(now * 0.7 + m.ph * 9) * 0.25, b.ground + hgt + 0.2, b.bz + 0.05);
+        m.sp.material.opacity = br * Math.min(1, u / 0.1, (1 - u) / 0.2) * (0.6 + 0.4 * Math.sin(now * 2.3 + m.ph * 13));
+      }
+    }
+  }
   let mist = null, mistRoot = null; const MIST_N = 10, MIST_SPEED = 0.18, MIST_COLOR = 0xc4cee6, MIST_GUST = 0.8, MIST_OP = 0.5;
   function updateMist(/** @type {number} */ now, show = true) {
     if (mistRoot !== root) {
@@ -3698,7 +3742,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -4096,7 +4140,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
