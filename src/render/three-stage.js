@@ -1071,6 +1071,13 @@ function stallAwningMaterial(m, ph, w, h, band) {
 // 植えこみの絵（planter.webp、512×137）：草花は上から 0〜0.3、その下が石のふち。絵は板の下につめて描かれる（板より低い）ので、高さは絵の上のはし（artH）から数える
 // 花壇（flowerbed.webp、512×94）：花と葉は上から 0〜0.55、その下が石。前は板の根もとからゆらしていて、花先が 0.015 マスしか動かず、石も少し動いていた（2026-12-06 こちらへ移した）
 // 戸口の鉢植え（door_pots.webp・se_door_pots.webp、512×257、3つの鉢）：花と葉は上から 0〜0.42（まん中の大きい鉢のふちまで）。両わきの小さい鉢はもっと下にふちがあるので、ふちの近くの葉は止まったまま。se は showH で絵が板いっぱい（artH なし）なので、板の高さで数える（2026-12-06）
+// 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
+/** @type {Record<string, {fires:number[][], steam?:number[]}>} */
+const FURN_FIRES = {
+  'furn-forge_hearth': { fires: [[0, 0.176, 0.32, 5, 0.6]] },
+  'furn-witch_cauldron_hearth': { fires: [[-0.016, 0.137, 0.24, 3, 0.35]], steam: [-0.016, 0.33] },
+  'furn-witch_books_candles': { fires: [[-0.113, 0.962, 0.2, 0, 0], [0.054, 0.89, 0.2, 0, 0]] },
+};
 // 掲示板の紙（2026-12-07 自動改善）：画びょうでとめた紙のすそが、風で小さくめくれる。風のひと吹きが通ると大きくはためく。板・柱・屋根は動かさない
 // 絵（notice_board.webp 402×512）の紙：［左, 画びょうの高さ, 右, 紙の下のはし（どれも画素）, めくれる大きさ］。絵の読む所をずらすだけなので、形は変えない
 const NOTICE_PAPERS = [[75, 146, 151, 222, 1], [156, 168, 267, 278, 0.6], [273, 148, 325, 194, 1], [269, 215, 331, 306, 0.9], [76, 277, 117, 324, 1]];
@@ -1852,6 +1859,16 @@ export function createThreeStage(canvasEl, assets) {
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
         const sparks = []; for (let i = 0; i < 4; i++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffb050, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.scale.set(0.06, 0.06, 1); g.add(e); sparks.push(e); }
         ovens.push({ glow, sparks, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
+      }
+      const fireAt = cp && !it.hangY ? FURN_FIRES[name] : null;
+      if (fireAt) { // 鍛冶屋の炉・魔女の家の大釜・机のろうそく（2026-12-07 自動改善）：描いてある火のところに、ゆらぐ火あかりを重ねる。炉と大釜は火の粉、大釜は湯気も
+        const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, mkS = (/** @type {number} */ c) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.renderOrder = 1; /* 火は絵のまん中より低く、見下ろすカメラからは奥に並べられる。絵の後に描かないと塗りつぶされる */ g.add(e); return e; };
+        fireAt.fires.forEach(([fx, fy, fw, n, rise], i) => {
+          const x0 = fx * sh, y0 = fy * sh + (it.liftY || 0), mw = fw * sh, glow = mkS(0xff7a2a); glow.position.set(x0, y0, z0); glow.scale.set(mw * 1.5, mw, 1);
+          const sparks = Array.from({ length: n }, () => { const e = mkS(0xffb050); e.scale.set(0.06, 0.06, 1); return e; });
+          ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise });
+        });
+        if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh, fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
       }
       if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
@@ -3130,7 +3147,7 @@ export function createThreeStage(canvasEl, assets) {
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0xb4bcc6; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
-  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
+  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
@@ -3191,7 +3208,7 @@ export function createThreeStage(canvasEl, assets) {
       const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl;
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
-        e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * 0.9, o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+        e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
     }
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
       const k = q.s ?? 1, u = (now / (3.5 * (k < 1 ? 0.8 : 1)) + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u * k;
