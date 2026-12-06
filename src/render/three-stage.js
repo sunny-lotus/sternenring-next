@@ -2440,6 +2440,29 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 夜空のまたたき（2026-12-06 自動改善）：夜の草原・王道で、奥の夜空の絵の上に、小さな星がゆっくりまたたく。
+  // 止まった背景の絵の空に、命を足す（舞台の書き割りの前に、星の明かりを吊るすイメージ）。昼・町・森には出さない。
+  let stars = null, starsRoot = null;
+  function updateStars(/** @type {number} */ now, show = true) {
+    if (starsRoot !== root) {
+      starsRoot = root; stars = null;
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+        const g = new THREE.Group(), list = [];
+        let sd = [...map.id].reduce((a, c) => (a * 47 + c.charCodeAt(0)) >>> 0, 13); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0; i < 34; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
+          const sz = 0.25 + rnd() * 0.35; sp.scale.setScalar(sz); sp.position.set(rnd() * map.width, STAR_Y0 + rnd() * STAR_H, STAR_Z); g.add(sp);
+          list.push({ sp, ph: rnd() * 6.28, sp2: 0.4 + rnd() * 0.9, base: sz });
+        }
+        root.add(g); stars = { g, list };
+      }
+    }
+    if (!stars) return;
+    stars.g.visible = show;
+    for (const st of stars.list) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * st.sp2 + st.ph), 3); st.sp.material.opacity = 0.15 + 0.85 * tw; st.sp.scale.setScalar(st.base * (0.7 + 0.5 * tw)); }
+  }
+  const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
+
   // 舞い落ちる葉（2026-12-06 自動改善）：エルデ森林で、木の葉がゆらゆら回りながらゆっくり落ちてくる。地面に着いたら、また上から。
   // 森の「時間が流れている」感じ（RPG の森でよくある環境演出）。夜は暗い色で少なめ。カメラの近くでは消す。
   let leaves = null, leavesRoot = null;
@@ -2863,6 +2886,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro);
+      updateStars(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3236,7 +3260,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateStars(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
