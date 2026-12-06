@@ -2007,7 +2007,7 @@ export function createThreeStage(canvasEl, assets) {
           const mk = (/** @type {any} */ t) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: NAP_TINT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); return sp; };
           const lx = -w / 2 + 0.5, ly = ch, lz = -d / 2 + 0.05, body = mk(napCatTex[0]);
           body.position.set(lx, ly, lz); body.scale.set(NAP_W, NAP_W * 28 / 48, 1); g.add(body);
-          const zs = [0, 1, 2].map(() => { const z = new THREE.Sprite(new THREE.SpriteMaterial({ map: napZTex, color: 0xf4ead8, depthWrite: false, transparent: true, opacity: 0 })); g.add(z); return z; });
+          const zs = [0, 1, 2].map(() => { const z = new THREE.Sprite(new THREE.SpriteMaterial({ map: napZTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); g.add(z); return z; });
           napCats.push({ g, body, zs, root, lx, ly, lz, awake: 0 });
         }
         { const gb = cutPlane('guestBook', 0.36); if (gb) { gb.position.set(w * 0.08, ch + 0.18, -d / 2 + 0.2); g.add(gb); } } // v03 宿帳（受付の台の上）
@@ -2932,7 +2932,7 @@ export function createThreeStage(canvasEl, assets) {
     if (up) { g.fillStyle = '#d8d060'; g.fillRect(7, hy - 1.5, 2.2, 2); g.fillRect(13, hy - 1.5, 2.2, 2); } // 開けた目
     else { g.strokeStyle = '#4a2a10'; g.lineWidth = 1; g.beginPath(); g.moveTo(6.5, hy); g.quadraticCurveTo(8, hy + 1.2, 9.5, hy); g.moveTo(12.5, hy); g.quadraticCurveTo(14, hy + 1.2, 15.5, hy); g.stroke(); } // 閉じた目
   })));
-  const napZTex = texOf(canvas(24, 24, (g) => { g.font = 'bold 20px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('z', 12, 12); })); // 寝息の z（文字）
+  const napZTex = texOf(canvas(32, 32, (g) => { g.font = 'bold 24px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#4a2c14'; g.strokeText('z', 16, 15); g.fillStyle = '#fff4dc'; g.fillText('z', 16, 15); })); // 寝息の z（文字）。白だけでは宿のクリーム色の壁に溶けて見えなかったので、こげ茶のふちどり
   function updateNapCats(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (napCats.length && napCats.some((q) => q.root !== root)) napCats = napCats.filter((q) => q.root === root);
     for (const c of napCats) {
@@ -2945,7 +2945,7 @@ export function createThreeStage(canvasEl, assets) {
       c.zs.forEach((z, i) => { // z が頭の上から、ゆれながら斜めに上がって消える（3つを順に）
         const u = (now / 3.6 + i / 3) % 1; z.visible = show;
         z.position.set(c.lx - NAP_W * 0.32 + u * 0.35 + Math.sin(now * 2 + i) * 0.03, c.ly + 0.28 + u * 0.5, c.lz + 0.02);
-        const sz = 0.09 + u * 0.08; z.scale.set(sz, sz, 1); z.material.opacity = (1 - c.awake) * 0.85 * Math.min(1, u / 0.15) * (1 - u);
+        const sz = 0.26 + u * 0.12; z.scale.set(sz, sz, 1); z.material.opacity = (1 - c.awake) * 0.85 * Math.min(1, u / 0.15) * (1 - u);
       });
     }
   }
