@@ -46,6 +46,8 @@ export function checkBuffer(buf, spec) {
 export function ambienceOf(mapId, kind, byMap = {}) {
   if (byMap[mapId] != null) return byMap[mapId];
   if (kind === 'interior') return '';
+  /* 町の壁の外の王道（A1〜B5）と南の草原は、町の市場のざわめき・無音ではなく、外の音（鳥と風の森の実録）。東門すぐ外の王道 norn-kingsroad は祭りの人が歩くので町のまま（2026-12-06 自動改善） */
+  if (/^norn-kingsroad-|^meadow-/.test(mapId)) return 'forest';
   if (/^norn-/.test(mapId)) return 'town';
   if (/^erde-|^test-forest/.test(mapId)) return 'forest';
   return '';

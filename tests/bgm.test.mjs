@@ -99,6 +99,7 @@ test('環境音（2026-12-05 実録に替えた）：町は野外市場・森は
   }
   assert.ok(!existsSync(new URL('../assets/audio/ambience/town_festival_ambience_loop_v01.mp3', import.meta.url)), '前の合成の町は使わない');
   assert.equal(ambienceOf('norn-plaza', 'exterior'), 'town'); assert.equal(ambienceOf('norn-room-ea-04', 'interior'), '');
+  assert.equal(ambienceOf('meadow-c', 'exterior'), 'forest'); assert.equal(ambienceOf('norn-kingsroad-a4', 'exterior'), 'forest'); assert.equal(ambienceOf('norn-kingsroad', 'exterior'), 'town'); // 町の外の草原・王道は外の音、東門すぐ外の祭りの王道は町の音（2026-12-06）
   assert.equal(ambienceOf('erde-forest-east', 'exterior'), 'forest'); assert.equal(ambienceOf('silver-deer', 'exterior'), '');
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("if (i === pd.lines.length - 1) bgm.ambience('town', { intro: true });"));
