@@ -2216,6 +2216,10 @@ export function createThreeStage(canvasEl, assets) {
         const moths = DAY ? [] : Array.from({ length: 2 + (Math.round(b.x * 7 + b.z * 3) & 1) }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.22, 0.22, 1); parent.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.45 + i * 0.15, sp2: 2.2 + i * 0.7 }; });
         e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0, moths };
       }
+      if (name === 'lantern-iron-wall' && !DAY) { // 壁の鉄のランタン（2026-12-06 自動改善）：夜はガラスの中のろうそくが灯り、ゆらゆらゆれる。絵は板の上のはしから吊るしてあるので、上からの割合で位置を出す
+        const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
+        for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
+      }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, 18, 9, b.h * 0.45, 0.8);
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
@@ -2565,7 +2569,7 @@ export function createThreeStage(canvasEl, assets) {
   const smokeAt = new THREE.Vector3();
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -2597,7 +2601,7 @@ export function createThreeStage(canvasEl, assets) {
       const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
       if (!q.p0) { q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl; continue; } // 地面の明かり（板ではないので、そのまま）
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(0.6, d * 0.5) / Math.max(d, 1e-3);
-      q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.setScalar(q.sz * 1.6 * (1 - k)); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl;
+      q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.setScalar(q.sz * 1.6 * (1 - k)); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? q.fadeM.opacity : 1); /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
     for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
       const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
