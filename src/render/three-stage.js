@@ -2572,6 +2572,14 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
+  // 立っている人の息（2026-12-07 自動改善）：止まっている仲間・町の人の絵が、2.8 秒ほどの間で、ドット1つぶんだけ縦にのび、もどる（ドット絵の待機中によくある、息をしている動き）。
+  // 足もと（板の根もと）は動かさない。のびる量はドット1つ（絵の高さ分の1）なので、ドットがにじまない。人ごとに息の時刻をずらす。歩いている間・演出の間はしない
+  const BREATH_SEC = 2.8;
+  const breathe = (/** @type {any} */ am, /** @type {boolean} */ still, /** @type {number} */ now, /** @type {string} */ id) => {
+    if (!still) return 1;
+    const fh = am.sheet?.idle?.e?.frame?.[1] || 64, ph = am.breathPh ?? (am.breathPh = ([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000);
+    return ((now / BREATH_SEC + ph) % 1) < 0.5 ? 1 + 1 / fh : 1;
+  };
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
@@ -3483,6 +3491,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         if (emerge < 0 && outDoor && !interior && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((outDoor.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口の中（敷居の高さ）から通りへ下りる
         flatLay(am.hinge, k, a.y + 0.5, CHIBI_H, true, a.x);
+        am.hinge.scale.y = breathe(am, a.motion !== 'walk' && !efk, now, a.id);
         if (inward > 0 && NOOKIN === 'blur' && ef?.at && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((ef.at.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口をくぐったら敷居の高さへ // ドット1つ分の刻みにそろえる。高さのあるマス（階段・2階の通路）では持ち上げる
         if (am.sheet) { // 4方向のシート：向きの行・歩きのコマを選ぶ（左右は別の行。反転しない）
           const walkIn = (inward > 0 && inward < WALK_IN && NOOKIN === 'blur') || (outward > 0 && outward < WALK_OUT) || emerge < 0, fdir = inward > 0 ? (sideDoor ? 'left' : 'up') : outward > 0 ? 'down' : emerge < 0 ? (emDir.x > 0 ? 'right' : emDir.x < 0 ? 'left' : emDir.z < 0 ? 'up' : 'down') : a.dir /* 出入りで歩くあいだは、みんな歩く向きを向く */, s = a.motion === 'walk' || walkIn ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, fdir, walkIn ? now * 1000 : a.animMs), img = s.t.image;
@@ -3519,6 +3528,7 @@ export function createThreeStage(canvasEl, assets) {
         am.hinge.visible = true; am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         am.hinge.position.set(snapDot(n.x + 0.5), 0.02 + heightLerp(map, n.x, n.y) * HU, snapDot(n.y + 0.62));
         flatLay(am.hinge, k, n.y + 0.5, CHIBI_H, true, n.x);
+        am.hinge.scale.y = breathe(am, !n.moving && !n.img, now, n.id);
         if (efk.startsWith('nook')) am.hinge.visible = false; // 建物に出入りするあいだ（ぼける・中に着く）は、町の人を消す。flatLay のあとで（前は flatLay が見えるに戻していた。2026-11-25 サニー「はいるとき町の人たちが見えちゃう」）
         if (am.sheet) {
           // 町の人がふり向く（2026-12-07 自動改善）：主人公がそばへ来ると、少しおくれて主人公のほうを向き、はなれると少しして元の向きにもどる（RPG の町でよくある、人がこちらに気づく動き）。絵の向きだけで、ゲームの向きは変えない。演出の人（cast:）は、決めた向きのまま
