@@ -2190,6 +2190,10 @@ export function createThreeStage(canvasEl, assets) {
         e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0, moths };
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, 18, 9, b.h * 0.45, 0.8);
+      if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
+        const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
+        for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xb4bac8, /* 昼の森の背景は白っぽく、白いけむりは溶けて見えなかった。昼は灰色 */ fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, p0: top.clone(), ph: i / SMOKE_N }); }
+      }
       if (name === 'trough' || name === 'well' || name === 'garden_well') { // 水面のきらめき（2026-12-06 自動改善）：水おけ・井戸の水の上で、小さな光がちらちら光っては消える
         const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.55 : 0.25);
         for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, root, ph: i * 1.7 + b.x, p0: sp.position.clone() }); }
@@ -2522,6 +2526,20 @@ export function createThreeStage(canvasEl, assets) {
   }
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
+  /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let smokes = []; const SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
+  const smokeAt = new THREE.Vector3();
+  function updateSmoke(/** @type {number} */ now, show = true) {
+    if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
+    for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
+      const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
+      smokeAt.copy(q.p0).add(new THREE.Vector3(u * 1.1 + sw, u * 2.4, 0));
+      // 透ける物の塗る順：家の板より手前として塗らせる（水のきらめきと同じ。カメラへ向けて少し出す）
+      q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(smokeAt), k = Math.min(0.8, d * 0.5) / Math.max(d, 1e-3);
+      q.sp.position.copy(smokeAt).lerp(glintCam, k);
+      q.sp.visible = show; q.sp.material.opacity = (DAY ? 1 : 0.5) * Math.min(1, u / 0.12) * (1 - u);
+      q.sp.scale.setScalar((0.8 + 1.6 * u) * (1 - k)); q.sp.material.rotation = q.ph * 6 + u * 0.8;
+    }
+  }
   function updateGlints(/** @type {number} */ now, show = true) {
     if (glints.length && glints[0].root !== root) glints = glints.filter((q) => q.root === root);
     for (const q of glints) { // ひとつずつ、ちがう時に「きらっ」（光るたびに少し横へずれる）
@@ -3027,7 +3045,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateBirds(now, !intro); updateGlints(now, !intro);
+      updateStars(now, !intro); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3406,7 +3424,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateBirds(now, false); updateGlints(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateBirds(now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
