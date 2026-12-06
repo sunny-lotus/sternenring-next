@@ -2485,6 +2485,37 @@ export function createThreeStage(canvasEl, assets) {
     stars.g.visible = show;
     for (const st of stars.list) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * st.sp2 + st.ph), 3); st.sp.material.opacity = 0.15 + 0.85 * tw; st.sp.scale.setScalar(st.base * (0.7 + 0.5 * tw)); }
   }
+  // 昼の空をわたる鳥の群れ（2026-12-06 自動改善）：昼の草原の空を、小さな鳥が5羽、くの字に並んで羽ばたきながら横切る。しばらく間をあけて、また来る。
+  // ひらけた野の広さを、空の動きで見せる（野外のフィールドでよく見る演出）。夜は星、昼は鳥。空の高さは星と同じ、画面に見える帯
+  let birds = null, birdsRoot = null;
+  const birdTex = texOf(canvas(64, 32, (g) => { // 鳥：やわらかく曲がった、くの字の翼（色はスプライトの color）
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(6, 12); g.quadraticCurveTo(20, 4, 32, 18); g.quadraticCurveTo(44, 4, 58, 12); g.stroke();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(32, 19, 3.5, 2.5, 0, 0, Math.PI * 2); g.fill();
+  }));
+  function updateBirds(/** @type {number} */ now, show = true) {
+    if (birdsRoot !== root) {
+      birdsRoot = root; birds = null;
+      if (root && map && !interior && DAY && /^meadow-/.test(map.id || '')) {
+        const g = new THREE.Group(), list = [];
+        for (let i = 0; i < 5; i++) { // くの字：先頭がまん中、うしろへ左右に開く
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x4a4038, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
+          sp.scale.set(0.42, 0.21, 1); g.add(sp); const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
+          list.push({ sp, dx: -row * 0.55, dy: (i ? side : 0) * row * 0.28, ph: i * 1.3 });
+        }
+        root.add(g); birds = { g, list, W: map.width };
+      }
+    }
+    if (!birds) return;
+    birds.g.visible = show;
+    const T = 26, run = 15, t = now % T, k = t / run, pass = Math.floor(now / T); // 26 秒に一度、15 秒かけて横切る
+    const y0 = STAR_Y0 + 0.15 + ((pass * 7) % 5) * 0.2, x0 = -2 + k * (birds.W + 4);
+    for (const b of birds.list) {
+      const on = k < 1 ? Math.min(1, k * 10, (1 - k) * 10) : 0;
+      b.sp.position.set(x0 + b.dx, y0 + b.dy + Math.sin(now * 1.3 + b.ph) * 0.06, STAR_Z);
+      b.sp.scale.y = 0.21 * (0.45 + 0.55 * Math.abs(Math.sin(now * 7 + b.ph))); // 羽ばたき
+      b.sp.material.opacity = 0.85 * on;
+    }
+  }
   const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
 
   // 舞い落ちる葉（2026-12-06 自動改善）：エルデ森林で、木の葉がゆらゆら回りながらゆっくり落ちてくる。地面に着いたら、また上から。
@@ -2978,7 +3009,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro);
+      updateStars(now, !intro); updateBirds(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3357,7 +3388,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateBirds(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
