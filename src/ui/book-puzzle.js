@@ -111,6 +111,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   /** 「？」の印を消す時計 @type {any} */ let askT = 0;
   /** まだ話を聞いていない人がいたら、その人の頭の上に「？」を3秒ほど出す */
   /** @type {any} */ let askItemT = 0;
+  /** まだ持ち主に見せていない包みに「？」と金のふち（3.2 秒） */
+  function askItem() { if (!cur?.map?.item || F()['book.' + cur.id + '.shown'] || !F()['book.' + cur.id + '.heard.' + cur.map.item.from]) return; box.classList.add('bp-askitem'); clearTimeout(askItemT); askItemT = setTimeout(() => box.classList.remove('bp-askitem'), 3200); }
   function askWho() { if (!cur || bookState(cur, F()).heard.length >= cur.witnesses.length) return; box.classList.add('bp-askwho'); clearTimeout(askT); askT = setTimeout(() => box.classList.remove('bp-askwho'), 3200); }
   /** いま吹き出しを出している人（talkBubbles の本。ほかの人をさわると入れかわる） @type {string|null} */ let spoke = null;
   const builtObj = () => (cur?.build && cur.build.parts.every((/** @type {any} */ p) => built[p.id] !== undefined) ? cur.objects.find((/** @type {any} */ o) => cur.build.parts.every((/** @type {any} */ p) => o[p.id] === built[p.id])) : null);
@@ -307,8 +309,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     if (bp === 'answer' && Object.keys(placed).length < M.cards.length) return true; /* 札を全部置くまでは答えない（Enter を押しても、まちがいに数えない） */
     if (bp === 'answer') { const r = mapAnswer(cur, F(), placed); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}) } }); onChange(); say = ''; card = null; spoke = null; scoreIt(false); } else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600);
       /* 足りない時は、足りない物を絵で示す（2026-12-06 自動改善。サニー「文だけでは情報をつかめない」）：まだ聞いていない人の頭に「？」、まだ持ち主に見せていない包みにも「？」と光るふち */
-      if (r.why === 'more') { askWho(); if (cur.map?.item && !F()['book.' + cur.id + '.shown']) { box.classList.add('bp-askitem'); clearTimeout(askItemT); askItemT = setTimeout(() => box.classList.remove('bp-askitem'), 3200); } } } return true; }
-    if (bp === 'hint') { hint++; say = mapHint(cur, F()); return true; }
+      if (r.why === 'more') { askWho(); askItem(); } } return true; }
+    if (bp === 'hint') { hint++; say = mapHint(cur, F()); const H = cur.map.hints; if (say === H.item) askItem(); else if (say === H.talk) askWho(); return true; } /* ヒントが包み・話のことなら、その物・人にも「？」（2026-12-06 自動改善。かくれた人のヒントでは場所を教えない） */
     return false;
   }
   /* ひっぱって置く・渡す（2026-12-06 サニー「包みをドラックしてオットーに渡したい」）：地図の本で、手元の札は地図の場所へ、包みはオットーへ指（マウス）でひっぱって離す。
