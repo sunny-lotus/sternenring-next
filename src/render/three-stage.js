@@ -1071,6 +1071,35 @@ function stallAwningMaterial(m, ph, w, h, band) {
 // 植えこみの絵（planter.webp、512×137）：草花は上から 0〜0.3、その下が石のふち。絵は板の下につめて描かれる（板より低い）ので、高さは絵の上のはし（artH）から数える
 // 花壇（flowerbed.webp、512×94）：花と葉は上から 0〜0.55、その下が石。前は板の根もとからゆらしていて、花先が 0.015 マスしか動かず、石も少し動いていた（2026-12-06 こちらへ移した）
 // 戸口の鉢植え（door_pots.webp・se_door_pots.webp、512×257、3つの鉢）：花と葉は上から 0〜0.42（まん中の大きい鉢のふちまで）。両わきの小さい鉢はもっと下にふちがあるので、ふちの近くの葉は止まったまま。se は showH で絵が板いっぱい（artH なし）なので、板の高さで数える（2026-12-06）
+// 掲示板の紙（2026-12-07 自動改善）：画びょうでとめた紙のすそが、風で小さくめくれる。風のひと吹きが通ると大きくはためく。板・柱・屋根は動かさない
+// 絵（notice_board.webp 402×512）の紙：［左, 画びょうの高さ, 右, 紙の下のはし（どれも画素）, めくれる大きさ］。絵の読む所をずらすだけなので、形は変えない
+const NOTICE_PAPERS = [[75, 146, 151, 222, 1], [156, 168, 267, 278, 0.6], [273, 148, 325, 194, 1], [269, 215, 331, 306, 0.9], [76, 277, 117, 324, 1]];
+const NOTICE_IDLE = 0.25, NOTICE_GUST = 0.9; // ふだんのめくれ・風のひと吹きのめくれ（1＝紙の長さの 2 割ちぢんで見える）
+function noticePaperMaterial(m, ph, h, artH) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uGust = GUST; sh.uniforms.uNbR = { value: h / artH };
+    sh.vertexShader = 'varying float vNbX;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vNbX = (modelMatrix * vec4(position, 1.0)).x;');
+    const f = (/** @type {number} */ v) => v.toFixed(4);
+    const papers = NOTICE_PAPERS.map(([x0, y0, x1, y1, a], i) => `nbPaper(q, vec4(${f(x0 / 402)}, ${f(y0 / 512)}, ${f(x1 / 402)}, ${f(y1 / 512)}), ${f(a)}, ${f(ph + i * 1.9)}, gg, shade);`).join('\n    ');
+    sh.fragmentShader = `uniform float uSwayT;\nuniform vec2 uGust;\nuniform float uNbR;\nvarying float vNbX;
+void nbPaper(inout vec2 q, vec4 b, float a, float ph, float gg, inout float shade) {
+  if (q.x < b.x - 0.02 || q.x > b.z + 0.02 || q.y < b.y || q.y > b.w + 0.015) return;
+  float lift = a * (${f(NOTICE_IDLE)} * max(0.0, sin(uSwayT * 1.3 + ph) + 0.4 * sin(uSwayT * 3.1 + ph * 1.7)) + ${f(NOTICE_GUST)} * gg * (0.75 + 0.25 * sin(uSwayT * 11.0 + ph)));
+  float t = clamp((q.y - b.y) / (b.w - b.y), 0.0, 1.0); t *= t;
+  float mk = smoothstep(b.x - 0.02, b.x, q.x) * (1.0 - smoothstep(b.z, b.z + 0.02, q.x)) * (1.0 - smoothstep(b.w, b.w + 0.015, q.y));
+  q -= mk * lift * t * vec2(0.035, -0.2 * (b.w - b.y)); shade *= 1.0 - 0.28 * mk * t * min(1.0, lift);
+}
+` + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+  float shade = 1.0; vec2 q = vec2(vMapUv.x, 1.0 - vMapUv.y * uNbR); vec2 q0 = q; float gq = (vNbX - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);
+    ${papers}
+  vec4 sampledDiffuseColor = texture2D(map, vMapUv + vec2(q.x - q0.x, (q0.y - q.y) / uNbR)); diffuseColor *= sampledDiffuseColor; diffuseColor.rgb *= shade;
+#endif`);
+  };
+  m.customProgramCacheKey = () => (key ? key() : '') + '-notice' + ph.toFixed(2);
+  return m;
+}
 const PLANT_TOP = { 'placeholder:planter': [0.3, 0.06], 'placeholder:flowerbed': [0.55, 0.06], 'placeholder:door-pots': [0.42, 0.05], 'placeholder:se_door_pots': [0.42, 0.05] }; // ［ゆらす帯（絵の上からの割合）, いちばん上の葉先のゆれ（マス）］
 function planterSwayMaterial(m, ph, w, h, artH, band, amp) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
@@ -2204,7 +2233,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:well' && townC?.artH) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 24, 40); wellBucketMaterial(mesh.material, (it.x * 1.1 + it.y * 0.8) % 6.28, b.w, b.h, townC.artH); } else if (PLANT_TOP[it.asset] && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(8, Math.round(b.w * 6)), 12); planterSwayMaterial(mesh.material, (it.x * 1.3 + it.y * 1.1) % 6.28, b.w, b.h, townC.artH ?? b.h, ...PLANT_TOP[it.asset]); } else if (STALL_BAND[it.asset]) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h, STALL_BAND[it.asset]); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter && !(PLANT_TOP[it.asset] && townC)) { const pu = PUSH_ASSETS.test(it.asset) ? { value: 0 } : SWAY_NOPUSH; if (pu !== SWAY_NOPUSH) pushers.push({ u: pu, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, hw: b.w / 2 }); swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h, pu); } }
+      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:well' && townC?.artH) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 24, 40); wellBucketMaterial(mesh.material, (it.x * 1.1 + it.y * 0.8) % 6.28, b.w, b.h, townC.artH); } else if (PLANT_TOP[it.asset] && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(8, Math.round(b.w * 6)), 12); planterSwayMaterial(mesh.material, (it.x * 1.3 + it.y * 1.1) % 6.28, b.w, b.h, townC.artH ?? b.h, ...PLANT_TOP[it.asset]); } else if (it.asset === 'placeholder:notice-board' && townC) noticePaperMaterial(mesh.material, (it.x * 1.3 + it.y * 0.7) % 6.28, b.h, townC.artH ?? b.h); else if (STALL_BAND[it.asset]) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h, STALL_BAND[it.asset]); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter && !(PLANT_TOP[it.asset] && townC)) { const pu = PUSH_ASSETS.test(it.asset) ? { value: 0 } : SWAY_NOPUSH; if (pu !== SWAY_NOPUSH) pushers.push({ u: pu, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, hw: b.w / 2 }); swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h, pu); } }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
