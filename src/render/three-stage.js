@@ -2562,6 +2562,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
+  const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
@@ -3440,6 +3441,7 @@ export function createThreeStage(canvasEl, assets) {
         } else am.tex.offset.x = (Math.floor(now * FLUTTER_FPS + am.off) % FLUTTER_FRAMES) / FLUTTER_FRAMES;
       }
       // 町の人（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：仲間と同じ形で描く。立ったまま、向きだけ変わる（話すとこちらを向く）
+      const leadP = view.actors[0] ? place[view.actors[0].id] : null;
       for (const n of view.npcs || []) {
         const key = 'npc:' + n.id; seen.add(key);
         if (actors[key]?.waitOwn && ownReady(actors[key].waitOwn)) { root.remove(actors[key].hinge); delete actors[key]; } // 固有の絵が読めたので作り直す
@@ -3459,11 +3461,15 @@ export function createThreeStage(canvasEl, assets) {
         flatLay(am.hinge, k, n.y + 0.5, CHIBI_H, true, n.x);
         if (efk.startsWith('nook')) am.hinge.visible = false; // 建物に出入りするあいだ（ぼける・中に着く）は、町の人を消す。flatLay のあとで（前は flatLay が見えるに戻していた。2026-11-25 サニー「はいるとき町の人たちが見えちゃう」）
         if (am.sheet) {
-          const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, n.dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
+          // 町の人がふり向く（2026-12-07 自動改善）：主人公がそばへ来ると、少しおくれて主人公のほうを向き、はなれると少しして元の向きにもどる（RPG の町でよくある、人がこちらに気づく動き）。絵の向きだけで、ゲームの向きは変えない。演出の人（cast:）は、決めた向きのまま
+          const ld = leadP && !n.moving && !String(n.id).startsWith('cast:') ? Math.hypot(leadP.x - n.x, leadP.y - n.y) : 99;
+          if (ld < NPC_LOOK) { if (am.lookAt === undefined) am.lookAt = now + NPC_LOOK_IN; am.lookEnd = now + NPC_LOOK_OUT; } else if (am.lookAt !== undefined && now > (am.lookEnd ?? 0)) am.lookAt = undefined;
+          const dir = am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
+          const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
-          if (am.npcDir !== n.dir || am.npcCol !== f.sx) { am.npcDir = n.dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
+          if (am.npcDir !== dir || am.npcCol !== f.sx) { am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
           if (am.face) {
-            const F = am.face, e = F.e, list = e.anchors.idle[n.dir], an = list && list[Math.round(f.sx / f.sw)], row = e.dirs.indexOf(n.dir), col = Math.max(0, e.expressions.indexOf('normal'));
+            const F = am.face, e = F.e, list = e.anchors.idle[dir], an = list && list[Math.round(f.sx / f.sw)], row = e.dirs.indexOf(dir), col = Math.max(0, e.expressions.indexOf('normal'));
             F.mesh.visible = !!an && row >= 0;
             if (F.mesh.visible) { const [cw, ch] = e.cell, fi = F.t.image; F.mesh.position.set(((an[0] + cw / 2) / F.fw - 0.5) * F.w, am.mesh.position.y + (0.5 - (an[1] + ch / 2) / F.fh) * F.h, 0.004); F.t.repeat.set(cw / fi.width, ch / fi.height); F.t.offset.set(col * cw / fi.width, 1 - (row + 1) * ch / fi.height); }
           }
