@@ -1002,6 +1002,21 @@ const HOLE = { uHole: { value: new THREE.Vector4(0, 0, 0, 0.7) } };
 const HOLE_ALPHA = 0.22;
 const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
+// 草木のそよぎ（2026-12-06 自動改善）：外の花・しげみ・木の板の上のほうだけを、風でゆっくり左右にゆらす（根もとは動かない）。
+// 止まった書き割りに「風」を足す（2D-HD の野外でよくある、草木が少しゆれる演出）。強さは草花 > しげみ > 木。
+const SWAY_T = { value: 0 };
+const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07 };
+function swayMaterial(m, amp, ph, h) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSwayA = { value: amp }; sh.uniforms.uSwayP = { value: ph }; sh.uniforms.uSwayH = { value: h };
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSwayA;\nuniform float uSwayP;\nuniform float uSwayH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float sk = clamp((position.y + uSwayH * 0.5) / uSwayH, 0.0, 1.0); sk *= sk; transformed.x += uSwayA * sk * (sin(uSwayT * 1.1 + uSwayP) + 0.35 * sin(uSwayT * 2.7 + uSwayP * 1.7)); }');
+  };
+  m.customProgramCacheKey = () => (key ? key() : '') + '-sway';
+  return m;
+}
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
@@ -2057,7 +2072,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) holeMaterial(mesh.material);
+      else if (!interior) { holeMaterial(mesh.material); const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
@@ -2811,6 +2826,7 @@ export function createThreeStage(canvasEl, assets) {
       updateDust(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
+      SWAY_T.value = now;
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
