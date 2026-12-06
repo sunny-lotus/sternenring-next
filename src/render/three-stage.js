@@ -2295,6 +2295,14 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
+      if (name === 'night-sky-ring' && !DAY && !interior) { // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
+        let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0; i < TOWN_STAR_N; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
+          const base = 0.25 + rnd() * 0.35; sp.scale.setScalar(base); sp.position.set((rnd() - 0.5) * b.w, b.h * (0.42 + rnd() * 0.17), 0.03); hinge.add(sp);
+          townStars.push({ sp, root, base, ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4, fadeM: mesh.material });
+        }
+      }
       if (townC?.file && TOWN_WINDOWS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 窓の人かげ（2026-12-07 自動改善）：町の家ごとに、灯った窓の1つの奥を、ときどき人のかげがゆっくり横切る（家の中で人が暮らしているしるし）
         const im = TOWN_IMG[townC.file], seed = Math.abs(it.x * 31 + it.y * 17) | 0, lit = TOWN_WINDOWS[townC.file].filter((_, i) => ((seed * 7 + i * 13) % 5) !== 0); // 消えている窓（windowGlow と同じ決め方）はのぞく
         if (lit.length) {
@@ -2820,6 +2828,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
@@ -2852,6 +2861,8 @@ export function createThreeStage(canvasEl, assets) {
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
     if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
     if (winShades.length && winShades[0].root !== root) winShades = winShades.filter((q) => q.root === root);
+    if (townStars.length && townStars[0].root !== root) townStars = townStars.filter((q) => q.root === root);
+    for (const q of townStars) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * q.sp2 + q.ph), 3); q.sp.visible = show; q.sp.material.opacity = (0.15 + 0.85 * tw) * (q.fadeM ? q.fadeM.opacity : 1); q.sp.scale.setScalar(q.base * (0.7 + 0.5 * tw)); } // 草原の星と同じまたたき
     for (const q of winShades) { // ときどき（14〜32 秒に1回）、窓の端から端へ。行きと帰りで向きを変える。窓の端ではうすく
       const t = (now + q.ph) % q.per, n = Math.floor((now + q.ph) / q.per), u = t / SHADE_PASS, on = u < 1;
       const k = n % 2 ? 1 - u : u; q.m.position.set(q.xl + (q.xr - q.xl) * k, q.y, 0.012); q.m.visible = show && on;
