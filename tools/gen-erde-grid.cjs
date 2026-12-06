@@ -71,7 +71,7 @@ const FOREST_WALL_ART = { ...FOREST_ART, boards: { ...FOREST_ART.boards, 'third-
 const MEADOW_ART = { ...FOREST_ART, ground: { soil: '../town/norn/tex_grass.webp', path: FOREST_ART.ground.path }, boards: { ...FOREST_ART.boards, 'tree-broad': 'tree_broad.webp', wildflowers: 'garden_wildflowers_patch.webp', 'town-wall': '../town/norn/town_wall.webp', 'gate-tower': '../town/norn/gate_tower.webp' } };
 // 草原の北の段（ノルンのすぐ南）：奥にノルンの城壁を立てる。南門のある段（北に出入口）は、門のところをあけて門の塔を2本（サニー「平原の背景はノルンの壁と街並みにしたい」12/6。遠景の絵だけでは壁が小さかった）
 // 草原の南の段：ノルンからはなれているので、遠景の絵を下へ沈めて、町並みは見えず遠くに城壁とお城（サニー「草原の南側の背景は草原にするか、遠くに城壁がある背景」12/6）
-const backFor = (id, C) => (C.look === 'meadow' ? (/^meadow-s/.test(id) ? { ...NORN_BACK, sink: (NORN_BACK.sink || 0) + 4.5 } : NORN_BACK) : FOREST_BACK);
+const backFor = (id, C) => (C.look === 'meadow' ? (/^meadow-s/.test(id) ? FOREST_BACK : NORN_BACK) : FOREST_BACK); // 南の草原は町から遠いので、奥は森（町の背景を沈めると空っぽの空になった 12/6）
 const topWall = (id) => (/^erde-[abc]1$/.test(id) ? [{ asset: 'placeholder:third-wall', x: 0, y: 0.4, w: W, h: 1, standH: 8, forestWall: true, note: '森の北は城壁（通れない）' }] : []);
 const nornWall = (id, C) => { if (!/^meadow-[wce]$/.test(id)) return []; const seg = (x0, x1) => ({ asset: 'placeholder:town-wall', x: x0, y: 0.5, w: x1 - x0, h: 1, standH: 4.2, nornWall: true }); return C.links.n ? [seg(0, MX - 1), seg(MX + 4, W)] : [seg(0, W)]; };
 // 出入口の場所と、着いたときの立ち位置（入ってきた辺の内がわ）
