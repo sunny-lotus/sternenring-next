@@ -2562,7 +2562,8 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
-  function updateCritters(/** @type {number} */ now, show = true) {
+  const CRIT_KICK = 1.1; // ほたる・ちょうちょが人から逃げる近さ（マス）
+  function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
       if (root && map && !interior && /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map.id || '')) {
@@ -2574,7 +2575,7 @@ export function createThreeStage(canvasEl, assets) {
           const mat = DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfff6e0, 0xffe48a, 0xdfe8ff][i % 3], depthWrite: false, transparent: true })
             : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
           const sp = new THREE.Sprite(mat); sp.scale.setScalar(DAY ? 0.38 : 0.32); g.add(sp);
-          list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, sp2: 0.5 + rnd() * 0.5 });
+          list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, sp2: 0.5 + rnd() * 0.5, kt: -99, kx: 0, ky: 0 });
         }
         root.add(g); critters = { g, list, day: DAY };
       }
@@ -2583,11 +2584,15 @@ export function createThreeStage(canvasEl, assets) {
     critters.g.visible = show;
     const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1, fx = dx / dl, fz = dz / dl, lookD = dl; // カメラから見た奥行き
     for (const c of critters.list) {
-      const t = now * c.sp2 + c.ph, x = c.x + Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.9) * 0.3, y = c.y + Math.cos(t * 0.29) * 1.2;
+      const t = now * c.sp2 + c.ph, x0 = c.x + Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.9) * 0.3, y0 = c.y + Math.cos(t * 0.29) * 1.2;
+      // 人が通ると、草から飛びたつ（2026-12-07 自動改善）：そばを人が通ると、その人と反対へふわっと逃げて上がり、ほたるはぱっと明るく光る。8 秒ほどでもとの飛び方にもどる
+      const u = now - c.kt, kick = u < 0 ? 0 : (1 - Math.exp(-3 * u)) * Math.exp(-0.3 * u);
+      if (u > 4) for (const q of Object.values(place)) { const ax = x0 - (q.x + 0.5), ay = y0 - (q.y + 0.5), d = Math.hypot(ax, ay); if (d < CRIT_KICK) { c.kt = now; c.kx = ax / (d || 1); c.ky = ay / (d || 1); break; } }
+      const x = x0 + c.kx * 1.5 * kick, y = y0 + c.ky * 0.8 * kick, lift = 0.9 * kick, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
-      if (critters.day) { c.sp.material.opacity = near; c.sp.position.set(x, c.h + 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
-      else { c.sp.position.set(x, c.h + 0.45 + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = near * 0.1 + near * 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); } // ゆっくり光って消える
+      if (critters.day) { c.sp.material.opacity = near; c.sp.position.set(x, c.h + 0.55 + lift + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
+      else { c.sp.position.set(x, c.h + 0.45 + lift + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = near * Math.max(0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3), 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
     }
   }
 
@@ -3376,7 +3381,7 @@ export function createThreeStage(canvasEl, assets) {
         place[a.id] = { x: tx, y: ty, dir, walk: a.motion === 'walk' || moving };
       });
       updateSparkles(view.sparkles || [], now, !intro);
-      updateCritters(now, !intro);
+      updateCritters(now, !intro, place);
       updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
