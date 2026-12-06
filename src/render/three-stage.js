@@ -2695,6 +2695,68 @@ export function createThreeStage(canvasEl, assets) {
       }
     }
   }
+  // 町の猫（2026-12-07 自動改善）：ノルンの町の、壁や物の前の地面に、黒っぽい猫が1匹すわっている。しっぽをゆっくりふり、夜は目が小さく光る。
+  // 人が 1.5 マスまで近づくと、その人と反対のほうへ走って逃げ（1.4 秒で見えなくなる）、15 秒たって人が 5 マス以上はなれていれば、もとの所へもどる（町の広場の、さわれる生き物）
+  let cat = null, catRoot = null;
+  const catTex = texOf(canvas(32, 32, (g) => { // 正面を向いてすわった猫：洋なし形の体、丸い頭、三角の耳、白っぽい胸
+    g.fillStyle = '#3c3a44'; g.beginPath(); g.ellipse(16, 24, 8, 8, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(16, 12, 6.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(10, 9); g.lineTo(10.5, 1.5); g.lineTo(15, 7); g.fill(); g.beginPath(); g.moveTo(22, 9); g.lineTo(21.5, 1.5); g.lineTo(17, 7); g.fill();
+    g.fillStyle = '#8a7a8a'; g.beginPath(); g.moveTo(11, 7.5); g.lineTo(11.3, 3.5); g.lineTo(13.5, 6.5); g.fill(); g.beginPath(); g.moveTo(21, 7.5); g.lineTo(20.7, 3.5); g.lineTo(18.5, 6.5); g.fill(); // 耳の内がわ
+    g.fillStyle = '#6a6672'; g.beginPath(); g.ellipse(16, 22, 3.5, 5, 0, 0, Math.PI * 2); g.fill(); // 胸
+    g.fillStyle = '#c8d070'; g.fillRect(12.5, 11, 2.5, 2); g.fillRect(17, 11, 2.5, 2); // 目
+    g.fillStyle = '#2c2a32'; g.fillRect(11, 29, 4, 3); g.fillRect(17, 29, 4, 3); // 前足
+  }));
+  const catTailTex = texOf(canvas(16, 24, (g) => { // しっぽ（根もとが下のまん中）
+    g.strokeStyle = '#3c3a44'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 23); g.quadraticCurveTo(14, 14, 9, 3); g.stroke();
+  }));
+  const catRunTex = [0, 1].map((f) => texOf(canvas(40, 24, (g) => { // 走る猫（右向き）：2枚で足を開く・閉じる
+    g.fillStyle = '#3c3a44'; g.beginPath(); g.ellipse(19, 12, 11, 5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(31, 9, 5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(28, 6); g.lineTo(29, 0.5); g.lineTo(32, 5); g.fill(); g.beginPath(); g.moveTo(32, 5); g.lineTo(34.5, 0.5); g.lineTo(35, 7); g.fill();
+    g.strokeStyle = '#3c3a44'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(9, 11); g.quadraticCurveTo(3, 6, 1, 3); g.stroke(); // しっぽ
+    g.lineWidth = 2.6; const legs = f ? [[24, 32, 21], [12, 4, 21]] : [[25, 26, 22], [13, 15, 22]];
+    for (const [x0, x1, y1] of legs) { g.beginPath(); g.moveTo(x0, 15); g.lineTo(x1, y1); g.stroke(); g.beginPath(); g.moveTo(x0 - 3, 15); g.lineTo(x1 - (f ? 5 : 2) * Math.sign(x1 - x0 || 1), y1); g.stroke(); }
+    g.fillStyle = '#c8d070'; g.fillRect(32, 8, 2, 1.6);
+  })));
+  const catEyeTex = texOf(canvas(32, 16, (g) => { for (const x of [10, 22]) { const gr = g.createRadialGradient(x, 8, 0, x, 8, 6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 6, 2, 12, 12); } })); // 夜に光る2つの目
+  const CAT_SCARE = 1.5, CAT_BACK = 5, CAT_NIGHT = 0x9aa0b8;
+  function updateCat(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (catRoot !== root) {
+      catRoot = root; cat = null;
+      if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && map.collision) {
+        let sd = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 99); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const fl = (/** @type {number} */ x, /** @type {number} */ y) => { const c = map.collision[y]?.[x]; return c !== undefined && map.legend?.[c] === 'floor'; };
+        const pg = pigeons; let cx = -1, cy = -1; // 上（奥）が壁や物で、左右と手前が地面の所。鳩の群れからははなす
+        for (let n = 0; n < 400 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (fl(x, y) && !fl(x, y - 1) && fl(x - 1, y) && fl(x + 1, y) && fl(x, y + 1) && (!pg || Math.hypot(x + 0.5 - pg.cx, y + 0.5 - pg.cy) > 4)) { cx = x; cy = y; } }
+        if (cx >= 0) {
+          const mk = (/** @type {any} */ t) => new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: DAY ? 0xffffff : CAT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+          const body = mk(catTex), tail = mk(catTailTex), run = mk(catRunTex[0]); body.center.set(0.5, 0); tail.center.set(0.5, 0); run.center.set(0.5, 0); run.visible = false;
+          const eyes = new THREE.Sprite(new THREE.SpriteMaterial({ map: catEyeTex, color: 0x8c9a30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+          const g = new THREE.Group(); g.add(tail, body, run, eyes); root.add(g);
+          const x = cx + 0.5, y = cy + 0.25; cat = { g, body, tail, run, eyes, x, y, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: 1, ph: rnd() * 6.28 };
+        }
+      }
+    }
+    if (!cat) return;
+    const C = cat; C.g.visible = show;
+    let near = 99, qx = C.x; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - C.x, q.y + 0.5 - C.y); if (d < near) { near = d; qx = q.x + 0.5; } }
+    if (!C.away && near < CAT_SCARE) { C.away = true; C.t0 = now; C.dir = qx > C.x ? -1 : 1; }
+    if (C.away && now - C.t0 > 15 && near > CAT_BACK) { C.away = false; C.t0 = now; }
+    const W = 0.5, H = 0.5;
+    if (C.away) { // 走って逃げる：はじめの 0.15 秒は身がまえて、あとは 4 マス/秒。1.4 秒で見えなくなる
+      const t = now - C.t0, u = Math.max(0, t - 0.15), f = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
+      C.body.visible = C.tail.visible = false; C.run.visible = f > 0; C.run.material.map = catRunTex[Math.floor(now * 12) & 1];
+      C.run.position.set(C.x + C.dir * u * 4, C.h + 0.02 + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.62 * C.dir, 0.37, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
+    } else { // すわって、しっぽをゆっくりふる。ときどき大きくふる。もどってきたばかりは、ふわっと出る
+      const a = Math.min(1, (now - C.t0) / 1.2), big = Math.max(0, Math.sin(now * 0.35 + C.ph)) ** 8;
+      C.run.visible = false; C.body.visible = C.tail.visible = true;
+      C.body.position.set(C.x, C.h + 0.02, C.y); C.body.scale.set(W, H, 1); C.body.material.opacity = a;
+      C.tail.position.set(C.x + W * 0.22, C.h + 0.04, C.y - 0.01); C.tail.scale.set(0.2, 0.3, 1); C.tail.material.rotation = -0.5 + 0.25 * Math.sin(now * 1.3 + C.ph) + 0.5 * big * Math.sin(now * 6); C.tail.material.opacity = a;
+      const blink = (now * 0.23 + C.ph) % 1 < 0.03 ? 0 : 1; // 夜は目が小さく光る。ときどきまばたき
+      C.eyes.position.set(C.x, C.h + 0.02 + H * 0.62, C.y + 0.01); C.eyes.scale.set(0.19, 0.09, 1); C.eyes.material.opacity = DAY ? 0 : 0.9 * a * blink;
+    }
+  }
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -3315,7 +3377,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -3699,7 +3761,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updatePigeons({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
