@@ -179,6 +179,7 @@
         {
           "when": {
             "flags": {
+              "story.norn.ended": true,
               "scene.day01": false
             }
           },
@@ -192,7 +193,8 @@
             "nacht",
             "volt"
           ],
-          "mark": true
+          "mark": true,
+          "main": true
         },
         {
           "dialogue": "inn.counter"

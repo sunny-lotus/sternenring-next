@@ -387,24 +387,6 @@
         {
           "when": {
             "flags": {
-              "scene.day03": false
-            }
-          },
-          "dialogue": "scene.day03",
-          "set": {
-            "flags": {
-              "scene.day03": true
-            }
-          },
-          "party": [
-            "nacht",
-            "volt"
-          ],
-          "mark": true
-        },
-        {
-          "when": {
-            "flags": {
               "life.st-crates": true
             }
           },
@@ -1685,7 +1667,8 @@
               "story.norn.chase": true
             }
           },
-          "mark": true
+          "mark": true,
+          "main": true
         },
         {
           "when": {

@@ -3,7 +3,9 @@
 // 置き場所はClaudeの仮（台本の「前提」に近い、いまある調べる場所）：
 //   EVT-DAY-01 銀鹿亭で夕飯を頼む … 銀鹿亭一階の受付（counter）
 //   EVT-DAY-02 店先の灯り       … 広場の灯りのある露店（stall-lamp）
-//   EVT-DAY-03 働いた分の串焼き   … 銀鹿亭前の通りの木箱（life-st-crates）。通りの荷の木箱（6,5）。オットーの屋台は（6,11）。2026-11-29 古い「店はまだ無い」を直した
+// （2026-12-06 サニー「サブクエストで古いやつ、メインストーリーと被ってるやつは削除していい」：EVT-DAY-03 は第1章のオットーの荷運び・包み・串と同じ話なので外した。
+//   EVT-DAY-01 は第1章の最後の段（銀鹿亭で夕飯）なので、物語が終わってから金の羽根ペンで出す）
+//   （外した）EVT-DAY-03 働いた分の串焼き   … 銀鹿亭前の通りの木箱（life-st-crates）。通りの荷の木箱（6,5）。オットーの屋台は（6,11）。2026-11-29 古い「店はまだ無い」を直した
 // 一度見たら、もとの言葉に戻る（旗 scene.day01 など）。ナハトとヴォルトが隊列にいるときだけ。
 // 使い方：node tools/gen-novel-scenes.cjs（data/dialogue.json の scene.* と、3つの地図の出来事を書きかえる。何度流しても同じ結果）
 const fs = require('fs');
@@ -20,7 +22,7 @@ const L = (who, face, text) => (NAME[who] ? { who: NAME[who], actor: who, face, 
 const SRC = path.join(process.env.USERPROFILE || 'C:/Users/takhy', 'OneDrive/ドキュメント/ChatGPT/物語/production/claude/scenario/会話イベント台本_v01.md');
 const md = fs.readFileSync(SRC, 'utf8');
 const WHO = { ナハト: 'nacht', ヴォルト: 'volt' };
-const TITLE = { 'EVT-DAY-01': ['銀鹿亭で夕飯を頼む', '銀鹿亭一階、夕食時'], 'EVT-DAY-02': ['店先の灯り', 'ノルンの通り、昼'], 'EVT-DAY-03': ['働いた分の串焼き', 'オットーの串焼きの屋台がある、銀鹿亭前の通り（調べるのは通りの荷の木箱）'] };
+const TITLE = { 'EVT-DAY-01': ['銀鹿亭で夕飯を頼む', '銀鹿亭一階、夕食時'], 'EVT-DAY-02': ['店先の灯り', 'ノルンの通り、昼'] };
 const SCENES = {};
 for (const [evt, [title, place]] of Object.entries(TITLE)) {
   const sec = md.split(/^## /m).find((x) => x.startsWith(evt)); if (!sec) throw new Error(evt + ' が台本に無い');
@@ -31,10 +33,10 @@ for (const [evt, [title, place]] of Object.entries(TITLE)) {
 const PLACE = [
   ['data/maps/silver-deer-1f.json', 'counter', 'scene.day01'],
   ['data/maps/norn-plaza.json', 'stall-lamp', 'scene.day02'],
-  ['data/maps/norn-inn-street.json', 'life-st-crates', 'scene.day03'],
 ];
 
 const D = read('data/dialogue.json');
+delete D.lines['scene.day03'];
 for (const [k, v] of Object.entries(SCENES)) D.lines[k] = { ...v, status: 'provisional', source: 'production/claude/scenario/会話イベント台本_v01.md' };
 D.sceneNote = '2026-11-25：scene.* は立ち絵の出る会話（tools/gen-novel-scenes.cjs）。台本は世界観・シナリオ室の会話イベント台本_v01（provisional・作者確認待ち）。face は表情、顔の絵が無い人は名前だけ';
 write('data/dialogue.json', D);
@@ -44,7 +46,7 @@ for (const [file, id, key] of PLACE) {
   if (!ev) throw new Error(`${file} に ${id} が無い`);
   const flag = key; // 旗の名前＝会話の名前
   ev.pages = ev.pages.filter((p) => p.dialogue !== key);
-  ev.pages.unshift({ when: { flags: { [flag]: false } }, dialogue: key, set: { flags: { [flag]: true } }, party: ['nacht', 'volt'], mark: true }); // mark：しるしを出す（まだ見ていない立ち絵の会話）
+  ev.pages.unshift({ when: { flags: { ...(key === 'scene.day01' ? { 'story.norn.ended': true } : {}), [flag]: false } }, dialogue: key, set: { flags: { [flag]: true } }, party: ['nacht', 'volt'], mark: true, ...(key === 'scene.day01' ? { main: true } : {}) }); // mark：しるしを出す（まだ見ていない立ち絵の会話）
   write(file, m);
 }
 console.log(`立ち絵の会話 ${Object.keys(SCENES).length} 本`);

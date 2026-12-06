@@ -177,7 +177,7 @@ test('依頼の残り（音楽室 2026-12-05）：爪・割れる・逃げる足
   const se = (t) => all.find((o) => o.text.startsWith(t))?.se;
   assert.equal(se('星獣がナハトへ飛びかかる'), 'sfx.story.claw');
   assert.deepEqual(se('通りの奥から、人々が押し寄せる'), ['sfx.story.crowd-run', 'sfx.story.cart'], '足音と荷車を同時に');
-  assert.equal(se('こっちの包みね'), 'sfx.story.wrapping-paper');
+  assert.equal(se('まだ熱いから、包みの下を持ってね'), 'sfx.story.wrapping-paper'); // 前の「こっちの包みね」（働いた分の串焼き）は第1章と同じ話なので外した（2026-12-06 サニー）
   const L4 = D.lines['story.norn.4'].lines, i = L4.findIndex((l) => l.set?.['story.norn.alarm']); assert.equal(L4[i - 1].se, 'sfx.story.crash', '「星獣だ！」の前の行で物が割れる');
   const talk = readFileSync(new URL('../src/core/talk.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(talk.includes('Array.isArray(x.se)') && main.includes('[/** @type {any} */ (l).se].flat()'), '1行に2つ以上の効果音');

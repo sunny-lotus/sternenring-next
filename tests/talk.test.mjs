@@ -41,12 +41,12 @@ test('町の会話：呼びかけられる仲間の行は need の中（いな�
   assert.ok(n >= 20, `need の候補 ${n}`);
 });
 
-test('立ち絵の会話（scene.*）：3本。立ち絵の人の表情は8種のどれか、顔の絵の無い表情は台帳に無くてもよい', () => {
+test('立ち絵の会話（scene.*）：2本（働いた分の串焼きは第1章と同じ話なので外した。2026-12-06）。立ち絵の人の表情は8種のどれか、顔の絵の無い表情は台帳に無くてもよい', () => {
   const D = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
   const L = JSON.parse(readFileSync(new URL('../data/assets.json', import.meta.url), 'utf8'));
   const FACES = ['normal', 'smile', 'surprise', 'angry', 'troubled', 'sad', 'shy', 'serious'];
   const scenes = Object.entries(D.lines).filter(([k]) => k.startsWith('scene.'));
-  assert.equal(scenes.length, 3);
+  assert.equal(scenes.length, 2);
   for (const [k, v] of scenes) {
     assert.equal(v.status, 'provisional');
     const lines = resolveTalk(v, { party: ['nacht', 'volt'] });

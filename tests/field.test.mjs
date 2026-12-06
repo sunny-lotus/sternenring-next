@@ -273,7 +273,7 @@ test('ノルン導入の試作（2026-11-25 シナリオ室）：オットー→
   const atOtto = () => talk(otto.x + 1, otto.y, 'left');
   assert.ok(field.view().npcs.some((n) => n.id === 'story-helper'));
   const marked = () => field.view().marks.map((mk) => mk.id);
-  assert.ok(marked().includes('story-otto') && marked().includes('life-st-crates')); // しるし：オットーと、まだ見ていない立ち絵の会話（2026-11-25 サニー「イベントが始まるところにはしるしを」）
+  assert.ok(marked().includes('story-otto') && !marked().includes('life-st-crates')); // しるし：オットー。木箱の古い会話（働いた分の串焼き）は第1章と同じ話なので外した（2026-12-06 サニー）
   assert.equal(atOtto(), 'story.norn.1-3');
   assert.equal(atOtto(), 'story.norn.4');
   assert.ok(!field.view().npcs.some((n) => n.id === 'story-helper')); // 異変のあと、店の手伝いはいない
@@ -540,20 +540,22 @@ test('確かめ用のワープ：行けるマスへは移る、行けないマ�
   assert.equal(field.state.mapId, 'test-forest');
 });
 
-test('立ち絵の会話：銀鹿亭の受付は一度だけ立ち絵の会話、二度目からはいつもの言葉。ナハトとヴォルトがそろわないと出ない', async () => {
+test('立ち絵の会話：銀鹿亭の受付は、第1章が終わってから一度だけ立ち絵の会話（金の羽根ペン）、二度目からはいつもの言葉。ナハトとヴォルトがそろわないと出ない', async () => {
   const { createRecord } = await import('../src/core/record.js');
   const { createField } = await import('../src/core/field.js');
   const { loadAll } = await import('./helpers.mjs');
   const d = loadAll();
   const at = (party) => {
-    const record = createRecord();
+    const record = createRecord(); record.flags['story.norn.ended'] = true;
     const field = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'silver-deer-1f', spawn: 'default' } }, party, record });
     const input = new InputState({ buffer: d.world.inputBuffer });
     walkTo(field, input, d, 7, 6); tap(field, input, 'up'); // 受付（カウンター (7,5)）に向かう
     assert.equal(pos(field).dir, 'up');
     return { field, input, record };
   };
+  { const early = createRecord(); const f0 = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'silver-deer-1f', spawn: 'default' } }, party: d.ledger.party, record: early }); const i0 = new InputState({ buffer: d.world.inputBuffer }); walkTo(f0, i0, d, 7, 6); tap(f0, i0, 'up'); i0.pressAction(); run(f0, i0, 20); assert.equal(f0.view().message.dialogue, 'inn.counter', '第1章が終わる前は、夕飯の会話は出ない'); }
   const { field, input, record } = at(d.ledger.party);
+  assert.ok(field.questMarks().some((q) => q.main && q.map === 'silver-deer-1f'), '受付は金の羽根ペン（メイン）');
   input.pressAction(); run(field, input, 20);
   assert.equal(field.view().message.dialogue, 'scene.day01');
   assert.equal(record.flags['scene.day01'], true);
