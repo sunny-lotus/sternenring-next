@@ -1007,14 +1007,17 @@ const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 };
 const SWAY_T = { value: 0 };
 const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07 };
 // 人が通ると草花・しげみがよける（2026-12-07 自動改善）：push はゆらしの上に足す横のかたむき（マス。updateRockers が、そばの人と反対へ動かす）。押されない物は 0 のまま
+// 風のひと吹き（2026-12-07 自動改善）：ときどき、風の波が西から東へ地図をわたり、通る所の草花・木がそろって東へなびく（2D-HD の野外でよくある、草原をわたる風）。
+// uGust.x＝いま風の波がある所（世界の x）、uGust.y＝強さ（0〜1）。updateGust が動かす
+const GUST = { value: new THREE.Vector2(-999, 0) }, GUST_LEAN = 2.5, GUST_GAP = [20, 25], GUST_SPEED = 7;
 const SWAY_NOPUSH = { value: 0 }, PUSH_ASSETS = /^placeholder:(wildflowers|garden_flower_lavender|bush)$/, PUSH_LEAN = 0.3;
 function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSwayA = { value: amp }; sh.uniforms.uSwayP = { value: ph }; sh.uniforms.uSwayH = { value: h }; sh.uniforms.uSwayU = push;
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSwayA;\nuniform float uSwayP;\nuniform float uSwayH;\nuniform float uSwayU;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float sk = clamp((position.y + uSwayH * 0.5) / uSwayH, 0.0, 1.0); sk *= sk; transformed.x += uSwayA * sk * (sin(uSwayT * 1.1 + uSwayP) + 0.35 * sin(uSwayT * 2.7 + uSwayP * 1.7)) + uSwayU * sk; }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSwayA = { value: amp }; sh.uniforms.uSwayP = { value: ph }; sh.uniforms.uSwayH = { value: h }; sh.uniforms.uSwayU = push; sh.uniforms.uGust = GUST;
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSwayA;\nuniform float uSwayP;\nuniform float uSwayH;\nuniform float uSwayU;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float sk = clamp((position.y + uSwayH * 0.5) / uSwayH, 0.0, 1.0); sk *= sk; transformed.x += uSwayA * sk * (sin(uSwayT * 1.1 + uSwayP) + 0.35 * sin(uSwayT * 2.7 + uSwayP * 1.7)) + uSwayU * sk; vec4 gw = modelMatrix * vec4(position, 1.0); float gq = (gw.x - uGust.x) / 3.5; transformed.x += uSwayA * sk * uGust.y * exp(-gq * gq) * (' + GUST_LEAN.toFixed(1) + ' + 1.2 * sin(uSwayT * 5.0 + uSwayP)); }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-sway';
   return m;
@@ -2717,6 +2720,15 @@ export function createThreeStage(canvasEl, assets) {
   }
   const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
 
+  let gust = null, gustRoot = null; const gustV = new THREE.Vector3();
+  function updateGust(/** @type {number} */ now) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
+    if (gustRoot !== root) { gustRoot = root; gust = root && map && !interior ? { t0: now + 3 + Math.random() * 6 } : null; }
+    if (!gust) { GUST.value.y = 0; return; }
+    const dur = (map.width + 20) / GUST_SPEED, t = now - gust.t0;
+    if (t > dur) { gust.t0 = now + GUST_GAP[0] + Math.random() * GUST_GAP[1]; GUST.value.y = 0; return; }
+    if (t < 0) { GUST.value.y = 0; return; }
+    root.localToWorld(gustV.set(-10 + GUST_SPEED * t, 0, 0)); GUST.value.set(gustV.x, Math.min(1, t, dur - t));
+  }
   // 流れ星（2026-12-06 自動改善）：夜の草原の空を、ときどき（20〜40秒に1回）細い光の筋がすっと流れて消える。
   // 星の物語（シュテルネンリング）らしい夜の一瞬。またたく星と同じ奥の夜空の帯に出すので、家や木のうしろに隠れる。
   let shoot = null, shootRoot = null;
@@ -3238,7 +3250,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateShooting(now, !intro); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateShooting(now, !intro); updateGust(now); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
