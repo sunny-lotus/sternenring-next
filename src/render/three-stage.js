@@ -2523,7 +2523,7 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(16, 29); g.bezierCurveTo(4, 22, 5, 7, 12, 4); g.lineTo(16, 8); g.lineTo(20, 4); g.bezierCurveTo(27, 7, 28, 22, 16, 29); g.fill();
     g.fillStyle = 'rgba(0,0,0,0.12)'; g.beginPath(); g.moveTo(16, 27); g.lineTo(16, 11); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.1)'; g.stroke();
   }));
-  function updatePetals(/** @type {number} */ now, show = true) {
+  function updatePetals(/** @type {number} */ now, show = true, festive = true) { // festive：祭りの最中か（星獣が出てから第1章が終わるまでは false。花びらはふっと消える）
     if (petalsRoot !== root) {
       petalsRoot = root; petals = null;
       if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '')) {
@@ -2535,11 +2535,11 @@ export function createThreeStage(canvasEl, assets) {
           sp.scale.setScalar(0.2 + rnd() * 0.08); g.add(sp);
           list.push({ sp, x: rnd() * PET_BX, y: rnd() * PET_BZ, ph: rnd() * 100, fall: 0.3 + rnd() * 0.2, top: 3.5 + rnd() * 2 });
         }
-        root.add(g); petals = { g, list };
+        root.add(g); petals = { g, list, calm: /** @type {number|undefined} */ (undefined) };
       }
     }
     if (!petals) return;
-    petals.g.visible = show;
+    petals.calm = Math.max(0, Math.min(1, (petals.calm ?? (festive ? 1 : 0)) + (festive ? 0.02 : -0.02))); petals.g.visible = show && petals.calm > 0;
     // 広い町では、地図全体にまくと画面に入る数が少ない（広場で 26 枚中 1 枚だった）。主人公のまわり（横 PET_BX・奥 PET_BZ の箱）にだけ舞わせ、
     // 箱は世界に止めておき、カメラが動くと端で折り返して反対側から出る（端ではうすく）
     const cx = critLook.x, cz = critLook.z - PET_BZ * 0.35, wrap = (/** @type {number} */ v, /** @type {number} */ c, /** @type {number} */ B) => c - B / 2 + ((((v - c + B / 2) % B) + B) % B);
@@ -2549,7 +2549,7 @@ export function createThreeStage(canvasEl, assets) {
       l.sp.position.set(x, heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x))), Math.max(0, Math.min(map.height - 1, Math.floor(y)))) * HU + 0.05 + l.top * (1 - k), y);
       l.sp.material.rotation = Math.sin(t * 1.7) * 1.6 + t * 0.6;
       const edge = Math.min(1, (PET_BX / 2 - Math.abs(x - cx)) * 1.5, (PET_BZ / 2 - Math.abs(y - cz)) * 1.5);
-      l.sp.material.opacity = Math.max(0, edge) * Math.min(1, k * 8, (1 - k) * 8);
+      l.sp.material.opacity = petals.calm * Math.max(0, edge) * Math.min(1, k * 8, (1 - k) * 8);
     }
   }
   const PET_BX = 12, PET_BZ = 8;
@@ -2716,7 +2716,7 @@ export function createThreeStage(canvasEl, assets) {
     },
     /**
      * @param {any} view
-     * @param {{ intro?: { t:number, open:number, coverRad:number, zoom:number } | null, seconds?: number }} [fx]
+     * @param {{ intro?: { t:number, open:number, coverRad:number, zoom:number } | null, seconds?: number, festive?: boolean }} [fx]
      */
     draw(view, fx = {}) {
       if (loading) { // 読んでいる間：切りかわる直前の画面があれば、それを少しずつ寄せながら描く（止まって見えないように）。無ければ前の絵のまま
@@ -2971,7 +2971,7 @@ export function createThreeStage(canvasEl, assets) {
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
-      updateLeaves(now, !intro); updatePetals(now, !intro);
+      updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
       updateStars(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
