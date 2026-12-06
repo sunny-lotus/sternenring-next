@@ -858,9 +858,11 @@ async function boot() {
     setTimeout(() => fx.remove(), 1700);
   };
   // 戦闘へ、フィールドの今の様子を渡す（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」）：場所（森・ダンジョン・町）・昼か夜か・仲間に入っている人
+  /* 戦いの場所（背景）：森の区画（erde-a3 など）と南の草原は、名前に forest が無く「町」の背景（家・街灯・樽）で戦っていた。森の背景に（草原の絵が届くまで）。
+     森ではじめての戦いの案内（v07 CH1-04D）も同じ決め方で見る（前は名前だけで見ていて、新しい森の区画では案内が出なかった。2026-12-06 自動改善） */
+  const battlePlaceOf = (/** @type {any} */ m) => m.battlePlace || (m.stage?.look === 'dungeon' ? 'dungeon' : /forest|^erde-|^meadow-/.test(m.id || '') ? 'forest' : m.kind === 'interior' ? 'dungeon' : 'town');
   const battleContext = (solo = false) => { /* solo：ナハトひとりの物語の戦い（町の星獣。2026-12-06） */
-    /* 森の区画（erde-a3 など）と南の草原は、名前に forest が無く「町」の背景（家・街灯・樽）で戦っていた。森の背景に（草原の絵が届くまで。2026-12-06 自動改善） */
-    const m = d.maps[field.state.mapId] || {}, place = m.battlePlace || (m.stage?.look === 'dungeon' ? 'dungeon' : /forest|^erde-|^meadow-/.test(m.id || '') ? 'forest' : m.kind === 'interior' ? 'dungeon' : 'town');
+    const place = battlePlaceOf(d.maps[field.state.mapId] || {});
     const L = { nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' };
     return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${(solo ? ['nacht'] : joinedIds()).map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
   };
@@ -868,7 +870,7 @@ async function boot() {
     if (statusUi) { const sb = statusUi; statusUi = null; sb.remove(); } // 開発者の窓・メニューから戦闘を始めたら、窓は閉じる（開いたままだと、戦闘のあと歩けなかった。2026-11-23 作者「逃げたら歩けなくなった」）
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
-    const bm = d.maps[field.state.mapId] || {}, tut = battleTut(/** @type {any} */ (b), record.flags, bm.battlePlace === 'forest' || /forest/.test(bm.id || '')); if (tut) saver.schedule(); /* 戦いの案内は森ではじめての戦いで一度だけ（v07 CH1-04D） */
+    const bm = d.maps[field.state.mapId] || {}, tut = battleTut(/** @type {any} */ (b), record.flags, battlePlaceOf(bm) === 'forest'); if (tut) saver.schedule(); /* 戦いの案内は森ではじめての戦いで一度だけ（v07 CH1-04D） */
     const box = document.createElement('div'); box.id = 'battle-overlay';
     box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext(!!(/** @type {any} */ (b).solo))}${muteQ}${tut ? '&tut=' + tut : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
     box.dataset.wait = '1'; setTimeout(() => { delete box.dataset.wait; }, 1350); // エンカウントの演出が終わるまで、戦闘の画面は見せない（読み込みは先に進める）
