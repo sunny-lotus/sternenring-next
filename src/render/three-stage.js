@@ -1044,6 +1044,19 @@ function signSwingMaterial(m, ph, w, h) {
   m.customProgramCacheKey = () => (key ? key() : '') + '-sign';
   return m;
 }
+// 屋台の日よけのはためき（2026-12-06 自動改善）：しまの日よけの、波形のすその所だけが、風で波打つ（波が横へ流れる）。柱と台は動かさない
+// 屋台の絵（stall.webp）は板いっぱいに描いてある。日よけは上から 0.08〜0.33（すそ）、柱は左右のはし
+function stallAwningMaterial(m, ph, w, h) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uStP = { value: ph }; sh.uniforms.uStW = { value: w }; sh.uniforms.uStH = { value: h };
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uStP;\nuniform float uStW;\nuniform float uStH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float xn = position.x / (uStW * 0.5); float fy = (uStH * 0.5 - position.y) / uStH; float k = smoothstep(0.08, 0.33, fy) * (1.0 - smoothstep(0.33, 0.4, fy)) * smoothstep(0.0, 0.2, 1.0 - abs(xn));\n    transformed.y += 0.035 * k * sin(uSwayT * 2.2 - xn * 5.0 + uStP); transformed.x += 0.02 * k * sin(uSwayT * 1.3 + uStP); transformed.z += 0.04 * k * sin(uSwayT * 1.7 - xn * 3.0 + uStP); }');
+  };
+  m.customProgramCacheKey = () => (key ? key() : '') + '-stall';
+  return m;
+}
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
@@ -2131,7 +2144,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
+      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:stall') { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
