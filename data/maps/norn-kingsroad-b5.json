@@ -909,5 +909,48 @@
         "items": []
       }
     ]
-  }
+  },
+  "walkers": [
+    {
+      "id": "norn-kingsroad-b5-w1",
+      "sprite": "mob02",
+      "path": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          14
+        ]
+      ],
+      "speed": 0.7,
+      "wait": 2400,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    },
+    {
+      "id": "norn-kingsroad-b5-w2",
+      "sprite": "mob04",
+      "path": [
+        [
+          7,
+          18
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "speed": 0.8,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    }
+  ]
 }

@@ -782,5 +782,27 @@
         "items": []
       }
     ]
-  }
+  },
+  "walkers": [
+    {
+      "id": "norn-kingsroad-b1-w2",
+      "sprite": "mob04",
+      "path": [
+        [
+          7,
+          17
+        ],
+        [
+          7,
+          14
+        ]
+      ],
+      "speed": 0.8,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    }
+  ]
 }

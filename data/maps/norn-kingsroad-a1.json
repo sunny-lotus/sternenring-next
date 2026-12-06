@@ -802,5 +802,28 @@
         "items": []
       }
     ]
-  }
+  },
+  "walkers": [
+    {
+      "id": "norn-kingsroad-a1-w1",
+      "sprite": "mob02",
+      "path": [
+        [
+          32,
+          7
+        ],
+        [
+          32,
+          14
+        ]
+      ],
+      "speed": 0.7,
+      "wait": 2400,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    }
+  ]
 }
