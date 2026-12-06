@@ -1801,6 +1801,16 @@ export function createThreeStage(canvasEl, assets) {
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
         for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x98a2ae, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
       }
+      if (cp && name === 'furn-clothes_rail' && !it.hangY) { // 洋服かけ（2026-12-06 自動改善）：だれかがそばを通ると、かけた服のすそが、さわったように左右にゆれて、だんだん止まる。棒・柱・台は動かさない
+        // 絵（clothes_rail.webp）：服はハンガー（上から 0.13）から下がり、すそは 0.82 まで。柱は左右のはし 0.11、下の横木は 0.85 から
+        const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height;
+        cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, 12, 20);
+        mat.onBeforeCompile = (sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uClA = uA; sh.uniforms.uClW = { value: pw }; sh.uniforms.uClH = { value: ph };
+          sh.vertexShader = 'uniform float uSwayT;\nuniform float uClA;\nuniform float uClW;\nuniform float uClH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\n  { float fx = position.x / uClW + 0.5; float fy = (uClH * 0.5 - position.y) / uClH; float k = clamp((fy - 0.13) / 0.69, 0.0, 1.0) * (1.0 - smoothstep(0.82, 0.85, fy)) * smoothstep(0.1, 0.14, fx) * (1.0 - smoothstep(0.86, 0.9, fx));\n    transformed.x += uClA * k * sin(uSwayT * 3.4 + fx * 4.0); }'); };
+        mat.customProgramCacheKey = () => '-clothes';
+        clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
+      }
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
@@ -2621,12 +2631,18 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
+  /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   function updateRockers(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
     if (rockers.length && rockers[0].root !== root) rockers = rockers.filter((q) => q.root === root);
     for (const r of rockers) {
       let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
       if (near && !r.near) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
       const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
+    }
+    if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
+    for (const c of clothes) { // 洋服かけ：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
+      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < 1.6) { near = true; break; } }
+      if (near && !c.near) c.t0 = now; c.near = near; c.uA.value = CLOTH_SWING * Math.exp(-0.8 * (now - c.t0));
     }
   }
   function updateSmoke(/** @type {number} */ now, show = true) {
