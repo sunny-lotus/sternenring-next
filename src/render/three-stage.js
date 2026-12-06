@@ -1071,6 +1071,14 @@ function stallAwningMaterial(m, ph, w, h, band) {
 // 植えこみの絵（planter.webp、512×137）：草花は上から 0〜0.3、その下が石のふち。絵は板の下につめて描かれる（板より低い）ので、高さは絵の上のはし（artH）から数える
 // 花壇（flowerbed.webp、512×94）：花と葉は上から 0〜0.55、その下が石。前は板の根もとからゆらしていて、花先が 0.015 マスしか動かず、石も少し動いていた（2026-12-06 こちらへ移した）
 // 戸口の鉢植え（door_pots.webp・se_door_pots.webp、512×257、3つの鉢）：花と葉は上から 0〜0.42（まん中の大きい鉢のふちまで）。両わきの小さい鉢はもっと下にふちがあるので、ふちの近くの葉は止まったまま。se は showH で絵が板いっぱい（artH なし）なので、板の高さで数える（2026-12-06）
+// 部屋の壁に下がっている物のゆれ（2026-12-07 自動改善）。top：ゆれ始める高さ（上から。ひも・板・かぎは動かさない）、cuts：となりの物との境め（横）、amp：人が通ったときのすそのゆれ（マス）、idle：ふだんのゆれ、sp：速さ
+/** @type {Record<string, {top:number, cuts:[number, number], amp:number, idle:number, sp:number}>} */
+const FURN_HANG = {
+  'furn-witch_herb_bundles_ceiling': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
+  'furn-shared_herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
+  'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
+  'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
+};
 // 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
 /** @type {Record<string, {fires:number[][], steam?:number[]}>} */
 const FURN_FIRES = {
@@ -1851,6 +1859,16 @@ export function createThreeStage(canvasEl, assets) {
     const M = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.92, ...extra });
     const g = new THREE.Group();
     const box = (mats, bw, bh, bd, y, z = -d / 2) => { const m = new THREE.Mesh(roundBox(bw, bh, bd), mats); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const hangSway = (/** @type {any} */ cp) => { // 薬草の束・鍋とかご（2026-12-07 自動改善）：だれかがそばを通ると、1つずつ少しずれて左右にゆれ、だんだん止まる
+      const hs = FURN_HANG[name]; if (!hs) return;
+      const uA = { value: hs.idle }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height, f = (/** @type {number} */ v) => v.toFixed(4);
+      cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, 64, 12);
+      mat.onBeforeCompile = (/** @type {any} */ sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHgA = uA;
+        sh.vertexShader = 'uniform float uSwayT;\nuniform float uHgA;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          `#include <begin_vertex>\n  { float fx = position.x / ${f(pw)} + 0.5; float n = step(${f(hs.cuts[0])}, fx) + step(${f(hs.cuts[1])}, fx); float k = clamp((0.5 - position.y / ${f(ph)} - ${f(hs.top)}) / ${f(1 - hs.top)}, 0.0, 1.0);\n    transformed.x += uHgA * k * sin(uSwayT * (${f(hs.sp)} + n * 0.25) + n * 1.3); }`); };
+      mat.customProgramCacheKey = () => `-hang-${name}-${f(pw)}`;
+      clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: hs.amp, idle: hs.idle, r: 2.3 }); // 奥の壁なので、1段手前の通り道からでも届くように
+    };
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1);
@@ -1884,6 +1902,7 @@ export function createThreeStage(canvasEl, assets) {
         mat.customProgramCacheKey = () => '-clothes';
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
       }
+      if (cp && it.hangY) hangSway(cp);
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
@@ -1894,7 +1913,7 @@ export function createThreeStage(canvasEl, assets) {
       const HK = { bed: ['bedHome', 1.15], 'home-cupboard': ['cupboard', 2.4], 'home-herbs': ['herbs', 0.75], 'home-chest': ['chest', 0.6], 'home-washtub': ['washTub', 0.8], 'home-pot': ['pot', 1.6] }[name] ?? (it.region === 'table' ? ['tableHome', 1.3] : null);
       const cp = HK && cutPlane(HK[0], HK[1]);
       if (cp) {
-        if (name === 'home-herbs') cp.position.set(0, 2.55, -d + 0.08); // 奥の壁に、目の高さより上に吊るす
+        if (name === 'home-herbs') { hangSway(cp); cp.position.set(0, 2.55, -d + 0.08); } // 奥の壁に、目の高さより上に吊るす
         else cp.position.set(0, HK[1] / 2, -d / 2);
         cp.receiveShadow = true; g.add(cp); return g;
       }
@@ -3149,7 +3168,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0xb4bcc6; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
-  /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
+  /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
@@ -3169,9 +3188,9 @@ export function createThreeStage(canvasEl, assets) {
       const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
     }
     if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
-    for (const c of clothes) { // 洋服かけ：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
-      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < 1.6) { near = true; break; } }
-      if (near && !c.near) c.t0 = now; c.near = near; c.uA.value = CLOTH_SWING * Math.exp(-0.8 * (now - c.t0));
+    for (const c of clothes) { // 洋服かけ・壁に下がった物：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
+      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; break; } }
+      if (near && !c.near) c.t0 = now; c.near = near; c.uA.value = (c.idle ?? 0) + (c.amp ?? CLOTH_SWING) * Math.exp(-0.8 * (now - c.t0));
     }
     // 草花・しげみ：そばを人が通ると、その人と反対のほうへかたむき、はなれるとゆっくりもどる（2D-HD の草むらでよくある、さわれる草）
     if (pushers.length && pushers[0].root !== root) pushers = pushers.filter((q) => q.root === root);
