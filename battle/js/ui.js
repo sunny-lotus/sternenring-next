@@ -2215,11 +2215,14 @@
     try { Object.keys(LION_POINT).forEach(function (k) { new Image().src = '../assets/ui/guide/' + LION_POINT[k] + '.webp?v=3'; }); } catch (e) {}   // 先に読んでおく
     function unlock() { if (lock) lock.forEach(function (e) { e.disabled = false; }); lock = null; }
     function place(r) {
+      /* 注目する所が右なら、吹き出しはその左に入る幅まで（2026-12-06 自動改善：スマホ横で吹き出しが左に入りきらず、ライオンの矢印が技の札にかかっていた） */
+      box.style.maxWidth = r && r.left > innerWidth * .55 ? Math.max(220, Math.round(r.left - 22)) + 'px' : '';
       var W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, x, y, side;
       if (!r) { x = Math.max(12, W * .04); y = Math.max(H * .36, 150); side = 'none'; }
       else if (r.left > W * .55) { x = r.left - bw - 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'right'; }   // 注目する所が右 → 左にならんで右をさす
       else { x = r.right + 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'left'; if (x + bw > W - 8) { x = Math.max(8, (r.left + r.right) / 2 - bw / 2); y = r.top - bh - 14; side = 'down'; } }
-      box.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, x))) + 'px'; box.style.top = Math.round(Math.max(8, Math.min(H - bh - 8, y))) + 'px';
+      box.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, x))) + 'px'; var bx = Math.max(8, Math.min(W - bw - 8, x)), top0 = FIELD && bx < 90 ? 72 : 8; /* フィールドから開いた戦いは、左上にフィールドの「逃げる」がかぶさるので、その下から（2026-12-06 自動改善） */
+      box.style.top = Math.round(Math.max(top0, Math.min(H - bh - 8, y))) + 'px';
       box.setAttribute('data-side', side);
       var im = box.querySelector('img'), src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp?v=3'; if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);   // さす向きの絵（美術室 相棒_ライオン_案内_v01 指さし。2026-12-05）
     }
@@ -2268,7 +2271,9 @@
       place(pick ? null : r);
       /* 押す札（.sk が出ていれば技の札、なければ吹き出し）の上に、押すしぐさの輪。説明だけの段（tap）と狙いを選ぶ場面では出さない */
       var s = cur(), t = !pick && s && s.hl && !s.tap ? (els.filter(function (e) { return e.classList.contains('sk'); })[0] || els[0]) : null, b = t && t.getBoundingClientRect();
-      if (b && b.width && b.top < innerHeight && b.bottom > 0) { tap.style.left = Math.round(b.left + b.width * (b.width > 90 ? 0.8 : 0.5)) + 'px'; /* 横長の札は右寄りに（まん中だと札の字に輪がかかる） */ tap.style.top = Math.round(b.top + b.height / 2) + 'px'; tap.classList.add('on'); } else tap.classList.remove('on');
+      if (b && b.width && b.top < innerHeight && b.bottom > 0) { var isSk = t.classList.contains('sk'), z = Math.round(Math.max(30, Math.min(58, b.height * (isSk ? 0.7 : 1.15))));
+        /* 輪の置き場：横長の吹き出しは右寄り（まん中だと字にかかる）。技の札は名前と消費が上にあるので、下のまん中のあいた所。大きさは札の高さに合わせる（スマホ横の小さい札で、輪が札より大きくならない） */
+        tap.style.left = Math.round(b.left + b.width * (isSk ? 0.5 : b.width > 90 ? 0.8 : 0.5)) + 'px'; tap.style.top = Math.round(b.top + b.height * (isSk ? 0.66 : 0.5)) + 'px'; tap.style.width = tap.style.height = z + 'px'; tap.style.margin = (-z / 2) + 'px 0 0 ' + (-z / 2) + 'px'; tap.classList.add('on'); } else tap.classList.remove('on');
     }
     function next() { i++; draw(); }
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap) next(); } }, true);

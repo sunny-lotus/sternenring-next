@@ -887,7 +887,7 @@ body:has(#tutBox.on) #tip{display:none !important} /* 案内の間は技の説�
 /* やってみせる手（2026-12-06）：押す札のまん中で、金の輪が二重に広がり、まん中の点が押しこまれる */
 #tutTap{position:fixed;z-index:9002;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;display:none}#tutTap.on{display:block}
 #tutTap i{position:absolute;inset:0;border-radius:50%;border:4px solid #ffd27a;box-shadow:0 0 12px rgba(255,210,122,.85);opacity:0;animation:tutTapRing 1.4s ease-out infinite}#tutTap i+i{animation-delay:.7s}
-#tutTap b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff3c8;box-shadow:0 0 10px 3px rgba(255,210,122,.9);animation:tutTapDot 1.4s ease-in-out infinite}
+#tutTap b{position:absolute;left:50%;top:50%;width:32%;height:32%;transform-origin:center;translate:-50% -50%;border-radius:50%;background:#fff3c8;box-shadow:0 0 10px 3px rgba(255,210,122,.9);animation:tutTapDot 1.4s ease-in-out infinite}
 @keyframes tutTapRing{0%{transform:scale(.35);opacity:1}100%{transform:scale(1.5);opacity:0}}@keyframes tutTapDot{0%,100%{transform:scale(1)}20%{transform:scale(.6)}40%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#tutTap i,#tutTap b{animation:none}#tutTap i{opacity:.8;transform:scale(1)}#tutTap i+i{display:none}}
 #tutBox{position:fixed;z-index:9001;display:none;align-items:center;gap:6px;max-width:min(460px,60vw);pointer-events:none}
@@ -2115,7 +2115,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1205"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261206g"></script>
+<script src="js/ui.js?v=20261206k"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=20261206d"></script>
 </body>
