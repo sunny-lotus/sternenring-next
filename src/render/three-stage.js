@@ -1233,6 +1233,9 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{p:number[], q:number[], fov:number}|null} 撮影の道具だけが使う、決めたカメラ */ let capturePose = null; // 中の眺めの写しへ寄って入った（着くときに暗くしない）
   let map = null, root = null, pages = null, actors = {}, boards = [], lights = [], fires = [], delayOf = riseDelayFn([]);
   const glowTex = texOf(glowCanvas());
+  const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
+    const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
+  const poolTex = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 床の光だまり
   // 入る演出の戸口の光（人形の家・たたむ・光）
   const doorGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc878, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0 }));
   doorGlow.visible = false; doorGlow.renderOrder = 5; scene.add(doorGlow);
@@ -1522,6 +1525,20 @@ export function createThreeStage(canvasEl, assets) {
     const viewT = viewIm ? texOf(canvas(220, 300, (g, cw, ch) => { const iw = viewIm.width, ih = viewIm.height, sh = ih * 0.8, sw = sh * cw / ch, sx = (iw - sw) / 2, sy = ih * 0.1; g.drawImage(viewIm, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); if (!DAY) { g.fillStyle = 'rgba(20,24,48,.25)'; g.fillRect(0, 0, cw, ch); } })) : null;
     const winM = new THREE.MeshBasicMaterial({ map: viewT ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
     const alcoveM = new THREE.MeshStandardMaterial({ map: PIXROOM ? pixTex(alcoveCanvas(), 1.1 * S, 1.6 * S) : texOf(alcoveCanvas()), transparent: true, alphaTest: 0.3, roughness: 1 });
+    // 窓から差しこむ光（2026-12-06 自動改善）：窓から床へ、ななめの光の帯と、床にうすい光だまり。昼はあたたかい色、夜は青白い月の光。
+    // HD-2D の RPG でよく見る「窓の光」の演出で、部屋に舞台のような明暗をつける。光の帯は窓のそばが明るく、床に近づくほど消える
+    const addShaft = (/** @type {number} */ wx, /** @type {number} */ sd, /** @type {number} */ z, /** @type {number} */ wy, /** @type {number} */ ww, /** @type {number} */ wh) => {
+      const dir = -sd, k = 0.75; // 光は窓から部屋の内側へ、1 下がるごとに 0.75 進む
+      const top = wy + wh * 0.35, bot = wy - wh * 0.4, ax = wx + dir * 0.04;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([ax, top, z, ax, bot, z, ax + dir * k * bot, 0.03, z, ax + dir * k * top, 0.03, z], 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); // 窓の側＝絵の上（v=1）
+      const col = DAY ? 0xffecc0 : 0x9fb8ff;
+      const sh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: shaftTex, color: col, transparent: true, opacity: DAY ? 0.55 : 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); root.add(sh);
+      const x0 = ax + dir * k * bot, x1 = ax + dir * k * top, pw = Math.abs(x1 - x0) + 0.6;
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(pw, ww * 1.3), new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, opacity: DAY ? 0.5 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool);
+    };
     let side = 1;
     for (let z = H - 2.5; z > 1.5 && !forest; z -= 4.5, side = -side) {
       const x = side < 0 ? 0.03 : W - 0.03, ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -1537,6 +1554,7 @@ export function createThreeStage(canvasEl, assets) {
         solid(aw + 0.8, 0.4, 0.55, ah + 0.35, 0, stoneM);                                                   // 上の張り出し
       } else if (!(side < 0 && heightOf(map, 1, Math.floor(z)) > 0)) { // 左の壁に2階の回廊があるところには窓を付けない（2026-11-22 作者「左壁面の窓いらないかな」）
         const ww = 1.1 * S, wh = 1.5 * S, wy = HT * 0.5;
+        if (!(viewT && side < 0)) addShaft(side < 0 ? 0 : W, side, z, wy, ww, wh); // 窓から差しこむ光（左の窓が無い部屋は出さない）
         const arch = cutPlane('windowArch', 1.9 * S, { emissive: 0.55 }); // v03 アーチの窓（石のアーチ・木枠・生成りのカーテン）。ガラスの昼の光は少し自分で光らせる
         if (arch) {
           arch.position.set(out(0.03), wy, z); arch.rotation.y = ry; arch.castShadow = false; root.add(arch);
