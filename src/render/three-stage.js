@@ -1006,13 +1006,15 @@ const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 };
 // 止まった書き割りに「風」を足す（2D-HD の野外でよくある、草木が少しゆれる演出）。強さは草花 > しげみ > 木。
 const SWAY_T = { value: 0 };
 const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07 };
-function swayMaterial(m, amp, ph, h) {
+// 人が通ると草花・しげみがよける（2026-12-07 自動改善）：push はゆらしの上に足す横のかたむき（マス。updateRockers が、そばの人と反対へ動かす）。押されない物は 0 のまま
+const SWAY_NOPUSH = { value: 0 }, PUSH_ASSETS = /^placeholder:(wildflowers|garden_flower_lavender|bush)$/, PUSH_LEAN = 0.3;
+function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSwayA = { value: amp }; sh.uniforms.uSwayP = { value: ph }; sh.uniforms.uSwayH = { value: h };
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSwayA;\nuniform float uSwayP;\nuniform float uSwayH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float sk = clamp((position.y + uSwayH * 0.5) / uSwayH, 0.0, 1.0); sk *= sk; transformed.x += uSwayA * sk * (sin(uSwayT * 1.1 + uSwayP) + 0.35 * sin(uSwayT * 2.7 + uSwayP * 1.7)); }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSwayA = { value: amp }; sh.uniforms.uSwayP = { value: ph }; sh.uniforms.uSwayH = { value: h }; sh.uniforms.uSwayU = push;
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSwayA;\nuniform float uSwayP;\nuniform float uSwayH;\nuniform float uSwayU;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float sk = clamp((position.y + uSwayH * 0.5) / uSwayH, 0.0, 1.0); sk *= sk; transformed.x += uSwayA * sk * (sin(uSwayT * 1.1 + uSwayP) + 0.35 * sin(uSwayT * 2.7 + uSwayP * 1.7)) + uSwayU * sk; }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-sway';
   return m;
@@ -2185,7 +2187,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:well' && townC?.artH) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 24, 40); wellBucketMaterial(mesh.material, (it.x * 1.1 + it.y * 0.8) % 6.28, b.w, b.h, townC.artH); } else if (PLANT_TOP[it.asset] && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(8, Math.round(b.w * 6)), 12); planterSwayMaterial(mesh.material, (it.x * 1.3 + it.y * 1.1) % 6.28, b.w, b.h, townC.artH ?? b.h, ...PLANT_TOP[it.asset]); } else if (STALL_BAND[it.asset]) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h, STALL_BAND[it.asset]); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter && !(PLANT_TOP[it.asset] && townC)) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
+      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:well' && townC?.artH) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 24, 40); wellBucketMaterial(mesh.material, (it.x * 1.1 + it.y * 0.8) % 6.28, b.w, b.h, townC.artH); } else if (PLANT_TOP[it.asset] && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(8, Math.round(b.w * 6)), 12); planterSwayMaterial(mesh.material, (it.x * 1.3 + it.y * 1.1) % 6.28, b.w, b.h, townC.artH ?? b.h, ...PLANT_TOP[it.asset]); } else if (STALL_BAND[it.asset]) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h, STALL_BAND[it.asset]); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter && !(PLANT_TOP[it.asset] && townC)) { const pu = PUSH_ASSETS.test(it.asset) ? { value: 0 } : SWAY_NOPUSH; if (pu !== SWAY_NOPUSH) pushers.push({ u: pu, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, hw: b.w / 2 }); swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h, pu); } }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
@@ -2648,6 +2650,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
+  /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   function updateRockers(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
     if (rockers.length && rockers[0].root !== root) rockers = rockers.filter((q) => q.root === root);
     for (const r of rockers) {
@@ -2659,6 +2662,13 @@ export function createThreeStage(canvasEl, assets) {
     for (const c of clothes) { // 洋服かけ：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
       let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < 1.6) { near = true; break; } }
       if (near && !c.near) c.t0 = now; c.near = near; c.uA.value = CLOTH_SWING * Math.exp(-0.8 * (now - c.t0));
+    }
+    // 草花・しげみ：そばを人が通ると、その人と反対のほうへかたむき、はなれるとゆっくりもどる（2D-HD の草むらでよくある、さわれる草）
+    if (pushers.length && pushers[0].root !== root) pushers = pushers.filter((q) => q.root === root);
+    const dt = Math.min(0.1, Math.max(0, now - pushT)); pushT = now;
+    for (const q of pushers) {
+      let tg = 0; for (const p of Object.values(place)) { const dx = q.cx - (p.x + 0.5), dy = q.cy - (p.y + 0.5), R = q.hw + 0.7; if (Math.abs(dy) < 0.9 && Math.abs(dx) < R) { const v = Math.sign(dx || 1) * PUSH_LEAN * Math.min(1, (R - Math.abs(dx)) / 0.6) * (1 - Math.abs(dy) / 0.9); if (Math.abs(v) > Math.abs(tg)) tg = v; } }
+      q.u.value += (tg - q.u.value) * Math.min(1, dt * (Math.abs(tg) > Math.abs(q.u.value) ? 10 : 2.5)); // よけるのは速く、もどるのはゆっくり
     }
   }
   function updateSmoke(/** @type {number} */ now, show = true) {
