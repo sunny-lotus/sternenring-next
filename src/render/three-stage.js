@@ -1039,13 +1039,14 @@ function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝�
 // 吊り看板のゆれ（2026-12-06 自動改善）：壁の金具と柱は動かさず、鎖から下の看板だけが、鎖の付け根を支点に小さく左右へふれる（ひとかたまりで、曲がらない）
 // 看板の絵（signs-*・*_sign_landmark・sw_inn_cup_sign）は、上 3 割が金具、左のはし 1 割が壁の柱。絵はほぼ正方形で、板の上のはしから吊ってある
 const SIGN_SWING = /^placeholder:(sign-|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/;
+// 風のひと吹き（GUST）が通ると、看板は東へ大きくふれ、屋台の日よけは速く波打ち、植えこみ・花壇・鉢植えの草花も草木と同じようになびく（2026-12-07）
 function signSwingMaterial(m, ph, w, h) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey, art = Math.min(h, w * 1.03);
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSgP = { value: ph }; sh.uniforms.uSgY = { value: h * 0.5 - art * 0.3 }; sh.uniforms.uSgX = { value: -w * 0.5 + w * 0.1 };
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSgP;\nuniform float uSgY;\nuniform float uSgX;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float d = max(0.0, uSgY - position.y); float mk = smoothstep(uSgX, uSgX + 0.08, position.x); float a = 0.07 * (sin(uSwayT * 1.5 + uSgP) + 0.25 * sin(uSwayT * 3.4 + uSgP * 1.7));\n    transformed.x += a * d * mk; transformed.z += 0.5 * a * d * mk * sin(uSwayT * 0.9 + uSgP); }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSgP = { value: ph }; sh.uniforms.uSgY = { value: h * 0.5 - art * 0.3 }; sh.uniforms.uSgX = { value: -w * 0.5 + w * 0.1 }; sh.uniforms.uGust = GUST;
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSgP;\nuniform float uSgY;\nuniform float uSgX;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float d = max(0.0, uSgY - position.y); float mk = smoothstep(uSgX, uSgX + 0.08, position.x); float a = 0.07 * (sin(uSwayT * 1.5 + uSgP) + 0.25 * sin(uSwayT * 3.4 + uSgP * 1.7));\n    float gq = ((modelMatrix * vec4(position, 1.0)).x - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);\n    a += 0.1 * gg * (1.0 + 0.6 * sin(uSwayT * 5.0 + uSgP));\n    transformed.x += a * d * mk; transformed.z += 0.5 * a * d * mk * sin(uSwayT * 0.9 + uSgP); }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-sign';
   return m;
@@ -1057,9 +1058,9 @@ function stallAwningMaterial(m, ph, w, h, band) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uStP = { value: ph }; sh.uniforms.uStW = { value: w }; sh.uniforms.uStH = { value: h }; sh.uniforms.uStB = { value: new THREE.Vector3(...band) };
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uStP;\nuniform float uStW;\nuniform float uStH;\nuniform vec3 uStB;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float xn = position.x / (uStW * 0.5); float fy = (uStH * 0.5 - position.y) / uStH; float k = smoothstep(uStB.x, uStB.y, fy) * (1.0 - smoothstep(uStB.y, uStB.z, fy)) * smoothstep(0.0, 0.2, 1.0 - abs(xn));\n    transformed.y += 0.035 * k * sin(uSwayT * 2.2 - xn * 5.0 + uStP); transformed.x += 0.02 * k * sin(uSwayT * 1.3 + uStP); transformed.z += 0.04 * k * sin(uSwayT * 1.7 - xn * 3.0 + uStP); }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uStP = { value: ph }; sh.uniforms.uStW = { value: w }; sh.uniforms.uStH = { value: h }; sh.uniforms.uStB = { value: new THREE.Vector3(...band) }; sh.uniforms.uGust = GUST;
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uStP;\nuniform float uStW;\nuniform float uStH;\nuniform vec3 uStB;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float xn = position.x / (uStW * 0.5); float fy = (uStH * 0.5 - position.y) / uStH; float k = smoothstep(uStB.x, uStB.y, fy) * (1.0 - smoothstep(uStB.y, uStB.z, fy)) * smoothstep(0.0, 0.2, 1.0 - abs(xn));\n    transformed.y += 0.035 * k * sin(uSwayT * 2.2 - xn * 5.0 + uStP); transformed.x += 0.02 * k * sin(uSwayT * 1.3 + uStP); transformed.z += 0.04 * k * sin(uSwayT * 1.7 - xn * 3.0 + uStP);\n    float gq = ((modelMatrix * vec4(position, 1.0)).x - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);\n    transformed.y += 0.05 * k * gg * sin(uSwayT * 7.0 - xn * 6.0 + uStP); transformed.z += 0.06 * k * gg * sin(uSwayT * 8.0 - xn * 4.0 + uStP); }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-stall';
   return m;
@@ -1073,9 +1074,9 @@ function planterSwayMaterial(m, ph, w, h, artH, band, amp) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uPlP = { value: ph }; sh.uniforms.uPlW = { value: w }; sh.uniforms.uPlH = { value: h }; sh.uniforms.uPlA = { value: amp }; sh.uniforms.uPlR = { value: artH }; sh.uniforms.uPlB = { value: band };
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uPlP;\nuniform float uPlW;\nuniform float uPlH;\nuniform float uPlA;\nuniform float uPlR;\nuniform float uPlB;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float xn = position.x / (uPlW * 0.5); float fy = (uPlR - (position.y + uPlH * 0.5)) / uPlR; float k = 1.0 - smoothstep(0.02, uPlB, fy);\n    transformed.x += uPlA * k * (sin(uSwayT * 1.2 - xn * 3.0 + uPlP) + 0.35 * sin(uSwayT * 2.9 - xn * 5.0 + uPlP * 1.7)); }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uPlP = { value: ph }; sh.uniforms.uPlW = { value: w }; sh.uniforms.uPlH = { value: h }; sh.uniforms.uPlA = { value: amp }; sh.uniforms.uPlR = { value: artH }; sh.uniforms.uPlB = { value: band }; sh.uniforms.uGust = GUST;
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uPlP;\nuniform float uPlW;\nuniform float uPlH;\nuniform float uPlA;\nuniform float uPlR;\nuniform float uPlB;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float xn = position.x / (uPlW * 0.5); float fy = (uPlR - (position.y + uPlH * 0.5)) / uPlR; float k = 1.0 - smoothstep(0.02, uPlB, fy);\n    transformed.x += uPlA * k * (sin(uSwayT * 1.2 - xn * 3.0 + uPlP) + 0.35 * sin(uSwayT * 2.9 - xn * 5.0 + uPlP * 1.7));\n    float gq = ((modelMatrix * vec4(position, 1.0)).x - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);\n    transformed.x += uPlA * k * gg * (' + GUST_LEAN.toFixed(1) + ' + 1.2 * sin(uSwayT * 5.0 + uPlP)); }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-planter';
   return m;
