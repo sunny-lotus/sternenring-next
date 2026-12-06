@@ -53,6 +53,19 @@ test('壁で止まる（向きだけ変わる）', () => {
   assert.deepEqual(pos(field), { x: 12, y: 38, dir: 'down' });
 });
 
+test('壁へ歩こうとすると、先頭の人の絵が壁のほうへ少し出てもどる（こつん）。位置とマスは動かず、仲間は動かない（2026-12-07）', () => {
+  const { field, input } = makeField({ map: 'norn-plaza', spawn: 'default' });
+  tap(field, input, 'down', 30); // 下の外壁の手前 (12,38)
+  input.press('down'); run(field, input, 90); input.release('down'); // こつんのまん中ごろ
+  const v = field.view(), a0 = v.actors[0];
+  assert.ok(a0.by > 0.05 && a0.by < 0.2, `絵が壁のほうへ少し出る：${a0.by}`);
+  assert.equal(a0.y, 38); assert.equal(a0.tileY, 38); // 位置（カメラが追う所）は動かない
+  assert.equal(v.actors[1].by, undefined); // 仲間は動かない
+  run(field, input, 4000);
+  assert.equal(field.view().actors[0].by, undefined); // すぐもどる
+  assert.deepEqual(pos(field), { x: 12, y: 38, dir: 'down' });
+});
+
 test('家具（植えこみ・机・カウンター）で止まる', () => {
   // 2026-11-22 作者の決定で広場の噴水を外したので、広場は植えこみで確かめる。2026-11-23 作者「花壇後ろ直後は歩けるように」で、ぶつかるのは手前の1列(3〜5,15)だけ
   const a = makeField(PLAZA);

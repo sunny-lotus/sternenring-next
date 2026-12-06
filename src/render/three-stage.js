@@ -3675,7 +3675,7 @@ export function createThreeStage(canvasEl, assets) {
         am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         // 入るとき：キャラは入口の奥へ歩いて、入口の板の向こうに消える（カメラがキャラの絵に寄りすぎない）
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
-        am.hinge.position.set(snapDot(a.x + 0.5) - (sideDoor ? inward : 0), 0.02 + heightLerp(map, a.x, a.y) * HU, snapDot(a.y + 0.62) - (sideDoor ? 0 : inward) + outward + emDir.z * emerge); am.hinge.position.x += emDir.x * emerge;
+        am.hinge.position.set(snapDot(a.x + 0.5) - (sideDoor ? inward : 0), 0.02 + heightLerp(map, a.x, a.y) * HU, snapDot(a.y + 0.62) - (sideDoor ? 0 : inward) + outward + emDir.z * emerge); am.hinge.position.x += emDir.x * emerge; if (a0.bx || a0.by) { am.hinge.position.x += a0.bx || 0; am.hinge.position.z += a0.by || 0; } /* こつん（2026-12-07）：通れない所へ歩こうとしたとき、絵だけ少し出てもどる（カメラは動かさない） */
         if (a0 !== view.actors[0] && NOOKIN === 'blur' && (efk === 'nook-in:leave' || efk === 'nook-in:arrive')) { // 仲間は主人公の後ろから半歩よける（カメラが真後ろから主人公を見られるように）
           const st = efk === 'nook-in:leave' ? ASIDE * ez(cl(ep / 0.3)) : ASIDE * (1 - ez(cl((ep - 0.25) / 0.45)));
           if (efk === 'nook-in:leave' && sideDoor) am.hinge.position.z -= st; else am.hinge.position.x -= st; // 奥へ進む向きの左へ（左の壁の扉では、奥＝左なので手前の反対へ）

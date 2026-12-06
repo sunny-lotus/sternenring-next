@@ -5,6 +5,9 @@ import { DIR_VEC, mapQuery } from './map.js';
 import { placeFollower, pushTrail, dirBetween } from './party.js';
 import { pickPage, applyEffects } from './record.js';
 
+/** こつん（通れない所へ歩こうとしたとき）：何ミリ秒で出てもどるか・何マス出るか・次のこつんまでのあいだ（2026-12-07 自動改善。押しつづけると、ゆっくりくり返す） */
+const BUMP_MS = 180, BUMP_DIST = 0.12, BUMP_GAP = 380;
+
 /**
  * @typedef {{ id:string, x:number, y:number, dir:string, from:{x:number,y:number}|null, t:number, animMs:number }} Actor
  */
@@ -351,6 +354,7 @@ export function createField(data) {
       state.sceneNote = (state.sceneNote || 0) + dt;
       if (state.sceneNote >= 5000) { state.sceneNote = 0; const who = (data.maps[state.mapId].npcs || []).filter((/** @type {any} */ n) => n.scene === state.homeScene || (!n.scene && (n.pages || []).some((/** @type {any} */ pg) => pg.scene === state.homeScene))); if (who.length) { const n = who[(state.sceneNoteK = ((state.sceneNoteK ?? -1) + 1)) % who.length]; state.emotes[n.id] = { type: 'note', t: 0, dur: 2400 }; } }
     }
+    if (state.bump) state.bump.ms += dt;
     for (const [k, e] of Object.entries(state.emotes)) { e.t += dt; if (e.t >= e.dur) delete state.emotes[k]; } // 吹き出しは時間で消える // 演出の人や敵は、会話の間も動く
     if (!state.message) state.clock += dt; // 歩き回る町の人（walkers）の時計。話しているあいだは止める（話し相手が歩き去らないように）
     if (state.battle) { input.clearQueue(); return; } // 戦闘中はフィールドを止める
@@ -383,7 +387,7 @@ export function createField(data) {
     if (input.takeAction?.() && examine()) { input.clearQueue(); return; }
     const dir = input.next();
     if (!dir) { for (const a of state.actors) a.animMs = 0; return; }
-    if (!tryStep(dir, carry)) for (const a of state.actors) a.animMs = 0;
+    if (!tryStep(dir, carry)) { for (const a of state.actors) a.animMs = 0; if (!state.battle && !state.message && !state.leaving && (!state.bump || state.bump.ms >= BUMP_MS + BUMP_GAP)) state.bump = { dir, ms: 0 }; } // 通れない所へ歩こうとすると、こつんと押しかえされる（2026-12-07 自動改善）
   }
 
   /**
@@ -461,10 +465,12 @@ export function createField(data) {
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down' })),
         ...walkersNow(),
         ...Object.values(state.cast).map((c) => ({ id: 'cast:' + c.id, sprite: c.sprite, img: c.img, h: c.h, tone: c.tone, x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, dir: c.dir, moving: c.t < 1 }))], // 演出の人や敵（会話のあいだだけ）
-      actors: state.actors.map((a) => {
+      actors: state.actors.map((a, i) => {
         const k = a.from ? Math.min(1, a.t / curStep) : 1;
         const fx = a.from ? a.from.x : a.x, fy = a.from ? a.from.y : a.y;
-        return { id: a.id, x: fx + (a.x - fx) * k, y: fy + (a.y - fy) * k, tileX: a.x, tileY: a.y, dir: a.dir, motion: a.from ? 'walk' : 'idle', animMs: a.animMs };
+        // こつん（先頭の人だけ）：壁のほうへ少し出て、すぐもどる。マスは動かない。絵だけをずらす（bx・by）。x・y に入れるとカメラもいっしょに動いて、町ごとゆれて見えた
+        const bk = i === 0 && !a.from && state.bump && state.bump.ms < BUMP_MS ? Math.sin(Math.PI * state.bump.ms / BUMP_MS) * BUMP_DIST : 0, [bx, by] = bk ? DIR_VEC[state.bump.dir] : [0, 0];
+        return { id: a.id, x: fx + (a.x - fx) * k, y: fy + (a.y - fy) * k, ...(bk ? { bx: bx * bk, by: by * bk } : {}), tileX: a.x, tileY: a.y, dir: a.dir, motion: a.from ? 'walk' : 'idle', animMs: a.animMs };
       }),
     };
   }
