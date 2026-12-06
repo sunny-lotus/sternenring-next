@@ -1005,12 +1005,14 @@ const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 };
 // 草木のそよぎ（2026-12-06 自動改善）：外の花・しげみ・木の板の上のほうだけを、風でゆっくり左右にゆらす（根もとは動かない）。
 // 止まった書き割りに「風」を足す（2D-HD の野外でよくある、草木が少しゆれる演出）。強さは草花 > しげみ > 木。
 const SWAY_T = { value: 0 };
-const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07 };
+const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07,
+  // 森の奥の庭の草花（2026-12-07 自動改善）：止まっていた背の高い花・野の花・バラのしげみ・花のふちどり・花壇・畑の葉も、風でそよぐ（根もとは止める）
+  'placeholder:garden_flower_tall': 0.08, 'placeholder:garden_wildflowers_patch': 0.07, 'placeholder:garden_flower_bush_rose': 0.04, 'placeholder:garden_flower_border': 0.04, 'placeholder:garden_flowerbed': 0.035, 'placeholder:garden_vegetable_patch': 0.03 };
 // 人が通ると草花・しげみがよける（2026-12-07 自動改善）：push はゆらしの上に足す横のかたむき（マス。updateRockers が、そばの人と反対へ動かす）。押されない物は 0 のまま
 // 風のひと吹き（2026-12-07 自動改善）：ときどき、風の波が西から東へ地図をわたり、通る所の草花・木がそろって東へなびく（2D-HD の野外でよくある、草原をわたる風）。
 // uGust.x＝いま風の波がある所（世界の x）、uGust.y＝強さ（0〜1）。updateGust が動かす
 const GUST = { value: new THREE.Vector2(-999, 0) }, GUST_LEAN = 2.5, GUST_GAP = [20, 25], GUST_SPEED = 7;
-const SWAY_NOPUSH = { value: 0 }, PUSH_ASSETS = /^placeholder:(wildflowers|garden_flower_lavender|bush)$/, PUSH_LEAN = 0.3;
+const SWAY_NOPUSH = { value: 0 }, PUSH_ASSETS = /^placeholder:(wildflowers|garden_flower_lavender|bush|garden_flower_tall|garden_wildflowers_patch|garden_flower_bush_rose)$/, PUSH_LEAN = 0.3;
 function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
