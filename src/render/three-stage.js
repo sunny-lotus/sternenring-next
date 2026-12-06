@@ -1759,6 +1759,10 @@ export function createThreeStage(canvasEl, assets) {
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
         for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x98a2ae, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
       }
+      if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
+        const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
+        rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
+      }
       if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(0, (it.standH ?? 1) / 2 + (it.liftY || 0), -d / 2 + (it.nudgeZ || 0)); /* liftY：卓の上に置く小物（2026-11-30 返し忘れた灯り）。nudgeZ：同じマスの家具より手前へ */ cp.receiveShadow = true; g.add(cp); return g; }
     }
     if (map.stage?.look === 'home') {
@@ -2564,6 +2568,15 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
+  /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
+  function updateRockers(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
+    if (rockers.length && rockers[0].root !== root) rockers = rockers.filter((q) => q.root === root);
+    for (const r of rockers) {
+      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
+      if (near && !r.near) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
+      const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
+    }
+  }
   function updateSmoke(/** @type {number} */ now, show = true) {
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
@@ -3096,7 +3109,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro);
-      updateDust(place, now, !intro); updateMotes(now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
