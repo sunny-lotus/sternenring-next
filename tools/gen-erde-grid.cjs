@@ -2,11 +2,13 @@
 // 森は 3列（A 西・B まん中・C 東）×5段（1 北〜5 南）。1マス＝1枚の地図（40×22）。道はかならずマスの中を通し、地図のさかいには沿わせない
 // （サニー「地図と地図の境界線が道になってる」）。となりのマスへ道が出る辺だけに出入口をあけ、ほかの辺は木でふさぐ。
 // 今ある地図（村＝A2・分かれ道＝B2・ノルン寄り＝C2・森の奥）は物語が乗っているので、ここでは作り直さない。新しいマスとのつなぎ目だけ書き足す。
-// 使い方：<node> tools/gen-erde-grid.cjs（何度流しても同じ結果）。そのあと tools/build-maps-all.mjs
+// 使い方：<node> tools/gen-erde-grid.cjs（何度流しても同じ結果）。そのあと tools/apply-ch1-v07.cjs（1章ブックヌック erde-bn1 の物語の出来事を入れなおす）と tools/build-maps-all.mjs
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'data', 'maps');
-const read = (id) => JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
-const write = (m) => fs.writeFileSync(path.join(dir, m.id + '.json'), JSON.stringify(m, null, 2) + '\n');
+const ORIG = new Map(); const read = (id) => { const t = fs.readFileSync(path.join(dir, id + '.json'), 'utf8'); if (!ORIG.has(id)) ORIG.set(id, t); return JSON.parse(t); };
+// 中身が流す前と同じで並び順だけちがう時は、流す前の文をそのまま残す（流すたびに広場・宿の通りの paved や板の順が入れかわり、差分が出ていた。2026-12-06 自動改善）
+const canon = (v) => (Array.isArray(v) ? (v.every((x) => x && typeof x === 'object') ? v.map(canon).map((x) => JSON.stringify(x)).sort() : v.map(canon)) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+const write = (m) => { const f = path.join(dir, m.id + '.json'), o = ORIG.get(m.id); const text = o !== undefined && JSON.stringify(canon(JSON.parse(o))) === JSON.stringify(canon(m)) ? o : JSON.stringify(m, null, 2) + '\n'; let cur = null; try { cur = fs.readFileSync(f, 'utf8'); } catch (e) {} if (cur !== text) fs.writeFileSync(f, text); };
 function rnd(seed) { let x = seed >>> 0 || 1; return () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; }
 
 const W = 40, H = 22, MX = 19, MY = 10; // 出入口：南北は x=19〜21、東西は y=10〜12（どのマスも同じ所なので、つなぎ目がそろう）
