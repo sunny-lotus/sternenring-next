@@ -1100,7 +1100,7 @@ void nbPaper(inout vec2 q, vec4 b, float a, float ph, float gg, inout float shad
   m.customProgramCacheKey = () => (key ? key() : '') + '-notice' + ph.toFixed(2);
   return m;
 }
-const PLANT_TOP = { 'placeholder:planter': [0.3, 0.06], 'placeholder:flowerbed': [0.55, 0.06], 'placeholder:door-pots': [0.42, 0.05], 'placeholder:se_door_pots': [0.42, 0.05] }; // ［ゆらす帯（絵の上からの割合）, いちばん上の葉先のゆれ（マス）］
+const PLANT_TOP = { 'placeholder:planter': [0.3, 0.06], 'placeholder:flowerbed': [0.55, 0.06], 'placeholder:door-pots': [0.42, 0.05], 'placeholder:se_door_pots': [0.42, 0.05], 'placeholder:garden_flower_pots_color': [0.53, 0.06], 'placeholder:garden_herb_pots': [0.48, 0.05] /* 森の奥の庭の鉢植え（2026-12-07 自動改善）：いちばん高い鉢のふちより上だけ */ }; // ［ゆらす帯（絵の上からの割合）, いちばん上の葉先のゆれ（マス）］
 function planterSwayMaterial(m, ph, w, h, artH, band, amp) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
