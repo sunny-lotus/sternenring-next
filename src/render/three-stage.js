@@ -2295,6 +2295,16 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
+      if (townC?.file && TOWN_WINDOWS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 窓の人かげ（2026-12-07 自動改善）：町の家ごとに、灯った窓の1つの奥を、ときどき人のかげがゆっくり横切る（家の中で人が暮らしているしるし）
+        const im = TOWN_IMG[townC.file], seed = Math.abs(it.x * 31 + it.y * 17) | 0, lit = TOWN_WINDOWS[townC.file].filter((_, i) => ((seed * 7 + i * 13) % 5) !== 0); // 消えている窓（windowGlow と同じ決め方）はのぞく
+        if (lit.length) {
+          const r = lit[seed % lit.length], u0 = r[0] / im.naturalWidth, u1 = r[2] / im.naturalWidth, v0 = r[1] / im.naturalHeight, v1 = r[3] / im.naturalHeight;
+          const ww = (u1 - u0) * b.w, wh = (v1 - v0) * b.h, sh = wh * 0.8, sw = Math.min(ww * 0.6, sh * 0.62);
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadeTex, color: 0x1c120a, transparent: true, opacity: 0, depthWrite: false }));
+          m.scale.set(sw, sh, 1); hinge.add(m);
+          winShades.push({ m, root, xl: (u0 - 0.5) * b.w + sw * 0.5 + ww * 0.08, xr: (u1 - 0.5) * b.w - sw * 0.5 - ww * 0.08, y: (1 - v1) * b.h + wh * 0.1 + sh * 0.5, per: 14 + (seed % 7) * 3, ph: (seed * 0.37) % 10, fadeM: mesh.material });
+        }
+      }
       if (townC?.file && TOWN_CHIMNEY[townC.file] && !interior && Math.abs(Math.round(it.x * 7 + it.y * 3)) % 3 !== 1) { // 町の家の煙突のけむり（2026-12-06 自動改善）：3軒に2軒くらいの煙突から、うすいけむりが上がる（町に人が暮らしているしるし）。
         // 板（hinge）の子にする：手前の列の家は倒して隠すので、けむりもいっしょに隠れる。家が透けたら、けむりも薄く
         const [cx, top] = TOWN_CHIMNEY[townC.file], p0 = new THREE.Vector3((cx - 0.5) * b.w, (1 - top) * b.h + 0.05, 0.02);
@@ -2802,6 +2812,8 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
+  /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
+  const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -2831,6 +2843,12 @@ export function createThreeStage(canvasEl, assets) {
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
     if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
+    if (winShades.length && winShades[0].root !== root) winShades = winShades.filter((q) => q.root === root);
+    for (const q of winShades) { // ときどき（14〜32 秒に1回）、窓の端から端へ。行きと帰りで向きを変える。窓の端ではうすく
+      const t = (now + q.ph) % q.per, n = Math.floor((now + q.ph) / q.per), u = t / SHADE_PASS, on = u < 1;
+      const k = n % 2 ? 1 - u : u; q.m.position.set(q.xl + (q.xr - q.xl) * k, q.y, 0.012); q.m.visible = show && on;
+      q.m.material.opacity = on ? 0.6 * Math.sin(Math.PI * Math.min(1, u)) * (q.fadeM ? q.fadeM.opacity : 1) : 0;
+    }
     if (ovens.length && ovens[0].root !== root) ovens = ovens.filter((q) => q.root === root);
     for (const o of ovens) { // 火あかりは2つの速さのゆらぎを重ねる（火らしい不規則さ）。火の粉は 2.4 秒で口の上からふわっと上がって消える
       const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
