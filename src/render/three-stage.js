@@ -2003,6 +2003,13 @@ export function createThreeStage(canvasEl, assets) {
             const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.04, 0.12, 6), bm); nk.position.set(x, y + 0.03 + bh + 0.06, zb + 0.22); g.add(nk);
           }
         }
+        if (NAP_MAPS.test(map.id || '') && !napCats.some((q) => q.root === root)) { // 受付の台の左はしで丸くなって眠る宿の猫（2026-12-07 自動改善）。はじめは暖炉の前に置いたが、卓・仲間・2階の床のかげで見えず、台の右はしは店の人のかげだった
+          const mk = (/** @type {any} */ t) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: NAP_TINT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); return sp; };
+          const lx = -w / 2 + 0.5, ly = ch, lz = -d / 2 + 0.05, body = mk(napCatTex[0]);
+          body.position.set(lx, ly, lz); body.scale.set(NAP_W, NAP_W * 28 / 48, 1); g.add(body);
+          const zs = [0, 1, 2].map(() => { const z = new THREE.Sprite(new THREE.SpriteMaterial({ map: napZTex, color: 0xf4ead8, depthWrite: false, transparent: true, opacity: 0 })); g.add(z); return z; });
+          napCats.push({ g, body, zs, root, lx, ly, lz, awake: 0 });
+        }
         { const gb = cutPlane('guestBook', 0.36); if (gb) { gb.position.set(w * 0.08, ch + 0.18, -d / 2 + 0.2); g.add(gb); } } // v03 宿帳（受付の台の上）
         { const kr = cutPlane('keyRack', 0.62); if (kr) { kr.position.set(w / 2 - 0.7, sh + 0.42, zb + 0.08); g.add(kr); } } // v03 鍵掛け（受付の奥の壁、酒の棚の上）
         const mugM = new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: 0.6, metalness: 0.2 });
@@ -2914,6 +2921,34 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x0, x1, y1] of legs) { g.beginPath(); g.moveTo(x0, 15); g.lineTo(x1, y1); g.stroke(); g.beginPath(); g.moveTo(x0 - 3, 15); g.lineTo(x1 - (f ? 5 : 2) * Math.sign(x1 - x0 || 1), y1); g.stroke(); }
     g.fillStyle = '#c8d070'; g.fillRect(32, 8, 2, 1.6);
   })));
+  const napCatTex = [0, 1].map((up) => texOf(canvas(48, 28, (g) => { // 丸くなった茶トラ（左に頭）。up=1 は頭を上げて目を開けた絵
+    g.fillStyle = '#a8662e'; g.beginPath(); g.ellipse(27, 19, 18, 8.5, 0, 0, Math.PI * 2); g.fill(); // 体
+    const hy = up ? 11 : 17; g.beginPath(); g.arc(11, hy, 7, 0, Math.PI * 2); g.fill(); // 頭
+    g.beginPath(); g.moveTo(5, hy - 3); g.lineTo(5.5, hy - 10); g.lineTo(10, hy - 5.5); g.fill(); g.beginPath(); g.moveTo(17, hy - 3); g.lineTo(16.5, hy - 10); g.lineTo(12, hy - 5.5); g.fill(); // 耳
+    g.strokeStyle = '#7a4518'; g.lineWidth = 1.6; for (const x of [22, 28, 34, 40]) { g.beginPath(); g.moveTo(x, 11.5); g.quadraticCurveTo(x + 2, 15, x, 18); g.stroke(); } // しま
+    g.strokeStyle = '#b8743a'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(43, 22); g.quadraticCurveTo(30, 28, 12, 25); g.stroke(); // 前に回したしっぽ
+    g.strokeStyle = '#7a4518'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(24, 25.5); g.lineTo(25, 23.5); g.moveTo(32, 25); g.lineTo(33, 23); g.stroke(); // しっぽのしま
+    g.fillStyle = '#e8d2b0'; g.beginPath(); g.ellipse(11, hy + 3.5, 3.2, 2, 0, 0, Math.PI * 2); g.fill(); // 口もとの白
+    if (up) { g.fillStyle = '#d8d060'; g.fillRect(7, hy - 1.5, 2.2, 2); g.fillRect(13, hy - 1.5, 2.2, 2); } // 開けた目
+    else { g.strokeStyle = '#4a2a10'; g.lineWidth = 1; g.beginPath(); g.moveTo(6.5, hy); g.quadraticCurveTo(8, hy + 1.2, 9.5, hy); g.moveTo(12.5, hy); g.quadraticCurveTo(14, hy + 1.2, 15.5, hy); g.stroke(); } // 閉じた目
+  })));
+  const napZTex = texOf(canvas(24, 24, (g) => { g.font = 'bold 20px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('z', 12, 12); })); // 寝息の z（文字）
+  function updateNapCats(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
+    if (napCats.length && napCats.some((q) => q.root !== root)) napCats = napCats.filter((q) => q.root === root);
+    for (const c of napCats) {
+      c.g.updateMatrixWorld(); const wp = c.g.localToWorld(napW.set(c.lx, 0, 0.6)); /* 近さは、台の前の床で測る */ root.worldToLocal(wp);
+      let near = 99; for (const q of Object.values(place)) near = Math.min(near, Math.hypot(q.x + 0.5 - wp.x, q.y + 0.5 - wp.z));
+      c.awake = Math.max(0, Math.min(1, c.awake + (near < NAP_WAKE ? 1 : -0.35) * dt * 2)); // 近づくとすぐ起き、はなれるとゆっくり眠る
+      const up = c.awake > 0.5; c.body.material.map = napCatTex[up ? 1 : 0];
+      const br = up ? 0 : Math.sin(now * 1.7); // 寝息で体がふくらむ
+      c.body.scale.set(NAP_W * (1 + 0.015 * br), NAP_W * 28 / 48 * (1 + 0.04 * br), 1); c.body.visible = show;
+      c.zs.forEach((z, i) => { // z が頭の上から、ゆれながら斜めに上がって消える（3つを順に）
+        const u = (now / 3.6 + i / 3) % 1; z.visible = show;
+        z.position.set(c.lx - NAP_W * 0.32 + u * 0.35 + Math.sin(now * 2 + i) * 0.03, c.ly + 0.28 + u * 0.5, c.lz + 0.02);
+        const sz = 0.09 + u * 0.08; z.scale.set(sz, sz, 1); z.material.opacity = (1 - c.awake) * 0.85 * Math.min(1, u / 0.15) * (1 - u);
+      });
+    }
+  }
   const catEyeTex = texOf(canvas(32, 16, (g) => { for (const x of [10, 22]) { const gr = g.createRadialGradient(x, 8, 0, x, 8, 6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 6, 2, 12, 12); } })); // 夜に光る2つの目
   const CAT_SCARE = 1.5, CAT_BACK = 5, CAT_NIGHT = 0x9aa0b8;
   function updateCat(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
@@ -3048,7 +3083,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   const owlAt = new THREE.Vector3();
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
-  const glintCam = new THREE.Vector3();
+  const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
   /** @type {{sp:any, root:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.5, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3();
@@ -3058,6 +3093,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
+  /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0xb4bcc6; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -3737,7 +3773,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
