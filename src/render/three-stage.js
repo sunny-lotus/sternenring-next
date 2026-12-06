@@ -2381,14 +2381,20 @@ export function createThreeStage(canvasEl, assets) {
 
   // 外の野の小さな生きもの（2026-12-06 自動改善）：夜はほたる、昼はちょうちょが、草原・森・王道をふわふわ飛ぶ。
   // 町の外が「通り抜けるだけの場所」に見えないように（RPG の野外の環境演出でよく使う、動く小さな命）。マップと昼夜ごとに作り直す。
-  let critters = null, critterRoot = null;
+  let critters = null, critterRoot = null; const critLook = { x: 0, z: 0 };
   const butterflyTex = texOf(canvas(64, 64, (g, w, h) => {
-    g.fillStyle = '#ffffff';
+    // 羽は外へ向かって少し濃くし、ふちと羽すじを入れて、ぺたっとした丸に見えないように（2026-12-06：カメラの近くで大きく写ると、ただの丸だった）
     for (const sx of [-1, 1]) {
-      g.beginPath(); g.ellipse(w / 2 + sx * 14, h / 2 - 8, 13, 15, sx * 0.5, 0, Math.PI * 2); g.fill(); // 上の羽
-      g.beginPath(); g.ellipse(w / 2 + sx * 11, h / 2 + 12, 9, 10, -sx * 0.4, 0, Math.PI * 2); g.fill(); // 下の羽
+      for (const [cx, cy, rx, ry, rot] of [[14, -8, 13, 15, 0.5], [11, 12, 9, 10, -0.4]]) {
+        const x = w / 2 + sx * cx, y = h / 2 + cy, gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, 30);
+        gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(220,220,220,0.95)');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, sx * rot, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(70,50,35,0.55)'; g.lineWidth = 1.5; g.stroke();
+        g.beginPath(); g.moveTo(w / 2, y); g.lineTo(x + sx * rx * 0.5, y - ry * 0.3); g.strokeStyle = 'rgba(70,50,35,0.3)'; g.lineWidth = 1; g.stroke();
+        g.fillStyle = 'rgba(70,50,35,0.5)'; g.beginPath(); g.arc(x + sx * rx * 0.35, y - ry * 0.2, 2.2, 0, Math.PI * 2); g.fill(); // 羽の点
+      }
     }
-    g.fillStyle = 'rgba(60,40,30,0.9)'; g.fillRect(w / 2 - 2, h / 2 - 16, 4, 32); // 胴
+    g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
   function updateCritters(/** @type {number} */ now, show = true) {
     if (critterRoot !== root) {
@@ -2396,7 +2402,7 @@ export function createThreeStage(canvasEl, assets) {
       if (root && map && !interior && /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map.id || '')) {
         const g = new THREE.Group(), list = [];
         let s = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-        const n = Math.min(DAY ? 9 : 26, Math.round((map.width * map.height) / (DAY ? 70 : 28)));
+        const n = Math.min(DAY ? 16 : 26, Math.round((map.width * map.height) / (DAY ? 50 : 28)));
         for (let i = 0; i < n; i++) {
           const x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2);
           const mat = DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfff6e0, 0xffe48a, 0xdfe8ff][i % 3], depthWrite: false, transparent: true })
@@ -2409,10 +2415,13 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (!critters) return;
     critters.g.visible = show;
+    const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1, fx = dx / dl, fz = dz / dl, lookD = dl; // カメラから見た奥行き
     for (const c of critters.list) {
       const t = now * c.sp2 + c.ph, x = c.x + Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.9) * 0.3, y = c.y + Math.cos(t * 0.29) * 1.2;
-      if (critters.day) { c.sp.position.set(x, c.h + 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
-      else { c.sp.position.set(x, c.h + 0.45 + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = 0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); } // ゆっくり光って消える
+      // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
+      const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
+      if (critters.day) { c.sp.material.opacity = near; c.sp.position.set(x, c.h + 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
+      else { c.sp.position.set(x, c.h + 0.45 + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = near * 0.1 + near * 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); } // ゆっくり光って消える
     }
   }
 
@@ -2851,7 +2860,7 @@ export function createThreeStage(canvasEl, assets) {
       // 位置はドット1つ分の刻みにそろえる（キャラとカメラのずれが、いつもドットのちょうど何個分かになる）
       cam.x = snapDot(tx); cam.z = snapDot(tz); cam.init = true;
       const elev = heightLerp(map, lead.x, lead.y) * HU; // 階段・2階の通路では、カメラも上がる
-      const look = new THREE.Vector3(cam.x, 1.3 + elev, cam.z);
+      const look = new THREE.Vector3(cam.x, 1.3 + elev, cam.z); critLook.x = cam.x; critLook.z = cam.z;
       let eye = new THREE.Vector3(cam.x, 1.3 + elev + Math.sin(pitch) * dist, cam.z + Math.cos(pitch) * dist);
       // ブックヌック（中）も、外と同じく「地面からの見下ろす角度・画角・距離」で主人公を追う（2026-11-22 作者「地面からまた画角と見下ろしを調整できるように」）。
       // 角度を上げてカメラが天井より上に出ると、天井は裏側になって見えない（上から見下ろす断面の見え方になる）。?cam=1 のパネルで試せる
