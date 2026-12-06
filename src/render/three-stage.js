@@ -2904,6 +2904,50 @@ export function createThreeStage(canvasEl, assets) {
       C.eyes.position.set(C.x, C.h + 0.02 + H * 0.62, C.y + 0.01); C.eyes.scale.set(0.19, 0.09, 1); C.eyes.material.opacity = DAY ? 0 : 0.9 * a * blink;
     }
   }
+  // 草原のウサギ（2026-12-07 自動改善）：夜の草原の、しげみのそばに野ウサギが1匹すわっていて、ときどき耳をうごかし、草を食べるように頭を下げる。
+  // 主人公たちが近づくと、白いしっぽを見せて、ぴょん、ぴょん、ぴょんと3回はねて遠ざかり、消える。しばらくして人がはなれると、また出てくる（町の鳩・猫と同じ、さわれる生きもの）。絵はコードの仮の絵
+  let rabbit = null, rabbitRoot = null; const RABBIT_SCARE = 2.2, RABBIT_BACK = 5, RABBIT_HOP = 0.34, RABBIT_NIGHT = 0xa8acc0, RABBIT_W = 0.6;
+  const rabbitTex = [0, 1, 2].map((f) => texOf(canvas(40, 32, (g) => { // 右向き。0：すわる 1：耳をうしろへ・頭を下げる（草を食べる） 2：はねる（体がのびる）
+    const hop = f === 2, eat = f === 1, hx = hop ? 31 : 27, hy = hop ? 13 : eat ? 19 : 14;
+    g.fillStyle = '#8c7c68'; g.beginPath(); if (hop) g.ellipse(18, 17, 12, 6.5, -0.15, 0, Math.PI * 2); else g.ellipse(17, 21, 10, 8, 0, 0, Math.PI * 2); g.fill(); // 体
+    g.beginPath(); g.ellipse(hx, hy, 5.5, 5, 0, 0, Math.PI * 2); g.fill(); // 頭
+    const ear = (/** @type {number} */ x, /** @type {number} */ a) => { g.save(); g.translate(x, hy - 3); g.rotate(a); g.beginPath(); g.ellipse(0, -6, 2, 6.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c8a898'; g.beginPath(); g.ellipse(0, -6, 0.9, 4.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8c7c68'; g.restore(); };
+    ear(hx - 2, eat ? -1.0 : hop ? -0.9 : -0.25); ear(hx, eat ? -0.8 : hop ? -0.7 : 0.05); // 耳：ふだんは立てる、食べる・はねるときはうしろへ
+    g.fillStyle = '#b8a890'; g.beginPath(); if (hop) g.ellipse(19, 20, 7, 3, -0.15, 0, Math.PI * 2); else g.ellipse(19, 25, 6, 4, 0, 0, Math.PI * 2); g.fill(); // おなか
+    g.fillStyle = '#f4f0e8'; g.beginPath(); g.arc(hop ? 6 : 7, hop ? 15 : 20, 3.5, 0, Math.PI * 2); g.fill(); // 白いしっぽ
+    g.fillStyle = '#2a2018'; g.fillRect(hx + 1.5, hy - 1.5, 1.8, 1.8); // 目
+    g.fillStyle = '#7a6a58'; if (hop) { g.fillRect(4, 21, 8, 2.5); g.fillRect(28, 19, 6, 2.2); } else { g.fillRect(10, 28, 7, 3); g.fillRect(22, 28, 3, 3); } // 足
+  })));
+  function updateRabbit(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (rabbitRoot !== root) {
+      rabbitRoot = root; rabbit = null;
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && map.collision) {
+        let sd = [...map.id].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 71); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const fl = (/** @type {number} */ x, /** @type {number} */ y) => { const c = map.collision[y]?.[x]; return c !== undefined && map.legend?.[c] === 'floor'; };
+        let cx = -1, cy = -1; // 横か奥にしげみ（通れない所）があり、手前と反対がわは地面の所（しげみのかげにすむ）
+        for (let n = 0; n < 600 && cx < 0; n++) { const x = 3 + Math.floor(rnd() * (map.width - 6)), y = 3 + Math.floor(rnd() * (map.height - 6)); if (fl(x, y) && fl(x, y + 1) && (!fl(x - 1, y) || !fl(x + 1, y) || !fl(x, y - 1)) && [-1, 0, 1].some((d) => fl(x + d * 2, y) && fl(x + d * 3, y))) { cx = x; cy = y; } }
+        if (cx >= 0) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rabbitTex[0], color: RABBIT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); root.add(sp);
+          rabbit = { sp, x: cx + 0.5, y: cy + 0.3, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
+        }
+      }
+    }
+    if (!rabbit) return;
+    const R = rabbit; R.sp.visible = show;
+    let near = 99, qx = R.x; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - R.x, q.y + 0.5 - R.y); if (d < near) { near = d; qx = q.x + 0.5; } }
+    if (!R.away && near < RABBIT_SCARE) { R.away = true; R.t0 = now; R.dir = qx > R.x ? -1 : 1; }
+    if (R.away && now - R.t0 > 14 && near > RABBIT_BACK) { R.away = false; R.t0 = now; R.face = -R.dir; } // もどると、来たほうを向いてすわっている
+    if (R.away) { // ひと呼吸かたまってから、3回はねる（1回 0.34 秒・1 マス）。3回目で消える
+      const t = now - R.t0 - 0.2, k = Math.max(0, t / RABBIT_HOP), n = Math.min(3, Math.floor(k)), u = k - Math.floor(k), air = t > 0 && n < 3;
+      const dx = R.dir * (Math.min(3, k)), lift = air ? Math.sin(Math.PI * u) * 0.32 : 0, f = n >= 2 ? Math.max(0, 1 - (k - 2)) : 1;
+      R.sp.material.map = air && u > 0.08 && u < 0.92 ? rabbitTex[2] : rabbitTex[0];
+      R.sp.position.set(R.x + dx, R.h + 0.02 + lift, R.y); R.sp.scale.set(RABBIT_W * R.dir, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
+    } else { // すわって、ときどき頭を下げて草を食べ、ときどき耳をぴくっとうごかす（体はほとんど動かない）
+      const a = Math.min(1, (now - R.t0) / 1.2), eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.06;
+      R.sp.material.map = rabbitTex[eat || twitch ? 1 : 0];
+      R.sp.position.set(R.x, R.h + 0.02, R.y); R.sp.scale.set(RABBIT_W * R.face, RABBIT_W * 0.8, 1); R.sp.material.opacity = a;
+    }
+  }
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -3548,7 +3592,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -3951,7 +3995,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
