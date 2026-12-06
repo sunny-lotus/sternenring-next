@@ -1100,14 +1100,14 @@ export function createThreeStage(canvasEl, assets) {
   const hexTex = texOf(hexCanvas()); const orbGroup = new THREE.Group(); scene.add(orbGroup);
   // 光の玉は場所ごとに変える（2026-11-22 作者「オーブは場所によって変えるようにしたい」）：マップの stage.orbs（数・明るさ・色・大きさ）が
   // stage-style.json の orbs を上書きする。玉は ORB_MAX 個まで先に作っておき、マップを読むたびに数と色を合わせる
-  const ORB_MAX = 80, ORB_MORE = 1.0, NEAR_ORBS = 5; // 2026-11-23 作者「オーブの量を増やして」「カメラ付近にも出るように」のあと「オーブ多すぎるかな」：マップの数の1.3倍、カメラの前に8個。2026-11-24 作者「オーブが多いかも」：マップの数のまま、カメラの前に5個
+  const ORB_MAX = 80, ORB_MORE = 0.5, NEAR_ORBS = 2; // 2026-12-06 サニー「六角のオーブへらすか」：マップの数の半分、カメラの前に2個（道しるべの粒の数はそのまま）。 2026-11-23 作者「オーブの量を増やして」「カメラ付近にも出るように」のあと「オーブ多すぎるかな」：マップの数の1.3倍、カメラの前に8個。2026-11-24 作者「オーブが多いかも」：マップの数のまま、カメラの前に5個
   const orbSprites = [];
   for (let i = 0; i < ORB_MAX; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: hexTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, rotation: i * 1.7, toneMapped: false, fog: false }) /* 明るい部屋でも消えないように、明るさをおさえる処理（トーンマッピング）ともやを受けない */); s.visible = false; orbGroup.add(s); orbSprites.push(s); }
   let orbCfg = { count: 0, alpha: 0.7, size: 1 }, orbTrail = null; // orbTrail：道しるべの光の粒がたどる折れ線（stage.orbs.trail。1章ブックヌックの正しい道。2026-12-06）
   const nearOrbs = []; for (let i = 0; i < NEAR_ORBS; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: hexTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, rotation: i * 2.3, toneMapped: false, fog: false })); s.visible = false; orbGroup.add(s); nearOrbs.push(s); }
   const applyOrbs = (m) => {
     const o = { ...(style.orbs || {}), ...(m.stage?.orbs || {}) };
-    orbCfg = { count: Math.max(0, Math.min(ORB_MAX, Math.round((o.count ?? 0) * ORB_MORE))), alpha: o.alpha ?? 0.7, size: o.size ?? 1 };
+    orbCfg = { count: Math.max(0, Math.min(ORB_MAX, Math.max(Array.isArray(o.trail) && o.trail.length > 1 ? Math.min(o.trailCount ?? 10, o.count ?? 0) : 0, Math.round((o.count ?? 0) * ORB_MORE)))), alpha: o.alpha ?? 0.7, size: o.size ?? 1 };
     orbTrail = null; if (Array.isArray(o.trail) && o.trail.length > 1) { let L = 0; const seg = o.trail.map((p, i) => { const q = o.trail[i - 1]; if (q) L += Math.hypot(p[0] - q[0], p[1] - q[1]); return L; }); orbTrail = { pts: o.trail, seg, L, n: Math.min(o.trailCount ?? 10, orbCfg.count) }; }
     const c = new THREE.Color(...(o.color || [1, 1, 1]));
     orbSprites.forEach((s, i) => { s.material.color.copy(c); if (i >= orbCfg.count) s.visible = false; });
