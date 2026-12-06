@@ -1030,6 +1030,20 @@ function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝�
   m.customProgramCacheKey = () => (key ? key() : '') + '-hang';
   return m;
 }
+// 吊り看板のゆれ（2026-12-06 自動改善）：壁の金具と柱は動かさず、鎖から下の看板だけが、鎖の付け根を支点に小さく左右へふれる（ひとかたまりで、曲がらない）
+// 看板の絵（signs-*・*_sign_landmark・sw_inn_cup_sign）は、上 3 割が金具、左のはし 1 割が壁の柱。絵はほぼ正方形で、板の上のはしから吊ってある
+const SIGN_SWING = /^placeholder:(sign-|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/;
+function signSwingMaterial(m, ph, w, h) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey, art = Math.min(h, w * 1.03);
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uSgP = { value: ph }; sh.uniforms.uSgY = { value: h * 0.5 - art * 0.3 }; sh.uniforms.uSgX = { value: -w * 0.5 + w * 0.1 };
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uSgP;\nuniform float uSgY;\nuniform float uSgX;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float d = max(0.0, uSgY - position.y); float mk = smoothstep(uSgX, uSgX + 0.08, position.x); float a = 0.07 * (sin(uSwayT * 1.5 + uSgP) + 0.25 * sin(uSwayT * 3.4 + uSgP * 1.7));\n    transformed.x += a * d * mk; transformed.z += 0.5 * a * d * mk * sin(uSwayT * 0.9 + uSgP); }');
+  };
+  m.customProgramCacheKey = () => (key ? key() : '') + '-sign';
+  return m;
+}
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
@@ -2117,7 +2131,7 @@ export function createThreeStage(canvasEl, assets) {
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
-      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
+      else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter) swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
