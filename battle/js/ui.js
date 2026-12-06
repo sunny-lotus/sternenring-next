@@ -2220,10 +2220,12 @@
       var W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, x, y, side;
       if (!r) { x = Math.max(12, W * .04); y = Math.max(H * .36, 150); side = 'none'; }
       else if (r.left > W * .55) { x = r.left - bw - 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'right'; }   // 注目する所が右 → 左にならんで右をさす
-      else { x = r.right + 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'left'; if (x + bw > W - 8) { x = Math.max(8, (r.left + r.right) / 2 - bw / 2); y = r.top - bh - 14; side = 'down'; } }
+      else { x = r.right + 14; y = (r.top + r.bottom) / 2 - bh / 2; side = 'left'; if (x + bw > W - 8) { x = Math.max(8, (r.left + r.right) / 2 - bw / 2); y = r.top - bh - 26; side = 'down'; } }
       box.style.left = Math.round(Math.max(8, Math.min(W - bw - 8, x))) + 'px'; var bx = Math.max(8, Math.min(W - bw - 8, x)), top0 = FIELD && bx < 90 ? 72 : 8; /* フィールドから開いた戦いは、左上にフィールドの「逃げる」がかぶさるので、その下から（2026-12-06 自動改善） */
       box.style.top = Math.round(Math.max(top0, Math.min(H - bh - 8, y))) + 'px';
       box.setAttribute('data-side', side);
+      /* 下をさす矢印は、さす所の真上に（2026-12-06 自動改善：吹き出しのはしに付いていて、スマホ横ではゲージでなく右の札をさして見えた） */
+      if (side === 'down' && r) box.style.setProperty('--ax', Math.round(Math.max(18, Math.min(bw - 18, (r.left + r.right) / 2 - parseFloat(box.style.left)))) + 'px');
       var im = box.querySelector('img'), src = '../assets/ui/guide/' + (LION_POINT[side] || 'lion_full') + '.webp?v=3'; if (im && im.getAttribute('src') !== src) im.setAttribute('src', src);   // さす向きの絵（美術室 相棒_ライオン_案内_v01 指さし。2026-12-05）
     }
     function draw() {

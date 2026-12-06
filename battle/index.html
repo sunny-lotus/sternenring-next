@@ -911,7 +911,7 @@ body:has(#tutBox.on) #tip{display:none !important} /* 案内の間は技の説�
 #tutBox .ar{display:none;flex:none;width:0;height:0;border:14px solid transparent;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))} /* ライオンがさす矢印（指さしの絵は美術室に依頼） */
 #tutBox[data-side=right]{flex-direction:row-reverse}#tutBox[data-side=right] .ar{display:block;border-left:20px solid #ffd27a;border-right:0;animation:tutPokeR .9s ease-in-out infinite;order:-1}
 #tutBox[data-side=left] .ar{display:block;border-right:20px solid #ffd27a;border-left:0;order:-1;animation:tutPokeL .9s ease-in-out infinite}
-#tutBox[data-side=down] .ar{display:block;border-top:20px solid #ffd27a;border-bottom:0;align-self:flex-end;animation:tutPokeD .9s ease-in-out infinite}
+#tutBox[data-side=down] .ar{display:block;position:absolute;left:var(--ax,50%);bottom:-20px;margin-left:-14px;border-top:20px solid #ffd27a;border-bottom:0;animation:tutPokeD .9s ease-in-out infinite} /* さす所の真上（--ax は ui.js の place が入れる） */
 @keyframes tutPokeR{50%{transform:translateX(6px)}}@keyframes tutPokeL{50%{transform:translateX(-6px)}}@keyframes tutPokeD{50%{transform:translateY(6px)}}
 .tut-hl{outline:3px solid #ffd27a !important;outline-offset:2px;animation:tutHl 1.2s ease-in-out infinite;position:relative;z-index:2}@keyframes tutHl{0%,100%{outline-color:#ffd27a;box-shadow:0 0 0 0 rgba(255,210,122,.6)}50%{outline-color:#fff3c8;box-shadow:0 0 16px 4px rgba(255,210,122,.7)}}
 #battle .bub.tut-hl,#battle #panel .sk.tut-hl,#battle.hd #panel .sk.tut-hl{outline:none !important;border-color:#ffd27a !important;box-shadow:inset 0 0 0 3px #ffd27a,inset 0 0 24px rgba(255,210,122,.8) !important;animation:tutBub 1.2s ease-in-out infinite} /* 斜めに切った札は外の枠が切れるので、内がわの金の光。札の光は !important で決まっているので、こちらも !important。脈は明るさで */
@@ -2115,7 +2115,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1205"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261206k"></script>
+<script src="js/ui.js?v=20261206l"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=20261206d"></script>
 </body>
