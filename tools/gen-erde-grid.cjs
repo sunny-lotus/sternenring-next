@@ -175,6 +175,13 @@ function build(id, C) {
       if (e <= 1 && r < 0.3) { wall(x, y); mid.push({ asset: 'placeholder:tree', x, y, w: 1, h: 1, standH: 6, zOffset: 0.05 }); }
       else if (e > 2 && r < 0.02 && Math.abs(x - mx) > 2) { wall(x, y); mid.push({ asset: 'placeholder:tree-small', x, y, w: 1, h: 1, standH: 3, zOffset: 0.05 }); }
     }
+    /* 街灯のそば（道から見て街灯のむこう）に、ベンチと花壇をかわるがわる。芝生が広く空いていて、王の道らしい手入れが見えなかった（2026-12-06 自動改善） */
+    { /* 芝生のなかの小さな休み場：ベンチと花壇をならべて3か所（道からひと間あけ、並木の列はさける。別の乱数なので木の並びは変わらない） */
+      const Q = rnd(C.seed * 7 + 29), free = (x, y) => g[y]?.[x] === '.' && x !== mx && !onRoad(x, y) && !nearT(x, y) && !onRoad(x, y - 1) && !onRoad(x, y + 1) && !mid.some((i) => Math.abs(i.x - x) <= 1 && Math.abs(i.y - y) <= 1);
+      for (let n = 0, t = 0; n < 3 && t < 300; t++) { const x = 2 + Math.floor(Q() * (W - 5)), y = 2 + Math.floor(Q() * (H - 4)); if (!free(x, y) || !free(x + 1, y) || onRoad(x - 1, y) || onRoad(x + 2, y)) continue; n++; wall(x, y); wall(x + 1, y); const b = { asset: 'placeholder:bench', w: 1, h: 1, standH: 1.2, zOffset: 0.02 }, f = { asset: 'placeholder:flowerbed', w: 1, h: 1, standH: 1.1, zOffset: 0.02 }; mid.push(n % 2 ? { ...b, x, y } : { ...f, x, y }, n % 2 ? { ...f, x: x + 1, y } : { ...b, x: x + 1, y }); }
+    }
+    { let k = 0; for (const it of [...mid]) if (it.asset === 'placeholder:lamp') { const x = it.x + (mx ? -1 : 1), y = it.y; if (g[y]?.[x] !== '.' || onRoad(x, y)) continue; wall(x, y); mid.push(k++ % 2 ? { asset: 'placeholder:flowerbed', x, y, w: 1, h: 1, standH: 1.1, zOffset: 0.02 } : { asset: 'placeholder:bench', x, y, w: 1, h: 1, standH: 1.2, zOffset: 0.02 }); } }
+    for (let y = (C.northGate ? 8 : 5), k = 0; y < H - 2; y += 4) { const x = mx ? KR.x0 - 1 : KR.x1 + 1; if (cross(y) || g[y]?.[x] !== '.' || onRoad(x, y) && false) continue; wall(x, y); mid.push(k++ % 2 ? { asset: 'placeholder:flowerbed', x, y, w: 1, h: 1, standH: 1.1, zOffset: 0.02 } : { asset: 'placeholder:bench', x, y, w: 1, h: 1, standH: 1.2, zOffset: 0.02 }); }
   }
   for (const { x, y } of C.look ? [] : cells) {
     if (back.length + mid.length >= 140) break;
