@@ -35,7 +35,7 @@ const CELLS = {
   'erde-c4': { title: 'エルデ森林・魔女の家の東', seed: 1901, links: { e: 'meadow-w', w: { map: 'erde-deep', exit: 'east', arrive: { x: 32, y: 13, dir: 'left' } } }, treasures: [[28, 16, 'fo-sw']] },
   // ノルンの南の草原：3列×2段（キュー775-4。サニーの地図 12/5）。どの段も左右に道が通る。まん中の列は北のノルン南門から南へ。東のはし（王道）はまだ
   'meadow-w': { look: 'meadow', title: 'ノルン南の草原・西', seed: 2101, links: { w: 'erde-c4', e: 'meadow-c' }, treasures: [[8, 5, 'fo-se']] },
-  'meadow-c': { look: 'meadow', title: 'ノルン南の草原・南門の前', seed: 2201, links: { n: { map: 'norn-south-street', exit: 'south-gate', arrive: { x: 12, y: 25, dir: 'up' } }, w: 'meadow-w', e: 'meadow-e', s: 'meadow-s' }, treasures: [[33, 16, 'fo-ne']] },
+  'meadow-c': { look: 'meadow', title: 'ノルン南の草原・南門の前', seed: 2201, links: { n: { map: 'norn-south-street', exit: 'south-gate', arrive: { x: 12, y: 25, dir: 'up' } }, w: 'meadow-w', e: 'meadow-e', s: 'meadow-s' }, treasures: [[33, 16, 'fo-ne']], deco: { flowers: [[15, 1], [25, 1], [17, 2], [24, 2], [18, 5], [25, 5], [19, 8], [26, 8], [13, 8], [10, 13]], signs: [[15, 15]] } },
   'meadow-e': { look: 'meadow', title: 'ノルン南の草原・東', seed: 2301, links: { w: 'meadow-c', e: 'norn-kingsroad-a4' }, treasures: [[30, 5, 'fo-sw']] },
   'meadow-sw': { look: 'meadow', title: 'ノルン南の草原・南西', seed: 2401, links: { w: 'erde-c5', e: 'meadow-s' }, treasures: [[10, 16, 'fo-sw']] },
   'meadow-s': { look: 'meadow', title: 'ノルン南の草原・南', seed: 2501, links: { n: 'meadow-c', w: 'meadow-sw', e: 'meadow-se' }, treasures: [[7, 4, 'fo-se']] },
@@ -170,6 +170,7 @@ function build(id, C) {
     if (r < 0.45 && !front) { const s = Math.round((4.4 + R() * 1.4) * 10) / 10; wall(x, y); back.push({ asset: 'placeholder:pine', x, y, w: 1, h: 1, standH: s, zOffset: 0, showH: s }); }
     else if (r < 0.6) { const bush = R() < 0.65, s = bush ? 1 : 0.8; wall(x, y); mid.push({ asset: `placeholder:${bush ? 'bush' : 'rock'}`, x, y, w: 1, h: 1, standH: s, zOffset: 0.02, showH: s }); }
   }
+  if (C.deco) { /* 手で足した飾り：南門の前が何もなかったので、門ぎわと道ばたに野の花、十字路に道しるべ（2026-12-06 自動改善） */ for (const [x, y] of C.deco.flowers || []) if (!mid.some((i) => i.x === x && i.y === y)) mid.push({ asset: 'placeholder:wildflowers', x, y, w: 1, h: 1, standH: 0.5, zOffset: 0.01, showH: 0.5, solid: false }); for (const [x, y] of C.deco.signs || []) { wall(x, y); mid.push({ asset: 'placeholder:signpost', x, y, w: 1, h: 1, standH: 2.4, zOffset: 0.05, showH: 2.4 }); } mid.sort((a, b) => a.y - b.y || a.x - b.x); }
   const first = Object.keys(C.links)[0];
   write({
     format: 'sternenring-next-map', version: 1, id, title: C.title, kind: 'exterior', status: 'provisional',
