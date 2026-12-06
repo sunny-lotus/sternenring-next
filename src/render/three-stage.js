@@ -1701,14 +1701,16 @@ export function createThreeStage(canvasEl, assets) {
         const nearUp = (/** @type {number} */ zz) => { for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (heightOf(map, tx, ty) > 0 && Math.hypot(Math.max(tx - x, 0, x - tx - 1), Math.max(ty - zz, 0, zz - ty - 1)) < 1.2) return true; return false; };
         while (!dungeon && nearUp(z) && z < H - 1.5) z += 0.5; // 2階の通路から離れる所まで手前へ（2026-11-23 作者「天井を低くして」）
         const lh = cutPlane('lampHanging', (HT - y) / 0.776); // 吊りランプの切り抜き（v02 lamp_hanging）：鎖の上のはしを天井に、ガラスの火（絵の上から 0.776）を y に
-        if (lh) { lh.position.set(x, HT - lh.geometry.parameters.height / 2, z); root.add(lh); }
+        // 吊りランプのゆれ（2026-12-07 自動改善）：天井の鎖の付け根を支点に、ランプとにじみの光がいっしょに、ゆっくり小さくふり子のようにゆれる（ランプごとに向き・はやさ・時刻をずらす）
+        const piv = new THREE.Group(); piv.position.set(x, HT, z); root.add(piv); lampSwings.push({ piv, root, ph: x * 1.7 + z * 2.3, sp2: 0.9 + ((i * 3 + j * 5) % 4) * 0.08, ax: (i + j) % 2 ? 1 : 0.6, cx: x, cz: z, kick: 0, near: false });
+        if (lh) { lh.position.set(0, -lh.geometry.parameters.height / 2, 0); piv.add(lh); }
         else {
           const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, chain, 5), iron); c.position.set(x, HT - chain / 2, z); root.add(c);
           const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 6), iron); cap.position.set(x, y + 0.3, z); root.add(cap);
           const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.4, 6), lampGlass); lantern.position.set(x, y, z); root.add(lantern);
           const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.1, 6), iron); base.position.set(x, y - 0.24, z); root.add(base);
         }
-        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(lh ? 1.1 : 1.6, lh ? 1.1 : 1.6, 1); gl.position.set(x, y, z + 0.05); root.add(gl);
+        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(lh ? 1.1 : 1.6, lh ? 1.1 : 1.6, 1); if (lh) { gl.position.set(0, y - HT, 0.05); piv.add(gl); } else { gl.position.set(x, y, z + 0.05); root.add(gl); }
         // 光源の数が多いとスマホで重くなるので、実際に部屋を照らす光は建物の中の1つおきだけ（ほかは、にじみの光だけ）
         const every = nx * nz > 9 || TOUCH ? 3 : 2; // 広い部屋（広げた銀鹿亭）とスマホは、照らす光を3つに1つに（光の数が多いほど1コマが重い）
         const L = !dungeon && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
@@ -3016,6 +3018,16 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
+  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
+  function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
+    if (lampSwings.length && lampSwings[0].root !== root) lampSwings = lampSwings.filter((q) => q.root === root);
+    for (const q of lampSwings) {
+      let near = false; for (const p of Object.values(place)) if (Math.hypot(p.x + 0.5 - q.cx, p.y + 0.5 - q.cz) < 1.1) near = true;
+      if (near && !q.near) q.kick = 1; q.near = near; q.kick *= Math.exp(-dt * 0.6);
+      const a = (LAMP_SWING + LAMP_KICK * q.kick) * Math.sin(now * q.sp2 * 2 + q.ph);
+      q.piv.rotation.z = a * q.ax; q.piv.rotation.x = a * (1 - q.ax) * 0.8;
+    }
+  }
   function updateRockers(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
     if (rockers.length && rockers[0].root !== root) rockers = rockers.filter((q) => q.root === root);
     for (const r of rockers) {
@@ -3644,7 +3656,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
