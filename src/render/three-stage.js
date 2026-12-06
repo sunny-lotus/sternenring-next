@@ -1736,6 +1736,10 @@ export function createThreeStage(canvasEl, assets) {
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1);
+      if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
+        const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
+        for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x98a2ae, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
+      }
       if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(0, (it.standH ?? 1) / 2 + (it.liftY || 0), -d / 2 + (it.nudgeZ || 0)); /* liftY：卓の上に置く小物（2026-11-30 返し忘れた灯り）。nudgeZ：同じマスの家具より手前へ */ cp.receiveShadow = true; g.add(cp); return g; }
     }
     if (map.stage?.look === 'home') {
@@ -2539,9 +2543,16 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
   function updateSmoke(/** @type {number} */ now, show = true) {
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
+    if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
+    for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
+      const u = (now / 3.5 + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u;
+      q.sp.position.set(q.p0.x + sw + 0.25 * u, q.p0.y + u * 0.9, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
+      q.sp.material.opacity = 0.9 * Math.min(1, u / 0.15) * (1 - u); /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set(0.35 + 0.55 * u, 0.4 + 0.6 * u, 1); q.sp.material.rotation = q.ph * 5 + u;
+    }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
       if (!q.p0) { q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl; continue; } // 地面の明かり（板ではないので、そのまま）
