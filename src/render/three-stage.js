@@ -2295,7 +2295,7 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
-      if (name === 'night-sky-ring' && !DAY && !interior) { // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
+      if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         for (let i = 0; i < TOWN_STAR_N; i++) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
@@ -2710,6 +2710,36 @@ export function createThreeStage(canvasEl, assets) {
       b.sp.material.opacity = 0.85 * on;
     }
   }
+  // 夜のコウモリ（2026-12-07 自動改善）：鳥は昼だけなので、夜の空は星と雲しか動かなかった。夜の町と草原の空を、ときどきコウモリが2匹、
+  // ひらひらと不規則に上下しながら、速い羽ばたきで横切る（夜の野外でよく見る生きもの）。黒い影だと夜空にとけるので、町の灯りを受けた暗い茶色
+  let bats = null, batsRoot = null; const BAT_T = 34, BAT_RUN = 9, BAT_COLOR = 0x050308, BAT_W = 1.6; // 空は遠い（星と同じ奥）ので、鳥より大きくしないと点にしか見えない
+  const batTex = texOf(canvas(64, 32, (g) => { // コウモリ：まん中に小さな体と耳、左右にぎざぎざのすその翼（色はスプライトの color）
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(32, 12);
+    g.quadraticCurveTo(18, 4, 2, 8); g.lineTo(8, 14); g.lineTo(12, 12); g.lineTo(16, 17); g.lineTo(21, 14); g.lineTo(26, 20); g.lineTo(32, 18);
+    g.lineTo(38, 20); g.lineTo(43, 14); g.lineTo(48, 17); g.lineTo(52, 12); g.lineTo(56, 14); g.lineTo(62, 8); g.quadraticCurveTo(46, 4, 32, 12); g.fill();
+    g.beginPath(); g.ellipse(32, 15, 3.5, 5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(29.5, 11); g.lineTo(30, 7); g.lineTo(31.5, 10); g.lineTo(32.5, 10); g.lineTo(34, 7); g.lineTo(34.5, 11); g.fill();
+  }));
+  function updateBats(/** @type {number} */ now, show = true) {
+    if (batsRoot !== root) {
+      batsRoot = root; bats = null;
+      if (root && map && !interior && !DAY && (/^meadow-/.test(map.id || '') || (/^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '')))) {
+        const g = new THREE.Group(), list = [];
+        for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: batTex, color: BAT_COLOR, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.set(BAT_W, BAT_W / 2, 1); g.add(sp); list.push({ sp, ph: i * 2.3, lag: i * 0.9 }); }
+        const sky = skyBoard && skyBoard.root === root ? skyBoard : null; // 町は奥に夜空の絵の板があり、星の奥（STAR_Z）を飛ぶと板のうしろにかくれた。町では板にのせて、板の見える空の帯（高さの 45〜58%）を飛ぶ
+        (sky ? sky.hinge : root).add(g); bats = sky ? { g, list, x0: -sky.w / 2 - 1, W: sky.w + 2, y0: sky.h * 0.47, z: 0.05 } : { g, list, x0: -2, W: map.width + 4, y0: STAR_Y0 + 0.4, z: STAR_Z };
+      }
+    }
+    if (!bats) return;
+    bats.g.visible = show;
+    for (const b of bats.list) { // 34 秒に一度、9 秒で横切る。行きと帰りで向きを変える。上下はふたつの速さのゆれを重ねて、ひらひらと
+      const tt = now - b.lag, t = ((tt % BAT_T) + BAT_T) % BAT_T, k = t / BAT_RUN, pass = Math.floor(tt / BAT_T), dir = pass % 2 ? -1 : 1;
+      const on = k < 1 ? Math.min(1, k * 8, (1 - k) * 8) : 0, x = bats.x0 + (dir > 0 ? k : 1 - k) * bats.W;
+      const y = bats.y0 + ((pass * 3) % 4) * 0.25 + Math.sin(now * 2.7 + b.ph) * 0.5 + Math.sin(now * 6.1 + b.ph * 2) * 0.18;
+      b.sp.position.set(x, y, bats.z); b.sp.scale.y = BAT_W / 2 * (0.3 + 0.7 * Math.abs(Math.sin(now * 13 + b.ph))); // 鳥より速い羽ばたき
+      b.sp.material.opacity = 0.95 * on;
+    }
+  }
   // 町の鳩（2026-12-07 自動改善）：町（ノルン）の、ひらけた石だたみに鳩が6羽いて、地面をつつきながらちょこちょこ向きを変える。
   // 主人公たちが近づくと、いっせいに羽ばたいて空へ逃げ、しばらくして人がはなれると、また降りてくる（町の広場でよくある、さわれる生きもの）
   let pigeons = null, pigeonsRoot = null;
@@ -2832,7 +2862,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
-  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
+  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
@@ -3473,7 +3503,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateNightClouds(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateNightClouds(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3871,7 +3901,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateNightClouds(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateNightClouds(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
