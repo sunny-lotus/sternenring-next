@@ -1364,7 +1364,7 @@
   "walkers": [
     {
       "id": "meadow-c-w1",
-      "sprite": "mob03",
+      "sprite": "mob01",
       "path": [
         [
           21,
@@ -1380,12 +1380,7 @@
         ]
       ],
       "speed": 0.6,
-      "wait": 2600,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "wait": 2600
     },
     {
       "id": "meadow-c-w2",
@@ -1405,12 +1400,7 @@
         ]
       ],
       "speed": 0.7,
-      "wait": 3000,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "wait": 3000
     }
   ],
   "randomEncounters": {

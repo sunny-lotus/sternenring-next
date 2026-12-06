@@ -818,12 +818,7 @@
         ]
       ],
       "speed": 0.7,
-      "wait": 2400,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "wait": 2400
     }
   ]
 }

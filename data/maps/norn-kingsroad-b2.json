@@ -818,7 +818,7 @@
   "walkers": [
     {
       "id": "norn-kingsroad-b2-w1",
-      "sprite": "mob03",
+      "sprite": "mob01",
       "path": [
         [
           3,
@@ -830,16 +830,11 @@
         ]
       ],
       "speed": 0.7,
-      "wait": 2400,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "wait": 2400
     },
     {
       "id": "norn-kingsroad-b2-w2",
-      "sprite": "mob01",
+      "sprite": "mob02",
       "path": [
         [
           7,
@@ -850,12 +845,7 @@
           4
         ]
       ],
-      "speed": 0.8,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "speed": 0.8
     }
   ]
 }

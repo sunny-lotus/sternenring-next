@@ -897,16 +897,11 @@
         ]
       ],
       "speed": 0.7,
-      "wait": 2400,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "wait": 2400
     },
     {
       "id": "norn-kingsroad-a4-w2",
-      "sprite": "mob03",
+      "sprite": "mob02",
       "path": [
         [
           36,
@@ -917,12 +912,7 @@
           8
         ]
       ],
-      "speed": 0.8,
-      "pages": [
-        {
-          "dialogue": "life.walker.festival"
-        }
-      ]
+      "speed": 0.8
     }
   ]
 }
