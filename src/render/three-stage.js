@@ -1736,6 +1736,12 @@ export function createThreeStage(canvasEl, assets) {
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1);
+      if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
+        const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
+        const sparks = []; for (let i = 0; i < 4; i++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffb050, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.scale.set(0.06, 0.06, 1); g.add(e); sparks.push(e); }
+        ovens.push({ glow, sparks, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
+      }
       if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
         for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x98a2ae, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
@@ -2544,10 +2550,18 @@ export function createThreeStage(canvasEl, assets) {
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
+  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   function updateSmoke(/** @type {number} */ now, show = true) {
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
     if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
+    if (ovens.length && ovens[0].root !== root) ovens = ovens.filter((q) => q.root === root);
+    for (const o of ovens) { // 火あかりは2つの速さのゆらぎを重ねる（火らしい不規則さ）。火の粉は 2.4 秒で口の上からふわっと上がって消える
+      const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
+      o.glow.visible = show; o.glow.material.opacity = 0.55 * fl;
+      o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
+        e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * 0.9, o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
       const u = (now / 3.5 + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u;
       q.sp.position.set(q.p0.x + sw + 0.25 * u, q.p0.y + u * 0.9, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
