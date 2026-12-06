@@ -3336,6 +3336,42 @@ export function createThreeStage(canvasEl, assets) {
   // 歩くと足もとに小さな土ぼこり（2026-12-06 自動改善）：草原・森の土の上を歩くと、ふわっと出て消える。
   // 動いている手ごたえを足す（2D-HD の RPG でよく見る足もとの演出）。町の石だたみ・家の中には出さない。
   let dust = null, dustRoot = null;
+  // 足あと（2026-12-07 自動改善）：草原・森の土の上を歩くと、うしろに小さな足あとが左右交互について、数秒でうすれて消える（歩いた道すじが見える）
+  const STEP_GAP = 0.3, STEP_LIFE = 4.5, STEP_MAX = 48, STEP_SIDE = 0.12, STEP_OP_DAY = 0.6, STEP_OP_NIGHT = 0.6, STEP_COLOR = 0x1e1208, STEP_W = 0.24, STEP_H = 0.42;
+  /** @type {any} */ let steps = null, stepsRoot = null;
+  const stepTex = texOf(canvas(32, 48, (g, w, h) => { // 足あと1つ：つま先のまるい大きめの楕円と、かかとの小さな楕円（上がつま先）
+    g.fillStyle = '#fff';
+    g.beginPath(); g.ellipse(w / 2, h * 0.33, w * 0.3, h * 0.24, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(w / 2, h * 0.78, w * 0.22, h * 0.15, 0, 0, Math.PI * 2); g.fill();
+  }));
+  function updateSteps(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, show = true) {
+    if (stepsRoot !== root) { stepsRoot = root; steps = null; if (root && map && !interior && /^meadow-|^erde-|forest/.test(map.id || '')) { const g = new THREE.Group(); root.add(g); steps = { g, list: /** @type {any[]} */ ([]), last: /** @type {Record<string,{t:number,x:number,y:number,n:number}>} */ ({}) }; } }
+    if (!steps) return;
+    steps.g.visible = show;
+    for (const [id, p] of Object.entries(place)) {
+      const L = steps.last[id];
+      if (!L) { steps.last[id] = { t: now, x: p.x, y: p.y, n: 0 }; continue; }
+      if (!p.walk || !show || now - L.t < STEP_GAP) continue;
+      const dx = p.x - L.x, dy = p.y - L.y, len = Math.hypot(dx, dy);
+      if (len < 0.15) continue; // 止まっている・その場で向きを変えただけ
+      L.t = now; L.x = p.x; L.y = p.y; L.n++;
+      let st = steps.list.find((q) => q.t0 < 0);
+      if (!st) {
+        if (steps.list.length >= STEP_MAX) st = steps.list.reduce((a, b) => (a.t0 < b.t0 ? a : b)); // いちばん古いのを使い回す
+        else { const m = new THREE.Mesh(new THREE.PlaneGeometry(STEP_W, STEP_H), new THREE.MeshBasicMaterial({ map: stepTex, color: STEP_COLOR, transparent: true, depthWrite: false, opacity: 0 })); m.rotation.order = 'YXZ'; m.renderOrder = 1; steps.g.add(m); st = { m, t0: -1 }; steps.list.push(st); }
+      }
+      const ux = dx / len, uy = dy / len, side = (L.n % 2 ? 1 : -1) * STEP_SIDE; // 進む向きに直角へ、左右交互にずらす
+      const fx = p.x + 0.5 - ux * 0.15 - uy * side, fy = p.y + 0.55 - uy * 0.15 + ux * side;
+      st.t0 = now; st.m.position.set(fx, 0.02 + heightLerp(map, fx - 0.5, fy - 0.5) * HU, fy);
+      st.m.rotation.set(-Math.PI / 2, Math.atan2(-ux, -uy), 0);
+    }
+    const op = DAY ? STEP_OP_DAY : STEP_OP_NIGHT;
+    for (const st of steps.list) {
+      if (st.t0 < 0) continue;
+      const k = (now - st.t0) / STEP_LIFE; if (k >= 1 || k < 0) { st.t0 = -1; st.m.material.opacity = 0; continue; }
+      st.m.material.opacity = op * Math.min(1, k * 20) * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
+    }
+  }
   const dustTex = texOf(canvas(64, 64, (g, w, h) => { // ふわっとした土けむり：いくつかの丸を重ねた、ふちのやわらかい雲
     for (const [x, y, r] of [[32, 36, 22], [20, 40, 14], [44, 40, 14], [32, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
   }));
@@ -3657,7 +3693,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -4060,7 +4096,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
