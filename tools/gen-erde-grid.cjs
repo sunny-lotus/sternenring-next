@@ -146,6 +146,18 @@ function build(id, C) {
       else if (e > 1 && r < 0.04) { wall(x, y); mid.push({ asset: 'placeholder:rock', x, y, w: 1, h: 1, standH: 0.8, zOffset: 0.02, showH: 0.8 }); }
       else if (e > 1 && r < 0.075) mid.push({ asset: 'placeholder:wildflowers', x, y, w: 1, h: 1, standH: 0.5, zOffset: 0.01, showH: 0.5, solid: false });
     }
+    { /* 花のかたまり：ぽつぽつだけだと見開きで見て草原がからっぽだったので、道から少しはなれた所に3〜5株の花だまりを6つ（さわれない飾り。2026-12-06 自動改善）。並びを変えないよう別の乱数で */
+      const Q = rnd(C.seed * 7 + 13), has = (x, y) => mid.some((i) => i.x === x && i.y === y) || back.some((i) => i.x === x && i.y === y);
+      for (let n = 0, tries = 0; n < 6 && tries < 200; tries++) {
+        const x = 3 + Math.floor(Q() * (W - 6)), y = 3 + Math.floor(Q() * (H - 6));
+        if (g[y][x] !== '.' || onRoad(x, y) || nearT(x, y) || trail.has(x + ',' + y) || has(x, y)) continue;
+        n++; const k = 3 + Math.floor(Q() * 3);
+        for (let j = 0, cx2 = x, cy2 = y; j < k && back.length + mid.length < 140; j++) {
+          if (g[cy2]?.[cx2] === '.' && !onRoad(cx2, cy2) && !nearT(cx2, cy2) && !trail.has(cx2 + ',' + cy2) && !has(cx2, cy2) && cx2 > 1 && cy2 > 1 && cx2 < W - 2 && cy2 < H - 2) mid.push({ asset: Q() < 0.3 ? 'placeholder:garden_flower_lavender' : 'placeholder:wildflowers', x: cx2, y: cy2, w: 1, h: 1, standH: 0.5, zOffset: 0.01, showH: 0.5, solid: false });
+          const d = Math.floor(Q() * 4); cx2 += [1, -1, 0, 0][d]; cy2 += [0, 0, 1, -1][d];
+        }
+      }
+    }
   }
   if (C.look === 'kingsroad') { // 王道：ひらけた芝生。はしに町の木、道ぞいにときどき街灯（今の王道と同じ板）
     // 並木：左右の地図のさかい（A の東のはし・B の西のはし）に一列。2本の道のあいだの「車線」の代わり（サニー「並木が車線の代わり」12/6）

@@ -1021,6 +1021,160 @@
             "standH": 0.8,
             "zOffset": 0.02,
             "showH": 0.8
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 29,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 29,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 21,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 23,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 35,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 34,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 33,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 20,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 20,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 30,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 6,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 6,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false
           }
         ]
       },
