@@ -2195,6 +2195,10 @@ export function createThreeStage(canvasEl, assets) {
         if (!DAY) for (const [px, py, sz, lamp] of WITCH_LIGHTS) { // 夜は窓とランプにあたたかい明かり（2026-12-06 自動改善）：家の絵の窓・ランプの位置（絵の幅・高さの割合）に、やわらかい光をのせる
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: lamp ? 0xffc46a : 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
           const p0 = new THREE.Vector3((px - 0.5) * b.w, (1 - py) * b.h, 0.02).add(hinge.position); sp.position.copy(p0); parent.add(sp); winGlows.push({ sp, root, p0, sz: sz * b.w, lamp, ph: px * 7 + py * 3 });
+          if (py > 0.5) { // 下の窓とランプは、家の前の地面にも明かりがこぼれる（2026-12-06 自動改善）
+            const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+            pool.rotation.x = -Math.PI / 2; pool.scale.set(sz * b.w * 2.8, sz * b.w * 2.4, 1); pool.position.set(p0.x, 0.03, hinge.position.z + 2.4); /* 家の前の鉢植えと石の土台のうしろにかくれないよう、道まで出す */ parent.add(pool); winGlows.push({ sp: pool, root, p0: null, sz: 0, lamp, ph: px * 7 + py * 3 });
+          }
         }
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xb4bac8, /* 昼の森の背景は白っぽく、白いけむりは溶けて見えなかった。昼は灰色 */ fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, p0: top.clone(), ph: i / SMOKE_N }); }
       }
@@ -2534,12 +2538,13 @@ export function createThreeStage(canvasEl, assets) {
   const smokeAt = new THREE.Vector3();
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number}[]} */ let winGlows = [];
   function updateSmoke(/** @type {number} */ now, show = true) {
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
+      if (!q.p0) { q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl; continue; } // 地面の明かり（板ではないので、そのまま）
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(0.6, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.setScalar(q.sz * 1.6 * (1 - k)); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl;
     }
