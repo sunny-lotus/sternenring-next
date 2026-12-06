@@ -859,7 +859,8 @@ async function boot() {
   };
   // 戦闘へ、フィールドの今の様子を渡す（2026-11-25 サニー「戦闘とフィールドの設定がちぐはぐ」）：場所（森・ダンジョン・町）・昼か夜か・仲間に入っている人
   const battleContext = (solo = false) => { /* solo：ナハトひとりの物語の戦い（町の星獣。2026-12-06） */
-    const m = d.maps[field.state.mapId] || {}, place = m.battlePlace || (m.stage?.look === 'dungeon' ? 'dungeon' : /forest/.test(m.id || '') ? 'forest' : m.kind === 'interior' ? 'dungeon' : 'town');
+    /* 森の区画（erde-a3 など）と南の草原は、名前に forest が無く「町」の背景（家・街灯・樽）で戦っていた。森の背景に（草原の絵が届くまで。2026-12-06 自動改善） */
+    const m = d.maps[field.state.mapId] || {}, place = m.battlePlace || (m.stage?.look === 'dungeon' ? 'dungeon' : /forest|^erde-|^meadow-/.test(m.id || '') ? 'forest' : m.kind === 'interior' ? 'dungeon' : 'town');
     const L = { nacht: 'N', volt: 'V', flare: 'F', serena: 'S', licht: 'L' };
     return `place=${place}&time=${readSettings().time === 'day' ? 'day' : 'night'}&members=${(solo ? ['nacht'] : joinedIds()).map((id) => L[id]).join('')}${charaArt ? '&chara=art' : ''}`;
   };
