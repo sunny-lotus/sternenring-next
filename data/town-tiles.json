@@ -5,7 +5,7 @@
   "note": "町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す",
   "tiles": {
     "erde-a1": {
-      "image": "assets/maps/town/erde-a1.webp?v=4",
+      "image": "assets/maps/town/erde-a1.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -14,7 +14,7 @@
       "vh": 25.4
     },
     "erde-a3": {
-      "image": "assets/maps/town/erde-a3.webp?v=4",
+      "image": "assets/maps/town/erde-a3.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -23,7 +23,7 @@
       "vh": 25.4
     },
     "erde-a4": {
-      "image": "assets/maps/town/erde-a4.webp?v=4",
+      "image": "assets/maps/town/erde-a4.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -32,7 +32,7 @@
       "vh": 25.4
     },
     "erde-a5": {
-      "image": "assets/maps/town/erde-a5.webp?v=4",
+      "image": "assets/maps/town/erde-a5.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -41,7 +41,7 @@
       "vh": 25.4
     },
     "erde-b1": {
-      "image": "assets/maps/town/erde-b1.webp?v=4",
+      "image": "assets/maps/town/erde-b1.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -50,7 +50,7 @@
       "vh": 25.4
     },
     "erde-b3": {
-      "image": "assets/maps/town/erde-b3.webp?v=4",
+      "image": "assets/maps/town/erde-b3.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -59,7 +59,7 @@
       "vh": 25.4
     },
     "erde-b5": {
-      "image": "assets/maps/town/erde-b5.webp?v=4",
+      "image": "assets/maps/town/erde-b5.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -68,7 +68,7 @@
       "vh": 25.4
     },
     "erde-c1": {
-      "image": "assets/maps/town/erde-c1.webp?v=4",
+      "image": "assets/maps/town/erde-c1.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -77,7 +77,7 @@
       "vh": 25.4
     },
     "erde-c3": {
-      "image": "assets/maps/town/erde-c3.webp?v=4",
+      "image": "assets/maps/town/erde-c3.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -86,7 +86,7 @@
       "vh": 25.4
     },
     "erde-c4": {
-      "image": "assets/maps/town/erde-c4.webp?v=4",
+      "image": "assets/maps/town/erde-c4.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -95,7 +95,7 @@
       "vh": 25.4
     },
     "erde-c5": {
-      "image": "assets/maps/town/erde-c5.webp?v=4",
+      "image": "assets/maps/town/erde-c5.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -104,7 +104,7 @@
       "vh": 25.4
     },
     "erde-deep": {
-      "image": "assets/maps/town/erde-deep.webp?v=4",
+      "image": "assets/maps/town/erde-deep.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 34,
@@ -113,7 +113,7 @@
       "vh": 30.4
     },
     "erde-forest-east": {
-      "image": "assets/maps/town/erde-forest-east.webp?v=4",
+      "image": "assets/maps/town/erde-forest-east.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 50,
@@ -122,7 +122,7 @@
       "vh": 31.65
     },
     "erde-forest-fork": {
-      "image": "assets/maps/town/erde-forest-fork.webp?v=4",
+      "image": "assets/maps/town/erde-forest-fork.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 50,
@@ -131,7 +131,7 @@
       "vh": 31.65
     },
     "erde-village": {
-      "image": "assets/maps/town/erde-village.webp?v=4",
+      "image": "assets/maps/town/erde-village.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 42,
@@ -140,7 +140,7 @@
       "vh": 26.65
     },
     "meadow-c": {
-      "image": "assets/maps/town/meadow-c.webp?v=4",
+      "image": "assets/maps/town/meadow-c.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -149,7 +149,7 @@
       "vh": 25.4
     },
     "meadow-e": {
-      "image": "assets/maps/town/meadow-e.webp?v=4",
+      "image": "assets/maps/town/meadow-e.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -158,7 +158,7 @@
       "vh": 25.4
     },
     "meadow-s": {
-      "image": "assets/maps/town/meadow-s.webp?v=4",
+      "image": "assets/maps/town/meadow-s.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -167,7 +167,7 @@
       "vh": 25.4
     },
     "meadow-se": {
-      "image": "assets/maps/town/meadow-se.webp?v=4",
+      "image": "assets/maps/town/meadow-se.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -176,7 +176,7 @@
       "vh": 25.4
     },
     "meadow-sw": {
-      "image": "assets/maps/town/meadow-sw.webp?v=4",
+      "image": "assets/maps/town/meadow-sw.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -185,7 +185,7 @@
       "vh": 25.4
     },
     "meadow-w": {
-      "image": "assets/maps/town/meadow-w.webp?v=4",
+      "image": "assets/maps/town/meadow-w.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -194,7 +194,7 @@
       "vh": 25.4
     },
     "norn-east-street": {
-      "image": "assets/maps/town/norn-east-street.webp?v=4",
+      "image": "assets/maps/town/norn-east-street.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 48,
@@ -203,7 +203,7 @@
       "vh": 30.4
     },
     "norn-inn-street": {
-      "image": "assets/maps/town/norn-inn-street.webp?v=4",
+      "image": "assets/maps/town/norn-inn-street.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -212,7 +212,7 @@
       "vh": 27.9
     },
     "norn-kingsroad-a1": {
-      "image": "assets/maps/town/norn-kingsroad-a1.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-a1.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -221,7 +221,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-a3": {
-      "image": "assets/maps/town/norn-kingsroad-a3.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-a3.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -230,7 +230,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-a4": {
-      "image": "assets/maps/town/norn-kingsroad-a4.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-a4.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -239,7 +239,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-a5": {
-      "image": "assets/maps/town/norn-kingsroad-a5.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-a5.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -248,7 +248,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-b1": {
-      "image": "assets/maps/town/norn-kingsroad-b1.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-b1.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -257,7 +257,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-b2": {
-      "image": "assets/maps/town/norn-kingsroad-b2.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-b2.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -266,7 +266,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-b3": {
-      "image": "assets/maps/town/norn-kingsroad-b3.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-b3.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -275,7 +275,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-b4": {
-      "image": "assets/maps/town/norn-kingsroad-b4.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-b4.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -284,7 +284,7 @@
       "vh": 25.4
     },
     "norn-kingsroad-b5": {
-      "image": "assets/maps/town/norn-kingsroad-b5.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad-b5.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -293,7 +293,7 @@
       "vh": 25.4
     },
     "norn-kingsroad": {
-      "image": "assets/maps/town/norn-kingsroad.webp?v=4",
+      "image": "assets/maps/town/norn-kingsroad.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 40,
@@ -302,7 +302,7 @@
       "vh": 32.4
     },
     "norn-ne": {
-      "image": "assets/maps/town/norn-ne.webp?v=4",
+      "image": "assets/maps/town/norn-ne.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -311,7 +311,7 @@
       "vh": 27.9
     },
     "norn-north-gate": {
-      "image": "assets/maps/town/norn-north-gate.webp?v=4",
+      "image": "assets/maps/town/norn-north-gate.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 38,
@@ -320,7 +320,7 @@
       "vh": 24.15
     },
     "norn-nw": {
-      "image": "assets/maps/town/norn-nw.webp?v=4",
+      "image": "assets/maps/town/norn-nw.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -329,7 +329,7 @@
       "vh": 27.9
     },
     "norn-se": {
-      "image": "assets/maps/town/norn-se.webp?v=4",
+      "image": "assets/maps/town/norn-se.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 44,
@@ -338,7 +338,7 @@
       "vh": 27.9
     },
     "norn-south-street": {
-      "image": "assets/maps/town/norn-south-street.webp?v=4",
+      "image": "assets/maps/town/norn-south-street.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 26,
@@ -347,7 +347,7 @@
       "vh": 28.4
     },
     "norn-square": {
-      "image": "assets/maps/town/norn-square.webp?v=4",
+      "image": "assets/maps/town/norn-square.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 42,
@@ -356,7 +356,7 @@
       "vh": 30.4
     },
     "norn-west-street": {
-      "image": "assets/maps/town/norn-west-street.webp?v=4",
+      "image": "assets/maps/town/norn-west-street.webp?v=5",
       "w": 420,
       "h": 262,
       "mw": 44,

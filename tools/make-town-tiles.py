@@ -21,7 +21,7 @@ for f in sorted(os.listdir(SRC)):
     W, H = m['width'], m['height']; BW, BH = max(W, H * A), max(H, W / A)
     vw = max(BW + M * 2, (BH + M * 2) * A); vh = vw / A  # 絵に写っている広さ（マスの数）
     # mw・mh：区画のマスの数。vw・vh：絵に写っている広さ（赤い点を、絵の上の位置に直すため。区画は絵のまん中）
-    index[mid] = {'image': 'assets/maps/town/%s.webp?v=4' % mid, 'w': tw, 'h': th, 'mw': W, 'mh': H, 'vw': round(vw, 2), 'vh': round(vh, 2)}
+    index[mid] = {'image': 'assets/maps/town/%s.webp?v=5' % mid, 'w': tw, 'h': th, 'mw': W, 'mh': H, 'vw': round(vw, 2), 'vh': round(vh, 2)}
     print(mid, tw, 'x', th)
 json.dump({'format': 'sternenring-next-town-tiles', 'version': 1, 'status': 'provisional', 'note': '町の地図の絵（区画の本の見開き全体を、建物をたたんで真上から撮ったもの。どれも 1.6：1。町の人は入れない）。tools/make-town-tiles.py。地図を作りかえたら撮り直す', 'tiles': index},
           open(os.path.join(ROOT, 'data', 'town-tiles.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=2)
