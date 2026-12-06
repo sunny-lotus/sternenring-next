@@ -1079,6 +1079,14 @@ const FURN_HANG = {
   'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
 };
+// 棚・机・台のガラスのビン（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
+/** @type {Record<string, number[][]>} */
+const FURN_GLASS = {
+  'furn-witch_potion_shelf': [[0.185, 0.165], [0.29, 0.185], [0.41, 0.16], [0.63, 0.175], [0.18, 0.31], [0.38, 0.32], [0.6, 0.3], [0.83, 0.335], [0.43, 0.47], [0.55, 0.475], [0.64, 0.485], [0.17, 0.6], [0.37, 0.61], [0.57, 0.61], [0.78, 0.63]],
+  'furn-herb_bottle_shelf': [[0.56, 0.215], [0.73, 0.25], [0.33, 0.505], [0.72, 0.485], [0.42, 0.735]],
+  'furn-witch_jars_table': [[0.14, 0.12], [0.29, 0.08], [0.76, 0.09], [0.85, 0.17]],
+  'furn-shared_bottles': [[0.04, 0.45], [0.15, 0.6], [0.275, 0.45], [0.39, 0.65], [0.53, 0.45], [0.65, 0.6], [0.79, 0.6]],
+};
 // 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
 /** @type {Record<string, {fires:number[][], steam?:number[]}>} */
 const FURN_FIRES = {
@@ -1903,6 +1911,12 @@ export function createThreeStage(canvasEl, assets) {
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
       }
       if (cp && it.hangY) hangSway(cp);
+      const glass = cp && !it.hangY ? FURN_GLASS[name] : null;
+      if (glass) { // ガラスのビン（2026-12-07 自動改善）：ときどき、どれか1つの肩に小さな光が「きらっ」と走る
+        const sh = it.standH ?? 1, pw = cp.geometry.parameters.width, z = -d / 2 + (it.nudgeZ || 0) + 0.03;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; g.add(sp);
+        glasses.push({ sp, root, at: glass.map(([x, y]) => [(x - 0.5) * pw, (1 - y) * sh + (it.liftY || 0), z]), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
+      }
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
@@ -3251,7 +3265,13 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.scale.setScalar((0.8 + 1.6 * u) * (1 - k)); q.sp.material.rotation = q.ph * 6 + u * 0.8;
     }
   }
+  /** @type {{sp:any, root:any, at:number[][], ph:number}[]} */ let glasses = [];
   function updateGlints(/** @type {number} */ now, show = true) {
+    if (glasses.length && glasses[0].root !== root) glasses = glasses.filter((q) => q.root === root);
+    for (const q of glasses) { // 2.6 秒に1回、0.9 秒だけ光る。光るビンは毎回変わる
+      const t = now / 2.6 + q.ph, c = Math.floor(t), u = (t - c) / 0.35, r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, f = u < 1 ? Math.sin(u * Math.PI) : 0;
+      const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar(0.12 + 0.26 * f); q.sp.visible = show && f > 0; q.sp.material.opacity = 0.9 * f;
+    }
     if (glints.length && glints[0].root !== root) glints = glints.filter((q) => q.root === root);
     for (const q of glints) { // ひとつずつ、ちがう時に「きらっ」（光るたびに少し横へずれる）
       const T = 2.2, u = (now / T + q.ph * 0.31) % 1, c = Math.floor(now / T + q.ph * 0.31), r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, rr = r - Math.floor(r);
