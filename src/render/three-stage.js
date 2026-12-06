@@ -2307,6 +2307,10 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
+      if (name === 'garden_lantern' && !DAY) { // 森の奥の庭の街灯（2026-12-07 自動改善）：夜はガラスの中の玉に灯りがともり、ゆらゆらゆれる（壁のランタンと同じしくみ）。絵（96×512）の玉は、上から 0.232・まん中
+        const hi = Math.min(b.h, b.w * (512 / 96)), p0 = new THREE.Vector3(0, b.h - 0.232 * hi, 0.03), ph = b.x * 2.9 + b.z;
+        for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, hi * 0.07], [0x6a3812, hi * 0.26]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
+      }
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
