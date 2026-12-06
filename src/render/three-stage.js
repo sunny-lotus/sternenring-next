@@ -2562,6 +2562,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
+  const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
@@ -3397,8 +3398,20 @@ export function createThreeStage(canvasEl, assets) {
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
       const seen = new Set();
-      for (const a0 of view.actors) {
-        const pl = place[a0.id], a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
+      // 仲間のよそ見（2026-12-07 自動改善）：しばらく立ち止まっていると、仲間（主人公はのぞく）が 3 秒ほどごとに、そばの町の人・主人公・もとの向きを、ばらばらに見たり、左右を見回したりする（RPG の待機中の、ちょっとした動き）。
+      // 絵の向きだけ。話の文が出ている間・戦い・演出の人がいる間はしない
+      const glanceOk = grp.idleT > PARTY_GLANCE && !efk && !view.message && !view.battle && !(view.npcs || []).some((/** @type {any} */ n) => String(n.id).startsWith('cast:'));
+      const dirTo = (/** @type {number} */ dx, /** @type {number} */ dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      const glance = (/** @type {number} */ i, /** @type {{x:number,y:number,dir:string}} */ pl) => {
+        const L = place[view.actors[0].id], slot = Math.floor((grp.idleT - PARTY_GLANCE) / 3.2 + i * 0.45), h = Math.abs(Math.sin(slot * 12.9898 + i * 7.233) * 43758.5453) % 1;
+        let nb = null, nd = 3.5; for (const n of view.npcs || []) { const d = Math.hypot(n.x - pl.x, n.y - pl.y); if (d < nd && d > 0.5) { nd = d; nb = n; } }
+        if (h < 0.35 && nb) return dirTo(nb.x - pl.x, nb.y - pl.y); // そばの町の人
+        if (h < 0.55 && L && Math.hypot(L.x - pl.x, L.y - pl.y) > 0.5) return dirTo(L.x - pl.x, L.y - pl.y); // 主人公
+        if (h < 0.85) return (h * 97) % 1 < 0.5 ? 'left' : 'right'; // まわりを見回す
+        return pl.dir;
+      };
+      for (const [ai, a0] of view.actors.entries()) {
+        const pl0 = place[a0.id], pl = pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
         seen.add(a.id);
         if (!actors[a.id]) { const am = actorMesh(a.id); if (!am) continue; am.hinge.traverse((/** @type {any} */ o) => o.layers.set(1)); actors[a.id] = am; }
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
