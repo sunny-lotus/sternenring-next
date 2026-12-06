@@ -2425,6 +2425,32 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 雲の影（2026-12-06 自動改善）：昼の草原・王道で、大きなうすい影が地面の上をゆっくり流れていく。
+  // ひらけた野外らしさ（空に雲が流れている）を、空を描かずに地面で見せる（2D-HD の野外でよく使う演出）。夜・町・森には出さない。
+  let clouds = null, cloudsRoot = null;
+  const cloudTex = texOf(canvas(128, 128, (g, w, h) => {
+    for (const [x, y, r] of [[64, 64, 48], [36, 70, 30], [92, 66, 32], [58, 44, 28], [80, 84, 24]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.75, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  }));
+  function updateClouds(/** @type {number} */ now, show = true) {
+    if (cloudsRoot !== root) {
+      cloudsRoot = root; clouds = null;
+      if (root && map && !interior && DAY && /^meadow-|^norn-kingsroad-/.test(map.id || '')) {
+        const g = new THREE.Group(), list = [];
+        let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 5); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        for (let i = 0; i < 4; i++) {
+          const sz = 7 + rnd() * 5, m = new THREE.Mesh(new THREE.PlaneGeometry(sz * 1.4, sz), new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+          m.rotation.x = -Math.PI / 2; m.renderOrder = 1; g.add(m);
+          list.push({ m, x0: rnd() * (map.width + 16) - 8, y: 2 + rnd() * (map.height - 4), sp: 0.18 + rnd() * 0.12, sz });
+        }
+        root.add(g); clouds = { g, list };
+      }
+    }
+    if (!clouds) return;
+    clouds.g.visible = show;
+    const span = map.width + 24;
+    for (const c of clouds.list) { const x = ((c.x0 + now * c.sp) % span + span) % span - 12; c.m.position.set(x, 0.04 + heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x))), Math.floor(c.y)) * HU, c.y); } // 西から東へ流れ、はしを出たら反対から
+  }
+
   // 森の木漏れ日（2026-12-06 自動改善）：エルデ森林に、上からななめに差す光の筋。昼は金色、夜は月の青白い光でうすく。
   // ゆっくり明るさが息をするように変わる（舞台の照明のような森。サニーは舞台のような光が好き）。カメラの近くでは消す。
   let rays = null, raysRoot = null;
@@ -2784,6 +2810,7 @@ export function createThreeStage(canvasEl, assets) {
       updateCritters(now, !intro);
       updateDust(place, now, !intro);
       updateRays(now, !intro);
+      updateClouds(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3157,7 +3184,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
