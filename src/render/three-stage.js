@@ -2557,6 +2557,36 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 家の中に漂うほこりの粒（2026-12-06 自動改善）：ランプの明かりの中を、小さな光の粒がゆっくり漂う。
+  // 舞台のような部屋の空気を足す（光の中のほこりは、古い本の部屋らしさの定番の演出）。外には出さない。
+  let motes = null, motesRoot = null;
+  const moteTex = texOf(canvas(32, 32, (g, w, h) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 小さな丸い光の粒（六角のオーブとは別）
+  function updateMotes(/** @type {number} */ now, show = true) {
+    if (motesRoot !== root) {
+      motesRoot = root; motes = null;
+      if (root && map && interior) {
+        const g = new THREE.Group(), list = [];
+        let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const n = Math.min(30, Math.max(12, Math.round((map.width * map.height) / 4)));
+        for (let i = 0; i < n; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: i % 3 ? 0xffe2a8 : 0xfff4dc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+          const sz = 0.13 + rnd() * 0.1; sp.scale.setScalar(sz); g.add(sp);
+          list.push({ sp, x: 0.5 + rnd() * (map.width - 1), y: 0.5 + rnd() * (map.height - 1), h: 0.6 + rnd() * 2.2, ph: rnd() * 6.28, sp2: 0.15 + rnd() * 0.2 });
+        }
+        root.add(g); motes = { g, list };
+      }
+    }
+    if (!motes) return;
+    motes.g.visible = show;
+    const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
+    for (const m of motes.list) {
+      const t = now * m.sp2 + m.ph;
+      const near = Math.max(0, Math.min(1, ((m.x - camera.position.x) * dx / dl + (m.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.25))); // カメラの近くでは大きく見えすぎるので消す
+      m.sp.position.set(m.x + Math.sin(t) * 0.5, m.h + Math.sin(t * 0.7 + 1.3) * 0.35, m.y + Math.cos(t * 0.8) * 0.3);
+      m.sp.material.opacity = near * (0.3 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9), 2)); // ふっと光って、ふっと消える
+    }
+  }
+
   // 歩くと足もとに小さな土ぼこり（2026-12-06 自動改善）：草原・森の土の上を歩くと、ふわっと出て消える。
   // 動いている手ごたえを足す（2D-HD の RPG でよく見る足もとの演出）。町の石だたみ・家の中には出さない。
   let dust = null, dustRoot = null;
@@ -2881,7 +2911,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro);
-      updateDust(place, now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -3260,7 +3290,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateStars(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateStars(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
