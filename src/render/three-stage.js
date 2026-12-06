@@ -1956,7 +1956,8 @@ export function createThreeStage(canvasEl, assets) {
         const n = Math.max(2, Math.round(w));
         for (let k = 0; k < n; k++) {
           const x = (k / Math.max(1, n - 1) - 0.5) * (w - 0.7), z = -d / 2 + (k % 2 ? 0.25 : -0.25) * d;
-          if (R() < 0.6) { const pot = R() < 0.5, mc = pot ? cutPlane('pottery', 0.22, { b: POT_CUPS[(R() * 2) | 0], W: 1024, H: 256 }) : cutPlane('mugs', 0.3, { b: MUGS[(R() * MUGS.length) | 0], W: 1024, H: 256 }); /* ジョッキと、v03 の陶器の杯を交ぜる */ if (mc) { mc.position.set(x, y0 + (pot ? 0.11 : 0.15), z); g.add(mc); } else { const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), mugM); mug.position.set(x, y0 + 0.11, z); mug.castShadow = true; g.add(mug); } }
+          if (R() < 0.6) { const pot = R() < 0.5, mc = pot ? cutPlane('pottery', 0.22, { b: POT_CUPS[(R() * 2) | 0], W: 1024, H: 256 }) : cutPlane('mugs', 0.3, { b: MUGS[(R() * MUGS.length) | 0], W: 1024, H: 256 }); /* ジョッキと、v03 の陶器の杯を交ぜる */ if (mc) { mc.position.set(x, y0 + (pot ? 0.11 : 0.15), z); g.add(mc); }
+            if (mc && pot) { const top = new THREE.Vector3(x, y0 + 0.2, z + 0.02); for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 3 + x * 0.37, s: CUP_STEAM }); } } /* 陶器の杯からお茶の湯気（2026-12-07 自動改善）：小さく細く上がって消える */ else { const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), mugM); mug.position.set(x, y0 + 0.11, z); mug.castShadow = true; g.add(mug); } }
           else { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.04, 12), plateM); pl.position.set(x, y0 + 0.02, z); g.add(pl); }
         }
       }
@@ -3013,7 +3014,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
-  /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
+  /** @type {{sp:any, root:any, p0:any, ph:number, s?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0xb4bcc6; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
@@ -3078,9 +3079,9 @@ export function createThreeStage(canvasEl, assets) {
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * 0.9, o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
     }
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
-      const u = (now / 3.5 + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u;
-      q.sp.position.set(q.p0.x + sw + 0.25 * u, q.p0.y + u * 0.9, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
-      q.sp.material.opacity = 0.9 * Math.min(1, u / 0.15) * (1 - u); /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set(0.35 + 0.55 * u, 0.4 + 0.6 * u, 1); q.sp.material.rotation = q.ph * 5 + u;
+      const k = q.s ?? 1, u = (now / (3.5 * (k < 1 ? 0.8 : 1)) + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u * k;
+      q.sp.position.set(q.p0.x + sw + 0.25 * u * k, q.p0.y + u * 0.9 * k, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
+      q.sp.material.opacity = (k < 1 ? CUP_STEAM_OP : 0.9) * Math.min(1, u / 0.15) * (1 - u); /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
     }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
