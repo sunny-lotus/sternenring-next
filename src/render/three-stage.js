@@ -2295,6 +2295,7 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
+      if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         for (let i = 0; i < TOWN_STAR_N; i++) {
@@ -2948,6 +2949,57 @@ export function createThreeStage(canvasEl, assets) {
       R.sp.position.set(R.x, R.h + 0.02, R.y); R.sp.scale.set(RABBIT_W * R.face, RABBIT_W * 0.8, 1); R.sp.material.opacity = a;
     }
   }
+  // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
+  // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.2, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xb8bccc; /* 夜の森はとても暗く、ふつうの茶色の体は木にとけて、顔だけ浮いて見えた。仮の絵は白っぽいメンフクロウの色にした */
+  const owlBodyTex = texOf(canvas(32, 36, (g) => { // 体：まるい茶色、胸に白っぽい山形のもよう、黄色い足で枝をつかむ
+    g.fillStyle = '#d8bc8c'; g.beginPath(); g.ellipse(16, 18, 11, 15, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f4ecda'; g.beginPath(); g.ellipse(16, 21, 7, 11, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#b89a72'; g.lineWidth = 1.2; for (const y of [15, 20, 25]) { g.beginPath(); g.moveTo(11, y); g.lineTo(13.5, y + 2); g.lineTo(16, y); g.lineTo(18.5, y + 2); g.lineTo(21, y); g.stroke(); }
+    g.fillStyle = '#bc9c6c'; g.beginPath(); g.ellipse(6.5, 19, 3.5, 11, 0.12, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(25.5, 19, 3.5, 11, -0.12, 0, Math.PI * 2); g.fill(); // 羽
+    g.fillStyle = '#d8b050'; g.fillRect(11, 32, 3, 3); g.fillRect(18, 32, 3, 3); // 足
+  }));
+  const owlHeadTex = [-1, 0, 1, 9].map((look) => texOf(canvas(32, 28, (g) => { // 頭：耳のような羽角、白っぽい顔、大きな目（look：-1 左を見る・0 前・1 右・9 目を閉じる）
+    g.fillStyle = '#d8bc8c'; g.beginPath(); g.ellipse(16, 16, 12, 10.5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(5, 10); g.lineTo(6, 1); g.lineTo(11, 7); g.fill(); g.beginPath(); g.moveTo(27, 10); g.lineTo(26, 1); g.lineTo(21, 7); g.fill(); // 羽角
+    const fx = look === 9 ? 0 : look * 2.5; g.fillStyle = '#fbf4e4'; for (const x of [11, 21]) { g.beginPath(); g.arc(x + fx * 0.4, 16, 5.6, 0, Math.PI * 2); g.fill(); } // 顔
+    for (const x of [11, 21]) {
+      if (look === 9) { g.strokeStyle = '#3a2c20'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 3.2 + fx * 0.4, 16.5); g.quadraticCurveTo(x + fx * 0.4, 18.5, x + 3.2 + fx * 0.4, 16.5); g.stroke(); continue; }
+      g.fillStyle = '#f0c040'; g.beginPath(); g.arc(x + fx * 0.4, 16, 3.6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1a120c'; g.beginPath(); g.arc(x + fx * 0.4 + look * 1.3, 16, 1.8, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = '#c89040'; g.beginPath(); g.moveTo(16 + fx * 0.4 - 1.6, 18.5); g.lineTo(16 + fx * 0.4 + 1.6, 18.5); g.lineTo(16 + fx * 0.4, 22.5); g.fill(); // くちばし
+  })));
+  const owlBranchTex = texOf(canvas(64, 12, (g) => { // とまっている枝：手前に少し出したので、枝ごと見せる（右へ細くなり、小枝が1本）
+    g.strokeStyle = '#5a4430'; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(2, 7); g.quadraticCurveTo(30, 4, 62, 6); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(44, 6); g.lineTo(52, 1); g.stroke(); g.fillStyle = '#4a5a3a'; g.beginPath(); g.ellipse(54, 2, 3, 1.6, -0.4, 0, Math.PI * 2); g.fill();
+  }));
+  function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (owlRoot !== root) { owlRoot = root; owl = null; }
+    if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
+      owlPerches = owlPerches.filter((q) => q.root === root);
+      if (owlPerches.length && map && /^erde-/.test(map.id || '')) {
+        const sp0 = map.spawns?.default || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => Math.abs(q.x - sp0.x) + (q.y < sp0.y ? 0 : 8) + Math.abs(q.y - (sp0.y - 4)) * 0.5; // 森に入った所から見える、少し奥の木をえらぶ
+        const P = owlPerches.reduce((a, q) => (score(q) < score(a) ? q : a));
+        const mk = (/** @type {any} */ t) => new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: OWL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); /* 森のもやで茶色がとけて、顔だけ浮いて見えた */
+        const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.4, OWL_W * 0.45, 1); branch.position.set(OWL_W * 0.35 * (P.k % 2 ? 1 : -1), OWL_W * 0.05, -0.01); if (P.k % 2) branch.scale.x *= -1; /* 枝の太いほうが幹のがわ */
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffc850, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+        const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z); /* 枝は木の左か右（木の位置で決める） */ P.hinge.add(g);
+        owl = { g, body, head, glow, look: 0, ph: (P.k % 100) / 16 };
+      }
+    }
+    if (!owl) return;
+    const O = owl; O.g.visible = show;
+    const wp = root.worldToLocal(O.g.getWorldPosition(owlAt)); let near = 99, qx = 0; for (const q of Object.values(place)) { const dx = q.x + 0.5 - wp.x, d = Math.hypot(dx, q.y + 0.5 - wp.z); if (d < near) { near = d; qx = dx; } }
+    const want = near > 9 ? 0 : qx < -0.8 ? -1 : qx > 0.8 ? 1 : 0; // 近くにいる人のほうへ首を回す（遠いと前を向く）。少しおくれて回る
+    if (want !== O.look && (O.lookT === undefined || now - O.lookT > 0.35)) { O.look = want; O.lookT = now; }
+    const blink = (now * 0.19 + O.ph) % 1 < 0.035, puff = Math.max(0, Math.sin(now * 0.31 + O.ph)) ** 12; // まばたき・ときどき羽をふくらませる
+    O.head.material.map = owlHeadTex[blink ? 3 : O.look + 1];
+    O.body.scale.set(OWL_W * (1 + 0.12 * puff), OWL_W * 1.12 * (1 + 0.05 * puff), 1); O.body.position.set(0, 0, 0);
+    O.head.scale.set(OWL_W * 1.0, OWL_W * 0.875, 1); O.head.position.set(0, OWL_W * 1.12 * (1 + 0.05 * puff) - OWL_W * 0.18, 0.01);
+    O.glow.position.set(O.look * OWL_W * 0.04, O.head.position.y + OWL_W * 0.43, 0.02); O.glow.scale.set(OWL_W * 0.8, OWL_W * 0.32, 1); O.glow.material.opacity = blink ? 0 : 0.35;
+  }
+  const owlAt = new THREE.Vector3();
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -3592,7 +3644,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -3995,7 +4047,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
