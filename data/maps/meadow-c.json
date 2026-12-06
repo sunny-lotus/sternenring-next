@@ -1361,6 +1361,58 @@
       }
     ]
   },
+  "walkers": [
+    {
+      "id": "meadow-c-w1",
+      "sprite": "mob03",
+      "path": [
+        [
+          21,
+          5
+        ],
+        [
+          22,
+          7
+        ],
+        [
+          18,
+          12
+        ]
+      ],
+      "speed": 0.6,
+      "wait": 2600,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    },
+    {
+      "id": "meadow-c-w2",
+      "sprite": "mob02",
+      "path": [
+        [
+          33,
+          11
+        ],
+        [
+          28,
+          10
+        ],
+        [
+          21,
+          12
+        ]
+      ],
+      "speed": 0.7,
+      "wait": 3000,
+      "pages": [
+        {
+          "dialogue": "life.walker.festival"
+        }
+      ]
+    }
+  ],
   "randomEncounters": {
     "rate": 0.08,
     "minSteps": 8,
