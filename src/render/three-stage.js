@@ -2721,13 +2721,29 @@ export function createThreeStage(canvasEl, assets) {
   const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
 
   let gust = null, gustRoot = null; const gustV = new THREE.Vector3();
-  function updateGust(/** @type {number} */ now) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
-    if (gustRoot !== root) { gustRoot = root; gust = root && map && !interior ? { t0: now + 3 + Math.random() * 6 } : null; }
+  // 風にのる葉（2026-12-07 自動改善）：風のひと吹きといっしょに、葉が数枚、くるくる回りながら東へ飛んでいく（風そのものを目に見せる）。主人公のいる列のまわりだけ
+  const GUST_LEAVES = 7;
+  function updateGust(/** @type {number} */ now, show = true) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
+    if (gustRoot !== root) {
+      gustRoot = root; gust = null;
+      if (root && map && !interior) {
+        const g = new THREE.Group(), list = [], cols = DAY ? [0x9bb36a, 0xc9b25a, 0xb98a4a] : [0x6e7c58, 0x7c7248, 0x6c5a40];
+        for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
+        g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list };
+      }
+    }
     if (!gust) { GUST.value.y = 0; return; }
     const dur = (map.width + 20) / GUST_SPEED, t = now - gust.t0;
-    if (t > dur) { gust.t0 = now + GUST_GAP[0] + Math.random() * GUST_GAP[1]; GUST.value.y = 0; return; }
-    if (t < 0) { GUST.value.y = 0; return; }
-    root.localToWorld(gustV.set(-10 + GUST_SPEED * t, 0, 0)); GUST.value.set(gustV.x, Math.min(1, t, dur - t));
+    if (t > dur) { gust.t0 = now + GUST_GAP[0] + Math.random() * GUST_GAP[1]; GUST.value.y = 0; gust.g.visible = false; return; }
+    if (t < 0) { GUST.value.y = 0; gust.g.visible = false; return; }
+    const gx = -10 + GUST_SPEED * t, st = Math.min(1, t, dur - t);
+    root.localToWorld(gustV.set(gx, 0, 0)); GUST.value.set(gustV.x, st);
+    gust.g.visible = show;
+    for (const l of gust.list) { // 波より少しうしろを、波と同じ速さで。上下にうねり、くるくる回る
+      const x = gx + l.off + Math.sin(t * 1.7 + l.ph) * 0.4, z = critLook.z + l.dz, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))), cz = Math.max(0, Math.min(map.height - 1, Math.floor(z)));
+      l.sp.position.set(x, heightOf(map, cx, cz) * HU + l.h + Math.sin(t * 2.3 + l.ph) * 0.35, z); l.sp.material.rotation = t * l.sp2 + l.ph;
+      l.sp.material.opacity = st * Math.min(1, Math.max(0, (x + 1) / 2), Math.max(0, (map.width + 1 - x) / 2)); // 地図のはしの外では見せない
+    }
   }
   // 流れ星（2026-12-06 自動改善）：夜の草原の空を、ときどき（20〜40秒に1回）細い光の筋がすっと流れて消える。
   // 星の物語（シュテルネンリング）らしい夜の一瞬。またたく星と同じ奥の夜空の帯に出すので、家や木のうしろに隠れる。
@@ -3250,7 +3266,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateShooting(now, !intro); updateGust(now); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
@@ -3629,7 +3645,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateBirds(now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
