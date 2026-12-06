@@ -2643,6 +2643,58 @@ export function createThreeStage(canvasEl, assets) {
       b.sp.material.opacity = 0.85 * on;
     }
   }
+  // 町の鳩（2026-12-07 自動改善）：町（ノルン）の、ひらけた石だたみに鳩が6羽いて、地面をつつきながらちょこちょこ向きを変える。
+  // 主人公たちが近づくと、いっせいに羽ばたいて空へ逃げ、しばらくして人がはなれると、また降りてくる（町の広場でよくある、さわれる生きもの）
+  let pigeons = null, pigeonsRoot = null;
+  const pigeonTex = texOf(canvas(32, 24, (g) => { // すわった鳩（右向き）：灰色の体、少し濃い羽、首の緑の光、小さなくちばし
+    g.fillStyle = '#9aa0a8'; g.beginPath(); g.ellipse(14, 15, 10, 6.5, -0.15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7c828c'; g.beginPath(); g.ellipse(12, 14, 7, 4, -0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#a8aeb6'; g.beginPath(); g.arc(23, 9, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#6f9a86'; g.beginPath(); g.ellipse(21, 13, 3, 2, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#d8a070'; g.beginPath(); g.moveTo(26.5, 8.5); g.lineTo(30, 10); g.lineTo(26.5, 11); g.fill();
+    g.fillStyle = '#20242a'; g.fillRect(23.5, 7.5, 1.5, 1.5);
+    g.fillStyle = '#c88a78'; g.fillRect(12, 20.5, 1.5, 3); g.fillRect(16, 20.5, 1.5, 3); // 足
+    g.fillStyle = '#6a7078'; g.beginPath(); g.moveTo(4, 14); g.lineTo(0, 12); g.lineTo(1, 17); g.fill(); // しっぽ
+  }));
+  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_BACK = 5, PIGEON_NIGHT = 0x6a7088; // 夜の鳩の色（明かりを受けないスプライトなので、夜の町になじむよう暗く青く）
+  function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (pigeonsRoot !== root) {
+      pigeonsRoot = root; pigeons = null;
+      if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && map.collision) { // 昼も夜も（いまの遊びは夜だけなので。夜は暗い色で、あまりつつかない）
+        let sd = [...map.id].reduce((a, c) => (a * 53 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const open = (/** @type {number} */ x, /** @type {number} */ y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = map.collision[y + j]?.[x + i]; if (c === undefined || map.legend?.[c] !== 'floor') return false; } return true; };
+        let cx = -1, cy = -1; for (let n = 0; n < 200 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (open(x, y)) { cx = x; cy = y; } }
+        if (cx >= 0) {
+          const g = new THREE.Group(), list = [];
+          for (let i = 0; i < PIGEON_N; i++) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pigeonTex, color: DAY ? 0xffffff : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+            sp.center.set(0.5, 0); g.add(sp);
+            const x = cx + 0.5 + (rnd() - 0.5) * 2.4, y = cy + 0.5 + (rnd() - 0.5) * 2.4;
+            list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0 });
+          }
+          root.add(g); pigeons = { g, list, cx: cx + 0.5, cy: cy + 0.5, t0: -99, away: false };
+        }
+      }
+    }
+    if (!pigeons) return;
+    const P = pigeons; P.g.visible = show;
+    let near = 99; for (const q of Object.values(place)) near = Math.min(near, Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy));
+    if (!P.away && near < PIGEON_SCARE) { // 飛びたつ：近づいた人と反対へ、少しずつばらばらに
+      P.away = true; P.t0 = now; let ax = 0, ay = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) { ax += P.cx - (q.x + 0.5); ay += P.cy - (q.y + 0.5); } }
+      const al = Math.hypot(ax, ay) || 1; for (const b of P.list) { const a = Math.atan2(ay / al, ax / al) + (Math.random() - 0.5) * 1.2; b.vx = Math.cos(a) * (2.2 + Math.random()); b.vy = Math.sin(a) * (2.2 + Math.random()); b.sp.material.map = birdTex; b.sp.material.color.setHex(DAY ? 0x6a6e76 : 0x3c4050); b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
+    }
+    if (P.away && now - P.t0 > 12 && near > PIGEON_BACK) { P.away = false; P.t0 = now; for (const b of P.list) { b.sp.material.map = pigeonTex; b.sp.material.color.setHex(DAY ? 0xffffff : PIGEON_NIGHT); b.sp.center.set(0.5, 0); } } // 人がはなれたら、もとの所へもどる
+    for (const b of P.list) {
+      if (P.away) { // 羽ばたいて、上へ・遠くへ。2.5 秒ほどで見えなくなる
+        const t = Math.max(0, now - P.t0 - b.t1), f = Math.max(0, 1 - t / 2.5);
+        b.sp.position.set(b.x + b.vx * t, b.h + 0.3 + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.scale.set(0.42 * (b.vx < 0 ? -1 : 1), 0.21 * (0.45 + 0.55 * Math.abs(Math.sin(now * 16 + b.ph))), 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
+      } else { // 地面：ときどき向きを変え、ちょこちょこつつく。降りてきたばかりは、ふわっと出る
+        if (now > b.flip) { b.face = -b.face; b.flip = now + 1.5 + Math.random() * 4; }
+        const peck = Math.max(0, Math.sin(now * (DAY ? 3.2 : 1.1) + b.ph)) ** 6;
+        b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + 0.02, b.y); b.sp.scale.set(0.36 * b.face, 0.27 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
+      }
+    }
+  }
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -3263,7 +3315,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro);
-      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now);
+      updateDust(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updatePigeons(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -3647,7 +3699,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updatePigeons({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         renderer.clear(); renderer.render(scene, camera);
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
