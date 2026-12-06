@@ -2562,7 +2562,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
   }));
-  const CRIT_KICK = 1.1; // ほたる・ちょうちょが人から逃げる近さ（マス）
+  const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
@@ -2588,7 +2588,8 @@ export function createThreeStage(canvasEl, assets) {
       // 人が通ると、草から飛びたつ（2026-12-07 自動改善）：そばを人が通ると、その人と反対へふわっと逃げて上がり、ほたるはぱっと明るく光る。8 秒ほどでもとの飛び方にもどる
       const u = now - c.kt, kick = u < 0 ? 0 : (1 - Math.exp(-3 * u)) * Math.exp(-0.3 * u);
       if (u > 4) for (const q of Object.values(place)) { const ax = x0 - (q.x + 0.5), ay = y0 - (q.y + 0.5), d = Math.hypot(ax, ay); if (d < CRIT_KICK) { c.kt = now; c.kx = ax / (d || 1); c.ky = ay / (d || 1); break; } }
-      const x = x0 + c.kx * 1.5 * kick, y = y0 + c.ky * 0.8 * kick, lift = 0.9 * kick, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
+      const gw = gustAt(root.localToWorld(gustW.set(x0, 0, y0)).x); // 風のひと吹きが来ると、東へ流され、少し浮く（2026-12-07 自動改善）
+      const x = x0 + c.kx * 1.5 * kick + GUST_DRIFT * gw, y = y0 + c.ky * 0.8 * kick, lift = 0.9 * kick + 0.25 * gw, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
       if (critters.day) { c.sp.material.opacity = near; c.sp.position.set(x, c.h + 0.55 + lift + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
@@ -2765,7 +2766,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
-  /** @type {{sp:any, root:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
+  /** @type {{sp:any, root:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3();
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
@@ -2819,7 +2820,8 @@ export function createThreeStage(canvasEl, assets) {
     }
     for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
       const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
-      smokeAt.copy(q.p0).add(new THREE.Vector3(u * 1.1 + sw, u * 2.4, 0));
+      if (q.wx === undefined) q.wx = q.sp.parent.localToWorld(q.p0.clone()).x;
+      smokeAt.copy(q.p0).add(new THREE.Vector3(u * 1.1 + sw + SMOKE_GUST * u * gustAt(q.wx), u * 2.4 * (1 - 0.3 * gustAt(q.wx)), 0)); // 風のひと吹きが来ると、けむりは東へ大きくなびく（上ほど流れる）
       // 透ける物の塗る順：家の板より手前として塗らせる（水のきらめきと同じ。カメラへ向けて少し出す）
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(smokeAt), k = Math.min(0.8, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(smokeAt).lerp(glintCam, k);
@@ -2844,6 +2846,8 @@ export function createThreeStage(canvasEl, assets) {
   let gust = null, gustRoot = null; const gustV = new THREE.Vector3();
   // 風にのる葉（2026-12-07 自動改善）：風のひと吹きといっしょに、葉が数枚、くるくる回りながら東へ飛んでいく（風そのものを目に見せる）。主人公のいる列のまわりだけ
   const GUST_LEAVES = 7;
+  const gustAt = (/** @type {number} */ wx) => { const q = (wx - GUST.value.x) / 3.5; return GUST.value.y * Math.exp(-q * q); }; // 世界の横の位置での、風のひと吹きの強さ（0〜1）
+  const gustW = new THREE.Vector3();
   function updateGust(/** @type {number} */ now, show = true) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
     if (gustRoot !== root) {
       gustRoot = root; gust = null;
