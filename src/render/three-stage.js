@@ -2317,6 +2317,10 @@ export function createThreeStage(canvasEl, assets) {
         // 板（hinge）の子にする：手前の列の家は倒して隠すので、けむりもいっしょに隠れる。家が透けたら、けむりも薄く
         const [cx, top] = TOWN_CHIMNEY[townC.file], p0 = new THREE.Vector3((cx - 0.5) * b.w, (1 - top) * b.h + 0.05, 0.02);
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xd2d6e2, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); smokes.push({ sp, root, p0: p0.clone(), ph: (i + (it.x * 0.37) % 1) / SMOKE_N, fadeM: mesh.material, town: true }); }
+        if (!DAY) for (let i = 0; i < EMBER_N; i++) { // 夜の煙突の火の粉（2026-12-07 自動改善）：ときどき、オレンジの小さな火の粉がふっと上がって消える（暖炉に火が入っているしるし）
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 2 ? 0xffb060 : 0xff8a3a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp);
+          embers.push({ sp, root, p0: p0.clone(), per: EMBER_PER + ((Math.abs(it.x * 13 + it.y * 5) + i * 3) % 5), ph: (Math.abs(it.x * 0.71 + it.y * 0.29) + i * 0.5) % 7, fadeM: mesh.material });
+        }
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, 18, 9, b.h * 0.45, 0.8);
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
@@ -2828,7 +2832,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
-  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; // 町の夜空のまたたく星
+  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{sp:any, root:any, p0:any, ph:number}[]} */ let steams = [];
@@ -2862,6 +2866,16 @@ export function createThreeStage(canvasEl, assets) {
     if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
     if (winShades.length && winShades[0].root !== root) winShades = winShades.filter((q) => q.root === root);
     if (townStars.length && townStars[0].root !== root) townStars = townStars.filter((q) => q.root === root);
+    if (embers.length && embers[0].root !== root) embers = embers.filter((q) => q.root === root);
+    for (const q of embers) { // 周期（4〜8 秒）のうち 1.8 秒だけ、煙突の口からジグザグに 1.3 上がって消える。風のひと吹きでは東へ流れる
+      const t = (now + q.ph) % q.per, u = t / EMBER_LIFE, on = u < 1, n = Math.floor((now + q.ph) / q.per);
+      q.sp.visible = show && on; if (!on) { q.sp.material.opacity = 0; continue; }
+      if (q.wx === undefined) q.wx = q.sp.parent.localToWorld(q.p0.clone()).x;
+      const r = Math.sin(n * 47.3 + q.ph * 11) * 0.15; smokeAt.copy(q.p0).add(new THREE.Vector3(r + Math.sin(u * 9 + n) * 0.1 * u + 0.3 * u + SMOKE_GUST * u * gustAt(q.wx), u * 1.3, 0));
+      q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(smokeAt), k = Math.min(0.8, d * 0.5) / Math.max(d, 1e-3);
+      q.sp.position.copy(smokeAt).lerp(glintCam, k); q.sp.scale.setScalar(EMBER_SIZE * (1 - 0.5 * u) * (1 - k));
+      q.sp.material.opacity = EMBER_GAIN * Math.min(1, u / 0.08) * (1 - u) * (0.7 + 0.3 * Math.sin(now * 23 + q.ph * 5)) * (q.fadeM ? q.fadeM.opacity : 1); // ちらちら。星の絵はふちがほとんど透明で、1 までだと夜空で見えなかった。足し算の光なので 1 をこえて濃くする
+    }
     for (const q of townStars) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * q.sp2 + q.ph), 3); q.sp.visible = show; q.sp.material.opacity = (0.15 + 0.85 * tw) * (q.fadeM ? q.fadeM.opacity : 1); q.sp.scale.setScalar(q.base * (0.7 + 0.5 * tw)); } // 草原の星と同じまたたき
     for (const q of winShades) { // ときどき（14〜32 秒に1回）、窓の端から端へ。行きと帰りで向きを変える。窓の端ではうすく
       const t = (now + q.ph) % q.per, n = Math.floor((now + q.ph) / q.per), u = t / SHADE_PASS, on = u < 1;
