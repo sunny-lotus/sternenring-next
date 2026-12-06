@@ -1024,13 +1024,14 @@ function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
 }
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
+const HANG_GUST = 1.5; // 風のひと吹きのとき、吊った物がふだんのゆれの何倍はためくか
 function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝ひもの両はしを止める（洗濯ひも・旗）、0＝はしも自由（上の棒から下がる垂れ幕。2026-12-06）
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHangA = { value: amp }; sh.uniforms.uHangP = { value: ph }; sh.uniforms.uHangW = { value: w }; sh.uniforms.uHangH = { value: h }; sh.uniforms.uHangD = { value: dep }; sh.uniforms.uHangE = { value: pin };
-    sh.vertexShader = 'uniform float uSwayT;\nuniform float uHangA;\nuniform float uHangP;\nuniform float uHangW;\nuniform float uHangH;\nuniform float uHangD;\nuniform float uHangE;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n  { float xn = position.x / (uHangW * 0.5); float ex = mix(1.0, clamp(1.0 - xn * xn, 0.0, 1.0), uHangE); float dy = clamp((uHangH * 0.5 - position.y) / (uHangH * uHangD), 0.0, 1.0); float k = ex * dy;\n    transformed.x += uHangA * k * (sin(uSwayT * 1.3 + uHangP + position.x * 0.7) + 0.3 * sin(uSwayT * 3.1 + uHangP * 1.3));\n    transformed.z += uHangA * 0.8 * k * sin(uSwayT * 2.0 + uHangP + position.x * 1.4); }');
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHangA = { value: amp }; sh.uniforms.uHangP = { value: ph }; sh.uniforms.uHangW = { value: w }; sh.uniforms.uHangH = { value: h }; sh.uniforms.uHangD = { value: dep }; sh.uniforms.uHangE = { value: pin }; sh.uniforms.uGust = GUST; // 風のひと吹きが通ると、速く大きくはためく（2026-12-07）
+    sh.vertexShader = 'uniform float uSwayT;\nuniform float uHangA;\nuniform float uHangP;\nuniform float uHangW;\nuniform float uHangH;\nuniform float uHangD;\nuniform float uHangE;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  { float xn = position.x / (uHangW * 0.5); float ex = mix(1.0, clamp(1.0 - xn * xn, 0.0, 1.0), uHangE); float dy = clamp((uHangH * 0.5 - position.y) / (uHangH * uHangD), 0.0, 1.0); float k = ex * dy;\n    transformed.x += uHangA * k * (sin(uSwayT * 1.3 + uHangP + position.x * 0.7) + 0.3 * sin(uSwayT * 3.1 + uHangP * 1.3));\n    transformed.z += uHangA * 0.8 * k * sin(uSwayT * 2.0 + uHangP + position.x * 1.4);\n    vec4 gw = modelMatrix * vec4(position, 1.0); float gq = (gw.x - uGust.x) / 3.5; float gg = uHangA * k * uGust.y * exp(-gq * gq) * ' + HANG_GUST.toFixed(1) + ';\n    transformed.x += gg * (1.0 + sin(uSwayT * 7.0 + uHangP + position.x * 2.0)); transformed.z += gg * 0.8 * sin(uSwayT * 9.0 + uHangP + position.x * 3.0); }');
   };
   m.customProgramCacheKey = () => (key ? key() : '') + '-hang';
   return m;
