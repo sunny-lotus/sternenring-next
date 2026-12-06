@@ -2185,7 +2185,9 @@ export function createThreeStage(canvasEl, assets) {
         glow.position.copy(e.L.position).add(new THREE.Vector3(0, 0, -0.35)); glow.scale.set(1.1, 1.1, 1); parent.add(glow); // ガラスの中の明るさ
         const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffb060, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
         ring.rotation.x = -Math.PI / 2; ring.position.copy(hinge.position).add(new THREE.Vector3(0, 0.03, 0.6)); parent.add(ring); // 足もとに広がる光の輪
-        e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0 };
+        // 灯りに寄る小さな蛾（2026-12-06 自動改善）：夜、灯った街灯のまわりを、うすい色の蛾が2〜3匹、くるくる回って飛ぶ（夜の町でよく見る小さな動き）。昼は出さない
+        const moths = DAY ? [] : Array.from({ length: 2 + (Math.round(b.x * 7 + b.z * 3) & 1) }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.22, 0.22, 1); parent.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.45 + i * 0.15, sp2: 2.2 + i * 0.7 }; });
+        e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0, moths };
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, 18, 9, b.h * 0.45, 0.8);
     }
@@ -2415,6 +2417,10 @@ export function createThreeStage(canvasEl, assets) {
   // 外の野の小さな生きもの（2026-12-06 自動改善）：夜はほたる、昼はちょうちょが、草原・森・王道をふわふわ飛ぶ。
   // 町の外が「通り抜けるだけの場所」に見えないように（RPG の野外の環境演出でよく使う、動く小さな命）。マップと昼夜ごとに作り直す。
   let critters = null, critterRoot = null; const critLook = { x: 0, z: 0 };
+  const mothTex = texOf(canvas(32, 32, (g) => { // 蛾：まるい前羽と小さな後羽、細い胴。色はスプライトの color で
+    g.fillStyle = 'rgba(255,255,255,0.95)'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(16 + sx * 7, 13, 7, 5, sx * 0.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16 + sx * 5, 20, 4.5, 3.5, sx * -0.4, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(90,72,56,0.9)'; g.fillRect(15, 9, 2, 14);
+  }));
   const butterflyTex = texOf(canvas(64, 64, (g, w, h) => {
     // 羽は外へ向かって少し濃くし、ふちと羽すじを入れて、ぺたっとした丸に見えないように（2026-12-06：カメラの近くで大きく写ると、ただの丸だった）
     for (const sx of [-1, 1]) {
@@ -3094,6 +3100,11 @@ export function createThreeStage(canvasEl, assets) {
           const day = DAY && !interior ? 0.25 : 1;
           lp.glow.material.opacity = 0.85 * ig * day;
           const rs = 1.2 + 2.6 * ez(cl(t / 0.9)); lp.ring.scale.set(rs, rs, 1); lp.ring.material.opacity = 0.32 * ig * day;
+          for (const m of lp.moths) { // 蛾：灯りのまわりを、ゆれながら輪をかいて飛ぶ。羽ばたき（横の幅を速く変える）
+            const a = now * m.sp2 + m.ph, gp = lp.glow.position;
+            m.sp.position.set(gp.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06, gp.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, gp.z + Math.sin(a) * m.r * 0.6);
+            m.sp.scale.x = 0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))); m.sp.material.opacity = 0.9 * cl((t - 0.6) / 0.8);
+          }
         }
         l.L.intensity = l.base * on * flick * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
         if (l.glow) l.glow.material.opacity = 0.9 * on * (1 + Math.sin(now * 7 + l.ph) * 0.05);
