@@ -17,12 +17,12 @@
   },
   "collision": [
     "################",
-    "###..######....#",
+    "###..#########.#",
     "#..............#",
     "#..............#",
-    "#........##....#",
-    "#..............#",
-    "#..............#",
+    "###......##....#",
+    "#.............##",
+    "###.........##.#",
     "#..............#",
     "#..............#",
     "#..............#",
@@ -273,6 +273,46 @@
           ],
           512,
           330
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -283,7 +323,11 @@
       "shared_workbench": "district/shared_workbench.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_sacks": "district/shared_sacks.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -363,6 +407,62 @@
             "w": 2,
             "h": 1,
             "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-shared_household_shelf",
+            "x": 11,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 13,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 1,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-shared_wash_tub",
+            "x": 12,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 14,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9
+          },
+          {
+            "asset": "placeholder:rug",
+            "x": 5,
+            "y": 5,
+            "w": 5,
+            "h": 3,
+            "standH": 0.05
           }
         ]
       },

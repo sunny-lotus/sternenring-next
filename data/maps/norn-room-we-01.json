@@ -17,12 +17,12 @@
   },
   "collision": [
     "################",
-    "#########......#",
+    "#########.####.#",
     "#..............#",
     "#..............#",
-    "#........##....#",
+    "####.....##....#",
     "#..............#",
-    "#..............#",
+    "##..........##.#",
     "#..............#",
     "#..............#",
     "#..............#",
@@ -258,6 +258,36 @@
           ],
           512,
           330
+        ],
+        "shared_crates": [
+          [
+            0,
+            0,
+            511,
+            279
+          ],
+          512,
+          280
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -268,7 +298,10 @@
       "shared_workbench": "district/shared_workbench.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_crates": "district/shared_crates.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_sacks": "district/shared_sacks.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -342,6 +375,62 @@
             "w": 2,
             "h": 1,
             "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 10,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 12,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 3,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 1,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 12,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:rug",
+            "x": 5,
+            "y": 5,
+            "w": 5,
+            "h": 3,
+            "standH": 0.05
           }
         ]
       },

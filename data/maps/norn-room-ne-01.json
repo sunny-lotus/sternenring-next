@@ -17,11 +17,11 @@
   },
   "collision": [
     "############",
-    "#########..#",
+    "#########.##",
     "#..........#",
+    "####.....###",
     "#..........#",
-    "#..........#",
-    "#..........#",
+    "##.........#",
     "#..........#",
     "#..........#",
     "######D#####"
@@ -227,6 +227,16 @@
           ],
           512,
           433
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
         ]
       },
       "shared_crates": "district/shared_crates.webp",
@@ -236,7 +246,8 @@
       "ledger_desk": "district/ledger_desk.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "rope_bundle": "district/rope_bundle.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -302,6 +313,46 @@
             "w": 2,
             "h": 1,
             "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 10,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 9,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 3,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },
