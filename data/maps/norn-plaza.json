@@ -43,12 +43,12 @@
     "#......................................................#",
     "########.......#################.......................#",
     "########.......#################........##########.....#",
-    "########.......#################........##########.....#",
+    "########.......#################........##########.#...#",
     "####D###.......##D########D#####........####D#####.....#",
     "#......................................................#",
     "#......................................................#",
     "#......................................................#",
-    "########.......###################......##########.....#",
+    "########.......###################......##########....##",
     "########.......###################......##########.....#",
     "####D###.......##D##########D#####......####D#####.....#",
     "#..................##...................##.............#",
@@ -883,7 +883,9 @@
         "flower-garland": "flower_garland.webp",
         "flag-string": "festival_flag_string.webp",
         "lantern-iron": "lantern_iron_hanging.webp",
-        "lantern-iron-wall": "lantern_iron_wall.webp"
+        "lantern-iron-wall": "lantern_iron_wall.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp"
       }
     },
     "floor": "cobble",
@@ -917,6 +919,97 @@
         "y": 0,
         "w": 3,
         "h": 1
+      },
+      {
+        "x": 24,
+        "y": 6,
+        "w": 12,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 40,
+        "y": 6,
+        "w": 9,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 24,
+        "y": 18,
+        "w": 12,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 40,
+        "y": 18,
+        "w": 12,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 3,
+        "y": 24,
+        "w": 7,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 15,
+        "y": 24,
+        "w": 21,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 40,
+        "y": 24,
+        "w": 13,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 4,
+        "y": 30,
+        "w": 6,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 15,
+        "y": 30,
+        "w": 21,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 40,
+        "y": 30,
+        "w": 9,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 4,
+        "y": 36,
+        "w": 6,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 15,
+        "y": 36,
+        "w": 21,
+        "h": 2,
+        "alley": 1
+      },
+      {
+        "x": 40,
+        "y": 36,
+        "w": 9,
+        "h": 2,
+        "alley": 1
       }
     ],
     "orbs": {
@@ -1634,6 +1727,232 @@
             "prop": true,
             "solid": false,
             "wallLamp": true
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 51,
+            "y": 30,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 52,
+            "y": 27,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 51,
+            "y": 28,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "note": "家の前の小道と花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 45,
+            "y": 38,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 26,
+            "y": 38,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 30,
+            "y": 32,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 20,
+            "y": 32,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 6,
+            "y": 38,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 4,
+            "y": 32,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 52,
+            "y": 37,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 54,
+            "y": 33,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "note": "家の前の小道と花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 50,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 33,
+            "y": 20,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 45,
+            "y": 20,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 24,
+            "y": 20,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 5,
+            "y": 19,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 47,
+            "y": 26,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 52,
+            "y": 2,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 28,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "家の前の小道と花（2026-12-08 自動改善）",
+            "solid": false
           }
         ]
       },
