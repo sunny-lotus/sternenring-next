@@ -1270,8 +1270,10 @@ const FURN_GLASS = {
   'furn-shared_bottles': [[0.04, 0.45], [0.15, 0.6], [0.275, 0.45], [0.39, 0.65], [0.53, 0.45], [0.65, 0.6], [0.79, 0.6]],
 };
 // 人がそばを通るとゆれる服（k＝ゆれる所の重み、lamp＝腕木から下がるランタンの重み。fx・fy は絵の左上からの割合）
-/** @type {Record<string, {k:string, lamp?:string}>} */
+/** @type {Record<string, {k:string, lamp?:string, fine?:boolean, r?:number, amp?:number}>} */
 const RAIL_SWAY = {
+  // 粉をこねる台の布巾（2026-12-07 自動改善）：台のはし（上から 0.12）から下がり、すそは 0.43 まで。台・脚・粉袋は動かさない
+  'furn-kneading_table': { k: 'clamp((fy - 0.12) / 0.3, 0.0, 1.0) * (1.0 - smoothstep(0.43, 0.46, fy)) * (1.0 - smoothstep(0.145, 0.185, fx))', fine: true, r: 3, amp: 0.07 },
   'furn-clothes_rail': { k: 'clamp((fy - 0.13) / 0.69, 0.0, 1.0) * (1.0 - smoothstep(0.82, 0.85, fy)) * smoothstep(0.1, 0.14, fx) * (1.0 - smoothstep(0.86, 0.9, fx))' },
   // 旅の道具かけ（2026-12-07 自動改善）：外套2枚とランタンだけ。下のかばん・柱・台は動かさない
   'furn-shared_travel_gear': { k: 'clamp((fy - 0.2) / 0.43, 0.0, 1.0) * (1.0 - smoothstep(0.64, 0.68, fy)) * smoothstep(0.1, 0.16, fx) * (1.0 - smoothstep(0.68, 0.74, fx))', lamp: 'clamp((fy - 0.05) / 0.18, 0.0, 1.0) * (1.0 - step(0.26, fy)) * smoothstep(0.84, 0.88, fx) * 0.7' },
@@ -2113,12 +2115,12 @@ export function createThreeStage(canvasEl, assets) {
       if (rail) { // 洋服かけ（2026-12-06 自動改善）：だれかがそばを通ると、かけた服のすそが、さわったように左右にゆれて、だんだん止まる。棒・柱・台は動かさない
         // 絵（clothes_rail.webp）：服はハンガー（上から 0.13）から下がり、すそは 0.82 まで。柱は左右のはし 0.11、下の横木は 0.85 から
         const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height;
-        cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, rail.lamp ? 40 : 12, rail.lamp ? 40 : 20);
+        cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, rail.fine ? 60 : rail.lamp ? 40 : 12, rail.lamp || rail.fine ? 40 : 20);
         mat.onBeforeCompile = (sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uClA = uA; sh.uniforms.uClW = { value: pw }; sh.uniforms.uClH = { value: ph };
           sh.vertexShader = 'uniform float uSwayT;\nuniform float uClA;\nuniform float uClW;\nuniform float uClH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
             `#include <begin_vertex>\n  { float fx = position.x / uClW + 0.5; float fy = (uClH * 0.5 - position.y) / uClH; float k = ${rail.k};\n    transformed.x += uClA * k * sin(uSwayT * 3.4 + fx * 4.0);${rail.lamp ? ` transformed.x += uClA * ${rail.lamp} * sin(uSwayT * 2.6);` : ''} }`); };
         mat.customProgramCacheKey = () => '-clothes-' + name;
-        clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
+        clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, ...(rail.r ? { r: rail.r, amp: rail.amp } : {}) });
       }
       if (cp && name === 'furn-shared_scale' && !it.hangY) { // 天びん（2026-12-07 自動改善）：だれかがそばを通ると、下がっていた左の皿がすうっと上がり、右が下がる。何度かゆれて、もとのかたむきにもどる
         // 絵（shared_scale.webp 459×512）：柱は横 0.5、腕は左右 0.33 まで、左の皿は下から 0.38（すぐ下に分銅があるので、左はもとの位置より下げない）。分銅・柱・台は動かさない
@@ -3489,23 +3491,24 @@ export function createThreeStage(canvasEl, assets) {
       q.piv.rotation.z = a * q.ax; q.piv.rotation.x = a * (1 - q.ax) * 0.8;
     }
   }
-  function updateRockers(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
+  function updateRockers(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
+    // 下の3つは、歩いている人にだけ動く（2026-12-07：せまい部屋では仲間が最初からそばに立っていて、通っても「来た」にならず動かなかった）
     if (rockers.length && rockers[0].root !== root) rockers = rockers.filter((q) => q.root === root);
     for (const r of rockers) {
-      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
-      if (near && !r.near) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
+      let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
+      if (near && !r.near && now - r.t0 > 3) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
       const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
     }
     if (rollers.length && rollers[0].root !== root) rollers = rollers.filter((q) => q.root === root);
     for (const r of rollers) { // 木馬：人がそばへ来たときに一度ころがり、5秒ほどで止まる
-      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.8) { near = true; break; } }
+      let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.8) { near = true; break; } }
       if (near && !r.near && now - r.t0 > 3) r.t0 = now; r.near = near;
       const t = now - r.t0, a = Math.exp(-0.7 * t); r.m.position.x = r.x0 + 0.09 * a * (1 - Math.cos(t * 2.8)); r.m.rotation.z = -0.07 * a * Math.sin(t * 2.8);
     }
     if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
     for (const c of clothes) { // 洋服かけ・壁に下がった物：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
-      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; break; } }
-      if (near && !c.near && !(c.tip && now - c.t0 < 5)) c.t0 = now; c.near = near;
+      let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; break; } }
+      if (near && !c.near && now - c.t0 > (c.tip ? 5 : 2)) c.t0 = now; c.near = near;
       if (c.tip) { const u = now - c.t0; c.uA.value = (c.amp ?? 0) * Math.exp(-0.5 * u) * (1 - Math.cos(2.4 * u)) * 0.95; continue; } // 天びん：もとの位置から片がわだけへ、なめらかに
       c.uA.value = (c.idle ?? 0) + (c.amp ?? CLOTH_SWING) * Math.exp(-0.8 * (now - c.t0));
     }
