@@ -1079,12 +1079,16 @@ const FURN_HANG = {
   'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
 };
-// 棚・机・台のガラスのビン（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
+// 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
+/** @type {Record<string, number[][]>} */
+const FURN_STEAM = { 'furn-shared_table_chairs': [[0.5, 0.1]], tableHome: [[0.5, 0.1]], 'furn-shared_pottery': [[0.4, 0.05]], 'furn-tea_table': [[0.41, 0.05], [0.385, 0.14], [0.62, 0.14]] };
+// 棚・机・台のガラスのビンと、たらいの水（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
 /** @type {Record<string, number[][]>} */
 const FURN_GLASS = {
   'furn-witch_potion_shelf': [[0.185, 0.165], [0.29, 0.185], [0.41, 0.16], [0.63, 0.175], [0.18, 0.31], [0.38, 0.32], [0.6, 0.3], [0.83, 0.335], [0.43, 0.47], [0.55, 0.475], [0.64, 0.485], [0.17, 0.6], [0.37, 0.61], [0.57, 0.61], [0.78, 0.63]],
   'furn-herb_bottle_shelf': [[0.56, 0.215], [0.73, 0.25], [0.33, 0.505], [0.72, 0.485], [0.42, 0.735]],
   'furn-witch_jars_table': [[0.14, 0.12], [0.29, 0.08], [0.76, 0.09], [0.85, 0.17]],
+  'furn-shared_wash_tub': [[0.17, 0.25], [0.28, 0.22], [0.39, 0.25], [0.5, 0.23]], washTub: [[0.17, 0.25], [0.28, 0.22], [0.39, 0.25], [0.5, 0.23]],
   'furn-shared_bottles': [[0.04, 0.45], [0.15, 0.6], [0.275, 0.45], [0.39, 0.65], [0.53, 0.45], [0.65, 0.6], [0.79, 0.6]],
 };
 // 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
@@ -1867,6 +1871,13 @@ export function createThreeStage(canvasEl, assets) {
     const M = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.92, ...extra });
     const g = new THREE.Group();
     const box = (mats, bw, bh, bd, y, z = -d / 2) => { const m = new THREE.Mesh(roundBox(bw, bh, bd), mats); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const artFx = (/** @type {any} */ cp, /** @type {string} */ key, /** @type {number} */ sh, /** @type {number} */ y0 = 0, z0 = -d / 2, x0 = 0) => { // 立てた絵の上の、湯気ときらめき
+      const pw = cp.geometry.parameters.width, at = (/** @type {number[]} */ [x, y]) => [(x - 0.5) * pw + x0, (1 - y) * sh + y0, z0 + 0.03];
+      const mk = (/** @type {any} */ o) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, depthWrite: false, transparent: true, opacity: 0, ...o })); sp.renderOrder = 1; g.add(sp); return sp; };
+      FURN_STEAM[key]?.forEach((q, n) => { const p0 = new THREE.Vector3(...at(q)); for (let i = 0; i < 3; i++) steams.push({ sp: mk({ map: dustTex, color: CUP_STEAM_COLOR }), root, p0, ph: i / 3 + n * 0.37 + b.x * 0.13, s: CUP_STEAM }); });
+      // ガラスのビン・たらいの水：ときどき、どこか1か所に小さな光が「きらっ」と走る
+      if (FURN_GLASS[key]) glasses.push({ sp: mk({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending }), root, at: FURN_GLASS[key].map(at), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
+    };
     const hangSway = (/** @type {any} */ cp) => { // 薬草の束・鍋とかご（2026-12-07 自動改善）：だれかがそばを通ると、1つずつ少しずれて左右にゆれ、だんだん止まる
       const hs = FURN_HANG[name]; if (!hs) return;
       const uA = { value: hs.idle }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height, f = (/** @type {number} */ v) => v.toFixed(4);
@@ -1879,7 +1890,7 @@ export function createThreeStage(canvasEl, assets) {
     };
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
-      const cp = cutPlane(name.slice(5), it.standH ?? 1);
+      const cp = cutPlane(name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
       if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
@@ -1911,24 +1922,19 @@ export function createThreeStage(canvasEl, assets) {
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
       }
       if (cp && it.hangY) hangSway(cp);
-      const glass = cp && !it.hangY ? FURN_GLASS[name] : null;
-      if (glass) { // ガラスのビン（2026-12-07 自動改善）：ときどき、どれか1つの肩に小さな光が「きらっ」と走る
-        const sh = it.standH ?? 1, pw = cp.geometry.parameters.width, z = -d / 2 + (it.nudgeZ || 0) + 0.03;
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; g.add(sp);
-        glasses.push({ sp, root, at: glass.map(([x, y]) => [(x - 0.5) * pw, (1 - y) * sh + (it.liftY || 0), z]), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
-      }
+      if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
       }
-      if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(0, (it.standH ?? 1) / 2 + (it.liftY || 0), -d / 2 + (it.nudgeZ || 0)); /* liftY：卓の上に置く小物（2026-11-30 返し忘れた灯り）。nudgeZ：同じマスの家具より手前へ */ cp.receiveShadow = true; g.add(cp); return g; }
+      if (cp) { if (it.hangY) cp.position.set(0, it.hangY, -d + 0.08); else cp.position.set(it.nudgeX || 0, (it.standH ?? 1) / 2 + (it.liftY || 0), -d / 2 + (it.nudgeZ || 0)); /* liftY：卓の上に置く小物（2026-11-30 返し忘れた灯り）。nudgeZ：同じマスの家具より手前へ */ cp.receiveShadow = true; g.add(cp); return g; }
     }
     if (map.stage?.look === 'home') {
       const HK = { bed: ['bedHome', 1.15], 'home-cupboard': ['cupboard', 2.4], 'home-herbs': ['herbs', 0.75], 'home-chest': ['chest', 0.6], 'home-washtub': ['washTub', 0.8], 'home-pot': ['pot', 1.6] }[name] ?? (it.region === 'table' ? ['tableHome', 1.3] : null);
       const cp = HK && cutPlane(HK[0], HK[1]);
       if (cp) {
         if (name === 'home-herbs') { hangSway(cp); cp.position.set(0, 2.55, -d + 0.08); } // 奥の壁に、目の高さより上に吊るす
-        else cp.position.set(0, HK[1] / 2, -d / 2);
+        else { cp.position.set(0, HK[1] / 2, -d / 2); artFx(cp, HK[0], HK[1]); }
         cp.receiveShadow = true; g.add(cp); return g;
       }
     }
@@ -2038,7 +2044,8 @@ export function createThreeStage(canvasEl, assets) {
         for (let k = 0; k < n; k++) {
           const x = (k / Math.max(1, n - 1) - 0.5) * (w - 0.7), z = -d / 2 + (k % 2 ? 0.25 : -0.25) * d;
           if (R() < 0.6) { const pot = R() < 0.5, mc = pot ? cutPlane('pottery', 0.22, { b: POT_CUPS[(R() * 2) | 0], W: 1024, H: 256 }) : cutPlane('mugs', 0.3, { b: MUGS[(R() * MUGS.length) | 0], W: 1024, H: 256 }); /* ジョッキと、v03 の陶器の杯を交ぜる */ if (mc) { mc.position.set(x, y0 + (pot ? 0.11 : 0.15), z); g.add(mc); }
-            if (mc && pot) { const top = new THREE.Vector3(x, y0 + 0.2, z + 0.02); for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 3 + x * 0.37, s: CUP_STEAM }); } } /* 陶器の杯からお茶の湯気（2026-12-07 自動改善）：小さく細く上がって消える */ else { const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), mugM); mug.position.set(x, y0 + 0.11, z); mug.castShadow = true; g.add(mug); } }
+            if (!mc) { const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), mugM); mug.position.set(x, y0 + 0.11, z); mug.castShadow = true; g.add(mug); }
+            else if (pot) { const top = new THREE.Vector3(x, y0 + 0.2, z + 0.02); for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 3 + x * 0.37, s: CUP_STEAM }); } } /* 陶器の杯からお茶の湯気（2026-12-07 自動改善）：小さく細く上がって消える */ }
           else { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.04, 12), plateM); pl.position.set(x, y0 + 0.02, z); g.add(pl); }
         }
       }
