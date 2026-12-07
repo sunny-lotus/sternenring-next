@@ -3469,6 +3469,33 @@ export function createThreeStage(canvasEl, assets) {
     g.lineCap = 'round'; for (const [c, lw, dy] of /** @type {[string, number, number][]} */ ([['#6a503a', 5, 0.6], ['#a88a68', 2.4, -0.6]])) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(X(3), 7 + dy); g.quadraticCurveTo(X(30), 4 + dy, X(60), 6 + dy); g.stroke(); }
     g.lineWidth = 2; g.beginPath(); g.moveTo(X(44), 6); g.lineTo(X(52), 1); g.stroke(); g.fillStyle = '#8a8a5a'; g.beginPath(); g.ellipse(X(54), 2, 3, 1.6, flip ? 0.4 : -0.4, 0, Math.PI * 2); g.fill();
   })));
+  // 見えている敵の息（2026-12-08 自動改善）：道に立つイノシシの魔獣などが、止まった絵のままだった。ゆっくり大きく息をして（足もとは動かない）、はくときに鼻から白い息を出す。
+  // 主人公たちが近づくと、息が速く、荒くなる（通せんぼの「気づいている」気配）。白い息は、鼻の場所がわかる絵（BEAST_NOSE：絵の横・下からの割合）だけ
+  const BEAST_NOSE = /** @type {Record<string, [number, number]>} */ ({ 'sr-norma.png': [0.95, 0.46] }), BEAST_NEAR = 5.5, BEAST_SLOW = 3.4, BEAST_FAST = 1.5, BEAST_AMP = 0.016;
+  function updateBeasts(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
+    for (const b of boards) {
+      if (!b.enc || !b.hinge.visible) continue;
+      let B = b.beast;
+      if (!B) {
+        const ims = SYM[b.it?.encounter || b.enc.split(':').pop()] || [], im = ims.length === 1 ? ims[0] : null, nose = im && BEAST_NOSE[im.src.split('/').pop() || ''];
+        B = b.beast = { p: 0.3, near: 0, puffs: [], nx: 0, ny: 0 };
+        if (im && nose) {
+          const s = Math.min(b.mw / im.naturalWidth, b.h / im.naturalHeight); B.nx = (nose[0] - 0.5) * im.naturalWidth * s; B.ny = nose[1] * im.naturalHeight * s;
+          for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xe4e6ee, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.renderOrder = 1; b.hinge.add(sp); B.puffs.push(sp); }
+        }
+      }
+      let d = 99; for (const q of Object.values(place)) d = Math.min(d, Math.hypot(q.x + 0.5 - (b.x0 + b.x1) / 2, q.y + 1 - b.z));
+      B.near += ((d < BEAST_NEAR ? 1 : 0) - B.near) * Math.min(1, dt * 1.5);
+      B.p = (B.p + dt / (BEAST_SLOW + (BEAST_FAST - BEAST_SLOW) * B.near)) % 1; // 0〜0.5 すう、0.5〜1 はく
+      const k = 1 + BEAST_AMP * (1 + 0.7 * B.near) * (0.5 - 0.5 * Math.cos(B.p * Math.PI * 2));
+      b.mesh.scale.y = k; b.mesh.position.y = b.h / 2 * k;
+      B.puffs.forEach((/** @type {any} */ sp, /** @type {number} */ i) => {
+        const t = (B.p - 0.52 - i * 0.05) / 0.36; sp.visible = show && t > 0 && t < 1; if (!sp.visible) return;
+        const e = 1 - (1 - t) * (1 - t); sp.position.set(B.nx - 0.02 + e * (0.3 + 0.12 * i), B.ny * k + e * (0.02 + 0.12 * i), 0.06);
+        const z = 0.22 + e * (0.5 + 0.2 * B.near); sp.scale.set(z, z * 0.8, 1); sp.material.opacity = (0.55 + 0.25 * B.near) * Math.min(1, t * 5) * (1 - t) * b.mesh.material.opacity;
+      });
+    }
+  }
   function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (owlRoot !== root) { owlRoot = root; owl = null; }
     if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
@@ -4378,7 +4405,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
