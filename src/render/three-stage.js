@@ -1168,6 +1168,9 @@ const HOUSE_FLOWERS = {
   'shop_transport.webp': [[108, 200, 190, 226], [268, 200, 348, 226]], 'shop_travel.webp': [[262, 205, 332, 240], [327, 433, 390, 473]],
   'village_house_b.webp': [[200, 224, 262, 250]], 'village_house_c.webp': [[315, 253, 392, 280]],
 };
+// 軒先に下がった物（2026-12-07 自動改善）：雑貨屋の鍋とかご、工房のおの・縄・花かご［左, 下げた所, 右, 底］（画素）。下へいくほど大きく、ひとかたまりで左右にふれる
+const HOUSE_HANGS = { 'shop_general.webp': [[234, 262, 270, 311], [272, 262, 295, 307], [319, 262, 352, 310], [354, 262, 388, 310]], 'house_d_workshop.webp': [[379, 302, 404, 353], [406, 300, 422, 367], [423, 302, 473, 370]] };
+const HANG_SWING = [3.5, 3.0]; // ふだんのふれ・風のひと吹きで足すふれ（画素）
 const FLOWER_SWAY = [5.0, 5.0]; // ふだんのゆれ・風のひと吹きで足すゆれ（画素）
 /** @param {any} m @param {string} file @param {number} ph @param {number} W 絵の幅 @param {number} H 絵の高さ */
 function houseFlowerMaterial(m, file, ph, W, H) {
@@ -1178,11 +1181,15 @@ function houseFlowerMaterial(m, file, ph, W, H) {
     sh.vertexShader = 'varying float vHfX;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHfX = (modelMatrix * vec4(position, 1.0)).x;');
     sh.fragmentShader = `uniform float uSwayT;\nuniform vec2 uGust;\nuniform float uHfP;\nvarying float vHfX;
 float hfBand(vec2 q, vec4 b) { vec2 t = (q - b.xy) / (b.zw - b.xy); if (t.x <= 0.0 || t.x >= 1.0 || t.y <= 0.0 || t.y >= 1.0) return 0.0; return smoothstep(0.0, 0.12, t.x) * smoothstep(0.0, 0.12, 1.0 - t.x) * smoothstep(0.0, 0.3, t.y) * smoothstep(0.0, 0.6, 1.0 - t.y); }
+float hfHang(vec2 q, vec4 b) { return smoothstep(b.x - 7.0, b.x, q.x) * (1.0 - smoothstep(b.z, b.z + 7.0, q.x)) * (1.0 - smoothstep(b.w, b.w + 7.0, q.y)) * clamp((q.y - b.y) / (b.w - b.y), 0.0, 1.0); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
   vec2 hq = vec2(vMapUv.x * ${f(W)}, (1.0 - vMapUv.y) * ${f(H)}); float hk = 0.0;
   ${HOUSE_FLOWERS[file].map((b) => `hk = max(hk, hfBand(hq, vec4(${b.map(f).join(', ')})));`).join('\n  ')}
-  if (hk > 0.0) { float gq = (vHfX - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);
+  float hh = 0.0; ${(HOUSE_HANGS[file] ?? []).map((b) => `hh = max(hh, hfHang(hq, vec4(${b.map(f).join(', ')})));`).join(' ')}
+  float gq = (vHfX - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);
+  if (hk > 0.0) {
     hk *= ${f(FLOWER_SWAY[0])} * (0.7 * sin(uSwayT * 1.5 - hq.x * 0.06 + uHfP) + 0.3 * sin(uSwayT * 3.3 - hq.x * 0.17 + hq.y * 0.1 + uHfP)) + ${f(FLOWER_SWAY[1])} * gg * (0.7 + 0.3 * sin(uSwayT * 6.0 - hq.x * 0.1)); }
+  hk += hh * (${f(HANG_SWING[0])} * (0.8 * sin(uSwayT * 1.7 + uHfP) + 0.2 * sin(uSwayT * 3.7 + uHfP)) + ${f(HANG_SWING[1])} * gg * (0.6 + 0.4 * sin(uSwayT * 5.0)));
   diffuseColor *= textureGrad(map, vMapUv - vec2(hk / ${f(W)}, 0.0), dFdx(vMapUv), dFdy(vMapUv));
 #endif`);
   };

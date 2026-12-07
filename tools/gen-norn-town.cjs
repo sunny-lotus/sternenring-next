@@ -262,7 +262,7 @@ kingsroad('norn-kingsroad-wall-d', '王道（東の壁 案D：横向きの壁）
   M.paved.push({ x: 10, y: 0, w: 5, h: 26 }, { x: 1, y: 7, w: 24, h: 2 }, { x: 1, y: 15, w: 24, h: 2 });
   for (const y of [1, 9, 17]) { M.houses(1, 9, y, 'back'); M.houses(16, 24, y, 'back'); }
   for (const [x, y] of [[6, 6], [19, 14]]) M.put('mid', 'laundry', x, y, 4, 1, 4.2, 0.05, false);
-  M.put('mid', 'planter', 8, 22, 2, 1, 1.2, 0.02); M.put('mid', 'door-pots', 16, 22, 2, 1, 1.1, 0.02);
+  M.put('mid', 'planter', 8, 22, 2, 1, 1.2, 0.02); M.put('mid', 'door-pots', 22, 22, 2, 1, 1.1, 0.02); // 16 だと食堂の戸の真ん前だった（2026-12-07）
   // 南門（手前のはし）。門の先は未定なので出られない
   M.put('front', 'town-wall', 1, 25, 8, 1, 2.6, 0.02); M.put('front', 'town-wall', 17, 25, 8, 1, 2.6, 0.02);
   M.put('front', 'gate-tower', 8, 24, 2, 1, 12, 0.03, true, { showH: 12 }); M.put('front', 'gate-tower', 15, 24, 2, 1, 12, 0.03, true, { showH: 12 }); // 門の塔は扉がキャラくらいになる大きさ（2026-11-26 サニー「門の扉小さい」「南門も直す」）
