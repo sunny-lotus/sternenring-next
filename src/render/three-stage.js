@@ -1879,9 +1879,11 @@ export function createThreeStage(canvasEl, assets) {
       const ext = dungeon || forest ? 0 : 3; /* 建物の中は、床を部屋の手前へ3マスのばす（2026-12-07 自動改善：手前の列に立つと、画面の下に床の切れ目と黒い帯が見えた） */ if (ext && fm.map) { fm.map.repeat.y *= (H + ext) / H; fm.map.offset.y -= ext / 4; /* 床板の継ぎ目の位置は前と同じ */ }
       plane(W, H + ext, fm, [W / 2, 0, (H + ext) / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
-    plane(H, HT, warmWall(mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6))), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
-    const rightWall = plane(H, HT, warmWall(mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6))), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
-    plane(W, HT, warmWall(mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6))), [W / 2, HT / 2, 0], [0, 0, 0]);
+    // 森の箱の壁：森の絵を、壁の高さいっぱいに1段で張る（2026-12-08：4マスごとにくり返して、絵が上下に2段重なり、横の継ぎ目が見えていた）。横は鏡うつしにつないで、継ぎ目を消す
+    const wallT = (/** @type {number} */ len) => { const t = artT('wall', home ? len / HT : len / 4, home ? 1 : HT / 4), im = /** @type {any} */ (t)?.image; if (forest && t && im) { t.repeat.set(len / (HT * im.width / im.height), 1); t.wrapS = THREE.MirroredRepeatWrapping; } return t; };
+    plane(H, HT, warmWall(mat(wallT(H) ?? rep(wallC, H / 6, HT / 6, 6))), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
+    const rightWall = plane(H, HT, warmWall(mat(wallT(H) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6))), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
+    plane(W, HT, warmWall(mat(wallT(W) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6))), [W / 2, HT / 2, 0], [0, 0, 0]);
     { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) cm.color.set(WOOD_TINT); honeyWood(cm, 'ceiling'); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
     // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家（stage.windowView）は、右の壁のいつもの木の窓のガラスに外の景色を（夜 サニー「右の窓に統一して」）。
@@ -2821,10 +2823,10 @@ export function createThreeStage(canvasEl, assets) {
       const ex = e.x + (vert ? 0 : mid), ey = e.y + (vert ? mid : 0); // 入口の真ん中
       const fx = ex - v[0], fy = ey - v[1]; // 入口の手前の列の真ん中
       const along = n + 1.2, rot = { up: 0, down: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[e.dir];
-      decal(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true);
       const onEdge = e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1;
+      decal(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true, 0.12, DAY && onEdge ? 0.6 : 1);
       if (onEdge && !interior) { // ページのはしの出入口：はしに沿って光る帯（はしがいちばん明るく、内へ薄れる。作者「はしのほうに沿って光があるように」）
-        const eo = DAY ? 0.5 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった）
+        const eo = DAY ? 0.26 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった。12-08：土や草の出口はまだ白く飛んだので、もう半分に）
         decal(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true, 0.12, eo);
         const sd = Math.max(0.35, Math.min(1.8, (bookSize(map).BH - map.height) / 2)); if (e.dir === 'down') decal(edgeT, n + 0.6, sd, ex + 0.5, ey + 1 + sd / 2, 0, true, 0.12, eo); /* sd：余白のない広場などは、紙のふちの細い帯だけ（長いと机の上に光が浮く） */ // 手前のはし：光がページの外の地面へも薄れながら続く（2026-12-07：はしでまっすぐ切れて見えた）
         // 奥へ続く道（2026-11-26 夜 サニー「続く感じにしたいんだよね」：森の道が奥の背景の前で行き止まりに見えた）：
