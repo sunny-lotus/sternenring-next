@@ -1362,6 +1362,21 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
+/** 夜の遠い町の窓の灯（2026-12-08 自動改善）：奥の夜の絵に描かれた暖かい色の所だけ、あちこちで別々に、ゆっくり明るくなったり暗くなったりする。空・屋根・木の色は変えない。絵の色で見分けるので、灯の場所を書いておかなくてよい @param {any} m */
+function farLightsMaterial(m) {
+  m.onBeforeCompile = (/** @type {any} */ sh) => {
+    sh.uniforms.uFarT = SWAY_T;
+    sh.fragmentShader = `uniform float uFarT;
+float farWave(vec2 c) { float h = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5); return sin(uFarT * (0.5 + h * 1.1) + h * 47.0); }
+` + sh.fragmentShader.replace('#include <map_fragment>',
+      `#include <map_fragment>
+  { float warm = smoothstep(0.04, 0.16, diffuseColor.r - diffuseColor.b); vec2 q = vMapUv * vec2(120.0, 64.0), c = floor(q), u = smoothstep(0.0, 1.0, q - c);
+    float v = mix(mix(farWave(c), farWave(c + vec2(1.0, 0.0)), u.x), mix(farWave(c + vec2(0.0, 1.0)), farWave(c + vec2(1.0, 1.0)), u.x), u.y);
+    diffuseColor.rgb *= 1.0 + warm * (${FAR_LIGHT[0]} + ${FAR_LIGHT[1]} * v); }`);
+  };
+  m.customProgramCacheKey = () => 'far-lights';
+}
+const FAR_LIGHT = ['2.0', '2.1']; // 灯のふだんの明るさの足し分・ゆれ幅
 const GUEST_HIDE = 3.2; // 町の人・宿や家の客は、主人公より手前で、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
 /** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1。カメラのすぐ前の人（GUEST_HIDE）は 0。主人公の真横の人は消さない（2026-12-07：となりに立つと、客が消えて椅子だけになった） @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
@@ -2543,7 +2558,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
-      if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (name === 'night-sky-ring' && !interior) mesh.receiveShadow = false; /* 遠い空の絵に、塔や家の影を落とさない（2026-12-07 自動改善） */ if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
+      if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (name === 'night-sky-ring' && !interior) { mesh.receiveShadow = false; if (!DAY) farLightsMaterial(mesh.material); } /* 遠い空の絵に、塔や家の影を落とさない（2026-12-07 自動改善） */ if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
       else if (!interior) { holeMaterial(mesh.material); const ha = HANG_SWAY[it.asset]; if (ha) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(4, Math.round(b.w * 3)), 8); hangSwayMaterial(mesh.material, ha[0], (it.x * 1.3 + it.y * 0.7) % 6.28, b.w, b.h, ha[1], ha[2] ?? 1); } /* 吊った物は板を細かく分けて、まん中だけゆらす */ else if (it.asset === 'placeholder:well' && townC?.artH) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 24, 40); wellBucketMaterial(mesh.material, (it.x * 1.1 + it.y * 0.8) % 6.28, b.w, b.h, townC.artH); } else if (PLANT_TOP[it.asset] && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, Math.max(8, Math.round(b.w * 6)), 12); planterSwayMaterial(mesh.material, (it.x * 1.3 + it.y * 1.1) % 6.28, b.w, b.h, townC.artH ?? b.h, ...PLANT_TOP[it.asset]); } else if (it.asset === 'placeholder:notice-board' && townC) noticePaperMaterial(mesh.material, (it.x * 1.3 + it.y * 0.7) % 6.28, b.h, townC.artH ?? b.h); else if (CART_ASSETS.test(it.asset) && townC) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 48, 36); cartClothMaterial(mesh.material, (it.x * 1.3 + it.y * 0.9) % 6.28, b.w, b.h, townC.artH ?? b.h); } else if (STALL_BAND[it.asset]) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 16, 24); stallAwningMaterial(mesh.material, (it.x * 1.9 + it.y * 0.6) % 6.28, b.w, b.h, STALL_BAND[it.asset]); } else if (SIGN_SWING.test(it.asset)) { mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(b.w, b.h, 8, 16); signSwingMaterial(mesh.material, (it.x * 2.1 + it.y * 0.5) % 6.28, b.w, b.h); } else if (townC && SHOP_SIGNS[townC.file]) shopSignSwing(mesh, SHOP_SIGNS[townC.file], SHOP_AWNINGS[townC.file], (it.x * 1.7 + it.y * 0.5) % 6.28, b.w, b.h); const fi = townC && (HOUSE_FLOWERS[townC.file] || HOUSE_IVY[townC.file]) && TOWN_IMG?.[townC.file]; if (fi) houseFlowerMaterial(mesh.material, townC.file, (it.x * 0.9 + it.y * 0.4) % 6.28, fi.naturalWidth, fi.naturalHeight); const sa = SWAY_AMP[it.asset]; if (sa && !it.encounter && !(PLANT_TOP[it.asset] && townC)) { const pu = PUSH_ASSETS.test(it.asset) ? { value: 0 } : SWAY_NOPUSH; if (pu !== SWAY_NOPUSH) pushers.push({ u: pu, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, hw: b.w / 2 }); swayMaterial(mesh.material, sa, (it.x * 1.7 + it.y * 0.9) % 6.28, b.h, pu); } }
       const cx = b.x + b.w / 2, hinge = new THREE.Group();
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
@@ -2666,7 +2681,7 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        for (let i = 0; i < TOWN_STAR_N; i++) {
+        for (let i = 0; i < (/erde_/.test(it.image || '') ? 0 : TOWN_STAR_N); i++) { // 森の絵には空がないので、星を置かない
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
           const base = 0.25 + rnd() * 0.35; sp.scale.setScalar(base); sp.position.set((rnd() - 0.5) * b.w, b.h * (0.42 + rnd() * 0.17), 0.03); hinge.add(sp);
           townStars.push({ sp, root, base, ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4, fadeM: mesh.material });
@@ -2826,9 +2841,9 @@ export function createThreeStage(canvasEl, assets) {
             });
             const fadeUp = canvas(W, H, (d) => { const gr = d.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(0, 0, W, H); });
             g.drawImage(road, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); g.drawImage(fadeUp, 0, 0);
-            g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, 'rgba(200,210,200,.45)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
+            g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, DAY ? 'rgba(200,210,200,.45)' : 'rgba(40,52,84,.6)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
           });
-          const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false }));
+          const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false, color: DAY ? 0xffffff : 0x8e7c74 })); // 夜は地面の道と同じ暗さに（2026-12-08：昼の明るさのままで、森の前に白い三角が立って見えた）
           vm.renderOrder = 1; const vx = ex + 0.5, vz = 1.04, vy = vh / 2 - 0.02;
           if (pages) { (vx < map.width / 2 ? pages.left : pages.right).add(vm); vm.position.set(vx - map.width / 2, vy, vz - map.height / 2); } else { vm.position.set(vx, vy, vz); root.add(vm); }
         }
@@ -3037,11 +3052,13 @@ export function createThreeStage(canvasEl, assets) {
 
   // 夜空のまたたき（2026-12-06 自動改善）：夜の草原・王道で、奥の夜空の絵の上に、小さな星がゆっくりまたたく。
   // 止まった背景の絵の空に、命を足す（舞台の書き割りの前に、星の明かりを吊るすイメージ）。昼・町・森には出さない。
+  /** 奥の絵が森の地図（南の草原3枚）か。空が見えないので、月・星・雲・流れ星は出さない（2026-12-08：森の木の前に月がうかんでいた） */
+  const forestBack = () => (map?.stage?.layers || []).some((/** @type {any} */ l) => l.band === 'backdrop' && l.items.some((/** @type {any} */ i) => /erde_/.test(i.image || '')));
   let stars = null, starsRoot = null;
   function updateStars(/** @type {number} */ now, show = true) {
     if (starsRoot !== root) {
       starsRoot = root; stars = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
         const g = new THREE.Group(), list = [];
         let sd = [...map.id].reduce((a, c) => (a * 47 + c.charCodeAt(0)) >>> 0, 13); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         for (let i = 0; i < 34; i++) {
@@ -3070,7 +3087,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateMoon(/** @type {number} */ now, show = true) {
     if (moonRoot !== root) {
       moonRoot = root; moon = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
         sp.scale.setScalar(MOON_SIZE); sp.position.set(map.width * MOON_X, STAR_Y0 + STAR_H * MOON_Y, STAR_Z + 0.01); root.add(sp); moon = { sp };
       }
@@ -3090,7 +3107,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateNightClouds(/** @type {number} */ now, show = true) {
     if (nightCloudsRoot !== root) {
       nightCloudsRoot = root; nightClouds = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
         const g = new THREE.Group(), list = [], W = map.width + 8;
         for (let i = 0; i < NIGHT_CLOUD_N; i++) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nightCloudTex, color: 0x8a96b8, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
@@ -3712,7 +3729,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateShooting(/** @type {number} */ now, show = true) {
     if (shootRoot !== root) {
       shootRoot = root; shoot = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: shootTex, color: 0xf4f0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
         sp.visible = false; root.add(sp); shoot = { sp, t0: now - SHOOT_DUR - 1, x: 0, y: 0, dx: 0, dy: 0 };
       }
