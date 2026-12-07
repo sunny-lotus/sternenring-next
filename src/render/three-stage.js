@@ -1555,6 +1555,8 @@ export function createThreeStage(canvasEl, assets) {
   { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l) * vec3(${wood}), diffuseColor.rgb, ${keep.toFixed(2)}) + ${lift.toFixed(3)}; }`); }; m.customProgramCacheKey = () => 'pale' + keep + wood + lift; };
   /** 食堂・小さな宿・台所の赤茶の床と天井（2026-12-07 自動改善）：白い壁と淡い家具の中で、赤だけ強くて床が前に出て見えた。あたたかさは残して、蜜色の木に */
   const honeyWood = (/** @type {any} */ m, /** @type {string} */ k) => { if (map.stage?.look === 'home' && /warm/.test(map.stage.textures?.[k] || '')) k === 'ceiling' ? paleWood(m, 0.1, '4.2, 3.3, 2.45', 0.04) : paleWood(m, 0.2, '1.5, 1.17, 0.86', 0.02); }; // 天井は元の絵がとくに暗いので、強めに明るく
+  /** 服と布の店の壁（2026-12-07 自動改善）：柱の濃い橙と黄色い壁が、淡い家具から浮いていた。柱は茶色、壁は生成りに */
+  const warmWall = (/** @type {any} */ m) => { if (map.stage?.look === 'home' && /wall_warm/.test(map.stage.textures?.wall || '')) paleWood(m, 0.22, '1.14, 1.0, 0.8'); return m; };
   /** 樽と木箱（2026-12-07 自動改善）：淡い部屋で橙色だけ浮いて見えたので、色を落ち着かせる */
   const paleGoods = (/** @type {any} */ p) => { if (p && map.stage?.look === 'home') paleWood(p.material, 0.3, '1.24, 1.0, 0.84'); };
   const artT = (k, rx = 1, ry = 1) => { const b = ART2?.[k]; if (!b) return null; const t = b.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
@@ -1850,9 +1852,9 @@ export function createThreeStage(canvasEl, assets) {
       const ext = dungeon || forest ? 0 : 3; /* 建物の中は、床を部屋の手前へ3マスのばす（2026-12-07 自動改善：手前の列に立つと、画面の下に床の切れ目と黒い帯が見えた） */ if (ext && fm.map) { fm.map.repeat.y *= (H + ext) / H; fm.map.offset.y -= ext / 4; /* 床板の継ぎ目の位置は前と同じ */ }
       plane(W, H + ext, fm, [W / 2, 0, (H + ext) / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
-    plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6)), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
-    const rightWall = plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
-    plane(W, HT, mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6)), [W / 2, HT / 2, 0], [0, 0, 0]);
+    plane(H, HT, warmWall(mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6))), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
+    const rightWall = plane(H, HT, warmWall(mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6))), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
+    plane(W, HT, warmWall(mat(artT('wall', home ? W / HT : W / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(45, [110, 112, 120]) : wallC, W / 6, HT / 6, 6))), [W / 2, HT / 2, 0], [0, 0, 0]);
     { const cm = mat(artT('ceiling', W / 4, H / 4) ?? rep(beamsCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) cm.color.set(WOOD_TINT); honeyWood(cm, 'ceiling'); plane(W, H, cm, [W / 2, HT, H / 2], [Math.PI / 2, 0, 0]); }
     // 壁の飾りと灯り：手前から奥へ、左右の壁に交互。建物の中は灯りのともる窓、ダンジョンは壁の灯り（たいまつ）と暗いくぼみ
     // 窓の外の景色（2026-11-26 美術・演出室 内装_追加_v01 window_<町・森・村>_<昼・夜>）：民家（stage.windowView）は、右の壁のいつもの木の窓のガラスに外の景色を（夜 サニー「右の窓に統一して」）。

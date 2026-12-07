@@ -503,7 +503,7 @@ function district(id, title, seed, opt) {
       subs: [{ key: 'forge', title: '炉と金床の室', W: 10, H: 8, mainDoor: { x: 13, y: 2, dir: 'right' }, subDoor: { x: 0, y: 2, dir: 'left' },
         list: [['forge_hearth', 4, 1, 3], ['tool_rack', 1, 1, 2, { hang: 2.6 }], ['shared_wash_tub', 8, 1, 1], ['anvil', 4, 4, 2], ['materials_box', 8, 4, 1], ['shared_logbasket', 1, 5, 1]] }] },
     shop_cloth: { W: 13, H: 10, wall: 'mat_wall_warm', note: '平屋・2室。左に服掛け、右に反物、奥左に売り台。奥の裁断・作業室を仕切り、右の扉でつなぐ。銀鹿亭の共用階の半分〜3分の2ほど。壁は暖かい色（美術室 mat_wall_warm）',
-      main: [['counter_plain', 1, 2, 3], ['clothes_rail', 1, 5, 2], ['clothes_rail', 1, 7, 2], ['fabric_shelf', 10, 1, 2], ['fabric_shelf', 10, 5, 2], ['stool', 4, 4, 1]],
+      main: [['counter_plain', 1, 2, 3], ['clothes_rail', 1, 5, 2], ['clothes_rail', 1, 7, 2], ['fabric_shelf', 10, 1, 2], ['fabric_shelf', 8, 1, 2], ['stool', 4, 4, 1]],
       subs: [{ key: 'cut', title: '裁断と縫い物の室', W: 9, H: 7, mainDoor: { x: 12, y: 3, dir: 'right' }, subDoor: { x: 0, y: 3, dir: 'left' },
         list: [['fabric_shelf', 1, 1, 2], ['knitting_basket', 4, 1, 1], ['materials_box', 7, 1, 1], ['cutting_table', 2, 3, 3], ['stool', 6, 4, 1], ['clothes_rail', 6, 1, 1]] }] },
   };
