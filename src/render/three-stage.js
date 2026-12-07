@@ -976,21 +976,47 @@ const CHAR_FILL = 0.22;
  * 紫の色（青が緑より強い色）だけを、彩度を落として暗くする。肌・金具など暖かい色はそのまま。髪（1コマの上から hair の割合まで）はもっと暗く
  */
 const CHAR_TONE = { nacht: { sat: 0.6, dark: 0.8, hair: 0.4, hairSat: 0.2, hairDark: 0.5 } }; // 服は紫を少し残す（2026-11-23 作者「服はもう少し紫でもいい」）
-function toneSheet(id, img, fh) {
+/**
+ * 元の絵（fw＝1コマの幅 があるとき）は、髪のつやがピンクがかっていて、肌と同じ「紫でない色」なので黒くならず、黒髪にピンクのまだらが出ていた（2026-12-07 自動改善）。
+ * 頭のてっぺんから測って、おでこより上（HAIR_ONLY）はぜんぶ髪。その下は、つながったかたまりが目の高さ（EYE_LINE）まで届かなければ髪。届けば顔の肌なので、そのまま
+ */
+const HAIR_ONLY = 0.19, EYE_LINE = 0.24;
+export function tonePixels(/** @type {any} */ px, /** @type {number} */ W, /** @type {number} */ H, /** @type {any} */ t, /** @type {number} */ fh, fw = 0) {
+  const purple = (/** @type {number} */ i) => px[i + 2] > px[i + 1] + 4; // 紫・青みの色だけ
+  const cw = fw || W;
+  for (let y0 = 0; y0 + fh <= H + 0.5; y0 += fh) for (let x0 = 0; x0 + cw <= W; x0 += cw) {
+    const Y0 = Math.round(y0), at = (/** @type {number} */ x, /** @type {number} */ y) => ((Y0 + y) * W + x0 + x) * 4;
+    let top = 0; const hair = new Set();
+    if (fw) {
+      find: for (; top < fh; top++) for (let x = 0; x < cw; x++) if (px[at(x, top) + 3] > 128) break find;
+      const back = Math.round(y0 / fh) % 4 === 3, eye = top + fh * (back ? 0.35 : EYE_LINE), end = Math.min(fh, Math.ceil(eye) + 1), only = back ? eye : top + fh * HAIR_ONLY, /* 4段目＝後ろ向き：顔がないので、頭はぜんぶ髪 */ seen = new Uint8Array(cw * end);
+      for (let y = top; y < end; y++) for (let x = 0; x < cw; x++) {
+        const i = at(x, y); if (seen[y * cw + x] || px[i + 3] === 0 || purple(i)) continue;
+        if (y < only) { hair.add(i); continue; }
+        const st = [[x, y]], part = []; let low = y; seen[y * cw + x] = 1;
+        while (st.length) { const [a, b] = /** @type {number[]} */ (st.pop()); part.push(at(a, b)); if (b > low) low = b;
+          for (const [u, v] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (u >= 0 && u < cw && v >= only && v < end && !seen[v * cw + u] && px[at(u, v) + 3] > 0 && !purple(at(u, v))) { seen[v * cw + u] = 1; st.push([u, v]); } }
+        if (low < eye) for (const q of part) hair.add(q);
+      }
+    }
+    for (let y = 0; y < fh; y++) {
+      // 髪と服のさかいめは、なだらかに（くっきり分けると、フードの上だけ黒い帯になった。2026-11-23 作者の画像）
+      const f = (y - top) / fh, k = Math.max(0, Math.min(1, (t.hair + 0.05 - f) / 0.1)), sat = t.sat + (t.hairSat - t.sat) * k, dark = t.dark + (t.hairDark - t.dark) * k;
+      for (let x = 0; x < cw; x++) {
+        const i = at(x, y); if (px[i + 3] === 0 || !(purple(i) || hair.has(i))) continue;
+        const R = px[i], G = px[i + 1], B = px[i + 2], L = 0.3 * R + 0.59 * G + 0.11 * B;
+        px[i] = (L + (R - L) * sat) * dark; px[i + 1] = (L + (G - L) * sat) * dark; px[i + 2] = (L + (B - L) * sat) * dark;
+      }
+    }
+  }
+}
+function toneSheet(id, img, fh, fw = 0) {
+  fw = Math.round(fw);
   const t = CHAR_TONE[id]; if (!t || !img || typeof document === 'undefined') return img;
   const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
   const g = c.getContext('2d'); if (!g) return img; g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height), px = d.data;
-  for (let y = 0; y < c.height; y++) {
-    // 髪と服のさかいめは、なだらかに（くっきり分けると、フードの上だけ黒い帯になった。2026-11-23 作者の画像）
-    const f = (y % fh) / fh, k = Math.max(0, Math.min(1, (t.hair + 0.05 - f) / 0.1)), sat = t.sat + (t.hairSat - t.sat) * k, dark = t.dark + (t.hairDark - t.dark) * k;
-    for (let x = 0; x < c.width; x++) {
-      const i = (y * c.width + x) * 4; if (px[i + 3] === 0) continue;
-      const R = px[i], G = px[i + 1], B = px[i + 2]; if (!(B > G + 4)) continue; // 紫・青みの色だけ
-      const L = 0.3 * R + 0.59 * G + 0.11 * B;
-      px[i] = (L + (R - L) * sat) * dark; px[i + 1] = (L + (G - L) * sat) * dark; px[i + 2] = (L + (B - L) * sat) * dark;
-    }
-  }
+  tonePixels(px, c.width, c.height, t, fh, fw);
   g.putImageData(d, 0, 0); return c;
 }
 function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissiveMap = tex; m.emissiveIntensity = CHAR_FILL; return m; }
@@ -2460,7 +2486,7 @@ export function createThreeStage(canvasEl, assets) {
     if (we?.style === 'chibi' && assets.images[we.id] && assets.images[ie?.id]) {
       const art = we.artScale || 0; // ?chara=art：元の絵（なめらかに拡大縮小する）
       const mk = (img, smooth = false) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } t.needsUpdate = true; return t; };
-      const walkT = mk(toneSheet(id, assets.images[we.id], we.frame[1]), !!art), idleT = mk(toneSheet(id, assets.images[ie.id], (ie.frame || we.frame)[1]), !!art);
+      const walkT = mk(toneSheet(id, assets.images[we.id], we.frame[1], art ? we.frame[0] : 0), !!art), idleT = mk(toneSheet(id, assets.images[ie.id], (ie.frame || we.frame)[1], art ? (ie.frame || we.frame)[0] : 0), !!art);
       const [fw, fh] = we.frame, h = fh * DOT / (art || 1), w = h * fw / fh; // ドットの大きさはみんな同じ（DOT）。絵の高さで背の高さが決まる（フレアは小柄）
       const mesh = boardMesh(walkT, w, h); fillMaterial(mesh.material, walkT); mesh.position.y = h / 2 - (fh - we.anchor[1]) / fh * h; // 足の裏（anchor）を地面に
       const hinge = new THREE.Group(); hinge.add(mesh); root.add(hinge);
@@ -2473,7 +2499,7 @@ export function createThreeStage(canvasEl, assets) {
         hinge.add(fm); face = { e: fe, t: ft, mesh: fm, w, h, fw, fh };
       }
       // 座り姿（2026-11-24 美術・演出室の座り姿をドット絵化）：あれば sheet.sit
-      const se = pe.sit && byId(pe.sit), sit = se && assets.images[se.id] ? { e: se, t: mk(toneSheet(id, assets.images[se.id], se.frame[1]), !!se.artScale) } : null; // ?chara=art の座り姿はなめらかに
+      const se = pe.sit && byId(pe.sit), sit = se && assets.images[se.id] ? { e: se, t: mk(toneSheet(id, assets.images[se.id], se.frame[1], se.artScale ? se.frame[0] : 0), !!se.artScale) } : null; // ?chara=art の座り姿はなめらかに
       return { hinge, mesh, face, sheet: { walk: { e: we, t: walkT }, idle: { e: ie, t: idleT }, sit } };
     }
     const base = flutter[id]; if (!base) return null;
