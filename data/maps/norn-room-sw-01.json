@@ -17,7 +17,7 @@
   },
   "collision": [
     "###D##D######D##",
-    "#........##....#",
+    "#........###...#",
     "#.######.......#",
     "#.######......##",
     "#.######.......#",
@@ -410,6 +410,16 @@
           ],
           435,
           512
+        ],
+        "shared_herbs": [
+          [
+            0,
+            0,
+            511,
+            235
+          ],
+          512,
+          236
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -429,7 +439,8 @@
       "shared_travel_gear": "district/shared_travel_gear.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_herbs": "district/shared_herbs.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -468,6 +479,15 @@
             "w": 6,
             "h": 4,
             "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 9,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.5
           }
         ]
       },
@@ -513,6 +533,14 @@
             "w": 1,
             "h": 1,
             "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 11,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.9
           }
         ]
       },
