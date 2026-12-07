@@ -20,7 +20,7 @@
     "####.###",
     "D......#",
     "#..###.#",
-    "##.....#",
+    "##....##",
     "########"
   ],
   "ground": {
@@ -284,6 +284,16 @@
           ],
           392,
           476
+        ],
+        "apple_basket": [
+          [
+            0,
+            0,
+            198,
+            117
+          ],
+          199,
+          118
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -299,7 +309,8 @@
       "shared_cupboard": "district/shared_cupboard.webp",
       "kneading_table": "district/kneading_table.webp",
       "shared_pottery": "district/shared_pottery.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "apple_basket": "../town/norn/apple_basket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -379,6 +390,14 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-apple_basket",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },

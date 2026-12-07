@@ -21,7 +21,7 @@
     "#........#",
     "D...###..#",
     "#......###",
-    "##.......#",
+    "##.....###",
     "##########"
   ],
   "ground": {
@@ -312,6 +312,26 @@
           ],
           392,
           476
+        ],
+        "apple_basket": [
+          [
+            0,
+            0,
+            198,
+            117
+          ],
+          199,
+          118
+        ],
+        "cabbage_basket": [
+          [
+            0,
+            0,
+            265,
+            141
+          ],
+          266,
+          142
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -327,7 +347,9 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "apple_basket": "../town/norn/apple_basket.webp",
+      "cabbage_basket": "../town/norn/cabbage_basket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -440,6 +462,22 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-apple_basket",
+            "x": 8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
+          },
+          {
+            "asset": "placeholder:furn-cabbage_basket",
+            "x": 7,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },

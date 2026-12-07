@@ -20,7 +20,7 @@
     "####.####",
     "#.......#",
     "#.###...#",
-    "#.......#",
+    "##.....##",
     "####D####"
   ],
   "ground": {
@@ -311,6 +311,26 @@
           ],
           512,
           284
+        ],
+        "carrot_basket": [
+          [
+            0,
+            0,
+            202,
+            124
+          ],
+          203,
+          125
+        ],
+        "apple_basket": [
+          [
+            0,
+            0,
+            198,
+            117
+          ],
+          199,
+          118
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -326,7 +346,9 @@
       "kneading_table": "district/kneading_table.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "carrot_basket": "../town/norn/carrot_basket.webp",
+      "apple_basket": "../town/norn/apple_basket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -394,6 +416,22 @@
             "w": 3,
             "h": 1,
             "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-carrot_basket",
+            "x": 7,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.56
+          },
+          {
+            "asset": "placeholder:furn-apple_basket",
+            "x": 1,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },

@@ -20,7 +20,7 @@
     "####.###",
     "#......D",
     "#..###.#",
-    "##.....#",
+    "##....##",
     "########"
   ],
   "ground": {
@@ -264,6 +264,16 @@
           ],
           434,
           512
+        ],
+        "cabbage_basket": [
+          [
+            0,
+            0,
+            265,
+            141
+          ],
+          266,
+          142
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -277,7 +287,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "kneading_table": "district/kneading_table.webp",
       "shared_pottery": "district/shared_pottery.webp",
-      "shared_barrels": "district/shared_barrels.webp"
+      "shared_barrels": "district/shared_barrels.webp",
+      "cabbage_basket": "../town/norn/cabbage_basket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -357,6 +368,14 @@
             "w": 1,
             "h": 1,
             "standH": 1.0
+          },
+          {
+            "asset": "placeholder:furn-cabbage_basket",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },

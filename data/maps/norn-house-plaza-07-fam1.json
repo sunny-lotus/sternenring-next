@@ -20,7 +20,7 @@
     "####.###",
     "#......D",
     "#..###.#",
-    "##.....#",
+    "##....##",
     "########"
   ],
   "ground": {
@@ -234,6 +234,16 @@
           ],
           434,
           512
+        ],
+        "apple_basket": [
+          [
+            0,
+            0,
+            198,
+            117
+          ],
+          199,
+          118
         ]
       },
       "baking_oven": "district/baking_oven.webp",
@@ -244,7 +254,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_barrels": "district/shared_barrels.webp"
+      "shared_barrels": "district/shared_barrels.webp",
+      "apple_basket": "../town/norn/apple_basket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -323,6 +334,14 @@
             "w": 1,
             "h": 1,
             "standH": 1.0
+          },
+          {
+            "asset": "placeholder:furn-apple_basket",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },

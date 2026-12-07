@@ -20,7 +20,7 @@
     "####.###",
     "D......#",
     "#..###.#",
-    "##.....#",
+    "##....##",
     "########"
   ],
   "ground": {
@@ -234,6 +234,16 @@
           ],
           392,
           476
+        ],
+        "cabbage_basket": [
+          [
+            0,
+            0,
+            265,
+            141
+          ],
+          266,
+          142
         ]
       },
       "baking_oven": "district/baking_oven.webp",
@@ -244,7 +254,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "cabbage_basket": "../town/norn/cabbage_basket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -323,6 +334,14 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-cabbage_basket",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5
           }
         ]
       },
