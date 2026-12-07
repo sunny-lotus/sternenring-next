@@ -597,6 +597,26 @@ const TOWN_LAMPS = {
   'shop_bakery.webp': [[256, 337]], 'shop_eatery.webp': [[57, 338]], 'shop_general.webp': [[95, 315]], 'shop_herbal.webp': [[245, 345]], 'shop_transport.webp': [[279, 369]], 'shop_travel.webp': [[53, 336]],
   'shop_repair.webp': [[279, 347], [123, 407, 1]],
 };
+// 時計塔の文字盤（2026-12-07 自動改善）：絵（clock_tower.webp、265×768）の文字盤の中心と、ふちの内側の半径（画素）
+const CLOCK = { x: 133, y: 253, r: 45, start: 608 }; // start：絵の針と同じ 10時8分（昼は朝の10時、夜は夜の10時として合う）
+/** 針を消した文字盤の絵：針の暗い画素を、中心のまわりに回した所の明るい画素でうめる @param {HTMLImageElement} im */
+function clockFaceCanvas(im) {
+  const R = CLOCK.r, n = R * 2;
+  return canvas(n, n, (g) => {
+    g.drawImage(im, CLOCK.x - R, CLOCK.y - R, n, n, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n), s = new Uint8ClampedArray(d.data), lum = (/** @type {number} */ x, /** @type {number} */ y) => { const k = (y * n + x) * 4; return s[k] + s[k + 1] + s[k + 2]; };
+    const dark = (/** @type {number} */ x, /** @type {number} */ y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (x + i >= 0 && y + j >= 0 && x + i < n && y + j < n && Math.hypot(x + i - R, y + j - R) < R - 1 && lum(x + i, y + j) < 540) return true; return false; };
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const k = (y * n + x) * 4, dx = x - R, dy = y - R, q = Math.hypot(dx, dy); if (q >= R) { d.data[k + 3] = 0; continue; }
+      if (!dark(x, y)) continue;
+      const q2 = Math.max(q, 12); // まん中の軸は、少し外の色でうめる
+      for (let a = 1; a < 12; a++) { const t = Math.atan2(dy, dx) + a * 0.5236, u = Math.round(R + Math.cos(t) * q2), v = Math.round(R + Math.sin(t) * q2); if (u < 0 || v < 0 || u >= n || v >= n || dark(u, v)) continue; const m = (v * n + u) * 4; d.data[k] = s[m]; d.data[k + 1] = s[m + 1]; d.data[k + 2] = s[m + 2]; break; }
+    }
+    g.putImageData(d, 0, 0);
+  });
+}
+/** 針（下が軸、上が先） @param {number} w @param {number} h */
+const clockHandCanvas = (w, h) => canvas(w, h, (g) => { g.fillStyle = '#4a3328'; g.beginPath(); g.moveTo(w * 0.36, h); g.lineTo(w * 0.36, h * 0.35); g.lineTo(w * 0.14, h * 0.26); g.lineTo(w * 0.5, 0); g.lineTo(w * 0.86, h * 0.26); g.lineTo(w * 0.64, h * 0.35); g.lineTo(w * 0.64, h); g.closePath(); g.fill(); });
 /** 窓の明かりの絵（emissiveMap）。窓の外は黒 @param {HTMLCanvasElement} c 家の絵を描いた板のキャンバス @param {string} file @param {number} seed */
 function windowGlow(c, file, seed) {
   const rects = TOWN_WINDOWS[file]; if (!rects) return null;
@@ -2522,6 +2542,15 @@ export function createThreeStage(canvasEl, assets) {
           townStars.push({ sp, root, base, ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4, fadeM: mesh.material });
         }
       }
+      if (name === 'clock-tower' && TOWN_IMG?.['clock_tower.webp'] && !interior) { // 時計塔の針（2026-12-07 自動改善）：1分ごとに、長い針がこつんと進む。夜は文字盤がほのかに灯る
+        const im = TOWN_IMG['clock_tower.webp'], ih = Math.min(b.h, b.w * im.naturalHeight / im.naturalWidth), px = ih / im.naturalHeight, grp = new THREE.Group(), rr = CLOCK.r * px;
+        grp.position.set((CLOCK.x - im.naturalWidth / 2) * px, ih * (1 - bottomPad(im)) - CLOCK.y * px, 0.012); hinge.add(grp);
+        const lit = (/** @type {HTMLCanvasElement} */ c) => new THREE.MeshStandardMaterial({ map: texOf(c), transparent: true, alphaTest: 0.1, roughness: 1 });
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(rr * 2, rr * 2), lit(clockFaceCanvas(im))); face.receiveShadow = true; grp.add(face);
+        const hand = (/** @type {number} */ len, /** @type {number} */ wd, /** @type {number} */ z) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(rr * wd, rr * len), lit(clockHandCanvas(24, Math.round(24 * len / wd)))); m.position.y = rr * len * 0.42; g.position.z = z; g.add(m); grp.add(g); return g; };
+        clock = { root, h: hand(0.62, 0.2, 0.006), m: hand(0.92, 0.16, 0.012) };
+        if (!DAY) { const p0 = grp.position.clone(); p0.z = 0.04; for (const [c, sz] of /** @type {[number, number][]} */ ([[0x8a5a26, rr * 1.3], [0x3a2410, rr * 2.6]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); sp.renderOrder = 1; hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: false, ph: 1.3, fadeM: mesh.material }); } }
+      }
       if (townC?.file && TOWN_LAMPS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 戸口のランタンと鍛冶屋の炉（2026-12-07 自動改善）：夜は絵の中の灯りがともり、ゆらゆらゆれる（壁の鉄のランタンと同じしくみ）
         const im = TOWN_IMG[townC.file];
         for (const [px, py, forge] of TOWN_LAMPS[townC.file]) {
@@ -3370,7 +3399,9 @@ export function createThreeStage(canvasEl, assets) {
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
+  /** @type {{root:any, h:any, m:any}|null} */ let clock = null;
   function updateSmoke(/** @type {number} */ now, show = true) {
+    if (clock && clock.root === root) { const t = CLOCK.start + now / 60, f = t % 1, mn = Math.floor(t) + Math.min(1, f * 60 / 0.25) - 1 + 1e-6; clock.m.rotation.z = -mn / 60 * Math.PI * 2; clock.h.rotation.z = -mn / 720 * Math.PI * 2; } // 分が変わった 0.25 秒で、長い針がひと目もり進む
     if (sunbeams.length && sunbeams[0].root !== root) sunbeams = sunbeams.filter((q) => q.root === root);
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
