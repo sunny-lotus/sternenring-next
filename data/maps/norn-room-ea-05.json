@@ -344,7 +344,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.432
+            "standH": 0.432,
+            "nudgeX": 0.45,
+            "nudgeZ": 0.35
           },
           {
             "asset": "placeholder:furn-counter_plain",

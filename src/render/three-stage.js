@@ -1758,7 +1758,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         }
       }
-      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
+      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); if (viewT && side < 0) { D.color.set(0xffd9a8); D.intensity *= 0.6; } /* 左の壁に窓が無い部屋：窓も無いのに壁が青白く光って見えたので、部屋の灯りの色で弱く（2026-12-07） */ else sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
       const lx = side < 0 ? 0.7 : W - 0.7, ly = dungeon ? HT * 0.4 : Math.min(HT - 0.6, HT * 0.5 + 0.75 * S + 0.6); // 建物の中は窓の上
       let fx = lx, fy = ly; // 火の位置
       const wl = cutPlane('lampWall', 0.95, { flip: side > 0 }); // 壁の灯りの切り抜き（美術・演出室 v02 lamp_wall）：腕木は壁の側、油皿は部屋の側。右の壁は左右を返す

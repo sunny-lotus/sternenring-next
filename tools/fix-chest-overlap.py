@@ -16,6 +16,16 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'maps', 'norn-*.json'))):
             if it['asset'].endswith(SMALL) and it['y'] == c['y'] and abs(it['x'] - c['x']) == 1: it['nudgeZ'] = 0.35
     for it in items:
         if it['asset'].endswith('furn-toys_chest'): it['standH'] = 0.75  # 木馬がころがるのが見える大きさ（前は 0.6）
+    # 民家の食器棚とパン窯（779-142）：となり合わせで3割重なっていた。少し小さくして、食器棚を左奥へ
+    at = {(it['asset'].split('furn-')[-1], it['x'], it['y']): it for it in items}
+    for (k, x, y), cb in at.items():
+        ov = at.get(('baking_oven', x + 1, y))
+        if k == 'shared_cupboard' and cb['w'] == 1 and ov: cb.update(standH=2.3, nudgeX=-0.15, nudgeZ=-0.1); ov['standH'] = 2.5
+    # 運送の店の倉庫の木箱：同じ山が3つ横に並んでいたのを、まん中を高く奥へ、両わきを手前へ置いた大きな山に。縄の束は木箱の手前の右へ
+    for (k, x, y), m in at.items():
+        l, r = at.get(('shared_crates', x - 1, y)), at.get(('shared_crates', x + 1, y))
+        if k == 'shared_crates' and l and r: m.update(standH=1.6, nudgeZ=-0.3); l.update(nudgeX=-0.25, nudgeZ=0.1); r.update(nudgeX=-0.2, nudgeZ=0.15)
+        if k == 'rope_bundle' and l: m.update(nudgeX=0.45, nudgeZ=0.35)
     out = json.dumps(d, ensure_ascii=False, indent=2) + '\n'
     if out != s: open(f, 'w', encoding='utf-8', newline='\n').write(out); n += 1
 print(n)

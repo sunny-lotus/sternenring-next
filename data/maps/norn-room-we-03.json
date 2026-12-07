@@ -346,7 +346,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 2.64
+            "standH": 2.3,
+            "nudgeX": -0.15,
+            "nudgeZ": -0.1
           },
           {
             "asset": "placeholder:furn-baking_oven",
@@ -354,7 +356,7 @@
             "y": 1,
             "w": 2,
             "h": 1,
-            "standH": 2.88
+            "standH": 2.5
           },
           {
             "asset": "placeholder:furn-shared_chest",
