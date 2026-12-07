@@ -2387,7 +2387,7 @@ export function createThreeStage(canvasEl, assets) {
     const woodTop = texOf(planksCanvas()); woodTop.wrapS = woodTop.wrapT = THREE.RepeatWrapping;
     const woodSide = artT('wood', 1, 1) ?? texOf(woodCanvas()); woodSide.wrapS = woodSide.wrapT = THREE.RepeatWrapping;
     const plank = new THREE.MeshStandardMaterial({ map: woodTop, roughness: WOOD_ROUGH, color: WOOD_TINT }), side = new THREE.MeshStandardMaterial({ map: woodSide, roughness: WOOD_ROUGH, color: WOOD_TINT });
-    if (map.stage?.look === 'home') for (const m of [plank, side]) paleWood(m, 0.25, '2.0, 1.55, 1.15', 0.03); // 小さな宿の階段と手すり（2026-12-07）：赤黒い木を、床に合う茶色に
+    if (map.stage?.look === 'home') for (const m of [plank, side]) paleWood(m, 0.35, '2.15, 1.45, 1.0', 0.03); // 小さな宿の階段と手すり（2026-12-07）：赤黒い木を、床に合う茶色に
     const mats = [side, side, plank, side, side, side];
     // 2階の通路の床は、1階と同じ元絵の床（v01 floor。1枚で4マス）を、マスの位置に合わせて切り出して張る（2026-11-23 作者「2階のこの辺何とかしたい」：コードの暗い板だった）
     /** @type {Map<string, any>} */ const floorMats = new Map();
@@ -2404,6 +2404,10 @@ export function createThreeStage(canvasEl, assets) {
       for (const [x, z] of [[x0, z0], [x1, z1]]) box(0.1, 0.95, 0.1, x, y + 0.475, z, side);
       const len = Math.hypot(x1 - x0, z1 - z0), r = box(len + 0.1, 0.08, 0.08, (x0 + x1) / 2, y + 0.95, (z0 + z1) / 2, side); r.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     };
+    const slope = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ Y) => { // 階段の手すり：段ごとに切れず、ななめに1本でつながる（2026-12-07 自動改善）
+      for (const [dz, top] of [[0.25, Y], [0.75, Y - HU / 2]]) box(0.07, 0.95, 0.07, x, top + 0.475, y + dz, side);
+      box(0.09, 0.08, Math.hypot(1, HU) + 0.04, x, Y - HU / 4 + 0.95, y + 0.5, side).rotation.x = Math.atan(HU);
+    };
     /** @type {Set<string>} */ const edgeFill = new Set();
     for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) {
       const h = heightOf(map, x, y); if (h <= 0 || !walk(x, y)) continue;
@@ -2414,6 +2418,7 @@ export function createThreeStage(canvasEl, assets) {
         // 前は奥と左だけで、左奥の角と右の壁ぞいに穴があいていた（2026-11-23 作者「2階の隅っこ穴アイテル」）
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+          if (dx && dy && !(ny === 0 && (nx === 0 || nx === W - 1))) continue; // ななめは部屋の角だけ（2026-12-07：廊下のはしの先に、床板が1枚はみ出して浮いて見えた）
           if ((dx || dy) && (nx === 0 || nx === W - 1 || ny === 0) && nx >= 0 && nx < W && ny >= 0 && !(ny >= 1 && heightOf(map, nx, ny) > 0 && walk(nx, ny)) && !edgeFill.has(k)) { edgeFill.add(k); box(1, 0.28, 1, nx + 0.5, Y - 0.14, ny + 0.5, floorAt(nx, ny)); }
         }
         // 部屋側（低い床がある側）に手すりと、ところどころ1階までの柱。回廊が曲がっても四方を見る（2026-11-22 左の壁ぞいにものばした）
@@ -2423,7 +2428,8 @@ export function createThreeStage(canvasEl, assets) {
         if (open(-1, 0)) { rail(x, y, x, y + 1, Y); if (y % 3 === 0) box(0.22, Y, 0.22, x + 0.1, Y / 2, cz, side); }
       } else { // 階段：奥（yが小さい側）が高い。1マスを2段に
         box(1, Y, 0.5, cx, Y / 2, y + 0.25); box(1, Math.max(0.05, Y - HU / 2), 0.5, cx, Math.max(0.05, Y - HU / 2) / 2, y + 0.75);
-        if (heightOf(map, x - 1, y) < h - 1 || !walk(x - 1, y)) rail(x, y + 1, x, y, Y - HU / 2); // 低い側（左）の手すり
+        if (x === 1) slope(x + 1, y, Y); // 左の壁ぞいの階段（小さな宿）：手すりは部屋の側（右）に（2026-12-07：壁の側に付いていた）
+        else if (heightOf(map, x - 1, y) < h - 1 || !walk(x - 1, y)) slope(x, y, Y); // 低い側（左）の手すり
       }
     }
     // 奥の壁の出入口に扉（通路の高さ）
