@@ -774,6 +774,7 @@ function district(id, title, seed, opt) {
       const sz = HOUSE.boardSize(h.art), dx = h.x + h.w / 2 - sz.w / 2 + sz.w * HOUSE.ART[h.art].x, hh = a.w * AR;
       a.x = +(dx - a.w / 2).toFixed(2); a.standH = +(HOUSE.DOOR_H + 0.15 + hh).toFixed(2); a.y = h.y + h.h - 1; a.zOffset = 0.25; a.note = '扉の真上（2026-11-26 サニー「布の置く位置は考えてね」）'; ch = true;
     }
+    { const n = back.items.length; back.items = back.items.filter((it) => { if (!/^placeholder:awning-/.test(it.asset)) return true; const c = it.x + it.w / 2, h = houses.find((q) => c >= q.x && c < q.x + q.w); return !(h && /^shop_/.test(h.art)); }); if (back.items.length !== n) ch = true; } // 店の絵には日よけがかいてあるので、庇は付けない（服屋で庇が家からはみ出していた。2026-12-07）
     const seen = new Set(); back.items = back.items.filter((it) => { if (!/^placeholder:awning-/.test(it.asset)) return true; const k = Math.round(it.x * 2); if (seen.has(k)) { ch = true; return false; } seen.add(k); return true; }); // 同じ扉に庇が2つ重なったら1つに
     if (ch) write(m);
   }

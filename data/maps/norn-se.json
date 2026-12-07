@@ -502,16 +502,6 @@
             "zOffset": 0.27
           },
           {
-            "asset": "placeholder:awning-wheat",
-            "x": 0.92,
-            "y": 4,
-            "w": 3,
-            "h": 1,
-            "standH": 4.17,
-            "zOffset": 0.25,
-            "note": "扉の真上（2026-11-26 サニー「布の置く位置は考えてね」）"
-          },
-          {
             "asset": "placeholder:awning-red",
             "x": 24.99,
             "y": 4,
