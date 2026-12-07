@@ -591,6 +591,12 @@ const TOWN_WINDOWS = {
   'shop_travel.webp': [[101, 154, 135, 202], [270, 149, 329, 212]],
   'inn_silver_deer.webp': [[92, 130, 138, 188], [213, 126, 299, 186], [372, 130, 419, 188], [92, 236, 138, 292], [213, 231, 299, 290], [372, 236, 419, 292]],
 };
+// 家と店の絵の、戸口の小さなランタン（絵の画素 [x, y]。2026-12-07 自動改善）。3つ目が 1 は鍛冶屋の炉の火（大きく、赤い）。夜だけ灯る
+const TOWN_LAMPS = {
+  'house_home_2f.webp': [[66, 367]], 'house_b_sideroof.webp': [[247, 326]], 'house_f_corner.webp': [[84, 365]], 'inn_silver_deer.webp': [[165, 372], [345, 372]],
+  'shop_bakery.webp': [[256, 337]], 'shop_eatery.webp': [[57, 338]], 'shop_general.webp': [[95, 315]], 'shop_herbal.webp': [[245, 345]], 'shop_transport.webp': [[279, 369]], 'shop_travel.webp': [[53, 336]],
+  'shop_repair.webp': [[279, 347], [123, 407, 1]],
+};
 /** 窓の明かりの絵（emissiveMap）。窓の外は黒 @param {HTMLCanvasElement} c 家の絵を描いた板のキャンバス @param {string} file @param {number} seed */
 function windowGlow(c, file, seed) {
   const rects = TOWN_WINDOWS[file]; if (!rects) return null;
@@ -2474,7 +2480,7 @@ export function createThreeStage(canvasEl, assets) {
         ring.rotation.x = -Math.PI / 2; ring.position.copy(hinge.position).add(new THREE.Vector3(0, 0.03, 0.6)); parent.add(ring); // 足もとに広がる光の輪
         // 灯りに寄る小さな蛾（2026-12-06 自動改善）：夜、灯った街灯のまわりを、うすい色の蛾が2〜3匹、くるくる回って飛ぶ（夜の町でよく見る小さな動き）。昼は出さない
         const moths = DAY ? [] : Array.from({ length: 2 + (Math.round(b.x * 7 + b.z * 3) & 1) }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.22, 0.22, 1); parent.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.45 + i * 0.15, sp2: 2.2 + i * 0.7 }; });
-        e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0, moths };
+        e.street = { glow, ring, litAt: /** @type {number|null} */ (null), delay: 0, moths, fadeM: mesh.material, col: mesh.material.color.clone() };
       }
       if (name === 'lantern-iron-wall' && !DAY) { // 壁の鉄のランタン（2026-12-06 自動改善）：夜はガラスの中のろうそくが灯り、ゆらゆらゆれる。絵は板の上のはしから吊るしてあるので、上からの割合で位置を出す
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
@@ -2491,6 +2497,13 @@ export function createThreeStage(canvasEl, assets) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
           const base = 0.25 + rnd() * 0.35; sp.scale.setScalar(base); sp.position.set((rnd() - 0.5) * b.w, b.h * (0.42 + rnd() * 0.17), 0.03); hinge.add(sp);
           townStars.push({ sp, root, base, ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4, fadeM: mesh.material });
+        }
+      }
+      if (townC?.file && TOWN_LAMPS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 戸口のランタンと鍛冶屋の炉（2026-12-07 自動改善）：夜は絵の中の灯りがともり、ゆらゆらゆれる（壁の鉄のランタンと同じしくみ）
+        const im = TOWN_IMG[townC.file];
+        for (const [px, py, forge] of TOWN_LAMPS[townC.file]) {
+          const p0 = new THREE.Vector3((px / im.naturalWidth - 0.5) * b.w, (1 - py / im.naturalHeight) * b.h, 0.03), ph = b.x * 3.1 + px;
+          for (const [c, sz] of /** @type {[number, number][]} */ (forge ? [[0xc8581c, b.h * 0.1], [0x6a2a0c, b.h * 0.26]] : [[0xc8803a, b.h * 0.05], [0x6a3812, b.h * 0.17]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); sp.renderOrder = 1; hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
         }
       }
       if (townC?.file && TOWN_WINDOWS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 窓の人かげ（2026-12-07 自動改善）：町の家ごとに、灯った窓の1つの奥を、ときどき人のかげがゆっくり横切る（家の中で人が暮らしているしるし）
@@ -3279,7 +3292,7 @@ export function createThreeStage(canvasEl, assets) {
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
   /** @type {{sp:any, root:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.5, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
-  const smokeAt = new THREE.Vector3();
+  const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any}[]} */ let winGlows = [];
@@ -4130,12 +4143,15 @@ export function createThreeStage(canvasEl, assets) {
           const ig = t < 0 ? 0 : t < 0.07 ? 0.7 : t < 0.14 ? 0.15 : t < 0.5 ? 0.15 + 0.85 * ez((t - 0.14) / 0.36) : 1;
           on *= ig;
           const day = DAY && !interior ? 0.25 : 1;
-          lp.glow.material.opacity = 0.85 * ig * day;
+          let fd = lp.fadeM.opacity; // 街灯がどれだけ透けているか（カメラに近いぶんと、主人公のまわりの「のぞき穴」のぶん。穴の式は板のシェーダーと同じ）
+          if (lp.fadeM.userData.holeOn?.value) { const bs = renderer.getDrawingBufferSize(lampBuf), q = lp.glow.getWorldPosition(lampPos).project(camera), u = HOLE.uHole.value; fd *= HOLE_ALPHA + (1 - HOLE_ALPHA) * THREE.MathUtils.smoothstep(Math.hypot((q.x + 1) / 2 * bs.x - u.x, (q.y + 1) / 2 * bs.y - u.y), u.z * u.w, u.z); }
+          lp.glow.material.opacity = 0.85 * ig * day * fd; // 透けた街灯は、灯りもいっしょに薄く（灯りだけ宙に浮いて見えた。2026-12-07）
+          if (!DAY) lp.fadeM.color.copy(lp.col).multiplyScalar(fd); // 街灯の頭は自分の灯りで白く飛ぶので、透けても光って残っていた。色もいっしょに落とす
           const rs = 1.2 + 2.6 * ez(cl(t / 0.9)); lp.ring.scale.set(rs, rs, 1); lp.ring.material.opacity = 0.32 * ig * day;
           for (const m of lp.moths) { // 蛾：灯りのまわりを、ゆれながら輪をかいて飛ぶ。羽ばたき（横の幅を速く変える）
             const a = now * m.sp2 + m.ph, gp = lp.glow.position;
             m.sp.position.set(gp.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06, gp.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, gp.z + Math.sin(a) * m.r * 0.6);
-            m.sp.scale.x = 0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))); m.sp.material.opacity = 0.9 * cl((t - 0.6) / 0.8);
+            m.sp.scale.x = 0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))); m.sp.material.opacity = 0.9 * cl((t - 0.6) / 0.8) * fd;
           }
         }
         l.L.intensity = l.base * on * flick * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
