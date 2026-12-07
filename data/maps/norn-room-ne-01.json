@@ -69,7 +69,7 @@
     "textures": {
       "note": "部屋セット ne_warehouse（北東・倉庫）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
-      "floor": "district/mat_floor_stone.webp",
+      "floor": "district/mat_floor_stone_in.webp",
       "wall": "district/mat_wall_stone.webp",
       "ceiling": "district/mat_ceiling_gray.webp",
       "brick": "silver-deer/brick.webp",

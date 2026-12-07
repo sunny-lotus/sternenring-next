@@ -13,7 +13,7 @@
    "kind": "texture",
    "repeat": "XY"
   },
-  "mat_floor_stone": {
+  "mat_floor_stone_in": {
    "kind": "texture",
    "repeat": "XY"
   },
@@ -385,7 +385,7 @@
     "id": "shop_transport",
     "label": "荷物・運送",
     "materials": {
-     "floor": "mat_floor_stone",
+     "floor": "mat_floor_stone_in",
      "wall": "mat_wall_stone",
      "ceiling": "mat_ceiling_gray"
     },
@@ -405,7 +405,7 @@
     "id": "shop_bakery",
     "label": "パン屋",
     "materials": {
-     "floor": "mat_floor_stone",
+     "floor": "mat_floor_stone_in",
      "wall": "mat_wall_plaster",
      "ceiling": "mat_ceiling_gray"
     },
@@ -483,7 +483,7 @@
     "id": "shop_repair",
     "label": "鍛冶・修理",
     "materials": {
-     "floor": "mat_floor_stone",
+     "floor": "mat_floor_stone_in",
      "wall": "mat_wall_stone",
      "ceiling": "mat_ceiling_gray"
     },
@@ -522,7 +522,7 @@
     "id": "ne_warehouse",
     "label": "北東・倉庫",
     "materials": {
-     "floor": "mat_floor_stone",
+     "floor": "mat_floor_stone_in",
      "wall": "mat_wall_stone",
      "ceiling": "mat_ceiling_gray"
     },

@@ -94,7 +94,7 @@
     "textures": {
       "note": "部屋セット shop_bakery（パン屋）。美術・演出室 内装_地区_v01（provisional）",
       "base": "assets/interiors/",
-      "floor": "district/mat_floor_stone.webp",
+      "floor": "district/mat_floor_stone_in.webp",
       "wall": "district/mat_wall_plaster.webp",
       "ceiling": "district/mat_ceiling_gray.webp",
       "brick": "silver-deer/brick.webp",
