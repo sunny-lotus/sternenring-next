@@ -3018,19 +3018,25 @@ export function createThreeStage(canvasEl, assets) {
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
+  // ちょうちょが花にとまる（2026-12-08 自動改善）：昼のちょうちょは、ときどき近くの花におりて、羽をゆっくり開け閉めして休む。人がそばに来ると飛びたつ。ノルンの町では、花のそばにだけ数匹
+  const PERCH = /^placeholder:(wildflowers|garden_flower_lavender|garden_wildflowers_patch|garden_flower_tall|garden_flower_bush_rose|flowerbed)$/, PERCH_NEAR = 5, ease = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
-      if (root && map && !interior && /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map.id || '')) {
+      const wild = /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map?.id || '');
+      const beds = root && map && !interior && DAY ? boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '')).map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: (b.artH ?? b.h) * 0.8 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, taken: false })) : [];
+      if (root && map && !interior && (wild || (beds.length && /^norn-/.test(map.id || '')))) {
         const g = new THREE.Group(), list = [];
         let s = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-        const n = Math.min(DAY ? 16 : 26, Math.round((map.width * map.height) / (DAY ? 50 : 28)));
+        const n = wild ? Math.min(DAY ? 16 : 26, Math.round((map.width * map.height) / (DAY ? 50 : 28))) : Math.min(4, beds.length);
         for (let i = 0; i < n; i++) {
-          const x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2);
+          let x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2);
+          const free = beds.filter((b) => !b.taken).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0], bed = free && (!wild || Math.hypot(free.x - x, free.y - y) < PERCH_NEAR) ? free : null;
+          if (bed) { bed.taken = true; if (!wild) { x = bed.x; y = bed.y; } }
           const mat = DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfff6e0, 0xffe48a, 0xdfe8ff][i % 3], depthWrite: false, transparent: true })
             : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
           const sp = new THREE.Sprite(mat); sp.scale.setScalar(DAY ? 0.38 : 0.32); g.add(sp);
-          list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, sp2: 0.5 + rnd() * 0.5, kt: -99, kx: 0, ky: 0 });
+          list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, sp2: 0.5 + rnd() * 0.5, kt: -99, k0: 0, kx: 0, ky: 0, bed, cyc: 24 + rnd() * 10 });
         }
         root.add(g); critters = { g, list, day: DAY };
       }
@@ -3039,15 +3045,16 @@ export function createThreeStage(canvasEl, assets) {
     critters.g.visible = show;
     const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1, fx = dx / dl, fz = dz / dl, lookD = dl; // カメラから見た奥行き
     for (const c of critters.list) {
-      const t = now * c.sp2 + c.ph, x0 = c.x + Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.9) * 0.3, y0 = c.y + Math.cos(t * 0.29) * 1.2;
+      const t = now * c.sp2 + c.ph, cy = (now / c.cyc + c.ph / 6.28) % 1, calm = Math.max(ease(9, 15, now - c.kt), c.k0 * (1 - ease(0, 1.5, now - c.kt))), rest = c.bed ? ease(0.35, 0.5, cy) * (1 - ease(0.88, 0.97, cy)) * calm : 0; // rest：1＝花にとまっている
+      const fx0 = c.x + Math.sin(t * 0.37) * 1.4 + Math.sin(t * 0.9) * 0.3, fy0 = c.y + Math.cos(t * 0.29) * 1.2, x0 = c.bed ? fx0 + (c.bed.x - fx0) * rest : fx0, y0 = c.bed ? fy0 + (c.bed.y - fy0) * rest : fy0;
       // 人が通ると、草から飛びたつ（2026-12-07 自動改善）：そばを人が通ると、その人と反対へふわっと逃げて上がり、ほたるはぱっと明るく光る。8 秒ほどでもとの飛び方にもどる
       const u = now - c.kt, kick = u < 0 ? 0 : (1 - Math.exp(-3 * u)) * Math.exp(-0.3 * u);
-      if (u > 4) for (const q of Object.values(place)) { const ax = x0 - (q.x + 0.5), ay = y0 - (q.y + 0.5), d = Math.hypot(ax, ay); if (d < CRIT_KICK) { c.kt = now; c.kx = ax / (d || 1); c.ky = ay / (d || 1); break; } }
+      if (u > 4) for (const q of Object.values(place)) { const ax = x0 - (q.x + 0.5), ay = y0 - (q.y + 0.5), d = Math.hypot(ax, ay); if (d < CRIT_KICK) { c.kt = now; c.k0 = calm; /* 花から急に飛び移らないように */ c.kx = ax / (d || 1); c.ky = ay / (d || 1); break; } }
       const gw = gustAt(root.localToWorld(gustW.set(x0, 0, y0)).x); // 風のひと吹きが来ると、東へ流され、少し浮く（2026-12-07 自動改善）
       const x = x0 + c.kx * 1.5 * kick + GUST_DRIFT * gw, y = y0 + c.ky * 0.8 * kick, lift = 0.9 * kick + 0.25 * gw, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
-      if (critters.day) { c.sp.material.opacity = near; c.sp.position.set(x, c.h + 0.55 + lift + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, y); c.sp.scale.set(0.38 * (0.3 + 0.7 * Math.abs(Math.cos(t * 8))), 0.3, 1); } // 羽ばたき
+      if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); c.sp.scale.set(0.38 * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3, 1); } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
       else { c.sp.position.set(x, c.h + 0.45 + lift + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = near * Math.max(0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3), 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
     }
   }
