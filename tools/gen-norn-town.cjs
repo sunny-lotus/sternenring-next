@@ -471,7 +471,7 @@ function district(id, title, seed, opt) {
   // 店と宿の間取り（2026-11-26 夜 シナリオ室の配置案をサニーが貼った）。main＝入口の部屋の家具 [絵, x, y, 幅, {hang, rug}]、subs＝別室（扉でつなぐ）。heights＝2階の回廊と階段（銀鹿亭と同じ作り）
   const PLANS = {
     shop_bakery: { W: 12, H: 9, note: '平屋・2部屋。正面奥に売り台、左右にパン棚。右奥の扉から製パン室へ（窯・こね台・粉袋）。銀鹿亭の共用階の半分ほど',
-      main: [['counter_plain', 4, 3, 4], ['bread_shelf', 1, 2, 1], ['bread_shelf', 1, 4, 1], ['bread_shelf', 1, 6, 1], ['bread_shelf', 10, 4, 1], ['bread_shelf', 10, 6, 1], ['shared_breadbasket', 4, 1, 1], ['shared_breadbasket', 7, 1, 1], ['shared_breadbasket', 2, 7, 1], ['shared_breadbasket', 9, 7, 1], ['pots_basket_rack', 5, 1, 2, { hang: 3.0 }]],
+      main: [['counter_plain', 4, 3, 4], ['bread_shelf', 1, 2, 1], ['bread_shelf', 1, 4, 1], ['bread_shelf', 1, 6, 1], ['bread_shelf', 9, 1, 1], ['bread_shelf', 10, 6, 1], ['shared_breadbasket', 4, 1, 1], ['shared_breadbasket', 7, 1, 1], ['shared_breadbasket', 2, 7, 1], ['shared_breadbasket', 9, 7, 1], ['pots_basket_rack', 5, 1, 2, { hang: 3.0 }]],
       subs: [{ key: 'bake', title: '製パン室', W: 9, H: 7, mainDoor: { x: 11, y: 2, dir: 'right' }, subDoor: { x: 0, y: 2, dir: 'left' },
         list: [['baking_oven', 1, 1, 3], ['shared_sacks', 5, 1, 2], ['shared_barrels', 7, 1, 1], ['kneading_table', 3, 3, 3], ['shared_sacks', 7, 4, 1], ['shared_breadbasket', 1, 5, 1]] }] },
     shop_eatery: { W: 16, H: 11, note: '平屋・2部屋（客席と台所）。入口は手前中央、左右に卓4つ・中央は通路、奥右に小さなカウンター、その脇の扉から奥の台所。銀鹿亭の共用階の3分の2ほど',
