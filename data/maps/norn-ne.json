@@ -378,7 +378,8 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -624,6 +625,30 @@
             "h": 1,
             "standH": 3.8,
             "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 38,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "住まいの菜園（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 25,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "住まいの菜園（2026-12-08 自動改善）",
+            "solid": false
           }
         ]
       },

@@ -158,9 +158,9 @@
     "D..........................................#",
     "D..........................................#",
     "D.......#...............#...........#......#",
-    "#.##......##.###..............##..##...#...#",
+    "#.##......##.###.#####........##..##...#.#.#",
     "#....###..................###..............#",
-    "#..........................................#",
+    "#................####.........####.........#",
     "############################################"
   ],
   "stage": {
@@ -396,7 +396,10 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "garden_vegetable_patch": "../../forest/garden_vegetable_patch.webp",
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -657,6 +660,97 @@
             "h": 1,
             "standH": 3.8,
             "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:garden_vegetable_patch",
+            "x": 17,
+            "y": 12,
+            "w": 4,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.03,
+            "showH": 1.0,
+            "note": "住まいの菜園（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_vegetable_patch",
+            "x": 17,
+            "y": 14,
+            "w": 4,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.03,
+            "showH": 1.0,
+            "note": "住まいの菜園（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 21,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "note": "住まいの菜園（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 23,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "住まいの菜園（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 9,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "住まいの菜園（2026-12-08 自動改善）",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_vegetable_patch",
+            "x": 30,
+            "y": 14,
+            "w": 4,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.03,
+            "showH": 1.0,
+            "note": "住まいの菜園（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 41,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "note": "住まいの菜園（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 36,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.65,
+            "zOffset": 0.03,
+            "showH": 0.65,
+            "note": "住まいの菜園（2026-12-08 自動改善）",
+            "solid": false
           }
         ]
       },
