@@ -278,6 +278,42 @@
             "h": 1,
             "standH": 0.96,
             "hangY": 2.3
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.5
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 7,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.3
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 3,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 3.5
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 7,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 3.4
           }
         ]
       },
