@@ -1703,7 +1703,7 @@ export function createThreeStage(canvasEl, assets) {
       const sh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: shaftTex, color: col, transparent: true, opacity: DAY ? 0.55 : 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); root.add(sh);
       const x0 = ax + dir * k * bot, x1 = ax + dir * k * top, pw = Math.abs(x1 - x0) + 0.6;
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(pw, ww * 1.3), new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, opacity: DAY ? 0.5 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool);
+      pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool); for (const m of [sh.material, pool.material]) sunbeams.push({ root, m, base: m.opacity, dim: 0.8 });
     };
     let side = 1;
     for (let z = H - 2.5; z > 1.5 && !forest; z -= 4.5, side = -side) {
@@ -1758,7 +1758,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         }
       }
-      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
+      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
       const lx = side < 0 ? 0.7 : W - 0.7, ly = dungeon ? HT * 0.4 : Math.min(HT - 0.6, HT * 0.5 + 0.75 * S + 0.6); // 建物の中は窓の上
       let fx = lx, fy = ly; // 火の位置
       const wl = cutPlane('lampWall', 0.95, { flip: side > 0 }); // 壁の灯りの切り抜き（美術・演出室 v02 lamp_wall）：腕木は壁の側、油皿は部屋の側。右の壁は左右を返す
@@ -3262,7 +3262,12 @@ export function createThreeStage(canvasEl, assets) {
       q.u.value += (tg - q.u.value) * Math.min(1, dt * (Math.abs(tg) > Math.abs(q.u.value) ? 10 : 2.5)); // よけるのは速く、もどるのはゆっくり
     }
   }
+  /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
+   * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
+  const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
   function updateSmoke(/** @type {number} */ now, show = true) {
+    if (sunbeams.length && sunbeams[0].root !== root) sunbeams = sunbeams.filter((q) => q.root === root);
+    if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
     if (steams.length && steams[0].root !== root) steams = steams.filter((q) => q.root === root);
