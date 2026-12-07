@@ -678,6 +678,7 @@
         "items": [
           {
             "asset": "placeholder:laundry",
+            "posts": true,
             "x": 6,
             "y": 6,
             "w": 4,
@@ -687,6 +688,7 @@
           },
           {
             "asset": "placeholder:laundry",
+            "posts": true,
             "x": 19,
             "y": 14,
             "w": 4,

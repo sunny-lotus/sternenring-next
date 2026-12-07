@@ -261,7 +261,7 @@ kingsroad('norn-kingsroad-wall-d', '王道（東の壁 案D：横向きの壁）
   const M = base('norn-south-street', 'ノルン・南の通りと南門', 26, 28, 'town', 606);
   M.paved.push({ x: 10, y: 0, w: 5, h: 26 }, { x: 1, y: 7, w: 24, h: 2 }, { x: 1, y: 15, w: 24, h: 2 });
   for (const y of [1, 9, 17]) { M.houses(1, 9, y, 'back'); M.houses(16, 24, y, 'back'); }
-  for (const [x, y] of [[6, 6], [19, 14]]) M.put('mid', 'laundry', x, y, 4, 1, 4.2, 0.05, false);
+  for (const [x, y] of [[6, 6], [19, 14]]) M.put('mid', 'laundry', x, y, 4, 1, 4.2, 0.05, false, { posts: true });
   M.put('mid', 'planter', 8, 22, 2, 1, 1.2, 0.02); M.put('mid', 'door-pots', 22, 22, 2, 1, 1.1, 0.02); // 16 だと食堂の戸の真ん前だった（2026-12-07）
   // 南門（手前のはし）。門の先は未定なので出られない
   M.put('front', 'town-wall', 1, 25, 8, 1, 2.6, 0.02); M.put('front', 'town-wall', 17, 25, 8, 1, 2.6, 0.02);
@@ -403,7 +403,7 @@ function district(id, title, seed, opt) {
 }
 { // 北西：職人と森の恵み（小さな工房・干した薬草・薪・柵・荷車）
   const M = district('norn-nw', 'ノルン・北西（職人と森の恵み）', 1202, { botExit: 20, shopFirst: ['shop_repair.webp'], files: ['house_d_workshop.webp', 'house_home_2f.webp', 'house_c_stepgable.webp'], props: (M) => {
-    for (const x of [13, 28, 37]) M.items.back.push({ asset: 'placeholder:nw_herbs_rack', x, y: 4, w: 3, h: 1, standH: 4.4, zOffset: 0.25 }); // 干した薬草の棚（吊る）
+    for (const x of [13, 28, 35]) M.items.back.push({ asset: 'placeholder:nw_herbs_rack', x, y: 4, w: 3, h: 1, standH: 4.4, zOffset: 0.25 }); // 干した薬草の棚（吊る）
     M.items.back.push({ asset: 'placeholder:nw_tool_sign_landmark', x: 10, y: 4, w: 2, h: 1, standH: 5.2, zOffset: 0.27 }); // 目印：道具の看板（壁に付ける）
     for (const [a, x, y, w, h, s] of [['nw_firewood', 2, 12, 2, 1, 0.9], ['nw_workbench', 5, 12, 3, 1, 1.5], ['fence', 9, 12, 4, 1, 1.5], ['nw_cart_repair', 14, 12, 3, 2, 2.4], ['nw_workbench', 25, 12, 3, 1, 1.5], ['fence', 29, 12, 3, 1, 1.5], ['nw_firewood', 33, 12, 2, 1, 0.9], ['tree-small', 37, 12, 1, 1, 2.8], ['tree', 41, 12, 1, 1, 6]]) M.put('mid', a, x, y, w, h, s, 0.05, true, /^n[ew]_/.test(a) ? { showH: s } : {});
   } });

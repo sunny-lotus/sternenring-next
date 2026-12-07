@@ -1352,7 +1352,7 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
-const GUEST_HIDE = 3.2; // 宿や家の客は、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
+const GUEST_HIDE = 3.2; // 町の人・宿や家の客は、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
 /** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
@@ -2617,6 +2617,10 @@ export function createThreeStage(canvasEl, assets) {
       // 板の灯りは板（hinge）の中に入れない：板は倒れている間 visible=false で、そのたびに灯りの数が変わり、光の計算を全部組み直して止まっていた
       // （2026-11-23 作者「飛び出す様子をかくかくしたくない」）。灯りはいつも見えるところに置き、板が倒れている間は明るさを0にする
       const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = new THREE.PointLight(color, 0, dist, 1.6); L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge }; lights.push(e); return e; };
+      if (name === 'laundry' && it.posts) { // 洗濯ひもの柱（2026-12-07 自動改善）：家と家のあいだに渡していないひもは、両はしに木の柱を立てる（宙に浮いて見えた）
+        const pm = new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1, transparent: true }); holeMaterial(pm); boards[boards.length - 1].postM = pm;
+        for (const sx of [-1, 1]) { const ph = b.h * 0.99, post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, ph, 7), pm); post.position.set(sx * (b.w / 2 - 0.03), ph / 2, -0.03); post.castShadow = true; hinge.add(post); }
+      }
       if (name === 'lamp') { // 街灯：暖かい色（2026-11-23 作者「色を暖かな感じに」）。本が開いて板が立ったあと、手前から奥へ順に灯る（作者「A 本と一緒に灯る」）
         const e = lightAt(0xffc27a, 12, 6.5, b.h * 0.85, 0.4);
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -4089,6 +4093,7 @@ export function createThreeStage(canvasEl, assets) {
           continue;
         }
         const m = b.mesh.material; if (m.opacity !== alpha) { const was = m.opacity >= 1; m.opacity = alpha; if (was !== (alpha >= 1)) { m.depthWrite = alpha >= 1; m.alphaTest = alpha >= 1 ? 0.35 : 0.05; m.needsUpdate = true; b.mesh.castShadow = alpha >= 1; } } // 作り直しは「不透明⇔薄い」が変わるときだけ
+        if (b.postM) { b.postM.opacity = alpha; if (b.postM.userData.holeOn && hole) b.postM.userData.holeOn.value = hole.value; }
         if (b.door) for (const o of b.door.fades || b.door.pivot.children) { const dm = /** @type {any} */ (o).material; if (!dm) continue; if (dm.userData.holeOn && hole) dm.userData.holeOn.value = hole.value; if (dm.opacity !== alpha) { const was = dm.opacity >= 1; dm.opacity = alpha; if (was !== (alpha >= 1)) { dm.depthWrite = alpha >= 1; dm.alphaTest = alpha >= 1 ? 0.35 : 0.05; dm.needsUpdate = true; o.castShadow = alpha >= 1; } } } // 扉の板も家といっしょに透かす（2026-11-24 手前の家が透けても扉だけ浮いて残っていた）
       }
       // 仲間の並び（2026-11-24 作者「5人一列ってまあ昔のゲームでもあるもんな、もっと何かあるかな」→「２，４」）：
@@ -4309,7 +4314,7 @@ export function createThreeStage(canvasEl, assets) {
           const cx = camera.position.x, cz = camera.position.z, vx = L.x - cx, vz = L.z - cz, vl = Math.hypot(vx, vz) || 1;
           for (const n of view.npcs || []) {
             const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
-            const want = npcFadeWant(am.hinge.position.x - cx, am.hinge.position.z - cz, vx, vz, vl);
+            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = Math.hypot(px, pz) < GUEST_HIDE ? 0 : npcFadeWant(px, pz, vx, vz, vl); // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
             for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
             am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
