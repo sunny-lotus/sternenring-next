@@ -1554,7 +1554,7 @@ export function createThreeStage(canvasEl, assets) {
   const paleWood = (m, keep, wood = '1.35, 1.12, 0.9', lift = 0.015) => { m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l) * vec3(${wood}), diffuseColor.rgb, ${keep.toFixed(2)}) + ${lift.toFixed(3)}; }`); }; m.customProgramCacheKey = () => 'pale' + keep + wood + lift; };
   /** 食堂・小さな宿・台所の赤茶の床と天井（2026-12-07 自動改善）：白い壁と淡い家具の中で、赤だけ強くて床が前に出て見えた。あたたかさは残して、蜜色の木に */
-  const honeyWood = (/** @type {any} */ m, /** @type {string} */ k) => { if (map.stage?.look === 'home' && /warm/.test(map.stage.textures?.[k] || '')) paleWood(m, 0.4, '1.38, 1.02, 0.72', 0.02); };
+  const honeyWood = (/** @type {any} */ m, /** @type {string} */ k) => { if (map.stage?.look === 'home' && /warm/.test(map.stage.textures?.[k] || '')) k === 'ceiling' ? paleWood(m, 0.1, '4.2, 3.3, 2.45', 0.04) : paleWood(m, 0.2, '1.5, 1.17, 0.86', 0.02); }; // 天井は元の絵がとくに暗いので、強めに明るく
   /** 樽と木箱（2026-12-07 自動改善）：淡い部屋で橙色だけ浮いて見えたので、色を落ち着かせる */
   const paleGoods = (/** @type {any} */ p) => { if (p && map.stage?.look === 'home') paleWood(p.material, 0.3, '1.24, 1.0, 0.84'); };
   const artT = (k, rx = 1, ry = 1) => { const b = ART2?.[k]; if (!b) return null; const t = b.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
