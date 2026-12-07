@@ -599,6 +599,19 @@ test('歩き回る町の人（2026-11-25 星環祭）：道をたどって行き
   for (const n of w1) assert.ok(n.x >= 0 && n.y >= 0 && n.x < d.maps['norn-inn-street'].width && n.y < d.maps['norn-inn-street'].height);
 });
 
+test('歩き回る町の人は、立っている主人公を通りぬけない（2026-12-08）：手前で立ち止まり、どかなければ引き返す', () => {
+  const { field, input } = makeField({ map: 'norn-inn-street', spawn: 'default' });
+  assert.ok(field.warp('norn-ne', 22, 10, 'up'));
+  const at = () => field.view().npcs.find((n) => n.id === 'walk:ne-b'), me = field.state.actors[0];
+  let near = 99, stopped = false, back = false, jump = 0, last = at();
+  for (let i = 0; i < 1500; i++) {
+    run(field, input, 40); const w = at(), dist = Math.hypot(w.x - me.x, w.y - me.y);
+    near = Math.min(near, dist); jump = Math.max(jump, Math.hypot(w.x - last.x, w.y - last.y));
+    if (dist < 1.2 && !w.moving) stopped = true; if (stopped && dist > 2.5) back = true; last = w;
+  }
+  assert.ok(near > 0.8, `いちばん近い時で ${near} マス`); assert.ok(stopped && back); assert.ok(jump < 0.2, `1コマで ${jump} マス飛んだ`);
+});
+
 test('新しい町の人（2026-11-26 STORY-NIGHT-TOWN-LIFE）：ふだん1→ふだん2→ふだん1の順に話し、導入の終わり（ended）のあとは ended の言葉。16人とも48本の言葉がある', async () => {
   const { createRecord } = await import('../src/core/record.js');
   const { loadAll } = await import('./helpers.mjs');

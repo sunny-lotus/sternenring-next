@@ -46,6 +46,7 @@ export function createField(data) {
     /** @type {string[]} 会話の行の walk で、主人公（と仲間）が勝手に歩く向きの列（2026-12-06 サニー「自動イベント…勝手にちびキャラが進んでいく」） */ autoWalk: [],
     /** @type {Record<string, {type:string, t:number, dur:number}>} 頭の上の吹き出し（2026-11-26 美術・演出室 ART-NIGHT-EMOTE。会話の act の emote で出し、時間がたつか会話が終わると消える） */ emotes: {},
     /** 歩き回る町の人の時計（ミリ秒） */ clock: 0,
+    /** @type {Record<string, {off:number, held:number}>} 主人公たちの前で立ち止まった人の時計のずれ（off）と、待っている時間（held）。どちらもミリ秒 */ walkHold: {},
     /** @type {string|null} 家に入ったときの一場面（地図の homeScenes。家族の会話。2026-11-29）：この家にいるあいだだけ、そろう人がいる。家を出ると null */ homeScene: null,
     /** @type {{id:string, mapId:string, outcome:string}[]} 戦闘の記録 */ battles: [],
     /** @type {Record<string, string>} 話しかけた町の人の向き（話すと主人公のほうを向く。マップが変わると元に戻る） */ npcFace: {},
@@ -356,7 +357,7 @@ export function createField(data) {
     }
     if (state.bump) state.bump.ms += dt;
     for (const [k, e] of Object.entries(state.emotes)) { e.t += dt; if (e.t >= e.dur) delete state.emotes[k]; } // 吹き出しは時間で消える // 演出の人や敵は、会話の間も動く
-    if (!state.message) state.clock += dt; // 歩き回る町の人（walkers）の時計。話しているあいだは止める（話し相手が歩き去らないように）
+    if (!state.message) { state.clock += dt; holdWalkers(dt); } // 歩き回る町の人（walkers）の時計。話しているあいだは止める（話し相手が歩き去らないように）
     if (state.battle) { input.clearQueue(); return; } // 戦闘中はフィールドを止める
     if (state.message) { if (state.autoWalk.length || (autoOn && moving())) autoTick(dt); input.clearQueue(); input.takeAction?.(); return; } // 言葉が出ているあいだも止める（閉じるのは画面の係：closeMessage）
     if (state.leaving) { // 出入口の演出の「離れる」あいだ
@@ -398,18 +399,30 @@ export function createField(data) {
    * 歩き回る町の人（マップの walkers。2026-11-25 サニー「祭り感あるうごき」）：path の点をたどって行き来する（端で折り返す）。飾り（ぶつからない・話しかけられない）。
    * 位置は時計だけで決まる（何度開いても同じ動き）。{ id, sprite, tone, path: [[x,y],...], speed（マス/秒）, wait（端で立ち止まるミリ秒） }
    */
+  /** 歩き回る町の人の前に主人公か仲間がいたら、手前で立ち止まる。2秒たってもどかなければ引き返す（2026-12-08。前は、立っている主人公を通りぬけて、顔が混ざって見えた） */
+  function holdWalkers(/** @type {number} */ dt) {
+    for (const w of walkersNow()) {
+      const key = state.mapId + ':' + w.id, h = state.walkHold[key];
+      if (!w.ahead || !w.going) { if (h) h.held = 0; continue; }
+      const n = h || (state.walkHold[key] = { off: 0, held: 0 });
+      if (n.held > 0) n.off -= dt; n.held += dt; // はじめの1コマは進めて、「すぐ前にいる」所で止める（手前へ戻すと、止まる・歩くを1コマごとにくり返した）
+      if (n.held >= 2000) { n.off += w.turn; n.held = 0; }
+    }
+  }
   function walkersNow() {
     if (storyLockNow()?.ph.walkers === false) return []; // 騒ぎのあいだは、歩き回る町の人はいない
     return (data.maps[state.mapId].walkers || []).map((/** @type {any} */ w, /** @type {number} */ i) => {
       const P = w.path, seg = P.slice(1).map((q, k) => Math.hypot(q[0] - P[k][0], q[1] - P[k][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
-      const sp = (w.speed || 1) / 1000, wait = w.wait ?? 1200, cyc = 2 * L / sp + 2 * wait; let t = (state.clock + i * 2371) % cyc;
+      const sp = (w.speed || 1) / 1000, wait = w.wait ?? 1200, cyc = 2 * L / sp + 2 * wait; const id = 'walk:' + (w.id || i), off = state.walkHold[state.mapId + ':' + id]?.off || 0, t0 = (((state.clock + i * 2371 + off) % cyc) + cyc) % cyc; let t = t0;
       let back = false, still = false; if (t < wait) still = true; else { t -= wait; if (t > L / sp) { t -= L / sp; if (t < wait) { still = true; back = true; t = L / sp; } else { t -= wait; back = true; } } }
       let d = still ? (back ? L : 0) : back ? L - t * sp : t * sp, k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; }
       const a = P[k], b = P[k + 1] || a, u = seg[k] ? Math.min(1, d / seg[k]) : 0, dx = (b[0] - a[0]) * (back ? -1 : 1), dy = (b[1] - a[1]) * (back ? -1 : 1);
       const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-      const id = 'walk:' + (w.id || i), talking = state.message?.event === id, p0 = state.actors[0], wx = a[0] + (b[0] - a[0]) * u, wy = a[1] + (b[1] - a[1]) * u;
+      const talking = state.message?.event === id, p0 = state.actors[0], wx = a[0] + (b[0] - a[0]) * u, wy = a[1] + (b[1] - a[1]) * u;
       const face = talking ? (Math.abs(p0.x - wx) >= Math.abs(p0.y - wy) ? (p0.x > wx ? 'right' : 'left') : (p0.y > wy ? 'down' : 'up')) : null; // 話しているあいだは、こちらを向いて立ち止まる
-      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? 'down' : dir), moving: !still && !talking, pages: w.pages };
+      const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      const ahead = !still && state.actors.some((p) => { const rx = p.x - wx, ry = p.y - wy, along = rx * ux + ry * uy; return along > 0.05 && along < 1.1 && Math.abs(rx * uy - ry * ux) < 0.7; }); // 進む先のすぐ前に、主人公か仲間がいる
+      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? 'down' : dir), moving: !still && !talking && !ahead, going: !still, ahead, turn: cyc + wait - 2 * t0, pages: w.pages }; // turn：同じ所で向きだけ逆になる時刻までの差
     });
   }
   function eventMarks() {
