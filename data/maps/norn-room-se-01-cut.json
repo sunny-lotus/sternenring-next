@@ -17,11 +17,11 @@
   },
   "collision": [
     "#########",
-    "###.#.###",
+    "#####.###",
     "#.......#",
     "D.###...#",
     "#.....#.#",
-    "#.......#",
+    "###....##",
     "#########"
   ],
   "ground": {
@@ -272,6 +272,16 @@
           ],
           512,
           327
+        ],
+        "shared_chest": [
+          [
+            0,
+            0,
+            511,
+            140
+          ],
+          512,
+          141
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -283,7 +293,8 @@
       "cutting_table": "district/cutting_table.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_chest": "district/shared_chest.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -305,7 +316,16 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:rug",
+            "x": 3,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "standH": 0.05
+          }
+        ]
       },
       {
         "band": "mid",
@@ -358,6 +378,30 @@
             "h": 1,
             "standH": 2.64,
             "nudgeX": -0.5
+          },
+          {
+            "asset": "placeholder:furn-fabric_shelf",
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 1,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 0.5
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 7,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },

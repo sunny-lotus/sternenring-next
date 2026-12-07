@@ -20,8 +20,8 @@
     "####.#..D",
     "####....#",
     "D...##..#",
-    "##..##..#",
-    "#.......#",
+    "#...##..#",
+    "##......#",
     "####D####"
   ],
   "ground": {
@@ -131,7 +131,7 @@
     {
       "id": "life-house13-barrel",
       "x": 1,
-      "y": 4,
+      "y": 5,
       "trigger": "examine",
       "pages": [
         {
@@ -259,11 +259,22 @@
           ],
           665,
           295
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_barrels": "district/shared_barrels.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -324,12 +335,12 @@
             "h": 2
           },
           {
-            "asset": "placeholder:barrels",
+            "asset": "placeholder:furn-shared_barrels",
             "x": 1,
-            "y": 4,
+            "y": 5,
             "w": 1,
             "h": 1,
-            "standH": 1.3
+            "standH": 0.9
           },
           {
             "asset": "placeholder:home-cupboard",
