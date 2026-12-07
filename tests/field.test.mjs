@@ -612,6 +612,18 @@ test('歩き回る町の人は、立っている主人公を通りぬけない�
   assert.ok(near > 0.8, `いちばん近い時で ${near} マス`); assert.ok(stopped && back); assert.ok(jump < 0.2, `1コマで ${jump} マス飛んだ`);
 });
 
+test('歩き回る町の人どうしは重ならない（2026-12-08）：どの地図でも3分のあいだ、近づいても0.6マスまで', () => {
+  const { field, input, d } = makeField({ map: 'norn-inn-street', spawn: 'default' });
+  for (const m of Object.values(d.maps).filter((x) => (x.walkers || []).length > 1)) {
+    let ok = false; for (let y = m.height - 1; y >= 0 && !ok; y--) for (let x = 0; x < m.width && !ok; x++) if (m.collision[y][x] === '.') ok = field.warp(m.id, x, y, 'up');
+    assert.ok(ok, m.id);
+    for (let i = 0; i < 3600; i++) {
+      field.update(50, input); const v = field.view().npcs.filter((n) => n.id.startsWith('walk:'));
+      v.forEach((a, k) => v.slice(k + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.6, `${m.id} ${a.id} と ${b.id}`)));
+    }
+  }
+});
+
 test('新しい町の人（2026-11-26 STORY-NIGHT-TOWN-LIFE）：ふだん1→ふだん2→ふだん1の順に話し、導入の終わり（ended）のあとは ended の言葉。16人とも48本の言葉がある', async () => {
   const { createRecord } = await import('../src/core/record.js');
   const { loadAll } = await import('./helpers.mjs');

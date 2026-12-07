@@ -411,7 +411,7 @@ export function createField(data) {
   }
   function walkersNow() {
     if (storyLockNow()?.ph.walkers === false) return []; // 騒ぎのあいだは、歩き回る町の人はいない
-    return (data.maps[state.mapId].walkers || []).map((/** @type {any} */ w, /** @type {number} */ i) => {
+    const all = (data.maps[state.mapId].walkers || []).map((/** @type {any} */ w, /** @type {number} */ i) => {
       const P = w.path, seg = P.slice(1).map((q, k) => Math.hypot(q[0] - P[k][0], q[1] - P[k][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
       const sp = (w.speed || 1) / 1000, wait = w.wait ?? 1200, cyc = 2 * L / sp + 2 * wait; const id = 'walk:' + (w.id || i), off = state.walkHold[state.mapId + ':' + id]?.off || 0, t0 = (((state.clock + i * 2371 + off) % cyc) + cyc) % cyc; let t = t0;
       let back = false, still = false; if (t < wait) still = true; else { t -= wait; if (t > L / sp) { t -= L / sp; if (t < wait) { still = true; back = true; t = L / sp; } else { t -= wait; back = true; } } }
@@ -422,8 +422,18 @@ export function createField(data) {
       const face = talking ? (Math.abs(p0.x - wx) >= Math.abs(p0.y - wy) ? (p0.x > wx ? 'right' : 'left') : (p0.y > wy ? 'down' : 'up')) : null; // 話しているあいだは、こちらを向いて立ち止まる
       const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
       const ahead = !still && state.actors.some((p) => { const rx = p.x - wx, ry = p.y - wy, along = rx * ux + ry * uy; return along > 0.05 && along < 1.1 && Math.abs(rx * uy - ry * ux) < 0.7; }); // 進む先のすぐ前に、主人公か仲間がいる
-      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? 'down' : dir), moving: !still && !talking && !ahead, going: !still, ahead, turn: cyc + wait - 2 * t0, pages: w.pages }; // turn：同じ所で向きだけ逆になる時刻までの差
+      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? 'down' : dir), moving: !still && !talking && !ahead, going: !still, ahead, ux, uy, turn: cyc + wait - 2 * t0, pages: w.pages }; // turn：同じ所で向きだけ逆になる時刻までの差
     });
+    // 町の人どうし（2026-12-08）：向かいあったら二人とも止まり、少しして引き返す（出会ってあいさつしたように見える）。追いついた・立っている人がいるときは後ろの人が、道が交わるときは一覧で後の人が待つ
+    all.forEach((/** @type {any} */ w, /** @type {number} */ i) => {
+      if (w.going && !w.ahead && all.some((/** @type {any} */ o, /** @type {number} */ k) => {
+        if (o === w) return false;
+        const rx = o.x - w.x, ry = o.y - w.y, along = rx * w.ux + ry * w.uy, side = Math.abs(rx * w.uy - ry * w.ux), cross = o.going && Math.abs(w.ux * o.ux + w.uy * o.uy) < 0.5;
+        return cross && k < i ? along > 0.6 && along < 1.2 && side < 1.2 : along > 0.05 && along < 1.1 && side < (cross ? 0.6 : 0.7); // 先にもう道へ入っている人は、待たずに渡りきる（相手が待つ）
+      })) { w.meet = true; }
+    });
+    for (const w of all) if (w.meet) { w.ahead = true; w.moving = false; }
+    return all;
   }
   function eventMarks() {
     const rec = data.record, m = data.maps[state.mapId]; if (!rec) return [];
