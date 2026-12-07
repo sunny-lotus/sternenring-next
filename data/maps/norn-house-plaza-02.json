@@ -368,8 +368,8 @@
       "sprite": "mob02",
       "tone": "#6a5a7a",
       "x": 3,
-      "y": 2,
-      "dir": "right",
+      "y": 1,
+      "dir": "down",
       "scene": "HH-F06",
       "pages": [
         {
@@ -389,9 +389,9 @@
       "id": "life-st-waiter",
       "sprite": "mob04",
       "tone": "#8a7a5a",
-      "x": 4,
+      "x": 1,
       "y": 4,
-      "dir": "up",
+      "dir": "right",
       "scene": "HH-F06",
       "pages": [
         {
@@ -411,9 +411,9 @@
       "sprite": "mob01",
       "tone": "#5a3a2a",
       "wantSprite": "keeper-hartmut",
-      "x": 5,
-      "y": 2,
-      "dir": "left",
+      "x": 4,
+      "y": 1,
+      "dir": "down",
       "scene": "HH-F06",
       "pages": [
         {

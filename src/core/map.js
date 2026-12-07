@@ -203,3 +203,10 @@ export function validateLedger(ledger) {
   }
   return errs;
 }
+
+/** 部屋の客・住人（stage.npcs）がふさぐマス。座っていて、2マスのちょうど間（z が整数）の人は、奥と手前の両方（2026-12-07：奥のマスに入ると、椅子の中に立ってしまった） */
+export function guestTiles(/** @type {any} */ n) {
+  if (n.pose === 'sit' && !(n.pages && (/^mob/.test(n.sprite || '') || n.ownSprite))) return [];
+  const x = Math.floor(n.x), z = n.y ?? n.z, b = Math.floor(z), a = n.pose === 'sit' ? Math.ceil(z) - 1 : b;
+  return a === b ? [[x, b]] : [[x, b], [x, a]];
+}

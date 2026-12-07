@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mapQuery, exitTiles } from '../src/core/map.js';
+import { mapQuery, exitTiles, guestTiles } from '../src/core/map.js';
 
 const J = (p) => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const world = J('data/world.json'), collision = J('data/collision.json');
@@ -15,7 +15,7 @@ test('どの到着位置からも、その地図の出口すべてへ歩いて�
     const q = mapQuery(m, collision);
     const block = new Set((m.npcs || []).filter((n) => Number.isInteger(n.x) && Number.isInteger(n.y)).map((n) => n.x + ',' + n.y));
     /* 座っている人（話せる人）もぶつかる（field.js の seatedAt と同じ決まり。8135 で、民家の別室の座る人のマスで止まるのを見た） */
-    for (const n of m.stage?.npcs || []) if (n.pose === 'sit' && n.pages && /^mob/.test(n.sprite || '')) block.add(Math.floor(n.x) + ',' + Math.floor(n.y ?? n.z));
+    for (const n of m.stage?.npcs || []) for (const [x, y] of guestTiles(n)) block.add(x + ',' + y);
     const starts = m.spawns?.default ? [['はじめの位置', m.spawns.default]] : [];
     for (const o of Object.values(maps)) for (const e of o.exits || []) if (e.to?.map === m.id) starts.push([o.id + ' の ' + e.id, e.to.arrive]);
     for (const [name, s] of starts) {

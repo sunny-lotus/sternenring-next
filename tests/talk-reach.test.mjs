@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mapQuery } from '../src/core/map.js';
+import { mapQuery, guestTiles } from '../src/core/map.js';
 
 const J = (p) => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const world = J('data/world.json'), collision = J('data/collision.json');
@@ -14,7 +14,7 @@ const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function reachOf(m) {
   const q = mapQuery(m, collision);
   const block = new Set((m.npcs || []).filter((n) => Number.isInteger(n.x) && Number.isInteger(n.y)).map((n) => n.x + ',' + n.y));
-  for (const n of m.stage?.npcs || []) if (n.pose === 'sit' && n.pages && /^mob/.test(n.sprite || '')) block.add(Math.floor(n.x) + ',' + Math.floor(n.y ?? n.z));
+  for (const n of m.stage?.npcs || []) for (const [x, y] of guestTiles(n)) block.add(x + ',' + y);
   const starts = m.spawns?.default ? [m.spawns.default] : [];
   for (const o of Object.values(maps)) for (const e of o.exits || []) if (e.to?.map === m.id) starts.push(e.to.arrive);
   const seen = new Set(), st = starts.map((s) => [s.x, s.y]), from = new Set(starts.map((s) => s.x + ',' + s.y));
@@ -89,7 +89,7 @@ test('歩く町の人の道は、立っている町の人・座っている人�
   for (const m of Object.values(maps)) {
     const occ = new Map();
     for (const n of m.npcs || []) if (Number.isInteger(n.x) && Number.isInteger(n.y)) occ.set(n.x + ',' + n.y, n.id);
-    for (const n of m.stage?.npcs || []) occ.set(Math.floor(n.x) + ',' + Math.floor(n.y ?? n.z), 'seat:' + (n.sprite || ''));
+    for (const n of m.stage?.npcs || []) for (const [x, y] of guestTiles(n)) occ.set(x + ',' + y, 'seat:' + (n.sprite || ''));
     for (const w of m.walkers || []) {
       const p = w.path || [];
       for (let i = 0; i + 1 < p.length; i++) {

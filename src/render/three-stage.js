@@ -1352,11 +1352,12 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
-const GUEST_HIDE = 3.2; // 町の人・宿や家の客は、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
-/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
+const GUEST_HIDE = 3.2; // 町の人・宿や家の客は、主人公より手前で、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
+/** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1。カメラのすぐ前の人（GUEST_HIDE）は 0。主人公の真横の人は消さない（2026-12-07：となりに立つと、客が消えて椅子だけになった） @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
-  return along > 0 && along < vl - 0.6 && side < 1.3 ? 0.4 : 1;
+  if (along >= vl - 0.6 || pz - vz < (side < 1.3 ? 0.6 : 1.1)) return 1; // 奥行き（z）でも比べる：カメラがななめだと、真横の人も手前に数えられた
+  return Math.hypot(px, pz) < GUEST_HIDE ? 0 : along > 0 && side < 1.3 ? 0.4 : 1;
 }
 function boardMesh(tex, w, h) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide });
@@ -2011,7 +2012,7 @@ export function createThreeStage(canvasEl, assets) {
     { const shelfL = new THREE.PointLight(0xffc890, 30 * S * NIGHT_HOME, 14 * S, 1.4); shelfL.position.set(W / 2, HT * 0.55, H + 3 * S); root.add(shelfL); } // 額縁と本棚を前から照らす（2026-11-22 作者「客室もブックヌックぽく」：本棚が暗くて見えなかった）
     if (map.heights || map.stage?.look === 'home') buildLevels(W, H); // 2026-11-29 家・店の部屋も（高さが無くても、左・右・奥の壁の扉を描く）
     // 仮の客（地図の stage.npcs）：sit＝卓の奥の椅子に座る（下半身は卓の天板にかくれるよう、座面の高さまで沈める）、stand＝立つ。
-    // 絵はいつもカメラのほうを向く（キャラと同じ）。ぶつからない（仮）
+    // 絵はいつもカメラのほうを向く（キャラと同じ）。ふさぐマスは core/map.js の guestTiles
     for (const n of map.stage?.npcs || []) {
       if (n.sprite) { // キャラの絵で置く（2026-11-23 作者「ナハトたちで置いてみる？」）：立ち姿の1コマ目（正面は顔の層も）。座る客は、腰が座面に来るまで沈め、座面より下は切る
         const am = actorMesh(n.sprite); if (!am || !am.sheet) continue;
@@ -4453,13 +4454,13 @@ export function createThreeStage(canvasEl, assets) {
           const cx = camera.position.x, cz = camera.position.z, vx = L.x - cx, vz = L.z - cz, vl = Math.hypot(vx, vz) || 1;
           for (const n of view.npcs || []) {
             const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
-            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = Math.hypot(px, pz) < GUEST_HIDE ? 0 : npcFadeWant(px, pz, vx, vz, vl); // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
+            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = npcFadeWant(px, pz, vx, vz, vl); // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
             for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
             am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
           }
           for (const h of npcHinges) if (h.visible) { // 宿や家の客（2026-12-07：手前の席の客の頭が画面いっぱいに映って、主人公が見えなかった）
-            const u = h.userData, px = h.position.x - cx, pz = h.position.z - cz, want = Math.hypot(px, pz) < GUEST_HIDE ? 0 : npcFadeWant(px, pz, vx, vz, vl); u.fadeK ??= 1;
+            const u = h.userData, px = h.position.x - cx, pz = h.position.z - cz, want = npcFadeWant(px, pz, vx, vz, vl); u.fadeK ??= 1;
             if (Math.abs(want - u.fadeK) < 0.005) continue; u.fadeK += (want - u.fadeK) * 0.2;
             h.traverse((/** @type {any} */ o) => { const mt = o.material; if (!mt) return; mt.opacity = u.fadeK; mt.at0 ??= mt.alphaTest; const at = u.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } o.castShadow = u.fadeK > 0.8; });
           }

@@ -1,7 +1,7 @@
 // @ts-check
 // フィールドの場面：マス移動・衝突・追従・出入口の転送。描画にも DOM にも依存しない。
 import { nextExit, exitTile } from './route.js';
-import { DIR_VEC, mapQuery } from './map.js';
+import { DIR_VEC, mapQuery, guestTiles } from './map.js';
 import { placeFollower, pushTrail, dirBetween } from './party.js';
 import { pickPage, applyEffects } from './record.js';
 
@@ -57,9 +57,9 @@ export function createField(data) {
   const flagsShow = (/** @type {any} */ n, /** @type {any} */ f) => (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!f?.[k] === v)) && (!n.showWhen || Object.entries(n.showWhen.flags || {}).every(([k, v]) => !!f?.[k] === v));
   const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && flagsShow(n, data.record?.flags);
   // 歩いている人・座っている人（2026-11-26 サニー「あるいている、座っている人にもぶつかり判定、話もできるように」）：
-  // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、座っている人（stage.npcs の pose: sit）は座っているマスを通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
+  // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、部屋の客（stage.npcs。座る・立つ）はいるマス（guestTiles）を通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
   const walkerNear = (/** @type {number} */ x, /** @type {number} */ y) => walkersNow().find((w) => w.pages && Math.abs(w.x - x) < 0.75 && Math.abs(w.y - y) < 0.75) || null;
-  const seatedAt = (/** @type {number} */ x, /** @type {number} */ y) => (data.maps[state.mapId].stage?.npcs || []).find((/** @type {any} */ n) => n.pose === 'sit' && n.pages && (/^mob/.test(n.sprite || '') || n.ownSprite) && Math.floor(n.x) === x && Math.floor(n.y ?? n.z) === y) || null;
+  const seatedAt = (/** @type {number} */ x, /** @type {number} */ y) => (data.maps[state.mapId].stage?.npcs || []).find((/** @type {any} */ n) => guestTiles(n).some(([a, b]) => a === x && b === y)) || null;
   const npcAt = (x, y) => (data.maps[state.mapId].npcs || []).find((/** @type {any} */ n) => n.x === x && n.y === y && npcShown(n)) || null;
   const OPP = /** @type {Record<string,string>} */ ({ up: 'down', down: 'up', left: 'right', right: 'left' });
   /**
