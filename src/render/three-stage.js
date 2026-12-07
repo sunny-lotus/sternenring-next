@@ -1569,6 +1569,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{p:number[], q:number[], fov:number}|null} 撮影の道具だけが使う、決めたカメラ */ let capturePose = null; // 中の眺めの写しへ寄って入った（着くときに暗くしない）
   let map = null, root = null, pages = null, actors = {}, boards = [], lights = [], fires = [], delayOf = riseDelayFn([]);
   const glowTex = texOf(glowCanvas());
+  const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); for (const [o, k] of /** @type {[number,string][]} */ ([[0, '#fff6d0'], [0.22, '#ffd870'], [0.42, 'rgba(255,130,30,0.95)'], [0.6, 'rgba(255,100,20,0.3)'], [1, 'rgba(255,100,20,0)']])) g.addColorStop(o, k); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return texOf(c); })(); // 芯のある火の粉（明るい床や壁の前でも見える）
   const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
     const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
   const poolTex = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 床の光だまり
@@ -2363,7 +2364,8 @@ export function createThreeStage(canvasEl, assets) {
         logs.position.set(0, lh / 2 - lh * (192 - 184) / 192 + 0.01, 0.05); g.add(logs);
       }
       const embers = []; for (let k = 0; k < 10; k++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffa040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); e.scale.set(0.09, 0.09, 1); g.add(e); embers.push({ s: e, ph: k / 10, dx: (k % 5 - 2) * 0.12 }); }
-      fires.push({ tex: ft, frames: nF, embers, y0: hh * 0.12, y1: hh * 0.62, w: w * 0.4 });
+      const pops = Array.from({ length: 8 }, () => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, depthWrite: false, transparent: true, opacity: 0 })); e.visible = false; e.renderOrder = 1; g.add(e); return { s: e, vx: 0, vy: 0, vz: 0 }; }); // 薪がはぜる火の粉（updateHearths）
+      fires.push({ tex: ft, frames: nF, embers, y0: hh * 0.12, y1: hh * 0.62, w: w * 0.4, pops, fire, cx: it.x + it.w / 2, cy: it.y + it.h, popT: -99, near: false });
       const L = new THREE.PointLight(0xff8a3a, 20, 7, 1.6); L.position.set(0, 0.6, 0.6); g.add(L); lights.push({ L, base: 20, ph: 5, z: it.y + it.h, glow: fire, fire: true });
       return g;
     }
@@ -3529,6 +3531,15 @@ export function createThreeStage(canvasEl, assets) {
       q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
     }
   }
+  function updateHearths(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now) { // 暖炉（2026-12-07 自動改善）：だれかが前を歩くと、薪がぱちっとはぜて、火の粉が8つ飛びちり、火あかりがふっとふくらむ。6秒に1回まで
+    for (const f of fires) {
+      let near = false; for (const p of Object.values(place)) if (p.walk && Math.hypot(p.x + 0.5 - f.cx, p.y + 0.5 - f.cy) < 3.4) near = true;
+      if (near && !f.near && now - f.popT > 6) { f.popT = now; for (const e of f.pops) { e.vx = (Math.random() - 0.5) * 1.5; e.vy = 1.5 + Math.random() * 1.3; e.vz = 0.25 + Math.random() * 0.6; e.s.scale.setScalar(0.11 + Math.random() * 0.06); } }
+      f.near = near;
+      const t = now - f.popT, k = t < 1.5 ? Math.exp(-t * 3) : 0; f.fire.scale.set(1.4 * (1 + k * 0.35), 1.1 * (1 + k * 0.35), 1);
+      for (const e of f.pops) { e.s.visible = t < 1.4; if (e.s.visible) { e.s.position.set(e.vx * t, Math.max(0.04, 0.4 + e.vy * t - 2.6 * t * t), 0.3 + e.vz * t); e.s.material.opacity = Math.min(1, (1.4 - t) * 2.5); } }
+    }
+  }
   function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
     if (lampSwings.length && lampSwings[0].root !== root) lampSwings = lampSwings.filter((q) => q.root === root);
     for (const q of lampSwings) {
@@ -4322,7 +4333,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
