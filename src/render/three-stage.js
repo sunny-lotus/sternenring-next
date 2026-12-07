@@ -1960,6 +1960,16 @@ export function createThreeStage(canvasEl, assets) {
         mat.customProgramCacheKey = () => '-clothes-' + name;
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false });
       }
+      if (cp && name === 'furn-shared_scale' && !it.hangY) { // 天びん（2026-12-07 自動改善）：だれかがそばを通ると、下がっていた左の皿がすうっと上がり、右が下がる。何度かゆれて、もとのかたむきにもどる
+        // 絵（shared_scale.webp 459×512）：柱は横 0.5、腕は左右 0.33 まで、左の皿は下から 0.38（すぐ下に分銅があるので、左はもとの位置より下げない）。分銅・柱・台は動かさない
+        const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height, f = (/** @type {number} */ v) => v.toFixed(4);
+        cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, 40, 50);
+        mat.onBeforeCompile = (/** @type {any} */ sh) => { sh.uniforms.uScA = uA;
+          sh.vertexShader = 'uniform float uScA;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+            `#include <begin_vertex>\n  { float dx = position.x / ${f(pw)}; float fy = 0.5 - position.y / ${f(ph)}; float ax = abs(dx); float lo = dx < 0.0 ? 0.24 : 0.17; float k = mix(clamp((ax - 0.05) / 0.28, 0.0, 1.0), step(0.1, ax), smoothstep(lo, lo + 0.04, fy)) * (1.0 - step(0.63, fy));\n    transformed.y -= sign(dx) * uScA * k; }`); };
+        mat.customProgramCacheKey = () => `-scale-${f(ph)}`;
+        clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: ph * 0.075, r: 2.6 /* 人のかげにかくれる前に動きだす */, tip: true });
+      }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
@@ -3273,7 +3283,9 @@ export function createThreeStage(canvasEl, assets) {
     if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
     for (const c of clothes) { // 洋服かけ・壁に下がった物：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
       let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; break; } }
-      if (near && !c.near) c.t0 = now; c.near = near; c.uA.value = (c.idle ?? 0) + (c.amp ?? CLOTH_SWING) * Math.exp(-0.8 * (now - c.t0));
+      if (near && !c.near && !(c.tip && now - c.t0 < 5)) c.t0 = now; c.near = near;
+      if (c.tip) { const u = now - c.t0; c.uA.value = (c.amp ?? 0) * Math.exp(-0.5 * u) * (1 - Math.cos(2.4 * u)) * 0.95; continue; } // 天びん：もとの位置から片がわだけへ、なめらかに
+      c.uA.value = (c.idle ?? 0) + (c.amp ?? CLOTH_SWING) * Math.exp(-0.8 * (now - c.t0));
     }
     // 草花・しげみ：そばを人が通ると、その人と反対のほうへかたむき、はなれるとゆっくりもどる（2D-HD の草むらでよくある、さわれる草）
     if (pushers.length && pushers[0].root !== root) pushers = pushers.filter((q) => q.root === root);
