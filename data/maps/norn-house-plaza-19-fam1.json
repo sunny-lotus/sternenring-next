@@ -246,6 +246,26 @@
           ],
           512,
           236
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -256,7 +276,9 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "clothes_rail": "district/clothes_rail.webp",
       "shared_wash_tub": "district/shared_wash_tub.webp",
-      "shared_herbs": "district/shared_herbs.webp"
+      "shared_herbs": "district/shared_herbs.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -332,6 +354,16 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48,
+            "liftY": 0.47,
+            "nudgeZ": 0.18
           }
         ]
       },

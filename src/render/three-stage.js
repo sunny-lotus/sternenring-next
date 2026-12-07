@@ -1292,6 +1292,7 @@ const RAIL_SWAY = {
 // 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
 /** @type {Record<string, {fires:number[][], steam?:number[]}>} */
 const FURN_FIRES = {
+  'furn-chamberstick': { fires: [[-0.05, 0.82, 1.5, 0, 0]] }, // 寝室の長持の上の手燭（2026-12-08 自動改善）：夜だけ火がともる。昼は火のない絵（chamberstick_out）
   'furn-shared_travel_gear': { fires: [[0.345, 0.845, 0.22, 0, 0]] }, // 腕木のランタン
   'furn-forge_hearth': { fires: [[0, 0.176, 0.32, 5, 0.6]] },
   'furn-witch_cauldron_hearth': { fires: [[-0.016, 0.137, 0.24, 3, 0.35]], steam: [-0.016, 0.33] },
@@ -2142,7 +2143,7 @@ export function createThreeStage(canvasEl, assets) {
     };
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (name.startsWith('furn-')) { // 銀鹿亭の客室（home でない部屋）にも置ける（2026-12-07）。 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
-      const cp = cutPlane(name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
+      const cp = cutPlane(name === 'furn-chamberstick' && DAY ? 'chamberstick_out' : name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
       if (/^furn-shared_(crates|barrels)$/.test(name)) paleGoods(cp);
       if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
@@ -2150,7 +2151,7 @@ export function createThreeStage(canvasEl, assets) {
         const sparks = []; for (let i = 0; i < 4; i++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffb050, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.scale.set(0.06, 0.06, 1); g.add(e); sparks.push(e); }
         ovens.push({ glow, sparks, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
       }
-      const fireAt = cp && !it.hangY ? FURN_FIRES[name] : null;
+      const fireAt = cp && !it.hangY && !(DAY && name === 'furn-chamberstick') ? FURN_FIRES[name] : null;
       if (fireAt) { // 鍛冶屋の炉・魔女の家の大釜・机のろうそく（2026-12-07 自動改善）：描いてある火のところに、ゆらぐ火あかりを重ねる。炉と大釜は火の粉、大釜は湯気も
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, mkS = (/** @type {number} */ c) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.renderOrder = 1; /* 火は絵のまん中より低く、見下ろすカメラからは奥に並べられる。絵の後に描かないと塗りつぶされる */ g.add(e); return e; };
         fireAt.fires.forEach(([fx, fy, fw, n, rise], i) => {

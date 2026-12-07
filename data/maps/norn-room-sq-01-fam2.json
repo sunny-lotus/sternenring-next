@@ -284,6 +284,26 @@
           ],
           512,
           262
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -299,7 +319,9 @@
       "clothes_rail": "district/clothes_rail.webp",
       "stool": "district/stool.webp",
       "knitting_basket": "district/knitting_basket.webp",
-      "shared_rug": "district/shared_rug.webp"
+      "shared_rug": "district/shared_rug.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -375,6 +397,16 @@
             "w": 1,
             "h": 1,
             "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48,
+            "liftY": 0.47,
+            "nudgeZ": 0.18
           }
         ]
       },

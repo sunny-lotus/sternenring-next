@@ -267,6 +267,26 @@
           ],
           512,
           280
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -280,7 +300,9 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "clothes_rail": "district/clothes_rail.webp",
-      "shared_crates": "district/shared_crates.webp"
+      "shared_crates": "district/shared_crates.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -389,6 +411,16 @@
             "w": 2,
             "h": 1,
             "standH": 0.9
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48,
+            "liftY": 0.47,
+            "nudgeZ": 0.18
           }
         ]
       },
