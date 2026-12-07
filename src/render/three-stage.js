@@ -3943,31 +3943,39 @@ export function createThreeStage(canvasEl, assets) {
 
   // 家の中に漂うほこりの粒（2026-12-06 自動改善）：ランプの明かりの中を、小さな光の粒がゆっくり漂う。
   // 舞台のような部屋の空気を足す（光の中のほこりは、古い本の部屋らしさの定番の演出）。外には出さない。
+  // 人がそばを歩くと、歩いた風でふわっと舞い上がって少し明るくなり、ゆっくりもとの所へもどる（2026-12-07 自動改善）
   let motes = null, motesRoot = null;
   const moteTex = texOf(canvas(32, 32, (g, w, h) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 小さな丸い光の粒（六角のオーブとは別）
-  function updateMotes(/** @type {number} */ now, show = true) {
+  function updateMotes(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (motesRoot !== root) {
       motesRoot = root; motes = null;
       if (root && map && interior) {
         const g = new THREE.Group(), list = [];
         let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        const n = Math.min(30, Math.max(12, Math.round((map.width * map.height) / 4)));
+        const n = Math.min(64, Math.max(12, Math.round((map.width * map.height) / 4)));
         for (let i = 0; i < n; i++) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: i % 3 ? 0xffe2a8 : 0xfff4dc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
           const sz = 0.13 + rnd() * 0.1; sp.scale.setScalar(sz); g.add(sp);
-          list.push({ sp, x: 0.5 + rnd() * (map.width - 1), y: 0.5 + rnd() * (map.height - 1), h: 0.6 + rnd() * 2.2, ph: rnd() * 6.28, sp2: 0.15 + rnd() * 0.2 });
+          list.push({ sp, x: 0.5 + rnd() * (map.width - 1), y: 0.5 + rnd() * (map.height - 1), h: 0.6 + rnd() * 2.2, ph: rnd() * 6.28, sp2: 0.15 + rnd() * 0.2, ox: 0, oy: 0, oh: 0, vx: 0, vy: 0, vh: 0, k: 0 });
         }
         root.add(g); motes = { g, list };
       }
     }
     if (!motes) return;
     motes.g.visible = show;
+    const walkers = Object.values(place).filter((p) => p.walk), drag = Math.exp(-1.5 * dt), back = Math.exp(-0.4 * dt);
     const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
     for (const m of motes.list) {
       const t = now * m.sp2 + m.ph;
       const near = Math.max(0, Math.min(1, ((m.x - camera.position.x) * dx / dl + (m.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.25))); // カメラの近くでは大きく見えすぎるので消す
-      m.sp.position.set(m.x + Math.sin(t) * 0.5, m.h + Math.sin(t * 0.7 + 1.3) * 0.35, m.y + Math.cos(t * 0.8) * 0.3);
-      m.sp.material.opacity = near * (0.3 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9), 2)); // ふっと光って、ふっと消える
+      const bx = m.x + Math.sin(t) * 0.5, by = m.y + Math.cos(t * 0.8) * 0.3;
+      for (const p of walkers) {
+        const ex = bx + m.ox - (p.x + 0.5), ey = by + m.oy - (p.y + 0.5), d = Math.hypot(ex, ey); if (d > 1.5) continue;
+        const f = (1 - d / 1.5) * 7 * dt, c = ex / (d || 1), q = ey / (d || 1); m.vx += (c - q * 0.8) * f; m.vy += (q + c * 0.8) * f * 0.6; m.vh += f * 0.7; m.k = Math.min(1, m.k + dt * 5); // 外へ押しながら、うずをまかせる
+      }
+      m.vx *= drag; m.vy *= drag; m.vh *= drag; m.ox = (m.ox + m.vx * dt) * back; m.oy = (m.oy + m.vy * dt) * back; m.oh = (m.oh + m.vh * dt) * back; m.k *= Math.exp(-0.7 * dt);
+      m.sp.position.set(bx + m.ox, Math.min(3.4, m.h + Math.sin(t * 0.7 + 1.3) * 0.35 + m.oh), by + m.oy);
+      m.sp.material.opacity = near * Math.max(m.k * 0.95, 0.3 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9), 2)); // ふっと光って、ふっと消える
     }
   }
 
@@ -4333,7 +4341,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
