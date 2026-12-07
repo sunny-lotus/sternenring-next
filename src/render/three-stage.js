@@ -1450,6 +1450,7 @@ export function createThreeStage(canvasEl, assets) {
   // 内装の手ざわりと切り抜き（v01：床〜扉、v02：木・腰板・麻布・敷物と、切り抜きの灯り・瓶・ジョッキ・樽。2026-11-23 作者「銀鹿亭のテクスチャできたよ」）
   /** 内装の絵の名前：決まった名前のほか、地区・店の家具（2026-11-26 内装_地区_v01）も、textures にある名前はみな読む */
   const artKeys = (/** @type {any} */ t) => [...new Set([...INN_KEYS, ...Object.keys(t).filter((k) => typeof t[k] === "string" && k !== "base" && k !== "note")])];
+  const HOME_LAMP_H = 0.75; // 家の左の壁の灯りの高さ（マス）
   const INN_KEYS = ['bedHome', 'tableHome', 'cupboard', 'herbs', 'pot', 'chest', 'washTub', 'pillar', 'windowArch', 'flowerBox', 'pottery', 'bread', 'guestBook', 'keyRack', 'logBasket', 'floor', 'wall', 'ceiling', 'brick', 'window', 'tabletop', 'counter', 'blanket', 'door', 'wood', 'wainscot', 'linen', 'rug', 'barrels', 'bottles', 'mugs', 'candle', 'lampHanging', 'lampWall', 'flame', 'logs'];
   // 元絵1枚が覆うマス数（横, 縦）。ドット絵にするときの細かさを決める
   const ART_TILES = { floor: [4, 4], wall: [4, 4], ceiling: [4, 4], brick: [1.5, 1.9], window: [1.3, 1.8], tabletop: [3, 1.8], counter: [7, 1.1], blanket: [2, 1.2], door: [1, 2.1] };
@@ -1916,7 +1917,15 @@ export function createThreeStage(canvasEl, assets) {
         }
         }
       }
-      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); if (viewT && side < 0) { D.color.set(0xffd9a8); D.intensity *= 0.6; } /* 左の壁に窓が無い部屋：窓も無いのに壁が青白く光って見えたので、部屋の灯りの色で弱く（2026-12-07） */ else sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
+      if (home) { const D = DAY ? new THREE.PointLight(0xe8eeff, 16, 7, 1.4) : new THREE.PointLight(0x8f9fd8, 6, 6, 1.4); /* 夜は弱い月明かり（2026-12-03：夜も昼の光が入り、窓の外だけ夜だった） */ D.position.set(out(0.8), HT * 0.5, z); root.add(D); if (viewT && side < 0) { /* 左の壁に窓が無い部屋：窓も無いのに壁が青白く光って見えたので、部屋の灯りの色で弱く（2026-12-07） */
+        D.color.set(0xffd9a8); D.intensity *= 0.6;
+        const wl = cutPlane('lampWall', HOME_LAMP_H); // 灯りも無いのに壁が明るかったので、そこに壁の灯りを付ける（銀鹿亭と同じ絵。2026-12-07 自動改善）
+        if (wl) {
+          const lw = wl.userData.w, fx = out(0.81 * lw), fy = HT * 0.5; wl.position.set(out(lw / 2), fy - 0.1 * HOME_LAMP_H, z); root.add(wl);
+          const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(HOME_LAMP_H * 0.75, HOME_LAMP_H * 0.75, 1); gl.position.set(fx, fy, z + 0.05); root.add(gl);
+          lights.push({ L: D, base: D.intensity, ph: z * 3, z, glow: gl });
+        }
+      } else sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
       const lx = side < 0 ? 0.7 : W - 0.7, ly = dungeon ? HT * 0.4 : Math.min(HT - 0.6, HT * 0.5 + 0.75 * S + 0.6); // 建物の中は窓の上
       let fx = lx, fy = ly; // 火の位置
       const wl = cutPlane('lampWall', 0.95, { flip: side > 0 }); // 壁の灯りの切り抜き（美術・演出室 v02 lamp_wall）：腕木は壁の側、油皿は部屋の側。右の壁は左右を返す
