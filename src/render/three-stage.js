@@ -2680,6 +2680,10 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (512 / 96)), p0 = new THREE.Vector3(0, b.h - 0.232 * hi, 0.03), ph = b.x * 2.9 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, hi * 0.07], [0x6a3812, hi * 0.26]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
       }
+      if (name === 'garden_birdhouse' && DAY && !interior) { // 巣箱の小鳥（2026-12-08 自動改善）：絵（193×512）の穴は上から 104、とまり木は上から 130
+        const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
+        nestBirds.push({ sp, root, hole: b.h - 0.203 * hi, perch: b.h - 0.252 * hi, x: it.x + it.w / 2, y: it.y + 0.5, ph: (it.x * 0.37 + it.y * 0.21) % 1, out: 0, scare: -99, t: 0, fadeM: mesh.material });
+      }
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -3850,6 +3854,31 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 巣箱の小鳥（2026-12-08 自動改善）：昼、ときどき穴から小鳥が出てきて、とまり木できょろきょろする。だれかが近づくと、すぐ穴に引っこみ、しばらく出てこない。絵はコードの仮の絵
+  /** @type {{sp:any, root:any, hole:number, perch:number, x:number, y:number, ph:number, out:number, scare:number, t:number, fadeM:any}[]} */ let nestBirds = [];
+  const NEST_SIZE = 0.36, NEST_CYC = 22, NEST_SHY = 2.3, NEST_HIDE = 7;
+  const nestBirdTex = [1, -1].map((s) => texOf(canvas(64, 64, (g) => { // s：1＝右向き、-1＝左向き（反転せず、座標で描き分ける）
+    const X = (/** @type {number} */ x) => 32 + s * x, el = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry, /** @type {number} */ a) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), y, rx, ry, s * a, 0, 6.3); g.fill(); };
+    g.strokeStyle = '#4a3626'; g.lineCap = 'round'; g.lineWidth = 7; g.beginPath(); g.moveTo(X(-10), 46); g.lineTo(X(-23), 57); g.stroke(); // 尾
+    el('#4a3626', 0, 38, 19, 18, 0.3); el('#8a6a4c', 0, 38, 17, 16, 0.3); el('#d98a4e', 7, 41, 11, 13, 0.2); el('#f0e2c8', 5, 49, 8, 5, 0); // 体・胸・おなか
+    el('#4a3626', 6, 20, 14, 13, 0); el('#8a6a4c', 6, 20, 12, 11, 0); el('#d98a4e', 11, 24, 7, 7, 0); // 頭
+    el('#5e4632', -7, 38, 8, 13, 0.5); // 羽
+    g.fillStyle = '#3a3028'; g.beginPath(); g.moveTo(X(18), 17); g.lineTo(X(27), 21); g.lineTo(X(18), 24); g.fill(); el('#1c1410', 10, 17, 2.8, 2.8, 0); el('#ffffff', 11, 16, 1, 1, 0);
+  })));
+  function updateNestBirds(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (nestBirds.length && nestBirds[0].root !== root) nestBirds = nestBirds.filter((q) => q.root === root);
+    for (const q of nestBirds) {
+      const dt = Math.min(0.1, Math.max(0, now - q.t)), c = (now / NEST_CYC + q.ph) % 1; q.t = now;
+      if (Object.values(place).some((p) => Math.hypot(p.x + 0.5 - q.x, p.y + 0.5 - q.y) < NEST_SHY)) q.scare = now;
+      const want = c > 0.2 && c < 0.85 && now - q.scare > NEST_HIDE ? 1 : 0;
+      q.out += (want - q.out) * (1 - Math.exp(-(want ? 3 : 9) * dt));
+      q.sp.visible = show && q.out > 0.04; if (!q.sp.visible) continue;
+      const look = Math.sin(now * 0.9 + q.ph * 9) + 0.6 * Math.sin(now * 2.3) > 0 ? 0 : 1, hop = Math.max(0, Math.sin(now * 1.7) - 0.9) * 0.35, k = 0.3 + 0.7 * q.out;
+      q.sp.material.map = nestBirdTex[look]; q.sp.scale.setScalar(NEST_SIZE * k);
+      q.sp.position.set(0, q.hole + (q.perch + NEST_SIZE * 0.4 - q.hole) * q.out + hop * q.out, 0.06); q.sp.material.opacity = Math.min(1, q.out * 4) * fadeOf(q.fadeM, q.sp);
+    }
+  }
+
   // 花から舞う綿毛（2026-12-07 自動改善）：草原と王道（2026-12-08）の野の花のそばをだれかが歩くと、白い綿毛が数つぶ、ふわっと浮いて東の風に流れ、うすれて消える。同じ花は15秒に1回まで
   /** @type {{g:any, beds:{x:number,y:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let fluff = null; /** @type {any} */ let fluffRoot = null;
   const FLUFF_LIFE = 5.5;
@@ -4414,7 +4443,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
