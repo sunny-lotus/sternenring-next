@@ -2679,6 +2679,11 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'garden_lantern' && !DAY) { // 森の奥の庭の街灯（2026-12-07 自動改善）：夜はガラスの中の玉に灯りがともり、ゆらゆらゆれる（壁のランタンと同じしくみ）。絵（96×512）の玉は、上から 0.232・まん中
         const hi = Math.min(b.h, b.w * (512 / 96)), p0 = new THREE.Vector3(0, b.h - 0.232 * hi, 0.03), ph = b.x * 2.9 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, hi * 0.07], [0x6a3812, hi * 0.26]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
+        // 足もとの明かりと、灯りに寄る蛾（2026-12-08 自動改善）：町の街灯と同じように、地面にやわらかい光がこぼれ、蛾が2匹まわる
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+        pool.rotation.x = -Math.PI / 2; pool.scale.set(3.4, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(0, 0.03, 0.5)); parent.add(pool);
+        const moths = [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; hinge.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.4 + i * 0.15, sp2: 2.2 + i * 0.7, at: p0 }; });
+        winGlows.push({ sp: pool, root, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material, moths });
       }
       if (name === 'garden_birdhouse' && DAY && !interior) { // 巣箱の小鳥（2026-12-08 自動改善）：絵（193×512）の穴は上から 104、とまり木は上から 130
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
@@ -3022,13 +3027,14 @@ export function createThreeStage(canvasEl, assets) {
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
+  // 夜の草原・森・王道では、ほたるも花にとまり、その間は消えずに、ゆっくり息をするように光る。
   // ちょうちょが花にとまる（2026-12-08 自動改善）：昼のちょうちょは、ときどき近くの花におりて、羽をゆっくり開け閉めして休む。人がそばに来ると飛びたつ。ノルンの町では、花のそばにだけ数匹
   const PERCH = /^placeholder:(wildflowers|garden_flower_lavender|garden_wildflowers_patch|garden_flower_tall|garden_flower_bush_rose|flowerbed)$/, PERCH_NEAR = 5, ease = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
       const wild = /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map?.id || '');
-      const beds = root && map && !interior && DAY ? boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '')).map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: (b.artH ?? b.h) * 0.8 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, taken: false })) : [];
+      const beds = root && map && !interior && (DAY || wild) ? boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '')).map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: (b.artH ?? b.h) * 0.8 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, taken: false })) : [];
       if (root && map && !interior && (wild || (beds.length && /^norn-/.test(map.id || '')))) {
         const g = new THREE.Group(), list = [];
         let s = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -3059,7 +3065,7 @@ export function createThreeStage(canvasEl, assets) {
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
       if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); c.sp.scale.set(0.38 * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3, 1); } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
-      else { c.sp.position.set(x, c.h + 0.45 + lift + Math.sin(t * 0.8) * 0.3, y); c.sp.material.opacity = near * Math.max(0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3), 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
+      else { const fly = 0.45 + Math.sin(t * 0.8) * 0.3, lit = 0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest : fly), y); c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))) * Math.max(lit + (0.5 + 0.3 * Math.sin(now * 1.5 + c.ph) - lit) * rest, 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
     }
   }
 
@@ -3559,7 +3565,7 @@ export function createThreeStage(canvasEl, assets) {
   const slitTex = texOf(canvas(16, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#a86a30'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(1, 1, 14, 62); }));
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[]}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
@@ -3698,7 +3704,9 @@ export function createThreeStage(canvasEl, assets) {
     }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
-      if (!q.p0) { q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl; continue; } // 地面の明かり（板ではないので、そのまま）
+      if (!q.p0) { q.sp.visible = show; const fd = q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
+        for (const m of q.moths ?? []) { const a = now * m.sp2 + m.ph; m.sp.visible = show; m.sp.position.set(m.at.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06, m.at.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, 0.05 + Math.sin(a) * m.r * 0.6); m.sp.scale.set(0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.22, 1); m.sp.material.opacity = 0.9 * fd; }
+        continue; }
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(q.pull ?? 0.6, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1); /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
