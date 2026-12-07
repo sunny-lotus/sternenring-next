@@ -314,6 +314,16 @@
           ],
           512,
           323
+        ],
+        "shared_herbs": [
+          [
+            0,
+            0,
+            511,
+            235
+          ],
+          512,
+          236
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -328,7 +338,8 @@
       "shared_sacks": "district/shared_sacks.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_herbs": "district/shared_herbs.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -350,7 +361,25 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:rug",
+            "x": 6,
+            "y": 4,
+            "w": 4,
+            "h": 3,
+            "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 7,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.6
+          }
+        ]
       },
       {
         "band": "mid",

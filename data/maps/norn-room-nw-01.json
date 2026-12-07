@@ -23,7 +23,7 @@
     "#.###........#",
     "#....#.....#.#",
     "#............#",
-    "#............#",
+    "##.#.......###",
     "#............#",
     "#######D######"
   ],
@@ -313,6 +313,26 @@
           ],
           392,
           476
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
         ]
       },
       "shared_household_shelf": "district/shared_household_shelf.webp",
@@ -327,7 +347,9 @@
       "shared_logbasket": "district/shared_logbasket.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "rope_bundle": "district/rope_bundle.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -353,6 +375,15 @@
           {
             "asset": "placeholder:furn-tool_rack",
             "x": 9,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "hangY": 2.6
+          },
+          {
+            "asset": "placeholder:furn-tool_rack",
+            "x": 5,
             "y": 1,
             "w": 2,
             "h": 1,
@@ -411,6 +442,38 @@
             "w": 1,
             "h": 1,
             "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 1,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 3,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 12,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 11,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
           }
         ]
       },

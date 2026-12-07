@@ -21,9 +21,9 @@
     "####........#",
     "#...........D",
     "#...#.......#",
-    "###.........#",
+    "###.......###",
     "#...........#",
-    "###.........#",
+    "###......####",
     "#...........#",
     "######D######"
   ],
@@ -283,6 +283,16 @@
           ],
           512,
           327
+        ],
+        "shared_chest": [
+          [
+            0,
+            0,
+            511,
+            140
+          ],
+          512,
+          141
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -294,7 +304,8 @@
       "cutting_table": "district/cutting_table.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_chest": "district/shared_chest.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -316,7 +327,16 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:rug",
+            "x": 5,
+            "y": 4,
+            "w": 4,
+            "h": 3,
+            "standH": 0.05
+          }
+        ]
       },
       {
         "band": "mid",
@@ -368,6 +388,30 @@
             "w": 1,
             "h": 1,
             "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 10,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 10,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 0.5
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 9,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },
