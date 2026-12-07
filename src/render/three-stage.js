@@ -2621,6 +2621,12 @@ export function createThreeStage(canvasEl, assets) {
         const pm = new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1, transparent: true }); holeMaterial(pm); boards[boards.length - 1].postM = pm;
         for (const sx of [-1, 1]) { const ph = b.h * 0.99, post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, ph, 7), pm); post.position.set(sx * (b.w / 2 - 0.03), ph / 2, -0.03); post.castShadow = true; hinge.add(post); }
       }
+      if (name === 'tree-small' && TOWN_IMG?.['tree_small.webp'] && !interior) { // りんごの木（2026-12-07 自動改善）：そばを歩くと、りんごが1つ落ちて、ころがって止まる。りんごは木の絵から切り抜く
+        const im = TOWN_IMG['tree_small.webp'], iw = im.naturalWidth, ih = im.naturalHeight, aw = Math.min(b.w, b.h * iw / ih), left = (it.x * 7 + it.y * 5) % 2 === 1, [u, v, ur] = left ? [0.128, 0.636, 0.0285] : [0.782, 0.648, 0.0305], rp = ur * iw;
+        const ac = canvas(32, 32, (g) => { g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.clip(); g.drawImage(im, u * iw - rp, v * ih - rp, rp * 2, rp * 2, 0, 0, 32, 32); });
+        const R = ur * aw * 1.15, m = boardMesh(texOf(ac), R * 2, R * 2); m.material.alphaTest = 0.05; m.visible = false; hinge.add(m);
+        apples.push({ m, root, cx: b.x + b.w / 2, cy: it.y + 0.5, t0: -99, near: false, x0: (u - 0.5) * aw, y0: (1 - v) * aw * ih / iw, R, side: left ? -1 : 1 });
+      }
       if (name === 'lamp') { // 街灯：暖かい色（2026-11-23 作者「色を暖かな感じに」）。本が開いて板が立ったあと、手前から奥へ順に灯る（作者「A 本と一緒に灯る」）
         const e = lightAt(0xffc27a, 12, 6.5, b.h * 0.85, 0.4);
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -3483,6 +3489,18 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
+  /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
+  function updateApples(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // 落ちる→2回はねる→外へころがる→しばらくして消える
+    if (apples.length && apples[0].root !== root) apples = apples.filter((q) => q.root === root);
+    for (const a of apples) {
+      let near = false; for (const p of Object.values(place)) if (p.walk && Math.hypot(p.x + 0.5 - a.cx, p.y + 0.5 - a.cy) < 2.2) { near = true; break; }
+      if (near && !a.near && now - a.t0 > 16) a.t0 = now; a.near = near;
+      const t = now - a.t0; a.m.visible = t < 13; if (t >= 13) continue;
+      const G = 9, T = Math.sqrt(2 * (a.y0 - a.R) / G), hop = (/** @type {number} */ q, /** @type {number} */ d, /** @type {number} */ h) => q > 0 && q < d ? 4 * h * (q / d) * (1 - q / d) : 0;
+      const y = t < T ? a.y0 - G / 2 * t * t : a.R + hop(t - T, 0.36, 0.15) + hop(t - T - 0.36, 0.2, 0.045), k = 1 - Math.exp(-1.7 * Math.max(0, t - T)), dx = 0.75 * k;
+      a.m.position.set(a.x0 + a.side * dx, y, 0.03 + 0.45 * k); a.m.rotation.z = -a.side * dx / a.R; a.m.material.opacity = Math.min(1, (13 - t) / 2); // 木が透けていても、落ちたりんごは見せる
+    }
+  }
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
@@ -3759,7 +3777,7 @@ export function createThreeStage(canvasEl, assets) {
   // ひらけた野外らしさ（空に雲が流れている）を、空を描かずに地面で見せる（2D-HD の野外でよく使う演出）。夜・町・森には出さない。
   let clouds = null, cloudsRoot = null;
   const cloudTex = texOf(canvas(128, 128, (g, w, h) => {
-    for (const [x, y, r] of [[64, 64, 48], [36, 70, 30], [92, 66, 32], [58, 44, 28], [80, 84, 24]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.75, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    for (const [x, y, r] of [[64, 64, 48], [36, 70, 30], [92, 66, 32], [58, 44, 28], [80, 84, 24]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(24,34,44,0.45)'); gr.addColorStop(0.6, 'rgba(24,34,44,0.28)'); gr.addColorStop(1, 'rgba(24,34,44,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } // 2026-12-07：真っ黒のしみに見えたので、青みのあるうすい影に
   }));
   function updateClouds(/** @type {number} */ now, show = true) {
     if (cloudsRoot !== root) {
@@ -3769,7 +3787,7 @@ export function createThreeStage(canvasEl, assets) {
         let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 5); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         for (let i = 0; i < 4; i++) {
           const sz = 7 + rnd() * 5, m = new THREE.Mesh(new THREE.PlaneGeometry(sz * 1.4, sz), new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-          m.rotation.x = -Math.PI / 2; m.renderOrder = 1; g.add(m);
+          m.rotation.x = -Math.PI / 2; m.renderOrder = -1; g.add(m); // 木や家の板より先に描く（2026-12-07：透けた木の形に、影がぎざぎざに切れていた）
           list.push({ m, x0: rnd() * (map.width + 16) - 8, y: 2 + rnd() * (map.height - 4), sp: 0.18 + rnd() * 0.12, sz });
         }
         root.add(g); clouds = { g, list };
@@ -4206,7 +4224,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
