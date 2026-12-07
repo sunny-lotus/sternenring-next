@@ -1676,7 +1676,9 @@ export function createThreeStage(canvasEl, assets) {
     const mat = (map, rough = 0.95) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0 });
     const plane = (w, h, m, pos, rot) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(...pos); p.rotation.set(...rot); p.receiveShadow = true; root.add(p); return p; };
     // 箱の内側：床・左右の壁・奥の壁・天井
-    { const fm = forest && map.stage?.floor === 'soil' ? mat(texOf(mapCanvas(map, 32))) /* 森の箱：外の森と同じ土の床に、正しい道の小道の絵（道が見えなかった。2026-12-06 サニー「ブックヌック見づらい」） */ : mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) fm.color.set(WOOD_TINT); plane(W, H, fm, [W / 2, 0, H / 2], [-Math.PI / 2, 0, 0]); }
+    { const fm = forest && map.stage?.floor === 'soil' ? mat(texOf(mapCanvas(map, 32))) /* 森の箱：外の森と同じ土の床に、正しい道の小道の絵（道が見えなかった。2026-12-06 サニー「ブックヌック見づらい」） */ : mat(artT('floor', W / 4, H / 4) ?? rep(dungeon ? cobbleCanvas() : planksCanvas(), W / 4, H / 4, 4)); if (!dungeon && !forest) fm.color.set(WOOD_TINT);
+      const ext = dungeon || forest ? 0 : 3; /* 建物の中は、床を部屋の手前へ3マスのばす（2026-12-07 自動改善：手前の列に立つと、画面の下に床の切れ目と黒い帯が見えた） */ if (ext && fm.map) { fm.map.repeat.y *= (H + ext) / H; fm.map.offset.y -= ext / 4; /* 床板の継ぎ目の位置は前と同じ */ }
+      plane(W, H + ext, fm, [W / 2, 0, (H + ext) / 2], [-Math.PI / 2, 0, 0]); }
     const wallC = dungeon ? brickCanvas(21, [128, 132, 118]) : plasterCanvas();
     plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(wallC, H / 6, HT / 6, 6)), [0, HT / 2, H / 2], [0, Math.PI / 2, 0]);
     const rightWall = plane(H, HT, mat(artT('wall', home ? H / HT : H / 4, home ? 1 : HT / 4) ?? rep(dungeon ? brickCanvas(33, [120, 124, 116]) : wallC, H / 6, HT / 6, 6)), [W, HT / 2, H / 2], [0, -Math.PI / 2, 0]);
@@ -2517,11 +2519,12 @@ export function createThreeStage(canvasEl, assets) {
     const glowT = texOf(canvas(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,214,140,.5)'); gr.addColorStop(0.55, 'rgba(255,200,120,.24)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); /* 石畳が淡いので、白ではなく暖かい色で（白は見えなかった） */ g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
     const edgeT = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,224,150,.9)'); gr.addColorStop(0.35, 'rgba(255,206,120,.4)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.15, 'rgba(0,0,0,0)'); sx.addColorStop(0.85, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); })); // はしに沿う光：上（はしの側）が明るく、両はしは薄れる
     const shadeT = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
+    const shadeInT = interior ? texOf(canvas(64, 64, (g, w, h) => { g.drawImage(shadeT.image, 0, 0); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.25, 'rgba(0,0,0,0)'); sx.addColorStop(0.75, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); })) : null;
     // 明るい丸は「足す」まぜ方（ふつうのまぜ方だと、白っぽい石畳の上では暖かい色がかえって暗く見えた）
-    const decal = (tex, w, d, x, z, rotY, add = false) => {
+    const decal = (tex, w, d, x, z, rotY, add = false, lift = 0.12) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = rotY; m.renderOrder = 1;
-      const y = heightOf(map, Math.floor(x), Math.floor(z)) * HU + 0.12;
+      const y = heightOf(map, Math.floor(x), Math.floor(z)) * HU + lift;
       if (pages) { const parent = x < map.width / 2 ? pages.left : pages.right; m.position.set(x - map.width / 2, y + 0.01, z - map.height / 2); parent.add(m); }
       else { m.position.set(x, y, z); root.add(m); }
     };
@@ -2571,7 +2574,8 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (interior && e.dir === 'down') continue; // ブックヌックの手前（開いた側）には壁が無い
       // 影の帯：入口のマスの、壁のある側（進む向きの先）から手前へ。幅は入口の左右1マスずつまで
-      decal(shadeT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot);
+      if (interior) decal(shadeInT, n + 0.6, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot, false, 0.02); /* 中の戸口の影は床のすぐ上に、戸の幅だけ・両はしをぼかして（2026-12-07 自動改善：高さ 0.12 に3マスの帯が浮いて、戸のわきの壁の下に灰色のすき間のように見えた） */
+      else decal(shadeT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot);
     }
   }
 
