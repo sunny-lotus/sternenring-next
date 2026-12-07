@@ -375,7 +375,8 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -802,6 +803,186 @@
             "h": 1,
             "standH": 1.2,
             "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 27,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 14,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 17,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 19,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 27,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 31,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 14,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 15,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 17,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 36,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 37,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 34,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 12,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 13,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "木の根もとの野の花（2026-12-08 自動改善）"
           }
         ]
       },

@@ -3850,7 +3850,7 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
-  // 花から舞う綿毛（2026-12-07 自動改善）：草原の野の花のそばをだれかが歩くと、白い綿毛が数つぶ、ふわっと浮いて東の風に流れ、うすれて消える。同じ花は15秒に1回まで
+  // 花から舞う綿毛（2026-12-07 自動改善）：草原と王道（2026-12-08）の野の花のそばをだれかが歩くと、白い綿毛が数つぶ、ふわっと浮いて東の風に流れ、うすれて消える。同じ花は15秒に1回まで
   /** @type {{g:any, beds:{x:number,y:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let fluff = null; /** @type {any} */ let fluffRoot = null;
   const FLUFF_LIFE = 5.5;
   const fluffTex = texOf(canvas(48, 48, (g) => { // 綿毛1つ：上に開いた細い毛と、下にさがった小さな種
@@ -3861,7 +3861,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (fluffRoot !== root) {
       fluffRoot = root; fluff = null;
-      const beds = root && map && !interior && /^meadow-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false })) : [];
+      const beds = root && map && !interior && /^meadow-|^norn-kingsroad-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false })) : [];
       if (beds.length) {
         const g = new THREE.Group();
         const list = Array.from({ length: 30 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fluffTex, color: DAY ? 0xffffff : 0xa8b4cc, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; g.add(sp); return { sp, t0: -99, x: 0, y: 0, base: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
