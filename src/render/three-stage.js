@@ -1349,6 +1349,7 @@ function holeMaterial(m) {
   m.customProgramCacheKey = () => 'hole';
   return m;
 }
+const GUEST_HIDE = 3.2; // 宿や家の客は、カメラからこれより近いと消す（透かすだけだと、大きな顔がうっすら残ってこわい）
 /** カメラから主人公へ向かう線の上（主人公より手前・横に 1.3 以内）に立つ人は 0.4（ほとんど見えない 0.25 では人がいるのも分からなかった。透かす間は alphaTest も下げる）、ほかは 1 @param {number} px @param {number} pz @param {number} vx @param {number} vz @param {number} vl */
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
@@ -1923,7 +1924,7 @@ export function createThreeStage(canvasEl, assets) {
         if (wl) {
           const lw = wl.userData.w, fx = out(0.81 * lw), fy = HT * 0.5; wl.position.set(out(lw / 2), fy - 0.1 * HOME_LAMP_H, z); root.add(wl);
           const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(HOME_LAMP_H * 0.75, HOME_LAMP_H * 0.75, 1); gl.position.set(fx, fy, z + 0.05); root.add(gl);
-          lights.push({ L: D, base: D.intensity, ph: z * 3, z, glow: gl, fl: wallFlame(wl, HOME_LAMP_H) });
+          lights.push({ L: D, base: D.intensity, ph: z * 3, z, glow: gl, fl: addFlame(wl, HOME_LAMP_H, 0.337 * wl.userData.w, 0.055 * HOME_LAMP_H, root) });
         }
       } else sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
       const lx = side < 0 ? 0.7 : W - 0.7, ly = dungeon ? HT * 0.4 : Math.min(HT - 0.6, HT * 0.5 + 0.75 * S + 0.6); // 建物の中は窓の上
@@ -2251,7 +2252,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); flame.scale.set(cd ? 0.35 : 0.55, cd ? 0.45 : 0.7, 1); flame.position.set(0, fy, -d / 2 + 0.03); g.add(flame);
         { const bb = (it.x + it.y) % 2 === 0 ? cutPlane('bread', 0.34) : null; if (bb) { bb.position.set(-w / 2 + 0.5, y0 + 0.17, -d / 2 + 0.12); g.add(bb); } } // v03 パン籠（卓1つおき）
-        const L = new THREE.PointLight(0xffbc66, 8, 3.4, 1.6); L.position.set(0, y0 + 0.5, -d / 2); g.add(L); lights.push({ L, base: 7, ph: it.x + it.y, z: it.y + it.h, glow: flame, fire: true });
+        const L = new THREE.PointLight(0xffbc66, 8, 3.4, 1.6); L.position.set(0, y0 + 0.5, -d / 2); g.add(L); lights.push({ L, base: 7, ph: it.x + it.y, z: it.y + it.h, glow: flame, fire: true, fl: cd ? addFlame(cd, 0.45, 0.005 * cd.userData.w, 0.36 * 0.55, root, true) : null });
         const mugM = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 0.7 }), plateM = new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 0.85 });
         const n = Math.max(2, Math.round(w));
         for (let k = 0; k < n; k++) {
@@ -3457,22 +3458,24 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
-  /** @type {{m:any, root:any, h:number, ph:number, kick:number, near:boolean, v:number}[]} */ let wallFlames = []; const FLAME_NEAR = 2.8;
+  /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
-  /** 家と店の壁の灯り（lamp_wall）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。灯りの絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える） @param {any} wl @param {number} h */
-  const wallFlame = (wl, h) => {
+  /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
+   * h＝炎の大きさのもと・x,y＝絵のまん中から炎の根もとまで・both＝通った人と反対の側へなびく（なければいつも右＝部屋の内側） @param {any} pic @param {number} h @param {number} x @param {number} y @param {any} rt @param {boolean} [both] */
+  const addFlame = (pic, h, x, y, rt, both = false) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flameTex, fog: false, depthWrite: false, transparent: true }));
     m.material.color.setRGB(2.2, 1.8, 1.3); m.renderOrder = 2; // にじみの光のあとに、光より明るく描く（暗いと炎が沈んで見える）
-    m.position.set((0.837 - 0.5) * wl.userData.w, 0.055 * h, 0.006); wl.add(m);
-    const q = { m, root: wl.parent, h, ph: wl.position.z * 2.3, kick: 0, near: false, v: 1 }; wallFlames.push(q); return q;
+    m.position.set(x, y, 0.006); pic.add(m);
+    const q = { m, root: rt, h, at: /** @type {any} */ (null), both, dir: 1, ph: flames.length * 2.3, env: 0, kick: 0, near: false, v: 1 }; flames.push(q); return q;
   };
-  function updateWallFlames(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さくゆらぐ。人がそばを通ると、根もとはそのままで先が部屋の内側へなびき、またまっすぐ立つ
-    if (wallFlames.length && wallFlames[0].root !== root) wallFlames = wallFlames.filter((q) => q.root === root);
-    for (const q of wallFlames) {
-      const wp = q.m.parent.position; let near = false; for (const p of Object.values(place)) if (Math.hypot(p.x + 0.5 - wp.x, p.y + 0.5 - wp.z) < FLAME_NEAR) near = true;
-      if (near && !q.near) q.kick = 1; q.near = near; q.kick *= Math.exp(-dt * 1.1);
+  function updateFlames(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さくゆらぐ。人がそばを歩くと、根もとはそのままで先がなびき、またまっすぐ立つ（座っている客では、なびかない）
+    if (flames.length && flames[0].root !== root) flames = flames.filter((q) => q.root === root);
+    for (const q of flames) {
+      q.at ??= root.worldToLocal(q.m.getWorldPosition(new THREE.Vector3()));
+      let near = false, dir = q.dir; for (const p of Object.values(place)) { const dx = p.x + 0.5 - q.at.x; if (p.walk && Math.hypot(dx, p.y + 0.5 - q.at.z) < FLAME_NEAR) { near = true; if (q.both) dir = dx > 0 ? -1 : 1; } }
+      if (near && !q.near) { q.env = 1; if (q.kick < 0.2) q.dir = dir; } q.near = near; q.env *= Math.exp(-dt * 1.1); q.kick += (q.env - q.kick) * Math.min(1, dt * 9);
       const n = Math.sin(now * 5.3 + q.ph) * 0.6 + Math.sin(now * 8.9 + q.ph * 2.1) * 0.4, k = q.kick;
-      const w = q.h * 0.06, top = q.h * 0.24 * (1 + n * 0.1 - k * 0.2), lean = q.h * (k * (0.13 + 0.05 * Math.sin(now * 13)) + n * 0.016), P = q.m.geometry.attributes.position;
+      const w = q.h * 0.06, top = q.h * 0.24 * (1 + n * 0.1 - k * 0.2), lean = q.h * (q.dir * k * (0.13 + 0.05 * Math.sin(now * 13)) + n * 0.016), P = q.m.geometry.attributes.position;
       P.setXY(0, lean - w, top); P.setXY(1, lean + w, top); P.setXY(2, -w, 0); P.setXY(3, w, 0); P.needsUpdate = true;
       q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
     }
@@ -4172,7 +4175,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateWallFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -4284,6 +4287,11 @@ export function createThreeStage(canvasEl, assets) {
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
             for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
             am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
+          }
+          for (const h of npcHinges) if (h.visible) { // 宿や家の客（2026-12-07：手前の席の客の頭が画面いっぱいに映って、主人公が見えなかった）
+            const u = h.userData, px = h.position.x - cx, pz = h.position.z - cz, want = Math.hypot(px, pz) < GUEST_HIDE ? 0 : npcFadeWant(px, pz, vx, vz, vl); u.fadeK ??= 1;
+            if (Math.abs(want - u.fadeK) < 0.005) continue; u.fadeK += (want - u.fadeK) * 0.2;
+            h.traverse((/** @type {any} */ o) => { const mt = o.material; if (!mt) return; mt.opacity = u.fadeK; mt.at0 ??= mt.alphaTest; const at = u.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } o.castShadow = u.fadeK > 0.8; });
           }
         }
       }
