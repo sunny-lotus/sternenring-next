@@ -376,7 +376,8 @@
             "y": 3,
             "w": 1,
             "h": 1,
-            "standH": 0.72
+            "standH": 0.5,
+            "nudgeZ": 0.15
           },
           {
             "asset": "placeholder:furn-shared_cupboard",

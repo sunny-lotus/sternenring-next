@@ -360,7 +360,8 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.6
+            "standH": 0.75,
+            "nudgeZ": 0.35
           },
           {
             "asset": "placeholder:furn-shared_chest",
@@ -368,7 +369,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.72
+            "standH": 0.5,
+            "nudgeZ": 0.15,
+            "nudgeX": 0.4
           },
           {
             "asset": "placeholder:furn-knitting_basket",
@@ -376,7 +379,8 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.432
+            "standH": 0.432,
+            "nudgeZ": 0.35
           },
           {
             "asset": "placeholder:furn-stool",

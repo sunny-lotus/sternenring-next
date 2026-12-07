@@ -349,7 +349,7 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.6
+            "standH": 0.75
           },
           {
             "asset": "placeholder:furn-child_bed",

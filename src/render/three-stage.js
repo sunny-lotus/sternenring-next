@@ -1953,6 +1953,11 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
+      if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
+        // 絵（toys_chest.webp 512×330）は 343 の列がすき間。箱と木馬を別の板に分ける
+        const sh = it.standH ?? 1, k = sh / 330, z = -d / 2 + (it.nudgeZ || 0), y = sh / 2 + (it.liftY || 0), x0 = it.nudgeX || 0, box2 = cutPlane('toys_chest', sh, { b: [0, 0, 343, 329], W: 512, H: 330 }), horse = cutPlane('toys_chest', sh, { b: [344, 0, 511, 329], W: 512, H: 330 });
+        if (box2 && horse) { box2.position.set(x0 - 84 * k, y, z); horse.position.set(x0 + 172 * k, y, z + 0.01); box2.receiveShadow = horse.receiveShadow = true; g.add(box2, horse); rollers.push({ m: horse, root, x0: horse.position.x, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false }); return g; }
+      }
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
@@ -3230,6 +3235,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
+  /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
@@ -3248,6 +3254,12 @@ export function createThreeStage(canvasEl, assets) {
       let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
       if (near && !r.near) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
       const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
+    }
+    if (rollers.length && rollers[0].root !== root) rollers = rollers.filter((q) => q.root === root);
+    for (const r of rollers) { // 木馬：人がそばへ来たときに一度ころがり、5秒ほどで止まる
+      let near = false; for (const p of Object.values(place)) { if (Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.8) { near = true; break; } }
+      if (near && !r.near && now - r.t0 > 3) r.t0 = now; r.near = near;
+      const t = now - r.t0, a = Math.exp(-0.7 * t); r.m.position.x = r.x0 + 0.09 * a * (1 - Math.cos(t * 2.8)); r.m.rotation.z = -0.07 * a * Math.sin(t * 2.8);
     }
     if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
     for (const c of clothes) { // 洋服かけ・壁に下がった物：人がそばへ来たときに一度ゆれ、3秒ほどで止まる

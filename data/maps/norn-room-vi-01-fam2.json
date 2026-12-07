@@ -338,7 +338,8 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 0.72
+            "standH": 0.5,
+            "nudgeZ": 0.15
           },
           {
             "asset": "placeholder:furn-rocking_chair",
