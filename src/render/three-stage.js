@@ -3735,6 +3735,37 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 木の下を歩くと落ちる葉（2026-12-07 自動改善）：だれかが木のそばを歩くと、枝から葉が4枚、ゆらゆら落ちてきて、少しのあいだ地面に残る。同じ木は20秒に1回まで
+  /** @type {{g:any, trees:{x:number,y:number,h:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let shed = null; /** @type {any} */ let shedRoot = null;
+  const SHED_REST = 5;
+  function updateShed(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
+    if (shedRoot !== root) {
+      shedRoot = root; shed = null;
+      const trees = root && map && !interior ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => /^placeholder:tree(-broad)?$/.test(i.asset)).map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h, h: i.showH ?? Math.min(i.standH, 6), t0: -99, near: false })) : [];
+      if (trees.length) {
+        const g = new THREE.Group(), cols = DAY ? [0x7f9a52, 0xa9b25e, 0xc2a04e] : [0x8a6440, 0x94683c, 0x7c5c3c];
+        const list = Array.from({ length: 16 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, top: 0, base: 0, ph: i * 1.9, fall: 0.8 }; });
+        root.add(g); shed = { g, trees, list, i: 0 };
+      }
+    }
+    if (!shed) return;
+    shed.g.visible = show;
+    const walkers = Object.values(place).filter((p) => p.walk);
+    for (const tr of shed.trees) {
+      const near = walkers.some((p) => Math.hypot(p.x + 0.5 - tr.x, p.y + 0.5 - tr.y) < 2.5);
+      if (near && !tr.near && now - tr.t0 > 20) {
+        tr.t0 = now;
+        for (let k = 0; k < 4; k++) { const l = shed.list[shed.i++ % shed.list.length]; l.t0 = now + k * 0.28 + Math.random() * 0.2; l.x = tr.x + (Math.random() - 0.5) * 2.4; l.y = tr.y + 0.2 + Math.random() * 0.7; l.top = tr.h * (0.42 + Math.random() * 0.14); l.fall = 0.75 + Math.random() * 0.3; l.sp.scale.setScalar(0.24 + Math.random() * 0.08); l.base = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(l.x))), Math.max(0, Math.min(map.height - 1, Math.floor(l.y)))) * HU; }
+      }
+      tr.near = near;
+    }
+    for (const l of shed.list) {
+      const t = now - l.t0, T = l.top / l.fall; l.sp.visible = t > 0 && t < T + SHED_REST; if (!l.sp.visible) continue;
+      const q = Math.min(t, T), s = Math.sin(q * 2.6 + l.ph); // 地面に着いたら、そのままの向きで止まる
+      l.sp.position.set(l.x + s * 0.28, l.base + 0.06 + l.top * (1 - q / T), l.y); l.sp.material.rotation = s * 1.1 + l.ph; l.sp.material.opacity = Math.min(1, t * 4, (T + SHED_REST - t) / 1.5);
+    }
+  }
+
   // 祭りの花びら（2026-12-06 自動改善）：星環祭のノルンの町で、うす桃・白・うす黄・うす青の花びらがひらひら舞い落ちる。
   // 祭りの町のにぎわいを、絵を足さずに空気で見せる（町の祭りの場面でよく使う演出）。王道・家の中には出さない。夜は少なく、色を落とす
   let petals = null, petalsRoot = null;
@@ -4224,7 +4255,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
