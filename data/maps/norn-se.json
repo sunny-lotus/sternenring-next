@@ -160,7 +160,7 @@
     "D.......#...............#...........#......#",
     "#.##......##.###.#####........##..##...#.#.#",
     "#....###..................###..............#",
-    "#................####.........####.........#",
+    "#................#####.......#####.........#",
     "############################################"
   ],
   "stage": {
@@ -399,7 +399,9 @@
         "clock-tower": "clock_tower.webp",
         "garden_vegetable_patch": "../../forest/garden_vegetable_patch.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "carrot-basket": "carrot_basket.webp",
+        "cabbage-basket": "cabbage_basket.webp"
       }
     },
     "paved": [
@@ -751,6 +753,28 @@
             "showH": 0.65,
             "note": "住まいの菜園（2026-12-08 自動改善）",
             "solid": false
+          },
+          {
+            "asset": "placeholder:carrot-basket",
+            "x": 21,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.68,
+            "zOffset": 0.03,
+            "showH": 0.68,
+            "note": "畑の取り入れ（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:cabbage-basket",
+            "x": 29,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.03,
+            "showH": 0.6,
+            "note": "畑の取り入れ（2026-12-08 自動改善）"
           }
         ]
       },
