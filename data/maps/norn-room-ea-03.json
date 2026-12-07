@@ -313,6 +313,26 @@
           ],
           392,
           476
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -327,7 +347,9 @@
       "shared_barrels": "district/shared_barrels.webp",
       "shared_sacks": "district/shared_sacks.webp",
       "shared_wash_tub": "district/shared_wash_tub.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "rope_bundle": "district/rope_bundle.webp",
+      "materials_box": "district/materials_box.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -463,6 +485,22 @@
             "w": 5,
             "h": 3,
             "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
           }
         ]
       },

@@ -254,6 +254,16 @@
           ],
           512,
           119
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -266,7 +276,8 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "kneading_table": "district/kneading_table.webp",
-      "shared_pottery": "district/shared_pottery.webp"
+      "shared_pottery": "district/shared_pottery.webp",
+      "shared_barrels": "district/shared_barrels.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -338,6 +349,14 @@
             "nudgeZ": 0.06,
             "note": "机・カウンターの上（2026-11-30 サニー「ビンや食器が直置きはないかな」。tools/fix-loose-props.py）",
             "nudgeX": -0.22
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 1,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 1.0
           }
         ]
       },

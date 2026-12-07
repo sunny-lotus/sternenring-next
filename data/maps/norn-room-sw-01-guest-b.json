@@ -19,7 +19,7 @@
     "########",
     "###.####",
     "#......#",
-    "#......#",
+    "##.....#",
     "#......#",
     "####D###"
   ],
@@ -324,6 +324,26 @@
           ],
           435,
           512
+        ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
+        ],
+        "shared_herbs": [
+          [
+            0,
+            0,
+            511,
+            235
+          ],
+          512,
+          236
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -343,7 +363,9 @@
       "shared_travel_gear": "district/shared_travel_gear.webp",
       "winDay": "district/window_town_upper_day.webp",
       "winNight": "district/window_town_upper_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "stool": "district/stool.webp",
+      "shared_herbs": "district/shared_herbs.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -373,6 +395,15 @@
             "w": 4,
             "h": 2,
             "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.8
           }
         ]
       },
@@ -403,6 +434,14 @@
             "w": 1,
             "h": 1,
             "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672
           }
         ]
       },
