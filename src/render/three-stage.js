@@ -2027,7 +2027,7 @@ export function createThreeStage(canvasEl, assets) {
           // 座り姿の絵があれば、それを椅子の上に置く（2026-11-24 作者「先に座り姿を組み込む」）：立ち絵を切ったりちぢめたりせず、座面の高さ（台帳の seat＝足の裏から何ドット上か）を椅子の座面に合わせる
           const S = am.sheet.sit, e = S.e, sf = sheetFrame(e, dir, 0), simg = S.t.image, [sfw, sfh] = e.frame, fwd = dir === 'right' ? 1 : dir === 'left' ? -1 : 0, SEAT = 0.62;
           const ch = solidMesh('chair', null, null, { w: 0.6, h: 1.4 }, { h: 0.6, x: 0, y: 0 }); if (!n.noChair) { root.add(ch); am.hinge.userData.chair = ch; } // noChair：民家の食卓の絵の椅子に座る（2026-11-25 椅子が二重に見えた）
-          if (fwd) { ch.position.set(n.x, 0, n.z - 0.26); ch.rotation.y = -fwd * Math.PI / 2; } // 横向き：背板は進む向きの逆
+          if (fwd) { ch.position.set(n.x + fwd * 0.16, 0, n.z - 0.24); ch.rotation.y = -fwd * Math.PI / 2; } // 横向き：背板は進む向きの逆。椅子を少し前へ（2026-12-07：画面のはしで、人が椅子から前へずれて浮いて見えた）
           else if (dir === 'down') { ch.position.set(n.x, 0, n.z - 0.3); ch.rotation.y = Math.PI; } // 正面：絵は座面の前のふちに（脚が椅子の前にたれる）
           else ch.position.set(n.x, 0, n.z + 0.02); // 後ろ向き：背板が体の手前（背もたれごしに背中）
           am.mesh.visible = false; if (am.face) am.face.mesh.visible = false;
@@ -2036,6 +2036,7 @@ export function createThreeStage(canvasEl, assets) {
           const sm = boardMesh(S.t, sw2, sh2); fillMaterial(sm.material, S.t); sm.castShadow = true;
           S.t.repeat.set(sf.sw / simg.width, sf.sh / simg.height); S.t.offset.set(sf.sx / simg.width, 1 - (sf.sy + sf.sh) / simg.height);
           sm.position.set(0, SEAT - seat * SD + sh2 / 2 - (sfh - e.anchor[1]) * SD, 0); am.hinge.add(sm);
+          am.hinge.userData.sit = { am, sm, y0: sm.position.y, seat: SEAT, id: `${map.id}:${n.x},${n.z}` }; // 座っている人の息（updateSitters）
           npcHinges.push(am.hinge); continue;
         }
         if (n.pose === 'sit') {
@@ -3531,6 +3532,9 @@ export function createThreeStage(canvasEl, assets) {
       q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
     }
   }
+  function updateSitters(/** @type {number} */ now) { // 座っている客・住人の息（2026-12-07 自動改善）：立っている人と同じ小さな息。座面の高さを動かさず、上の体だけがのびて見える
+    for (const h of npcHinges) { const q = h.userData.sit; if (!q) continue; const b = breathe(q.am, true, now, q.id); q.sm.scale.y = b; q.sm.position.y = q.seat + (q.y0 - q.seat) * b; }
+  }
   function updateHearths(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now) { // 暖炉（2026-12-07 自動改善）：だれかが前を歩くと、薪がぱちっとはぜて、火の粉が8つ飛びちり、火あかりがふっとふくらむ。6秒に1回まで
     for (const f of fires) {
       let near = false; for (const p of Object.values(place)) if (p.walk && Math.hypot(p.x + 0.5 - f.cx, p.y + 0.5 - f.cy) < 3.4) near = true;
@@ -4341,7 +4345,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
