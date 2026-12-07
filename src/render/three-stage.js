@@ -1271,8 +1271,11 @@ const FURN_GLASS = {
   'furn-shared_bottles': [[0.04, 0.45], [0.15, 0.6], [0.275, 0.45], [0.39, 0.65], [0.53, 0.45], [0.65, 0.6], [0.79, 0.6]],
 };
 // 人がそばを通るとゆれる服（k＝ゆれる所の重み、lamp＝腕木から下がるランタンの重み。fx・fy は絵の左上からの割合）
-/** @type {Record<string, {k:string, lamp?:string, fine?:boolean, r?:number, amp?:number}>} */
+// 食卓の椅子の背にかけた布（2026-12-08 自動改善。table_home と shared_table_chairs は同じ絵）：左右のはしから 0.09 まで、下は 0.41 まで。横にだけ動かすので、背の横木はゆがまない。布の下に見える柱（はしから 0.031 まで）は動かさない
+const CHAIR_CLOTH = { k: 'smoothstep(0.05, 0.4, fy) * (1.0 - smoothstep(0.415, 0.435, fy)) * smoothstep(0.0, 0.012, min(fx, 1.0 - fx) - 0.031 * smoothstep(0.27, 0.33, fy)) * (1.0 - smoothstep(0.095, 0.135, min(fx, 1.0 - fx)))', fine: true, cols: 160, r: 2.6, amp: 0.085 };
+/** @type {Record<string, {k:string, lamp?:string, fine?:boolean, cols?:number, r?:number, amp?:number}>} */
 const RAIL_SWAY = {
+  'furn-shared_table_chairs': CHAIR_CLOTH, tableHome: CHAIR_CLOTH,
   // 粉をこねる台の布巾（2026-12-07 自動改善）：台のはし（上から 0.12）から下がり、すそは 0.43 まで。台・脚・粉袋は動かさない
   'furn-kneading_table': { k: 'clamp((fy - 0.12) / 0.3, 0.0, 1.0) * (1.0 - smoothstep(0.43, 0.46, fy)) * (1.0 - smoothstep(0.145, 0.185, fx))', fine: true, r: 3, amp: 0.07 },
   'furn-clothes_rail': { k: 'clamp((fy - 0.13) / 0.69, 0.0, 1.0) * (1.0 - smoothstep(0.82, 0.85, fy)) * smoothstep(0.1, 0.14, fx) * (1.0 - smoothstep(0.86, 0.9, fx))' },
@@ -2101,6 +2104,18 @@ export function createThreeStage(canvasEl, assets) {
       mat.customProgramCacheKey = () => `-hang-${name}-${f(pw)}`;
       clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: hs.amp, idle: hs.idle, r: 2.3 }); // 奥の壁なので、1段手前の通り道からでも届くように
     };
+    const railSway = (/** @type {any} */ cp, /** @type {string} */ key) => {
+      const rail = RAIL_SWAY[key]; if (!rail) return;
+      // 洋服かけ（2026-12-06 自動改善）：だれかがそばを通ると、かけた服のすそが、さわったように左右にゆれて、だんだん止まる。棒・柱・台は動かさない
+      // 絵（clothes_rail.webp）：服はハンガー（上から 0.13）から下がり、すそは 0.82 まで。柱は左右のはし 0.11、下の横木は 0.85 から
+      const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height;
+      cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, rail.cols ?? (rail.fine ? 60 : rail.lamp ? 40 : 12), rail.lamp || rail.fine ? 40 : 20);
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uClA = uA; sh.uniforms.uClW = { value: pw }; sh.uniforms.uClH = { value: ph };
+        sh.vertexShader = 'uniform float uSwayT;\nuniform float uClA;\nuniform float uClW;\nuniform float uClH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          `#include <begin_vertex>\n  { float fx = position.x / uClW + 0.5; float fy = (uClH * 0.5 - position.y) / uClH; float k = ${rail.k};\n    transformed.x += uClA * k * sin(uSwayT * 3.4 + fx * 4.0);${rail.lamp ? ` transformed.x += uClA * ${rail.lamp} * sin(uSwayT * 2.6);` : ''} }`); };
+      mat.customProgramCacheKey = () => '-clothes-' + key;
+      clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, ...(rail.r ? { r: rail.r, amp: rail.amp } : {}) });
+    };
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (name.startsWith('furn-')) { // 銀鹿亭の客室（home でない部屋）にも置ける（2026-12-07）。 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
@@ -2125,17 +2140,7 @@ export function createThreeStage(canvasEl, assets) {
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
         for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x8c8680 /* 青みをなくした灰色（2026-12-07：クリーム色の壁の前で、湯気が青く見えた。白や明るい灰色だと壁にとけて消える） */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
       }
-      const rail = cp && !it.hangY ? RAIL_SWAY[name] : null;
-      if (rail) { // 洋服かけ（2026-12-06 自動改善）：だれかがそばを通ると、かけた服のすそが、さわったように左右にゆれて、だんだん止まる。棒・柱・台は動かさない
-        // 絵（clothes_rail.webp）：服はハンガー（上から 0.13）から下がり、すそは 0.82 まで。柱は左右のはし 0.11、下の横木は 0.85 から
-        const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height;
-        cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, rail.fine ? 60 : rail.lamp ? 40 : 12, rail.lamp || rail.fine ? 40 : 20);
-        mat.onBeforeCompile = (sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uClA = uA; sh.uniforms.uClW = { value: pw }; sh.uniforms.uClH = { value: ph };
-          sh.vertexShader = 'uniform float uSwayT;\nuniform float uClA;\nuniform float uClW;\nuniform float uClH;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-            `#include <begin_vertex>\n  { float fx = position.x / uClW + 0.5; float fy = (uClH * 0.5 - position.y) / uClH; float k = ${rail.k};\n    transformed.x += uClA * k * sin(uSwayT * 3.4 + fx * 4.0);${rail.lamp ? ` transformed.x += uClA * ${rail.lamp} * sin(uSwayT * 2.6);` : ''} }`); };
-        mat.customProgramCacheKey = () => '-clothes-' + name;
-        clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, ...(rail.r ? { r: rail.r, amp: rail.amp } : {}) });
-      }
+      if (cp && !it.hangY) railSway(cp, name);
       if (cp && name === 'furn-shared_scale' && !it.hangY) { // 天びん（2026-12-07 自動改善）：だれかがそばを通ると、下がっていた左の皿がすうっと上がり、右が下がる。何度かゆれて、もとのかたむきにもどる
         // 絵（shared_scale.webp 459×512）：柱は横 0.5、腕は左右 0.33 まで、左の皿は下から 0.38（すぐ下に分銅があるので、左はもとの位置より下げない）。分銅・柱・台は動かさない
         const uA = { value: 0 }, mat = cp.material, pw = cp.geometry.parameters.width, ph = cp.geometry.parameters.height, f = (/** @type {number} */ v) => v.toFixed(4);
@@ -2164,7 +2169,7 @@ export function createThreeStage(canvasEl, assets) {
       const cp = HK && cutPlane(HK[0], HK[1]);
       if (cp) {
         if (name === 'home-herbs') { hangSway(cp); cp.position.set(0, 2.55, -d + 0.08); } // 奥の壁に、目の高さより上に吊るす
-        else { cp.position.set(0, HK[1] / 2, -d / 2); artFx(cp, HK[0], HK[1]); }
+        else { cp.position.set(0, HK[1] / 2, -d / 2); artFx(cp, HK[0], HK[1]); railSway(cp, HK[0]); }
         cp.receiveShadow = true; g.add(cp); return g;
       }
     }
