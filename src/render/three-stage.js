@@ -1278,6 +1278,10 @@ const CHAIR_CLOTH = { k: 'smoothstep(0.05, 0.4, fy) * (1.0 - smoothstep(0.415, 0
 const RAIL_SWAY = {
   // パン屋の棚の布2枚（2026-12-08 自動改善）：棚板のふち（上から 0.285 と 0.76）から下がる。パン・棚・腕木は動かさない
   'furn-bread_shelf': { k: '(clamp((fy - 0.285) / 0.11, 0.0, 1.0) * (1.0 - smoothstep(0.4, 0.42, fy)) * smoothstep(0.595, 0.64, fx) * (1.0 - smoothstep(0.83, 0.875, fx)) + clamp((fy - 0.76) / 0.085, 0.0, 1.0) * (1.0 - smoothstep(0.845, 0.87, fy)) * smoothstep(0.63, 0.675, fx) * (1.0 - smoothstep(0.825, 0.86, fx)))', fine: true, r: 2.6, amp: 0.05 },
+  // 食器棚の布2枚（2026-12-08 自動改善）：棚板のふち（上から 0.255 と 0.48）から下がる。食器・棚・とびらは動かさない
+  'furn-shared_cupboard': { k: '(clamp((fy - 0.255) / 0.095, 0.0, 1.0) * (1.0 - smoothstep(0.35, 0.365, fy)) * smoothstep(0.58, 0.63, fx) * (1.0 - smoothstep(0.84, 0.87, fx)) + clamp((fy - 0.475) / 0.06, 0.0, 1.0) * (1.0 - smoothstep(0.537, 0.55, fy)) * smoothstep(0.63, 0.69, fx) * (1.0 - smoothstep(0.84, 0.875, fx)))', fine: true, r: 2.6, amp: 0.05 },
+  // 布屋の裁ち台の布（2026-12-08 自動改善）：台の手前のふち（上から 0.28）から下がる右がわだけ。はさみ・台・脚は動かさない
+  'furn-cutting_table': { k: 'clamp((fy - 0.28) / 0.18, 0.0, 1.0) * (1.0 - smoothstep(0.465, 0.49, fy)) * smoothstep(0.6, 0.68, fx) * (1.0 - smoothstep(0.885, 0.918, fx))', fine: true, r: 3, amp: 0.06 },
   'furn-shared_table_chairs': CHAIR_CLOTH, tableHome: CHAIR_CLOTH,
   // 粉をこねる台の布巾（2026-12-07 自動改善）：台のはし（上から 0.12）から下がり、すそは 0.43 まで。台・脚・粉袋は動かさない
   'furn-kneading_table': { k: 'clamp((fy - 0.12) / 0.3, 0.0, 1.0) * (1.0 - smoothstep(0.43, 0.46, fy)) * (1.0 - smoothstep(0.145, 0.185, fx))', fine: true, r: 3, amp: 0.07 },
