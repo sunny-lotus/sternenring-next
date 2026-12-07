@@ -3766,6 +3766,42 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 花から舞う綿毛（2026-12-07 自動改善）：草原の野の花のそばをだれかが歩くと、白い綿毛が数つぶ、ふわっと浮いて東の風に流れ、うすれて消える。同じ花は15秒に1回まで
+  /** @type {{g:any, beds:{x:number,y:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let fluff = null; /** @type {any} */ let fluffRoot = null;
+  const FLUFF_LIFE = 5.5;
+  const fluffTex = texOf(canvas(48, 48, (g) => { // 綿毛1つ：上に開いた細い毛と、下にさがった小さな種
+    g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 1.8;
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i / 8 * 0.84); g.beginPath(); g.moveTo(24, 24); g.lineTo(24 + Math.cos(a) * 19, 24 + Math.sin(a) * 17); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(24 + Math.cos(a) * 19, 24 + Math.sin(a) * 17, 2.2, 0, 6.3); g.fill(); }
+    g.strokeStyle = '#e8dcc0'; g.beginPath(); g.moveTo(24, 24); g.lineTo(24, 40); g.stroke(); g.fillStyle = '#a08a5c'; g.beginPath(); g.ellipse(24, 42, 2.2, 4, 0, 0, 6.3); g.fill();
+  }));
+  function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
+    if (fluffRoot !== root) {
+      fluffRoot = root; fluff = null;
+      const beds = root && map && !interior && /^meadow-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false })) : [];
+      if (beds.length) {
+        const g = new THREE.Group();
+        const list = Array.from({ length: 30 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fluffTex, color: DAY ? 0xffffff : 0xa8b4cc, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; g.add(sp); return { sp, t0: -99, x: 0, y: 0, base: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
+        root.add(g); fluff = { g, beds, list, i: 0 };
+      }
+    }
+    if (!fluff) return;
+    fluff.g.visible = show;
+    const walkers = Object.values(place).filter((p) => p.walk);
+    for (const b of fluff.beds) {
+      const near = walkers.some((p) => Math.hypot(p.x + 0.5 - b.x, p.y + 0.5 - b.y) < 1.3);
+      if (near && !b.near && now - b.t0 > 15) {
+        b.t0 = now; const base = heightLerp(map, b.x - 0.5, b.y - 0.5) * HU;
+        for (let k = 0; k < 5; k++) { const l = fluff.list[fluff.i++ % fluff.list.length]; l.t0 = now + k * 0.12 + Math.random() * 0.15; l.x = b.x + (Math.random() - 0.5) * 1.1; l.y = b.y + 0.15 + Math.random() * 0.2; l.base = base + 0.35; l.vx = 0.35 + Math.random() * 0.45; l.vy = (Math.random() - 0.5) * 0.3; l.up = 1.1 + Math.random() * 1.1; l.ph = Math.random() * 6.28; l.sp.scale.setScalar(0.3 + Math.random() * 0.1); }
+      }
+      b.near = near;
+    }
+    for (const l of fluff.list) {
+      const t = now - l.t0; l.sp.visible = t > 0 && t < FLUFF_LIFE; if (!l.sp.visible) continue;
+      const s = Math.sin(t * 1.7 + l.ph);
+      l.sp.position.set(l.x + l.vx * t + s * 0.12, l.base + l.up * (1 - Math.exp(-t * 0.8)) + s * 0.06, l.y + l.vy * t); l.sp.material.rotation = s * 0.35 - 0.2; l.sp.material.opacity = (DAY ? 0.95 : 0.7) * Math.min(1, t * 4, (FLUFF_LIFE - t) / 2);
+    }
+  }
+
   // 木の下を歩くと落ちる葉（2026-12-07 自動改善）：だれかが木のそばを歩くと、枝から葉が4枚、ゆらゆら落ちてきて、少しのあいだ地面に残る。同じ木は20秒に1回まで
   /** @type {{g:any, trees:{x:number,y:number,h:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let shed = null; /** @type {any} */ let shedRoot = null;
   const SHED_REST = 5;
@@ -4286,7 +4322,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
