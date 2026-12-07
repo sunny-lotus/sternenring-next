@@ -2812,7 +2812,7 @@ export function createThreeStage(canvasEl, assets) {
       if (g.draw === 'steps') { decal(stepsT, g.w || 0.7, g.d || 1.4, g.x, g.z, g.rot || 0); continue; }
       const im = TOWN_IMG?.[map.stage.townArt?.boards?.[g.board]]; if (!im) continue;
       const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
-      decal(t, g.w, g.d, g.x, g.z, g.rot || 0);
+      const st = decal(t, g.w, g.d, g.x, g.z, g.rot || 0); st.material.color.set(DAY ? 0xd8d0c4 : 0x7c726a); // 光を受けない板なので、地面の明るさに合わせる（2026-12-08：夜の飛び石が真っ白だった）
     }
     for (const e of map.exits || []) {
       const v = V[e.dir]; if (!v) continue;
@@ -3445,7 +3445,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
   // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
-  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.2, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xb8bccc; /* 夜の森はとても暗く、ふつうの茶色の体は木にとけて、顔だけ浮いて見えた。仮の絵は白っぽいメンフクロウの色にした */
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗く、ふつうの茶色の体は木にとけて、顔だけ浮いて見えた。仮の絵は白っぽいメンフクロウの色にした */
   const owlBodyTex = texOf(canvas(32, 36, (g) => { // 体：まるい茶色、胸に白っぽい山形のもよう、黄色い足で枝をつかむ
     g.fillStyle = '#d8bc8c'; g.beginPath(); g.ellipse(16, 18, 11, 15, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#f4ecda'; g.beginPath(); g.ellipse(16, 21, 7, 11, 0, 0, Math.PI * 2); g.fill();
@@ -3464,21 +3464,24 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.fillStyle = '#c89040'; g.beginPath(); g.moveTo(16 + fx * 0.4 - 1.6, 18.5); g.lineTo(16 + fx * 0.4 + 1.6, 18.5); g.lineTo(16 + fx * 0.4, 22.5); g.fill(); // くちばし
   })));
-  const owlBranchTex = texOf(canvas(64, 12, (g) => { // とまっている枝：手前に少し出したので、枝ごと見せる（右へ細くなり、小枝が1本）
-    g.strokeStyle = '#5a4430'; g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(2, 7); g.quadraticCurveTo(30, 4, 62, 6); g.stroke();
-    g.lineWidth = 2; g.beginPath(); g.moveTo(44, 6); g.lineTo(52, 1); g.stroke(); g.fillStyle = '#4a5a3a'; g.beginPath(); g.ellipse(54, 2, 3, 1.6, -0.4, 0, Math.PI * 2); g.fill();
-  }));
+  const owlBranchTex = [false, true].map((flip) => texOf(canvas(64, 12, (g) => { // とまっている枝：手前に少し出したので、枝ごと見せる（右へ細くなり、小枝が1本。flip＝左右が逆の枝）。暗い茶色は夜の葉にとけて、フクロウが宙にういて見えたので、明るい樹皮の色に
+    const X = (/** @type {number} */ v) => (flip ? 64 - v : v);
+    g.lineCap = 'round'; for (const [c, lw, dy] of /** @type {[string, number, number][]} */ ([['#6a503a', 5, 0.6], ['#a88a68', 2.4, -0.6]])) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(X(3), 7 + dy); g.quadraticCurveTo(X(30), 4 + dy, X(60), 6 + dy); g.stroke(); }
+    g.lineWidth = 2; g.beginPath(); g.moveTo(X(44), 6); g.lineTo(X(52), 1); g.stroke(); g.fillStyle = '#8a8a5a'; g.beginPath(); g.ellipse(X(54), 2, 3, 1.6, flip ? 0.4 : -0.4, 0, Math.PI * 2); g.fill();
+  })));
   function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (owlRoot !== root) { owlRoot = root; owl = null; }
     if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
       owlPerches = owlPerches.filter((q) => q.root === root);
       if (owlPerches.length && map && /^erde-/.test(map.id || '')) {
-        const sp0 = map.spawns?.default || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => Math.abs(q.x - sp0.x) + (q.y < sp0.y ? 0 : 8) + Math.abs(q.y - (sp0.y - 4)) * 0.5; // 森に入った所から見える、少し奥の木をえらぶ
+        const pines = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => i.asset === 'placeholder:pine'));
+        const covered = (/** @type {any} */ q) => { const ox = q.x - q.w * (0.5 - OWL_X) * (q.k % 2 ? 1 : -1); return pines.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 6 && Math.abs(t.x - ox) < q.w * 0.5 + 0.4).length; }; // 手前の木に隠れる木は、えらばない（2026-12-08）
+        const sp0 = map.spawns?.default || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => covered(q) * 12 + (sp0.y < 12 ? Math.max(0, q.y - 5) * 4 : 0) /* 手前の木だと、大きく見えすぎる */ + Math.abs(q.x - sp0.x) + (q.y < sp0.y ? 0 : 8) + Math.abs(q.y - (sp0.y - 4)) * 0.5; // 森に入った所から見える、少し奥の木をえらぶ
         const P = owlPerches.reduce((a, q) => (score(q) < score(a) ? q : a));
         const mk = (/** @type {any} */ t) => new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: OWL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); /* 森のもやで茶色がとけて、顔だけ浮いて見えた */
-        const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.4, OWL_W * 0.45, 1); branch.position.set(OWL_W * 0.35 * (P.k % 2 ? 1 : -1), OWL_W * 0.05, -0.01); if (P.k % 2) branch.scale.x *= -1; /* 枝の太いほうが幹のがわ */
+        const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex[P.k % 2]); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.4, OWL_W * 0.45, 1); branch.position.set(OWL_W * 0.35 * (P.k % 2 ? 1 : -1), OWL_W * 0.05, -0.01); /* 枝の太いほうが幹のがわ */
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffc850, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-        const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z); /* 枝は木の左か右（木の位置で決める） */ P.hinge.add(g);
+        const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z); /* 枝は木の左か右（木の位置で決める） */ if (sp0.y < 12 && P.y > 6) g.scale.setScalar(0.65); /* 手前の木しかない地図では、そばで見ても大きすぎないように */ P.hinge.add(g);
         owl = { g, body, head, glow, look: 0, ph: (P.k % 100) / 16 };
       }
     }
