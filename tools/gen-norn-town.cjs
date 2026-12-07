@@ -131,10 +131,10 @@ const GATE_NOTE = 'map.norn.gate-permit', SOUTH_NOTE = 'map.norn.gate-south', RO
   // 手前（南）：低い物だけ（カメラが主人公のうしろの低い所にあるので、高い家は画面をふさぐ）
   for (const [x, w] of [[2, 2], [8, 2], [25, 2], [31, 2], [37, 2]]) M.put('mid', 'planter', x, 27, w, 1, 1.2, 0.02);
   // 広場の中：屋台は外まわりに。まん中は人が行き交う所としてあける。井戸を目印に
-  for (const [x, y] of [[11, 7], [28, 7], [11, 19], [28, 19]]) M.put('mid', 'stall', x, y, 3, 2, 3.2, 0.05);
+  for (const [x, y] of [[11, 7], [25, 7], [11, 19], [28, 19]]) M.put('mid', 'stall', x, y, 3, 2, 3.2, 0.05);
   M.put('mid', 'well', 19, 14, 3, 2, 3.6, 0.05);
   for (const [x, y] of [[10, 12], [31, 12], [10, 24], [31, 24]]) M.put('mid', 'lamp', x, y, 1, 1, 3.8, 0.05);
-  for (const [x, y] of [[15, 22], [26, 10]]) M.put('mid', 'bench', x, y, 2, 1, 1.2, 0.03);
+  for (const [x, y] of [[15, 22], [22, 10]]) M.put('mid', 'bench', x, y, 2, 1, 1.2, 0.03);
   M.put('mid', 'tree', 15, 10, 1, 1, 6, 0.05); M.put('mid', 'tree', 26, 22, 1, 1, 6, 0.05);
   // 祭りの飾り（吊るす。ぶつからない）
   for (const [x, w] of [[1, 8], [27, 8]]) M.items.back.push({ asset: 'placeholder:bunting', x, y: 4, w, h: 1, standH: 5.6, zOffset: 0.3, prop: true, solid: false, festival: true });
