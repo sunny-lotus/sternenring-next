@@ -459,7 +459,7 @@
         "items": [
           {
             "asset": "placeholder:night-sky-ring",
-            "sink": -3.5,
+            "sink": 1,
             "image": "assets/backdrops/kingsroad_night_v01.jpg",
             "imageDay": "assets/backdrops/kingsroad_day_v01.jpg",
             "imageNote": "王道の奥の景色：左にカルディア、右にガステル、遠くにかすむレグナス城（美術・演出室 2026-11-26 ART-KINGSROAD-BACKDROP、provisional。2026-11-26 夜 サニー「カルディアと、ガステル、そして、レグナス城が遠くに見える壮大な景色に」）",
