@@ -17,9 +17,9 @@
   },
   "collision": [
     "########",
-    "#.####.#",
+    "#.######",
     "D......#",
-    "#......#",
+    "#.....##",
     "#......#",
     "########"
   ],
@@ -254,6 +254,26 @@
           ],
           512,
           262
+        ],
+        "clothes_rail": [
+          [
+            0,
+            0,
+            414,
+            511
+          ],
+          415,
+          512
+        ],
+        "toys_chest": [
+          [
+            0,
+            0,
+            511,
+            329
+          ],
+          512,
+          330
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -266,7 +286,9 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_rug": "district/shared_rug.webp"
+      "shared_rug": "district/shared_rug.webp",
+      "clothes_rail": "district/clothes_rail.webp",
+      "toys_chest": "district/toys_chest.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -318,6 +340,22 @@
             "h": 1,
             "standH": 0.5,
             "nudgeZ": 0.15
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.3
+          },
+          {
+            "asset": "placeholder:furn-toys_chest",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.75
           }
         ]
       },

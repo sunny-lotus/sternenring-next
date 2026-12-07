@@ -17,9 +17,9 @@
   },
   "collision": [
     "########",
-    "#.####.#",
+    "#.######",
     "D......#",
-    "#......#",
+    "#.....##",
     "#......#",
     "########"
   ],
@@ -216,6 +216,26 @@
           ],
           512,
           262
+        ],
+        "closed_bookcase": [
+          [
+            0,
+            0,
+            293,
+            511
+          ],
+          294,
+          512
+        ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -223,7 +243,9 @@
       "shared_rug": "district/shared_rug.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "closed_bookcase": "district/closed_bookcase.webp",
+      "stool": "district/stool.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -274,6 +296,22 @@
             "h": 1,
             "standH": 0.5,
             "nudgeZ": 0.15
+          },
+          {
+            "asset": "placeholder:furn-closed_bookcase",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672
           }
         ]
       },
@@ -284,23 +322,6 @@
       {
         "band": "front",
         "items": []
-      }
-    ],
-    "npcs": [
-      {
-        "x": 6.13,
-        "z": 4,
-        "pose": "sit",
-        "noChair": true,
-        "facing": "left",
-        "sprite": "mob01",
-        "life": true,
-        "note": "2026-11-25 サニー「民家でも座らせて」：食卓に座る住人（仮・status provisional）",
-        "pages": [
-          {
-            "dialogue": "life.seated.home"
-          }
-        ]
       }
     ],
     "windowView": {}
