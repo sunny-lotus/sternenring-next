@@ -2182,6 +2182,16 @@ export function createThreeStage(canvasEl, assets) {
         const sh = it.standH ?? 1, k = sh / 330, z = -d / 2 + (it.nudgeZ || 0), y = sh / 2 + (it.liftY || 0), x0 = it.nudgeX || 0, box2 = cutPlane('toys_chest', sh, { b: [0, 0, 343, 329], W: 512, H: 330 }), horse = cutPlane('toys_chest', sh, { b: [344, 0, 511, 329], W: 512, H: 330 });
         if (box2 && horse) { box2.position.set(x0 - 84 * k, y, z); horse.position.set(x0 + 172 * k, y, z + 0.01); box2.receiveShadow = horse.receiveShadow = true; g.add(box2, horse); rollers.push({ m: horse, root, x0: horse.position.x, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false }); return g; }
       }
+      if (cp && name === 'furn-knitting_basket' && !it.hangY && !it.liftY) { // 毛糸玉（2026-12-08 自動改善）：かごから糸を引いて床に1つ。だれかがそばを通ると、ころころ転がって、そこで止まる。次に通ると、かごのそばへ転がってもどる
+        const free = (/** @type {number} */ x, /** @type {number} */ y) => map.collision?.[y]?.[x] === '.', side = (/** @type {number} */ y) => (free(b.x - 1, y) ? -1 : free(b.x + 1, y) ? 1 : 0);
+        const s0 = side(it.y), s = s0 || (free(b.x, it.y + 1) ? side(it.y + 1) : 0), z = s0 ? -d / 2 + 0.22 : 0.15; // 横がふさがったかご（奥の壁ぎわ）は、1段手前の床に
+        if (s) {
+          const r = 0.12, ball = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshStandardMaterial({ map: shopMarkTex('assets/interiors/district/yarn_ball.webp'), alphaTest: 0.35, transparent: true, roughness: 0.9 })); ball.castShadow = true; ball.receiveShadow = true;
+          const thread = new THREE.Mesh(threadGeo, new THREE.MeshStandardMaterial({ color: 0x9c5f66, roughness: 1, side: THREE.DoubleSide }));
+          const from = [s * 0.2, -d / 2 + (it.nudgeZ || 0) + 0.03]; g.add(ball, thread);
+          yarns.push({ ball, thread, root, r, from, z, a: s * 0.46, b: s * 1.05, at: 0, go: 0, t0: -99, cx: b.x + b.w / 2, cy: it.y + it.h + z, near: false });
+        }
+      }
       if (cp && name === 'furn-rocking_chair' && !it.hangY) { // ゆり椅子（2026-12-06 自動改善）：だれかがそばを通ると、前後にゆらゆらゆれて、だんだん止まる。足の下を支点に、手前・奥へかたむく
         const piv = new THREE.Group(); piv.position.set(0, it.liftY || 0, -d / 2 + (it.nudgeZ || 0)); cp.position.set(0, (it.standH ?? 1) / 2, 0); cp.receiveShadow = true; piv.add(cp); g.add(piv);
         rockers.push({ piv, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, amp: 0.05, t0: 0, near: false }); return g;
@@ -3585,6 +3595,13 @@ export function createThreeStage(canvasEl, assets) {
       a.m.position.set(a.x0 + a.side * dx, y, 0.03 + 0.45 * k); a.m.rotation.z = -a.side * dx / a.R; a.m.material.opacity = Math.min(1, (13 - t) / 2); // 木が透けていても、落ちたりんごは見せる
     }
   }
+  /** @type {{ball:any, thread:any, root:any, r:number, from:number[], z:number, a:number, b:number, at:number, go:number, t0:number, cx:number, cy:number, near:boolean}[]} */ let yarns = [];
+  const YARN_SEC = 1.5, YARN_NEAR = 2; // 人のかげにかくれる前に転がりだす
+  const threadGeo = (() => { // 床の糸：長さ1の、ゆるく波うつ細い帯。毛糸玉までの長さに合わせてのばす
+    const n = 24, v = [], ix = [], nm = [];
+    for (let i = 0; i <= n; i++) { const u = i / n, w = Math.sin(u * 9.4) * 0.05 * Math.sin(u * Math.PI); v.push(u, 0, w - 0.009, u, 0, w + 0.009); nm.push(0, 1, 0, 0, 1, 0); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); q.setIndex(ix); return q;
+  })();
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
@@ -3639,6 +3656,14 @@ export function createThreeStage(canvasEl, assets) {
       let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - r.cx, p.y + 0.5 - r.cy) < 1.6) { near = true; break; } }
       if (near && !r.near && now - r.t0 > 3) { r.amp = 0.3; r.t0 = now; } r.near = near; // 正面から見る絵なので、前後のかたむきだけでは見えにくい。少しだけ左右にも傾ける
       const t = now - r.t0, a = r.amp * Math.exp(-0.55 * t), s = Math.sin(t * 3.9); r.piv.rotation.x = a * s; r.piv.rotation.z = a * 0.15 * s;
+    }
+    if (yarns.length && yarns[0].root !== root) yarns = yarns.filter((q) => q.root === root);
+    for (const q of yarns) {
+      const e = 1 - (1 - Math.min(1, Math.max(0, (now - q.t0) / YARN_SEC))) ** 3, k = q.at + (q.go - q.at) * e, x = q.a + (q.b - q.a) * k;
+      const near = Object.values(place).some((p) => p.walk && Math.hypot(p.x + 0.5 - q.cx - x, p.y + 0.5 - q.cy) < YARN_NEAR);
+      if (near && !q.near && e === 1) { q.at = q.go; q.go = 1 - q.go; q.t0 = now; }
+      q.near = near; q.ball.position.set(x, q.r + 0.01, q.z); q.ball.rotation.z = -(x - q.a) / q.r;
+      const dx = x - q.from[0], dz = q.z - q.from[1]; q.thread.position.set(q.from[0], 0.03, q.from[1]); q.thread.rotation.y = -Math.atan2(dz, dx); q.thread.scale.set(Math.hypot(dx, dz), 1, 1);
     }
     if (rollers.length && rollers[0].root !== root) rollers = rollers.filter((q) => q.root === root);
     for (const r of rollers) { // 木馬：人がそばへ来たときに一度ころがり、5秒ほどで止まる
