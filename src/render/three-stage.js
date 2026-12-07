@@ -577,6 +577,19 @@ const TOWN_WINDOWS = {
   'house_f_corner.webp': [[92, 202, 146, 252], [248, 202, 302, 252], [372, 203, 424, 262], [248, 350, 336, 405]],
   'house_home_2f.webp': [[100, 182, 162, 240], [285, 182, 345, 240], [250, 358, 330, 420]],
   'house_merchant_3f.webp': [[170, 98, 210, 140], [150, 222, 232, 270], [66, 218, 104, 280], [280, 218, 318, 280], [130, 380, 250, 480]],
+  // 村の家・店の上の階・宿（2026-12-07 自動改善。ここだけ夜も窓が暗かった）。品物のならぶ店の窓は、閉店後なので灯さない
+  'village_house_a.webp': [[112, 184, 149, 226], [366, 184, 405, 226]],
+  'village_house_b.webp': [[98, 190, 129, 232], [203, 186, 257, 230], [289, 103, 311, 128]],
+  'village_house_c.webp': [[78, 212, 104, 251], [316, 209, 393, 258]],
+  'shop_bakery.webp': [[104, 154, 165, 214], [268, 154, 330, 214], [210, 76, 235, 102]],
+  'shop_cloth.webp': [[133, 156, 184, 210], [262, 156, 312, 210]],
+  'shop_eatery.webp': [[90, 152, 150, 212], [278, 154, 339, 217]],
+  'shop_general.webp': [[177, 129, 255, 196]],
+  'shop_herbal.webp': [[165, 156, 211, 218], [223, 156, 270, 218]],
+  'shop_repair.webp': [[153, 164, 226, 229]],
+  'shop_transport.webp': [[124, 138, 178, 200], [279, 138, 333, 200]],
+  'shop_travel.webp': [[101, 154, 135, 202], [270, 149, 329, 212]],
+  'inn_silver_deer.webp': [[92, 130, 138, 188], [213, 126, 299, 186], [372, 130, 419, 188], [92, 236, 138, 292], [213, 231, 299, 290], [372, 236, 419, 292]],
 };
 /** 窓の明かりの絵（emissiveMap）。窓の外は黒 @param {HTMLCanvasElement} c 家の絵を描いた板のキャンバス @param {string} file @param {number} seed */
 function windowGlow(c, file, seed) {
@@ -2490,10 +2503,10 @@ export function createThreeStage(canvasEl, assets) {
           winShades.push({ m, root, xl: (u0 - 0.5) * b.w + sw * 0.5 + ww * 0.08, xr: (u1 - 0.5) * b.w - sw * 0.5 - ww * 0.08, y: (1 - v1) * b.h + wh * 0.1 + sh * 0.5, per: 14 + (seed % 7) * 3, ph: (seed * 0.37) % 10, fadeM: mesh.material });
         }
       }
-      if (townC?.file && TOWN_CHIMNEY[townC.file] && !interior && Math.abs(Math.round(it.x * 7 + it.y * 3)) % 3 !== 1) { // 町の家の煙突のけむり（2026-12-06 自動改善）：3軒に2軒くらいの煙突から、うすいけむりが上がる（町に人が暮らしているしるし）。
+      if (townC?.file && TOWN_CHIMNEY[townC.file] && !interior && (FIRE_ALWAYS.test(townC.file) || Math.abs(Math.round(it.x * 7 + it.y * 3)) % 3 !== 1)) { // 町の家の煙突のけむり（2026-12-06 自動改善）：3軒に2軒くらいの煙突から、うすいけむりが上がる（町に人が暮らしているしるし）。
         // 板（hinge）の子にする：手前の列の家は倒して隠すので、けむりもいっしょに隠れる。家が透けたら、けむりも薄く
         const [cx, top] = TOWN_CHIMNEY[townC.file], p0 = new THREE.Vector3((cx - 0.5) * b.w, (1 - top) * b.h + 0.05, 0.02);
-        for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xd2d6e2, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); smokes.push({ sp, root, p0: p0.clone(), ph: (i + (it.x * 0.37) % 1) / SMOKE_N, fadeM: mesh.material, town: true }); }
+        for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? (townC.file.startsWith('village') ? 0xfaf8f2 : 0x8c8682) /* 村のうしろは灰色の森。灰色のけむりは溶けるので、昼も白く */ : 0xd2d6e2, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); smokes.push({ sp, root, p0: p0.clone(), ph: (i + (it.x * 0.37) % 1) / SMOKE_N, fadeM: mesh.material, town: !(DAY && townC.file.startsWith('village')) }); }
         if (!DAY) for (let i = 0; i < EMBER_N; i++) { // 夜の煙突の火の粉（2026-12-07 自動改善）：ときどき、オレンジの小さな火の粉がふっと上がって消える（暖炉に火が入っているしるし）
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 2 ? 0xffb060 : 0xff8a3a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp);
           embers.push({ sp, root, p0: p0.clone(), per: EMBER_PER + ((Math.abs(it.x * 13 + it.y * 5) + i * 3) % 5), ph: (Math.abs(it.x * 0.71 + it.y * 0.29) + i * 0.5) % 7, fadeM: mesh.material });
@@ -3263,7 +3276,8 @@ export function createThreeStage(canvasEl, assets) {
   const owlAt = new THREE.Vector3();
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
-  const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074] }; // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
+  const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
+    'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
   /** @type {{sp:any, root:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.5, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3();
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
