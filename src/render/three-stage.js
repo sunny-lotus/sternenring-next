@@ -1256,6 +1256,7 @@ const FURN_HANG = {
   'furn-witch_herb_bundles_ceiling': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'furn-shared_herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
+  'furn-shared_hearth_pot': { top: 0.03, cuts: [2, 2], amp: 0.11, idle: 0.006, sp: 2.7, rot: true }, // くさりで吊った鍋（2026-12-08）：上のかぎを中心に、くさりごとゆれる
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
@@ -1275,6 +1276,8 @@ const FURN_GLASS = {
 const CHAIR_CLOTH = { k: 'smoothstep(0.05, 0.4, fy) * (1.0 - smoothstep(0.415, 0.435, fy)) * smoothstep(0.0, 0.012, min(fx, 1.0 - fx) - 0.031 * smoothstep(0.27, 0.33, fy)) * (1.0 - smoothstep(0.095, 0.135, min(fx, 1.0 - fx)))', fine: true, cols: 160, r: 2.6, amp: 0.085 };
 /** @type {Record<string, {k:string, lamp?:string, fine?:boolean, cols?:number, r?:number, amp?:number}>} */
 const RAIL_SWAY = {
+  // パン屋の棚の布2枚（2026-12-08 自動改善）：棚板のふち（上から 0.285 と 0.76）から下がる。パン・棚・腕木は動かさない
+  'furn-bread_shelf': { k: '(clamp((fy - 0.285) / 0.11, 0.0, 1.0) * (1.0 - smoothstep(0.4, 0.42, fy)) * smoothstep(0.595, 0.64, fx) * (1.0 - smoothstep(0.83, 0.875, fx)) + clamp((fy - 0.76) / 0.085, 0.0, 1.0) * (1.0 - smoothstep(0.845, 0.87, fy)) * smoothstep(0.63, 0.675, fx) * (1.0 - smoothstep(0.825, 0.86, fx)))', fine: true, r: 2.6, amp: 0.05 },
   'furn-shared_table_chairs': CHAIR_CLOTH, tableHome: CHAIR_CLOTH,
   // 粉をこねる台の布巾（2026-12-07 自動改善）：台のはし（上から 0.12）から下がり、すそは 0.43 まで。台・脚・粉袋は動かさない
   'furn-kneading_table': { k: 'clamp((fy - 0.12) / 0.3, 0.0, 1.0) * (1.0 - smoothstep(0.43, 0.46, fy)) * (1.0 - smoothstep(0.145, 0.185, fx))', fine: true, r: 3, amp: 0.07 },
