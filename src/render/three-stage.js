@@ -2077,7 +2077,7 @@ export function createThreeStage(canvasEl, assets) {
       clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: hs.amp, idle: hs.idle, r: 2.3 }); // 奥の壁なので、1段手前の通り道からでも届くように
     };
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
-    if (map.stage?.look === 'home' && name.startsWith('furn-')) { // 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
+    if (name.startsWith('furn-')) { // 銀鹿亭の客室（home でない部屋）にも置ける（2026-12-07）。 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
       if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;

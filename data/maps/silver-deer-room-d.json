@@ -17,7 +17,7 @@
   },
   "collision": [
     "#########",
-    "#.##....#",
+    "#.##.#.##",
     "#.##....#",
     "#.......#",
     "#.......#",
@@ -86,7 +86,31 @@
       "lampHanging": "lamp_hanging.webp",
       "lampWall": "lamp_wall.webp",
       "flame": "hearth_flame.webp",
-      "logs": "hearth_logs.webp"
+      "logs": "hearth_logs.webp",
+      "shared_chest": "../district/shared_chest.webp",
+      "cuts": {
+        "shared_chest": [
+          [
+            0,
+            0,
+            511,
+            140
+          ],
+          512,
+          141
+        ],
+        "shared_travel_gear": [
+          [
+            0,
+            0,
+            434,
+            511
+          ],
+          435,
+          512
+        ]
+      },
+      "shared_travel_gear": "../district/shared_travel_gear.webp"
     },
     "backWindows": false,
     "backNote": "奥の壁の仮の板（コードで描いた梁・窓・棚）ははがした。壁は内装の元絵の漆喰だけ（2026-11-22 作者「壁のなんかよくわからないやつははがしていいよ」）",
@@ -120,6 +144,22 @@
             "w": 2,
             "h": 2,
             "standH": 1
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 7,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4
           }
         ]
       },
@@ -130,26 +170,6 @@
       {
         "band": "front",
         "items": []
-      }
-    ],
-    "npcs": [
-      {
-        "x": 5.3,
-        "z": 5.2,
-        "pose": "sit",
-        "facing": "back",
-        "sprite": "volt",
-        "seatTest": true,
-        "note": "2026-11-25：主人公の座り姿を見るための仮の見本（物語の場面ではない。status provisional）"
-      },
-      {
-        "x": 5.3,
-        "z": 2.7,
-        "pose": "sit",
-        "facing": "front",
-        "sprite": "serena",
-        "seatTest": true,
-        "note": "2026-11-25：主人公の座り姿を見るための仮の見本（物語の場面ではない。status provisional）"
       }
     ]
   }
