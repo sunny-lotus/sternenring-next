@@ -324,6 +324,16 @@
           ],
           512,
           236
+        ],
+        "shared_breadbasket": [
+          [
+            0,
+            0,
+            475,
+            282
+          ],
+          476,
+          283
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -339,7 +349,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_herbs": "district/shared_herbs.webp"
+      "shared_herbs": "district/shared_herbs.webp",
+      "shared_breadbasket": "district/shared_breadbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -459,6 +470,28 @@
             "w": 2,
             "h": 1,
             "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_pottery",
+            "x": 10,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.2,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.3
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 12,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.36,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.35
           }
         ]
       },

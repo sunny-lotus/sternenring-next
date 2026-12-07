@@ -284,6 +284,26 @@
           ],
           434,
           512
+        ],
+        "counter_ledger": [
+          [
+            2,
+            1,
+            183,
+            75
+          ],
+          186,
+          78
+        ],
+        "price_tags": [
+          [
+            2,
+            2,
+            112,
+            52
+          ],
+          115,
+          55
         ]
       },
       "shared_crates": "district/shared_crates.webp",
@@ -295,7 +315,9 @@
       "shared_barrels": "district/shared_barrels.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "counter_ledger": "district/counter_ledger.webp",
+      "price_tags": "district/price_tags.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -427,6 +449,28 @@
             "w": 4,
             "h": 3,
             "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-counter_ledger",
+            "x": 11,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.18,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.4
+          },
+          {
+            "asset": "placeholder:furn-price_tags",
+            "x": 13,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.15,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.4
           }
         ]
       },

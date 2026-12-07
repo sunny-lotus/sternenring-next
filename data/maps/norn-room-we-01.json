@@ -288,6 +288,16 @@
           ],
           512,
           323
+        ],
+        "price_tags": [
+          [
+            2,
+            2,
+            112,
+            52
+          ],
+          115,
+          55
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -301,7 +311,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_crates": "district/shared_crates.webp",
       "shared_barrels": "district/shared_barrels.webp",
-      "shared_sacks": "district/shared_sacks.webp"
+      "shared_sacks": "district/shared_sacks.webp",
+      "price_tags": "district/price_tags.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -431,6 +442,28 @@
             "w": 5,
             "h": 3,
             "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 9,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.26,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.05
+          },
+          {
+            "asset": "placeholder:furn-price_tags",
+            "x": 10,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.15,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.2
           }
         ]
       },

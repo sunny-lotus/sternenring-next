@@ -420,6 +420,16 @@
           ],
           512,
           236
+        ],
+        "guest_book": [
+          [
+            18,
+            121,
+            493,
+            370
+          ],
+          512,
+          384
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -440,7 +450,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_herbs": "district/shared_herbs.webp"
+      "shared_herbs": "district/shared_herbs.webp",
+      "guest_book": "silver-deer/guest_book.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -541,6 +552,17 @@
             "w": 1,
             "h": 1,
             "standH": 1.9
+          },
+          {
+            "asset": "placeholder:furn-guest_book",
+            "x": 12,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.36,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.05
           }
         ]
       },

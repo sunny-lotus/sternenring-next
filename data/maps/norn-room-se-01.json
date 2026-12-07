@@ -293,6 +293,16 @@
           ],
           512,
           141
+        ],
+        "yarn_ball": [
+          [
+            3,
+            3,
+            176,
+            176
+          ],
+          180,
+          180
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -305,7 +315,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_chest": "district/shared_chest.webp"
+      "shared_chest": "district/shared_chest.webp",
+      "yarn_ball": "district/yarn_ball.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -412,6 +423,28 @@
             "w": 1,
             "h": 1,
             "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 3,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.38,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.35
+          },
+          {
+            "asset": "placeholder:furn-yarn_ball",
+            "x": 1,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.2,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.35
           }
         ]
       },

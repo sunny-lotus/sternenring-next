@@ -292,6 +292,16 @@
           ],
           512,
           284
+        ],
+        "price_tags": [
+          [
+            2,
+            2,
+            112,
+            52
+          ],
+          115,
+          55
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -304,7 +314,8 @@
       "kneading_table": "district/kneading_table.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "price_tags": "district/price_tags.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -420,6 +431,28 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_breadbasket",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": 0.15
+          },
+          {
+            "asset": "placeholder:furn-price_tags",
+            "x": 5,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.15,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.2
           }
         ]
       },
