@@ -2422,6 +2422,10 @@ export function createThreeStage(canvasEl, assets) {
     // 扉の裏（2026-11-23 作者「開いた向こうの扉は左右反対にしないとね」）：裏から見ると、ちょうつがいと取っ手は表と左右が逆になる。裏の面には左右を返した絵を張る
     const doorBackArt = doorArt ? (() => { const t = doorArt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; return t; })() : null;
     const doorBackM = doorBackArt ? new THREE.MeshStandardMaterial({ map: doorBackArt, roughness: 0.8 }) : doorM, edgeM = frameM2;
+    if (map.stage?.look === 'home') { // 家と店の扉（2026-12-07 自動改善）：銀鹿亭の濃い赤茶の扉と黒い枠が、淡い部屋で浮いて見えた。扉の絵の色を淡く落ち着かせ、枠は窓枠と同じ木に。絵のファイルは変えない
+      for (const m of new Set([doorM, doorBackM])) { m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l) * vec3(1.35, 1.12, 0.9), diffuseColor.rgb, 0.22) + 0.015; }'); }; m.customProgramCacheKey = () => 'home-door'; }
+      const t = artT('winWood', 0.25, 0.6); if (t) frameM2.map = t; frameM2.color.set(t ? 0x8a7c6c : 0x6a6054);
+    }
     const backWallDoor = [edgeM, edgeM, edgeM, edgeM, doorM, doorBackM], leftWallDoor = [doorM, doorBackM, edgeM, edgeM, edgeM, edgeM]; // 面の順：+x, -x, +y, -y, +z, -z
     // 扉の上の小さな札（2026-11-29：2階の部屋の扉。exit.sign の字を、木の札に墨で）。札は部屋の側を向けて、枠の上に
     const plaque = (/** @type {string} */ text, x, y, z, ry) => {
