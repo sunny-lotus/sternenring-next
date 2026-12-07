@@ -2620,6 +2620,7 @@ export function createThreeStage(canvasEl, assets) {
       sp.material.opacity = fade; sp.visible = show;
     }
   }
+  const markV = new THREE.Vector3(), markB = new THREE.Vector3(), markC = new THREE.Vector3();
   function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true, /** @type {{x:number,y:number}[]} */ actors = []) {
     if (markRoot !== root) { markObjs = new Map(); markRoot = root; }
     if (!root || !map) return;
@@ -2628,14 +2629,22 @@ export function createThreeStage(canvasEl, assets) {
       if (markObjs.has(m.id)) continue;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */ sp.renderOrder = 2; /* 地面に寝かせた絵（足跡・出口の光。renderOrder 1）より後に描く。前は足跡が羽根ペンの上に出た（2026-12-06 サニー「羽根ペンより足跡の方がうえになってる？」） */
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
-      sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28, x: m.x, y: m.y, npc: m.npc, lift: 0 });
+      sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28, x: m.x, y: m.y, npc: m.npc, lift: 0, size: m.shop ? .62 : 1, dim: 1 });
     }
+    // 手前のしるしが大きく映って、主人公を隠していた（2026-12-07 自動改善）。bodies＝主人公・仲間の、画面の上での場所（頭・足もと）
+    camera.getWorldPosition(markC);
+    const bodies = actors.map((a) => { const y = heightOf(map, Math.round(a.x), Math.round(a.y)) * HU, at = (/** @type {number} */ h) => root.localToWorld(markB.set(a.x + .5, y + h, a.y + .5)); const dist = at(CHIBI_H / 2).distanceTo(markC), t = at(CHIBI_H).project(camera).clone(), b = at(0).project(camera).clone(); return { dist, x: (t.x + b.x) / 2, top: t.y, bottom: b.y }; });
     for (const [id, o] of markObjs) {
       const on = want.has(id); o.fade = Math.max(0, Math.min(1, o.fade + (on ? .05 : -.08)));
       if (!on && o.fade <= 0) { root.remove(o.sp); o.sp.material.dispose(); markObjs.delete(id); continue; }
       /* 主人公・仲間がしるしのマスか、その1マス奥に立つと、羽根ペンが顔に重なった（2026-12-05 自動改善：森の帰り道の印がヴォルトの顔の上に）。頭の上までふわっと上げる */
       const on2 = !o.npc && actors.some((a) => Math.abs(a.x - o.x) < .8 && a.y - o.y > -1.3 && a.y - o.y < .8); /* 同じマスか、1マス奥（手前の羽根ペンが顔にかかる） */ o.lift += ((on2 ? CHIBI_H + .55 - 1.6 : 0) - o.lift) * .12;
-      o.sp.visible = show; o.sp.material.opacity = o.fade; o.sp.position.y = o.baseY + o.lift + Math.sin(now * 2.2 + o.ph) * .12;
+      o.sp.position.y = o.baseY + o.lift + Math.sin(now * 2.2 + o.ph) * .12;
+      // 主人公より手前にあっても、主人公の所にあるときより大きくは映さない。後ろの人に重なるあいだは、ほとんど消す（.35 では顔に汚れのように残った）。離れるとまた出る
+      const dist = o.sp.getWorldPosition(markV).distanceTo(markC), k = bodies.length ? Math.max(.4, Math.min(1, dist / bodies[0].dist)) : 1; o.sp.scale.set(o.size * k, o.size * k, 1);
+      const halfY = o.size * k / 2 * camera.projectionMatrix.elements[5] / Math.max(dist, .1), halfX = halfY / camera.aspect; markV.project(camera);
+      const over = bodies.some((b) => b.dist > dist + .2 && Math.abs(b.x - markV.x) < halfX + (b.top - b.bottom) * .22 / camera.aspect && markV.y - halfY * .7 < b.top && markV.y + halfY * .7 > b.bottom);
+      o.dim += ((over ? .08 : 1) - o.dim) * .12; o.sp.visible = show; o.sp.material.opacity = o.fade * o.dim;
     }
   }
   function updateSparkles(/** @type {{id:string,x:number,y:number}[]} */ list, /** @type {number} */ now, show = true) {
