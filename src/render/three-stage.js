@@ -2417,7 +2417,7 @@ export function createThreeStage(canvasEl, assets) {
           if ((dx || dy) && (nx === 0 || nx === W - 1 || ny === 0) && nx >= 0 && nx < W && ny >= 0 && !(ny >= 1 && heightOf(map, nx, ny) > 0 && walk(nx, ny)) && !edgeFill.has(k)) { edgeFill.add(k); box(1, 0.28, 1, nx + 0.5, Y - 0.14, ny + 0.5, floorAt(nx, ny)); }
         }
         // 部屋側（低い床がある側）に手すりと、ところどころ1階までの柱。回廊が曲がっても四方を見る（2026-11-22 左の壁ぞいにものばした）
-        const open = (dx, dy) => { const nx = x + dx, ny = y + dy; return heightOf(map, nx, ny) < h - 1 && q.kindAt(nx, ny) !== 'wall' && q.kindAt(nx, ny) !== null; };
+        const open = (dx, dy) => { const nx = x + dx, ny = y + dy; return heightOf(map, nx, ny) < h - 1 && (q.kindAt(nx, ny) !== 'wall' || (map.stage?.look === 'home' && nx > 0 && nx < W - 1 && ny > 0 && ny < H - 1)) && q.kindAt(nx, ny) !== null; }; // 小さな宿：廊下の下は入れないマス（wall）なので、部屋の内側なら手すりを付ける（2026-12-07：手すりが右のはしにしか無かった）
         if (open(0, 1)) { rail(x, y + 1, x + 1, y + 1, Y); if (x % 3 === 1) box(0.22, Y, 0.22, cx, Y / 2, y + 0.9, side); }
         if (open(1, 0)) { rail(x + 1, y, x + 1, y + 1, Y); if (y % 3 === 0) box(0.22, Y, 0.22, x + 0.9, Y / 2, cz, side); }
         if (open(-1, 0)) { rail(x, y, x, y + 1, Y); if (y % 3 === 0) box(0.22, Y, 0.22, x + 0.1, Y / 2, cz, side); }
