@@ -74,7 +74,7 @@ for (const [r, ex] of [['a', 'room-a-door'], ['b', 'room-b-door'], ['c', 'room-c
   const KC = Array.from({ length: KH }, (_, y) => Array.from({ length: KW }, (_, x) => (y === 0 || x === 0 || x === KW - 1 || y === KH - 1 ? '#' : '.')));
   KC[KD[1]][KD[0]] = 'D';
   const F = (f, x, y, w, standH, hangY) => ({ asset: 'placeholder:furn-' + f, x, y, w, h: 1, standH, ...(hangY ? { hangY } : {}) });
-  const kmid = [F('baking_oven', 1, 1, 3, 2.88), F('shared_cupboard', 5, 1, 2, 2.64), F('shared_barrels', 7, 1, 1, 1.2), F('shared_barrels', 8, 1, 1, 1.2), F('cutting_table', 4, 3, 3, 1.32), F('shared_sacks', 7, 4, 2, 0.96), F('shared_pottery', 1, 5, 1, 0.48)];
+  const kmid = [F('baking_oven', 1, 1, 3, 2.88), F('shared_cupboard', 5, 1, 2, 2.64), F('shared_barrels', 7, 1, 1, 1.2), F('shared_barrels', 8, 1, 1, 1.2), F('kneading_table', 4, 3, 3, 1.44), F('shared_sacks', 7, 4, 2, 0.96), F('shared_pottery', 1, 5, 1, 0.48)];
   const kback = [F('shared_hearth_pot', 4, 1, 1, 1.44, 1.6), F('pots_basket_rack', 5, 1, 2, 1.32, 3)];
   for (const it of kmid) for (let i = 0; i < it.w; i++) KC[it.y][it.x + i] = '#';
   KC[KD[1]][KD[0] + 1] = '.';

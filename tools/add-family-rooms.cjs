@@ -16,7 +16,7 @@ const FURN_H = { shared_bed: 0.5, shared_cupboard: 1.1, shared_hearth_pot: 0.6, 
 const H_ = (f) => (IA.scale.visualHeightCharacterUnits[f] ?? FURN_H[f] ?? 0.5) * 2.4;
 // 部屋の種類ごとの家具 [絵, x, y, 幅, {hang}]。部屋は 8×6（中は x1〜6・y1〜4）。扉の前（左右の壁の y2）はあける
 const KIND = {
-  kitchen: { title: '台所', list: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['cutting_table', 3, 3, 3], ['shared_pottery', 1, 4, 1]] },
+  kitchen: { title: '台所', list: [['baking_oven', 1, 1, 3], ['shared_hearth_pot', 4, 1, 1, { hang: 1.6 }], ['shared_cupboard', 5, 1, 2], ['kneading_table', 3, 3, 3], ['shared_pottery', 1, 4, 1]] },
   couple: { title: '夫婦の寝室', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['stool', 1, 3, 1], ['knitting_basket', 6, 3, 1], ['shared_rug', 2, 3, 4, { rug: 1 }]] },
   single: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['clothes_rail', 6, 1, 1], ['stool', 6, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },
   elder: { title: 'の部屋', list: [['shared_bed', 2, 1, 3], ['shared_chest', 5, 1, 1], ['rocking_chair', 5, 3, 1], ['knitting_basket', 1, 3, 1], ['shared_rug', 2, 3, 3, { rug: 1 }]] },

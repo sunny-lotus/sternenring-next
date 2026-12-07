@@ -283,15 +283,15 @@
           512,
           274
         ],
-        "cutting_table": [
+        "kneading_table": [
           [
             0,
             0,
             511,
-            326
+            283
           ],
           512,
-          327
+          284
         ],
         "shared_sacks": [
           [
@@ -312,7 +312,7 @@
       "baking_oven": "district/baking_oven.webp",
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "pots_basket_rack": "district/pots_basket_rack.webp",
-      "cutting_table": "district/cutting_table.webp",
+      "kneading_table": "district/kneading_table.webp",
       "shared_sacks": "district/shared_sacks.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
@@ -395,12 +395,12 @@
             "standH": 1.2
           },
           {
-            "asset": "placeholder:furn-cutting_table",
+            "asset": "placeholder:furn-kneading_table",
             "x": 4,
             "y": 3,
             "w": 3,
             "h": 1,
-            "standH": 1.32
+            "standH": 1.44
           },
           {
             "asset": "placeholder:furn-shared_sacks",
@@ -417,10 +417,10 @@
             "w": 1,
             "h": 1,
             "standH": 0.2,
-            "liftY": 1.03,
+            "liftY": 1.24,
             "nudgeZ": 0.06,
             "note": "机・カウンターの上（2026-11-30 サニー「ビンや食器が直置きはないかな」。tools/fix-loose-props.py）",
-            "nudgeX": -1.03
+            "nudgeX": -0.22
           }
         ]
       },

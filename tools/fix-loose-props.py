@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SURF = re.compile(r'table|counter|kneading|cutting|sort_table|desk|workbench')
 LOOSE = re.compile(r'furn-shared_(pottery|bottles)$')
 # 机ごとの［食器の横, ビンの横］（机のまん中から。マス）と、天板の高さ（机の standH を 1 として）
-TOP = {'cutting_table': (-0.03, 0, 0.78), 'shared_table_chairs': (0.38, 0, 0.78), 'herb_sort_table': (-0.22, 0, 0.73), 'counter_plain': (-0.68, 0.35, 0.92)}
+TOP = {'kneading_table': (0.78, 0, 0.86), 'cutting_table': (-0.03, 0, 0.78), 'shared_table_chairs': (0.38, 0, 0.78), 'herb_sort_table': (-0.22, 0, 0.73), 'counter_plain': (-0.68, 0.35, 0.92)}
 changed = []
 for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'maps', '*.json'))):
     s = open(f, encoding='utf-8').read(); d = json.loads(s)
