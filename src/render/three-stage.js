@@ -2565,8 +2565,8 @@ export function createThreeStage(canvasEl, assets) {
     const shadeT = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
     const shadeInT = interior ? texOf(canvas(64, 64, (g, w, h) => { g.drawImage(shadeT.image, 0, 0); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.25, 'rgba(0,0,0,0)'); sx.addColorStop(0.75, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); })) : null;
     // 明るい丸は「足す」まぜ方（ふつうのまぜ方だと、白っぽい石畳の上では暖かい色がかえって暗く見えた）
-    const decal = (tex, w, d, x, z, rotY, add = false, lift = 0.12) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    const decal = (tex, w, d, x, z, rotY, add = false, lift = 0.12, op = 1) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: op, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
       m.rotation.x = -Math.PI / 2; m.rotation.z = rotY; m.renderOrder = 1;
       const y = heightOf(map, Math.floor(x), Math.floor(z)) * HU + lift;
       if (pages) { const parent = x < map.width / 2 ? pages.left : pages.right; m.position.set(x - map.width / 2, y + 0.01, z - map.height / 2); parent.add(m); }
@@ -2593,7 +2593,9 @@ export function createThreeStage(canvasEl, assets) {
       decal(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true);
       const onEdge = e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1;
       if (onEdge && !interior) { // ページのはしの出入口：はしに沿って光る帯（はしがいちばん明るく、内へ薄れる。作者「はしのほうに沿って光があるように」）
-        decal(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true);
+        const eo = DAY ? 0.5 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった）
+        decal(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true, 0.12, eo);
+        if (e.dir === 'down') decal(edgeT, n + 0.6, 1.8, ex + 0.5, ey + 1.9, 0, true, 0.12, eo); // 手前のはし：光がページの外の地面へも薄れながら続く（2026-12-07：はしでまっすぐ切れて見えた）
         // 奥へ続く道（2026-11-26 夜 サニー「続く感じにしたいんだよね」：森の道が奥の背景の前で行き止まりに見えた）：
         // 奥のはしの出入口に、小道の絵で「遠くへ細くなっていく道」を描いた板を、背景のすぐ手前に立てる（低いカメラから見ると地面の続きに見える）
         const pathIm = e.dir === 'up' && TOWN_IMG?.[TOWN_CFG?.ground?.path];
