@@ -1530,7 +1530,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 切り抜きの元絵の、絵のある範囲（px。美術・演出室の 追加元絵_生成一覧_v01.json の content_bounds_alpha128）と絵の大きさ */
   const CUT = { rug: [[42, 32, 980, 863], 1024, 896], barrels: [[83, 28, 686, 739], 768, 768], bottles: [[37, 40, 987, 370], 1024, 384], candle: [[38, 19, 218, 493], 256, 512], lampHanging: [[150, 27, 360, 740], 512, 768], lampWall: [[19, 75, 492, 492], 512, 512],
     // 美術・演出室 v03（2026-11-23 作者「アーチ窓小物組める？」）：絵のある範囲 px と、元の絵の大きさ
-    windowArch: [[27, 52, 741, 988], 768, 1024], flowerBox: [[98, 11, 926, 309], 1024, 320], bread: [[18, 88, 494, 371], 512, 384], guestBook: [[18, 121, 494, 371], 512, 384],
+    windowArch: [[27, 52, 741, 988], 768, 1024], windowArchNight: [[27, 52, 741, 988], 768, 1024], flowerBox: [[98, 11, 926, 309], 1024, 320], bread: [[18, 88, 494, 371], 512, 384], guestBook: [[18, 121, 494, 371], 512, 384],
     keyRack: [[18, 18, 494, 443], 512, 512], logBasket: [[60, 18, 452, 494], 512, 512] };
   /** @type {Record<string, any>} マップの stage.textures.cuts（切り抜きの範囲の上書き） */ let CUT_OVR = {};
   const POT_CUPS = [[31, 106, 224, 246], [543, 106, 735, 246]]; // v03 pottery の生成りの杯2つ（皿2枚は正面から見た丸い絵なので、卓には寝かせられず使わない）
@@ -1847,7 +1847,7 @@ export function createThreeStage(canvasEl, assets) {
     // 景色はまん中を寄せる（ぼかしは、夜 サニー「ぼかしなし」でやめた）。昼と夜で絵を変える
     const viewIm = home && map.stage.windowView ? ((DAY ? ART2?.winDay : ART2?.winNight) ?? ART2?.winDay)?.image : null;
     const viewT = viewIm ? texOf(canvas(220, 300, (g, cw, ch) => { const iw = viewIm.width, ih = viewIm.height, sh = ih * 0.8, sw = sh * cw / ch, sx = (iw - sw) / 2, sy = ih * 0.1; g.drawImage(viewIm, sx - 6, sy - 6, sw + 12, sh + 12, -3, -3, cw + 6, ch + 6); if (!DAY) { g.fillStyle = 'rgba(20,24,48,.25)'; g.fillRect(0, 0, cw, ch); } })) : null;
-    const winM = new THREE.MeshBasicMaterial({ map: viewT ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) });
+    const winM = new THREE.MeshBasicMaterial({ map: viewT ?? (DAY ? null : artT('windowNight')) /* 夜はガラスが夜の青（2026-12-07 自動改善：夜も夕焼けの色のままだった） */ ?? artT('window') ?? (PIXROOM ? pixTex(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'), 1.1 * S, 1.5 * S) : texOf(windowCanvas(3, 4, dungeon ? '#16221a' : '#4a2416'))) }); if (!DAY && !viewT && ART2?.windowNight) winM.color.set(0xb4a89c); // 青を少し落ち着かせる
     const alcoveM = new THREE.MeshStandardMaterial({ map: PIXROOM ? pixTex(alcoveCanvas(), 1.1 * S, 1.6 * S) : texOf(alcoveCanvas()), transparent: true, alphaTest: 0.3, roughness: 1 });
     // 窓から差しこむ光（2026-12-06 自動改善）：窓から床へ、ななめの光の帯と、床にうすい光だまり。昼はあたたかい色、夜は青白い月の光。
     // HD-2D の RPG でよく見る「窓の光」の演出で、部屋に舞台のような明暗をつける。光の帯は窓のそばが明るく、床に近づくほど消える
@@ -1879,7 +1879,7 @@ export function createThreeStage(canvasEl, assets) {
       } else if (!(side < 0 && heightOf(map, 1, Math.floor(z)) > 0)) { // 左の壁に2階の回廊があるところには窓を付けない（2026-11-22 作者「左壁面の窓いらないかな」）
         const ww = 1.1 * S, wh = 1.5 * S, wy = HT * 0.5;
         if (!(viewT && side < 0)) addShaft(side < 0 ? 0 : W, side, z, wy, ww, wh); // 窓から差しこむ光（左の窓が無い部屋は出さない）
-        const arch = cutPlane('windowArch', 1.9 * S, { emissive: 0.55 }); // v03 アーチの窓（石のアーチ・木枠・生成りのカーテン）。ガラスの昼の光は少し自分で光らせる
+        const arch = (DAY ? null : cutPlane('windowArchNight', 1.9 * S, { emissive: 0.3 })) ?? cutPlane('windowArch', 1.9 * S, { emissive: 0.55 }); // v03 アーチの窓（石のアーチ・木枠・生成りのカーテン）。ガラスの昼の光は少し自分で光らせる
         if (arch) {
           arch.position.set(out(0.03), wy, z); arch.rotation.y = ry; arch.castShadow = false; root.add(arch);
           // 立体の石のアーチと窓台（2026-11-23 作者「アーチ窓感を出したい、出っ張りがないから」）：絵の窓のまわりに、壁と同じ石で厚みのあるアーチの枠を張り出し、

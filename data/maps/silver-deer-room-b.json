@@ -110,7 +110,8 @@
           512
         ]
       },
-      "clothes_rail": "../district/clothes_rail.webp"
+      "clothes_rail": "../district/clothes_rail.webp",
+      "windowNight": "window_night.webp"
     },
     "backWindows": false,
     "backNote": "奥の壁の仮の板（コードで描いた梁・窓・棚）ははがした。壁は内装の元絵の漆喰だけ（2026-11-22 作者「壁のなんかよくわからないやつははがしていいよ」）",
