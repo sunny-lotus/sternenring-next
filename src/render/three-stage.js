@@ -978,46 +978,48 @@ const CHAR_FILL = 0.22;
 const CHAR_TONE = { nacht: { sat: 0.6, dark: 0.8, hair: 0.4, hairSat: 0.2, hairDark: 0.5 } }; // 服は紫を少し残す（2026-11-23 作者「服はもう少し紫でもいい」）
 /**
  * 元の絵（fw＝1コマの幅 があるとき）は、髪のつやがピンクがかっていて、肌と同じ「紫でない色」なので黒くならず、黒髪にピンクのまだらが出ていた（2026-12-07 自動改善）。
- * 頭のてっぺんから測って、おでこより上（HAIR_ONLY）はぜんぶ髪。その下は、つながったかたまりが目の高さ（EYE_LINE）まで届かなければ髪。届けば顔の肌なので、そのまま
+ * 頭のてっぺんから測って、おでこより上（HAIR_ONLY）はぜんぶ髪。その下は、つながったかたまりが目の高さ（EYE_LINE）まで届かなければ髪。届けば顔の肌なので、そのまま。
+ * 服の明るい所も同じ（まだら）。かたまりごとの平均の色が少しでも青み寄り（CLOTH_BLUE より上）なら服、黄み寄りなら帯・手・刀の柄。LEG より下には肌も帯も無いので、ぜんぶ服
  */
-const HAIR_ONLY = 0.19, EYE_LINE = 0.24;
+const HAIR_ONLY = 0.19, EYE_LINE = 0.24, CLOTH_BLUE = 1.35, CLOTH_BLUE_BACK = 0.2, LEG = 0.74, LEG_SIT = 0.62; // CLOTH_BLUE：刀の柄（1.3）が、コマによって黒くならない境め。後ろ向きは柄が見えないので低く
 export function tonePixels(/** @type {any} */ px, /** @type {number} */ W, /** @type {number} */ H, /** @type {any} */ t, /** @type {number} */ fh, fw = 0) {
   const purple = (/** @type {number} */ i) => px[i + 2] > px[i + 1] + 4; // 紫・青みの色だけ
   const cw = fw || W;
   for (let y0 = 0; y0 + fh <= H + 0.5; y0 += fh) for (let x0 = 0; x0 + cw <= W; x0 += cw) {
     const Y0 = Math.round(y0), at = (/** @type {number} */ x, /** @type {number} */ y) => ((Y0 + y) * W + x0 + x) * 4;
-    let top = 0; const hair = new Set();
+    let top = 0; const hair = new Uint8Array(fw ? cw * fh : 0), hairAt = (/** @type {number} */ i) => { const n = i / 4 - Y0 * W; return Math.floor(n / W) * cw + n % W - x0; };
     if (fw) {
       find: for (; top < fh; top++) for (let x = 0; x < cw; x++) if (px[at(x, top) + 3] > 128) break find;
-      const back = Math.round(y0 / fh) % 4 === 3, eye = top + fh * (back ? 0.35 : EYE_LINE), end = Math.min(fh, Math.ceil(eye) + 1), only = back ? eye : top + fh * HAIR_ONLY, /* 4段目＝後ろ向き：顔がないので、頭はぜんぶ髪 */ seen = new Uint8Array(cw * end);
+      const back = Math.round(y0 / fh) % 4 === 3, sit = top > fh * 0.1, /* 座り姿：頭が低い。柄は帯とひとかたまりで、まぎれない */ eye = top + fh * (back ? 0.35 : EYE_LINE), end = fh, only = back ? eye : top + fh * HAIR_ONLY, /* 4段目＝後ろ向き：顔がないので、頭はぜんぶ髪 */ seen = new Uint8Array(cw * end);
       for (let y = top; y < end; y++) for (let x = 0; x < cw; x++) {
         const i = at(x, y); if (seen[y * cw + x] || px[i + 3] === 0 || purple(i)) continue;
-        if (y < only) { hair.add(i); continue; }
-        const st = [[x, y]], part = []; let low = y; seen[y * cw + x] = 1;
-        while (st.length) { const [a, b] = /** @type {number[]} */ (st.pop()); part.push(at(a, b)); if (b > low) low = b;
+        if (y < only) { hair[y * cw + x] = 1; continue; }
+        const st = [[x, y]], part = []; let low = y, blue = 0; seen[y * cw + x] = 1;
+        while (st.length) { const [a, b] = /** @type {number[]} */ (st.pop()); const q = at(a, b); part.push(q); blue += px[q + 2] - px[q + 1]; if (b > low) low = b;
           for (const [u, v] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (u >= 0 && u < cw && v >= only && v < end && !seen[v * cw + u] && px[at(u, v) + 3] > 0 && !purple(at(u, v))) { seen[v * cw + u] = 1; st.push([u, v]); } }
-        if (low < eye) for (const q of part) hair.add(q);
+        if (low < eye || y > top + fh * (sit ? LEG_SIT : LEG) || blue / part.length > (back || sit ? CLOTH_BLUE_BACK : CLOTH_BLUE)) for (const q of part) hair[hairAt(q)] = 1;
       }
     }
     for (let y = 0; y < fh; y++) {
       // 髪と服のさかいめは、なだらかに（くっきり分けると、フードの上だけ黒い帯になった。2026-11-23 作者の画像）
       const f = (y - top) / fh, k = Math.max(0, Math.min(1, (t.hair + 0.05 - f) / 0.1)), sat = t.sat + (t.hairSat - t.sat) * k, dark = t.dark + (t.hairDark - t.dark) * k;
       for (let x = 0; x < cw; x++) {
-        const i = at(x, y); if (px[i + 3] === 0 || !(purple(i) || hair.has(i))) continue;
+        const i = at(x, y); if (px[i + 3] === 0 || !(purple(i) || hair[y * cw + x])) continue;
         const R = px[i], G = px[i + 1], B = px[i + 2], L = 0.3 * R + 0.59 * G + 0.11 * B;
         px[i] = (L + (R - L) * sat) * dark; px[i + 1] = (L + (G - L) * sat) * dark; px[i + 2] = (L + (B - L) * sat) * dark;
       }
     }
   }
 }
+/** 黒くした絵の覚え（元の絵ごとに一度だけ計算する。マップが変わるたびに計算し直さない） */ const TONED = new WeakMap();
 function toneSheet(id, img, fh, fw = 0) {
-  fw = Math.round(fw);
+  fw = Math.round(fw); if (TONED.has(img)) return TONED.get(img);
   const t = CHAR_TONE[id]; if (!t || !img || typeof document === 'undefined') return img;
   const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
   const g = c.getContext('2d'); if (!g) return img; g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height), px = d.data;
   tonePixels(px, c.width, c.height, t, fh, fw);
-  g.putImageData(d, 0, 0); return c;
+  g.putImageData(d, 0, 0); TONED.set(img, c); return c;
 }
 function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissiveMap = tex; m.emissiveIntensity = CHAR_FILL; return m; }
 /** のぞき穴（2026-11-22 作者「スポットライトが当たるところだけすけるとかできる？」）：主人公より手前の板は、画面で主人公のまわりの丸だけを透かす。
