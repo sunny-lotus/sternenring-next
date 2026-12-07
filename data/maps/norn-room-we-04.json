@@ -22,7 +22,7 @@
     "#..........#",
     "D......###.#",
     "#..........#",
-    "#..........#",
+    "###.......##",
     "#..........#",
     "######D#####"
   ],
@@ -287,6 +287,26 @@
           ],
           203,
           512
+        ],
+        "shared_household_shelf": [
+          [
+            0,
+            0,
+            335,
+            511
+          ],
+          336,
+          512
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -297,7 +317,9 @@
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_household_shelf": "district/shared_household_shelf.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -365,6 +387,30 @@
             "w": 2,
             "h": 1,
             "standH": 2.88
+          },
+          {
+            "asset": "placeholder:rug",
+            "x": 4,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-shared_household_shelf",
+            "x": 1,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 10,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9
           }
         ]
       },

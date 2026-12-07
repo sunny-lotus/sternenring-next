@@ -22,7 +22,7 @@
     "##.........#",
     "#......###.D",
     "D..........#",
-    "#..........#",
+    "#........###",
     "#..........#",
     "######D#####"
   ],
@@ -323,6 +323,16 @@
           ],
           290,
           512
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -335,7 +345,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_cupboard": "district/shared_cupboard.webp"
+      "shared_cupboard": "district/shared_cupboard.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -421,6 +432,22 @@
             "h": 1,
             "standH": 2.64,
             "bedGap": true
+          },
+          {
+            "asset": "placeholder:rug",
+            "x": 4,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-shared_wash_tub",
+            "x": 9,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },

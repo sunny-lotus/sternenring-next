@@ -21,8 +21,8 @@
     "#..........#",
     "#..........#",
     "#......###.#",
-    "#..........#",
-    "#..........#",
+    "###........#",
+    "#........###",
     "#..........#",
     "######D#####"
   ],
@@ -269,6 +269,26 @@
           ],
           203,
           512
+        ],
+        "clothes_rail": [
+          [
+            0,
+            0,
+            414,
+            511
+          ],
+          415,
+          512
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -279,7 +299,9 @@
       "shared_hearth_pot": "district/shared_hearth_pot.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "clothes_rail": "district/clothes_rail.webp",
+      "shared_sacks": "district/shared_sacks.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -347,6 +369,30 @@
             "w": 2,
             "h": 1,
             "standH": 2.88
+          },
+          {
+            "asset": "placeholder:rug",
+            "x": 4,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "standH": 0.05
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 1,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 2.3
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 9,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.9
           }
         ]
       },
