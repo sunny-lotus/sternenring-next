@@ -1923,7 +1923,7 @@ export function createThreeStage(canvasEl, assets) {
         if (wl) {
           const lw = wl.userData.w, fx = out(0.81 * lw), fy = HT * 0.5; wl.position.set(out(lw / 2), fy - 0.1 * HOME_LAMP_H, z); root.add(wl);
           const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(HOME_LAMP_H * 0.75, HOME_LAMP_H * 0.75, 1); gl.position.set(fx, fy, z + 0.05); root.add(gl);
-          lights.push({ L: D, base: D.intensity, ph: z * 3, z, glow: gl });
+          lights.push({ L: D, base: D.intensity, ph: z * 3, z, glow: gl, fl: wallFlame(wl, HOME_LAMP_H) });
         }
       } else sunbeams.push({ root, L: D, base: D.intensity, dim: 0.35 }); continue; } // 民家：壁の灯りの代わりに、窓から入る昼の光
       const lx = side < 0 ? 0.7 : W - 0.7, ly = dungeon ? HT * 0.4 : Math.min(HT - 0.6, HT * 0.5 + 0.75 * S + 0.6); // 建物の中は窓の上
@@ -3457,6 +3457,26 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
+  /** @type {{m:any, root:any, h:number, ph:number, kick:number, near:boolean, v:number}[]} */ let wallFlames = []; const FLAME_NEAR = 2.8;
+  const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
+  /** 家と店の壁の灯り（lamp_wall）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。灯りの絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える） @param {any} wl @param {number} h */
+  const wallFlame = (wl, h) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flameTex, fog: false, depthWrite: false, transparent: true }));
+    m.material.color.setRGB(2.2, 1.8, 1.3); m.renderOrder = 2; // にじみの光のあとに、光より明るく描く（暗いと炎が沈んで見える）
+    m.position.set((0.837 - 0.5) * wl.userData.w, 0.055 * h, 0.006); wl.add(m);
+    const q = { m, root: wl.parent, h, ph: wl.position.z * 2.3, kick: 0, near: false, v: 1 }; wallFlames.push(q); return q;
+  };
+  function updateWallFlames(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さくゆらぐ。人がそばを通ると、根もとはそのままで先が部屋の内側へなびき、またまっすぐ立つ
+    if (wallFlames.length && wallFlames[0].root !== root) wallFlames = wallFlames.filter((q) => q.root === root);
+    for (const q of wallFlames) {
+      const wp = q.m.parent.position; let near = false; for (const p of Object.values(place)) if (Math.hypot(p.x + 0.5 - wp.x, p.y + 0.5 - wp.z) < FLAME_NEAR) near = true;
+      if (near && !q.near) q.kick = 1; q.near = near; q.kick *= Math.exp(-dt * 1.1);
+      const n = Math.sin(now * 5.3 + q.ph) * 0.6 + Math.sin(now * 8.9 + q.ph * 2.1) * 0.4, k = q.kick;
+      const w = q.h * 0.06, top = q.h * 0.24 * (1 + n * 0.1 - k * 0.2), lean = q.h * (k * (0.13 + 0.05 * Math.sin(now * 13)) + n * 0.016), P = q.m.geometry.attributes.position;
+      P.setXY(0, lean - w, top); P.setXY(1, lean + w, top); P.setXY(2, -w, 0); P.setXY(3, w, 0); P.needsUpdate = true;
+      q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
+    }
+  }
   function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
     if (lampSwings.length && lampSwings[0].root !== root) lampSwings = lampSwings.filter((q) => q.root === root);
     for (const q of lampSwings) {
@@ -4152,7 +4172,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateWallFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -4306,8 +4326,8 @@ export function createThreeStage(canvasEl, assets) {
             m.sp.scale.x = 0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))); m.sp.material.opacity = 0.9 * cl((t - 0.6) / 0.8) * fd;
           }
         }
-        l.L.intensity = l.base * on * flick * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
-        if (l.glow) l.glow.material.opacity = 0.9 * on * (1 + Math.sin(now * 7 + l.ph) * 0.05);
+        l.L.intensity = l.base * on * flick * (l.fl?.v ?? 1) * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
+        if (l.glow) l.glow.material.opacity = 0.9 * on * (l.fl ? l.fl.v * 0.8 : 1) * (1 + Math.sin(now * 7 + l.ph) * 0.05);
       }
       for (const f of fires) {
         f.tex.offset.x = (Math.floor(now * 9) % f.frames) / f.frames;
