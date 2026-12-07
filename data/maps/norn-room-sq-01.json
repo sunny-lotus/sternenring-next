@@ -21,7 +21,7 @@
     "#..........#",
     "#..........#",
     "#......###.#",
-    "###........#",
+    "##.........#",
     "#........###",
     "#..........#",
     "######D#####"
@@ -271,16 +271,6 @@
           203,
           512
         ],
-        "shared_household_shelf": [
-          [
-            0,
-            0,
-            335,
-            511
-          ],
-          336,
-          512
-        ],
         "shared_crates": [
           [
             0,
@@ -290,6 +280,16 @@
           ],
           512,
           280
+        ],
+        "knitting_basket": [
+          [
+            0,
+            0,
+            511,
+            375
+          ],
+          512,
+          376
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -301,8 +301,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_household_shelf": "district/shared_household_shelf.webp",
-      "shared_crates": "district/shared_crates.webp"
+      "shared_crates": "district/shared_crates.webp",
+      "knitting_basket": "district/knitting_basket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -380,12 +380,12 @@
             "standH": 0.05
           },
           {
-            "asset": "placeholder:furn-shared_household_shelf",
+            "asset": "placeholder:furn-knitting_basket",
             "x": 1,
             "y": 5,
-            "w": 2,
+            "w": 1,
             "h": 1,
-            "standH": 2.4
+            "standH": 0.6
           },
           {
             "asset": "placeholder:furn-shared_crates",

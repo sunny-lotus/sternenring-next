@@ -270,16 +270,6 @@
           203,
           512
         ],
-        "clothes_rail": [
-          [
-            0,
-            0,
-            414,
-            511
-          ],
-          415,
-          512
-        ],
         "shared_sacks": [
           [
             0,
@@ -289,6 +279,16 @@
           ],
           512,
           323
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -300,8 +300,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "clothes_rail": "district/clothes_rail.webp",
-      "shared_sacks": "district/shared_sacks.webp"
+      "shared_sacks": "district/shared_sacks.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -379,12 +379,12 @@
             "standH": 0.05
           },
           {
-            "asset": "placeholder:furn-clothes_rail",
+            "asset": "placeholder:furn-shared_wash_tub",
             "x": 1,
             "y": 5,
             "w": 2,
             "h": 1,
-            "standH": 2.3
+            "standH": 0.8
           },
           {
             "asset": "placeholder:furn-shared_sacks",

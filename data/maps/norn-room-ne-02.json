@@ -22,7 +22,7 @@
     "##.........#",
     "D......###.D",
     "#..........#",
-    "###.......##",
+    "##........##",
     "#..........#",
     "######D#####"
   ],
@@ -304,16 +304,6 @@
           415,
           512
         ],
-        "closed_bookcase": [
-          [
-            0,
-            0,
-            293,
-            511
-          ],
-          294,
-          512
-        ],
         "shared_barrels": [
           [
             0,
@@ -323,6 +313,16 @@
           ],
           434,
           512
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -334,8 +334,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "closed_bookcase": "district/closed_bookcase.webp",
-      "shared_barrels": "district/shared_barrels.webp"
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -413,12 +413,12 @@
             "standH": 0.05
           },
           {
-            "asset": "placeholder:furn-closed_bookcase",
+            "asset": "placeholder:furn-shared_logbasket",
             "x": 1,
             "y": 6,
-            "w": 2,
+            "w": 1,
             "h": 1,
-            "standH": 2.4
+            "standH": 0.9
           },
           {
             "asset": "placeholder:furn-shared_barrels",

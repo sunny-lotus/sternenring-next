@@ -21,7 +21,7 @@
     "D..........#",
     "##.........#",
     "#......###.#",
-    "###........#",
+    "##.........#",
     "#........###",
     "#..........#",
     "######D#####"
@@ -290,16 +290,6 @@
           290,
           512
         ],
-        "closed_bookcase": [
-          [
-            0,
-            0,
-            293,
-            511
-          ],
-          294,
-          512
-        ],
         "shared_crates": [
           [
             0,
@@ -309,6 +299,16 @@
           ],
           512,
           280
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -322,8 +322,8 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_cupboard": "district/shared_cupboard.webp",
-      "closed_bookcase": "district/closed_bookcase.webp",
-      "shared_crates": "district/shared_crates.webp"
+      "shared_crates": "district/shared_crates.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -419,12 +419,12 @@
             "standH": 0.05
           },
           {
-            "asset": "placeholder:furn-closed_bookcase",
+            "asset": "placeholder:furn-shared_logbasket",
             "x": 1,
             "y": 5,
-            "w": 2,
+            "w": 1,
             "h": 1,
-            "standH": 2.4
+            "standH": 0.9
           },
           {
             "asset": "placeholder:furn-shared_crates",

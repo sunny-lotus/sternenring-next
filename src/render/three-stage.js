@@ -1902,7 +1902,7 @@ export function createThreeStage(canvasEl, assets) {
           mk.position.set(W - 0.005, wy, z); mk.rotation.y = ry; mk.renderOrder = -10; root.add(mk);
           Object.assign(rightWall.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
           const far = 1.8, vw = ww * 3.2, vh = vw * 300 / 220 * 0.75;
-          const vp = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: viewT, fog: false })); vp.position.set(W + far, wy + 0.2, z); vp.rotation.y = ry; root.add(vp);
+          const vp = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: viewT, fog: false })); vp.position.set(W + far, wy + 0.2, z - ww * 0.5 /* カメラはいつも奥を向くので、奥へ寄せる（小さい部屋で、板の奥のはしの外の黒が見えていた。2026-12-07） */); vp.rotation.y = ry; root.add(vp);
           const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
         } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
