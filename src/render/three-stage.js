@@ -3735,6 +3735,35 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 足もとの落ち葉（2026-12-07 自動改善）：エルデ森林（と森のブックヌック）を歩くと、地面の落ち葉がかさっと小さくはねて、うしろに落ちて、少しして消える
+  /** @type {{g:any, list:any[], last:Record<string,{t:number,x:number,y:number}>, i:number}|null} */ let kick = null; /** @type {any} */ let kickRoot = null;
+  const KICK_AIR = 0.75, KICK_REST = 3;
+  function updateKick(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
+    if (kickRoot !== root) {
+      kickRoot = root; kick = null;
+      if (root && map && map.id !== 'erde-village' && (interior ? map.stage?.look === 'forest' : /^erde-|forest/.test(map.id || ''))) {
+        const g = new THREE.Group(), cols = DAY ? [0xb88862, 0xa06a48, 0xc4a078] : [0x75584a, 0x644a3e, 0x7c6450];
+        const list = Array.from({ length: 40 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
+        root.add(g); kick = { g, list, last: {}, i: 0 };
+      }
+    }
+    if (!kick) return;
+    kick.g.visible = show;
+    for (const [id, p] of Object.entries(place)) {
+      const L = kick.last[id];
+      if (!L) { kick.last[id] = { t: now, x: p.x, y: p.y }; continue; }
+      if (!p.walk || !show || now - L.t < 0.34) continue;
+      const dx = p.x - L.x, dy = p.y - L.y, len = Math.hypot(dx, dy); L.t = now; L.x = p.x; L.y = p.y;
+      if (len < 0.15 || len > 4) continue; // その場で向きを変えただけ・場所が飛んだとき
+      for (let k = 0, n = Math.random() < 0.4 ? 2 : 1; k < n; k++) { const l = kick.list[kick.i++ % kick.list.length], a = Math.random() * 6.28; l.t0 = now + k * 0.06; l.x = p.x + 0.5 + Math.cos(a) * 0.2; l.y = p.y + 0.75 + Math.sin(a) * 0.1; l.vx = -dx / len * 0.35 + Math.cos(a) * 0.45; l.vy = -dy / len * 0.2 + Math.abs(Math.sin(a)) * 0.2; l.up = 0.22 + Math.random() * 0.22; l.ph = Math.random() * 6.28; l.sp.scale.setScalar(0.2 + Math.random() * 0.07); }
+    }
+    for (const l of kick.list) {
+      const t = now - l.t0; l.sp.visible = t > 0 && t < KICK_AIR + KICK_REST; if (!l.sp.visible) continue;
+      const q = Math.min(1, t / KICK_AIR), x = l.x + l.vx * q, y = l.y + l.vy * q;
+      l.sp.position.set(x, heightLerp(map, x - 0.5, y - 0.5) * HU + 0.06 + l.up * 4 * q * (1 - q), y); l.sp.material.rotation = l.ph + q * 3; l.sp.material.opacity = Math.min(1, t * 12, (KICK_AIR + KICK_REST - t) / 1.2);
+    }
+  }
+
   // 木の下を歩くと落ちる葉（2026-12-07 自動改善）：だれかが木のそばを歩くと、枝から葉が4枚、ゆらゆら落ちてきて、少しのあいだ地面に残る。同じ木は20秒に1回まで
   /** @type {{g:any, trees:{x:number,y:number,h:number,t0:number,near:boolean}[], list:any[], i:number}|null} */ let shed = null; /** @type {any} */ let shedRoot = null;
   const SHED_REST = 5;
@@ -4255,7 +4284,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
+      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(now, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateKick(place, now, !intro); updateFlames(place, now, gdt); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
