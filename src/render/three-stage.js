@@ -1550,6 +1550,11 @@ export function createThreeStage(canvasEl, assets) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.35 }); m.userData.w = w; return m;
   };
+  /** 濃い赤茶・橙の木の絵を、淡い部屋に合わせて落ち着いた木の色で描く（絵のファイルは変えない）。keep＝もとの色を残す割合 @param {any} m @param {number} keep @param {string} [wood] @param {number} [lift] */
+  const paleWood = (m, keep, wood = '1.35, 1.12, 0.9', lift = 0.015) => { m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l) * vec3(${wood}), diffuseColor.rgb, ${keep.toFixed(2)}) + ${lift.toFixed(3)}; }`); }; m.customProgramCacheKey = () => 'pale' + keep + wood + lift; };
+  /** 樽と木箱（2026-12-07 自動改善）：淡い部屋で橙色だけ浮いて見えたので、色を落ち着かせる。床が赤茶の部屋（食堂・宿・台所）は、もとの色のまま */
+  const paleGoods = (/** @type {any} */ p) => { if (p && map.stage?.look === 'home' && !/warm/.test(map.stage.textures?.floor || '')) paleWood(p.material, 0.3, '1.24, 1.0, 0.84'); };
   const artT = (k, rx = 1, ry = 1) => { const b = ART2?.[k]; if (!b) return null; const t = b.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
   /** @type {any[]} 中の扉（ちょうつがいで回る） */ let innerDoors = [];
   /** @type {any[]} 仮の客の絵（カメラのほうを向ける） */ let npcHinges = [];
@@ -2092,6 +2097,7 @@ export function createThreeStage(canvasEl, assets) {
     // 民家（look: home）の家具は、美術・演出室の内装_民家_v01 の切り抜きを立てる（2026-11-25）。絵が無ければ下のいつもの形
     if (name.startsWith('furn-')) { // 銀鹿亭の客室（home でない部屋）にも置ける（2026-12-07）。 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
+      if (/^furn-shared_(crates|barrels)$/.test(name)) paleGoods(cp);
       if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
@@ -2201,7 +2207,7 @@ export function createThreeStage(canvasEl, assets) {
       const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial(rugArt ? { map: rugArt, roughness: 1, transparent: true, alphaTest: 0.3 } : { map: PIXROOM ? pixTex(rugCanvas(), 2) : texOf(rugCanvas()), roughness: 1 })); r.rotation.x = -Math.PI / 2; r.position.set(0, 0.02, -d / 2); r.receiveShadow = true; g.add(r); return g;
     }
     if (name === 'barrels') { // 樽：たが（鉄の輪）の付いた木の樽を並べ、2つ以上なら上にもう1つ
-      const bp = cutPlane('barrels', w >= 2 ? 2.1 : 1.4); // v02 barrels（下に2つ・上に1つ）の切り抜き
+      const bp = cutPlane('barrels', w >= 2 ? 2.1 : 1.4); paleGoods(bp); // v02 barrels（下に2つ・上に1つ）の切り抜き
       if (bp) { bp.position.set(0, bp.geometry.parameters.height / 2, -d / 2); bp.receiveShadow = true; g.add(bp); return g; }
       const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.5, metalness: 0.6 }), bw = M(tile(woodCanvas(), 1, 1));
       const n = Math.max(1, Math.round(w)), r = Math.min(0.45, w / n / 2 - 0.02), bh = 1.05;
@@ -2424,7 +2430,7 @@ export function createThreeStage(canvasEl, assets) {
     const doorBackArt = doorArt ? (() => { const t = doorArt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; return t; })() : null;
     const doorBackM = doorBackArt ? new THREE.MeshStandardMaterial({ map: doorBackArt, roughness: 0.8 }) : doorM, edgeM = frameM2;
     if (map.stage?.look === 'home') { // 家と店の扉（2026-12-07 自動改善）：銀鹿亭の濃い赤茶の扉と黒い枠が、淡い部屋で浮いて見えた。扉の絵の色を淡く落ち着かせ、枠は窓枠と同じ木に。絵のファイルは変えない
-      for (const m of new Set([doorM, doorBackM])) { m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l) * vec3(1.35, 1.12, 0.9), diffuseColor.rgb, 0.22) + 0.015; }'); }; m.customProgramCacheKey = () => 'home-door'; }
+      for (const m of new Set([doorM, doorBackM])) paleWood(m, 0.22);
       const t = artT('winWood', 0.25, 0.6); if (t) frameM2.map = t; frameM2.color.set(t ? 0x8a7c6c : 0x6a6054);
     }
     const backWallDoor = [edgeM, edgeM, edgeM, edgeM, doorM, doorBackM], leftWallDoor = [doorM, doorBackM, edgeM, edgeM, edgeM, edgeM]; // 面の順：+x, -x, +y, -y, +z, -z
