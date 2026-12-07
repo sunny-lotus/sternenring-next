@@ -716,15 +716,16 @@ function cutDoor(townC, im, cut) {
     }
     return { c: door, x0: cut.x0, x1: cut.x1, y0: cut.y0, y1: cut.y1, hinge: 'none', hole: true, mask };
   }
-  // 家の絵の扉の所：暗い入口。奥の床にほのかな暖かい灯り
-  const g = townC.c.getContext('2d'); g.save(); shape(g, 0, 0); g.clip();
+  // 暗い入口（奥の床にほのかな暖かい灯り）：扉が開くあいだだけ、家の絵の前に出す。家の絵には、もとの扉を残す
+  // （2026-12-07：家の絵に暗い入口を描きこんでいたので、手前の家が透けると、入口だけが黒く残って見えた）
+  const dark = canvas(Math.ceil(dw), Math.ceil(dh), (g) => { g.translate(-x0, -y0); shape(g, 0, 0); g.clip();
   const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#120a06'); gr.addColorStop(0.7, '#2a1a0e'); gr.addColorStop(1, '#5a3a1c');
   g.fillStyle = gr; g.fillRect(x0, y0, dw, dh);
   const gl = g.createRadialGradient((x0 + x1) / 2, y1, 1, (x0 + x1) / 2, y1, dw * 0.9); gl.addColorStop(0, 'rgba(255,190,110,.45)'); gl.addColorStop(1, 'rgba(255,190,110,0)');
   g.fillStyle = gl; g.fillRect(x0, y0, dw, dh);
   g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = Math.max(1, dw * 0.05); shape(g, 0, 0); g.stroke(); // 戸口のふちの影
-  g.restore();
-  return { c: door, x0: cut.x0, x1: cut.x1, y0: cut.y0, y1: cut.y1, hinge: cut.double ? 'both' : cut.hinge || 'right' }; // both＝両開き（2026-11-24 作者「家はいる時でる時扉を開くように」）
+  });
+  return { c: door, dark, x0: cut.x0, x1: cut.x1, y0: cut.y0, y1: cut.y1, hinge: cut.double ? 'both' : cut.hinge || 'right' }; // both＝両開き（2026-11-24 作者「家はいる時でる時扉を開くように」）
 }
 /** 地面の模様（町の絵）。size＝絵1枚が覆うマス数 @returns {CanvasPattern|null} */
 function townPattern(g, key, T, size) {
@@ -2588,7 +2589,9 @@ export function createThreeStage(canvasEl, assets) {
           const pivot = new THREE.Group(); pivot.position.set((doorCut.x0 + (right ? u1 : u0) * (doorCut.x1 - doorCut.x0) - 0.5) * b.w, (1 - doorCut.y1) * b.h, 0.015); pivot.add(dm); hinge.add(pivot);
           return { pivot, sign: right ? 1 : -1 };
         });
-        door = { pivot: pivots[0].pivot, pivots, exit: it.doorExit, sign: pivots[0].sign };
+        const dark = boardMesh(PIXROOM ? pixTex(doorCut.dark, dw, dh) : texOf(doorCut.dark), dw, dh); dark.castShadow = false; if (!interior) holeMaterial(dark.material);
+        dark.position.set(((doorCut.x0 + doorCut.x1) / 2 - 0.5) * b.w, (1 - doorCut.y1) * b.h + dh / 2, 0.008); dark.visible = false; hinge.add(dark);
+        door = { pivot: pivots[0].pivot, pivots, dark, fades: [...pivots.flatMap((p) => p.pivot.children), dark], exit: it.doorExit, sign: pivots[0].sign };
       }
       let roomCard = null;
       if (it.doorExit && !interior) { // 人形の家の演出で、正面が開いたときに見える中の部屋（灯りのともった漆喰と梁と床。開くときだけ見せる）
@@ -2732,7 +2735,7 @@ export function createThreeStage(canvasEl, assets) {
     const glowT = texOf(canvas(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,214,140,.5)'); gr.addColorStop(0.55, 'rgba(255,200,120,.24)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); /* 石畳が淡いので、白ではなく暖かい色で（白は見えなかった） */ g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
     const edgeT = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,224,150,.9)'); gr.addColorStop(0.35, 'rgba(255,206,120,.4)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.15, 'rgba(0,0,0,0)'); sx.addColorStop(0.85, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); })); // はしに沿う光：上（はしの側）が明るく、両はしは薄れる
     const shadeT = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
-    const shadeInT = interior ? texOf(canvas(64, 64, (g, w, h) => { g.drawImage(shadeT.image, 0, 0); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.25, 'rgba(0,0,0,0)'); sx.addColorStop(0.75, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); })) : null;
+    const shadeInT = texOf(canvas(64, 64, (g, w, h) => { g.drawImage(shadeT.image, 0, 0); const sx = g.createLinearGradient(0, 0, w, 0); sx.addColorStop(0, 'rgba(0,0,0,1)'); sx.addColorStop(0.25, 'rgba(0,0,0,0)'); sx.addColorStop(0.75, 'rgba(0,0,0,0)'); sx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = sx; g.fillRect(0, 0, w, h); }));
     // 明るい丸は「足す」まぜ方（ふつうのまぜ方だと、白っぽい石畳の上では暖かい色がかえって暗く見えた）
     const decal = (tex, w, d, x, z, rotY, add = false, lift = 0.12, op = 1) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: op, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
@@ -2740,6 +2743,7 @@ export function createThreeStage(canvasEl, assets) {
       const y = heightOf(map, Math.floor(x), Math.floor(z)) * HU + lift;
       if (pages) { const parent = x < map.width / 2 ? pages.left : pages.right; m.position.set(x - map.width / 2, y + 0.01, z - map.height / 2); parent.add(m); }
       else { m.position.set(x, y, z); root.add(m); }
+      return m;
     };
     // 地面に寝かせて敷く絵（2026-11-29 魔女の庭の飛び石。地図の stage.groundDecals：{board, x, z, w, d, rot}。絵は townArt.boards の名前で読む）。
     // 前は地面の絵に描きこむ形で試して、出たり出なかったりした。ここでは出口の光と同じく、地面の少し上に薄い板を寝かせる
@@ -2790,7 +2794,7 @@ export function createThreeStage(canvasEl, assets) {
       if (interior && e.dir === 'down') continue; // ブックヌックの手前（開いた側）には壁が無い
       // 影の帯：入口のマスの、壁のある側（進む向きの先）から手前へ。幅は入口の左右1マスずつまで
       if (interior) decal(shadeInT, n + 0.6, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot, false, 0.02); /* 中の戸口の影は床のすぐ上に、戸の幅だけ・両はしをぼかして（2026-12-07 自動改善：高さ 0.12 に3マスの帯が浮いて、戸のわきの壁の下に灰色のすき間のように見えた） */
-      else decal(shadeT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot);
+      else { const sh = decal(shadeInT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot), b = boards.find((/** @type {any} */ q) => q.door?.exit === e.id); if (b) b.door.shade = sh; } // 外も両はしをぼかす。家の戸口の影は、家が透けたらいっしょに薄く（2026-12-07：地面に黒い帯だけ残っていた）
     }
   }
 
@@ -4070,7 +4074,7 @@ export function createThreeStage(canvasEl, assets) {
           continue;
         }
         const m = b.mesh.material; if (m.opacity !== alpha) { const was = m.opacity >= 1; m.opacity = alpha; if (was !== (alpha >= 1)) { m.depthWrite = alpha >= 1; m.alphaTest = alpha >= 1 ? 0.35 : 0.05; m.needsUpdate = true; b.mesh.castShadow = alpha >= 1; } } // 作り直しは「不透明⇔薄い」が変わるときだけ
-        if (b.door) for (const pv of b.door.pivots || [b.door]) for (const o of pv.pivot.children) { const dm = /** @type {any} */ (o).material; if (!dm) continue; if (dm.userData.holeOn && hole) dm.userData.holeOn.value = hole.value; if (dm.opacity !== alpha) { const was = dm.opacity >= 1; dm.opacity = alpha; if (was !== (alpha >= 1)) { dm.depthWrite = alpha >= 1; dm.alphaTest = alpha >= 1 ? 0.35 : 0.05; dm.needsUpdate = true; o.castShadow = alpha >= 1; } } } // 扉の板も家といっしょに透かす（2026-11-24 手前の家が透けても扉だけ浮いて残っていた）
+        if (b.door) for (const o of b.door.fades || b.door.pivot.children) { const dm = /** @type {any} */ (o).material; if (!dm) continue; if (dm.userData.holeOn && hole) dm.userData.holeOn.value = hole.value; if (dm.opacity !== alpha) { const was = dm.opacity >= 1; dm.opacity = alpha; if (was !== (alpha >= 1)) { dm.depthWrite = alpha >= 1; dm.alphaTest = alpha >= 1 ? 0.35 : 0.05; dm.needsUpdate = true; o.castShadow = alpha >= 1; } } } // 扉の板も家といっしょに透かす（2026-11-24 手前の家が透けても扉だけ浮いて残っていた）
       }
       // 仲間の並び（2026-11-24 作者「5人一列ってまあ昔のゲームでもあるもんな、もっと何かあるかな」→「２，４」）：
       // 2＝かたまって歩く：一列の足あと（core）をたどりながら、ひとりおきに左右へ半歩ずれ、前の人に少し寄る（横のマスが通れないときは一列のまま）。
@@ -4309,7 +4313,9 @@ export function createThreeStage(canvasEl, assets) {
         let open = 0;
         if (efk === 'nook-in:leave' && ef.exit === b.door.exit) open = ez(cl((ep - 0.05) / 0.4));
         if (efk === 'nook-out:arrive') { const ex = (map.exits || []).find((/** @type {any} */ e) => e.id === b.door.exit); if (ex && Math.abs(lead.x - ex.x) + Math.abs(lead.y - ex.y) <= 2) open = outA ? 1 - ez(cl((ep - 0.6) / 0.35)) : 1 - ez(cl((ep - 0.3) / 0.45)); }
-        for (const pv of b.door.pivots || [b.door]) pv.pivot.rotation.y = pv.sign * open * Math.PI * 0.55;
+        for (const pv of b.door.pivots || [b.door]) { pv.pivot.rotation.y = pv.sign * open * Math.PI * 0.55; if (b.door.dark) pv.pivot.visible = open > 0; } // 閉まっているあいだは、家の絵の扉が見える
+        if (b.door.dark) b.door.dark.visible = open > 0;
+        if (b.door.shade) b.door.shade.material.opacity = fadeOf(b.mesh.material, b.door.shade) ** 2;
       }
       for (const dr of innerDoors) { // 中の扉：入るときに開き、部屋から出てきたら開いたまま着いて閉まる
         let open = 0;
