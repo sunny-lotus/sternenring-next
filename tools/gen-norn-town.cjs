@@ -392,7 +392,7 @@ function district(id, title, seed, opt) {
 { // 北東：交易と荷（倉庫・荷置き場・荷車・袋や樽の山）
   const M = district('norn-ne', 'ノルン・北東（交易と荷）', 1101, { botExit: 20, files: ['house_d_workshop.webp', 'house_b_sideroof.webp', 'house_f_corner.webp'], props: (M) => {
     // 地区の絵（2026-11-26 美術・演出室）：目印の荷棚は通りの北側に。荷車・木箱・袋・量りは手前の荷置き場
-    M.put('mid', 'ne_cargo_landmark', 30, 5, 3, 1, 5.5, 0.05, true, { showH: 5.5 });
+    M.put('mid', 'ne_cargo_landmark', 34, 5, 3, 1, 5.5, 0.05, true, { showH: 5.5 }); // 30 だと家の戸口をふさいでいた（2026-12-07）
     for (const [a, x, y, w, h, s] of [['ne_crates', 2, 12, 2, 1, 1.5], ['ne_sacks', 5, 12, 2, 1, 1.0], ['ne_balance_scale', 8, 12, 1, 1, 1.6], ['ne_covered_cart', 11, 12, 4, 2, 2.8], ['ne_crates', 25, 12, 2, 1, 1.5], ['ne_sacks', 28, 12, 2, 1, 1.0], ['barrels', 31, 12, 2, 1, 1.4], ['ne_covered_cart', 34, 12, 4, 2, 2.8], ['ne_crates', 39, 12, 2, 1, 1.5]]) M.put('mid', a, x, y, w, h, s, 0.05, true, { showH: s });
     M.put('mid', 'trough', 40, 5, 3, 1, 1, 0.03);
   } });

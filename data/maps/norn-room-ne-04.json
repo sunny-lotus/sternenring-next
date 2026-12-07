@@ -43,7 +43,7 @@
         "map": "norn-ne",
         "exit": "room-04",
         "arrive": {
-          "x": 33,
+          "x": 31,
           "y": 5,
           "dir": "down"
         }
