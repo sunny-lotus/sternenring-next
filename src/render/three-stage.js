@@ -104,7 +104,7 @@ const WALK_IN = 3;
 const WALK_OUT = 2, EMERGE = 1.6;
 /** ぼかして入るとき、仲間が横へよける幅（マス） */
 const ASIDE = 0.8;
-const LAMP_HEAT = 0.7; // 2階の人が吊りランプから受けてよい光の量（これより強い分は、おさえる）
+const LAMP_HEAT = 0.9; // 2階の人が吊りランプと壁の灯りから受けてよい光の量（これより強い分は、おさえる）
 /** 入る瞬間に広げる画角（度） */
 const FOV_BURST = 120;
 /** 切りかわりの前後に重ねる、中の色の濃さ（0〜1） */
@@ -2006,7 +2006,7 @@ export function createThreeStage(canvasEl, assets) {
       const L = new THREE.PointLight(dungeon ? 0xffb45a : 0xffc46e, dungeon ? 26 : 30, 9 * S / 2, 1.6); L.position.set(fx, fy + 0.1, z + 0.1); /* 蜂蜜色（2026-11-23 作者の内装の方針） */ root.add(L);
       const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
       g.scale.set(wl ? 0.7 : 1.5 * S / 1.6, wl ? 0.7 : 1.5 * S / 1.6, 1); g.position.set(fx, fy, z + 0.05); root.add(g);
-      lights.push({ L, base: L.intensity, ph: z * 3 + side, z, glow: g });
+      lights.push({ L, hang: !dungeon, base: L.intensity, ph: z * 3 + side, z, glow: g });
     }
     const hasBackdrop = (map.stage.layers || []).some((l) => l.band === 'backdrop' && l.items.length);
     if (!dungeon && !forest && !hasBackdrop && map.stage.backWindows !== false) { plane(1.0 * S, 1.4 * S, winM, [W * 0.35, HT * 0.45, 0.04], [0, 0, 0]); plane(1.0 * S, 1.4 * S, winM, [W * 0.68, HT * 0.6, 0.04], [0, 0, 0]); }
@@ -4555,7 +4555,7 @@ export function createThreeStage(canvasEl, assets) {
         const low = (b.artH ?? b.h ?? 99) < CHIBI_H; // キャラより低い物（荷箱・植木など）は透かさない（2026-11-23 作者「キャラよりひくいオブジェクトは別に透過しなくていい」）
         if (hole) hole.value = !low && !b.fade && b.z > lead.y + 0.7 ? 1 : 0;
         if (hole?.value && b.lamp) { alpha = lampHole(b); hole.value = 0; } // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
-        if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.3; // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
+        if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
         if (b.fade) { const it = b.fade; if (lead.x >= it.x - 1 && lead.x <= it.x + it.w && lead.y >= it.y - 2 && lead.y <= it.y + it.h) alpha = 0.4; if (interior && it.y + it.h > lead.y + 0.8 && it.y < lastEye[2] + 0.5) alpha = 0.25; } // 建物・ダンジョンの中は、カメラと主人公のあいだにある壁を、横の位置にかかわらず透かす（2026-11-25 サニー「ダンジョンが…見づらい」）
         // カメラに近すぎる板は透かす（2026-11-22 作者「カメラに近すぎる家とかは透明にしてほしい」）。カメラ（前の絵の位置）から板のいちばん近い所までの
         // 横の距離が NEAR_FAR マスより近いと薄くなりはじめ、NEAR_NEAR マスでいちばん薄く（NEAR_MIN）
@@ -4565,6 +4565,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
+          { const c0 = b.alpha ?? 1, dt = Math.min(0.1, now - (b.alphaT ?? now)); b.alphaT = now; if (Math.abs(alpha - c0) > 0.02) alpha = c0 + (alpha - c0) * Math.min(1, dt * 9); } // ぱっと切りかえず、すっと薄くする（2026-12-08）
           if ((b.alpha ?? 1) !== alpha) { b.alpha = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { mt.opacity = alpha; mt.depthWrite = alpha >= 1; } }); } // 影の有無は変えない（変えると影の作り直しで止まる）
           continue;
         }
@@ -4582,7 +4583,7 @@ export function createThreeStage(canvasEl, assets) {
       const lampHeat = (/** @type {any} */ a) => {
         const up = heightLerp(map, a.x, a.y) * HU; if (up < 0.3) return 1;
         let e = 0; for (const l of lights) if (/** @type {any} */ (l).hang) { const p = l.L.position, dz = p.z - a.y - 0.62, d = Math.hypot(p.x - a.x - 0.5, p.y - up - 0.9, dz); if (dz > 0 && d < 9) e += l.base * dz / d ** 2.6; }
-        return Math.max(0.35, Math.min(1, LAMP_HEAT / Math.max(e, 0.01)));
+        return Math.max(0.18, Math.min(1, LAMP_HEAT / Math.max(e, 0.01)));
       };
       const okAt = (/** @type {number} */ bx, /** @type {number} */ by, /** @type {number} */ tx, /** @type {number} */ ty) => { const cx = Math.round(tx), cy = Math.round(ty); return floorAt(cx, cy) && heightOf(map, cx, cy) === heightOf(map, Math.round(bx), Math.round(by)); };
       const still = !efk && view.actors.every((/** @type {any} */ a) => a.motion !== 'walk');
