@@ -2886,6 +2886,13 @@ export function createThreeStage(canvasEl, assets) {
         const moths = [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; hinge.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.4 + i * 0.15, sp2: 2.2 + i * 0.7, at: p0 }; });
         winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material, moths });
       }
+      if (name === 'sw_travel_gear' && !DAY) { // 旅の荷物の掛け台のランタン（2026-12-09 自動改善）：夜は灯りがともる。絵（435×512）のガラスは、左から 403・上から 88
+        const px = b.h / 512, p0 = new THREE.Vector3((403 - 217.5) * px, b.h - 88 * px, 0.03), ph = b.x * 2.7 + b.z;
+        for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, 0.24], [0x6a3812, 1.1]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+        pool.rotation.x = -Math.PI / 2; pool.scale.set(3.4, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(p0.x, 0.03, 0.6)); parent.add(pool);
+        winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material });
+      }
       if (name === 'table-candle' && !DAY) { // 広場の食卓の手燭（2026-12-08 自動改善）：夜は火がともり、風でゆらぐ。絵（512×239）の火は、左から 353・上から 38。昼は火のない絵
         const px = b.h / 239, p0 = new THREE.Vector3((353 - 256) * px, b.h - 38 * px, 0.03), ph = b.x * 2.3 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, 0.16], [0x6a3812, 0.8]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); sp.renderOrder = 1; hinge.add(sp); winGlows.push({ sp, root, p0, sz, pull: 0.1, lamp: true, ph, fadeM: mesh.material }); }
