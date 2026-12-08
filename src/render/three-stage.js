@@ -3473,7 +3473,7 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   const catEyeTex = texOf(canvas(32, 16, (g) => { for (const x of [10, 22]) { const gr = g.createRadialGradient(x, 8, 0, x, 8, 6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 6, 2, 12, 12); } })); // 夜に光る2つの目
-  const CAT_SCARE = 1.5, CAT_BACK = 5, CAT_NIGHT = 0xb4a8a0;
+  const CAT_SCARE = 1.5, CAT_BACK = 5, CAT_BACK_T = 2.6 /* 歩いてもどる秒 */, CAT_NIGHT = 0xb4a8a0;
   function updateCat(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (catRoot !== root) {
       catRoot = root; cat = null;
@@ -3501,8 +3501,12 @@ export function createThreeStage(canvasEl, assets) {
       const t = now - C.t0, u = Math.max(0, t - 0.15), f = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
       C.body.visible = C.tail.visible = false; C.run.visible = f > 0; C.run.material.map = facing(catRunTex[Math.floor(now * 12) & 1], C.dir);
       C.run.position.set(C.x + C.dir * u * 4, C.h + CRITTER_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
-    } else { // すわって、しっぽをゆっくりふる。ときどき大きくふる。もどってきたばかりは、ふわっと出る
-      const a = Math.min(1, (now - C.t0) / 1.2), big = Math.max(0, Math.sin(now * 0.35 + C.ph)) ** 8;
+    } else if (now - C.t0 < CAT_BACK_T) { // もどる：逃げたほうから、とことこ歩いてきて、もとの所にすわる
+      const k = (now - C.t0) / CAT_BACK_T;
+      C.body.visible = C.tail.visible = false; C.run.visible = true; C.run.material.map = facing(catRunTex[Math.floor(now * 5) & 1], -C.dir); C.eyes.material.opacity = 0;
+      C.run.position.set(C.x + C.dir * 3 * (1 - k), C.h + CRITTER_UP, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = Math.min(1, k * 5);
+    } else { // すわって、しっぽをゆっくりふる。ときどき大きくふる
+      const a = 1, big = Math.max(0, Math.sin(now * 0.35 + C.ph)) ** 8;
       const w = (now + C.ph * 3) % 15, wash = w < 3.6 && near > 3.5; // 15 秒に1度、前足で顔を洗う。人が近くにいるときは、じっと見ている
       C.body.material.map = wash ? catWashTex[Math.floor(w / 0.3) & 1] : catTex;
       C.run.visible = false; C.body.visible = C.tail.visible = true;
@@ -3550,10 +3554,14 @@ export function createThreeStage(canvasEl, assets) {
       const dx = R.dir * (Math.min(3, k)), lift = air ? Math.sin(Math.PI * u) * 0.32 : 0, f = n >= 2 ? Math.max(0, 1 - (k - 2)) : 1;
       R.sp.material.map = facing(air && u > 0.08 && u < 0.92 ? rabbitTex[2] : rabbitTex[0], R.dir);
       R.sp.position.set(R.x + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
+    } else if (now - R.t0 < RABBIT_HOP * 6) { // もどる：逃げたほうから、ひとはねごとに少し止まって、3回ではねてくる
+      const k = (now - R.t0) / (RABBIT_HOP * 2), n = Math.floor(k), u = Math.min(1, (k - n) * 2), air = u > 0.08 && u < 0.92;
+      R.sp.material.map = facing(air ? rabbitTex[2] : rabbitTex[0], -R.dir);
+      R.sp.position.set(R.x + R.dir * (3 - n - u), R.h + CRITTER_UP + Math.sin(Math.PI * u) * 0.28, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = Math.min(1, k * 3);
     } else { // すわって、ときどき頭を下げて草を食べ、ときどき耳をぴくっとうごかす（体はほとんど動かない）
-      const a = Math.min(1, (now - R.t0) / 1.2), eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.06;
+      const eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.06;
       R.sp.material.map = facing(rabbitTex[eat || twitch ? 1 : 0], R.face);
-      R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = a;
+      R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = 1;
     }
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
