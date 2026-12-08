@@ -617,6 +617,20 @@ function clockFaceCanvas(im) {
     g.putImageData(d, 0, 0);
   });
 }
+/** 時計塔の部屋の振り子（bob＝丸いしんちゅうのおもり）と、綱で下がる石のおもり。上のはしが支点 @param {boolean} bob */
+const clockWeightCanvas = (bob) => canvas(128, 640, (g, W, H) => {
+  const cx = W / 2; g.lineJoin = 'round'; g.strokeStyle = '#4a3020';
+  if (bob) {
+    const rod = g.createLinearGradient(cx - 6, 0, cx + 6, 0); rod.addColorStop(0, '#7a5432'); rod.addColorStop(0.4, '#b98a58'); rod.addColorStop(1, '#6a4628'); g.fillStyle = rod; g.fillRect(cx - 5, 0, 10, H - 96); g.lineWidth = 2; g.strokeRect(cx - 5, -4, 10, H - 92);
+    const y = H - 60, d = g.createRadialGradient(cx - 18, y - 20, 4, cx, y, 56); d.addColorStop(0, '#f6dfa0'); d.addColorStop(0.45, '#d0a050'); d.addColorStop(1, '#8a5a28');
+    g.fillStyle = d; g.beginPath(); g.arc(cx, y, 54, 0, 7); g.fill(); g.lineWidth = 3; g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.arc(cx, y, 43, 0, 7); g.stroke(); g.globalAlpha = 1;
+  } else {
+    g.fillStyle = '#b09468'; g.fillRect(cx - 4, 0, 8, H - 130); g.lineWidth = 1.5; for (let y = 0; y < H - 130; y += 9) { g.beginPath(); g.moveTo(cx - 4, y + 7); g.lineTo(cx + 4, y); g.stroke(); } // より合わせた綱
+    const st = g.createLinearGradient(cx - 34, 0, cx + 34, 0); st.addColorStop(0, '#a89c8e'); st.addColorStop(0.35, '#c8bcac'); st.addColorStop(1, '#74685c');
+    g.fillStyle = st; g.beginPath(); g.roundRect(cx - 34, H - 122, 68, 116, 10); g.fill(); g.lineWidth = 3; g.stroke(); g.fillStyle = '#5c4a3c'; for (const y of [H - 102, H - 34]) g.fillRect(cx - 35, y, 70, 9);
+    g.lineWidth = 5; g.beginPath(); g.arc(cx, H - 130, 9, 0, 7); g.stroke();
+  }
+});
 /** 針（下が軸、上が先） @param {number} w @param {number} h */
 const clockHandCanvas = (w, h) => canvas(w, h, (g) => { g.fillStyle = '#4a3328'; g.beginPath(); g.moveTo(w * 0.36, h); g.lineTo(w * 0.36, h * 0.35); g.lineTo(w * 0.14, h * 0.26); g.lineTo(w * 0.5, 0); g.lineTo(w * 0.86, h * 0.26); g.lineTo(w * 0.64, h * 0.35); g.lineTo(w * 0.64, h); g.closePath(); g.fill(); });
 /** 夜、この窓は灯っているか。町の家は5つに1つくらい消えている。窓の少ない村の家は、消えると空き家に見えたので全部灯す（2026-12-08） @param {string} file @param {number} seed @param {number} i */
@@ -2084,6 +2098,13 @@ export function createThreeStage(canvasEl, assets) {
         const L = !dungeon && !hl && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
         if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl, hang: true }); }
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
+      }
+    }
+    if (map.stage.pendulum) { // [x, z]：時計塔の部屋の奥に、天井から下がる振り子（2026-12-08 自動改善）。左右に、時計を動かす石のおもり2つ
+      const [px, pz] = map.stage.pendulum;
+      for (const [dx, len, bob] of /** @type {[number, number, boolean][]} */ ([[-0.62, 2.5, false], [0.62, 2.95, false], [0, 3.3, true]])) {
+        const piv = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(len * 0.2, len), new THREE.MeshStandardMaterial({ map: texOf(clockWeightCanvas(bob)), transparent: true, alphaTest: 0.3, roughness: 0.9 }));
+        m.position.y = -len / 2; m.castShadow = true; piv.add(m); piv.position.set(px + dx, HT, pz + (bob ? 0.08 : 0)); root.add(piv); if (bob) pendulum = { piv, root };
       }
     }
     const backI = dungeon ? 24 : 14 * (home && !DAY ? 0.6 : 1); // 建物の中は奥の壁を照らしすぎない（梁の下や隅に影を残す。2026-11-23 作者の内装の方針）
@@ -3833,7 +3854,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number, tip?:boolean, flame?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
-  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
+  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; /** @type {{piv:any, root:any}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
   /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
@@ -3869,6 +3890,7 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
+    if (pendulum) { if (pendulum.root !== root) pendulum = null; else pendulum.piv.rotation.z = Math.sin(now * Math.PI / 1.5) * 0.12; } // 振り子：片道1.5秒
     if (lampSwings.length && lampSwings[0].root !== root) lampSwings = lampSwings.filter((q) => q.root === root);
     for (const q of lampSwings) {
       let near = false; for (const p of Object.values(place)) if (Math.hypot(p.x + 0.5 - q.cx, p.y + 0.5 - q.cz) < 1.1) near = true;
