@@ -649,6 +649,42 @@
             "prop": true,
             "solid": false,
             "wallLamp": true
+          },
+          {
+            "asset": "placeholder:bunting",
+            "x": 2,
+            "y": 4,
+            "w": 8,
+            "standH": 5.6,
+            "zOffset": 0.3,
+            "h": 1,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:bunting",
+            "x": 10,
+            "y": 4,
+            "w": 8,
+            "standH": 5.6,
+            "zOffset": 0.3,
+            "h": 1,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:bunting",
+            "x": 25,
+            "y": 4,
+            "w": 9,
+            "standH": 5.6,
+            "zOffset": 0.3,
+            "h": 1,
+            "prop": true,
+            "solid": false,
+            "festival": true
           }
         ]
       },
