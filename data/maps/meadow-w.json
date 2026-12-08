@@ -1267,6 +1267,102 @@
             "zOffset": 0.03,
             "showH": 3.2,
             "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 6,
+            "y": 15,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 8,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 12,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 13,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 22,
+            "y": 15,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 24,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 29,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 34,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "道の手前の草花（2026-12-08 自動改善）"
           }
         ]
       },

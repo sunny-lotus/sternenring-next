@@ -3182,6 +3182,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x, y, r, a] of [[60, 36, 30, 0.5], [100, 30, 36, 0.6], [148, 34, 34, 0.55], [190, 38, 28, 0.45], [125, 42, 44, 0.35]]) {
       const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
+    g.globalCompositeOperation = 'destination-in'; const v = g.createLinearGradient(0, 0, 0, h); for (const [p, a] of [[0, 0], [0.12, 0.3], [0.35, 1], [0.6, 1], [0.86, 0.3], [1, 0]]) v.addColorStop(p, `rgba(0,0,0,${a})`); g.fillStyle = v; g.fillRect(0, 0, w, h); // 上下のはしも消す（丸いぼかしが絵の下からはみ出て、まっすぐ切れていた。2026-12-08）
   }));
   const NIGHT_CLOUD_N = 4, NIGHT_CLOUD_SPEED = 0.12;
   function updateNightClouds(/** @type {number} */ now, show = true) {
@@ -3259,7 +3260,7 @@ export function createThreeStage(canvasEl, assets) {
         const g = new THREE.Group(), list = [], W = map.width + 8;
         for (let i = 0; i < MIST_N; i++) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nightCloudTex, color: MIST_COLOR, depthWrite: false, transparent: true, opacity: 0 }));
-          const sw = 5 + (i % 3) * 1.5; sp.scale.set(sw, sw * 0.2, 1); g.add(sp);
+          const sw = 5 + (i % 3) * 1.5; sp.scale.set(sw, sw * 0.17, 1); g.add(sp);
           const row = 2 + ((i * 5) % Math.max(1, map.height - 4)); // 奥から手前まで、行をばらす
           list.push({ sp, x0: (i / MIST_N) * W + ((i * 13) % 7) * 0.5, row, sp2: MIST_SPEED * (0.7 + (i % 4) * 0.15), op: MIST_OP + (i % 3) * 0.06, ph: i * 2.1, sw });
         }
@@ -3272,7 +3273,7 @@ export function createThreeStage(canvasEl, assets) {
       const x = -4 + ((m.x0 + now * m.sp2) % mist.W), edge = Math.max(0, Math.min(1, (x + 4) / 3, (mist.W - 4 - x) / 3));
       const tx = Math.max(0, Math.min(map.width - 1, Math.round(x))), ground = heightOf(map, tx, m.row) * HU;
       const gx = x + MIST_GUST * gustAt(root.localToWorld(gustW.set(x, 0, m.row)).x);
-      m.sp.position.set(gx, ground + 0.2 + Math.sin(now * 0.3 + m.ph) * 0.04, m.row + 0.5);
+      m.sp.position.set(gx, ground + m.sw * 0.085 * 0.85 + Math.sin(now * 0.3 + m.ph) * 0.04, m.row + 0.5); // 霧の下のはしが地面にもぐって、まっすぐ切れて見えないように、地面の上に置く（2026-12-08）
       m.sp.scale.x = m.sw * (1 + 0.15 * Math.sin(now * 0.2 + m.ph));
       m.sp.material.opacity = m.op * edge * (0.75 + 0.25 * Math.sin(now * 0.25 + m.ph * 1.3));
     }
