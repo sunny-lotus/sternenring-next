@@ -17,8 +17,8 @@
   },
   "collision": [
     "#########",
-    "####.#.##",
-    "#.##....#",
+    "######.##",
+    "#.###...#",
     "#......##",
     "###.....#",
     "#.......#",
@@ -168,6 +168,16 @@
           ],
           70,
           82
+        ],
+        "shared_bed": [
+          [
+            0,
+            0,
+            511,
+            201
+          ],
+          512,
+          202
         ]
       },
       "clothes_rail": "../district/clothes_rail.webp",
@@ -177,7 +187,8 @@
       "stool": "../district/stool.webp",
       "shared_herbs": "../district/shared_herbs.webp",
       "chamberstick": "../district/chamberstick.webp",
-      "chamberstick_out": "../district/chamberstick_out.webp"
+      "chamberstick_out": "../district/chamberstick_out.webp",
+      "shared_bed": "../district/shared_bed.webp"
     },
     "backWindows": false,
     "backNote": "奥の壁の仮の板（コードで描いた梁・窓・棚）ははがした。壁は内装の元絵の漆喰だけ（2026-11-22 作者「壁のなんかよくわからないやつははがしていいよ」）",
@@ -223,12 +234,12 @@
         "band": "mid",
         "items": [
           {
-            "asset": "placeholder:bed",
+            "asset": "placeholder:furn-shared_bed",
             "x": 2,
-            "y": 1,
-            "w": 2,
-            "h": 2,
-            "standH": 1
+            "y": 2,
+            "w": 3,
+            "h": 1,
+            "standH": 1.2
           },
           {
             "asset": "placeholder:furn-shared_chest",
