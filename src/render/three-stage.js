@@ -617,6 +617,8 @@ function clockFaceCanvas(im) {
 }
 /** 針（下が軸、上が先） @param {number} w @param {number} h */
 const clockHandCanvas = (w, h) => canvas(w, h, (g) => { g.fillStyle = '#4a3328'; g.beginPath(); g.moveTo(w * 0.36, h); g.lineTo(w * 0.36, h * 0.35); g.lineTo(w * 0.14, h * 0.26); g.lineTo(w * 0.5, 0); g.lineTo(w * 0.86, h * 0.26); g.lineTo(w * 0.64, h * 0.35); g.lineTo(w * 0.64, h); g.closePath(); g.fill(); });
+/** 夜、この窓は灯っているか。町の家は5つに1つくらい消えている。窓の少ない村の家は、消えると空き家に見えたので全部灯す（2026-12-08） @param {string} file @param {number} seed @param {number} i */
+const winLit = (file, seed, i) => file.startsWith('village_') || ((seed * 7 + i * 13) % 5) !== 0;
 /** 窓の明かりの絵（emissiveMap）。窓の外は黒 @param {HTMLCanvasElement} c 家の絵を描いた板のキャンバス @param {string} file @param {number} seed */
 function windowGlow(c, file, seed) {
   const rects = TOWN_WINDOWS[file]; if (!rects) return null;
@@ -629,7 +631,7 @@ function windowGlow(c, file, seed) {
     // 作者「まどわくだけあかるいだけで変」（2026-11-22）：明るさで選ぶと、窓まわりの白い壁や枠が光っていた。
     // 窓の内側だけ（四方を少し内へ）を、色の薄い所（ガラス・カーテン）は同じ暖かい色でむらなく灯し、色の濃い木（枠・桟・鎧戸）は暗いままにする。ふちはやわらかく
     rects.forEach((r, i) => {
-      if (((seed * 7 + i * 13) % 5) === 0) return; // 5つに1つくらいは消えている
+      if (!winLit(file, seed, i)) return;
       const iw = (r[2] - r[0]) * 0.1, ih = (r[3] - r[1]) * 0.1;
       const x0 = Math.floor((r[0] + iw) * sx), y0 = Math.floor((r[1] + ih) * sy), x1 = Math.ceil((r[2] - iw) * sx), y1 = Math.ceil((r[3] - ih) * sy);
       const fx = Math.max(1, (x1 - x0) * 0.18), fy = Math.max(1, (y1 - y0) * 0.18);
@@ -2763,7 +2765,7 @@ export function createThreeStage(canvasEl, assets) {
         }
       }
       if (townC?.file && TOWN_WINDOWS[townC.file] && TOWN_IMG?.[townC.file] && !DAY && !interior) { // 窓の人かげ（2026-12-07 自動改善）：町の家ごとに、灯った窓の1つの奥を、ときどき人のかげがゆっくり横切る（家の中で人が暮らしているしるし）
-        const im = TOWN_IMG[townC.file], seed = Math.abs(it.x * 31 + it.y * 17) | 0, lit = TOWN_WINDOWS[townC.file].filter((_, i) => ((seed * 7 + i * 13) % 5) !== 0); // 消えている窓（windowGlow と同じ決め方）はのぞく
+        const im = TOWN_IMG[townC.file], seed = Math.abs(it.x * 31 + it.y * 17) | 0, lit = TOWN_WINDOWS[townC.file].filter((_, i) => winLit(townC.file, seed, i)), winOn = new Map(); // winOn：ときどき消える窓
         if (lit.length) {
           const r = lit[seed % lit.length], u0 = r[0] / im.naturalWidth, u1 = r[2] / im.naturalWidth, v0 = r[1] / im.naturalHeight, v1 = r[3] / im.naturalHeight;
           const ww = (u1 - u0) * b.w, wh = (v1 - v0) * b.h, sh = wh * 0.8, sw = Math.min(ww * 0.6, sh * 0.62);
@@ -2771,10 +2773,15 @@ export function createThreeStage(canvasEl, assets) {
           m.scale.set(sw, sh, 1); hinge.add(m);
           if (lit.length > 1) { // 人かげの通らない窓の1つは、ときどき灯りが消え、しばらくしてまたともる
             const q = lit[(seed + 1 + (seed >> 3) % (lit.length - 1)) % lit.length], on = { value: 1 };
-            windowLampMaterial(mesh.material, [q[0] / im.naturalWidth, 1 - q[3] / im.naturalHeight, q[2] / im.naturalWidth, 1 - q[1] / im.naturalHeight], on);
+            winOn.set(q, on); windowLampMaterial(mesh.material, [q[0] / im.naturalWidth, 1 - q[3] / im.naturalHeight, q[2] / im.naturalWidth, 1 - q[1] / im.naturalHeight], on);
             winLamps.push({ on, root, per: 40 + (seed % 5) * 7, ph: (seed * 7.3) % 60 });
           }
           winShades.push({ m, root, xl: (u0 - 0.5) * b.w + sw * 0.5 + ww * 0.08, xr: (u1 - 0.5) * b.w - sw * 0.5 - ww * 0.08, y: (1 - v1) * b.h + wh * 0.1 + sh * 0.5, per: 14 + (seed % 7) * 3, ph: (seed * 0.37) % 10, fadeM: mesh.material });
+          if (townC.file.startsWith('village_')) for (const q of lit) if (q[1] > im.naturalHeight / 2) { // 村の家：1階の窓の明かりが、家の前の草にこぼれる（2026-12-08 自動改善。魔女の家と同じ）。窓が消えると、いっしょに消える
+            const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+            pool.rotation.x = -Math.PI / 2; pool.scale.set(1.6 + qw * 1.6, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(((q[0] + q[2]) / 2 / im.naturalWidth - 0.5) * b.w, 0.03, 1.2)); parent.add(pool);
+            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
+          }
         }
       }
       if (townC?.file && TOWN_CHIMNEY[townC.file] && !interior && (FIRE_ALWAYS.test(townC.file) || Math.abs(Math.round(it.x * 7 + it.y * 3)) % 3 !== 1)) { // 町の家の煙突のけむり（2026-12-06 自動改善）：3軒に2軒くらいの煙突から、うすいけむりが上がる（町に人が暮らしているしるし）。
@@ -3744,7 +3751,7 @@ export function createThreeStage(canvasEl, assets) {
   const slitTex = texOf(canvas(16, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#a86a30'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(1, 1, 14, 62); }));
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, wx?:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, on?:{value:number}, wx?:number}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
@@ -3906,7 +3913,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const wind = q.lamp && !q.asp; if (wind && q.wx === undefined) q.wx = q.sp.parent.localToWorld((q.p0 ?? q.sp.position).clone()).x; // 塔の窓（asp）は建物の中の明かりなので、風を受けない
       const g = wind ? gustAt(q.wx) : 0, fl = (q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph)) * gustFlame(g, now, q.ph);
-      if (!q.p0) { q.sp.visible = show; const fd = (q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1) * (q.up ? standOf(q.up) : 1) * airIn; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
+      if (!q.p0) { q.sp.visible = show; const fd = (q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1) * (q.up ? standOf(q.up) : 1) * (q.on ? q.on.value : 1) * airIn; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
         for (const m of q.moths ?? []) { const a = now * m.sp2 + m.ph; m.sp.visible = show; m.sp.position.set(m.at.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06 + 0.5 * g /* 蛾は風に流される */, m.at.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, 0.05 + Math.sin(a) * m.r * 0.6); m.sp.scale.set(0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.22, 1); m.sp.material.opacity = 0.9 * fd; }
         continue; }
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(q.pull ?? 0.6, d * 0.5) / Math.max(d, 1e-3);
