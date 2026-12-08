@@ -2724,7 +2724,7 @@ export function createThreeStage(canvasEl, assets) {
         const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
         pool.rotation.x = -Math.PI / 2; pool.scale.set(3.4, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(0, 0.03, 0.5)); parent.add(pool);
         const moths = [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; hinge.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.4 + i * 0.15, sp2: 2.2 + i * 0.7, at: p0 }; });
-        winGlows.push({ sp: pool, root, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material, moths });
+        winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material, moths });
       }
       if (name === 'garden_birdhouse' && DAY && !interior) { // 巣箱の小鳥（2026-12-08 自動改善）：絵（193×512）の穴は上から 104、とまり木は上から 130
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
@@ -2794,7 +2794,7 @@ export function createThreeStage(canvasEl, assets) {
           const p0 = new THREE.Vector3((px - 0.5) * b.w, (1 - py) * b.h, 0.02).add(hinge.position); sp.position.copy(p0); parent.add(sp); winGlows.push({ sp, root, p0, sz: sz * b.w, lamp, ph: px * 7 + py * 3 });
           if (py > 0.5) { // 下の窓とランプは、家の前の地面にも明かりがこぼれる（2026-12-06 自動改善）
             const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
-            pool.rotation.x = -Math.PI / 2; pool.scale.set(sz * b.w * 2.8, sz * b.w * 2.4, 1); pool.position.set(p0.x, 0.03, hinge.position.z + 2.4); /* 家の前の鉢植えと石の土台のうしろにかくれないよう、道まで出す */ parent.add(pool); winGlows.push({ sp: pool, root, p0: null, sz: 0, lamp, ph: px * 7 + py * 3 });
+            pool.rotation.x = -Math.PI / 2; pool.scale.set(sz * b.w * 2.8, sz * b.w * 2.4, 1); pool.position.set(p0.x, 0.03, hinge.position.z + 2.4); /* 家の前の鉢植えと石の土台のうしろにかくれないよう、道まで出す */ parent.add(pool); winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp, ph: px * 7 + py * 3 });
           }
         }
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xb4bac8, /* 昼の森の背景は白っぽく、白いけむりは溶けて見えなかった。昼は灰色 */ fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, up: hinge, p0: top.clone(), ph: i / SMOKE_N }); }
@@ -3708,6 +3708,17 @@ export function createThreeStage(canvasEl, assets) {
   const owlAt = new THREE.Vector3();
   // ページをめくるとき（2026-12-08 自動改善）：倒れて平らになった町の上に、煙・きらめき・鳩・猫だけが残っていた。煙ときらめきは家や井戸が倒れると消え、小さな動物は人と同じ時間割で、足もとからたたむ
   const standOf = (/** @type {any} */ h) => Math.max(0, Math.min(1, 1 + h.rotation.x / (Math.PI / 2))) ** 2; // 板が立っていれば 1、寝ていれば 0
+  // 空と空気のもの（2026-12-08 自動改善）：ページをめくるとき、空の絵が倒れたあとも、月・星・雲が本棚の前に浮いたまま、霧・ほたる・落ち葉も残っていた。空のものは空の絵と、霧などは地面の物といっしょに消えて、いっしょに出る。本が開いたあとは AIR_IN 秒かけて、ふわっと出る（前は急に出た）
+  const AIR_IN = 1.2; let airIn = 1, introEnd = -99;
+  function fadeAir(/** @type {number} */ now, /** @type {boolean} */ opening, /** @type {number} */ ground) {
+    if (opening) introEnd = now;
+    airIn = Math.min(1, (now - introEnd) / AIR_IN);
+    const back = boards.find((/** @type {any} */ b) => b.band === 'backdrop'), sky = (back ? standOf(back.hinge) : ground) * airIn, low = ground * airIn;
+    const dim = (/** @type {any} */ o, /** @type {number} */ k) => { if (o && k < 1) o.traverse((/** @type {any} */ q) => { if (q.material) q.material.opacity *= k; }); }; // どれも毎コマ濃さを決め直すので、そのあとで掛ける
+    for (const o of [stars?.g, moon?.sp, nightClouds?.g, shoot?.sp, birds?.g, bats?.g]) dim(o, sky);
+    for (const o of [mist?.g, beams?.g, rays?.g, leaves?.g, petals?.g, gust?.g, critters?.g]) dim(o, low);
+    for (const q of smokes) dim(q.sp, airIn);
+  }
   let critterUp = (/** @type {number} */ _z) => 1;
   /** @type {{sp:any, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
@@ -3731,7 +3742,7 @@ export function createThreeStage(canvasEl, assets) {
   const slitTex = texOf(canvas(16, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#a86a30'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(1, 1, 14, 62); }));
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], wx?:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, wx?:number}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
@@ -3893,11 +3904,11 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const wind = q.lamp && !q.asp; if (wind && q.wx === undefined) q.wx = q.sp.parent.localToWorld((q.p0 ?? q.sp.position).clone()).x; // 塔の窓（asp）は建物の中の明かりなので、風を受けない
       const g = wind ? gustAt(q.wx) : 0, fl = (q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph)) * gustFlame(g, now, q.ph);
-      if (!q.p0) { q.sp.visible = show; const fd = q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
+      if (!q.p0) { q.sp.visible = show; const fd = (q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1) * (q.up ? standOf(q.up) : 1) * airIn; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
         for (const m of q.moths ?? []) { const a = now * m.sp2 + m.ph; m.sp.visible = show; m.sp.position.set(m.at.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06 + 0.5 * g /* 蛾は風に流される */, m.at.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, 0.05 + Math.sin(a) * m.r * 0.6); m.sp.scale.set(0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.22, 1); m.sp.material.opacity = 0.9 * fd; }
         continue; }
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(q.pull ?? 0.6, d * 0.5) / Math.max(d, 1e-3);
-      q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1); /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
+      q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1) * airIn; /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
     for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
       const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
@@ -4667,7 +4678,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro); fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       // キャラ（左右反転しない。いまは1方向の絵のまま）
