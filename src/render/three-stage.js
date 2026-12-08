@@ -1104,7 +1104,7 @@ function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   return m;
 }
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
-const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
+const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
 const HANG_GUST = 1.5; // 風のひと吹きのとき、吊った物がふだんのゆれの何倍はためくか
 function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝ひもの両はしを止める（洗濯ひも・旗）、0＝はしも自由（上の棒から下がる垂れ幕。2026-12-06）
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
@@ -2698,7 +2698,7 @@ export function createThreeStage(canvasEl, assets) {
       // 板の灯りは板（hinge）の中に入れない：板は倒れている間 visible=false で、そのたびに灯りの数が変わり、光の計算を全部組み直して止まっていた
       // （2026-11-23 作者「飛び出す様子をかくかくしたくない」）。灯りはいつも見えるところに置き、板が倒れている間は明るさを0にする
       const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = /** @type {any} */ (new THREE.Object3D()); L.intensity = 0; L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge, far: { color, dist, slot: null } }; lights.push(e); return e; }; // 本物の光源は lampPool を使い回す
-      if (name === 'laundry' && it.posts) { // 洗濯ひもの柱（2026-12-07 自動改善）：家と家のあいだに渡していないひもは、両はしに木の柱を立てる（宙に浮いて見えた）
+      if ((name === 'laundry' || name === 'herbs') && it.posts) { // 洗濯ひもの柱（2026-12-07 自動改善）：家と家のあいだに渡していないひもは、両はしに木の柱を立てる（宙に浮いて見えた）。森の奥の家の薬草のひもも同じ（2026-12-08）
         const pm = new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1, transparent: true }); holeMaterial(pm); boards[boards.length - 1].postM = pm;
         for (const sx of [-1, 1]) { const ph = b.h * 0.99, post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, ph, 7), pm); post.position.set(sx * (b.w / 2 - 0.03), ph / 2, -0.03); post.castShadow = true; hinge.add(post); }
       }

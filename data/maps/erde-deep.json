@@ -3276,9 +3276,9 @@
             "y": 18,
             "w": 3,
             "h": 1,
-            "standH": 1.6,
+            "standH": 2.1,
             "zOffset": 0.03,
-            "showH": 1.6
+            "posts": true
           },
           {
             "asset": "placeholder:firewood",
