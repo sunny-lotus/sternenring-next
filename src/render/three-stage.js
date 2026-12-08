@@ -1434,7 +1434,7 @@ export function npcFadeWant(px, pz, vx, vz, vl) {
   return Math.hypot(px, pz) < GUEST_HIDE ? 0 : along > 0 && side < 1.3 ? 0.4 : 1;
 }
 function boardMesh(tex, w, h) {
-  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide, forceSinglePass: true });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.y = h / 2; m.castShadow = true; m.receiveShadow = true;
   m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.35 });
   return m;
@@ -1642,6 +1642,28 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {any} ぼかして入るとき、外の最後のカメラ（主人公からのずれ）。中はここから始めて、キャラが画面の同じ所・同じ大きさに映るように（2026-11-23 作者「キャラが瞬間移動してしまう」） */ let carry = null;
   let peekEntry = false; /** @type {any} 行き先のマップ（去る演出のあいだに main が知らせる） */ let nextMap = null;
   /** @type {{p:number[], q:number[], fov:number}|null} 撮影の道具だけが使う、決めたカメラ */ let capturePose = null; // 中の眺めの写しへ寄って入った（着くときに暗くしない）
+  /** 影の節約（2026-12-08 サニー「ときどき重くなっていないかの改善も加えてほしい」）：外で、めくり・ぼかし・本がひらく動きが終わって落ち着いている間だけ。見た目は変えない
+   * ・机のランプの影：ランプも板も動かないので、主人公がランプに近い時は2コマに1回、遠い時は30コマに1回だけ描き直す
+   * ・月や日の影：板もその影も画面の外なら、影の絵に描かない（描いたあとすぐ元に戻す） */
+  let deskSpot = /** @type {THREE.SpotLight|null} */ (null), calmT0 = performance.now(), calmN = 0;
+  const thriftFr = new THREE.Frustum(), thriftM = new THREE.Matrix4(), thriftS = new THREE.Sphere(), thriftOff = /** @type {any[]} */ ([]);
+  const thriftShadows = (/** @type {boolean} */ calm, /** @type {number} */ leadX, /** @type {number} */ leadZ) => {
+    const t = performance.now(); if (!calm) calmT0 = t;
+    const on = calm && t - calmT0 > 2500, sh = deskSpot?.shadow; calmN++;
+    if (sh) sh.autoUpdate = !on;
+    if (!on) return;
+    const lampNow = !!sh && calmN % (Math.hypot(leadX - deskSpot.position.x, leadZ - deskSpot.position.z) < 18 ? 2 : 30) === 0;
+    if (lampNow) { sh.needsUpdate = true; return; } // ランプの影を描くコマは、画面の外の板も入れる（ランプのそばの板の影が、画面に届くことがある）
+    camera.updateMatrixWorld(); thriftFr.setFromProjectionMatrix(thriftM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const dx = key.target.position.x - key.position.x, dy = key.position.y - key.target.position.y, dz = key.target.position.z - key.position.z;
+    for (const b of boards) {
+      const m = b.mesh; if (!m?.isMesh || !m.castShadow || b.x0 == null) continue;
+      const h = b.h || 1, kx = dx / dy * h / 2, kz = dz / dy * h / 2; // 板と、地面に落ちる影の両方を包む玉
+      thriftS.center.setFromMatrixPosition(m.matrixWorld); thriftS.center.x += kx; thriftS.center.z += kz;
+      thriftS.radius = (b.x1 - b.x0) / 2 + Math.hypot(kx, kz, h / 2) + 1.5;
+      if (!thriftFr.intersectsSphere(thriftS)) { m.castShadow = false; thriftOff.push(m); }
+    }
+  };
   let map = null, root = null, pages = null, actors = {}, boards = [], lights = [], fires = [], delayOf = riseDelayFn([]);
   const glowTex = texOf(glowCanvas());
   const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); for (const [o, k] of /** @type {[number,string][]} */ ([[0, '#fff6d0'], [0.22, '#ffd870'], [0.42, 'rgba(255,130,30,0.95)'], [0.6, 'rgba(255,100,20,0.3)'], [1, 'rgba(255,100,20,0)']])) g.addColorStop(o, k); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return texOf(c); })(); // 芯のある火の粉（明るい床や壁の前でも見える）
@@ -1907,7 +1929,7 @@ export function createThreeStage(canvasEl, assets) {
     { // 笠の下から机へ落ちる光の輪（2026-11-24 作者「いいね。あとは光だ」）：電球から真下へ向けたスポットライト。ふちはやわらかく、台・柱・本の影を机に落とす
       const sp = new THREE.SpotLight(0xffc27a, DAY ? 120 : 420, BW * 1.3, 1.0, 0.75, 1.4);
       sp.position.set(lx, shadeY - 0.25, lz); sp.target.position.set(lx + 1.2, -0.52, lz + 2.5); root.add(sp, sp.target);
-      sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.camera.near = 0.3; sp.shadow.bias = -0.0008; sp.shadow.radius = 4;
+      sp.castShadow = true; deskSpot = sp; sp.shadow.mapSize.set(1024, 1024); sp.shadow.camera.near = 0.3; sp.shadow.bias = -0.0008; sp.shadow.radius = 4;
       lights.push({ L: sp, base: sp.intensity, ph: 0.5, z: lz, lamp: true });
       L.intensity *= 0.7; lights[lights.length - 2].base = L.intensity; // 部屋全体へのまわりの光は少しひかえめに（光の輪が目立つように）
     }
@@ -4418,7 +4440,7 @@ export function createThreeStage(canvasEl, assets) {
     async loadInner(mapData) {
       await flutterReady; await bookReady;
       if (root) { scene.remove(root); disposeTree(root); }
-      map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; lights = []; fires = []; cam.init = false;
+      map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; cam.init = false;
       interior = map.kind === 'interior'; nook = null;
       // ?perf=1：マップを開くときの各段の時間をコンソールに出す（2026-11-22 作者「町が出るまで時間がかかる理由」を調べるため）
       const PF = /[?&]perf=1/.test(location.search), pt = [performance.now()], mark = () => pt.push(performance.now());
@@ -4440,6 +4462,8 @@ export function createThreeStage(canvasEl, assets) {
       key.castShadow = !(TOUCH && interior); // スマホの建物の中は、上からの弱い光の影を描かない（影のために絵をもう一度描くぶんが重かった。2026-11-26 夜 サニー「スマホで」重い）
       key.color.set(DAY && !interior ? 0xfff8ec : interior && map.stage?.look === 'forest' ? 0xbfe0d0 : 0xfff0d8); /* 森の箱は青緑の月明かり（2026-12-06） */
       hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook && !DAY ? 0.55 : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
+      // 透ける両面の材料は、three.js が裏・表の2回に分けて描く。平らな板はどちらか片面しか見えないので、1回で同じ絵になる（2026-12-08 重さの点検）
+      scene.traverse((/** @type {any} */ o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.side === THREE.DoubleSide && o.geometry?.type === 'PlaneGeometry') m.forceSinglePass = true; });
       lastWarm = await warmUp(); if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
       if (lastLoad) lastLoad.text = `${lastLoad.id} 読む${Math.round(performance.now() - lastLoad.t0)}ms（${lastLoad.parts} 準備${lastWarm.ms}・${lastWarm.textures}枚）`;
     },
@@ -5126,7 +5150,7 @@ export function createThreeStage(canvasEl, assets) {
         }
         return n ? c.map((x) => x / n) : null;
       };
-      if (blurAmt > 0.002) { // キャラ以外をぼかして描き、その上にキャラをくっきり
+      if (blurAmt > 0.002) { thriftShadows(false, 0, 0); // キャラ以外をぼかして描き、その上にキャラをくっきり
         const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
         for (const t of blurRT) if (t.width !== w || t.height !== h) t.setSize(w, h);
         camera.layers.disable(1); renderer.setRenderTarget(blurRT[0]); renderer.clear(); renderer.render(scene, camera);
@@ -5146,7 +5170,9 @@ export function createThreeStage(canvasEl, assets) {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
         if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); renderer.render(scene, camera);
+        for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0;
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
       if (grabNow) grabHold(); else if (!ef) holdOk = false; // 読みこみ中に見せる、キャラ込みの画面
