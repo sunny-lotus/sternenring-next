@@ -1932,6 +1932,8 @@ body.field-page #title .mpage .mbody.scroll::before{transform:translateY(var(--s
 body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcard.none.insell .itimg{opacity:.8} /* 店では、まだ持っていない品こそ読みたい。札ごとうすくせず、押せないボタンだけうすく（2026-12-04） */
 /* iPhone 横の店（高さ342。2026-12-09 自動改善）：下の段の「買う」が切れていた。買うだけの札は、ボタンを右に置いて2段を1画面に。「戻る」のない店でも上の帯を同じ高さに（「閉じる」が紙に重なっていた） */
 @media (orientation:landscape) and (max-height:400px){#pg-items .mhead{min-height:47px}#pg-items .itmoney{margin:2px 0 6px}
+  /* スマホ横（2026-12-09 自動改善）：隊列のカードを画面の高さに合わせる（下が切れて名前が見えなかった）。ステータスは上下の余白をつめ、送らずに全部見せる */
+  body.field-page #pg-formation .fmnote{margin:0 0 4px}body.field-page #pg-formation .fmrow{padding:6px 2vw}body.field-page #pg-formation .fmc{aspect-ratio:4/5;max-width:calc((100vh - 144px)*.8)}body.field-page #pg-formation .fmc .fmn{padding:16px 0 5px}body.field-page #pg-status .mbody{padding-top:8px;padding-bottom:8px}
   body.field-page .itcard.insell:not(:has([data-itcraft])){padding-top:6px;padding-bottom:6px;padding-right:84px;gap:3px}body.field-page .itcard.insell:not(:has([data-itcraft])) .ith{justify-content:flex-start;gap:12px}body.field-page .itcard.insell:not(:has([data-itcraft])) .itact{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}body.field-page .itcard.insell:not(:has([data-itcraft])) .itwhy{display:none}
 }
 </style>
