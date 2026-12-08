@@ -3538,16 +3538,34 @@ export function createThreeStage(canvasEl, assets) {
   // 草原のウサギ（2026-12-07 自動改善）：夜の草原の、しげみのそばに野ウサギが1匹すわっていて、ときどき耳をうごかし、草を食べるように頭を下げる。
   // 主人公たちが近づくと、白いしっぽを見せて、ぴょん、ぴょん、ぴょんと3回はねて遠ざかり、消える。しばらくして人がはなれると、また出てくる（町の鳩・猫と同じ、さわれる生きもの）。絵はコードの仮の絵
   let rabbit = null, rabbitRoot = null; const RABBIT_SCARE = 2.2, RABBIT_BACK = 5, RABBIT_HOP = 0.34, RABBIT_NIGHT = 0xc4b4a4, RABBIT_W = 0.75;
-  const rabbitTex = [0, 1, 2].map((f) => texOf(canvas(40, 32, (g) => { // 右向き。0：すわる 1：耳をうしろへ・頭を下げる（草を食べる） 2：はねる（体がのびる）
-    const hop = f === 2, eat = f === 1, hx = hop ? 31 : 27, hy = hop ? 13 : eat ? 19 : 14;
-    g.fillStyle = '#8c7c68'; g.beginPath(); if (hop) g.ellipse(18, 17, 12, 6.5, -0.15, 0, Math.PI * 2); else g.ellipse(17, 21, 10, 8, 0, 0, Math.PI * 2); g.fill(); // 体
-    g.beginPath(); g.ellipse(hx, hy, 5.5, 5, 0, 0, Math.PI * 2); g.fill(); // 頭
-    const ear = (/** @type {number} */ x, /** @type {number} */ a) => { g.save(); g.translate(x, hy - 3); g.rotate(a); g.beginPath(); g.ellipse(0, -6, 2, 6.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c8a898'; g.beginPath(); g.ellipse(0, -6, 0.9, 4.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8c7c68'; g.restore(); };
-    ear(hx - 2, eat ? -1.0 : hop ? -0.9 : -0.25); ear(hx, eat ? -0.8 : hop ? -0.7 : 0.05); // 耳：ふだんは立てる、食べる・はねるときはうしろへ
-    g.fillStyle = '#b8a890'; g.beginPath(); if (hop) g.ellipse(19, 20, 7, 3, -0.15, 0, Math.PI * 2); else g.ellipse(19, 25, 6, 4, 0, 0, Math.PI * 2); g.fill(); // おなか
-    g.fillStyle = '#f4f0e8'; g.beginPath(); g.arc(hop ? 6 : 7, hop ? 15 : 20, 3.5, 0, Math.PI * 2); g.fill(); // 白いしっぽ
-    g.fillStyle = '#2a2018'; g.fillRect(hx + 1.5, hy - 1.5, 1.8, 1.8); // 目
-    g.fillStyle = '#7a6a58'; if (hop) { g.fillRect(4, 21, 8, 2.5); g.fillRect(28, 19, 6, 2.2); } else { g.fillRect(10, 28, 7, 3); g.fillRect(22, 28, 3, 3); } // 足
+  // 2026-12-08 描き直し：べた塗りの丸と四角の足をやめ、上が明るく下が暗い体に短い毛をかさねる（フクロウと同じ描き方）。大きさ・置き場は前と同じ40×32の枠で、細かさだけ4倍
+  const furPart = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry, rot], /** @type {string} */ top, /** @type {string} */ low, /** @type {string[]} */ cols, /** @type {number} */ n, lie = 2.9) => {
+    let sd = 31 + n; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const q = g.createLinearGradient(0, cy - ry, 0, cy + ry); q.addColorStop(0, top); q.addColorStop(1, low); g.fillStyle = q; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round'; g.lineWidth = 0.28; const c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < n; i++) { // 毛は頭からしっぽのほうへ流れる。下のほうは暗い色
+      const t = rnd() * Math.PI * 2, r = Math.sqrt(rnd()), u = Math.cos(t) * r * rx, v = Math.sin(t) * r * ry, x = cx + u * c - v * s, y = cy + u * s + v * c, d = lie + (rnd() - 0.5) * 0.7, l = 0.8 + rnd() * 0.9;
+      g.strokeStyle = cols[Math.min(cols.length - 1, Math.floor((v / ry * 0.35 + 0.5 + (rnd() - 0.5) * 0.6) * cols.length)) | 0] || cols[0]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d) * l, y + Math.sin(d) * l); g.stroke();
+    }
+    g.globalAlpha = 1;
+  };
+  const rabbitTex = [0, 1, 2, 3].map((f) => texOf(canvas(160, 128, (g) => { // 右向き。0：すわる 1：耳をうしろへ・頭を下げる（草を食べる） 2：はねる（体がのびる） 3：すわったまま、手前の耳だけうしろへ向ける
+    g.scale(4, 4); const hop = f === 2, eat = f === 1, hx = hop ? 31 : 28, hy = hop ? 13 : eat ? 20 : 15, FUR = ['#c0a686', '#a88e70', '#8c7258', '#6c5642'], T = '#a89070', L = '#6e5844';
+    const ear = (/** @type {number} */ x, /** @type {number} */ a, /** @type {boolean} */ far) => { // 耳：根もとが細く、まん中がふくらみ、先はとがって黒っぽい
+      g.save(); g.translate(x, hy - 2.6); g.rotate(a); const q = g.createLinearGradient(0, 0, 0, -12); q.addColorStop(0, far ? '#7c6650' : '#a08668'); q.addColorStop(0.75, far ? '#6e5a48' : '#8e765c'); q.addColorStop(1, '#3c3028');
+      g.fillStyle = q; g.beginPath(); g.moveTo(-1, 0.8); g.bezierCurveTo(-2.6, -4, -2, -9.5, 0.2, -12); g.bezierCurveTo(2, -9, 2.2, -4, 1.1, 0.8); g.fill();
+      if (!far) { g.fillStyle = '#b48c7a'; g.beginPath(); g.moveTo(0.1, -0.6); g.bezierCurveTo(-0.9, -4, -0.6, -8, 0.4, -9.8); g.bezierCurveTo(1.3, -8, 1.3, -4, 0.6, -0.6); g.fill(); }
+      g.restore();
+    };
+    const leg = (/** @type {number[]} */ o, /** @type {boolean} */ far) => furPart(g, o, far ? '#765f4a' : '#a08870', far ? '#54432f' : '#75604a', far ? ['#80694f', '#5e4b38'] : FUR, 34, o[4] > 1 ? 1.5 : 3);
+    g.fillStyle = '#d8d0c0'; g.beginPath(); g.ellipse(hop ? 6.4 : 7.4, hop ? 15.4 : 22, 2.7, 2.4, -0.5, 0, Math.PI * 2); g.fill(); furPart(g, [hop ? 6 : 7, hop ? 14.8 : 21.4, 2.3, 2, -0.5], '#f4eee2', '#cfc4b2', ['#fffaf0', '#e8dfd0', '#c4b8a4'], 40, 3.6); // 白いしっぽ
+    ear(hx - 0.6, eat ? -1.25 : hop ? -1.15 : 0.1, true);
+    if (hop) { leg([8, 21, 5.4, 1.4, -0.35], true); leg([31, 20, 4.4, 1.1, 0.4], true); furPart(g, [17.5, 17, 11.5, 5.6, -0.12], T, L, FUR, 260); furPart(g, [19, 20.4, 8, 2, -0.12], '#c4b296', '#a08c72', ['#d8c8ac', '#b8a488'], 60); furPart(g, [26, 15.2, 4.6, 4, -0.35], T, '#86705a', FUR, 80); furPart(g, [12, 17.6, 5.4, 4.6, -0.3], '#b0987a', L, FUR, 110); leg([7, 22.4, 5.6, 1.4, -0.25], false); leg([30.5, 21, 4.6, 1.1, 0.25], false); }
+    else { leg([24.6, 27, 3.8, 1.1, 1.5], true); furPart(g, [18, 21.4, 9.6, 7, eat ? 0.12 : -0.3], T, L, FUR, 260); furPart(g, eat ? [25, 22, 4.6, 4.2, 0.2] : [24.8, 19, 4.2, 5.4, 0.3], T, '#8a745c', FUR, 110); furPart(g, eat ? [25.4, 25, 2.6, 1.8, 0] : [26, 22, 2.2, 3.4, 0.2], '#c8b69a', '#a8947a', ['#dccdb2', '#b8a488'], 44, 1.8); leg([23.6, 27.2, 3.7, 1.2, 1.6], false); furPart(g, [14, 23.4, 6.6, 6, -0.15], '#b29a7c', L, FUR, 170); leg([15.4, 29.6, 5, 1.3, 0], false); leg([24.6, 30, 1.8, 0.9, 0], false); }
+    ear(hx - 1.6, eat ? -1.5 : hop ? -1.35 : f === 3 ? -0.62 : -0.22, false);
+    furPart(g, [hx, hy, 4.5, 3.9, 0.25], '#b49c7e', '#8c765e', FUR, 100); furPart(g, [hx + 3.2, hy + 1.3, 2.5, 2.2, 0.3], '#a89074', '#c0ae94', ['#b8a286', '#d0c0a6'], 34); // 頭と鼻づら
+    g.strokeStyle = '#d4c4a8'; g.lineWidth = 0.5; g.beginPath(); g.arc(hx + 1.2, hy - 0.5, 1.5, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#20160f'; g.beginPath(); g.arc(hx + 1.2, hy - 0.5, 1.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f0e8dc'; g.beginPath(); g.arc(hx + 1.6, hy - 0.95, 0.35, 0, Math.PI * 2); g.fill(); // 目
+    g.fillStyle = '#7a5048'; g.beginPath(); g.ellipse(hx + 5.4, hy + 0.9, 0.55, 0.45, 0, 0, Math.PI * 2); g.fill(); // 鼻
   })));
   function updateRabbit(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (rabbitRoot !== root) {
@@ -3578,8 +3596,8 @@ export function createThreeStage(canvasEl, assets) {
       R.sp.material.map = facing(air ? rabbitTex[2] : rabbitTex[0], -R.dir);
       R.sp.position.set(R.x + R.dir * (3 - n - u), R.h + CRITTER_UP + Math.sin(Math.PI * u) * 0.28, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = Math.min(1, k * 3);
     } else { // すわって、ときどき頭を下げて草を食べ、ときどき耳をぴくっとうごかす（体はほとんど動かない）
-      const eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.06;
-      R.sp.material.map = facing(rabbitTex[eat || twitch ? 1 : 0], R.face);
+      const eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.1;
+      R.sp.material.map = facing(rabbitTex[eat ? 1 : twitch ? 3 : 0], R.face);
       R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = 1;
     }
   }
