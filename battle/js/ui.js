@@ -1557,7 +1557,10 @@
     return h + '</div><div class="hint">味方の番に1回、どちらか：<b>控えとの交代</b>（いまの番の人を下げると、入った人がこの番に動く）／<b>前線同士の並べ替え</b>（前衛ほど狙われやすい）。ブレイク中の人は動かせない。</div>' +
       '<div class="row"><button class="btn" data-nav data-back data-act="toMenu">やめる</button></div>';
   }
+  /* フィールドの戦いに負けたとき（試したこと以外は失わない決まり）：経験値も拾い物も無いので、「敗北」の一言だけを静かに出し、少しして次の札（もう一度・準備する・いったん離れる。src/ui/defeat.js）へ進む。前は「EXP +0」の札と次の札が2枚続いた（2026-12-09） */
+  function softLoss() { return FIELD && !colo && SR.LOSE_RULE === 'rewind' && B && B.outcome && B.outcome !== 'win' && B.outcome !== 'calm'; }
   function resultHTML() {
+    if (softLoss()) return '<button class="losscurtain" data-nav data-act="field" aria-label="敗北。つぎへ"><span>敗北</span></button>';
     var win = B.outcome === 'win', s = B.stat;
     if (B.bestNew === undefined) {
       B.bestNew = false;
@@ -1897,7 +1900,7 @@
         res.learned.forEach(function (l) { logLine(l, 's'); });
         if (res.gold) logLine('お金+' + SR.moneyText(res.gold), 's');
       }
-      draw(); return;
+      draw(); if (softLoss()) { var lostB = B; setTimeout(function () { if (B === lostB && st.mode === 'result') try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, 2400); } return;
     }
     newTurn();
   }

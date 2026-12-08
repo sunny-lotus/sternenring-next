@@ -1529,6 +1529,7 @@ body.calm-motion .strune i,body.calm-motion .stmotes i,body.calm-motion .stfig::
 @keyframes rchip{0%{opacity:0;transform:translateY(60%) scale(.4)}100%{opacity:1;transform:none}}
 @keyframes rfade{from{opacity:0;transform:translateY(40%)}}
 .result.rz2 .rnote{font-size:calc(var(--u)*1.15);color:#c9cfee}
+.losscurtain{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,8,20,.55),rgba(4,3,10,.9));color:#d8d3e6;font:800 clamp(34px,9vh,72px)/1 "Shippori Mincho B1",serif;letter-spacing:.5em;text-indent:.5em;cursor:pointer;outline:none;box-shadow:none;animation:lossin 1.1s ease-out both}.losscurtain span{text-shadow:0 0 18px rgba(0,0,0,.9)}@keyframes lossin{from{opacity:0}}@media (prefers-reduced-motion:reduce){.losscurtain{animation:none}} /* 負けたとき（2026-12-09） */
 .result.rz2 .colohead{font-size:calc(var(--u)*1.5);margin:0}
 .result.rz2 .row{margin:0;gap:calc(var(--u)*1)}
 .result.rz2 .btn{font-size:calc(var(--u)*1.7);padding:calc(var(--u)*.6) calc(var(--u)*1.8)}
@@ -2133,7 +2134,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261209b"></script>
+<script src="js/ui.js?v=20261209c"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>

@@ -11,7 +11,7 @@ export function createDefeat({ onRetry, onPrepare, onLeave }) {
   let shownAt = 0, sel = 0;
   const BTN = [['retry', 'もう一度'], ['prepare', '準備する'], ['leave', 'いったん離れる']];
   function draw() {
-    box.innerHTML = `<div class="df-card"><h2>倒れてしまった</h2><p class="df-line">戦う前にもどった。使った持ち物は戻り、HP・MP も戦う前のまま。経験値はなし。見つけた弱点は覚えている。</p>` +
+    box.innerHTML = `<div class="df-card"><h2>倒れてしまった</h2><p class="df-line">戦う前にもどった。HP・MP も持ち物も元のまま。<br>見つけた弱点は覚えている。</p>` +
       `<div class="df-foot">${BTN.map(([k, t], i) => `<button type="button" data-df="${k}"${i === sel ? ' class="sel"' : ''}>${t}</button>`).join('')}</div></div>`;
   }
   function choose(/** @type {string} */ k) {
