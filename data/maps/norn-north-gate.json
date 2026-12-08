@@ -169,7 +169,15 @@
         },
         "house_d_workshop.webp": {
           "h": 0.308,
-          "x": 0.48
+          "x": 0.48,
+          "cut": {
+            "x0": 0.3,
+            "x1": 0.703,
+            "y0": 0.619,
+            "y1": 0.978,
+            "arch": 0.1,
+            "double": true
+          }
         },
         "house_e_archway.webp": {
           "h": 0.281,

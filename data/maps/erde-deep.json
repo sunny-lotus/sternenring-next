@@ -2324,7 +2324,15 @@
             "standH": 9,
             "zOffset": 0.08,
             "showH": 9,
-            "doorExit": "witch-door"
+            "doorExit": "witch-door",
+            "cut": {
+              "x0": 0.424,
+              "x1": 0.565,
+              "y0": 0.634,
+              "y1": 0.98,
+              "arch": 0,
+              "hinge": "left"
+            }
           },
           {
             "asset": "placeholder:pine",

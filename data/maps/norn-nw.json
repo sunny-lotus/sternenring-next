@@ -187,11 +187,27 @@
         },
         "house_c_stepgable.webp": {
           "h": 0.254,
-          "x": 0.5
+          "x": 0.5,
+          "cut": {
+            "x0": 0.393,
+            "x1": 0.612,
+            "y0": 0.75,
+            "y1": 0.976,
+            "arch": 0.046,
+            "double": true
+          }
         },
         "house_d_workshop.webp": {
           "h": 0.308,
-          "x": 0.48
+          "x": 0.48,
+          "cut": {
+            "x0": 0.3,
+            "x1": 0.703,
+            "y0": 0.619,
+            "y1": 0.978,
+            "arch": 0.1,
+            "double": true
+          }
         },
         "house_e_archway.webp": {
           "h": 0.281,
@@ -255,7 +271,15 @@
         },
         "shop_repair.webp": {
           "h": 0.32,
-          "x": 0.745
+          "x": 0.745,
+          "cut": {
+            "x0": 0.689,
+            "x1": 0.844,
+            "y0": 0.657,
+            "y1": 0.96,
+            "arch": 0,
+            "hinge": "right"
+          }
         },
         "shop_cloth.webp": {
           "h": 0.36,

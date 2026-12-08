@@ -2629,7 +2629,7 @@ export function createThreeStage(canvasEl, assets) {
       const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name, b, it);
       const artC = rc || townC ? null : (ART[name] || ((w, h) => genericArt(w, h, boards.length + 5)))(b.w, b.h, it.x * 131 + it.y * 37 + 1); // 3つめ＝板ごとの seed（位置から決まるので、開き直しても同じ家）。町の絵があれば描かない
       let art = rc ? texOf(rc, true) : townC ? null : PIXROOM && interior ? pixTex(artC, b.w, b.h) : texOf(artC);
-      const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file], TOWN_CFG?.doors?.[townC.file]?.cut) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
+      const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file] || it.cut, TOWN_CFG?.doors?.[townC.file]?.cut || it.cut /* 森の奥の家のように、高さで置いた家は地図の it.cut（2026-12-08 サニー「全ての建物の扉を開くように」） */) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
       const cache = townC ? (hit || (BOARD_CACHE.set(bk, { townC, doorCut, glow: undefined }), BOARD_CACHE.get(bk))) : null;
       if (doorCut && !townC) art.needsUpdate = true;
       if (townC) { if (townC.w && townC.w !== b.w) { b.x += (b.w - townC.w) / 2; b.w = townC.w; } b.h = townC.h; art = PIXROOM ? pixTex(townC.c, b.w, b.h) : townC.tex ?? texOf(townC.c); }
