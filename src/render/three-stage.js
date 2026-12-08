@@ -2154,10 +2154,19 @@ export function createThreeStage(canvasEl, assets) {
       const fireAt = cp && !it.hangY && !(DAY && name === 'furn-chamberstick') ? FURN_FIRES[name] : null;
       if (fireAt) { // 鍛冶屋の炉・魔女の家の大釜・机のろうそく（2026-12-07 自動改善）：描いてある火のところに、ゆらぐ火あかりを重ねる。炉と大釜は火の粉、大釜は湯気も
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, mkS = (/** @type {number} */ c) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.renderOrder = 1; /* 火は絵のまん中より低く、見下ろすカメラからは奥に並べられる。絵の後に描かないと塗りつぶされる */ g.add(e); return e; };
+        let uF = null;
+        if (name === 'furn-chamberstick') { // 手燭の火（2026-12-08 自動改善）：ふだんは小さくゆらぐ。だれかがそばを通ると、歩いた風で向こうへなびいて小さくなり、火あかりも弱まって、すぐもどる。絵の上から 0.27 までが火。ろうと皿は動かさない
+          uF = { value: 0 }; const mat = cp.material, pw = cp.geometry.parameters.width, u = uF; cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, sh, 8, 44);
+          mat.onBeforeCompile = (/** @type {any} */ s) => { s.uniforms.uSwayT = SWAY_T; s.uniforms.uF = u;
+            s.vertexShader = 'uniform float uSwayT;\nuniform float uF;\n' + s.vertexShader.replace('#include <begin_vertex>',
+              `#include <begin_vertex>\n  { float k = clamp((0.27 - 0.5 + position.y / ${sh.toFixed(4)}) / 0.27, 0.0, 1.0);\n    transformed.x += k * (uF * 0.085 * sqrt(k) + 0.007 * sin(uSwayT * 5.1) + 0.005 * sin(uSwayT * 8.7)); transformed.y -= k * ${(sh * 0.27).toFixed(4)} * (0.4 * abs(uF) + 0.05 * sin(uSwayT * 6.3)); }`); };
+          mat.customProgramCacheKey = () => `-flame-${sh.toFixed(2)}`;
+          clothes.push({ uA: uF, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, r: 2.2, flame: 1 });
+        }
         fireAt.fires.forEach(([fx, fy, fw, n, rise], i) => {
           const x0 = fx * sh, y0 = fy * sh + (it.liftY || 0), mw = fw * sh, glow = mkS(0xff7a2a); glow.position.set(x0, y0, z0); glow.scale.set(mw * 1.5, mw, 1);
           const sparks = Array.from({ length: n }, () => { const e = mkS(0xffb050); e.scale.set(0.06, 0.06, 1); return e; });
-          ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise });
+          ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise, uF });
         });
         if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh, fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
       }
@@ -3582,7 +3591,7 @@ export function createThreeStage(canvasEl, assets) {
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
-  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number}[]} */ let ovens = [];
+  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
   function updateApples(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // 落ちる→2回はねる→外へころがる→しばらくして消える
@@ -3604,7 +3613,7 @@ export function createThreeStage(canvasEl, assets) {
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); q.setIndex(ix); return q;
   })();
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
-  /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
+  /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number, tip?:boolean, flame?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
@@ -3674,9 +3683,10 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (clothes.length && clothes[0].root !== root) clothes = clothes.filter((q) => q.root === root);
     for (const c of clothes) { // 洋服かけ・壁に下がった物：人がそばへ来たときに一度ゆれ、3秒ほどで止まる
-      let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; break; } }
+      let near = false; for (const p of Object.values(place)) { if (p.walk && Math.hypot(p.x + 0.5 - c.cx, p.y + 0.5 - c.cy) < (c.r ?? 1.6)) { near = true; if (c.flame && !c.near && now - c.t0 > 2) c.flame = p.x + 0.5 < c.cx ? 1 : -1; break; } }
       if (near && !c.near && now - c.t0 > (c.tip ? 5 : 2)) c.t0 = now; c.near = near;
       if (c.tip) { const u = now - c.t0; c.uA.value = (c.amp ?? 0) * Math.exp(-0.5 * u) * (1 - Math.cos(2.4 * u)) * 0.95; continue; } // 天びん：もとの位置から片がわだけへ、なめらかに
+      if (c.flame) { const u = now - c.t0; c.uA.value = c.flame * Math.min(1, u / 0.25) * Math.exp(-1.3 * Math.max(0, u - 0.25)) * (0.85 + 0.15 * Math.cos(u * 9)); continue; } // 手燭の火：来た人と反対のほうへ
       c.uA.value = (c.idle ?? 0) + (c.amp ?? CLOTH_SWING) * Math.exp(-0.8 * (now - c.t0));
     }
     // 草花・しげみ：そばを人が通ると、その人と反対のほうへかたむき、はなれるとゆっくりもどる（2D-HD の草むらでよくある、さわれる草）
@@ -3719,7 +3729,7 @@ export function createThreeStage(canvasEl, assets) {
     if (ovens.length && ovens[0].root !== root) ovens = ovens.filter((q) => q.root === root);
     for (const o of ovens) { // 火あかりは2つの速さのゆらぎを重ねる（火らしい不規則さ）。火の粉は 2.4 秒で口の上からふわっと上がって消える
       const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
-      o.glow.visible = show; o.glow.material.opacity = 0.55 * fl;
+      o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
     }
