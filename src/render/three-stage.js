@@ -3331,42 +3331,60 @@ export function createThreeStage(canvasEl, assets) {
     return l;
   };
   let pigeons = null, pigeonsRoot = null;
-  const pigeonTex = texOf(canvas(32, 24, (g) => { // すわった鳩（右向き）：灰色の体、少し濃い羽、首の緑の光、小さなくちばし
-    g.fillStyle = '#7e8088'; g.beginPath(); g.ellipse(14, 15, 10, 6.5, -0.15, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#c8c4c0'; g.beginPath(); g.ellipse(21, 16, 3.5, 4.5, 0, 0, Math.PI * 2); g.fill(); // 明るい胸
-    g.fillStyle = '#5e6068'; g.beginPath(); g.ellipse(12, 14, 7, 4, -0.2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#6c6e78'; g.beginPath(); g.arc(23, 9, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#6f9a86'; g.beginPath(); g.ellipse(21, 13, 3, 2, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(26.5, 8.5); g.lineTo(30, 10); g.lineTo(26.5, 11); g.fill();
-    g.fillStyle = '#20242a'; g.fillRect(23.5, 7.5, 1.5, 1.5);
-    g.fillStyle = '#c88a78'; g.fillRect(12, 20.5, 1.5, 3); g.fillRect(16, 20.5, 1.5, 3); // 足
-    g.fillStyle = '#46484f'; g.beginPath(); g.moveTo(4, 14); g.lineTo(0, 12); g.lineTo(1, 17); g.fill(); // しっぽ
+  const furPart = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry, rot], /** @type {string} */ top, /** @type {string} */ low, /** @type {string[]} */ cols, /** @type {number} */ n, lie = 2.9) => {
+    let sd = 31 + n; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const q = g.createLinearGradient(0, cy - ry, 0, cy + ry); q.addColorStop(0, top); q.addColorStop(1, low); g.fillStyle = q; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round'; g.lineWidth = 0.28; const c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < n; i++) { // 毛は頭からしっぽのほうへ流れる。下のほうは暗い色
+      const t = rnd() * Math.PI * 2, r = Math.sqrt(rnd()), u = Math.cos(t) * r * rx, v = Math.sin(t) * r * ry, x = cx + u * c - v * s, y = cy + u * s + v * c, d = lie + (rnd() - 0.5) * 0.7, l = 0.8 + rnd() * 0.9;
+      g.strokeStyle = cols[Math.min(cols.length - 1, Math.floor((v / ry * 0.35 + 0.5 + (rnd() - 0.5) * 0.6) * cols.length)) | 0] || cols[0]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d) * l, y + Math.sin(d) * l); g.stroke();
+    }
+    g.globalAlpha = 1;
+  };
+  // 鳩の絵（2026-12-08 描き直し）：頭・首・胸・羽・尾に分け、羽根をかさねて描く。灰色の羽に黒い帯2本、首は緑と紫に光る。右向き
+  const PG = ['#8e909a', '#787a86', '#62646e', '#4c4e58'];
+  const pigeonTail = (/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, l = 8) => { g.save(); g.translate(x, y); g.rotate(a); const q = g.createLinearGradient(0, 0, -l, 0); q.addColorStop(0, '#80828e'); q.addColorStop(0.65, '#70727e'); q.addColorStop(0.8, '#34363e'); q.addColorStop(1, '#4a4c56'); g.fillStyle = q; g.beginPath(); g.moveTo(1, -1.7); g.lineTo(-l + 0.4, -1.5); g.quadraticCurveTo(-l - 0.5, 0, -l + 0.6, 1.5); g.lineTo(1, 2.2); g.fill(); g.strokeStyle = 'rgba(40,42,50,.5)'; g.lineWidth = 0.25; for (const v of [-0.5, 0.5]) { g.beginPath(); g.moveTo(0, v); g.lineTo(-l + 0.2, v); g.stroke(); } g.restore(); };
+  const pigeonWing = (/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, k = 1) => { // たたんだ羽：肩が丸く、先は尾のほうへとがる
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); const q = g.createLinearGradient(0, -4, 0, 4); q.addColorStop(0, '#888a94'); q.addColorStop(1, '#565862'); g.fillStyle = q;
+    g.beginPath(); g.moveTo(6, -0.5); g.bezierCurveTo(5.5, -4.4, -1, -4.2, -11, 0.6); g.bezierCurveTo(-4, 3.6, 5.5, 4.8, 6, -0.5); g.fill(); g.save(); g.clip();
+    g.lineWidth = 0.28; for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) { g.strokeStyle = (c + r) % 2 ? 'rgba(58,60,70,.7)' : 'rgba(176,178,186,.5)'; g.beginPath(); g.arc(4.6 - c * 1.6, -3 + r * 1.3 + (c % 2) * 0.6, 0.95, Math.PI * 0.55, Math.PI * 1.45); g.stroke(); } // うろこのようにかさなる羽根
+    g.strokeStyle = '#24262e'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1.2, -4); g.quadraticCurveTo(-2.4, 0, -0.6, 4.4); g.moveTo(-4.2, -4); g.quadraticCurveTo(-5.2, 0, -3.8, 4.4); g.stroke(); // 黒い帯2本
+    g.fillStyle = '#2c2e36'; g.beginPath(); g.moveTo(-7, -2); g.lineTo(-12, 0.6); g.lineTo(-7, 3); g.fill(); g.restore(); g.restore();
+  };
+  const pigeonNeck = (/** @type {any} */ g, /** @type {number[]} */ o) => { furPart(g, o, '#4c7466', '#645270', ['#6ca088', '#4a7c68', '#6e547c', '#846c90'], 70, 1.9); };
+  const pigeonHead = (/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, nap = false) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#4e4648'; g.beginPath(); g.moveTo(2.3, -0.5); g.quadraticCurveTo(4.6, -0.3, 5.4, 1.1); g.quadraticCurveTo(3.8, 1.3, 2.2, 1); g.fill(); // くちばし
+    furPart(g, [0, 0, 2.9, 2.6, 0.1], '#62646e', '#464852', ['#747680', '#5a5c66', '#44464e'], 50, 3); g.fillStyle = '#e4dcd4'; g.beginPath(); g.ellipse(2.8, -0.4, 0.75, 0.5, 0.4, 0, Math.PI * 2); g.fill(); // 鼻の白いこぶ
+    if (nap) { g.strokeStyle = '#22242a'; g.lineWidth = 0.5; g.beginPath(); g.arc(1, -0.7, 0.8, 0.2, Math.PI - 0.2); g.stroke(); }
+    else { g.fillStyle = '#d08648'; g.beginPath(); g.arc(1, -0.5, 0.8, 0, Math.PI * 2); g.fill(); g.fillStyle = '#16181c'; g.beginPath(); g.arc(1.05, -0.5, 0.48, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  };
+  const pigeonStand = (/** @type {boolean} */ peck) => texOf(canvas(160, 120, (g) => { g.scale(5, 5); // 立つ・地面をつつく（体はそのまま、首だけ下げる）
+    g.strokeStyle = '#b86e62'; g.lineWidth = 0.6; g.lineCap = 'round'; for (const [x, y] of [[17.6, 22.6], [14, 23.2]]) { g.beginPath(); g.moveTo(x, 18.5); g.lineTo(x + 0.2, y); g.lineTo(x + 1.6, y + 0.3); g.moveTo(x + 0.2, y); g.lineTo(x - 0.7, y + 0.2); g.stroke(); }
+    pigeonTail(g, 7.5, peck ? 14.6 : 17, peck ? 0.1 : -0.3, 6.5);
+    furPart(g, [15, 15.4, 8.8, 5.2, peck ? 0.05 : -0.28], PG[0], PG[3], PG, 130);
+    if (peck) { pigeonNeck(g, [23.6, 17, 2.6, 3.4, -0.7]); furPart(g, [20.6, 16.4, 4, 4, 0], '#a08c98', '#b8b2b0', ['#b09ea8', '#c4bebc', '#a09a9c'], 70); pigeonHead(g, 25.4, 19.6, 0.75); }
+    else { pigeonNeck(g, [22, 10.4, 2.7, 4.6, 0.25]); furPart(g, [20.6, 14.6, 4, 4.6, 0.2], '#a08c98', '#b8b2b0', ['#b09ea8', '#c4bebc', '#a09a9c'], 80, 1.9); pigeonHead(g, 23.6, 6.2, 0); }
+    pigeonWing(g, 14.6, peck ? 14.4 : 14.6, peck ? 0.1 : -0.25, 0.95);
   }));
-  const pigeonNapTex = texOf(canvas(64, 52, (g) => { // 眠る鳩（右向き）：羽をふくらませて丸くなり、首をちぢめて、くちばしを胸の羽にうずめる
-    g.fillStyle = 'rgba(20,14,18,.7)'; g.beginPath(); g.ellipse(31, 47, 25, 4.5, 0, 0, Math.PI * 2); g.fill(); // 地面の影
-    g.fillStyle = '#46484f'; g.beginPath(); g.moveTo(14, 30); g.lineTo(1, 40); g.lineTo(5, 45); g.lineTo(20, 42); g.fill(); // しっぽ
-    g.fillStyle = '#7e8088'; g.beginPath(); g.ellipse(32, 31, 22, 16.5, 0, 0, Math.PI * 2); g.fill(); // 丸い体
-    g.fillStyle = '#c8c4c0'; g.beginPath(); g.ellipse(44, 34, 10, 12, 0, 0, Math.PI * 2); g.fill(); // ふくらんだ胸
-    g.fillStyle = '#5e6068'; g.beginPath(); g.ellipse(25, 31, 15, 9.5, 0.2, 0, Math.PI * 2); g.fill(); // たたんだ羽
-    g.strokeStyle = '#3a3c44'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(13, 33); g.quadraticCurveTo(24, 41, 36, 36); g.moveTo(17, 28); g.quadraticCurveTo(26, 35, 36, 31); g.stroke(); // 羽のすじ
-    g.fillStyle = '#6f9a86'; g.beginPath(); g.ellipse(43, 24, 9, 5, 0, 0, Math.PI * 2); g.fill(); // 首の緑
-    g.fillStyle = '#6c6e78'; g.beginPath(); g.arc(43, 17, 8.5, 0, Math.PI * 2); g.fill(); // ちぢめた頭
-    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(48, 20); g.lineTo(53, 26); g.lineTo(47, 24); g.fill(); // 下を向いたくちばし
-    g.strokeStyle = '#16181c'; g.lineWidth = 1.8; g.beginPath(); g.arc(46, 15, 2.6, 0.2, Math.PI - 0.2); g.stroke(); // とじた目
+  const pigeonTex = pigeonStand(false), pigeonPeckTex = pigeonStand(true);
+  const pigeonNapTex = texOf(canvas(160, 130, (g) => { g.scale(5, 5); // 眠る鳩：羽をふくらませて丸くなり、首をちぢめて、くちばしを胸の羽にうずめる
+    g.fillStyle = 'rgba(20,14,18,.7)'; g.beginPath(); g.ellipse(15.5, 23.5, 12.5, 2.2, 0, 0, Math.PI * 2); g.fill(); // 地面の影
+    pigeonTail(g, 7, 18, -0.35, 6.5); furPart(g, [16, 15.6, 10.6, 8, -0.08], PG[0], PG[3], PG, 190);
+    pigeonNeck(g, [21, 11.6, 4.8, 3.6, 0.3]); pigeonHead(g, 22, 8.8, 0.75, true); furPart(g, [21.6, 17, 5.2, 5.8, 0], '#b09ea6', '#c0bab8', ['#c0b0b4', '#d0cac6', '#b0aaaa'], 120, 1.9); pigeonWing(g, 14.6, 16.4, -0.12, 1.12);
   }));
-  const pigeonFlyTex = [0, 1, 2].map((f) => texOf(canvas(72, 64, (g) => { // 飛ぶ鳩（右向き）：0 羽を上げる　1 ひろげる　2 ふりおろす
-    const el = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, Math.PI * 2); g.fill(); };
-    const wing = (/** @type {string} */ c, /** @type {number} */ x) => { const ty = [4, 26, 60][f], tx = [x - 12, x - 26, x - 10][f]; g.fillStyle = c; g.beginPath(); g.moveTo(x + 8, 33); g.quadraticCurveTo(x + 8, (33 + ty) / 2, tx, ty); g.quadraticCurveTo(tx - 4, (36 + ty) / 2, x - 9, 37); g.fill(); };
-    wing('#55575f', 42); // むこうの羽
-    g.fillStyle = '#6a6c74'; g.beginPath(); g.moveTo(22, 33); g.lineTo(5, 35); g.lineTo(4, 42); g.lineTo(22, 41); g.fill(); // 尾
-    el('#7e8088', 34, 37, 17, 8, -0.1); el('#c8c4c0', 46, 38, 8, 6.5, -0.2); el('#6f9a86', 51, 32, 5.5, 4.5); el('#6c6e78', 56, 28, 6.5, 6); // 体・胸・首・頭
-    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(61, 27); g.lineTo(68, 30); g.lineTo(61, 31.5); g.fill(); el('#16181c', 58, 27, 1.3, 1.3);
-    wing('#84868e', 36); // 手前の羽
+  const pigeonFlyTex = [0, 1, 2].map((f) => texOf(canvas(144, 128, (g) => { g.scale(4, 4); // 飛ぶ鳩：0 羽を上げる　1 ひろげる　2 ふりおろす
+    const wing = (/** @type {number} */ x, /** @type {boolean} */ far) => { // ひろげた羽：つけ根は明るく、黒い帯があり、先は1枚ずつ分かれて暗い
+      const a = [-1.75, -2.75, 2.1][f] + (far ? [0.6, 0.75, -0.6][f] : 0), L = f === 1 ? 14 : 15, up = f === 2 ? -1 : 1; g.save(); g.translate(x, 17); g.rotate(a); const q = g.createLinearGradient(0, 0, L, 0); q.addColorStop(0, far ? '#80828c' : '#b0b2ba'); q.addColorStop(0.6, far ? '#70727c' : '#9698a2'); q.addColorStop(1, '#4a4c56'); g.fillStyle = q;
+      for (let i = 0; i < 6; i++) { g.save(); g.rotate(-up * i * 0.13); g.beginPath(); g.ellipse(L * 0.5 - i * 0.55, 0, L * 0.5 - i * 0.55, 1.5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(60,62,72,.45)'; g.lineWidth = 0.22; g.beginPath(); g.moveTo(2, up); g.lineTo(L - i * 1.1 - 1, up * 0.6); g.stroke(); g.restore(); }
+      g.beginPath(); g.ellipse(3.2, -up * 1.2, 4.4, 2.8, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    };
+    wing(20.5, true); pigeonTail(g, 10.5, 18.6, -0.08, 7.5); furPart(g, [17, 18.4, 8.6, 4, -0.1], PG[0], PG[3], PG, 110); pigeonNeck(g, [25, 16.2, 3.4, 2.5, -0.5]); furPart(g, [22.2, 18.2, 4, 3.2, -0.2], '#a08c98', '#b8b2b0', ['#b09ea8', '#c4bebc', '#a09a9c'], 60); pigeonHead(g, 27.6, 14.2, 0.1); wing(18.5, false);
   })));
   const featherTex = texOf(canvas(24, 40, (g) => { g.fillStyle = '#d8d4d0'; g.beginPath(); g.moveTo(12, 2); g.quadraticCurveTo(24, 16, 13, 34); g.quadraticCurveTo(0, 18, 12, 2); g.fill(); g.strokeStyle = '#8a8c94'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(12, 5); g.quadraticCurveTo(14, 22, 11, 39); g.stroke(); }));
   const PIGEON_LAND = 1.8; // 舞いおりる秒
   const FEATHER_N = 3, FEATHER_T = 4.5; // 飛びたったあとに落ちる羽根の数と、消えるまでの秒
-  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xd8c8bc, PIGEON_NIGHT = 0xc8b4a4, CRITTER_UP = 0.04; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。CRITTER_UP：小さな動物を地面からほんの少し上げる高さ（0.12 では宙にうき、0 に近いと地面の明かりが足にかぶる。見比べて決めた）
+  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xfffaf6, PIGEON_NIGHT = 0xc8b4a4, CRITTER_UP = 0.04; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。CRITTER_UP：小さな動物を地面からほんの少し上げる高さ（0.12 では宙にうき、0 に近いと地面の明かりが足にかぶる。見比べて決めた）
   function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (pigeonsRoot !== root) {
       pigeonsRoot = root; pigeons = null;
@@ -3387,10 +3405,10 @@ export function createThreeStage(canvasEl, assets) {
         if (cx >= 0) {
           const g = new THREE.Group(), list = [];
           for (let i = 0; i < PIGEON_N; i++) {
-            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pigeonTex, color: DAY ? PIGEON_DAY : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pigeonTex, color: new THREE.Color(DAY ? PIGEON_DAY : PIGEON_NIGHT).multiplyScalar(DAY ? 1.2 : 1), depthWrite: false, transparent: true, alphaTest: 0.1 }));
             sp.center.set(0.5, 0); g.add(sp);
-            const jx = rnd() - 0.5, jy = rnd() - 0.5; // 昼はちらばる。夜は横にならんで、肩をよせあう
-            const x = cx + 0.5 + (DAY ? jx * 2.4 : [-1, -0.64, -0.1, 0.24, 0.6, 1.15][i] + jx * 0.1), y = cy + 0.5 + (DAY ? jy * 2.4 : [0, 0.22, -0.12, 0.2, -0.1, 0.12][i] + jy * 0.1);
+            const jx = rnd() - 0.5, jy = rnd() - 0.5; // 昼は重ならないようにちらばる。夜は横にならんで、肩をよせあう
+            const x = cx + 0.5 + (DAY ? [-1.25, -0.75, -0.1, 0.3, 0.85, 1.3][i] + jx * 0.3 : [-1, -0.64, -0.1, 0.24, 0.6, 1.15][i] + jx * 0.1), y = cy + 0.5 + (DAY ? [0.3, -0.75, 0.7, -0.3, 0.45, -0.8][i] + jy * 0.3 : [0, 0.22, -0.12, 0.2, -0.1, 0.12][i] + jy * 0.1);
             list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0, t1: 0, ox: 0, oh: 0 });
           }
           const fe = Array.from({ length: FEATHER_N }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: featherTex, color: DAY ? PIGEON_DAY : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05 })); sp.scale.set(0.15, 0.25, 1); sp.visible = false; g.add(sp); return { sp, x: cx + 0.5 + (i - 1) * 0.7 + (rnd() - 0.5) * 0.4, y: cy + 0.7 + rnd() * 0.4, top: 0.9 + rnd() * 0.5, ph: rnd() * 6.28 }; });
@@ -3426,7 +3444,7 @@ export function createThreeStage(canvasEl, assets) {
       } else { // 地面：ときどき向きを変え、ちょこちょこつつく
         if (now > b.flip) { b.face = -b.face; b.flip = now + 1.5 + Math.random() * 4; }
         const peck = Math.max(0, Math.sin(now * 3.2 + b.ph)) ** 6;
-        b.sp.center.set(0.5, 0); b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + CRITTER_UP, b.y); b.sp.material.map = facing(pigeonTex, b.face); b.sp.scale.set(0.46, 0.35 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = 1;
+        b.sp.center.set(0.5, 0); b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + CRITTER_UP, b.y); b.sp.material.map = facing(peck > 0.25 ? pigeonPeckTex : pigeonTex, b.face); b.sp.scale.set(0.5, 0.375, 1); b.sp.material.rotation = -0.08 * peck * b.face; b.sp.material.opacity = 1;
       }
     }
   }
@@ -3539,16 +3557,6 @@ export function createThreeStage(canvasEl, assets) {
   // 主人公たちが近づくと、白いしっぽを見せて、ぴょん、ぴょん、ぴょんと3回はねて遠ざかり、消える。しばらくして人がはなれると、また出てくる（町の鳩・猫と同じ、さわれる生きもの）。絵はコードの仮の絵
   let rabbit = null, rabbitRoot = null; const RABBIT_SCARE = 2.2, RABBIT_BACK = 5, RABBIT_HOP = 0.34, RABBIT_NIGHT = 0xc4b4a4, RABBIT_W = 0.75;
   // 2026-12-08 描き直し：べた塗りの丸と四角の足をやめ、上が明るく下が暗い体に短い毛をかさねる（フクロウと同じ描き方）。大きさ・置き場は前と同じ40×32の枠で、細かさだけ4倍
-  const furPart = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry, rot], /** @type {string} */ top, /** @type {string} */ low, /** @type {string[]} */ cols, /** @type {number} */ n, lie = 2.9) => {
-    let sd = 31 + n; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const q = g.createLinearGradient(0, cy - ry, 0, cy + ry); q.addColorStop(0, top); q.addColorStop(1, low); g.fillStyle = q; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); g.fill();
-    g.lineCap = 'round'; g.lineWidth = 0.28; const c = Math.cos(rot), s = Math.sin(rot);
-    for (let i = 0; i < n; i++) { // 毛は頭からしっぽのほうへ流れる。下のほうは暗い色
-      const t = rnd() * Math.PI * 2, r = Math.sqrt(rnd()), u = Math.cos(t) * r * rx, v = Math.sin(t) * r * ry, x = cx + u * c - v * s, y = cy + u * s + v * c, d = lie + (rnd() - 0.5) * 0.7, l = 0.8 + rnd() * 0.9;
-      g.strokeStyle = cols[Math.min(cols.length - 1, Math.floor((v / ry * 0.35 + 0.5 + (rnd() - 0.5) * 0.6) * cols.length)) | 0] || cols[0]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d) * l, y + Math.sin(d) * l); g.stroke();
-    }
-    g.globalAlpha = 1;
-  };
   const rabbitTex = [0, 1, 2, 3].map((f) => texOf(canvas(160, 128, (g) => { // 右向き。0：すわる 1：耳をうしろへ・頭を下げる（草を食べる） 2：はねる（体がのびる） 3：すわったまま、手前の耳だけうしろへ向ける
     g.scale(4, 4); const hop = f === 2, eat = f === 1, hx = hop ? 31 : 28, hy = hop ? 13 : eat ? 20 : 15, FUR = ['#c0a686', '#a88e70', '#8c7258', '#6c5642'], T = '#a89070', L = '#6e5844';
     const ear = (/** @type {number} */ x, /** @type {number} */ a, /** @type {boolean} */ far) => { // 耳：根もとが細く、まん中がふくらみ、先はとがって黒っぽい
