@@ -139,8 +139,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     });
     return g.join('');
   }
+  const smallScreen = () => typeof innerHeight === 'number' && (innerHeight <= 480 || innerWidth < 760);
+  /** 札の言葉を、切れ目（、・が・を のあと）で2行に @param {string} t @returns {string[]} */
+  const twoLines = (t) => { const s = String(t); if (s.length < 5) return [s]; const c = s.indexOf('、') + 1 || s.search(/[がを]/) + 1 || Math.ceil(s.length / 2); return c < s.length ? [s.slice(0, c), s.slice(c)] : [s]; };
   /** 地図の板（下の台）：上に手に入った札、下に町の地図と4つの場所。解けたら逃げた道を描く @param {boolean} solved */
   function mapPanel(solved) {
+    const ph = smallScreen(); /* スマホ横では台が 340px ほどに縮み、札の字が 8px だった。札は2行にして字を約 10.5px に、場所の名前も大きく（2026-12-09 自動改善） */
     const S = cur.scene, M = cur.map, top = M.top || 425, ink = '#3a2c1e', got = mapCards(cur, F()), spots = /** @type {any[]} */ (M.spots), at = (/** @type {string} */ id) => spots.find((p) => p.id === id);
     const shown = !!F()['book.' + cur.id + '.shown'], hasItem = M.item && F()['book.' + cur.id + '.heard.' + M.item.from];
     const MB = M.board; /* 地図台の絵（美術室 v03。羊皮紙・枠・道・西門の印が描いてある）があれば、それを貼る。無い本はコードで描く */
@@ -153,8 +157,8 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     for (const p of spots) { const here = Object.keys(pl).find((k) => pl[k] === p.id), cd = here && M.cards.find((/** @type {any} */ x) => x.id === here);
       g.push(`<g class="${solved ? '' : 'hit'}${card && !solved ? ' bp-drop' : ''}" ${solved ? '' : `data-spot="${esc(p.id)}"`}><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${cd ? '#fffaf0' : MB ? 'transparent' : 'rgba(255,250,240,.55)'}" stroke="${MB && !cd ? (card && !solved ? '#e8a92a' : 'none') : p.gate ? '#5a4632' : '#8a6a44'}" stroke-width="${p.gate ? 6 : 3}" stroke-dasharray="${cd ? '' : '10 8'}"/>` +
         (p.gate && !MB ? `<path d="M${p.x + 14},${p.y + p.h - 8} L${p.x + 14},${p.y + 30} Q${p.x + 40},${p.y + 4} ${p.x + 66},${p.y + 30} L${p.x + 66},${p.y + p.h - 8}" fill="none" stroke="#5a4632" stroke-width="7"/>` : '') /* 門は、門の形の印と太い枠（門の前の通りと見分ける） */ +
-        `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 30}" font-size="26" font-weight="700" text-anchor="middle" fill="${ink}">${esc(p.label)}</text>` +
-        (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 38, p.w - 16, 0, 25)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 72}" font-size="22" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : '（あいている）'}</text>`) + '</g>'); }
+        `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + 30}" font-size="${ph ? 34 : 26}" font-weight="700" text-anchor="middle" fill="${ink}">${esc(p.label)}</text>` +
+        (cd ? `<g ${solved ? '' : `data-card="${esc(cd.id)}"`}>${cardSvg(cd, p.x + 8, p.y + 38, p.w - 16, 0, ph && String(cd.text).length <= 10 ? 33 : 25, ph && String(cd.text).length <= 10)}</g>` : `<text x="${p.x + p.w / 2 + (p.gate ? 30 : 0)}" y="${p.y + (ph ? 84 : 72)}" font-size="${ph ? 30 : 22}" text-anchor="middle" fill="#9a8468">${card && !solved ? 'ここに置く' : ph ? 'あいている' : '（あいている）'}</text>`) + '</g>'); }
     /* 逃げた道（自動で描く。線を引かせない）：札の順（南門前→広場→西門前→西門）に、枠と枠のあいだを赤い矢印で。枠の上には重ねない */
     if (solved) { const order = M.cards.map((/** @type {any} */ x) => at(x.at)), edge = (/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) => Math.min(Math.abs(dx) ? (p.w / 2 + 6) / Math.abs(dx) : 9, Math.abs(dy) ? (p.h / 2 + 6) / Math.abs(dy) : 9);
       g.push('<defs><marker id="bp-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b0392a"/></marker></defs>');
@@ -167,22 +171,22 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     /* 手元の札：包みの左までに札の数だけ並べ、どの札も2行に入る字の大きさに（2026-12-06：長い札「人質を連れた男が、西門を出たらしい」が3行になって包みと地図にかかっていた） */
     const right = (M.item?.rect?.[0] ?? S.w - 34) - 12, area = right - 34 - Math.max(0, hand.length - 1) * 10;
     /* 札ごとに幅を変える：短い札は1行、長い札は2行。みんな同じ字の大きさで、包みの左に入るいちばん大きな字にする */
-    let fs = 31, ws = /** @type {number[]} */ ([]);
-    for (; fs >= 18; fs--) { const u = fs + 1.5; ws = hand.map((/** @type {any} */ x) => { const n = String(x.text).length, one = n * u + 24; return Math.ceil(one <= 300 ? one : Math.ceil(n / 2) * u + 24); }); if (ws.reduce((a, b) => a + b, 0) <= area) break; }
+    let fs = ph ? 38 : 31, ws = /** @type {number[]} */ ([]);
+    for (; fs >= 18; fs--) { const u = fs + 1.5; ws = hand.map((/** @type {any} */ x) => { const n = String(x.text).length, one = n * u + 24; if (ph) return Math.ceil(Math.max(...twoLines(x.text).map((l) => l.length)) * u + 24); return Math.ceil(one <= 300 ? one : Math.ceil(n / 2) * u + 24); }); if (ws.reduce((a, b) => a + b, 0) <= area) break; }
     let hx = 34; const now = performance.now(); hand.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (!(x.id in gotAt)) gotAt[x.id] = now; const age = now - gotAt[x.id], fresh = age < 1800;
-      g.push(`<g class="hit${card === x.id ? ' sel' : ''}${fresh ? ' bp-fresh' : ''}"${fresh ? ` style="animation-delay:${-Math.round(age)}ms"` : ''} data-card="${esc(x.id)}">${cardSvg(x, hx, top + 14, ws[k], card === x.id ? 1 : 0, fs)}</g>`); hx += ws[k] + 10; });
+      g.push(`<g class="hit${card === x.id ? ' sel' : ''}${fresh ? ' bp-fresh' : ''}"${fresh ? ` style="animation-delay:${-Math.round(age)}ms"` : ''} data-card="${esc(x.id)}">${cardSvg(x, hx, top + (ph ? 8 : 14), ws[k], card === x.id ? 1 : 0, fs, ph)}</g>`); hx += ws[k] + 10; });
     if (!got.length) g.push(`<text x="60" y="${top + 74}" font-size="26" fill="#5a3a22">${esc(M.empty)}</text>`);
     if (hasItem) { const [ix, iy, iw] = M.item.rect; g.push(`<g class="bp-item ${shown || solved ? '' : 'hit'}${holding ? ' sel' : ''}" ${shown || solved ? '' : 'data-item="1"'}><rect x="${ix}" y="${iy}" width="${iw}" height="${iw + 34}" rx="10" fill="${holding ? '#fbe7b4' : '#fffaf0'}" stroke="${holding ? '#e8a92a' : '#7a5a36'}" stroke-width="${holding ? 7 : 2.5}"/><image href="${esc(M.item.img)}" x="${ix + 8}" y="${iy + 4}" width="${iw - 16}" height="${iw - 16}"/><text x="${ix + iw / 2}" y="${iy + iw + 22}" font-size="20" text-anchor="middle" fill="${ink}">${esc(shown ? M.item.known : M.item.label)}</text>${shown || solved ? '' : `<g class="bp-q bp-qi" aria-hidden="true"><circle cx="${ix + iw - 4}" cy="${iy + 4}" r="24" fill="#fffaf0" stroke="#a5462c" stroke-width="5"/><text x="${ix + iw - 4}" y="${iy + 19}" font-size="36" font-weight="700" text-anchor="middle" fill="#a5462c">？</text></g>`}</g>`); }
     return g.join('');
   }
-  /** 出来事の札（紙の札に字） @param {any} x @param {number} px @param {number} py @param {number} w @param {number} on */
-  function cardSvg(x, px, py, w, on, fs = 23) { const n = Math.max(5, Math.floor((w - 24) / (fs + 1.5))), t = String(x.text), ls = []; for (let i = 0; i < t.length; i += n) ls.push(t.slice(i, i + n));
-    return `<rect x="${px}" y="${py}" width="${w}" height="${Math.max(fs * 3, 22 + ls.length * (fs + 5))}" rx="8" fill="${on ? '#fbe7b4' : '#fffdf6'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 6 : 2}"/><text x="${px + 12}" y="${py + fs + 11}" font-size="${fs}" fill="#3a2c1e">${ls.map((l, i) => `<tspan x="${px + 12}" dy="${i ? fs + 5 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }
+  /** 出来事の札（紙の札に字） @param {any} x @param {number} px @param {number} py @param {number} w @param {number} on @param {number} fs @param {boolean} two 言葉の切れ目で2行に */
+  function cardSvg(x, px, py, w, on, fs = 23, two = false) { const n = Math.max(5, Math.floor((w - 24) / (fs + 1.5))), t = String(x.text), ls = two ? twoLines(t) : []; if (!two) for (let i = 0; i < t.length; i += n) ls.push(t.slice(i, i + n));
+    return `<rect x="${px}" y="${py}" width="${w}" height="${two ? 14 + ls.length * (fs + 5) : Math.max(fs * 3, 22 + ls.length * (fs + 5))}" rx="8" fill="${on ? '#fbe7b4' : '#fffdf6'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 6 : 2}"/><text x="${px + 12}" y="${py + fs + (two ? 4 : 11)}" font-size="${fs}" fill="#3a2c1e">${ls.map((l, i) => `<tspan x="${px + 12}" dy="${i ? fs + 5 : 0}">${esc(l)}</tspan>`).join('')}</text>`; }
   /** 本物の場面の絵（美術・演出室の絵と位置表）：絵をページに貼り、位置表の触れる範囲を重ねる。名札・番号は字で重ねる（絵には焼きこまない） */
   function artScene() {
     const S = cur.scene, s = bookState(cur, F()), heard = new Set(s.heard.map((w) => w.id));
     const names = /** @type {Record<string, string>} */ ({ keeper: cur.opening.who, ...Object.fromEntries(cur.witnesses.map((/** @type {any} */ w) => [w.id, w.tag || w.who])) }); /* 名札は短い呼び名があればそれ（となりと重ならないように） */
-    const tagK = (typeof innerHeight === 'number' && (innerHeight <= 480 || innerWidth < 760)) ? 1.45 : 1; /* スマホ横では絵が 340px ほどに縮み、名札の字が 8px になっていた。字を大きく（1.45 倍で約 11.5px）。2026-12-04 */
+    const tagK = smallScreen() ? 1.45 : 1; /* スマホ横では絵が 340px ほどに縮み、名札の字が 8px になっていた。字を大きく（1.45 倍で約 11.5px）。2026-12-04 */
     const tag = (/** @type {number} */ cx, /** @type {number} */ y, /** @type {string} */ t, maxW = 0) => { let fs = 28 * tagK, ls = [t]; const fit = (/** @type {string[]} */ a) => (maxW ? Math.min(fs, (maxW - 26) / Math.max(...a.map((l) => l.length)) / 1.07) : fs);
       if (fit(ls) < fs * 0.85 || /・(済|見つけた)$/.test(t)) ls = splitTag(t); /* 「済」の札は、幅に入っても下の行へ（2026-12-05 自動改善：幅しだいで「窓口の人・済」と「配達の子／済」が並んで、そろっていなかった） */ /* 置ける幅に入らない長い名札（持ち主の女の子など）は、字を小さくするより2行に折る（2026-12-04） */
       fs = Math.max(26, fit(ls)); const w = Math.max(...ls.map((l) => l.length)) * fs * 1.07 + 26, lh = Math.round(fs * 1.2), th = Math.round(fs * 0.3 + lh * ls.length), ty = y + 40 - th; /* 下のはしは前と同じ所 */
