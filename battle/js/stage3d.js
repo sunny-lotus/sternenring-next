@@ -168,6 +168,7 @@ function build() {
   if (!lite) { bokeh = new BokehPass(scene, camera, { focus: 13.4, aperture: .00035, maxblur: .0035 }); composer.addPass(bokeh); }   // ピントはキャラの立つ位置。ぼかしは奥の壁に少しだけ
   composer.addPass(new OutputPass());
   addEventListener('resize', resize); resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);   // iPhone は、向きを変えた時の resize の知らせが、画面の大きさが決まる前に来る
 }
 function resize() {
   if (!renderer) return;

@@ -164,7 +164,7 @@ window.SR = window.SR || {};
       if (!SR.stage3d || !SR.stage3d.snap) return;
       var snap = null; try { snap = SR.stage3d.snap(); } catch (e) {}
       var gl = document.querySelector('#battle canvas'); if (!snap || !gl) return;
-      var L = layer(), lr = L.getBoundingClientRect(), gr = gl.getBoundingClientRect(), W = lr.width, H = lr.height, dpr = Math.min(2, window.devicePixelRatio || 1);
+      var L = layer(), lr = L.getBoundingClientRect(), gr = gl.getBoundingClientRect(), W = lr.width, H = lr.height, touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches), dpr = touch ? 1 : Math.min(2, window.devicePixelRatio || 1), pcs = [];
       var D = Math.max(W, H), n = 11, ang = [], i, k;
       for (i = 0; i < n; i++) ang.push(Math.PI * 2 * i / n + rnd(-.18, .18));
       var radii = [0, D * rnd(.1, .14), D * rnd(.3, .38), D * 1.6], P = radii.map(function (r, kk) {
@@ -173,8 +173,13 @@ window.SR = window.SR || {};
       var wrap = add('fxsh', '', 950, 0, 0); wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
       for (k = 0; k < 3; k++) for (i = 0; i < n; i++) {
         var j = (i + 1) % n, poly = k === 0 ? [[cx, cy], P[1][i], P[1][j]] : [P[k][i], P[k + 1][i], P[k + 1][j], P[k][j]];
-        var c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.className = 'fxsh-pc';
-        var g = c.getContext('2d'); g.scale(dpr, dpr);
+        // 破片の絵は、その破片が画面に映る所だけの大きさ（2026-12-08 サニー「iPhoneでブレイクした時にクラッシュして初めからになる」：前は33枚とも画面まるごとの大きさで、iPhone で約170MB使い、ページごと落ちた）
+        var xs = poly.map(function (q) { return q[0]; }), ys = poly.map(function (q) { return q[1]; }), pad = 12;
+        var x0 = Math.max(0, Math.floor(Math.min.apply(0, xs) - pad)), y0 = Math.max(0, Math.floor(Math.min.apply(0, ys) - pad)), x1 = Math.min(W, Math.ceil(Math.max.apply(0, xs) + pad)), y1 = Math.min(H, Math.ceil(Math.max.apply(0, ys) + pad));
+        if (x1 - x0 < 2 || y1 - y0 < 2) continue;   // 画面の外の破片は作らない
+        var c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * dpr); c.height = Math.round((y1 - y0) * dpr); c.className = 'fxsh-pc'; pcs.push(c);
+        c.style.left = x0 + 'px'; c.style.top = y0 + 'px'; c.style.width = (x1 - x0) + 'px'; c.style.height = (y1 - y0) + 'px';
+        var g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(-x0, -y0);
         g.beginPath(); poly.forEach(function (q, m) { if (m) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.save(); g.clip();
         g.drawImage(snap, gr.left - lr.left, gr.top - lr.top, gr.width, gr.height);
         var sh = g.createLinearGradient(cx - D * .3, cy - D * .3, cx + D * .3, cy + D * .3);   // ガラスの照り
@@ -182,12 +187,13 @@ window.SR = window.SR || {};
         g.restore(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(235,248,255,.9)'; g.shadowColor = '#8fd8ff'; g.shadowBlur = 8; g.stroke();
         var mx = poly.reduce(function (s, q) { return s + q[0]; }, 0) / poly.length, my = poly.reduce(function (s, q) { return s + q[1]; }, 0) / poly.length;
         var out = 3 + k * 5, dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1;
-        c.style.transformOrigin = mx + 'px ' + my + 'px';
+        c.style.transformOrigin = (mx - x0) + 'px ' + (my - y0) + 'px';
         c.style.setProperty('--tx', (dx / dl * out).toFixed(1) + 'px'); c.style.setProperty('--ty', (dy / dl * out).toFixed(1) + 'px');
         c.style.setProperty('--rz', rnd(-3.5, 3.5).toFixed(2) + 'deg'); c.style.setProperty('--rx', rnd(-9, 9).toFixed(1) + 'deg'); c.style.setProperty('--ry', rnd(-9, 9).toFixed(1) + 'deg');
         c.style.setProperty('--fy', (40 + k * 40 + rnd(0, 40)).toFixed(0) + 'px'); c.style.setProperty('--dl', (k * .03 + rnd(0, .04)).toFixed(2) + 's');
         wrap.appendChild(c);
       }
+      snap.width = snap.height = 0; setTimeout(function () { pcs.forEach(function (c) { c.width = c.height = 0; }); }, 1000);   // iPhone は、使い終わった絵のメモリをすぐには返さない。大きさを0にして返す
     },
     // ブレイク（2026-11-22 サニー：もっとかっこよく）：まわりが沈み、衝撃の輪・ひび・ガラスの破片。BREAK の文字が中央から開く
     seizuOpen: function (el) { var p = at(el); seq('open', p.x, p.y, Math.max(240, Math.min(400, p.w * .45))); quake(2); },   // 星図が完成：ボスの守りに金の光が開く（美術室の連番。2026-12-05）

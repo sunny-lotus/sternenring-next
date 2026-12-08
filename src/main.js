@@ -73,6 +73,7 @@ async function boot() {
   if (picked.length) party.splice(0, party.length, ...picked);
   if (later.length) party.splice(0, party.length, ...party.filter((/** @type {any} */ p) => !later.includes(p.id))); /* 絵をまだ読んでいない人は、はじめの並びに入れない */
   // 冒険の記録（2026-11-22）：起動したときに読み、戦闘・メニュー（battle/）にはブラウザの保存の代わりにこれを渡す（window.SR_RECORD_STORE）。書きかえたら少しあとに保存
+  const BATTLE_BACK = 'sr-battle-return';
   const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
   if (migrateNornElze(record.flags)) saver.schedule(); /* 第1章の推理：前の版の途中の記録を今の版へ（聞き直し・確かめ直し。解けた記録はそのまま。一度だけ。2026-12-01 シナリオ室 revision7） */
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
@@ -185,6 +186,9 @@ async function boot() {
   { // 確かめ用：?warp=test-forest:58,4（,up）で、その場所から始める（開発のときだけ使う URL。カメラの ?cam=1 と同じあつかい）
     const w = (params.get('warp') || '').match(/^([\w-]+):(\d+),(\d+)(?:,(up|down|left|right))?$/);
     if (w) field.warp(w[1], Number(w[2]), Number(w[3]), w[4] || 'up');
+    /* 戦いの途中でページが落ちた・閉じた時は、戦いの前にいた所から（2026-12-08 サニー「iPhoneでクラッシュして初めからになる」）。戦いを開く時に書き、終わると消す */
+    const back = record.store[BATTLE_BACK];
+    if (back) { delete record.store[BATTLE_BACK]; saver.schedule(); if (!w) { try { const b = JSON.parse(back); field.warp(b.map, b.x, b.y, b.dir); } catch { /* 読めなければ、いつもの始まりから */ } } }
   }
   // 調べたときの言葉（仮の文。data/dialogue.json）
   const dialogue = await dialogueP;
@@ -222,6 +226,9 @@ async function boot() {
     mode = mode === 'paper' ? 'flat2d' : 'paper'; showMode();
   });
   window.addEventListener('resize', fit);
+  /* iPhone（2026-12-08 サニー「横に引き伸ばされてる感じになる フィールドのとき」）：向きを変えた時やアドレスの帯が出入りする時、resize の知らせが、画面の大きさが決まる前に来る（または来ない）。
+     古い大きさで描いた絵が、新しい大きさに引き伸ばされていた。絵の枠そのものの大きさを見張って、変わるたびに合わせる */
+  if (window.ResizeObserver) { let w0 = 0, h0 = 0; const ro = new ResizeObserver(() => { const c = mode === 'paper' ? paperCanvas : flatCanvas, w = c.clientWidth, h = c.clientHeight; if (w && h && (w !== w0 || h !== h0)) { w0 = w; h0 = h; fit(); } }); ro.observe(paperCanvas); ro.observe(flatCanvas); }
   showMode();
   // 内装の見え方の切りかえ（元絵のまま／ドット絵）。元絵の手ざわりがあるマップ（stage.textures）だけでボタンを出す。保存はしない
   const roomBtn = $('room-toggle');
@@ -803,7 +810,8 @@ async function boot() {
     const sndMap = audioMap || field.state.mapId; const b = decideBgm({ mapId: sndMap, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
-    const fv = field.view(); r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
+    const covered = !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
+    const fv = field.view(); if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
@@ -841,8 +849,8 @@ async function boot() {
     // 戦闘はすぐ終わらせる（前は戻る演出の0.7秒のあとに終えていたので、そのあいだに「まだ戦闘中」と見て、同じ戦闘をもう一度開いていた。
     // 2026-11-22 作者「シンボルエンカウントした後に、またバトルになるのはどうして？」）。演出のあいだは歩かない（battleClosing）
     const lost = outcome === 'lose' && field.state.battle ? { ...field.state.battle } : null; /* 負けた戦い（もう一度、のため。2026-12-01） */
-    const box = battleUi.box; battleUi = null; box.classList.add('closing'); field.endBattle(outcome); battleClosing = true;
-    setTimeout(() => { box.remove(); battleClosing = false; input.releaseAll?.(); input.clearQueue(); bgm.setHidden(false); window.focus(); if (lost) { lastLost = lost; defeatUi.open(); } }, 700);
+    const box = battleUi.box; battleUi = null; box.classList.add('closing'); field.endBattle(outcome); battleClosing = true; delete record.store[BATTLE_BACK]; saver.schedule();
+    setTimeout(() => { box.remove(); battleClosing = false; input.releaseAll?.(); input.clearQueue(); bgm.setHidden(false); window.focus(); setTimeout(makeSpare, 1200); if (lost) { lastLost = lost; defeatUi.open(); } }, 700);
   };
   // エンカウントの演出（2026-11-22 作者「エンカウントの演出もっとかっこよく」）：白い光と画面のゆれ → フィールドがぐっと寄って色があせる
   // → 金の魔法陣が回りながら広がる → 真ん中から金のひびが走る → 黒い破片が四方から飛びこんで画面をおおう → 戦闘へ（約1.4秒）
@@ -873,6 +881,8 @@ async function boot() {
     if (statusUi) { const sb = statusUi; statusUi = null; sb.remove(); } // 開発者の窓・メニューから戦闘を始めたら、窓は閉じる（開いたままだと、戦闘のあと歩けなかった。2026-11-23 作者「逃げたら歩けなくなった」）
     // エンカウントの演出（2026-11-22 作者「エンカウント時の演出も追加」）：白く光ったあと、金のふちの斬撃が3本走って暗転。そのあいだに戦闘を読み込む
     encounterFx();
+    { const a = field.state.actors[0]; record.store[BATTLE_BACK] = JSON.stringify({ map: field.state.mapId, x: a.x, y: a.y, dir: a.dir }); saver.now(); }
+    if (spareMenu && window.matchMedia?.('(pointer: coarse)').matches) { spareMenu.remove(); spareMenu = null; } /* スマホは、読んでおいたメニューを戦いの間だけ片づける（メモリを空ける。戦いのあと、また読んでおく。2026-12-08） */
     const bm = d.maps[field.state.mapId] || {}, tut = battleTut(/** @type {any} */ (b), record.flags, battlePlaceOf(bm) === 'forest'); if (tut) saver.schedule(); /* 戦いの案内は森ではじめての戦いで一度だけ（v07 CH1-04D） */
     const box = document.createElement('div'); box.id = 'battle-overlay';
     box.innerHTML = `<iframe title="戦闘" src="battle/index.html?field=1&enc=${encodeURIComponent(b.battle)}&${battleContext(!!(/** @type {any} */ (b).solo))}${muteQ}${tut ? '&tut=' + tut : ''}" allow="autoplay; fullscreen"></iframe><button type="button" id="battle-back">逃げる</button>`; /* tut：戦いの案内（2026-12-05 サニー「戦闘チュートリアル」。物語の戦いだけ。手記からの再戦では出さない） */
