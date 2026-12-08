@@ -675,14 +675,17 @@ function townBoardCanvas(name, b, it) {
   }
   // 見せる高さ（マス）が決まっている物は、絵の形のまま、足もとより大きく描く（木の枝や屋台の屋根は、足もと＝ぶつかる所より広がる）。
   // キャラの背は約2.5マス（2026-11-23 作者「植木などのサイズを確認してほしい」：街路樹が2.6マス＝キャラとほぼ同じ、小さな木は0.9マスだった）
+  // 荷車・木箱・かご・屋台などの小物は、元の絵の細かさを生かして描く（2026-12-08 自動改善：1マス48ドットだと、手前の荷車の布がカクカクに荒れて見えた）。数の多い木・しげみ・岩と、スマホは軽さを優先して今までどおり
+  const fine = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ artW) => (w * h > 14 || /^(pine|tree|bush|rock)/.test(name) || window.matchMedia?.('(pointer: coarse)').matches ? PX : Math.max(PX, Math.min(PX * 2.5, im.naturalWidth / artW)));
   const showH = it.showH ?? SHOW_H[name];
-  if (showH) { const h = showH, w = h / ar, pb = bottomPad(im); return { w, h, c: canvas(w * PX, h * PX, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
+  if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), px = fine(w, h, w); return { w, h, c: canvas(w * px, h * px, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
   if (/^(town-wall|third-wall)$/.test(name)) { // 壁（2026-11-26 美術・演出室の骨格の絵）：横につながる絵を、板の高さに合わせて横にくり返して張る（引き伸ばさない）
     return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); }) };
   }
   const hang = /^(sign-|awning-|herbs$|laundry|bunting|lantern-string|flag-string|lantern-iron|festival-banner|flower-garland|nw_herbs_rack|se_laundry|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/.test(name); // laundry：路地に渡した洗濯ひも（2026-11-25）。祭りの飾り（小旗・提灯・垂れ幕・花輪）も板の上のはしから吊るす
   const artH = hang ? b.h : Math.min(b.h, b.w * ar); // 絵が見えている高さ（マス）。板が高くても、絵は下に低く描かれることがある（花壇など）
-  return { h: b.h, artH, c: canvas(b.w * PX, b.h * PX, (g, W, H) => {
+  const px = fine(b.w, b.h, Math.min(b.w, b.h / ar));
+  return { h: b.h, artH, c: canvas(b.w * px, b.h * px, (g, W, H) => {
     let w = W, h = W * ar; if (h > H) { h = H; w = H / ar; }
     if (hang && /^awning-/.test(name)) { w = W; h = Math.min(H * 0.45, W * ar); } // 庇は横いっぱい
     const pb = hang ? 0 : bottomPad(im); g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), (W - w) / 2, hang ? 0 : H - h * (1 - pb), w, h * (1 - pb)); // 立てる物は、絵の下の透明な余白を詰めて足もとを地面に
