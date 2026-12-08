@@ -122,12 +122,17 @@ SR.sound = (function () {
 
   // ---- 効果音（合成） ----
   var ctx = null, master = null;
+  // iPhone（2026-12-08）：マナーモードでも鳴るよう、「再生」の音だと伝える（フィールドの src/main.js と同じ。音が全部「なし」なら伝えない）
+  function phoneAudio() { try { var a = navigator.audioSession, t = on.se || on.bgm ? 'playback' : 'auto'; if (a && a.type !== t) a.type = t; } catch (e) {} }
+  // iPhone は、指を離した時（touchend・click）でないと音を始められない。戦いが自動で始まって止まったままの音を、さわった時に動かす
+  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { if (ctx && ctx.state !== 'running') ac(); }, { capture: true, passive: true }); });
   function ac() {
     if (!ctx) {
       var A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
       ctx = new A(); master = ctx.createGain(); master.gain.value = 0.7 * volSe; master.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    phoneAudio();
+    if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }   // iPhone は、電話やホームに戻ったあと 'interrupted' になる
     return ctx;
   }
   function tone(freq, dur, type, vol, slideTo, delay) {
@@ -181,6 +186,8 @@ SR.sound = (function () {
     down: ['down.ogg', 0.8, 0.08], win: ['win.mp3', 0.6, 0], lose: ['lose.mp3', 0.6, 0],
     heal: ['heal.mp3', 0.9, 0.05], support: ['support.ogg', 0.55, 0], boost: ['boost.ogg', 0.55, 0.02]
   };
+  // ogg を読めない端末（古い iPhone）は、同じ音の wav を使う（2026-12-08）
+  try { if (!new Audio().canPlayType('audio/ogg; codecs="vorbis"')) Object.keys(FILES).forEach(function (k) { FILES[k][0] = FILES[k][0].replace('.ogg', '.wav'); }); } catch (e) {}
   var bufs = {}, pool = {}, broken = {}, fileGain = null, loading = false;
   Object.keys(FILES).forEach(function (k) {
     try {

@@ -262,7 +262,10 @@ async function boot() {
   const bgm = createBgm(ledger, { level: bgmStart, ambLevel: startLevel, after: afterFirstDraw });
   const bgmByMap = ledger.bgmByMap || {};
   const bgmByScene = /** @type {Record<string, string|null>} */ (/** @type {any} */ (ledger).bgmByScene || {}); let seriousOn = false; /* 場面の曲（推理・緊迫・ミニゲーム。2026-12-05 サニー）。緊迫の曲があれば、hush の行で曲を消す代わりにそれを流す */
-  for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => { sound.unlock(ev); bgm.unlock(ev); }, { capture: true, passive: true });
+  /* iPhone（2026-12-08 サニー「iPhoneだと音ならないらしい」）：Web Audio の音は、何も言わないとマナーモードで消える。音楽や動画と同じ「再生」の音だと伝える（iOS 16.4 から）。
+     音を全部「なし」にしているときは伝えない（ほかのアプリで流している音楽を止めないため） */
+  const syncPhoneAudio = () => { try { const a = /** @type {any} */ (navigator).audioSession, t = [sound.level, bgm.level, bgm.ambLevel].some((l) => l !== 'off') ? 'playback' : 'auto'; if (a && a.type !== t) a.type = t; } catch { /* 伝えられない端末は、そのまま */ } };
+  for (const ev of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(ev, () => { syncPhoneAudio(); sound.unlock(ev); bgm.unlock(ev); }, { capture: true, passive: true });
   const soundBtn = $('sound-toggle');
   const syncSoundUi = () => { const l = SOUND_LEVELS.find((x) => x.id === sound.level); soundBtn.textContent = `音：${l?.label}`; soundBtn.setAttribute('aria-label', `音の大きさ：${l?.label}（押すと変わる）`); };
   soundBtn.addEventListener('click', () => { sound.unlock('sound-button'); sound.setLevel(nextLevel(sound.level)); syncSoundUi(); });
@@ -283,7 +286,7 @@ async function boot() {
   } catch { /* まだ用意の途中 */ } }, 500);
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
-    if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); bgm.setAmbLevel(lv(s.amb)); syncSoundUi(); syncBgmUi(); } /* 環境音は曲と別の大きさ（2026-12-04 サニー） */
+    if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); bgm.setAmbLevel(lv(s.amb)); syncSoundUi(); syncBgmUi(); syncPhoneAudio(); } /* 環境音は曲と別の大きさ（2026-12-04 サニー） */
     if (!params.get('render') && renderers.paper) { const m = s.render === 'flat2d' ? 'flat2d' : 'paper'; if (m !== mode) { mode = m; showMode(); } }
     const r = renderers.paper; if (r?.setPixelRoom && r.pixelRoom() !== !!s.pixelRoom) { r.setPixelRoom(!!s.pixelRoom); shown = ''; }
     if (r?.setDeepStyle) r.setDeepStyle(s.deep);

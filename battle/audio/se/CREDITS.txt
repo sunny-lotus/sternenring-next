@@ -26,4 +26,4 @@
   ok.ogg（item_gem_01） back.ogg（lock_02） swap.ogg（blade_03） down.ogg（creature_die_01）
   support.ogg（spell_02） boost.ogg（spell_01）
 
-音そのものは加工していない（ファイル名だけ変更。再生時に音量と頭出し位置を調整）。
+音そのものは加工していない。同じ名前の .wav は、ogg を読めない古い iPhone のために形式だけ変えた写し（2026-12-08）（ファイル名だけ変更。再生時に音量と頭出し位置を調整）。
