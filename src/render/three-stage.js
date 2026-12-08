@@ -3685,7 +3685,7 @@ export function createThreeStage(canvasEl, assets) {
   const slitTex = texOf(canvas(16, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#a86a30'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(1, 1, 14, 62); }));
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[]}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], wx?:number}[]} */ let winGlows = [];
   /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
@@ -3845,9 +3845,10 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.material.opacity = Math.min(1, (q.op ?? (k < 1 ? CUP_STEAM_OP : 0.9)) * Math.min(1, u / 0.15) * (1 - u)); /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
     }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
-      const fl = q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph);
+      const wind = q.lamp && !q.asp; if (wind && q.wx === undefined) q.wx = q.sp.parent.localToWorld((q.p0 ?? q.sp.position).clone()).x; // 塔の窓（asp）は建物の中の明かりなので、風を受けない
+      const g = wind ? gustAt(q.wx) : 0, fl = (q.lamp ? 0.8 + 0.2 * Math.sin(now * 7.3 + q.ph) * Math.sin(now * 3.1 + q.ph * 2) : 0.9 + 0.1 * Math.sin(now * 1.7 + q.ph)) * gustFlame(g, now, q.ph);
       if (!q.p0) { q.sp.visible = show; const fd = q.fadeM ? fadeOf(q.fadeM, q.sp) ** 2 : 1; q.sp.material.opacity = (q.lamp ? 0.6 : 0.5) * fl * fd; // 地面の明かり
-        for (const m of q.moths ?? []) { const a = now * m.sp2 + m.ph; m.sp.visible = show; m.sp.position.set(m.at.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06, m.at.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, 0.05 + Math.sin(a) * m.r * 0.6); m.sp.scale.set(0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.22, 1); m.sp.material.opacity = 0.9 * fd; }
+        for (const m of q.moths ?? []) { const a = now * m.sp2 + m.ph; m.sp.visible = show; m.sp.position.set(m.at.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06 + 0.5 * g /* 蛾は風に流される */, m.at.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, 0.05 + Math.sin(a) * m.r * 0.6); m.sp.scale.set(0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.22, 1); m.sp.material.opacity = 0.9 * fd; }
         continue; }
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(q.pull ?? 0.6, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1); /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
@@ -3887,6 +3888,7 @@ export function createThreeStage(canvasEl, assets) {
   // 風にのる葉（2026-12-07 自動改善）：風のひと吹きといっしょに、葉が数枚、くるくる回りながら東へ飛んでいく（風そのものを目に見せる）。主人公のいる列のまわりだけ
   const GUST_LEAVES = 7;
   const gustAt = (/** @type {number} */ wx) => { const q = (wx - GUST.value.x) / 3.5; return GUST.value.y * Math.exp(-q * q); }; // 世界の横の位置での、風のひと吹きの強さ（0〜1）
+  const gustFlame = (/** @type {number} */ g, /** @type {number} */ now, /** @type {number} */ ph) => 1 - g * (0.42 + 0.26 * Math.sin(now * 17 + ph) * Math.sin(now * 7.1 + ph * 2)); // 外の灯りの火（2026-12-08 自動改善）：風のひと吹きが通る間、火が小さくなって、ちらちらゆらぐ。過ぎると、もとにもどる
   const gustW = new THREE.Vector3();
   function updateGust(/** @type {number} */ now, show = true) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
     if (gustRoot !== root) {
@@ -4742,15 +4744,16 @@ export function createThreeStage(canvasEl, assets) {
           else if (lp.litAt === null) lp.litAt = now + lp.delay;
           const t = lp.litAt === null ? -1 : now - lp.litAt;
           const ig = t < 0 ? 0 : t < 0.07 ? 0.7 : t < 0.14 ? 0.15 : t < 0.5 ? 0.15 + 0.85 * ez((t - 0.14) / 0.36) : 1;
-          on *= ig;
+          const g = interior ? 0 : gustAt(lp.wx ??= l.hinge.getWorldPosition(gustW).x), gf = gustFlame(g, now, l.ph);
+          on *= ig * gf;
           const day = DAY && !interior ? 0.25 : 1;
           const fd = fadeOf(lp.fadeM, lp.glow) ** 2; // 街灯がどれだけ透けているか（光は目立つので、板より早く薄く）
-          lp.glow.material.opacity = 0.85 * ig * day * fd; // 透けた街灯は、灯りもいっしょに薄く（灯りだけ宙に浮いて見えた。2026-12-07）
+          lp.glow.material.opacity = 0.85 * ig * gf * day * fd; // 透けた街灯は、灯りもいっしょに薄く（灯りだけ宙に浮いて見えた。2026-12-07）
           if (!DAY) lp.fadeM.color.copy(lp.col).multiplyScalar(fd); // 街灯の頭は自分の灯りで白く飛ぶので、透けても光って残っていた。色もいっしょに落とす
-          const rs = 1.2 + 2.6 * ez(cl(t / 0.9)); lp.ring.scale.set(rs, rs, 1); lp.ring.material.opacity = 0.32 * ig * day;
+          const rs = 1.2 + 2.6 * ez(cl(t / 0.9)); lp.ring.scale.set(rs, rs, 1); lp.ring.material.opacity = 0.32 * ig * gf * day;
           for (const m of lp.moths) { // 蛾：灯りのまわりを、ゆれながら輪をかいて飛ぶ。羽ばたき（横の幅を速く変える）
             const a = now * m.sp2 + m.ph, gp = lp.glow.position;
-            m.sp.position.set(gp.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06, gp.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, gp.z + Math.sin(a) * m.r * 0.6);
+            m.sp.position.set(gp.x + Math.cos(a) * m.r + Math.sin(a * 3.3) * 0.06 + 0.5 * g, gp.y + Math.sin(a * 1.7) * 0.18 + Math.sin(a * 5.1) * 0.04, gp.z + Math.sin(a) * m.r * 0.6);
             m.sp.scale.x = 0.22 * (0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))); m.sp.material.opacity = 0.9 * cl((t - 0.6) / 0.8) * fd;
           }
         }
