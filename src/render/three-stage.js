@@ -4900,7 +4900,8 @@ export function createThreeStage(canvasEl, assets) {
         if (i > 0 && !st.snap) {
           const dc = Math.hypot(st.px - L0.x, st.py - L0.y), dT = Math.hypot(tx - L0.x, ty - L0.y);
           const ahead = (st.px - L0.x) * fv[0] + (st.py - L0.y) * fv[1] > 0.1; // 主人公の前（進む向きの側）にいる＝引き返してきた主人公がまだ通りすぎていない
-          if (!efk && sg < 0.3 && (dc < dT - 0.3 || (ahead && a.motion === 'walk'))) { tx = st.px; ty = st.py; }
+          const hides = L0.motion !== 'walk' && st.py > L0.y - 0.15 && Math.abs(st.px - L0.x) < 0.6 && Math.abs(tx - L0.x) > 0.6; // 止まっている主人公の真ん前に重なっていて、横によける所がある：待たずによける（2026-12-09 自動改善：町のページをめくって着いたあと、ナハトがヴォルトに隠れたままだった）
+          if (!efk && sg < 0.3 && !hides && (dc < dT - 0.3 || (ahead && a.motion === 'walk'))) { tx = st.px; ty = st.py; }
           const dd = Math.hypot(tx - st.px, ty - st.py), lim = gdt * Math.max(3, leadSpeed * 1.15) + 0.005;
           if (dd > lim) { tx = st.px + (tx - st.px) * lim / dd; ty = st.py + (ty - st.py) * lim / dd; moving = true; }
         }
