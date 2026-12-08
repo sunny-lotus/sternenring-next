@@ -2606,7 +2606,8 @@ export function createThreeStage(canvasEl, assets) {
       // 外：板はページの上に立ち、本がひらくときはページといっしょに動く（左右どちらのページか）
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
       // ブックヌックの奥の壁の絵は、箱の奥の壁と同じ位置だと重なってちらつく（2026-11-22 作者「この部分ちかちかする」）ので、少し手前に出す
-      const zb = interior && layer.band === 'backdrop' ? Math.max(b.z, 0) + 0.12 : b.z;
+      // 外の木・しげみ・岩・花は絵がとなりまではみ出す。同じ列だと奥行きがぴったり同じで、重なった葉に横じまが出ていたので、横の位置ごとに少しずつずらす（いちばん大きくて 0.015 マス。2026-12-08 自動改善）
+      const zb = interior ? (layer.band === 'backdrop' ? Math.max(b.z, 0) + 0.12 : b.z) : b.z + (/^placeholder:(pine|tree|bush|rock|wildflowers|garden_flower|garden_wildflowers)/.test(it.asset) ? (Math.abs(Math.floor(it.x)) % 7) * 0.0025 : 0);
       if (pages) hinge.position.set(cx - map.width / 2, 0.01, zb - map.height / 2); else hinge.position.set(cx, 0.01, zb);
       hinge.add(mesh); parent.add(hinge);
       let door = null;
