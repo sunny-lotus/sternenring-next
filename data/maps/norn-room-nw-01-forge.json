@@ -17,12 +17,12 @@
   },
   "collision": [
     "##########",
-    "#...###.##",
+    "###.###.##",
     "D........#",
     "#........#",
     "#...##..##",
-    "##.......#",
-    "#........#",
+    "##....#.##",
+    "###......#",
     "##########"
   ],
   "ground": {
@@ -303,6 +303,16 @@
           ],
           392,
           476
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
         ]
       },
       "shared_household_shelf": "district/shared_household_shelf.webp",
@@ -317,7 +327,8 @@
       "shared_logbasket": "district/shared_logbasket.webp",
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_barrels": "district/shared_barrels.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -393,6 +404,42 @@
             "w": 1,
             "h": 1,
             "standH": 0.72
+          },
+          {
+            "asset": "placeholder:furn-shared_workbench",
+            "x": 1,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 1.0,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 6,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.9,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
           }
         ]
       },

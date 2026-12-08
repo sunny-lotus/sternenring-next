@@ -20,7 +20,7 @@
     "####.###",
     "D..#...#",
     "#......#",
-    "#......#",
+    "##....##",
     "########"
   ],
   "ground": {
@@ -274,6 +274,26 @@
           ],
           388,
           512
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -288,7 +308,9 @@
       "closed_bookcase": "district/closed_bookcase.webp",
       "ledger_desk": "district/ledger_desk.webp",
       "shared_household_shelf": "district/shared_household_shelf.webp",
-      "stool": "district/stool.webp"
+      "stool": "district/stool.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -310,7 +332,17 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:rug",
+            "x": 2,
+            "y": 3,
+            "w": 4,
+            "h": 1,
+            "standH": 0.05,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          }
+        ]
       },
       {
         "band": "mid",
@@ -346,6 +378,36 @@
             "w": 1,
             "h": 1,
             "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-shared_chest",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "nudgeZ": 0.15,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.48,
+            "liftY": 0.47,
+            "nudgeZ": 0.18,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 1,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672,
+            "note": "2026-12-08 自動改善：使っている部屋らしく"
           }
         ]
       },
