@@ -450,7 +450,9 @@
         "kardia-gate": "kardia_gate.webp",
         "clock-tower": "clock_tower.webp",
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
-        "garden_lantern": "../../forest/garden_lantern.webp"
+        "garden_lantern": "../../forest/garden_lantern.webp",
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -1205,6 +1207,186 @@
             "showH": 0.5,
             "solid": false,
             "note": "王都の門の前の城壁ぞい（2026-12-08 自動改善 779-249）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 30,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 34,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 13,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 22,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 25,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 17,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 29,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 33,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 20,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 25,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 35,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 15,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 26,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 32,
+            "y": 17,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "王道の草地の草花（2026-12-08 自動改善）"
           }
         ]
       },
