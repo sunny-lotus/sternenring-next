@@ -3307,29 +3307,43 @@ export function createThreeStage(canvasEl, assets) {
   // 主人公たちが近づくと、いっせいに羽ばたいて空へ逃げ、しばらくして人がはなれると、また降りてくる（町の広場でよくある、さわれる生きもの）
   let pigeons = null, pigeonsRoot = null;
   const pigeonTex = texOf(canvas(32, 24, (g) => { // すわった鳩（右向き）：灰色の体、少し濃い羽、首の緑の光、小さなくちばし
-    g.fillStyle = '#9aa0a8'; g.beginPath(); g.ellipse(14, 15, 10, 6.5, -0.15, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#7c828c'; g.beginPath(); g.ellipse(12, 14, 7, 4, -0.2, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#a8aeb6'; g.beginPath(); g.arc(23, 9, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7e8088'; g.beginPath(); g.ellipse(14, 15, 10, 6.5, -0.15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c8c4c0'; g.beginPath(); g.ellipse(21, 16, 3.5, 4.5, 0, 0, Math.PI * 2); g.fill(); // 明るい胸
+    g.fillStyle = '#5e6068'; g.beginPath(); g.ellipse(12, 14, 7, 4, -0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#6c6e78'; g.beginPath(); g.arc(23, 9, 4, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#6f9a86'; g.beginPath(); g.ellipse(21, 13, 3, 2, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#d8a070'; g.beginPath(); g.moveTo(26.5, 8.5); g.lineTo(30, 10); g.lineTo(26.5, 11); g.fill();
+    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(26.5, 8.5); g.lineTo(30, 10); g.lineTo(26.5, 11); g.fill();
     g.fillStyle = '#20242a'; g.fillRect(23.5, 7.5, 1.5, 1.5);
     g.fillStyle = '#c88a78'; g.fillRect(12, 20.5, 1.5, 3); g.fillRect(16, 20.5, 1.5, 3); // 足
-    g.fillStyle = '#6a7078'; g.beginPath(); g.moveTo(4, 14); g.lineTo(0, 12); g.lineTo(1, 17); g.fill(); // しっぽ
+    g.fillStyle = '#46484f'; g.beginPath(); g.moveTo(4, 14); g.lineTo(0, 12); g.lineTo(1, 17); g.fill(); // しっぽ
   }));
-  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_BACK = 5, PIGEON_NIGHT = 0x6a7088; // 夜の鳩の色（明かりを受けないスプライトなので、夜の町になじむよう暗く青く）
+  const pigeonNapTex = texOf(canvas(64, 52, (g) => { // 眠る鳩（右向き）：羽をふくらませて丸くなり、首をちぢめて、くちばしを胸の羽にうずめる
+    g.fillStyle = 'rgba(20,14,18,.7)'; g.beginPath(); g.ellipse(31, 47, 25, 4.5, 0, 0, Math.PI * 2); g.fill(); // 地面の影
+    g.fillStyle = '#46484f'; g.beginPath(); g.moveTo(14, 30); g.lineTo(1, 40); g.lineTo(5, 45); g.lineTo(20, 42); g.fill(); // しっぽ
+    g.fillStyle = '#7e8088'; g.beginPath(); g.ellipse(32, 31, 22, 16.5, 0, 0, Math.PI * 2); g.fill(); // 丸い体
+    g.fillStyle = '#c8c4c0'; g.beginPath(); g.ellipse(44, 34, 10, 12, 0, 0, Math.PI * 2); g.fill(); // ふくらんだ胸
+    g.fillStyle = '#5e6068'; g.beginPath(); g.ellipse(25, 31, 15, 9.5, 0.2, 0, Math.PI * 2); g.fill(); // たたんだ羽
+    g.strokeStyle = '#3a3c44'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(13, 33); g.quadraticCurveTo(24, 41, 36, 36); g.moveTo(17, 28); g.quadraticCurveTo(26, 35, 36, 31); g.stroke(); // 羽のすじ
+    g.fillStyle = '#6f9a86'; g.beginPath(); g.ellipse(43, 24, 9, 5, 0, 0, Math.PI * 2); g.fill(); // 首の緑
+    g.fillStyle = '#6c6e78'; g.beginPath(); g.arc(43, 17, 8.5, 0, Math.PI * 2); g.fill(); // ちぢめた頭
+    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(48, 20); g.lineTo(53, 26); g.lineTo(47, 24); g.fill(); // 下を向いたくちばし
+    g.strokeStyle = '#16181c'; g.lineWidth = 1.8; g.beginPath(); g.arc(46, 15, 2.6, 0.2, Math.PI - 0.2); g.stroke(); // とじた目
+  }));
+  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xd8c8bc, PIGEON_NIGHT = 0xc8b4a4, PAGE_UP = 0.12; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。PAGE_UP：町の地面（本の紙）の表の高さ。これより低く置くと、足が紙にうまる
   function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (pigeonsRoot !== root) {
       pigeonsRoot = root; pigeons = null;
-      if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && map.collision) { // 昼も夜も（いまの遊びは夜だけなので。夜は暗い色で、あまりつつかない）
+      if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && map.collision) { // 昼も夜も（いまの遊びは夜だけなので）。夜は身をよせあって眠る。人が近づくと顔を上げ、もっと近づくと飛びたつ
         let sd = [...map.id].reduce((a, c) => (a * 53 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const open = (/** @type {number} */ x, /** @type {number} */ y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = map.collision[y + j]?.[x + i]; if (c === undefined || map.legend?.[c] !== 'floor') return false; } return true; };
         let cx = -1, cy = -1; for (let n = 0; n < 200 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (open(x, y)) { cx = x; cy = y; } }
         if (cx >= 0) {
           const g = new THREE.Group(), list = [];
           for (let i = 0; i < PIGEON_N; i++) {
-            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pigeonTex, color: DAY ? 0xffffff : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pigeonTex, color: DAY ? PIGEON_DAY : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
             sp.center.set(0.5, 0); g.add(sp);
-            const x = cx + 0.5 + (rnd() - 0.5) * 2.4, y = cy + 0.5 + (rnd() - 0.5) * 2.4;
+            const jx = rnd() - 0.5, jy = rnd() - 0.5; // 昼はちらばる。夜は横にならんで、肩をよせあう
+            const x = cx + 0.5 + (DAY ? jx * 2.4 : [-1, -0.64, -0.1, 0.24, 0.6, 1.15][i] + jx * 0.1), y = cy + 0.5 + (DAY ? jy * 2.4 : [0, 0.22, -0.12, 0.2, -0.1, 0.12][i] + jy * 0.1);
             list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0 });
           }
           root.add(g); pigeons = { g, list, cx: cx + 0.5, cy: cy + 0.5, t0: -99, away: false };
@@ -3343,15 +3357,20 @@ export function createThreeStage(canvasEl, assets) {
       P.away = true; P.t0 = now; let ax = 0, ay = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) { ax += P.cx - (q.x + 0.5); ay += P.cy - (q.y + 0.5); } }
       const al = Math.hypot(ax, ay) || 1; for (const b of P.list) { const a = Math.atan2(ay / al, ax / al) + (Math.random() - 0.5) * 1.2; b.vx = Math.cos(a) * (2.2 + Math.random()); b.vy = Math.sin(a) * (2.2 + Math.random()); b.sp.material.map = birdTex; b.sp.material.color.setHex(DAY ? 0x6a6e76 : 0x3c4050); b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
     }
-    if (P.away && now - P.t0 > 12 && near > PIGEON_BACK) { P.away = false; P.t0 = now; for (const b of P.list) { b.sp.material.map = pigeonTex; b.sp.material.color.setHex(DAY ? 0xffffff : PIGEON_NIGHT); b.sp.center.set(0.5, 0); } } // 人がはなれたら、もとの所へもどる
+    if (P.away && now - P.t0 > 12 && near > PIGEON_BACK) { P.away = false; P.t0 = now; for (const b of P.list) { b.sp.material.map = pigeonTex; b.sp.material.color.setHex(DAY ? PIGEON_DAY : PIGEON_NIGHT); b.sp.center.set(0.5, 0); } } // 人がはなれたら、もとの所へもどる
     for (const b of P.list) {
       if (P.away) { // 羽ばたいて、上へ・遠くへ。2.5 秒ほどで見えなくなる
         const t = Math.max(0, now - P.t0 - b.t1), f = Math.max(0, 1 - t / 2.5);
         b.sp.position.set(b.x + b.vx * t, b.h + 0.3 + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.scale.set(0.42 * (b.vx < 0 ? -1 : 1), 0.21 * (0.45 + 0.55 * Math.abs(Math.sin(now * 16 + b.ph))), 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
+      } else if (!DAY) { // 夜：丸くなって眠り、ゆっくり息をする。人が近づくと1羽ずつ顔を上げる。たまに1羽だけ目をさます
+        const up = near < PIGEON_WAKE - b.ph * 0.2 || Math.sin(now * 0.23 + b.ph) > 0.985, tex = up ? pigeonTex : pigeonNapTex;
+        if (b.sp.material.map !== tex) b.sp.material.map = tex;
+        const br = 0.5 + 0.5 * Math.sin(now * 1.7 + b.ph);
+        b.sp.position.set(b.x, b.h + PAGE_UP - 0.02, b.y); b.sp.scale.set((up ? 0.5 : 0.5 + 0.01 * br) * b.face, up ? 0.4 : 0.4 + 0.025 * br, 1); b.sp.material.rotation = 0; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
       } else { // 地面：ときどき向きを変え、ちょこちょこつつく。降りてきたばかりは、ふわっと出る
         if (now > b.flip) { b.face = -b.face; b.flip = now + 1.5 + Math.random() * 4; }
-        const peck = Math.max(0, Math.sin(now * (DAY ? 3.2 : 1.1) + b.ph)) ** 6;
-        b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + 0.02, b.y); b.sp.scale.set(0.36 * b.face, 0.27 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
+        const peck = Math.max(0, Math.sin(now * 3.2 + b.ph)) ** 6;
+        b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + PAGE_UP, b.y); b.sp.scale.set(0.46 * b.face, 0.35 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
       }
     }
   }
@@ -3435,14 +3454,14 @@ export function createThreeStage(canvasEl, assets) {
     if (C.away) { // 走って逃げる：はじめの 0.15 秒は身がまえて、あとは 4 マス/秒。1.4 秒で見えなくなる
       const t = now - C.t0, u = Math.max(0, t - 0.15), f = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
       C.body.visible = C.tail.visible = false; C.run.visible = f > 0; C.run.material.map = catRunTex[Math.floor(now * 12) & 1];
-      C.run.position.set(C.x + C.dir * u * 4, C.h + 0.02 + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.62 * C.dir, 0.37, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
+      C.run.position.set(C.x + C.dir * u * 4, C.h + PAGE_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.62 * C.dir, 0.37, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
     } else { // すわって、しっぽをゆっくりふる。ときどき大きくふる。もどってきたばかりは、ふわっと出る
       const a = Math.min(1, (now - C.t0) / 1.2), big = Math.max(0, Math.sin(now * 0.35 + C.ph)) ** 8;
       C.run.visible = false; C.body.visible = C.tail.visible = true;
-      C.body.position.set(C.x, C.h + 0.02, C.y); C.body.scale.set(W, H, 1); C.body.material.opacity = a;
-      C.tail.position.set(C.x + W * 0.22, C.h + 0.04, C.y - 0.01); C.tail.scale.set(0.2, 0.3, 1); C.tail.material.rotation = -0.5 + 0.25 * Math.sin(now * 1.3 + C.ph) + 0.5 * big * Math.sin(now * 6); C.tail.material.opacity = a;
+      C.body.position.set(C.x, C.h + PAGE_UP, C.y); C.body.scale.set(W, H, 1); C.body.material.opacity = a;
+      C.tail.position.set(C.x + W * 0.22, C.h + PAGE_UP + 0.02, C.y - 0.01); C.tail.scale.set(0.2, 0.3, 1); C.tail.material.rotation = -0.5 + 0.25 * Math.sin(now * 1.3 + C.ph) + 0.5 * big * Math.sin(now * 6); C.tail.material.opacity = a;
       const blink = (now * 0.23 + C.ph) % 1 < 0.03 ? 0 : 1; // 夜は目が小さく光る。ときどきまばたき
-      C.eyes.position.set(C.x, C.h + 0.02 + H * 0.62, C.y + 0.01); C.eyes.scale.set(0.19, 0.09, 1); C.eyes.material.opacity = DAY ? 0 : 0.9 * a * blink;
+      C.eyes.position.set(C.x, C.h + PAGE_UP + H * 0.62, C.y + 0.01); C.eyes.scale.set(0.19, 0.09, 1); C.eyes.material.opacity = DAY ? 0 : 0.9 * a * blink;
     }
   }
   // 草原のウサギ（2026-12-07 自動改善）：夜の草原の、しげみのそばに野ウサギが1匹すわっていて、ときどき耳をうごかし、草を食べるように頭を下げる。
