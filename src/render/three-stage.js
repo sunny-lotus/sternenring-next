@@ -4600,7 +4600,7 @@ export function createThreeStage(canvasEl, assets) {
       // （2026-11-24 作者「まだ瞬間移動するよ出入りで」：家の中は狭く、着いたときの立ち位置が入る前の並びとちがう所になって、そこへ飛んでいた）
       if (snapAll) {
         const D4 = ['up', 'right', 'down', 'left'], i0 = D4.indexOf(grp.ldir ?? ''), i1 = D4.indexOf(L0?.dir), turns = i0 >= 0 && i1 >= 0 ? (i1 - i0 + 4) % 4 : 0;
-        for (const k of Object.keys(grp.vis)) { const st = grp.vis[k]; Object.assign(st, { lat: 0, dx: 0, g: 0, sp: 0.7, ox: 0, oy: 0, pv: null, snap: true });
+        for (const k of Object.keys(grp.vis)) { const st = grp.vis[k]; Object.assign(st, { lat: 0, dx: 0, dy: 0, g: 0, sp: 0.7, ox: 0, oy: 0, pv: null, snap: true });
           if (st.rx !== undefined && L0 && k !== L0.id) { let rx = st.rx, ry = st.ry; for (let n = 0; n < turns; n++) [rx, ry] = [-ry, rx]; st.px = L0.x + rx; st.py = L0.y + ry; st.snap = false; } }
       }
       grp.ldir = L0?.dir;
@@ -4635,8 +4635,11 @@ export function createThreeStage(canvasEl, assets) {
           if (st.ox === undefined || snapAll) { st.ox = ox; st.oy = oy; } else { st.ox = ease(st.ox, ox, 9); st.oy = ease(st.oy, oy, 9); }
           tx = s.x + st.ox; ty = s.y + st.oy;
           // 主人公の手前（カメラとのあいだ）には立たず、左右へよける（家の中のように近いカメラで主人公がかくれた）
-          let want = 0;
+          let want = 0, wantY = 0; const front = L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - L0.x) < 0.75;
           if (!efk && L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - L0.x) < 0.75) { const sgn = Math.abs(tx - L0.x) < 0.01 ? side : Math.sign(tx - L0.x); if (okAt(a.x, a.y, L0.x + sgn * 0.8, ty)) want = L0.x + sgn * 0.8 - tx; else if (okAt(a.x, a.y, L0.x - sgn * 0.8, ty)) want = L0.x - sgn * 0.8 - tx; }
+          // 家に入った所など、うしろがすぐ壁で左右へよけられないときは、主人公の横に並んで立つ（2026-12-08 自動改善：着いたあと、仲間が真うしろに立ったままで、主人公が見えなかった）
+          if (!want && front && L0.motion !== 'walk' && (!efk || efk === 'nook-in:arrive')) for (const s2 of [side, -side]) if (!okAt(L0.x, L0.y, L0.x + s2, ty) && okAt(L0.x, L0.y, L0.x + s2, L0.y)) { want = L0.x + s2 * 0.9 - tx; wantY = L0.y + 0.05 - ty; break; }
+          st.dy = ease(st.dy ?? 0, wantY, 6); ty += st.dy; if (Math.abs(st.dy - wantY) > 0.02) moving = true;
           st.dx = ease(st.dx, want, 6); tx += st.dx;
           // 止まると集まる：集まる所へ、度合い g（0→1）でなめらかに寄る
           const g = GATHER[(i - 1) % GATHER.length], gx = L0.x + rv[0] * g[0] + fv[0] * g[1], gy = L0.y + rv[1] * g[0] + fv[1] * g[1];
@@ -4716,7 +4719,7 @@ export function createThreeStage(canvasEl, assets) {
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
         am.hinge.position.set(snapDot(a.x + 0.5) - (sideDoor ? inward : 0), 0.02 + heightLerp(map, a.x, a.y) * HU, snapDot(a.y + 0.62) - (sideDoor ? 0 : inward) + outward + emDir.z * emerge); am.hinge.position.x += emDir.x * emerge; if (a0.bx || a0.by) { am.hinge.position.x += a0.bx || 0; am.hinge.position.z += a0.by || 0; } /* こつん（2026-12-07）：通れない所へ歩こうとしたとき、絵だけ少し出てもどる（カメラは動かさない） */
         if (a0 !== view.actors[0] && NOOKIN === 'blur' && (efk === 'nook-in:leave' || efk === 'nook-in:arrive')) { // 仲間は主人公の後ろから半歩よける（カメラが真後ろから主人公を見られるように）
-          const st = efk === 'nook-in:leave' ? ASIDE * ez(cl(ep / 0.3)) : ASIDE * (1 - ez(cl((ep - 0.25) / 0.45)));
+          const st = efk === 'nook-in:leave' ? ASIDE * ez(cl(ep / 0.3)) : Math.max(0, ASIDE * (1 - ez(cl((ep - 0.25) / 0.45))) - Math.max(0, L0.x - a.x)); // 着いたあと：もう横に並んでいる分は、足さない
           if (efk === 'nook-in:leave' && sideDoor) am.hinge.position.z -= st; else am.hinge.position.x -= st; // 奥へ進む向きの左へ（左の壁の扉では、奥＝左なので手前の反対へ）
         }
         { // 戸口に近づいたら、戸口の幅の中へ寄せる（2026-11-24 作者「建物の入り口じゃないとこ通ってるように見える」）
