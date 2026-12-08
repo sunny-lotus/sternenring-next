@@ -2954,6 +2954,10 @@ export function createThreeStage(canvasEl, assets) {
         }
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, name === 'stall' ? 7 : 18, 9, b.h * 0.45, 0.8); // 屋台は弱く：18だと台の品物が白くとぶ
+      if (it.art === 'stall_skewer.webp') [0.2, 0.34, 0.48].forEach((u, n) => { // 串焼きの網の湯気（2026-12-09 自動改善）：焼いている串から、うすく上がって日よけの前で消える
+        const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
+        for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
+      });
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
         if (!DAY) for (const [px, py, sz, lamp] of WITCH_LIGHTS) { // 夜は窓とランプにあたたかい明かり（2026-12-06 自動改善）：家の絵の窓・ランプの位置（絵の幅・高さの割合）に、やわらかい光をのせる
@@ -3956,7 +3960,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
-  /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
+  /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
@@ -4108,7 +4112,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
       const k = q.s ?? 1, u = (now / (3.5 * (k < 1 ? 0.8 : 1)) + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u * k;
       q.sp.position.set(q.p0.x + sw + 0.25 * u * k, q.p0.y + u * 0.9 * k, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
-      q.sp.material.opacity = Math.min(1, (q.op ?? (k < 1 ? CUP_STEAM_OP : 0.9)) * Math.min(1, u / 0.15) * (1 - u)) * (q.sp.parent?.userData.fadeA ?? 1) ** 2; /* 薄くした家具の湯気は、いっしょに薄く */ /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
+      q.sp.material.opacity = Math.min(1, (q.op ?? (k < 1 ? CUP_STEAM_OP : 0.9)) * Math.min(1, u / 0.15) * (1 - u)) * (q.sp.parent?.userData.fadeA ?? 1) ** 2 * (q.up ? standOf(q.up) * fadeOf(q.fadeM, q.sp) * airIn : 1); /* 薄くした家具・倒れた屋台の湯気は、いっしょに薄く */ /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
     }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const wind = q.lamp && !q.asp; if (wind && q.wx === undefined) q.wx = q.sp.parent.localToWorld((q.p0 ?? q.sp.position).clone()).x; // 塔の窓（asp）は建物の中の明かりなので、風を受けない
