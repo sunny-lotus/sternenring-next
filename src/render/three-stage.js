@@ -3361,7 +3361,7 @@ export function createThreeStage(canvasEl, assets) {
           map.collision.forEach((/** @type {string} */ row, /** @type {number} */ y) => [...row].forEach((c, x) => { if (map.legend?.[c] === 'door') keep.push({ x, y, r: 3 }); }));
           for (const w of map.walkers || []) for (let i = 1; i < (w.path || []).length; i++) { const [a, b] = [w.path[i - 1], w.path[i]].map((q) => Array.isArray(q) ? q : [q.x, q.y]), L = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2) || 1; for (let k = 0; k <= L; k++) keep.push({ x: a[0] + (b[0] - a[0]) * k / L, y: a[1] + (b[1] - a[1]) * k / L, r: 2 }); }
           quiet = (x, y) => keep.every((q) => Math.hypot(q.x - x, q.y - y) > q.r);
-          for (let y = 2; y < map.height - 2; y++) for (let x = 3; x < map.width - 3; x++) if ([-2, -1, 0, 1, 2].every((d) => fl(x + d, y) && fl(x + d, y + 1) && !fl(x + d, y - 1)) && quiet(x, y)) P.push([x, y]);
+          for (let y = 2; y < map.height - 2; y++) for (let x = 3; x < map.width - 3; x++) if ([-2, -1, 0, 1, 2].every((d) => [0, 1, 2, 3].every((e) => fl(x + d, y + e)) /* 屋台などの裏に隠れない */ && !fl(x + d, y - 1)) && quiet(x, y)) P.push([x, y]);
           if (P.length) [cx, cy] = P[Math.floor(rnd() * P.length)];
         }
         for (let n = 0; n < 200 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (open(x, y) && quiet(x, y)) { cx = x; cy = y; } }
@@ -3372,7 +3372,7 @@ export function createThreeStage(canvasEl, assets) {
             sp.center.set(0.5, 0); g.add(sp);
             const jx = rnd() - 0.5, jy = rnd() - 0.5; // 昼はちらばる。夜は横にならんで、肩をよせあう
             const x = cx + 0.5 + (DAY ? jx * 2.4 : [-1, -0.64, -0.1, 0.24, 0.6, 1.15][i] + jx * 0.1), y = cy + 0.5 + (DAY ? jy * 2.4 : [0, 0.22, -0.12, 0.2, -0.1, 0.12][i] + jy * 0.1);
-            list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0, t1: 0 });
+            list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0, t1: 0, ox: 0, oh: 0 });
           }
           const fe = Array.from({ length: FEATHER_N }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: featherTex, color: DAY ? PIGEON_DAY : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05 })); sp.scale.set(0.15, 0.25, 1); sp.visible = false; g.add(sp); return { sp, x: cx + 0.5 + (i - 1) * 0.7 + (rnd() - 0.5) * 0.4, y: cy + 0.7 + rnd() * 0.4, top: 0.9 + rnd() * 0.5, ph: rnd() * 6.28 }; });
           root.add(g); pigeons = { g, list, fe, cx: cx + 0.5, cy: cy + 0.5, t0: -99, away: false };
@@ -3383,8 +3383,8 @@ export function createThreeStage(canvasEl, assets) {
     const P = pigeons; P.g.visible = show;
     let near = 99; for (const q of Object.values(place)) near = Math.min(near, Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy));
     if (!P.away && near < PIGEON_SCARE) { // 飛びたつ：近づいた人と左右の反対へ、少しずつばらばらに
-      P.away = true; P.t0 = now; let ax = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) ax += P.cx - (q.x + 0.5); }
-      const side = ax < 0 ? -1 : 1; for (const b of P.list) { b.vx = side * (1.6 + Math.random() * 1.4); b.vy = 0.2 + Math.random() * 0.5; /* 奥へ逃げると家の絵のうしろに隠れるので、家の前を横へ飛ぶ */ b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
+      const P_back = now - P.t0; P.away = true; P.t0 = now; let ax = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) ax += P.cx - (q.x + 0.5); }
+      const side = ax < 0 ? -1 : 1; for (const b of P.list) { const air = P_back - b.t1 < PIGEON_LAND; b.ox = air ? b.sp.position.x - b.x : 0; b.oh = air ? b.sp.position.y - b.h - 0.3 : 0; /* 舞いおりる途中なら、いまいる空中から */ b.vx = side * (1.6 + Math.random() * 1.4); b.vy = 0.2 + Math.random() * 0.5; /* 奥へ逃げると家の絵のうしろに隠れるので、家の前を横へ飛ぶ */ b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
     }
     if (P.away && now - P.t0 > 12 && near > PIGEON_BACK) { P.away = false; P.t0 = now; P.list.forEach((b, i) => { b.t1 = i * 0.22 + Math.random() * 0.15; }); } // 人がはなれたら、1羽ずつ空からもどる
     P.fe.forEach((q, i) => { // 羽根：飛びたった所に、ゆらゆら落ちて、地面で少し休んで消える
@@ -3394,7 +3394,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const b of P.list) {
       if (P.away) { // 羽ばたいて、上へ・遠くへ。2.5 秒ほどで見えなくなる
         const t = Math.max(0, now - P.t0 - b.t1), f = Math.max(0, Math.min(1, (2.5 - t) / 0.7));
-        b.sp.position.set(b.x + b.vx * t, b.h + 0.3 + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.material.map = facing(pigeonFlyTex[[0, 1, 2, 1][Math.floor(now * 22 + b.ph * 3) & 3]], b.vx < 0 ? -1 : 1); b.sp.scale.set(0.76, 0.68, 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
+        b.sp.position.set(b.x + b.ox + b.vx * t, b.h + 0.3 + b.oh + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.material.map = facing(pigeonFlyTex[[0, 1, 2, 1][Math.floor(now * 22 + b.ph * 3) & 3]], b.vx < 0 ? -1 : 1); b.sp.scale.set(0.76, 0.68, 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
       } else if (now - P.t0 - b.t1 < PIGEON_LAND) { // もどる：逃げたほうの空から、羽ばたきながら弧をえがいて舞いおり、地面の近くでゆっくりになる
         const k = Math.max(0, (now - P.t0 - b.t1) / PIGEON_LAND), q = (1 - k) * (1 - k), dir = b.vx < 0 ? -1 : 1; b.face = -dir;
         b.sp.center.set(0.5, 0.35); b.sp.material.map = facing(pigeonFlyTex[[0, 1, 2, 1][Math.floor(now * (14 + 8 * k) + b.ph * 3) & 3]], -dir); b.sp.scale.set(0.76, 0.68, 1); b.sp.material.rotation = -dir * 0.35 * k * (1 - k) * 4 * 0.5;
@@ -3487,20 +3487,20 @@ export function createThreeStage(canvasEl, assets) {
           const body = mk(catTex), tail = mk(catTailTex), run = mk(catRunTex[0]); body.center.set(0.5, 0); tail.center.set(0.5, 0); run.center.set(0.5, 0); run.visible = false;
           const eyes = new THREE.Sprite(new THREE.SpriteMaterial({ map: catEyeTex, color: 0x8c9a30, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
           const g = new THREE.Group(); g.add(tail, body, run, eyes); root.add(g);
-          const x = cx + 0.5, y = cy + 0.25; cat = { g, body, tail, run, eyes, x, y, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: 1, ph: rnd() * 6.28 };
+          const x = cx + 0.5, y = cy + 0.25; cat = { g, body, tail, run, eyes, ox: 0, x, y, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: 1, ph: rnd() * 6.28 };
         }
       }
     }
     if (!cat) return;
     const C = cat; C.g.visible = show;
     let near = 99, qx = C.x; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - C.x, q.y + 0.5 - C.y); if (d < near) { near = d; qx = q.x + 0.5; } }
-    if (!C.away && near < CAT_SCARE) { C.away = true; C.t0 = now; C.dir = qx > C.x ? -1 : 1; }
+    if (!C.away && near < CAT_SCARE) { C.away = true; C.ox = now - C.t0 < CAT_BACK_T ? C.run.position.x - C.x : 0; /* もどる途中なら、いまいる所から */ C.t0 = now; C.dir = qx > C.x ? -1 : 1; }
     if (C.away && now - C.t0 > 15 && near > CAT_BACK) { C.away = false; C.t0 = now; }
     const W = 0.72, H = 0.72;
     if (C.away) { // 走って逃げる：はじめの 0.15 秒は身がまえて、あとは 4 マス/秒。1.4 秒で見えなくなる
       const t = now - C.t0, u = Math.max(0, t - 0.15), f = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
       C.body.visible = C.tail.visible = false; C.run.visible = f > 0; C.run.material.map = facing(catRunTex[Math.floor(now * 12) & 1], C.dir);
-      C.run.position.set(C.x + C.dir * u * 4, C.h + CRITTER_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
+      C.run.position.set(C.x + C.ox + C.dir * u * 4, C.h + CRITTER_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
     } else if (now - C.t0 < CAT_BACK_T) { // もどる：逃げたほうから、とことこ歩いてきて、もとの所にすわる
       const k = (now - C.t0) / CAT_BACK_T;
       C.body.visible = C.tail.visible = false; C.run.visible = true; C.run.material.map = facing(catRunTex[Math.floor(now * 5) & 1], -C.dir); C.eyes.material.opacity = 0;
@@ -3540,20 +3540,20 @@ export function createThreeStage(canvasEl, assets) {
         for (let n = 0; n < 600 && cx < 0; n++) { const x = 3 + Math.floor(rnd() * (map.width - 6)), y = 3 + Math.floor(rnd() * (map.height - 6)); if (fl(x, y) && fl(x, y + 1) && (!fl(x - 1, y) || !fl(x + 1, y) || !fl(x, y - 1)) && [-1, 0, 1].some((d) => fl(x + d * 2, y) && fl(x + d * 3, y))) { cx = x; cy = y; } }
         if (cx >= 0) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rabbitTex[0], color: RABBIT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); root.add(sp);
-          rabbit = { sp, x: cx + 0.5, y: cy + 1 /* しげみの絵は横に広く、同じ列だとうしろに隠れるので、少し手前 */, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
+          rabbit = { sp, ox: 0, x: cx + 0.5, y: cy + 1 /* しげみの絵は横に広く、同じ列だとうしろに隠れるので、少し手前 */, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
         }
       }
     }
     if (!rabbit) return;
     const R = rabbit; R.sp.visible = show;
     let near = 99, qx = R.x; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - R.x, q.y + 0.5 - R.y); if (d < near) { near = d; qx = q.x + 0.5; } }
-    if (!R.away && near < RABBIT_SCARE) { R.away = true; R.t0 = now; R.dir = qx > R.x ? -1 : 1; }
+    if (!R.away && near < RABBIT_SCARE) { R.away = true; R.ox = now - R.t0 < RABBIT_HOP * 6 ? R.sp.position.x - R.x : 0; R.t0 = now; R.dir = qx > R.x ? -1 : 1; }
     if (R.away && now - R.t0 > 14 && near > RABBIT_BACK) { R.away = false; R.t0 = now; R.face = -R.dir; } // もどると、来たほうを向いてすわっている
     if (R.away) { // ひと呼吸かたまってから、3回はねる（1回 0.34 秒・1 マス）。3回目で消える
       const t = now - R.t0 - 0.2, k = Math.max(0, t / RABBIT_HOP), n = Math.min(3, Math.floor(k)), u = k - Math.floor(k), air = t > 0 && n < 3;
       const dx = R.dir * (Math.min(3, k)), lift = air ? Math.sin(Math.PI * u) * 0.32 : 0, f = n >= 2 ? Math.max(0, 1 - (k - 2)) : 1;
       R.sp.material.map = facing(air && u > 0.08 && u < 0.92 ? rabbitTex[2] : rabbitTex[0], R.dir);
-      R.sp.position.set(R.x + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
+      R.sp.position.set(R.x + R.ox + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
     } else if (now - R.t0 < RABBIT_HOP * 6) { // もどる：逃げたほうから、ひとはねごとに少し止まって、3回ではねてくる
       const k = (now - R.t0) / (RABBIT_HOP * 2), n = Math.floor(k), u = Math.min(1, (k - n) * 2), air = u > 0.08 && u < 0.92;
       R.sp.material.map = facing(air ? rabbitTex[2] : rabbitTex[0], -R.dir);
