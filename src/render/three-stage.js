@@ -2692,7 +2692,7 @@ export function createThreeStage(canvasEl, assets) {
       boards.push({ hinge, mesh, door, doorExit: it.doorExit, roomCard, mw: b.w, artH: townC?.artH, z: b.z, x0: b.x, x1: b.x + b.w, h: b.h, band: layer.band, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, enc: it.encounter ? `${map.id}:${it.encounter}` : null, maze: !!it.maze, lamp: name === 'lamp' });
       // 板の灯りは板（hinge）の中に入れない：板は倒れている間 visible=false で、そのたびに灯りの数が変わり、光の計算を全部組み直して止まっていた
       // （2026-11-23 作者「飛び出す様子をかくかくしたくない」）。灯りはいつも見えるところに置き、板が倒れている間は明るさを0にする
-      const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = new THREE.PointLight(color, 0, dist, 1.6); L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge }; lights.push(e); return e; };
+      const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = /** @type {any} */ (new THREE.Object3D()); L.intensity = 0; L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge, far: { color, dist, slot: null } }; lights.push(e); return e; }; // 本物の光源は lampPool を使い回す
       if (name === 'laundry' && it.posts) { // 洗濯ひもの柱（2026-12-07 自動改善）：家と家のあいだに渡していないひもは、両はしに木の柱を立てる（宙に浮いて見えた）
         const pm = new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1, transparent: true }); holeMaterial(pm); boards[boards.length - 1].postM = pm;
         for (const sx of [-1, 1]) { const ph = b.h * 0.99, post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, ph, 7), pm); post.position.set(sx * (b.w / 2 - 0.03), ph / 2, -0.03); post.castShadow = true; hinge.add(post); }
@@ -2805,6 +2805,7 @@ export function createThreeStage(canvasEl, assets) {
       }
     }
     delayOf = riseDelayFn(boards.map((b) => b.z));
+    { const n = lights.filter((l) => l.far).length; lampPool = Array.from({ length: n > 4 ? 8 : n ? 4 : 0 }, () => { const P = new THREE.PointLight(0xffffff, 0, 6.5, 1.6); root.add(P); return { P, l: /** @type {any} */ (null), w: 0 }; }); }
     lights.filter((l) => l.street).sort((a, c) => c.z - a.z).forEach((l, i) => { l.street.delay = 0.25 + i * 0.28; }); // 手前（z が大きい）から順に
   }
 
@@ -4043,6 +4044,22 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 街灯・屋台の光源の使い回し（2026-12-08 自動改善）：光源は1つごとに、画面の全部の点で計算がふえる。街灯をたくさん立てても重くならないよう、本物の光源は 4 か 8 個だけにして、カメラの前の近い灯りから順に使う。
+  // ガラスの光・足もとの輪は絵なので、遠い街灯もちゃんと灯って見える。光源がべつの街灯へ移るときは、いちど暗くしてから移して、ふわっと明るくする。数を 4・8 にそろえたので、町のあいだを移っても光の計算を組み直さない
+  /** @type {{P:any, l:any, w:number}[]} */ let lampPool = []; let lampPoolT = 0; const lampW = new THREE.Vector3();
+  function updateLampPool(/** @type {number} */ now) {
+    const dt = Math.min(0.1, Math.max(0, now - lampPoolT)); lampPoolT = now; if (!lampPool.length) return;
+    const far = lights.filter((l) => l.far);
+    for (const l of far) { const q = l.far; if (!q.at || q.slot || !l.L.intensity) q.at = (q.at || new THREE.Vector3()).copy(root.worldToLocal(l.L.getWorldPosition(lampW))); /* 本が開くあいだはページごと動く */ q.d = Math.hypot((q.at.x - cam.x) * 0.8, q.at.z - (cam.z - 3)) - q.dist * 0.4 - (q.slot ? 0.8 : 0) + (l.L.intensity > 0 ? 0 : 100); } // いま使っている灯りは少しひいき（境目で行ったり来たりしない）
+    const want = new Set(far.sort((a, c) => a.far.d - c.far.d).slice(0, lampPool.length));
+    for (const s of lampPool) {
+      if (s.l && !want.has(s.l)) { s.w = Math.max(0, s.w - dt * 3); if (!s.w) { s.l.far.slot = null; s.l = null; } }
+      if (!s.l) for (const l of want) if (!l.far.slot) { s.l = l; l.far.slot = s; s.w = 0; s.P.color.set(l.far.color); s.P.distance = l.far.dist; break; }
+      if (s.l && want.has(s.l)) s.w = Math.min(1, s.w + dt * 3);
+      s.P.intensity = s.l ? s.l.L.intensity * s.w : 0; if (s.l) s.P.position.copy(s.l.far.at);
+    }
+  }
+
   // 巣箱の小鳥（2026-12-08 自動改善）：昼、ときどき穴から小鳥が出てきて、とまり木できょろきょろする。だれかが近づくと、すぐ穴に引っこみ、しばらく出てこない。絵はコードの仮の絵
   /** @type {{sp:any, root:any, hole:number, perch:number, x:number, y:number, ph:number, out:number, scare:number, t:number, fadeM:any}[]} */ let nestBirds = [];
   const NEST_SIZE = 0.36, NEST_CYC = 22, NEST_SHY = 2.3, NEST_HIDE = 7;
@@ -4797,6 +4814,7 @@ export function createThreeStage(canvasEl, assets) {
         l.L.intensity = l.base * on * flick * (l.fl?.v ?? 1) * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
         if (l.glow) l.glow.material.opacity = 0.9 * on * (l.fl ? l.fl.v * 0.8 : 1) * (1 + Math.sin(now * 7 + l.ph) * 0.05);
       }
+      updateLampPool(now);
       for (const f of fires) {
         f.tex.offset.x = (Math.floor(now * 9) % f.frames) / f.frames;
         for (const e of f.embers) { const t = (now * 0.45 + e.ph) % 1; e.s.position.set(e.dx + Math.sin(now * 3 + e.ph * 9) * 0.08, f.y0 + (f.y1 - f.y0) * t, 0.08); e.s.material.opacity = (1 - t) * 0.9; }
