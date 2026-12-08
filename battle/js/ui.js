@@ -1582,7 +1582,7 @@
     var money = g && g.goldTo !== g.goldFrom ? '<div class="rmoney"><span class="rml">お金</span><span class="rmv" data-from="' + g.goldFrom + '" data-to="' + g.goldTo + '">' + SR.moneyHTML(g.goldFrom) + '</span><span class="rmd">+' + SR.moneyText(g.goldTo - g.goldFrom) + '</span></div>' : '';
     var notes = g && g.notes.length ? '<div class="rnote">' + g.notes.join('　') + '</div>' : '';
     return '<div class="result rz2"><div class="rtop"><h2>' + (win ? '勝利' : '敗北') + '</h2>' + mh +
-      '<div class="rst">' + B.t + '手・ブレイク' + s.breaks + '回' + (B.tune.charge ? '（大技を止めた' + (s.stops || 0) + '回）' : '') + '・追撃' + s.chases + '・反撃' + s.counters + '・交代' + s.swaps + '</div></div>' +
+      '<div class="rst">' + [B.t + '手', s.breaks && 'ブレイク' + s.breaks + '回', B.tune.charge && s.stops && '大技を止めた' + s.stops + '回', s.chases && '追撃' + s.chases + '回', s.counters && '反撃' + s.counters + '回', s.swaps && '交代' + s.swaps + '回'].filter(Boolean).join('・') + '</div></div>'   /* 0回のものは出さない（2026-12-09） */ +
       (cards ? '<div class="rcards">' + cards + '</div>' : '') +
       (money || chips ? '<div class="rgain">' + money + (chips ? '<div class="rchips">' + chips + '</div>' : '') + '</div>' : '') + notes +
       (colo ? coloRow() : FIELD ? '<div class="row" style="justify-content:center"><button class="btn primary" data-nav data-act="field">フィールドへ戻る</button></div>'   // フィールドから開いた戦闘は「もう一度」を出さない（2026-11-22 作者「もう一度戦うはいらないよね」）
