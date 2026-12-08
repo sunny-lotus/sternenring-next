@@ -3335,14 +3335,24 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(48, 20); g.lineTo(53, 26); g.lineTo(47, 24); g.fill(); // 下を向いたくちばし
     g.strokeStyle = '#16181c'; g.lineWidth = 1.8; g.beginPath(); g.arc(46, 15, 2.6, 0.2, Math.PI - 0.2); g.stroke(); // とじた目
   }));
-  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xd8c8bc, PIGEON_NIGHT = 0xc8b4a4, PAGE_UP = 0.12; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。PAGE_UP：町の地面（本の紙）の表の高さ。これより低く置くと、足が紙にうまる
+  const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xd8c8bc, PIGEON_NIGHT = 0xc8b4a4, CRITTER_UP = 0.04; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。CRITTER_UP：小さな動物を地面からほんの少し上げる高さ（0.12 では宙にうき、0 に近いと地面の明かりが足にかぶる。見比べて決めた）
   function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (pigeonsRoot !== root) {
       pigeonsRoot = root; pigeons = null;
       if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && map.collision) { // 昼も夜も（いまの遊びは夜だけなので）。夜は身をよせあって眠る。人が近づくと顔を上げ、もっと近づくと飛びたつ
         let sd = [...map.id].reduce((a, c) => (a * 53 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const open = (/** @type {number} */ x, /** @type {number} */ y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = map.collision[y + j]?.[x + i]; if (c === undefined || map.legend?.[c] !== 'floor') return false; } return true; };
-        let cx = -1, cy = -1; for (let n = 0; n < 200 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (open(x, y)) { cx = x; cy = y; } }
+        let cx = -1, cy = -1, quiet = (/** @type {number} */ _x, /** @type {number} */ _y) => true;
+        if (!DAY) { // 夜の寝床：うしろが壁で、扉・出入口・立っている人・歩く人の道からはなれた所。無ければ、ひらけた所（これも人の道からはなす）
+          const fl = (/** @type {number} */ x, /** @type {number} */ y) => map.legend?.[map.collision[y]?.[x]] === 'floor', P = [];
+          /** @type {{x:number,y:number,r:number}[]} */ const keep = [...(map.npcs || []).map((/** @type {any} */ q) => ({ x: q.x, y: q.y, r: 2.5 }))];
+          map.collision.forEach((/** @type {string} */ row, /** @type {number} */ y) => [...row].forEach((c, x) => { if (map.legend?.[c] === 'door') keep.push({ x, y, r: 3 }); }));
+          for (const w of map.walkers || []) for (let i = 1; i < (w.path || []).length; i++) { const [a, b] = [w.path[i - 1], w.path[i]].map((q) => Array.isArray(q) ? q : [q.x, q.y]), L = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2) || 1; for (let k = 0; k <= L; k++) keep.push({ x: a[0] + (b[0] - a[0]) * k / L, y: a[1] + (b[1] - a[1]) * k / L, r: 2 }); }
+          quiet = (x, y) => keep.every((q) => Math.hypot(q.x - x, q.y - y) > q.r);
+          for (let y = 2; y < map.height - 2; y++) for (let x = 3; x < map.width - 3; x++) if ([-2, -1, 0, 1, 2].every((d) => fl(x + d, y) && fl(x + d, y + 1) && !fl(x + d, y - 1)) && quiet(x, y)) P.push([x, y]);
+          if (P.length) [cx, cy] = P[Math.floor(rnd() * P.length)];
+        }
+        for (let n = 0; n < 200 && cx < 0; n++) { const x = 2 + Math.floor(rnd() * (map.width - 4)), y = 2 + Math.floor(rnd() * (map.height - 4)); if (open(x, y) && quiet(x, y)) { cx = x; cy = y; } }
         if (cx >= 0) {
           const g = new THREE.Group(), list = [];
           for (let i = 0; i < PIGEON_N; i++) {
@@ -3372,11 +3382,11 @@ export function createThreeStage(canvasEl, assets) {
         const up = near < PIGEON_WAKE - b.ph * 0.2 || Math.sin(now * 0.23 + b.ph) > 0.985, tex = facing(up ? pigeonTex : pigeonNapTex, b.face);
         if (b.sp.material.map !== tex) b.sp.material.map = tex;
         const br = 0.5 + 0.5 * Math.sin(now * 1.7 + b.ph);
-        b.sp.position.set(b.x, b.h + PAGE_UP - 0.02, b.y); b.sp.scale.set(up ? 0.5 : 0.5 + 0.01 * br, up ? 0.4 : 0.4 + 0.025 * br, 1); b.sp.material.rotation = 0; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
+        b.sp.position.set(b.x, b.h + CRITTER_UP - 0.02, b.y); b.sp.scale.set(up ? 0.5 : 0.5 + 0.01 * br, up ? 0.4 : 0.4 + 0.025 * br, 1); b.sp.material.rotation = 0; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
       } else { // 地面：ときどき向きを変え、ちょこちょこつつく。降りてきたばかりは、ふわっと出る
         if (now > b.flip) { b.face = -b.face; b.flip = now + 1.5 + Math.random() * 4; }
         const peck = Math.max(0, Math.sin(now * 3.2 + b.ph)) ** 6;
-        b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + PAGE_UP, b.y); b.sp.material.map = facing(pigeonTex, b.face); b.sp.scale.set(0.46, 0.35 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
+        b.sp.position.set(b.x + Math.sin(now * 0.4 + b.ph) * 0.12, b.h + CRITTER_UP, b.y); b.sp.material.map = facing(pigeonTex, b.face); b.sp.scale.set(0.46, 0.35 * (1 - 0.18 * peck), 1); b.sp.material.rotation = -0.35 * peck * b.face; b.sp.material.opacity = Math.min(1, (now - P.t0) / 1.2);
       }
     }
   }
@@ -3385,6 +3395,7 @@ export function createThreeStage(canvasEl, assets) {
   let cat = null, catRoot = null;
   const catArt = (/** @type {number} */ f) => texOf(canvas(80, 80, (g) => { // 正面を向いてすわった黒猫：胸・口もと・足先は白。f＝0：すわる　1・2：前足をなめて顔を洗う（頭がかたむき、目をとじる）
     const C = '#3c3a44', W = '#d8d0c8', el = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, Math.PI * 2); g.fill(); };
+    el('rgba(20,14,18,.5)', 40, 76, 25, 4); // 地面の影
     el(C, 40, 60, 20, 19); el('#4c4a56', 27, 66, 8, 11, 0.2); el('#4c4a56', 53, 66, 8, 11, -0.2); // 体と、後ろ足のもも
     el(W, 40, 54, 8, 12); // 白い胸
     el(C, 34, 68, 4.5, 11); el(W, 34, 77, 5, 3); // 左の前足
@@ -3409,6 +3420,7 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#3c3a44'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(9, 11); g.quadraticCurveTo(3, 6, 1, 3); g.stroke(); // しっぽ
     g.lineWidth = 2.6; const legs = f ? [[24, 32, 21], [12, 4, 21]] : [[25, 26, 22], [13, 15, 22]];
     for (const [x0, x1, y1] of legs) { g.beginPath(); g.moveTo(x0, 15); g.lineTo(x1, y1); g.stroke(); g.beginPath(); g.moveTo(x0 - 3, 15); g.lineTo(x1 - (f ? 5 : 2) * Math.sign(x1 - x0 || 1), y1); g.stroke(); }
+    g.fillStyle = '#d8d0c8'; for (const [x0, x1, y1] of legs) { g.beginPath(); g.arc(x1, y1, 1.5, 0, Math.PI * 2); g.arc(x1 - (f ? 5 : 2) * Math.sign(x1 - x0 || 1), y1, 1.5, 0, Math.PI * 2); g.fill(); } g.beginPath(); g.ellipse(28, 14.5, 2.6, 2, 0.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(34.5, 11, 1.8, 1.4, 0, 0, Math.PI * 2); g.fill(); // すわった絵と同じ、白い足先・胸・口もと
     g.fillStyle = '#c8d070'; g.fillRect(32, 8, 2, 1.6);
   })));
   const napCatTex = [0, 1].map((up) => texOf(canvas(48, 28, (g) => { // 丸くなった茶トラ（左に頭）。up=1 は頭を上げて目を開けた絵
@@ -3467,16 +3479,16 @@ export function createThreeStage(canvasEl, assets) {
     if (C.away) { // 走って逃げる：はじめの 0.15 秒は身がまえて、あとは 4 マス/秒。1.4 秒で見えなくなる
       const t = now - C.t0, u = Math.max(0, t - 0.15), f = Math.max(0, 1 - Math.max(0, t - 0.9) / 0.5);
       C.body.visible = C.tail.visible = false; C.run.visible = f > 0; C.run.material.map = facing(catRunTex[Math.floor(now * 12) & 1], C.dir);
-      C.run.position.set(C.x + C.dir * u * 4, C.h + PAGE_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
+      C.run.position.set(C.x + C.dir * u * 4, C.h + CRITTER_UP + Math.abs(Math.sin(now * 19)) * 0.06, C.y); C.run.scale.set(0.9, 0.54, 1); C.run.material.opacity = f; C.eyes.material.opacity = 0;
     } else { // すわって、しっぽをゆっくりふる。ときどき大きくふる。もどってきたばかりは、ふわっと出る
       const a = Math.min(1, (now - C.t0) / 1.2), big = Math.max(0, Math.sin(now * 0.35 + C.ph)) ** 8;
       const w = (now + C.ph * 3) % 15, wash = w < 3.6 && near > 3.5; // 15 秒に1度、前足で顔を洗う。人が近くにいるときは、じっと見ている
       C.body.material.map = wash ? catWashTex[Math.floor(w / 0.3) & 1] : catTex;
       C.run.visible = false; C.body.visible = C.tail.visible = true;
-      C.body.position.set(C.x, C.h + PAGE_UP, C.y); C.body.scale.set(W, H, 1); C.body.material.opacity = a;
-      C.tail.position.set(C.x + W * 0.22, C.h + PAGE_UP + 0.02, C.y - 0.01); C.tail.scale.set(0.28, 0.42, 1); C.tail.material.rotation = -0.5 + 0.25 * Math.sin(now * 1.3 + C.ph) + 0.5 * big * Math.sin(now * 6); C.tail.material.opacity = a;
+      C.body.position.set(C.x, C.h + CRITTER_UP, C.y); C.body.scale.set(W, H, 1); C.body.material.opacity = a;
+      C.tail.position.set(C.x + W * 0.22, C.h + CRITTER_UP + 0.02, C.y - 0.01); C.tail.scale.set(0.28, 0.42, 1); C.tail.material.rotation = -0.5 + 0.25 * Math.sin(now * 1.3 + C.ph) + 0.5 * big * Math.sin(now * 6); C.tail.material.opacity = a;
       const blink = (now * 0.23 + C.ph) % 1 < 0.03 ? 0 : 1; // 夜は目が小さく光る。ときどきまばたき
-      C.eyes.position.set(C.x, C.h + PAGE_UP + H * 0.625, C.y + 0.01); C.eyes.scale.set(0.38, 0.17, 1); C.eyes.material.opacity = DAY || wash ? 0 : 0.9 * a * blink;
+      C.eyes.position.set(C.x, C.h + CRITTER_UP + H * 0.625, C.y + 0.01); C.eyes.scale.set(0.38, 0.17, 1); C.eyes.material.opacity = DAY || wash ? 0 : 0.9 * a * blink;
     }
   }
   // 草原のウサギ（2026-12-07 自動改善）：夜の草原の、しげみのそばに野ウサギが1匹すわっていて、ときどき耳をうごかし、草を食べるように頭を下げる。
@@ -3516,11 +3528,11 @@ export function createThreeStage(canvasEl, assets) {
       const t = now - R.t0 - 0.2, k = Math.max(0, t / RABBIT_HOP), n = Math.min(3, Math.floor(k)), u = k - Math.floor(k), air = t > 0 && n < 3;
       const dx = R.dir * (Math.min(3, k)), lift = air ? Math.sin(Math.PI * u) * 0.32 : 0, f = n >= 2 ? Math.max(0, 1 - (k - 2)) : 1;
       R.sp.material.map = facing(air && u > 0.08 && u < 0.92 ? rabbitTex[2] : rabbitTex[0], R.dir);
-      R.sp.position.set(R.x + dx, R.h + PAGE_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
+      R.sp.position.set(R.x + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
     } else { // すわって、ときどき頭を下げて草を食べ、ときどき耳をぴくっとうごかす（体はほとんど動かない）
       const a = Math.min(1, (now - R.t0) / 1.2), eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.06;
       R.sp.material.map = facing(rabbitTex[eat || twitch ? 1 : 0], R.face);
-      R.sp.position.set(R.x, R.h + PAGE_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = a;
+      R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = a;
     }
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
