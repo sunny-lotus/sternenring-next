@@ -786,9 +786,10 @@ function pageCanvasNew(map) { // 羊皮紙のページ（見開きの大きさ�
   return canvas(PW, PH, (g) => {
     const R = rnd(3); g.fillStyle = '#e9dcbc'; g.fillRect(0, 0, PW, PH); if (BOOK_IMG.paper_page) fillTiled(g, BOOK_IMG.paper_page, PW, PH, 0.75); // 届いた紙の絵（2026-11-24 美術・演出室）
     if (map.kind === 'exterior' && map.stage?.townArt && oy >= T) g.drawImage(groundWash(map, mc, T, oy), ox, oy + mc.height - T); // 手前の余白へ、地面の絵を水彩のにじみのように溶かす
+    if (map.kind === 'exterior' && map.stage?.floor === 'soil' && ox >= T) { const sw = sideWash(g, map, T, ox, oy, PW, PH, mc); if (sw) { g.drawImage(sw, 0, 0); sw.width = sw.height = 0; } }
     g.drawImage(mc, ox, oy);
     if (map.kind === 'exterior' && map.stage?.floor === 'soil') { // 森の奥のふち：木の根もとから奥へ、地面をだんだん暗く（奥の光が木の影の届かない帯を明るく照らし、木が浮いて見えた。2026-12-05 サニー「浮いているように見える」）
-      const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(12,9,7,1)'); dk.addColorStop(0.3, 'rgba(12,9,7,.8)'); dk.addColorStop(0.6, 'rgba(14,10,8,.35)'); dk.addColorStop(1, 'rgba(14,10,8,0)'); g.fillStyle = dk; g.fillRect(ox, oy, mc.width, 4 * T);
+      g.fillStyle = backDark(g, oy, T); g.fillRect(ox, oy, mc.width, 4 * T);
     }
     const W = PW, H = PH;
     for (const side of [0, 1]) { // ページごとの、ふちの焼けと飾り線
@@ -820,6 +821,30 @@ function groundWash(map, mc, T, room) {
     g.drawImage(c, 0, 0);
   });
 }
+/** 左右の余白へにじむ森の土・草原の草（2026-12-09 自動改善）：はしの木のすき間から、紙の余白が明るい帯になってのぞいていた。地面の絵をふちの不ぞろいなにじみで広げる。奥は地図の中と同じように暗く @returns {HTMLCanvasElement|null} */
+function sideWash(g, map, T, ox, oy, PW, PH, mc) {
+  const pat = townPattern(g, 'soil', T, 4); if (!pat) return null;
+  const R = rnd(29), reach = Math.min(ox * 0.8, T * 6), top = Math.max(0, oy - T * 2);
+  const c = softCanvas(PW, PH, Math.round(T * 0.4), (d) => {
+    d.fillStyle = '#000';
+    for (const left of [true, false]) for (let y = top; y < oy + mc.height - T * 0.5; y += T * 0.5) {
+      const w = T * 1.5 + (reach - T * 1.5) * (0.62 + 0.2 * Math.sin(y / T * 0.6 + (left ? 0 : 2)) + 0.18 * R());
+      d.fillRect(left ? ox - w : ox + mc.width - T * 1.5, y, w + T * 1.5, T * 0.8);
+    }
+  });
+  const k = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); k.filter = 'none'; k.globalCompositeOperation = 'source-in';
+  k.save(); k.translate(ox, oy); k.fillStyle = pat; k.fillRect(-ox, -oy, PW, PH); k.restore();
+  const ends = (map.stage.paths ?? []).flatMap((/** @type {any} */ pl) => [pl.pts[0], pl.pts[pl.pts.length - 1]].filter(([x]) => x <= 1 || x >= map.width - 1).map(([x, y]) => ({ x, y, w: pl.w ?? 2.6 }))), pp = ends.length ? townPattern(g, 'path', T, 4) : null;
+  if (pp) { // 東西の出口の道は、余白でも続ける（先は細くなって土に消える）
+    const road = softCanvas(PW, PH, Math.round(T * 0.35), (d) => { d.fillStyle = '#fff'; for (const e of ends) { const s = e.x <= 1 ? -1 : 1, x = ox + e.x * T, y = oy + e.y * T, h = e.w * T / 2; d.beginPath(); d.moveTo(x - s * 2 * T, y - h); d.lineTo(x + s * T, y - h); d.lineTo(x + s * reach * 0.8, y - h * 0.5); d.lineTo(x + s * reach * 0.8, y + h * 0.5); d.lineTo(x + s * T, y + h); d.lineTo(x - s * 2 * T, y + h); d.fill(); } });
+    const q = /** @type {CanvasRenderingContext2D} */ (road.getContext('2d')); q.filter = 'none'; q.globalCompositeOperation = 'source-in'; q.translate(ox, oy); q.fillStyle = pp; q.fillRect(-ox, -oy, PW, PH);
+    k.globalCompositeOperation = 'source-atop'; k.drawImage(road, 0, 0); road.width = road.height = 0;
+  }
+  k.globalCompositeOperation = 'source-atop'; k.fillStyle = backDark(k, oy, T); k.fillRect(0, 0, PW, oy + 4 * T);
+  return c;
+}
+/** 森の奥のふちの暗がり（地図の中と左右の余白で同じ濃さに） */
+function backDark(g, oy, T) { const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(12,9,7,1)'); dk.addColorStop(0.3, 'rgba(12,9,7,.8)'); dk.addColorStop(0.6, 'rgba(14,10,8,.35)'); dk.addColorStop(1, 'rgba(14,10,8,0)'); return dk; }
 /** 地図の部分（地図の広さ）。ふちは紙になじむよう、外側の1マスで薄くする */
 function mapCanvas(map, T, soft = true) { // soft：本のページになじむよう、ふちを透明に消す（森の箱の床では消さない。消した所が赤や黄の線になって見えた。2026-12-08）
   const W = map.width * T, H = map.height * T;
@@ -3010,6 +3035,7 @@ export function createThreeStage(canvasEl, assets) {
         const eo = DAY ? 0.26 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった。12-08：土や草の出口はまだ白く飛んだので、もう半分に）
         exitGlow(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true, 0.12, eo);
         const sd = Math.max(0.35, Math.min(1.8, (bookSize(map).BH - map.height) / 2)); if (e.dir === 'down') exitGlow(edgeT, n + 0.6, sd, ex + 0.5, ey + 1 + sd / 2, 0, true, 0.12, eo); /* sd：余白のない広場などは、紙のふちの細い帯だけ（長いと机の上に光が浮く） */ // 手前のはし：光がページの外の地面へも薄れながら続く（2026-12-07：はしでまっすぐ切れて見えた）
+        const sw = Math.min(1.8, (bookSize(map).BW - map.width) / 2); if (vert && sw > 0.3 && map.stage?.floor === 'soil') exitGlow(edgeT, n + 0.6, sw, ex + 0.5 + v[0] * (0.5 + sw / 2), ey + 0.5, -rot, true, 0.12, eo); // 森の土が左右の余白へ続く地図（sideWash）：横の出口の光も、外の地面へ薄れながら続く（2026-12-09）
         // 奥へ続く道（2026-11-26 夜 サニー「続く感じにしたいんだよね」：森の道が奥の背景の前で行き止まりに見えた）：
         // 奥のはしの出入口に、小道の絵で「遠くへ細くなっていく道」を描いた板を、背景のすぐ手前に立てる（低いカメラから見ると地面の続きに見える）
         const pathIm = e.dir === 'up' && TOWN_IMG?.[TOWN_CFG?.ground?.path];
