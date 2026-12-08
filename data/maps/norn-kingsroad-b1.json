@@ -196,7 +196,7 @@
     "########################################",
     "########################################",
     "########################################",
-    "D.#.....#..##..#..##..#..##..#..##..#..#",
+    "D.#.....#..##..#..###.#..##..#..###.#..#",
     "D......................................#",
     "D......................................#",
     "D......................................#",
@@ -452,7 +452,8 @@
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
         "garden_lantern": "../../forest/garden_lantern.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "wall-roses": "wall_roses.webp"
       }
     },
     "paved": [
@@ -544,6 +545,54 @@
             "standH": 11,
             "zOffset": 0.08,
             "showH": 11
+          },
+          {
+            "asset": "placeholder:wall-roses",
+            "x": 11.6,
+            "y": 1,
+            "w": 3.3,
+            "h": 3,
+            "standH": 3.3,
+            "zOffset": 0.08,
+            "showH": 3.3,
+            "solid": false,
+            "note": "城壁のつるバラ（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wall-roses",
+            "x": 18.4,
+            "y": 1,
+            "w": 2.7,
+            "h": 3,
+            "standH": 2.7,
+            "zOffset": 0.08,
+            "showH": 2.7,
+            "solid": false,
+            "note": "城壁のつるバラ（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wall-roses",
+            "x": 25.2,
+            "y": 1,
+            "w": 3.5,
+            "h": 3,
+            "standH": 3.5,
+            "zOffset": 0.08,
+            "showH": 3.5,
+            "solid": false,
+            "note": "城壁のつるバラ（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wall-roses",
+            "x": 32.4,
+            "y": 1,
+            "w": 2.9,
+            "h": 3,
+            "standH": 2.9,
+            "zOffset": 0.08,
+            "showH": 2.9,
+            "solid": false,
+            "note": "城壁のつるバラ（2026-12-08 自動改善）"
           }
         ]
       },
@@ -1387,6 +1436,24 @@
             "showH": 0.62,
             "solid": false,
             "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 20,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:tree-small",
+            "x": 34,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05
           }
         ]
       },
