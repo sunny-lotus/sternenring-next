@@ -104,6 +104,7 @@ const WALK_IN = 3;
 const WALK_OUT = 2, EMERGE = 1.6;
 /** ぼかして入るとき、仲間が横へよける幅（マス） */
 const ASIDE = 0.8;
+const FURN_HIDE_H = 1.6; // 部屋の中で、これより背の高い家具が主人公の手前に来たら薄くする（マス）
 const LAMP_HEAT = 0.9; // 2階の人が吊りランプと壁の灯りから受けてよい光の量（これより強い分は、おさえる）
 /** 入る瞬間に広げる画角（度） */
 const FOV_BURST = 120;
@@ -3909,7 +3910,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
       const k = q.s ?? 1, u = (now / (3.5 * (k < 1 ? 0.8 : 1)) + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u * k;
       q.sp.position.set(q.p0.x + sw + 0.25 * u * k, q.p0.y + u * 0.9 * k, q.p0.z); /* 鎖と重ならないよう、少し横へ流れる */ q.sp.visible = show;
-      q.sp.material.opacity = Math.min(1, (q.op ?? (k < 1 ? CUP_STEAM_OP : 0.9)) * Math.min(1, u / 0.15) * (1 - u)); /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
+      q.sp.material.opacity = Math.min(1, (q.op ?? (k < 1 ? CUP_STEAM_OP : 0.9)) * Math.min(1, u / 0.15) * (1 - u)) * (q.sp.parent?.userData.fadeA ?? 1) ** 2; /* 薄くした家具の湯気は、いっしょに薄く */ /* 家の壁はクリーム色で、白い湯気は溶けて見えない。うすい青灰色に */ q.sp.scale.set((0.35 + 0.55 * u) * k, (0.4 + 0.6 * u) * k, 1); q.sp.material.rotation = q.ph * 5 + u;
     }
     for (const q of winGlows) { // 窓は火のゆらぎでほんの少しだけ明るさが変わる。ランプはもう少しゆれる
       const wind = q.lamp && !q.asp; if (wind && q.wx === undefined) q.wx = q.sp.parent.localToWorld((q.p0 ?? q.sp.position).clone()).x; // 塔の窓（asp）は建物の中の明かりなので、風を受けない
@@ -3936,7 +3937,7 @@ export function createThreeStage(canvasEl, assets) {
     if (glasses.length && glasses[0].root !== root) glasses = glasses.filter((q) => q.root === root);
     for (const q of glasses) { // 2.6 秒に1回、0.9 秒だけ光る。光るビンは毎回変わる
       const t = now / 2.6 + q.ph, c = Math.floor(t), u = (t - c) / 0.35, r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, f = u < 1 ? Math.sin(u * Math.PI) : 0;
-      const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar(0.12 + 0.26 * f); q.sp.visible = show && f > 0; q.sp.material.opacity = 0.9 * f;
+      const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar(0.12 + 0.26 * f); q.sp.visible = show && f > 0; q.sp.material.opacity = (q.sp.parent?.userData.fadeA ?? 1) ** 2 * (0.9 * f);
     }
     if (glints.length && glints[0].root !== root) glints = glints.filter((q) => q.root === root);
     for (const q of glints) { // ひとつずつ、ちがう時に「きらっ」（光るたびに少し横へずれる）
@@ -4556,6 +4557,12 @@ export function createThreeStage(canvasEl, assets) {
         if (hole) hole.value = !low && !b.fade && b.z > lead.y + 0.7 ? 1 : 0;
         if (hole?.value && b.lamp) { alpha = lampHole(b); hole.value = 0; } // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
         if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
+        // 部屋の中で、カメラと主人公のあいだに人より背の高い家具（樽の山・棚）があると、主人公がすっかりかくれた。その家具だけ薄くする。低い家具はそのまま（2026-12-08 自動改善）
+        if (interior && b.solid && b.it && !b.fade && !b.it.hangY && b.hinge.position.z > lead.y + 1.2 && b.hinge.position.z < camera.position.z + 0.5) {
+          if (b.topH === undefined) { const bx = new THREE.Box3(); b.mesh.traverse((/** @type {any} */ o) => { if (o.isMesh) bx.expandByObject(o); }); b.topH = bx.max.y; b.bx0 = bx.min.x; b.bx1 = bx.max.x; }
+          const hx = lead.x + 0.5, sx = hx + (camera.position.x - hx) * cl((b.hinge.position.z - lead.y - 0.62) / Math.max(1, camera.position.z - lead.y - 0.62));
+          if (b.topH > FURN_HIDE_H && sx > b.bx0 - 0.4 && sx < b.bx1 + 0.4) alpha = Math.min(alpha, 0.25);
+        }
         if (b.fade) { const it = b.fade; if (lead.x >= it.x - 1 && lead.x <= it.x + it.w && lead.y >= it.y - 2 && lead.y <= it.y + it.h) alpha = 0.4; if (interior && it.y + it.h > lead.y + 0.8 && it.y < lastEye[2] + 0.5) alpha = 0.25; } // 建物・ダンジョンの中は、カメラと主人公のあいだにある壁を、横の位置にかかわらず透かす（2026-11-25 サニー「ダンジョンが…見づらい」）
         // カメラに近すぎる板は透かす（2026-11-22 作者「カメラに近すぎる家とかは透明にしてほしい」）。カメラ（前の絵の位置）から板のいちばん近い所までの
         // 横の距離が NEAR_FAR マスより近いと薄くなりはじめ、NEAR_NEAR マスでいちばん薄く（NEAR_MIN）
@@ -4566,7 +4573,7 @@ export function createThreeStage(canvasEl, assets) {
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
           { const c0 = b.alpha ?? 1, dt = Math.min(0.1, now - (b.alphaT ?? now)); b.alphaT = now; if (Math.abs(alpha - c0) > 0.02) alpha = c0 + (alpha - c0) * Math.min(1, dt * 9); } // ぱっと切りかえず、すっと薄くする（2026-12-08）
-          if ((b.alpha ?? 1) !== alpha) { b.alpha = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { mt.opacity = alpha; mt.depthWrite = alpha >= 1; } }); } // 影の有無は変えない（変えると影の作り直しで止まる）
+          if ((b.alpha ?? 1) !== alpha) { b.alpha = b.mesh.userData.fadeA = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { const u = mt.userData; if (u.op0 === undefined) { u.op0 = mt.opacity; u.dw0 = mt.depthWrite; u.at0 = mt.alphaTest; } mt.opacity = u.op0 * alpha; mt.alphaTest = u.at0 * alpha; mt.depthWrite = u.dw0 && alpha >= 1; } }); } /* もとの濃さ・塗り方にもどす（前は、びんや炎まで 1 にしていた） */ // 影の有無は変えない（変えると影の作り直しで止まる）
           continue;
         }
         const m = b.mesh.material; if (m.opacity !== alpha) { const was = m.opacity >= 1; m.opacity = alpha; if (was !== (alpha >= 1)) { m.depthWrite = alpha >= 1; m.alphaTest = alpha >= 1 ? 0.35 : 0.05; m.needsUpdate = true; b.mesh.castShadow = alpha >= 1; } } // 作り直しは「不透明⇔薄い」が変わるときだけ
