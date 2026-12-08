@@ -312,7 +312,8 @@
         "tree-broad": "tree_broad.webp",
         "wildflowers": "garden_wildflowers_patch.webp",
         "town-wall": "../town/norn/town_wall.webp",
-        "gate-tower": "../town/norn/gate_tower.webp"
+        "gate-tower": "../town/norn/gate_tower.webp",
+        "lantern-iron-wall": "../town/norn/lantern_iron_wall.webp"
       }
     },
     "paths": [
@@ -822,6 +823,30 @@
             "standH": 4.1,
             "zOffset": 0,
             "showH": 4.1
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 18.48,
+            "y": 0,
+            "w": 0.52,
+            "h": 1,
+            "standH": 2.0,
+            "zOffset": 0.11,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 22.09,
+            "y": 0,
+            "w": 0.52,
+            "h": 1,
+            "standH": 2.0,
+            "zOffset": 0.11,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },

@@ -548,7 +548,8 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "lantern-iron-wall": "lantern_iron_wall.webp"
       }
     },
     "paved": [
@@ -730,6 +731,18 @@
             "prop": true,
             "solid": false,
             "festival": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 25.62,
+            "y": 2,
+            "w": 0.75,
+            "h": 3,
+            "standH": 2.65,
+            "zOffset": 0.16,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },

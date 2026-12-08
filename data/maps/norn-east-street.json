@@ -637,6 +637,18 @@
               "arch": 0.013,
               "hinge": "left"
             }
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 45.22,
+            "y": 4,
+            "w": 0.78,
+            "h": 1,
+            "standH": 2.95,
+            "zOffset": 0.18,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },
