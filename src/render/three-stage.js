@@ -17,6 +17,7 @@ const STUDY_BLUR = false; // 2026-11-24 作者「ぼかさないほうがいい�
 const RS = INTRO_TIMING.riseStart; // 板が起き上がりはじめる時刻（開始演出の時間割を、ページめくりなどでも借りる）
 import { sheetFrame } from './sprites.js';
 import { mapQuery } from '../core/map.js';
+import { talkAside } from '../core/talk-aside.js';
 
 /** キャラの見た目（仮）：戦闘試作のドット絵（服がなびく8コマ、横一列）。デフォルメの歩きのドット絵が届くまで */
 const FLUTTER = { nacht: 'assets/characters/nacht/flutter.png', volt: 'assets/characters/volt/flutter.png' };
@@ -1740,7 +1741,7 @@ export function createThreeStage(canvasEl, assets) {
   doorGlow.visible = false; doorGlow.renderOrder = 5; scene.add(doorGlow);
   /** @type {{HT:number, F:number}|null} ブックヌックの箱の大きさ（中のマップのとき） */ let nook = null;
   /** 仲間の見え方（2026-11-24 作者「２，４」）：広い所ではかたまって歩き、止まると主人公のまわりに集まる。core の並び（一列の足あと）は変えず、絵の位置だけずらす */
-  const grp = { /** @type {Record<string,any>} 仲間ごとの「横へずれる量 lat・よける量 dx・集まる度合い g」 */ vis: {}, idleT: 0, lastT: 0, /** @type {string|null} */ mapId: null };
+  const grp = { /** @type {Record<string,any>} 仲間ごとの「横へずれる量 lat・よける量 dx・集まる度合い g」 */ vis: {}, idleT: 0, lastT: 0, /** 話す相手を見せるために主人公が横へよける量 */ aside: 0, asideTo: 0, asideEv: '', /** @type {string|null} */ mapId: null };
   let interior = false, cssW = 1, cssH = 1, lastEye = [0, 0, 0], lastIntro = null, orbsShown = 0, lastEffect = '';
 
   // めくれるページ（ページめくりの演出）。背を軸に、右ページから左ページへ。先のほうが遅れてしなる（試作と同じ形）
@@ -4861,6 +4862,13 @@ export function createThreeStage(canvasEl, assets) {
           const dd = Math.hypot(tx - st.px, ty - st.py), lim = gdt * Math.max(3, leadSpeed * 1.15) + 0.005;
           if (dd > lim) { tx = st.px + (tx - st.px) * lim / dd; ty = st.py + (ty - st.py) * lim / dd; moving = true; }
         }
+        if (i === 0) { // 奥の人と話すあいだは、半歩よけて相手を見せる（絵だけ。2026-12-09 自動改善：店のカウンターの向こうの人が、主人公の背中に隠れて見えなかった）
+          const ev = !efk && !view.battle && a.motion !== 'walk' ? String(view.message?.event || '') : '', sid = ev.startsWith('npc:') ? ev.slice(4) : ev, spk = sid ? (view.npcs || []).find((/** @type {any} */ n) => n.id === sid) : null;
+          if (!spk) grp.asideTo = 0; else if (grp.asideEv !== ev) grp.asideTo = talkAside(a, spk, { x: camera.position.x - 0.5, z: camera.position.z - 0.62 }, (x) => okAt(a.x, a.y, x, a.y), view.actors.slice(1).map((/** @type {any} */ o) => { const v = grp.vis[o.id]; return v && v.px !== undefined ? { x: v.px, y: v.py } : o; }));
+          grp.asideEv = spk ? ev : '';
+          const to = grp.asideTo, cur = snapAll ? 0 : grp.aside ?? 0, sp = gdt * 2.6; grp.aside = Math.abs(to - cur) <= sp ? to : cur + Math.sign(to - cur) * sp;
+          if (grp.aside !== to) moving = true; tx += grp.aside;
+        }
         st.snap = false;
         const mx = tx - st.px, my = ty - st.py; st.px = tx; st.py = ty; if (L0) { st.rx = tx - L0.x; st.ry = ty - L0.y; }
         if (moving && a.motion !== 'walk' && Math.hypot(mx, my) > 0.0005) { dir = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up'); st.gdir = dir; } // 集まる・もどるあいだは、歩く向きを向く
@@ -5303,6 +5311,8 @@ export function createThreeStage(canvasEl, assets) {
     cameraPose: () => ({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, aspect: camera.aspect }),
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
     setCapturePose(pose) { capturePose = pose || null; },
+    /** 主人公が、話す相手を見せるために横へよけている量（マス。主人公の吹き出しの位置に足す） */
+    leadAside: () => grp.aside ?? 0,
     /** マス (x,y) の上 up の高さが、画面（ページ）のどこに見えるか（吹き出し用。2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」） */
     screenAt(x, y, up = 2.9) {
       if (!root || !map) return null;
