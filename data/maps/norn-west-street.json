@@ -441,7 +441,8 @@
         "kardia-gate": "kardia_gate.webp",
         "clock-tower": "clock_tower.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -853,6 +854,114 @@
             "showH": 0.62,
             "note": "2026-12-08 自動改善",
             "solid": false
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 9,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 28,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 38,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 2,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 17,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 25,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 32,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 35,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
           }
         ]
       },

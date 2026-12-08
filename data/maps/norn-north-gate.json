@@ -375,7 +375,8 @@
         "clock-tower": "clock_tower.webp",
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
         "garden_lantern": "../../forest/garden_lantern.webp",
-        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp"
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -735,6 +736,78 @@
             "showH": 0.6,
             "note": "2026-12-08 自動改善",
             "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 13,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.03,
+            "showH": 0.9,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 30,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 34,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 4,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 9,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 26,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.01,
+            "showH": 0.5,
+            "solid": false,
+            "note": "町の手前の草地の草花（2026-12-08 自動改善）"
           }
         ]
       },
