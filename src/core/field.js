@@ -1,5 +1,6 @@
 // @ts-check
 // フィールドの場面：マス移動・衝突・追従・出入口の転送。描画にも DOM にも依存しない。
+import { glancing } from './glance.js';
 import { nextExit, exitTile } from './route.js';
 import { DIR_VEC, mapQuery, guestTiles } from './map.js';
 import { placeFollower, pushTrail, dirBetween } from './party.js';
@@ -485,7 +486,7 @@ export function createField(data) {
       }).filter(Boolean),
       facing: facing(), // 向いている先に話せる人・調べる物があるか（talk・look・null）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
-      npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down' })),
+      npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down', glance: glancing(n.glance, data.record?.flags, state.message) })),
         ...walkersNow(),
         ...Object.values(state.cast).map((c) => ({ id: 'cast:' + c.id, sprite: c.sprite, img: c.img, h: c.h, tone: c.tone, x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, dir: c.dir, moving: c.t < 1 }))], // 演出の人や敵（会話のあいだだけ）
       actors: state.actors.map((a, i) => {

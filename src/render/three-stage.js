@@ -7,6 +7,7 @@
 // 描画の共通の口は paper-stage.js と同じ（load / draw / resize / dispose / debug）。core の view を読むだけで状態を書きかえない。
 // 板の絵はコードで描いた仮のもの（placeholder）。正式な絵（美術・演出室の元絵 → ドット絵）が届いたら差しかえる。
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
+import { glanceDir } from '../core/glance.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { DEFAULT_STYLE, placeBoard } from './paper-math.js';
 import { riseDelayFn, riseK, orbPositions, INTRO_TIMING } from './book-intro.js';
@@ -5004,7 +5005,7 @@ export function createThreeStage(canvasEl, assets) {
           // 町の人がふり向く（2026-12-07 自動改善）：主人公がそばへ来ると、少しおくれて主人公のほうを向き、はなれると少しして元の向きにもどる（RPG の町でよくある、人がこちらに気づく動き）。絵の向きだけで、ゲームの向きは変えない。演出の人（cast:）は、決めた向きのまま
           const ld = leadP && !n.moving && !String(n.id).startsWith('cast:') ? Math.hypot(leadP.x - n.x, leadP.y - n.y) : 99;
           if (ld < NPC_LOOK) { if (am.lookAt === undefined) am.lookAt = now + NPC_LOOK_IN; am.lookEnd = now + NPC_LOOK_OUT; } else if (am.lookAt !== undefined && now > (am.lookEnd ?? 0)) am.lookAt = undefined;
-          const dir = am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
+          const dir = n.glance && !n.moving ? glanceDir(now) : am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
           const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
           if (am.npcDir !== dir || am.npcCol !== f.sx) { am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }

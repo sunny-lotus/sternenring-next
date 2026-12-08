@@ -1734,6 +1734,13 @@
       "dir": "left",
       "status": "provisional",
       "wantSprite": "otto",
+      "glance": {
+        "flags": {
+          "story.norn.alarm": true,
+          "story.norn.ended": false
+        },
+        "dialogue": "story.norn.wait"
+      },
       "note": "オットー（串焼き屋）。絵は固有のちび絵（2026-11-29、地図では借りた絵の sprite のまま、読み込むときに固有の絵へ。tools/add-npc50-sprites.py）。屋台（21,11。2026-12-06 通りのまん中へ）がオットーの店",
       "pages": [
         {
