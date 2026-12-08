@@ -113,17 +113,35 @@ export function createNiwake({ onDone, sound, store }) {
     if (scene !== 'play' || !G || G.stun > 0 || G.over > 0) return;
     const c = G.q[0]; if (!c) return;
     G.flash = i; G.flashT = 220;
-    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); return; }
+    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); shake(); return; }
     c.left--;
     if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
     G.combo++; G.n++;
     const quick = c.kind === 'rush' && G.t - G.frontAt <= G.rushMs, pts = crateScore(c.kind, G.combo, quick);
-    G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : G.combo >= 3 ? '　' + G.combo + '連続' : ''); G.popT = 700;
-    G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
+    G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : '') /* 連続の数は右上に出ている（2026-12-09） */; G.popT = 700;
+    const put = lift(i); G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
     if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { finish(); return; } }
     if (G.q[0]?.kind === 'heavy') otto('heavy'); else if (G.q[0]?.kind === 'rush') otto('rush'); else if (G.combo > 0 && G.combo % 5 === 0) otto('combo', 1500);
-    draw();
+    draw(); put(); slide();
   }
+  /* 箱の動き（2026-12-09 自動改善：しまった箱がぱっと消え、しまった手ごたえがなかった）。見た目だけで、動いているあいだも次の棚を押せる。動きをおさえる設定では出さない */
+  const still = () => document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !box.animate;
+  /** 前の箱の写しを、押した棚へ飛ばす。画面を描き直す前に形をとり、描き直したあとに動かす @param {number} i */
+  function lift(i) {
+    const f = box.querySelector('.nw-crate.front'), b = box.querySelector(`[data-shelf="${i}"]`); if (still() || !f || !b) return () => {};
+    const r = f.getBoundingClientRect(), to = b.getBoundingClientRect(), cs = getComputedStyle(f), g = document.createElement('div'), svg = /** @type {SVGElement|undefined} */ (f.querySelector('svg')?.cloneNode(true));
+    g.style.cssText = `position:fixed;z-index:74;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:2px solid ${cs.borderTopColor};border-radius:4px;background:${cs.backgroundColor}`;
+    if (svg) { svg.style.width = svg.style.height = '62%'; g.append(svg); }
+    const dx = to.left + to.width / 2 - r.left - r.width / 2, dy = to.top + to.height / 2 - r.top - r.height / 2;
+    return () => {
+      document.body.append(g); const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.55}px, ${dy * 0.3 - 14}px) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(.45)`, opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' });
+      a.onfinish = a.oncancel = () => g.remove(); setTimeout(() => g.remove(), 400);
+    };
+  }
+  /** 残りの箱が、1つずつ前へつめる */
+  function slide() { if (!still()) box.querySelectorAll('.nw-lane .nw-crate').forEach((c, k) => c.animate([{ transform: k ? 'translateX(60%)' : 'translateX(45%) scale(.75)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' })); }
+  /** ちがう棚：箱が首をふるようにゆれる */
+  function shake() { if (!still()) box.querySelector('.nw-crate.front')?.animate([0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 280 }); }
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
     if (G.over > 0) { G.over -= dt; if (G.over <= 0) finish(); return; } /* 「そこまで！」のあいだは止まる */
