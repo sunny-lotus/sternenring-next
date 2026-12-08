@@ -104,6 +104,7 @@ const WALK_IN = 3;
 const WALK_OUT = 2, EMERGE = 1.6;
 /** ぼかして入るとき、仲間が横へよける幅（マス） */
 const ASIDE = 0.8;
+const LAMP_HEAT = 0.7; // 2階の人が吊りランプから受けてよい光の量（これより強い分は、おさえる）
 /** 入る瞬間に広げる画角（度） */
 const FOV_BURST = 120;
 /** 切りかわりの前後に重ねる、中の色の濃さ（0〜1） */
@@ -2034,7 +2035,7 @@ export function createThreeStage(canvasEl, assets) {
         // 光源の数が多いとスマホで重くなるので、実際に部屋を照らす光は建物の中の1つおきだけ（ほかは、にじみの光だけ）
         const every = nx * nz > 9 || TOUCH ? 3 : 2; // 広い部屋（広げた銀鹿亭）とスマホは、照らす光を3つに1つに（光の数が多いほど1コマが重い）
         const L = !dungeon && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
-        if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl }); }
+        if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl, hang: true }); }
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
       }
     }
@@ -4578,6 +4579,11 @@ export function createThreeStage(canvasEl, assets) {
       const gdt = grp.lastT ? Math.min(0.1, now - grp.lastT) : 0; grp.lastT = now;
       const DV = /** @type {Record<string,number[]>} */ ({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] });
       const floorAt = (/** @type {number} */ x, /** @type {number} */ y) => { const r = map.collision?.[y]; const c = r?.[x]; return c !== undefined && map.legend?.[c] === 'floor' && !(view.npcs || []).some((/** @type {any} */ n) => n.x === x && n.y === y); };
+      const lampHeat = (/** @type {any} */ a) => {
+        const up = heightLerp(map, a.x, a.y) * HU; if (up < 0.3) return 1;
+        let e = 0; for (const l of lights) if (/** @type {any} */ (l).hang) { const p = l.L.position, dz = p.z - a.y - 0.62, d = Math.hypot(p.x - a.x - 0.5, p.y - up - 0.9, dz); if (dz > 0 && d < 9) e += l.base * dz / d ** 2.6; }
+        return Math.max(0.35, Math.min(1, LAMP_HEAT / Math.max(e, 0.01)));
+      };
       const okAt = (/** @type {number} */ bx, /** @type {number} */ by, /** @type {number} */ tx, /** @type {number} */ ty) => { const cx = Math.round(tx), cy = Math.round(ty); return floorAt(cx, cy) && heightOf(map, cx, cy) === heightOf(map, Math.round(bx), Math.round(by)); };
       const still = !efk && view.actors.every((/** @type {any} */ a) => a.motion !== 'walk');
       grp.idleT = still ? grp.idleT + gdt : 0;
@@ -4635,8 +4641,10 @@ export function createThreeStage(canvasEl, assets) {
           if (st.ox === undefined || snapAll) { st.ox = ox; st.oy = oy; } else { st.ox = ease(st.ox, ox, 9); st.oy = ease(st.oy, oy, 9); }
           tx = s.x + st.ox; ty = s.y + st.oy;
           // 主人公の手前（カメラとのあいだ）には立たず、左右へよける（家の中のように近いカメラで主人公がかくれた）
-          let want = 0, wantY = 0; const front = L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - L0.x) < 0.75;
-          if (!efk && L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - L0.x) < 0.75) { const sgn = Math.abs(tx - L0.x) < 0.01 ? side : Math.sign(tx - L0.x); if (okAt(a.x, a.y, L0.x + sgn * 0.8, ty)) want = L0.x + sgn * 0.8 - tx; else if (okAt(a.x, a.y, L0.x - sgn * 0.8, ty)) want = L0.x - sgn * 0.8 - tx; }
+          // カメラが部屋や町のはしで止まると、主人公をななめから見る。かくす・かくさないは、カメラと主人公を結ぶ線（sx）からの近さで決める（2026-12-08 自動改善：銀鹿亭の階段の下で、よけた先がちょうど主人公の前だった）
+          const sx = L0 ? L0.x + Math.max(-1, Math.min(1, (camera.position.x - L0.x - 0.5) * (ty - L0.y) / Math.max(1, camera.position.z - L0.y - 0.62))) : 0;
+          let want = 0, wantY = 0; const front = L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - sx) < 0.75;
+          if (!efk && front) { const sgn = Math.abs(tx - sx) < 0.01 ? side : Math.sign(tx - sx); if (okAt(a.x, a.y, sx + sgn * 0.8, ty)) want = sx + sgn * 0.8 - tx; else if (okAt(a.x, a.y, sx - sgn * 0.8, ty)) want = sx - sgn * 0.8 - tx; }
           // 家に入った所など、うしろがすぐ壁で左右へよけられないときは、主人公の横に並んで立つ（2026-12-08 自動改善：着いたあと、仲間が真うしろに立ったままで、主人公が見えなかった）
           if (!want && front && L0.motion !== 'walk' && (!efk || efk === 'nook-in:arrive')) for (const s2 of [side, -side]) if (!okAt(L0.x, L0.y, L0.x + s2, ty) && okAt(L0.x, L0.y, L0.x + s2, L0.y)) { want = L0.x + s2 * 0.9 - tx; wantY = L0.y + 0.05 - ty; break; }
           st.dy = ease(st.dy ?? 0, wantY, 6); ty += st.dy; if (Math.abs(st.dy - wantY) > 0.02) moving = true;
@@ -4713,7 +4721,9 @@ export function createThreeStage(canvasEl, assets) {
         seen.add(a.id);
         if (!actors[a.id]) { const am = actorMesh(a.id); if (!am) continue; am.hinge.traverse((/** @type {any} */ o) => o.layers.set(1)); actors[a.id] = am; }
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
-        { const r = carry?.ratio, t = tintK; for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== 1 || mt.color.g !== 1 || mt.color.b !== 1) { mt.color.setRGB(1, 1, 1); mt.emissive.setHex(0xfff4e6); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
+        // 2階の回廊では、吊りランプがすぐ前にあって人が白く飛び、ナハトの黒髪まで茶色に見えた。近いランプの光が強すぎる分だけ、人の受ける光をおさえる（2026-12-08 自動改善）
+        const hot = lampHeat(a);
+        { const r = carry?.ratio, t = tintK; for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== hot || mt.color.g !== hot || mt.color.b !== hot) { mt.color.setRGB(hot, hot, hot); mt.emissive.setHex(0xfff4e6); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
         am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         // 入るとき：キャラは入口の奥へ歩いて、入口の板の向こうに消える（カメラがキャラの絵に寄りすぎない）
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
