@@ -29,6 +29,17 @@ function rnd(seed) { let x = seed >>> 0 || 1; return () => (x = (Math.imul(x, 16
 function noise(g, w, h, R, a) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0); }
 function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(c.getContext('2d'), c.width, c.height); return c; }
 /**
+ * ぼかした絵を描く。iPhone の Safari はキャンバスの filter が使えず、石畳と芝生の境目や森の小道のふちが、くっきりした線になっていた（2026-12-08）。
+ * 使えない端末では、半分ずつ小さくしてから半分ずつ戻す（px：ぼかしの強さ。filter の blur と同じくらいに見える） @param {number} px @param {(g:any,w:number,h:number)=>void} draw
+ */
+function softCanvas(w, h, px, draw) {
+  if ('filter' in CanvasRenderingContext2D.prototype) return canvas(w, h, (g, W, H) => { const src = canvas(W, H, draw); g.filter = `blur(${px}px)`; g.drawImage(src, 0, 0); src.width = src.height = 0; });
+  const steps = []; let c = canvas(w, h, draw); const W = c.width, H = c.height;
+  for (let k = 2; k <= Math.max(2, px * 1.5); k *= 2) { const b = c; steps.push([b.width, b.height]); c = canvas(Math.ceil(W / k), Math.ceil(H / k), (g, cw, ch) => g.drawImage(b, 0, 0, cw, ch)); b.width = b.height = 0; }
+  for (const [cw, ch] of steps.reverse()) { const b = c; c = canvas(cw, ch, (g) => g.drawImage(b, 0, 0, cw, ch)); b.width = b.height = 0; }
+  return c;
+}
+/**
  * 角の丸い箱（2026-11-23 作者「立体を描くときかくかくしすぎる」「いつも角は丸く表現するようなことできるの？」→「角を丸くする」）。
  * BoxGeometry と同じ面の順（+x,-x,+y,-y,+z,-z）と絵の張り方のまま、角と辺だけを半径 r で丸める。
  * 各軸の点を「はしの r の帯に K 本・まんなかに1本」に並べ、内側の箱（半分の大きさ − r）からはみ出した分を、その向きに長さ r の丸みへ置きなおす。
@@ -490,7 +501,7 @@ function townYardFloor(g, map, T, W, H, paved) {
   if (gp) {
     g.fillStyle = gp; g.fillRect(0, 0, W, H);
     // 土のしみは別のキャンバスに描いてから、ぼかしは1回だけかける（1つずつぼかすと、町を開くのに1秒かかっていた。2026-11-22 作者「町が出るまで時間がかかる」）
-    const dirt = canvas(W, H, (d) => {
+    const dirt = softCanvas(W, H, 6, (d) => {
       for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
         if (isWallAt(map, x, y)) continue;
         const near = [[0, -1], [0, 1], [-1, 0], [1, 0]].filter(([dx, dy]) => isWallAt(map, x + dx, y + dy)).length;
@@ -498,12 +509,12 @@ function townYardFloor(g, map, T, W, H, paved) {
         d.fillStyle = `rgba(122,96,64,${0.35 + near * 0.12})`; d.beginPath(); d.ellipse(x * T + T / 2, y * T + T / 2, T * 0.62, T * 0.5, R() * 3, 0, 7); d.fill();
       }
     });
-    g.save(); g.filter = 'blur(6px)'; g.drawImage(dirt, 0, 0); g.restore();
+    g.drawImage(dirt, 0, 0);
     // 村の土の道（2026-11-26 美術・演出室 村_v01 tex_dirt_path）：マップの stage.dirtRoads の四角に、ふちをぼかして重ねる
     const roads = map.stage?.dirtRoads;
     if (roads?.length && TOWN_CFG?.ground?.dirt) {
       const dc = canvas(W, H, (d) => {
-        d.filter = 'blur(10px)'; d.fillStyle = '#fff'; for (const q of roads) d.fillRect(q.x * T, q.y * T, q.w * T, q.h * T); d.filter = 'none';
+        d.drawImage(softCanvas(W, H, 10, (q0) => { q0.fillStyle = '#fff'; for (const q of roads) q0.fillRect(q.x * T, q.y * T, q.w * T, q.h * T); }), 0, 0);
         const pd = townPattern(d, 'dirt', T, 4); if (pd) { d.globalCompositeOperation = 'source-in'; d.fillStyle = pd; d.fillRect(0, 0, W, H); }
       });
       g.drawImage(dc, 0, 0);
@@ -532,8 +543,7 @@ function soilFloor(g, map, T, W, H) { // 森の土：茶色の土に濃淡のし
     const pp = townPattern(g, 'path', T, 4);
     if (pp && map.stage?.paths?.length) {
       const road = canvas(W, H, (d) => { d.fillStyle = pp; d.fillRect(0, 0, W, H); });
-      const mask = canvas(W, H, (d) => { d.strokeStyle = '#fff'; d.lineCap = d.lineJoin = 'round'; for (const pl of map.stage.paths) { d.lineWidth = (pl.w ?? 2.6) * T; d.beginPath(); pl.pts.forEach(([x, y], i) => (i ? d.lineTo(x * T, y * T) : d.moveTo(x * T, y * T))); d.stroke(); } });
-      const soft = canvas(W, H, (d) => { d.filter = `blur(${Math.round(T * 0.35)}px)`; d.drawImage(mask, 0, 0); });
+      const soft = softCanvas(W, H, Math.round(T * 0.35), (d) => { d.strokeStyle = '#fff'; d.lineCap = d.lineJoin = 'round'; for (const pl of map.stage.paths) { d.lineWidth = (pl.w ?? 2.6) * T; d.beginPath(); pl.pts.forEach(([x, y], i) => (i ? d.lineTo(x * T, y * T) : d.moveTo(x * T, y * T))); d.stroke(); } });
       const rg = road.getContext('2d'); rg.globalCompositeOperation = 'destination-in'; rg.drawImage(soft, 0, 0);
       g.drawImage(road, 0, 0);
     }
@@ -820,7 +830,7 @@ function mapCanvas(map, T, soft = true) { // soft：本のページになじむ�
       townYardFloor(g, map, T, W, H, paved);
       g.save(); g.beginPath(); for (const p of paved) g.rect(p.x * T, p.y * T, p.w * T, p.h * T); g.clip(); cobbleFloor(g, map, T, W, H); g.restore();
       // 石畳と土の境目は線を引かず、ぼかしてなじませる（2026-11-22 作者「地面の変な枠もどうにかしたい」）
-      g.save(); g.filter = 'blur(5px)'; g.strokeStyle = 'rgba(120,100,72,.55)'; g.lineWidth = 7; g.beginPath(); for (const p of paved) g.rect(p.x * T, p.y * T, p.w * T, p.h * T); g.stroke(); g.restore(); /* 1回の線で（ぼかしも1回） */
+      g.drawImage(softCanvas(W, H, 5, (d) => { d.strokeStyle = 'rgba(120,100,72,.55)'; d.lineWidth = 7; d.beginPath(); for (const p of paved) d.rect(p.x * T, p.y * T, p.w * T, p.h * T); d.stroke(); }), 0, 0); /* 1回の線で（ぼかしも1回） */
     }
     else if (floor === 'cobble') cobbleFloor(g, map, T, W, H);
     else if (floor === 'soil') soilFloor(g, map, T, W, H);
@@ -3007,9 +3017,9 @@ export function createThreeStage(canvasEl, assets) {
           const vw = n + 4, vh = 3.4, CW = 384, CH = Math.round(CW * vh / vw);
           const vc = canvas(CW, CH, (g, W, H) => {
             const road = canvas(W, H, (d) => { const p = d.createPattern(pathIm, 'repeat'); if (p) { p.setTransform(new DOMMatrix().scale(W / vw * 4 / pathIm.naturalWidth)); d.fillStyle = p; d.fillRect(0, 0, W, H); } });
-            const mask = canvas(W, H, (d) => { // 下は出入口の幅いっぱい、上へいくほど細く、少し曲がって遠くへ
+            const mask = softCanvas(W, H, Math.round(W * 0.025), (d) => { // 下は出入口の幅いっぱい、上へいくほど細く、少し曲がって遠くへ
               const b0 = W * (2 / vw), b1 = W * (1 - 2 / vw), topY = H * 0.12, cx = W * 0.5 + W * 0.04;
-              d.filter = `blur(${Math.round(W * 0.025)}px)`; d.fillStyle = '#fff'; d.beginPath(); d.moveTo(b0 - W * 0.06, H); d.bezierCurveTo(b0 + W * 0.05, H * 0.55, cx - W * 0.05, H * 0.3, cx - W * 0.015, topY);
+              d.fillStyle = '#fff'; d.beginPath(); d.moveTo(b0 - W * 0.06, H); d.bezierCurveTo(b0 + W * 0.05, H * 0.55, cx - W * 0.05, H * 0.3, cx - W * 0.015, topY);
               d.lineTo(cx + W * 0.015, topY); d.bezierCurveTo(cx + W * 0.06, H * 0.3, b1 - W * 0.05, H * 0.55, b1 + W * 0.06, H); d.closePath(); d.fill();
             });
             const fadeUp = canvas(W, H, (d) => { const gr = d.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(0, 0, W, H); });
@@ -3873,7 +3883,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{f:any, root:any, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
-  const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
+  const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
