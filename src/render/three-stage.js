@@ -652,6 +652,9 @@ function windowGlow(c, file, seed) {
  * 吊るすもの（sign-*・awning-*・herbs）は板の上のほうに、それ以外は地面に立てて、形を変えずに入れる
  */
 const SHOW_H = { tree: 6, 'tree-small': 2.8, stall: 3.2, 'flower-stall': 3.2, pine: 6, 'dungeon-gate': 5.2 }; // pine・dungeon-gate：森の元絵 v01（2026-11-23。木は約6マス、門の口がキャラより高い）
+/** @type {Map<string, {c: HTMLCanvasElement, tex: any}>} */ const BOARD_ART = new Map();
+/** 板の絵とテクスチャを、key（絵のファイルと形）ごとに1枚だけ作って使い回す。描きかえる板（扉を切り抜く家）には使わない @param {string} key @param {() => HTMLCanvasElement} draw */
+function boardArt(key, draw) { let a = BOARD_ART.get(key); if (!a) { const c = draw(); a = { c, tex: texOf(c) }; BOARD_ART.set(key, a); } return a; }
 /** 絵の下の透明な余白の割合（足もとを地面につけるため。絵ごとに一度だけ数える） @param {HTMLImageElement} im */
 const padMemo = new WeakMap();
 function bottomPad(im) {
@@ -675,21 +678,22 @@ function townBoardCanvas(name, b, it) {
   }
   // 見せる高さ（マス）が決まっている物は、絵の形のまま、足もとより大きく描く（木の枝や屋台の屋根は、足もと＝ぶつかる所より広がる）。
   // キャラの背は約2.5マス（2026-11-23 作者「植木などのサイズを確認してほしい」：街路樹が2.6マス＝キャラとほぼ同じ、小さな木は0.9マスだった）
-  // 荷車・木箱・かご・屋台などの小物は、元の絵の細かさを生かして描く（2026-12-08 自動改善：1マス48ドットだと、手前の荷車の布がカクカクに荒れて見えた）。数の多い木・しげみ・岩と、スマホは軽さを優先して今までどおり
-  const fine = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ artW) => (w * h > 14 || /^(pine|tree|bush|rock)/.test(name) || window.matchMedia?.('(pointer: coarse)').matches ? PX : Math.max(PX, Math.min(PX * 2.5, im.naturalWidth / artW)));
+  // 元の絵の細かさを生かして描く（2026-12-08 自動改善：1マス48ドットだと、手前の荷車の布がカクカクに荒れて見えた）。
+  // 同じ絵・同じ形の板は、描いた絵とテクスチャを1枚で使い回す（boardArt）。前は木1本ごとに別の絵を作っていて、森では140枚あった
+  const fine = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ artW) => (w * h > 14 || window.matchMedia?.('(pointer: coarse)').matches ? PX : Math.max(PX, Math.min(PX * 2.5, im.naturalWidth / artW)));
   const showH = it.showH ?? SHOW_H[name];
-  if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), px = fine(w, h, w); return { w, h, c: canvas(w * px, h * px, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
+  if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)); return { w, h, ...boardArt(im.src, () => canvas(im.naturalWidth * k, im.naturalHeight * k, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb)))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
   if (/^(town-wall|third-wall)$/.test(name)) { // 壁（2026-11-26 美術・演出室の骨格の絵）：横につながる絵を、板の高さに合わせて横にくり返して張る（引き伸ばさない）
     return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); }) };
   }
   const hang = /^(sign-|awning-|herbs$|laundry|bunting|lantern-string|flag-string|lantern-iron|festival-banner|flower-garland|nw_herbs_rack|se_laundry|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/.test(name); // laundry：路地に渡した洗濯ひも（2026-11-25）。祭りの飾り（小旗・提灯・垂れ幕・花輪）も板の上のはしから吊るす
   const artH = hang ? b.h : Math.min(b.h, b.w * ar); // 絵が見えている高さ（マス）。板が高くても、絵は下に低く描かれることがある（花壇など）
   const px = fine(b.w, b.h, Math.min(b.w, b.h / ar));
-  return { h: b.h, artH, c: canvas(b.w * px, b.h * px, (g, W, H) => {
+  return { h: b.h, artH, ...boardArt(`${im.src}|${name}|${b.w}|${b.h}`, () => canvas(b.w * px, b.h * px, (g, W, H) => {
     let w = W, h = W * ar; if (h > H) { h = H; w = H / ar; }
     if (hang && /^awning-/.test(name)) { w = W; h = Math.min(H * 0.45, W * ar); } // 庇は横いっぱい
     const pb = hang ? 0 : bottomPad(im); g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), (W - w) / 2, hang ? 0 : H - h * (1 - pb), w, h * (1 - pb)); // 立てる物は、絵の下の透明な余白を詰めて足もとを地面に
-  }) };
+  })) };
 }
 /**
  * 入れる家の扉を切り抜く（2026-11-23 作者「ドアを切り取って開くようにできるかい？」）。
@@ -2565,7 +2569,7 @@ export function createThreeStage(canvasEl, assets) {
       const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file], TOWN_CFG?.doors?.[townC.file]?.cut) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
       const cache = townC ? (hit || (BOARD_CACHE.set(bk, { townC, doorCut, glow: undefined }), BOARD_CACHE.get(bk))) : null;
       if (doorCut && !townC) art.needsUpdate = true;
-      if (townC) { if (townC.w && townC.w !== b.w) { b.x += (b.w - townC.w) / 2; b.w = townC.w; } b.h = townC.h; art =PIXROOM ? pixTex(townC.c, b.w, b.h) : texOf(townC.c); }
+      if (townC) { if (townC.w && townC.w !== b.w) { b.x += (b.w - townC.w) / 2; b.w = townC.w; } b.h = townC.h; art = PIXROOM ? pixTex(townC.c, b.w, b.h) : townC.tex ?? texOf(townC.c); }
       if (it.encounter && SYM[it.encounter]) art = texOf(symbolCanvas(SYM[it.encounter], b.w, b.h), true); // 見えている敵は、戦う敵の姿 // 内装（絵柄）を「ドット」にすると町の絵もドットに
       const img = DAY && !interior && it.imageDay ? it.imageDay : it.image; // 昼は昼の背景
       if (img) { // 絵のファイルを張る（奥の背景。下をそろえ、板の形に合わせて上を切る＝引き伸ばさない）
