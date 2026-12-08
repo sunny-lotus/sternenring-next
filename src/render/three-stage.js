@@ -3718,6 +3718,8 @@ export function createThreeStage(canvasEl, assets) {
     for (const o of [stars?.g, moon?.sp, nightClouds?.g, shoot?.sp, birds?.g, bats?.g]) dim(o, sky);
     for (const o of [mist?.g, beams?.g, rays?.g, leaves?.g, petals?.g, gust?.g, critters?.g]) dim(o, low);
     for (const q of smokes) dim(q.sp, airIn);
+    for (const o of sparkleObjs.values()) dim(o.g, low); // 調べる所のきらめき
+    for (const o of markObjs.values()) dim(o.sp, low); // 羽根ペン
   }
   let critterUp = (/** @type {number} */ _z) => 1;
   /** @type {{sp:any, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
@@ -4678,9 +4680,10 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro); fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
+      fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
       // キャラ（左右反転しない。いまは1方向の絵のまま）
       const seen = new Set();
       // 仲間のよそ見（2026-12-07 自動改善）：しばらく立ち止まっていると、仲間（主人公はのぞく）が 3 秒ほどごとに、そばの町の人・主人公・もとの向きを、ばらばらに見たり、左右を見回したりする（RPG の待機中の、ちょっとした動き）。

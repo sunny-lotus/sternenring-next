@@ -520,7 +520,7 @@ async function boot() {
   const routeEl = $('route-edge'), actEl = $('act-btn'); let routeAt = 0;
   const placeRouteEdge = (/** @type {any} */ fv) => {
     const now = performance.now(); if (now - routeAt < 150) return; routeAt = now;
-    const m = (fv.marks || []).find((/** @type {any} */ k) => k.main), busy = !m || !!field.state.message || intro.blocking || mode !== 'paper' || (fv.effect?.kind || '').startsWith('nook') || !!document.getElementById('battle-overlay') /* メニュー・戦い */ || getComputedStyle(actEl).visibility === 'hidden';
+    const m = (fv.marks || []).find((/** @type {any} */ k) => k.main), busy = !m || !!field.state.message || intro.blocking || mode !== 'paper' || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '') /* 場所を移る演出の間（2026-12-08：ページをめくる間も、はしの矢印が動き回っていた） */ || !!document.getElementById('battle-overlay') /* メニュー・戦い */ || getComputedStyle(actEl).visibility === 'hidden';
     const s = busy ? null : renderers.paper?.screenAt?.(m.x, m.y, 1.6), e = s && edgePoint(s.x, s.y, window.innerWidth, window.innerHeight, { t: 112, r: 40, b: 84, l: 40, see: 40 });
     if (e && e.x > window.innerWidth - 100) { /* 右はしでは、右下の丸い「メニュー」「調べる」の上に置く（重なっていた。2026-12-05 自動改善） */
       const tops = [$('menu-btn'), actEl].map((b) => b?.getBoundingClientRect()).filter((r) => r && r.width > 0).map((r) => r.top);
