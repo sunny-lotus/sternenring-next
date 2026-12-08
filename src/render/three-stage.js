@@ -1776,6 +1776,13 @@ export function createThreeStage(canvasEl, assets) {
   /** 地図の演出の光の点（先頭）と足あと */
   const trailDots = Array.from({ length: 7 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.visible = false; scene.add(s); return s; });
 
+  /**
+   * 横長のスマホだけ、広角のゆがみを弱める（2026-12-08 サニー「まだ横に引き伸ばされてる」）。画角は縦で決まるので、横長の画面では横の視野が120度にもなり、端の人や家が2倍に伸びていた。
+   * 画角をせまくした分だけカメラを引くので、主人公の大きさは同じ。PC の作者の決定（画角75度・距離6.5）はそのまま。返す値＝画角の広さの倍率
+   */
+  /** スマホで広角を弱めるために、カメラを引いた分（マス） */ let lensBack = 0;
+  const WIDE_OUT = 1.1, WIDE_IN = 1.5; // 部屋は引きすぎると、箱の手前の黒い所がのぞく
+  const calmLens = (/** @type {number} */ deg) => (TOUCH && camera.aspect > 1 ? Math.min(1, (interior ? WIDE_IN : WIDE_OUT) / (Math.tan(deg * Math.PI / 360) * camera.aspect)) : 1);
   /** 最近いたマップ（新しい順） @type {any[]} */ let recent = [];
   /**
    * 通りすぎた場所の絵を手放す（2026-12-08 サニー「こういうこと他にはないかな？？」：前にいた場所の絵を全部持ち続けていて、歩くほどメモリが増えていた）。
@@ -4676,7 +4683,8 @@ export function createThreeStage(canvasEl, assets) {
         // カメラに近すぎる板は透かす（2026-11-22 作者「カメラに近すぎる家とかは透明にしてほしい」）。カメラ（前の絵の位置）から板のいちばん近い所までの
         // 横の距離が NEAR_FAR マスより近いと薄くなりはじめ、NEAR_NEAR マスでいちばん薄く（NEAR_MIN）
         if (!low && (!interior || b.maze) && b.x1 !== undefined && b.band !== 'backdrop') { /* 迷路の木（1章ブックヌック）は中でも、カメラに近い木を透かす（2026-12-06 サニー「ダンジョン木で見えない」） */
-          const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - b.z;
+          const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - lensBack - b.z;
+          if (lensBack && dz <= -0.5) alpha = 0; /* スマホで引いた分（calmLens）：もとのカメラより手前の家や木は、もともと写らない物なので出さない */
           if (dz > -0.5) { const dd = Math.hypot(dx, Math.max(0, dz)); if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
@@ -4985,7 +4993,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       // カメラ：主人公を追う（作者の決定：見下ろし10度・画角60度。?cam=1 の値があればそちらを使う）
       const cfg = map.stage.camera || {}, ov = window.SR_CAM || {};
-      const pitch = (ov.pitchDeg ?? cfg.pitchDeg ?? 10) * Math.PI / 180, fov = ov.fovDeg ?? cfg.fovDeg ?? 60, dist = (ov.distance ?? cfg.distance ?? 9) * (camera.aspect < 1 ? 1.35 : 1); // スマホ縦は少し引く（試作も縦では画角を広げている）
+      const pitch = (ov.pitchDeg ?? cfg.pitchDeg ?? 10) * Math.PI / 180, fov0 = ov.fovDeg ?? cfg.fovDeg ?? 60, calm = ov.fovDeg ? 1 : calmLens(fov0), fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * calm) * 180 / Math.PI, dist = (ov.distance ?? cfg.distance ?? 9) / calm * (camera.aspect < 1 ? 1.35 : 1); lensBack = dist * (1 - calm); // スマホ縦は少し引く（試作も縦では画角を広げている）
       const tx = Math.max(Math.min(W / 2, 4), Math.min(W - Math.min(W / 2, 4), lead.x + 0.5)), tz = lead.y + 0.5;
       // カメラは主人公にぴったりついていく（遅れて追うと、歩くあいだキャラが画面の上で少しずつずれ、ドットがにじんで見えた。2026-11-22 作者「横に動くときブラーがかかるみたい」）
       // 位置はドット1つ分の刻みにそろえる（キャラとカメラのずれが、いつもドットのちょうど何個分かになる）

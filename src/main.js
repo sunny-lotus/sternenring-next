@@ -229,6 +229,8 @@ async function boot() {
   /* iPhone（2026-12-08 サニー「横に引き伸ばされてる感じになる フィールドのとき」）：向きを変えた時やアドレスの帯が出入りする時、resize の知らせが、画面の大きさが決まる前に来る（または来ない）。
      古い大きさで描いた絵が、新しい大きさに引き伸ばされていた。絵の枠そのものの大きさを見張って、変わるたびに合わせる */
   if (window.ResizeObserver) { let w0 = 0, h0 = 0; const ro = new ResizeObserver(() => { const c = mode === 'paper' ? paperCanvas : flatCanvas, w = c.clientWidth, h = c.clientHeight; if (w && h && (w !== w0 || h !== h0)) { w0 = w; h0 = h; fit(); } }); ro.observe(paperCanvas); ro.observe(flatCanvas); }
+  // それでも知らせが来ない時のために、1秒に1回、枠の大きさと描いている大きさの形を見比べる（2026-12-08）
+  setInterval(() => { const c = mode === 'paper' ? paperCanvas : flatCanvas, w = c.clientWidth, h = c.clientHeight; if (w && h && c.height && Math.abs(c.width / c.height / (w / h) - 1) > 0.02) fit(); }, 1000);
   showMode();
   // 内装の見え方の切りかえ（元絵のまま／ドット絵）。元絵の手ざわりがあるマップ（stage.textures）だけでボタンを出す。保存はしない
   const roomBtn = $('room-toggle');
