@@ -2062,10 +2062,10 @@ export function createThreeStage(canvasEl, assets) {
       const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.6, metalness: 0.5 });
       const lampGlass = new THREE.MeshBasicMaterial({ color: 0xffd27a });
       const stepX = dungeon ? W : 6, stepZ = dungeon ? 9 : 5;
-      const nx = Math.max(1, Math.round(W / stepX)), nz = Math.max(1, Math.round((H - 1) / stepZ));
-      for (let i = 0; i < (home || forest ? 0 : nx); i++) for (let j = 0; j < nz; j++) { // 民家には吊りランプを下げない
-        const x = W * (i + 0.5) / nx, chain = dungeon ? 1.6 : Math.min(1.4, HT * 0.25), y = HT - chain - 0.35;
-        let z = (H - 1) * (j + 0.5) / nz + 0.5;
+      const hl = map.stage.hangLamp; /* [x, z]：塔の小部屋のように、家の作りでも吊りランプを1つだけ下げる所 */ const nx = hl ? 1 : Math.max(1, Math.round(W / stepX)), nz = hl ? 1 : Math.max(1, Math.round((H - 1) / stepZ));
+      for (let i = 0; i < ((home && !hl) || forest ? 0 : nx); i++) for (let j = 0; j < nz; j++) { // 民家には吊りランプを下げない
+        const x = hl ? hl[0] : W * (i + 0.5) / nx, chain = dungeon ? 1.6 : Math.min(1.4, HT * 0.25), y = HT - chain - 0.35;
+        let z = hl ? hl[1] : (H - 1) * (j + 0.5) / nz + 0.5;
         const nearUp = (/** @type {number} */ zz) => { for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (heightOf(map, tx, ty) > 0 && Math.hypot(Math.max(tx - x, 0, x - tx - 1), Math.max(ty - zz, 0, zz - ty - 1)) < 1.2) return true; return false; };
         while (!dungeon && nearUp(z) && z < H - 1.5) z += 0.5; // 2階の通路から離れる所まで手前へ（2026-11-23 作者「天井を低くして」）
         const lh = cutPlane('lampHanging', (HT - y) / 0.776); // 吊りランプの切り抜き（v02 lamp_hanging）：鎖の上のはしを天井に、ガラスの火（絵の上から 0.776）を y に
@@ -2081,7 +2081,7 @@ export function createThreeStage(canvasEl, assets) {
         const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(lh ? 1.1 : 1.6, lh ? 1.1 : 1.6, 1); if (lh) { gl.position.set(0, y - HT, 0.05); piv.add(gl); } else { gl.position.set(x, y, z + 0.05); root.add(gl); }
         // 光源の数が多いとスマホで重くなるので、実際に部屋を照らす光は建物の中の1つおきだけ（ほかは、にじみの光だけ）
         const every = nx * nz > 9 || TOUCH ? 3 : 2; // 広い部屋（広げた銀鹿亭）とスマホは、照らす光を3つに1つに（光の数が多いほど1コマが重い）
-        const L = !dungeon && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
+        const L = !dungeon && !hl && (i + j) % every === 0 ? new THREE.PointLight(0xffc878, every === 3 ? 34 : 26, 9, 1.6) : null;
         if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl, hang: true }); }
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
       }

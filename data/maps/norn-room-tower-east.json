@@ -265,6 +265,16 @@
           ],
           70,
           82
+        ],
+        "shared_herbs": [
+          [
+            0,
+            0,
+            511,
+            235
+          ],
+          512,
+          236
         ]
       },
       "winDay": "district/window_town_day.webp",
@@ -278,7 +288,8 @@
       "stool": "district/stool.webp",
       "shared_chest": "district/shared_chest.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_herbs": "district/shared_herbs.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -309,6 +320,15 @@
             "h": 1,
             "standH": 1.32,
             "hangY": 2.6
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 4,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96,
+            "hangY": 2.8
           }
         ]
       },
@@ -384,6 +404,10 @@
         "band": "front",
         "items": []
       }
+    ],
+    "hangLamp": [
+      6.3,
+      2.6
     ]
   }
 }

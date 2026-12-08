@@ -235,6 +235,16 @@
           ],
           512,
           286
+        ],
+        "tool_rack": [
+          [
+            0,
+            0,
+            511,
+            185
+          ],
+          512,
+          186
         ]
       },
       "winDay": "district/window_town_day.webp",
@@ -245,7 +255,8 @@
       "shared_sacks": "district/shared_sacks.webp",
       "shared_barrels": "district/shared_barrels.webp",
       "shared_crates": "district/shared_crates.webp",
-      "rope_bundle": "district/rope_bundle.webp"
+      "rope_bundle": "district/rope_bundle.webp",
+      "tool_rack": "district/tool_rack.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -267,7 +278,17 @@
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:furn-tool_rack",
+            "x": 4,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "hangY": 2.6
+          }
+        ]
       },
       {
         "band": "mid",
@@ -330,6 +351,10 @@
         "band": "front",
         "items": []
       }
+    ],
+    "hangLamp": [
+      2.5,
+      2.6
     ]
   }
 }
