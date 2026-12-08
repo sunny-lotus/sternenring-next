@@ -3335,6 +3335,17 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(48, 20); g.lineTo(53, 26); g.lineTo(47, 24); g.fill(); // 下を向いたくちばし
     g.strokeStyle = '#16181c'; g.lineWidth = 1.8; g.beginPath(); g.arc(46, 15, 2.6, 0.2, Math.PI - 0.2); g.stroke(); // とじた目
   }));
+  const pigeonFlyTex = [0, 1, 2].map((f) => texOf(canvas(72, 64, (g) => { // 飛ぶ鳩（右向き）：0 羽を上げる　1 ひろげる　2 ふりおろす
+    const el = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, Math.PI * 2); g.fill(); };
+    const wing = (/** @type {string} */ c, /** @type {number} */ x) => { const ty = [4, 26, 60][f], tx = [x - 12, x - 26, x - 10][f]; g.fillStyle = c; g.beginPath(); g.moveTo(x + 8, 33); g.quadraticCurveTo(x + 8, (33 + ty) / 2, tx, ty); g.quadraticCurveTo(tx - 4, (36 + ty) / 2, x - 9, 37); g.fill(); };
+    wing('#55575f', 42); // むこうの羽
+    g.fillStyle = '#6a6c74'; g.beginPath(); g.moveTo(22, 33); g.lineTo(5, 35); g.lineTo(4, 42); g.lineTo(22, 41); g.fill(); // 尾
+    el('#7e8088', 34, 37, 17, 8, -0.1); el('#c8c4c0', 46, 38, 8, 6.5, -0.2); el('#6f9a86', 51, 32, 5.5, 4.5); el('#6c6e78', 56, 28, 6.5, 6); // 体・胸・首・頭
+    g.fillStyle = '#e8b080'; g.beginPath(); g.moveTo(61, 27); g.lineTo(68, 30); g.lineTo(61, 31.5); g.fill(); el('#16181c', 58, 27, 1.3, 1.3);
+    wing('#84868e', 36); // 手前の羽
+  })));
+  const featherTex = texOf(canvas(24, 40, (g) => { g.fillStyle = '#d8d4d0'; g.beginPath(); g.moveTo(12, 2); g.quadraticCurveTo(24, 16, 13, 34); g.quadraticCurveTo(0, 18, 12, 2); g.fill(); g.strokeStyle = '#8a8c94'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(12, 5); g.quadraticCurveTo(14, 22, 11, 39); g.stroke(); }));
+  const FEATHER_N = 3, FEATHER_T = 4.5; // 飛びたったあとに落ちる羽根の数と、消えるまでの秒
   const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xd8c8bc, PIGEON_NIGHT = 0xc8b4a4, CRITTER_UP = 0.04; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。CRITTER_UP：小さな動物を地面からほんの少し上げる高さ（0.12 では宙にうき、0 に近いと地面の明かりが足にかぶる。見比べて決めた）
   function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (pigeonsRoot !== root) {
@@ -3362,22 +3373,27 @@ export function createThreeStage(canvasEl, assets) {
             const x = cx + 0.5 + (DAY ? jx * 2.4 : [-1, -0.64, -0.1, 0.24, 0.6, 1.15][i] + jx * 0.1), y = cy + 0.5 + (DAY ? jy * 2.4 : [0, 0.22, -0.12, 0.2, -0.1, 0.12][i] + jy * 0.1);
             list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, face: rnd() < 0.5 ? 1 : -1, flip: now + rnd() * 3, vx: 0, vy: 0 });
           }
-          root.add(g); pigeons = { g, list, cx: cx + 0.5, cy: cy + 0.5, t0: -99, away: false };
+          const fe = Array.from({ length: FEATHER_N }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: featherTex, color: DAY ? PIGEON_DAY : PIGEON_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05 })); sp.scale.set(0.15, 0.25, 1); sp.visible = false; g.add(sp); return { sp, x: cx + 0.5 + (i - 1) * 0.7 + (rnd() - 0.5) * 0.4, y: cy + 0.7 + rnd() * 0.4, top: 0.9 + rnd() * 0.5, ph: rnd() * 6.28 }; });
+          root.add(g); pigeons = { g, list, fe, cx: cx + 0.5, cy: cy + 0.5, t0: -99, away: false };
         }
       }
     }
     if (!pigeons) return;
     const P = pigeons; P.g.visible = show;
     let near = 99; for (const q of Object.values(place)) near = Math.min(near, Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy));
-    if (!P.away && near < PIGEON_SCARE) { // 飛びたつ：近づいた人と反対へ、少しずつばらばらに
-      P.away = true; P.t0 = now; let ax = 0, ay = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) { ax += P.cx - (q.x + 0.5); ay += P.cy - (q.y + 0.5); } }
-      const al = Math.hypot(ax, ay) || 1; for (const b of P.list) { const a = Math.atan2(ay / al, ax / al) + (Math.random() - 0.5) * 1.2; b.vx = Math.cos(a) * (2.2 + Math.random()); b.vy = Math.sin(a) * (2.2 + Math.random()); b.sp.material.map = birdTex; b.sp.material.color.setHex(DAY ? 0x6a6e76 : 0x3c4050); b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
+    if (!P.away && near < PIGEON_SCARE) { // 飛びたつ：近づいた人と左右の反対へ、少しずつばらばらに
+      P.away = true; P.t0 = now; let ax = 0; for (const q of Object.values(place)) { const d = Math.hypot(q.x + 0.5 - P.cx, q.y + 0.5 - P.cy); if (d < PIGEON_SCARE + 1) ax += P.cx - (q.x + 0.5); }
+      const side = ax < 0 ? -1 : 1; for (const b of P.list) { b.vx = side * (1.6 + Math.random() * 1.4); b.vy = 0.2 + Math.random() * 0.5; /* 奥へ逃げると家の絵のうしろに隠れるので、家の前を横へ飛ぶ */ b.sp.center.set(0.5, 0.5); b.t1 = Math.random() * 0.25; }
     }
     if (P.away && now - P.t0 > 12 && near > PIGEON_BACK) { P.away = false; P.t0 = now; for (const b of P.list) { b.sp.material.map = pigeonTex; b.sp.material.color.setHex(DAY ? PIGEON_DAY : PIGEON_NIGHT); b.sp.center.set(0.5, 0); } } // 人がはなれたら、もとの所へもどる
+    P.fe.forEach((q, i) => { // 羽根：飛びたった所に、ゆらゆら落ちて、地面で少し休んで消える
+      const t = now - P.t0 - 0.25 - i * 0.2; q.sp.visible = P.away && t > 0 && t < FEATHER_T; if (!q.sp.visible) return;
+      const k = Math.min(1, t / 2.8), w = 1 - k * k; q.sp.position.set(q.x + Math.sin(t * 2.6 + q.ph) * 0.22 * w, P.list[0].h + 0.1 + q.top * (1 - k), q.y); q.sp.material.rotation = 1.2 + q.ph * 0.1 + Math.cos(t * 2.6 + q.ph) * 0.7 * w; q.sp.material.opacity = Math.min(1, t * 5, (FEATHER_T - t) / 0.8);
+    });
     for (const b of P.list) {
       if (P.away) { // 羽ばたいて、上へ・遠くへ。2.5 秒ほどで見えなくなる
-        const t = Math.max(0, now - P.t0 - b.t1), f = Math.max(0, 1 - t / 2.5);
-        b.sp.position.set(b.x + b.vx * t, b.h + 0.3 + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.scale.set(0.42, 0.21 * (0.45 + 0.55 * Math.abs(Math.sin(now * 16 + b.ph))), 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
+        const t = Math.max(0, now - P.t0 - b.t1), f = Math.max(0, Math.min(1, (2.5 - t) / 0.7));
+        b.sp.position.set(b.x + b.vx * t, b.h + 0.3 + t * 1.6 + t * t * 0.4, b.y + b.vy * t * 0.6); b.sp.material.map = facing(pigeonFlyTex[[0, 1, 2, 1][Math.floor(now * 22 + b.ph * 3) & 3]], b.vx < 0 ? -1 : 1); b.sp.scale.set(0.76, 0.68, 1); b.sp.material.opacity = f; b.sp.material.rotation = 0;
       } else if (!DAY) { // 夜：丸くなって眠り、ゆっくり息をする。人が近づくと1羽ずつ顔を上げる。たまに1羽だけ目をさます
         const up = near < PIGEON_WAKE - b.ph * 0.2 || Math.sin(now * 0.23 + b.ph) > 0.985, tex = facing(up ? pigeonTex : pigeonNapTex, b.face);
         if (b.sp.material.map !== tex) b.sp.material.map = tex;
