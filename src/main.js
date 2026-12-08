@@ -1,6 +1,7 @@
 // @ts-check
 // 起動だけ。部品を組み立てて loop を回す。冒険の記録は src/core/record.js、保存は src/save.js（2026-11-22 作者「NEXTが冒険の記録を持つ」）。
 // 描画は2つ：紙の舞台（paper・WebGL）と平面（flat2d・Canvas 2D の予備）。右上のボタンか ?render=flat2d で切りかえる。
+import { arrowKey } from './ui/keynav.js';
 import { setStoryAt as storyAt, storyNow, STORY_LABELS } from './core/story-at.js';
 import { loadGameData, getJson } from './data.js';
 import { InputState } from './core/input.js';
@@ -733,7 +734,8 @@ async function boot() {
     if (msgBox.hidden || !msgLines[msgAt]?.choose) return; const bs = /** @type {HTMLElement[]} */ ([...msgBox.querySelectorAll('[data-go]')]); if (!bs.length) return;
     const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1; if (n >= 0 && bs[n]) { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String(bs[n].getAttribute('data-go'))); return; }
     const i = bs.indexOf(/** @type {HTMLElement} */ (document.activeElement));
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
+    const ak = arrowKey(e);
+    if (ak === 'ArrowDown' || ak === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (ak === 'ArrowDown' ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
     else if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String((bs[i] || bs[0]).getAttribute('data-go'))); }
   }, true);
   $('act-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!closeMsg()) input.pressAction(); });

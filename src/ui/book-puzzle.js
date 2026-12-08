@@ -3,6 +3,7 @@
 // ゲームの画面の上に、見開きの本を開く（別のページへ移らない）。左のページ＝場面の絵（いまは仮：コードで描いた SVG。美術・演出室の絵が届いたら差しかえ）、
 // 右のページ＝話・拡大・答え。人物に触れると話を聞いて手帳に書き、鍵に触れると拡大と特徴（字でも出す。色だけに頼らない）、「これにする」で答える。
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
+import { arrowKey } from './keynav.js';
 import { bookState, choose, fits, mysteryScore, mapCards, mapAnswer, mapHint } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
@@ -354,15 +355,15 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (!cur || e.repeat) return;
-    const solved = bookState(cur, F()).solved, ids = cur.objects.map((/** @type {any} */ o) => o.id);
+    const ak = arrowKey(e), solved = bookState(cur, F()).solved, ids = cur.objects.map((/** @type {any} */ o) => o.id);
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { /* 組み立て台：↑↓ で段、←→ でその段の部品を切りかえる（2026-12-02 コントローラーの十字でも） */
+    else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ak)) { /* 組み立て台：↑↓ で段、←→ でその段の部品を切りかえる（2026-12-02 コントローラーの十字でも） */
       e.preventDefault(); const ps = cur.build.parts;
-      if (bRow < 0) bRow = 0; else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') bRow = (bRow + (e.key === 'ArrowDown' ? 1 : ps.length - 1)) % ps.length;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const pt = ps[bRow], n = pt.options.length, i = pt.options.findIndex((/** @type {any} */ o) => o.v === built[pt.id]); built[pt.id] = pt.options[i < 0 ? (e.key === 'ArrowRight' ? 0 : n - 1) : (i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; }
+      if (bRow < 0) bRow = 0; else if (ak === 'ArrowUp' || ak === 'ArrowDown') bRow = (bRow + (ak === 'ArrowDown' ? 1 : ps.length - 1)) % ps.length;
+      if (ak === 'ArrowLeft' || ak === 'ArrowRight') { const pt = ps[bRow], n = pt.options.length, i = pt.options.findIndex((/** @type {any} */ o) => o.v === built[pt.id]); built[pt.id] = pt.options[i < 0 ? (ak === 'ArrowRight' ? 0 : n - 1) : (i + (ak === 'ArrowRight' ? 1 : n - 1)) % n].v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; }
       draw();
     }
-    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (e.key === 'ArrowRight' ? -1 : 0) : k) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
+    else if ((ak === 'ArrowRight' || ak === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (ak === 'ArrowRight' ? -1 : 0) : k) + (ak === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : cur.map ? 'answer' : 'choose'); }
     else if ((e.key === 'h' || e.key === 'H') && !solved) { e.preventDefault(); press('hint'); }
     else if (/^[1-9]$/.test(e.key) && !solved) { const w = cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]; if (w) { e.preventDefault(); box.querySelector(`[data-who="${w.id}"] rect`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }

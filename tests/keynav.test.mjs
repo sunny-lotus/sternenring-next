@@ -44,3 +44,11 @@ test('1列の一覧（手帳の聞き込み・本棚の縦長など）は前と�
   const row = [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 60, height: 30 }) }, { getBoundingClientRect: () => ({ left: 70, top: 0, width: 60, height: 30 }) }, { getBoundingClientRect: () => ({ left: 0, top: 60, width: 200, height: 40 }) }];
   assert.equal(spatial(row, 0, 'ArrowRight'), 1, '横に並んだ札（手帳の人の札）は左右で隣'); assert.equal(spatial(row, 1, 'ArrowDown'), 2, '下の段の大きいボタンへ');
 });
+
+test('WASD は矢印と同じに選べる。Ctrl などと一緒のときは受けない', () => {
+  document.activeElement = null;
+  const code = (c, x = {}) => ({ ...key(c.slice(3).toLowerCase()), code: c, ...x });
+  assert.ok(arrowNav(box, code('KeyS'), list)); arrowNav(box, code('KeyD'), list); assert.equal(document.activeElement.n, 1);
+  arrowNav(box, code('KeyW'), list); assert.equal(document.activeElement.n, 0);
+  assert.equal(arrowNav(box, code('KeyS', { ctrlKey: true }), list), false);
+});

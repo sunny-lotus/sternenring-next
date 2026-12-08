@@ -58,7 +58,7 @@
     padding-bottom: max(18vh, calc(env(safe-area-inset-bottom) + 72px)); box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   #intro-cover #cover-label { background: rgba(27,26,34,.78); color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 12px 22px;
     font: 17px "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .14em; animation: cover-breathe 2.4s ease-in-out infinite; }
-  #notebook button:focus-visible, #shelf button:focus-visible { outline: 3px solid #a8741e; outline-offset: 2px; } /* 紙の上で色の差 2.3→3.9（キーで選んだ所が見えるように。2026-12-03） */ /* 矢印・パッドで選んでいる所（2026-11-30） */
+  #notebook button:focus-visible, #shelf button:focus-visible, .keynav button:focus { outline: 3px solid #a8741e; outline-offset: 2px; } /* 紙の上で色の差 2.3→3.9（キーで選んだ所が見えるように。2026-12-03） */ /* 矢印・パッドで選んでいる所（2026-11-30） */
   #backlog { position: fixed; inset: 0; z-index: 74; background: rgba(12,9,6,.55); display: flex; align-items: center; justify-content: center; padding: 10px; } #backlog[hidden] { display: none; } /* 会話の記録（2026-11-30） */
   #backlog .bl-page { width: min(560px, 100%); max-height: 100%; box-sizing: border-box; overflow-y: auto; background: url(assets/ui/menu/paper.webp) 0 0 / 384px 384px, #f3e8d0; color: #3a2c1e; border-radius: 6px; border: 3px solid #4a3220; box-shadow: 0 8px 30px rgba(0,0,0,.5), inset 0 0 0 1px #c9a25a; /* メニューと同じ紙と、革の縁に金の細い線（2026-12-04） */ padding: 12px 16px; font: 14px/1.6 'Klee One', 'Shippori Mincho B1', serif; }
   #backlog .bl-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -12px; background: url(assets/ui/menu/paper.webp) 0 0 / 384px 384px, #f3e8d0; padding-top: 2px; z-index: 1; } #backlog h2 { margin: 0; padding-bottom: 15px; font-size: 17px; letter-spacing: 2px; color: #5a3a1a; background: url(assets/ui/menu/ornament_heading.webp) left bottom / 160px 15px no-repeat; } #backlog .bl-head button { font: inherit; font-size: 13px; padding: 2px 12px; cursor: pointer; } body.touch-ui #backlog .bl-head button, body.touch-ui #shelf .sh-head button { min-height: 44px; min-width: 72px; } /* 指で押す画面では「閉じる」も44px（2026-12-01：667×375 で本棚 31px・会話の記録 27px だった） */
@@ -355,7 +355,7 @@
   #msg.choosing::after { content: none; } /* 選ぶまで先へ進めないので「▼（次へ）」を出さない。2つ目の選択肢に重なっていた（2026-12-01 画面写真） */
   #msg .choose { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   #msg .choose button { flex: 1 1 180px; min-height: 44px; padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(232,196,122,.6); background: rgba(40,26,12,.85); color: #f3e6c8; font: inherit; text-align: left; cursor: pointer; }
-  #msg .choose button:hover, #msg .choose button:focus-visible { background: rgba(110,70,30,.9); outline: 2px solid #e8c47a; }
+  #msg .choose button:hover, #msg .choose button:focus { background: rgba(110,70,30,.9); outline: 2px solid #e8c47a; }
   #msg .choose .n { display: inline-block; min-width: 1.4em; color: #e8c47a; } body.touch-ui #msg .choose .n { display: none; } #msg p.who.party { color: #9fd4ff; } /* 仲間の言葉は名前を青く（町の人と見分ける） */
   /* 立ち絵の会話（2026-11-24 作者「立ち絵がでてサウンドノベル的な会話形式のイベントがあってもいいな」）：左右に立ち絵、話す人は明るく少し前に、聞く人は少し暗く */
   #novel.settled { animation: none; } /* 出てきたあとは novel-in をやり直さない（ゆれる演出が終わったとき一瞬消えていた。2026-12-06） */

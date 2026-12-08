@@ -1,4 +1,5 @@
 // @ts-check
+import { arrowKey } from './keynav.js';
 // 負けたあとの札（2026-12-01 サニー「そろそろ試しに決めて作ろうか」・GPT の案「負けても、試したこと以外は失わない」の試し）：
 // 戦いに負けて「フィールドへ戻る」を押したら、その場で選ぶ。もう一度（同じ戦いをすぐ）／準備する（メニューを開く。閉じたあと、もう一度その敵か出来事にさわれば戦える）／いったん離れる。
 // 戦いの側（battle/js/ui.js の SR.LOSE_RULE）で、経験値なし・HP/MP と使った物は戦う前のまま・見つけた弱点は覚えている、にしてある。長い会話は見直さない。
@@ -22,9 +23,9 @@ export function createDefeat({ onRetry, onPrepare, onLeave }) {
   box.addEventListener('click', (e) => { const b = /** @type {Element} */ (e.target).closest('[data-df]'); if (b) choose(String(b.getAttribute('data-df'))); });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
-    if (box.hidden) return; e.stopPropagation(); e.preventDefault(); if (e.repeat) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { sel = (sel + BTN.length - 1) % BTN.length; draw(); }
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { sel = (sel + 1) % BTN.length; draw(); }
+    if (box.hidden) return; e.stopPropagation(); e.preventDefault(); if (e.repeat) return; const ak = arrowKey(e);
+    if (ak === 'ArrowLeft' || ak === 'ArrowUp') { sel = (sel + BTN.length - 1) % BTN.length; draw(); }
+    else if (ak === 'ArrowRight' || ak === 'ArrowDown') { sel = (sel + 1) % BTN.length; draw(); }
     else if (e.key === 'Enter' || e.key === ' ') choose(BTN[sel][0]);
     else if (e.key === 'Escape') choose('leave');
   }, true);

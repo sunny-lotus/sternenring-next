@@ -83,11 +83,11 @@ export function createNotebook({ cases, record, field, onChange }) {
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 手帳をさわっても、下のゲームは歩かない
   window.addEventListener('keydown', (e) => {
     if (!box.hidden) {
-      e.stopPropagation(); if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も。2026-11-30）
+      e.stopPropagation(); const ask = (e.key === 'a' || e.key === 'A') && mode === 'read'; /* A は「たずねる」。WASD の左より先 */ if (!ask && arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も。2026-11-30）
       const click = (/** @type {string} */ sel) => { const b = /** @type {HTMLButtonElement|null} */ (box.querySelector(sel)); if (b && !b.disabled) { e.preventDefault(); b.click(); } };
       if ((e.key === 'Escape' || e.key === 'n' || e.key === 'N') && mode !== 'last') { e.preventDefault(); close(); }
       else if (/^[1-9]$/.test(e.key)) click(mode === 'last' ? `[data-last="${Number(e.key) - 1}"]` : `.nb-people button:nth-child(${e.key})`); // 問い・結びの選択肢を番号で（2026-11-30 キーボードでも）
-      else if ((e.key === 'a' || e.key === 'A') && mode === 'read') click('[data-nb="ask"]');
+      else if (ask) click('[data-nb="ask"]');
       else if ((e.key === 'h' || e.key === 'H') && mode === 'read') click('[data-nb="hint"]');
       else if (e.key === 'Backspace' && mode === 'ask') click('[data-nb="read"]');
       return;

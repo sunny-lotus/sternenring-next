@@ -4,6 +4,7 @@
 // 紙を巻く手順は無し。時間切れなし。最初の1人は見本（1人だけ並び、エルゼが案内し、次に押す所が光る）。
 // 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。{ mini: 'kushiyaki-again' }（オットーの「手伝っていくか？」）も、ここを ask で開く（743-6）。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
+import { arrowKey } from './keynav.js';
 import { makeSizzle, grillPut } from './grill-sound.js';
 import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS, stallRank, stallTier } from '../core/stall-serve.js';
 /** いちばんの点の置き場（冒険の記録の store。2026-12-05 点数を足した） */
@@ -108,7 +109,8 @@ export function createYatai({ onDone, sound, store }) {
     const sIdx = ({ 7: 0, 8: 1, 9: 2 })[/** @type {'7'|'8'|'9'} */ (e.key)];
     if (sIdx != null) { e.preventDefault(); if (sIdx < S.seats.length) act('seat', sIdx); return; }
     if ((e.key === 'Enter' || e.key === ' ') && ended) { e.preventDefault(); close(); return; }
-    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (e.key === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
+    const ak = arrowKey(e);
+    if ((ak === 'ArrowLeft' || ak === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (ak === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
   /** @param {{ ask?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） */
   function open(opt = {}) { asking = !!opt.ask; try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
