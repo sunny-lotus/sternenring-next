@@ -3045,23 +3045,26 @@ export function createThreeStage(canvasEl, assets) {
   // 外の野の小さな生きもの（2026-12-06 自動改善）：夜はほたる、昼はちょうちょが、草原・森・王道をふわふわ飛ぶ。
   // 町の外が「通り抜けるだけの場所」に見えないように（RPG の野外の環境演出でよく使う、動く小さな命）。マップと昼夜ごとに作り直す。
   let critters = null, critterRoot = null; const critLook = { x: 0, z: 0 };
-  const mothTex = texOf(canvas(32, 32, (g) => { // 蛾：まるい前羽と小さな後羽、細い胴。色はスプライトの color で
-    g.fillStyle = 'rgba(255,255,255,0.95)'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(16 + sx * 7, 13, 7, 5, sx * 0.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16 + sx * 5, 20, 4.5, 3.5, sx * -0.4, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = 'rgba(90,72,56,0.9)'; g.fillRect(15, 9, 2, 14);
-  }));
-  const butterflyTex = texOf(canvas(64, 64, (g, w, h) => {
-    // 羽は外へ向かって少し濃くし、ふちと羽すじを入れて、ぺたっとした丸に見えないように（2026-12-06：カメラの近くで大きく写ると、ただの丸だった）
-    for (const sx of [-1, 1]) {
-      for (const [cx, cy, rx, ry, rot] of [[14, -8, 13, 15, 0.5], [11, 12, 9, 10, -0.4]]) {
-        const x = w / 2 + sx * cx, y = h / 2 + cy, gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, 30);
-        gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(220,220,220,0.95)');
-        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, sx * rot, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(70,50,35,0.55)'; g.lineWidth = 1.5; g.stroke();
-        g.beginPath(); g.moveTo(w / 2, y); g.lineTo(x + sx * rx * 0.5, y - ry * 0.3); g.strokeStyle = 'rgba(70,50,35,0.3)'; g.lineWidth = 1; g.stroke();
-        g.fillStyle = 'rgba(70,50,35,0.5)'; g.beginPath(); g.arc(x + sx * rx * 0.35, y - ry * 0.2, 2.2, 0, Math.PI * 2); g.fill(); // 羽の点
-      }
+  // 蝶と蛾の羽（2026-12-08 描き直し）：丸をならべた羽をやめ、前羽は先がとがり、後羽は丸い、左右でそろった形に。色はスプライトの color
+  const wingPair = (/** @type {any} */ g, /** @type {number[][]} */ P, /** @type {string[]} */ [inner, outer, edge], vein = 0.28) => { // P＝[つけ根へのふくらみ1 x,y, 2 x,y, 先 x,y, もどり1 x,y, 2 x,y]。まん中から右の座標で、左右両方を描く
+    for (const p of P) for (const sx of [-1, 1]) {
+      const q = g.createRadialGradient(0, 0, 2, 0, 0, 28); q.addColorStop(0, inner); q.addColorStop(0.75, outer); q.addColorStop(1, edge); g.fillStyle = q;
+      g.beginPath(); g.moveTo(sx, p[10]); g.bezierCurveTo(sx * p[0], p[1], sx * p[2], p[3], sx * p[4], p[5]); g.bezierCurveTo(sx * p[6], p[7], sx * p[8], p[9], sx, p[10] + 2); g.fill();
+      g.strokeStyle = edge; g.lineWidth = 1.3; g.stroke(); g.strokeStyle = `rgba(70,50,35,${vein})`; g.lineWidth = 0.7;
+      for (const t of [0.3, 0.55, 0.8]) { const ex = (p[2] * (1 - t) + p[6] * t) * 0.42 + p[4] * 0.4, ey = (p[3] * (1 - t) + p[7] * t) * 0.42 + p[5] * 0.4; g.beginPath(); g.moveTo(sx, p[10] + 1); g.quadraticCurveTo(sx * ex * 0.5, (p[10] + ey) * 0.45, sx * ex, ey); g.stroke(); } // 羽すじ
     }
-    g.fillStyle = 'rgba(60,40,30,0.9)'; g.beginPath(); g.ellipse(w / 2, h / 2, 2.2, 15, 0, 0, Math.PI * 2); g.fill(); // 胴
+  };
+  const mothTex = texOf(canvas(64, 64, (g) => { g.translate(32, 30); // 蛾：三角にひろがる前羽、茶色い帯、ふさふさの胴
+    wingPair(g, [[6, 4, 18, 18, 15, 19, 4, 22, 2, 10, 2], [10, -14, 24, -12, 28, 4, 24, 10, 8, 8, -4]], ['rgba(255,255,255,.96)', 'rgba(225,216,204,.96)', 'rgba(130,108,88,.9)']);
+    g.strokeStyle = 'rgba(110,86,66,.5)'; g.lineWidth = 1.6; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 15, -8); g.quadraticCurveTo(sx * 19, 0, sx * 16, 7); g.stroke(); }
+    g.fillStyle = 'rgba(120,98,78,.95)'; g.beginPath(); g.ellipse(0, 3, 3.4, 11, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(200,184,164,.9)'; g.beginPath(); g.ellipse(0, -5, 3.6, 4.4, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(110,88,70,.9)'; g.lineWidth = 1.1; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx, -9); g.quadraticCurveTo(sx * 4, -13, sx * 8, -14); g.stroke(); }
+  }));
+  const butterflyTex = texOf(canvas(128, 128, (g) => { g.translate(64, 66); g.scale(2, 2); // 蝶：前羽の先が黒っぽく、点が1つ。しょっ角の先は丸い
+    wingPair(g, [[14, 0, 24, 8, 18, 19, 13, 26, 4, 20, 1], [4, -16, 16, -27, 26, -22, 29, -10, 16, 2, -3]], ['rgba(255,255,255,.97)', 'rgba(238,234,228,.97)', 'rgba(150,130,112,.85)']);
+    for (const sx of [-1, 1]) { const q = g.createRadialGradient(sx * 27, -24, 1, sx * 27, -24, 11); q.addColorStop(0, 'rgba(70,52,42,.8)'); q.addColorStop(0.55, 'rgba(70,52,42,.5)'); q.addColorStop(1, 'rgba(70,52,42,0)'); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(sx * 27 - 12, -36, 24, 24); g.restore(); g.fillStyle = 'rgba(70,52,42,.6)'; g.beginPath(); g.arc(sx * 17, -9, 1.7, 0, Math.PI * 2); g.arc(sx * 12, 12, 1.2, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(66,48,38,.95)'; g.beginPath(); g.ellipse(0, 2, 1.5, 10.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(0, -9, 1.8, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(66,48,38,.9)'; g.lineWidth = 0.7; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 0.6, -10); g.quadraticCurveTo(sx * 2, -16, sx * 6, -20); g.stroke(); g.beginPath(); g.arc(sx * 6, -20, 1, 0, Math.PI * 2); g.fill(); }
   }));
   // 立っている人の息（2026-12-07 自動改善）：止まっている仲間・町の人の絵が、2.8 秒ほどの間で、ドット1つぶんだけ縦にのび、もどる（ドット絵の待機中によくある、息をしている動き）。
   // 足もと（板の根もと）は動かさない。のびる量はドット1つ（絵の高さ分の1）なので、ドットがにじまない。人ごとに息の時刻をずらす。歩いている間・演出の間はしない
@@ -4063,13 +4066,14 @@ export function createThreeStage(canvasEl, assets) {
   // 巣箱の小鳥（2026-12-08 自動改善）：昼、ときどき穴から小鳥が出てきて、とまり木できょろきょろする。だれかが近づくと、すぐ穴に引っこみ、しばらく出てこない。絵はコードの仮の絵
   /** @type {{sp:any, root:any, hole:number, perch:number, x:number, y:number, ph:number, out:number, scare:number, t:number, fadeM:any}[]} */ let nestBirds = [];
   const NEST_SIZE = 0.36, NEST_CYC = 22, NEST_SHY = 2.3, NEST_HIDE = 7;
-  const nestBirdTex = [1, -1].map((s) => texOf(canvas(64, 64, (g) => { // s：1＝右向き、-1＝左向き（反転せず、座標で描き分ける）
-    const X = (/** @type {number} */ x) => 32 + s * x, el = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry, /** @type {number} */ a) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), y, rx, ry, s * a, 0, 6.3); g.fill(); };
-    g.strokeStyle = '#4a3626'; g.lineCap = 'round'; g.lineWidth = 7; g.beginPath(); g.moveTo(X(-10), 46); g.lineTo(X(-23), 57); g.stroke(); // 尾
-    el('#4a3626', 0, 38, 19, 18, 0.3); el('#8a6a4c', 0, 38, 17, 16, 0.3); el('#d98a4e', 7, 41, 11, 13, 0.2); el('#f0e2c8', 5, 49, 8, 5, 0); // 体・胸・おなか
-    el('#4a3626', 6, 20, 14, 13, 0); el('#8a6a4c', 6, 20, 12, 11, 0); el('#d98a4e', 11, 24, 7, 7, 0); // 頭
-    el('#5e4632', -7, 38, 8, 13, 0.5); // 羽
-    g.fillStyle = '#3a3028'; g.beginPath(); g.moveTo(X(18), 17); g.lineTo(X(27), 21); g.lineTo(X(18), 24); g.fill(); el('#1c1410', 10, 17, 2.8, 2.8, 0); el('#ffffff', 11, 16, 1, 1, 0);
+  const nestBirdTex = [1, -1].map((s) => texOf(canvas(160, 160, (g) => { // コマドリ（2026-12-08 羽毛を描き直し）。s：1＝右向き、-1＝左向き（反転せず、座標で描き分ける）。32×32 の枠
+    g.scale(5, 5); g.lineCap = 'round'; const X = (/** @type {number} */ x) => 16 + s * x, F = (/** @type {number[]} */ [x, y, rx, ry, a], /** @type {string} */ t, /** @type {string} */ l, /** @type {string[]} */ c, /** @type {number} */ n, d = 2.2) => furPart(g, [X(x), y, rx, ry, s * a], t, l, c, n, s > 0 ? d : Math.PI - d), B = ['#b0906c', '#94744e', '#7a5c3e', '#5e4630'], O = ['#f0a868', '#de8846', '#c06c30'];
+    g.strokeStyle = '#6a5038'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(X(-5), 22); g.lineTo(X(-11), 28); g.stroke(); g.strokeStyle = '#4e3a28'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(X(-5.6), 23.4); g.lineTo(X(-11), 28.6); g.stroke(); // 尾
+    g.strokeStyle = '#5a4030'; g.lineWidth = 0.8; for (const x of [0.5, 3.5]) { g.beginPath(); g.moveTo(X(x), 26); g.lineTo(X(x + 0.4), 30); g.stroke(); } // 足
+    F([0, 19.2, 8.6, 8, 0.5], '#a08058', '#6c5238', B, 150); F([2.6, 24, 5.2, 3.4, 0], '#f2e8d4', '#d4c4a8', ['#fff8ea', '#e4d6bc', '#c4b294'], 60); F([4.4, 18.4, 5, 5.6, 0.1], '#e4924e', '#cc7a3c', O, 110, 1.9); // 体・白いおなか・だいだいの胸
+    F([3, 10.4, 5.8, 5.4, 0], '#a48660', '#846848', B, 90, 2.6); F([5.4, 12.4, 3.6, 3.6, 0], '#e89a56', '#d4803e', O, 50, 1.9); // 頭と顔
+    F([-3.4, 19, 3.6, 6.6, 0.7], '#8e7050', '#553f2c', B, 60, 2.2); g.strokeStyle = 'rgba(62,44,30,.8)'; g.lineWidth = 0.45; for (const k of [0, 1.5, 3]) { g.beginPath(); g.moveTo(X(-1 - k * 0.6), 17 + k); g.quadraticCurveTo(X(-4.6 - k * 0.4), 20 + k, X(-7.4), 23.4 + k * 0.5); g.stroke(); } // たたんだ羽
+    g.fillStyle = '#4a3c30'; g.beginPath(); g.moveTo(X(8.2), 9.6); g.quadraticCurveTo(X(10.6), 9.8, X(12), 11.2); g.quadraticCurveTo(X(10), 12, X(8.2), 11.8); g.fill(); g.fillStyle = '#1a120c'; g.beginPath(); g.arc(X(5), 9.4, 1.25, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X(5.4), 8.9, 0.42, 0, Math.PI * 2); g.fill(); // くちばしと目
   })));
   function updateNestBirds(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (nestBirds.length && nestBirds[0].root !== root) nestBirds = nestBirds.filter((q) => q.root === root);
