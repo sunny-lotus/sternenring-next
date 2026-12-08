@@ -2636,7 +2636,7 @@ export function createThreeStage(canvasEl, assets) {
       const parent = pages ? (cx < map.width / 2 ? pages.left : pages.right) : root;
       // ブックヌックの奥の壁の絵は、箱の奥の壁と同じ位置だと重なってちらつく（2026-11-22 作者「この部分ちかちかする」）ので、少し手前に出す
       // 外の木・しげみ・岩・花は絵がとなりまではみ出す。同じ列だと奥行きがぴったり同じで、重なった葉に横じまが出ていたので、横の位置ごとに少しずつずらす（いちばん大きくて 0.015 マス。2026-12-08 自動改善）
-      const zb = interior ? (layer.band === 'backdrop' ? Math.max(b.z, 0) + 0.12 : b.z) : b.z + (/^placeholder:(pine|tree|bush|rock|wildflowers|garden_flower|garden_wildflowers)/.test(it.asset) ? (Math.abs(Math.floor(it.x)) % 7) * 0.0025 : 0);
+      const zb = interior ? (layer.band === 'backdrop' ? Math.max(b.z, 0) + 0.12 : b.z) : b.z + (/^placeholder:(pine|tree|bush|rock|wildflowers|garden_flower|garden_wildflowers)/.test(it.asset) ? (Math.abs(Math.floor(it.x)) % 7) * 0.0025 : 0) - (it.asset === 'placeholder:bush' ? (Math.abs(Math.floor(it.x * 5 + it.y * 3)) % 7) * 0.06 : 0); // しげみは奥へ最大 0.36 マスばらす（となり合う列が一直線の生け垣に見えていた。手前には出さない＝うさぎが隠れない。2026-12-08 自動改善）
       if (pages) hinge.position.set(cx - map.width / 2, 0.01, zb - map.height / 2); else hinge.position.set(cx, 0.01, zb);
       hinge.add(mesh); parent.add(hinge);
       let door = null;

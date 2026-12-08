@@ -1970,7 +1970,7 @@
           "tree_fir.webp"
         ],
         "rock": "rock.webp",
-        "bush": "bush.webp",
+        "bush": "bush_soft.webp",
         "dungeon-gate": "gate_old.webp",
         "stone-pillar": "stone_pillar.webp"
       },
