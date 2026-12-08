@@ -127,7 +127,7 @@
     "######################################",
     "######################################",
     "######################################",
-    "#.############.......................#",
+    "#.############....................#..#",
     "#.####D#####..#.........#...###......#",
     "#....................................#",
     "D....................................D",
@@ -135,7 +135,7 @@
     "D....................................D",
     "#....................................#",
     "#.##.##.##.###.......................#",
-    "#..........###...........##..##..##..#",
+    "#..........###..........###..##..###.#",
     "#....................................#",
     "#....................................#",
     "#################DDD##################"
@@ -372,7 +372,10 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "garden_lantern": "../../forest/garden_lantern.webp",
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp"
       }
     },
     "paved": [
@@ -555,6 +558,183 @@
             "h": 1,
             "standH": 3.8,
             "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 27,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 31,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_lantern",
+            "x": 24,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 3.2,
+            "zOffset": 0.03,
+            "showH": 3.2,
+            "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:garden_lantern",
+            "x": 35,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 3.2,
+            "zOffset": 0.03,
+            "showH": 3.2,
+            "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 23,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 36,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 29,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 33,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "showH": 0.8,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 3,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 9,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 7,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:tree",
+            "x": 34,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 5.6,
+            "zOffset": 0.03,
+            "showH": 5.6,
+            "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 32,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 35,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 24,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.03,
+            "showH": 0.6,
+            "note": "2026-12-08 自動改善",
+            "solid": false
           }
         ]
       },
