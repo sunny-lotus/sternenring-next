@@ -3584,29 +3584,36 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
   // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
-  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗く、ふつうの茶色の体は木にとけて、顔だけ浮いて見えた。仮の絵は白っぽいメンフクロウの色にした */
-  const owlBodyTex = texOf(canvas(32, 36, (g) => { // 体：まるい茶色、胸に白っぽい山形のもよう、黄色い足で枝をつかむ
-    g.fillStyle = '#d8bc8c'; g.beginPath(); g.ellipse(16, 18, 11, 15, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#f4ecda'; g.beginPath(); g.ellipse(16, 21, 7, 11, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#b89a72'; g.lineWidth = 1.2; for (const y of [15, 20, 25]) { g.beginPath(); g.moveTo(11, y); g.lineTo(13.5, y + 2); g.lineTo(16, y); g.lineTo(18.5, y + 2); g.lineTo(21, y); g.stroke(); }
-    g.fillStyle = '#bc9c6c'; g.beginPath(); g.ellipse(6.5, 19, 3.5, 11, 0.12, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(25.5, 19, 3.5, 11, -0.12, 0, Math.PI * 2); g.fill(); // 羽
-    g.fillStyle = '#d8b050'; g.fillRect(11, 32, 3, 3); g.fillRect(18, 32, 3, 3); // 足
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗いので、森の葉より少しだけ明るい色で */
+  // フクロウの絵（2026-12-08 描き直し）：前の絵は、のっぺりした明るい色と輪郭で、森の絵から浮いていた。羽を短い筆の線で重ね、上から月の光・下は影。頭は大きく丸く、首のない形
+  /** 羽の筆あと：だ円の中に、下へ流れる短い線を重ねる @param {any} g @param {number[]} e [中心x, 中心y, 半径x, 半径y] @param {string[]} cols @param {number} n @param {number} len */
+  const owlFeathers = (g, [cx, cy, rx, ry], cols, n, len) => { let sd = 7 + n; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296; g.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const t = rnd() * 6.283, q = Math.sqrt(rnd()) * 0.93, x = cx + Math.cos(t) * q * rx, y = cy + Math.sin(t) * q * ry; g.strokeStyle = cols[Math.floor(rnd() * cols.length)]; g.lineWidth = 0.5 + rnd() * 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (x - cx) * 0.06, y + len * (0.6 + rnd() * 0.6)); g.stroke(); } };
+  const owlOval = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry], /** @type {string} */ top, /** @type {string} */ low) => { const q = g.createLinearGradient(0, cy - ry, 0, cy + ry); q.addColorStop(0, top); q.addColorStop(1, low); g.fillStyle = q; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+  const owlBodyTex = texOf(canvas(128, 144, (g) => { g.scale(4, 4); // 体：胸はうすい色に縦のまだら、左右にたたんだ羽、枝をつかむ足
+    owlOval(g, [16, 18, 11.5, 15], '#a88a68', '#6a5240'); owlOval(g, [16, 19, 8, 13], '#cbb494', '#8a7058');
+    owlFeathers(g, [16, 19, 7.5, 12], ['#e0ceb0', '#bfa582', '#a88c6c'], 90, 2.2); owlFeathers(g, [16, 20, 6.5, 10], ['#6e543e'], 26, 2.6);
+    for (const x of [6.3, 25.7]) { owlOval(g, [x, 19, 4, 12], '#94765a', '#54402f'); owlFeathers(g, [x, 19, 3.6, 11], ['#b09270', '#7a5f48', '#5c4636'], 46, 3); }
+    g.fillStyle = '#a08a5c'; for (const x of [11.5, 18]) for (const d of [0, 1.3]) { g.beginPath(); g.ellipse(x + d, 33.4, 0.6, 1.5, 0, 0, Math.PI * 2); g.fill(); }
   }));
-  const owlHeadTex = [-1, 0, 1, 9].map((look) => texOf(canvas(32, 28, (g) => { // 頭：耳のような羽角、白っぽい顔、大きな目（look：-1 左を見る・0 前・1 右・9 目を閉じる）
-    g.fillStyle = '#d8bc8c'; g.beginPath(); g.ellipse(16, 16, 12, 10.5, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(5, 10); g.lineTo(6, 1); g.lineTo(11, 7); g.fill(); g.beginPath(); g.moveTo(27, 10); g.lineTo(26, 1); g.lineTo(21, 7); g.fill(); // 羽角
-    const fx = look === 9 ? 0 : look * 2.5; g.fillStyle = '#fbf4e4'; for (const x of [11, 21]) { g.beginPath(); g.arc(x + fx * 0.4, 16, 5.6, 0, Math.PI * 2); g.fill(); } // 顔
-    for (const x of [11, 21]) {
-      if (look === 9) { g.strokeStyle = '#3a2c20'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 3.2 + fx * 0.4, 16.5); g.quadraticCurveTo(x + fx * 0.4, 18.5, x + 3.2 + fx * 0.4, 16.5); g.stroke(); continue; }
-      g.fillStyle = '#f0c040'; g.beginPath(); g.arc(x + fx * 0.4, 16, 3.6, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#1a120c'; g.beginPath(); g.arc(x + fx * 0.4 + look * 1.3, 16, 1.8, 0, Math.PI * 2); g.fill();
+  const owlHeadTex = [-1, 0, 1, 9].map((look) => texOf(canvas(128, 112, (g) => { g.scale(4, 4); // 頭：丸い頭に、ハートのような顔の輪（look：-1 左を見る・0 前・1 右・9 目を閉じる）
+    const fx = look === 9 ? 0 : look * 2.2;
+    owlOval(g, [16, 15, 12.5, 11.5], '#b0926e', '#7c624c'); owlFeathers(g, [16, 14, 12, 10.5], ['#c8ac88', '#8e7258', '#6a5240'], 120, 1.8);
+    for (const x of [11, 21]) { owlOval(g, [x + fx, 15.5, 5.9, 7], '#644c3a', '#543e30'); owlOval(g, [x + fx, 15.5, 5.2, 6.3], '#dccbae', '#b09676'); } // 顔の輪
+    for (const x of [11.6, 20.4]) {
+      g.lineCap = 'round'; g.strokeStyle = '#a68a6a'; g.lineWidth = 0.35; for (let i = 0; i < 12; i++) { const t = i * 0.5236; g.beginPath(); g.moveTo(x + fx + Math.cos(t) * 3.1, 15.3 + Math.sin(t) * 3.1); g.lineTo(x + fx + Math.cos(t) * 4.4, 15.3 + Math.sin(t) * 5); g.stroke(); }
+      if (look === 9) { g.strokeStyle = '#3a2c20'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x - 2.6, 15.2); g.quadraticCurveTo(x, 17.4, x + 2.6, 15.2); g.stroke(); continue; }
+      g.fillStyle = '#3a2a1e'; g.beginPath(); g.arc(x + fx, 15.3, 2.9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#e0a83c'; g.beginPath(); g.arc(x + fx, 15.3, 2.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#17100b'; g.beginPath(); g.arc(x + fx + look * 0.5, 15.3, 1.5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff4d8'; g.beginPath(); g.arc(x + fx + look * 0.5 - 0.6, 14.6, 0.45, 0, Math.PI * 2); g.fill();
     }
-    g.fillStyle = '#c89040'; g.beginPath(); g.moveTo(16 + fx * 0.4 - 1.6, 18.5); g.lineTo(16 + fx * 0.4 + 1.6, 18.5); g.lineTo(16 + fx * 0.4, 22.5); g.fill(); // くちばし
+    g.fillStyle = '#8a7044'; g.beginPath(); g.moveTo(16 + fx - 1, 17); g.quadraticCurveTo(16 + fx, 16.2, 16 + fx + 1, 17); g.lineTo(16 + fx, 20.4); g.fill(); // くちばし
   })));
-  const owlBranchTex = [false, true].map((flip) => texOf(canvas(64, 12, (g) => { // とまっている枝：手前に少し出したので、枝ごと見せる（右へ細くなり、小枝が1本。flip＝左右が逆の枝）。暗い茶色は夜の葉にとけて、フクロウが宙にういて見えたので、明るい樹皮の色に
+  const owlBranchTex = [false, true].map((flip) => texOf(canvas(256, 80, (g) => { g.scale(4, 4); // とまっている枝：両はしは葉のしげみに入って見えなくなる（宙にういた棒に見えないように。flip＝左右が逆の枝）
     const X = (/** @type {number} */ v) => (flip ? 64 - v : v);
-    g.lineCap = 'round'; for (const [c, lw, dy] of /** @type {[string, number, number][]} */ ([['#6a503a', 5, 0.6], ['#a88a68', 2.4, -0.6]])) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(X(3), 7 + dy); g.quadraticCurveTo(X(30), 4 + dy, X(60), 6 + dy); g.stroke(); }
-    g.lineWidth = 2; g.beginPath(); g.moveTo(X(44), 6); g.lineTo(X(52), 1); g.stroke(); g.fillStyle = '#8a8a5a'; g.beginPath(); g.ellipse(X(54), 2, 3, 1.6, flip ? 0.4 : -0.4, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round'; for (const [c, lw, dy] of /** @type {[string, number, number][]} */ ([['#4a3a30', 3.4, 0.5], ['#7c6654', 1.4, -0.4]])) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(X(6), 12 + dy); g.quadraticCurveTo(X(28), 8.5 + dy, X(56), 11 + dy); g.stroke(); }
+    let sd = 41; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < 120; i++) { const side = i % 2, cx = side ? 54 : 9, x = X(cx + (rnd() - 0.5) * 16), y = 10.5 + (rnd() - 0.5) * 11, t = 1.57 + (rnd() - 0.5) * 2.2, r = 1.8 + rnd() * 1.4; g.fillStyle = ['#706a48', '#857e58', '#9a926c', '#5a543a'] /* 夜の青い色をかけると、緑は青緑に見えるので、黄みの色で */[Math.floor(rnd() * 4)]; // 葉：先のとがった小さな葉を重ねる
+      const ux = Math.cos(t) * r, uy = Math.sin(t) * r; g.beginPath(); g.moveTo(x - ux, y - uy); g.quadraticCurveTo(x - uy * 0.7, y + ux * 0.7, x + ux, y + uy); g.quadraticCurveTo(x + uy * 0.7, y - ux * 0.7, x - ux, y - uy); g.fill(); }
   })));
   // 見えている敵の息（2026-12-08 自動改善）：道に立つイノシシの魔獣などが、止まった絵のままだった。ゆっくり大きく息をして（足もとは動かない）、はくときに鼻から白い息を出す。
   // 主人公たちが近づくと、息が速く、荒くなる（通せんぼの「気づいている」気配）。白い息は、鼻の場所がわかる絵（BEAST_NOSE：絵の横・下からの割合）だけ
@@ -3645,7 +3652,7 @@ export function createThreeStage(canvasEl, assets) {
         const sp0 = map.spawns?.default || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => covered(q) * 12 + (sp0.y < 12 ? Math.max(0, q.y - 5) * 4 : 0) /* 手前の木だと、大きく見えすぎる */ + Math.abs(q.x - sp0.x) + (q.y < sp0.y ? 0 : 8) + Math.abs(q.y - (sp0.y - 4)) * 0.5; // 森に入った所から見える、少し奥の木をえらぶ
         const P = owlPerches.reduce((a, q) => (score(q) < score(a) ? q : a));
         const mk = (/** @type {any} */ t) => new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: OWL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); /* 森のもやで茶色がとけて、顔だけ浮いて見えた */
-        const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex[P.k % 2]); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.4, OWL_W * 0.45, 1); branch.position.set(OWL_W * 0.35 * (P.k % 2 ? 1 : -1), OWL_W * 0.05, -0.01); /* 枝の太いほうが幹のがわ */
+        const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex[P.k % 2]); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.6, OWL_W * 0.81, 1); branch.position.set(0, OWL_W * 0.02, -0.01); /* 枝の太いほうが幹のがわ */
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffc850, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
         const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z); /* 枝は木の左か右（木の位置で決める） */ if (sp0.y < 12 && P.y > 6) g.scale.setScalar(0.65); /* 手前の木しかない地図では、そばで見ても大きすぎないように */ P.hinge.add(g);
         owl = { g, body, head, glow, look: 0, ph: (P.k % 100) / 16 };
@@ -3659,8 +3666,8 @@ export function createThreeStage(canvasEl, assets) {
     const blink = (now * 0.19 + O.ph) % 1 < 0.035, puff = Math.max(0, Math.sin(now * 0.31 + O.ph)) ** 12; // まばたき・ときどき羽をふくらませる
     O.head.material.map = owlHeadTex[blink ? 3 : O.look + 1];
     O.body.scale.set(OWL_W * (1 + 0.12 * puff), OWL_W * 1.12 * (1 + 0.05 * puff), 1); O.body.position.set(0, 0, 0);
-    O.head.scale.set(OWL_W * 1.0, OWL_W * 0.875, 1); O.head.position.set(0, OWL_W * 1.12 * (1 + 0.05 * puff) - OWL_W * 0.18, 0.01);
-    O.glow.position.set(O.look * OWL_W * 0.04, O.head.position.y + OWL_W * 0.43, 0.02); O.glow.scale.set(OWL_W * 0.8, OWL_W * 0.32, 1); O.glow.material.opacity = blink ? 0 : 0.35;
+    O.head.scale.set(OWL_W * 1.0, OWL_W * 0.875, 1); O.head.position.set(0, OWL_W * 1.12 * (1 + 0.05 * puff) - OWL_W * 0.42, 0.01);
+    O.glow.position.set(O.look * OWL_W * 0.04, O.head.position.y + OWL_W * 0.43, 0.02); O.glow.scale.set(OWL_W * 0.7, OWL_W * 0.3, 1); O.glow.material.opacity = blink ? 0 : 0.22;
   }
   const owlAt = new THREE.Vector3();
   /** @type {{sp:any, root:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3; // 水おけ・井戸の板の高さのうち、水面の高さ
