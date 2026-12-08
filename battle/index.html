@@ -1930,6 +1930,10 @@ body.field-page #questBox{width:100%;max-width:860px;margin-left:auto;margin-rig
 body.field-page #title .mpage .mbody.scroll::before{transform:translateY(var(--st,0px))} /* 送れる頁でも、四すみの飾りは見えている紙のすみに留まる（送ると頁の途中に下のすみが出ていた。2026-12-03） */
 #pg-quest .qe:has(.qbook,.qshelf) .qthumb{cursor:pointer}#pg-quest .qe:has(.qbook,.qshelf) .qthumb:hover{filter:brightness(1.08);box-shadow:0 0 0 2px #d9a441} /* 押せる絵（本・本棚が開く）。2026-12-03 */
 body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcard.none.insell .itimg{opacity:.8} /* 店では、まだ持っていない品こそ読みたい。札ごとうすくせず、押せないボタンだけうすく（2026-12-04） */
+/* iPhone 横の店（高さ342。2026-12-09 自動改善）：下の段の「買う」が切れていた。買うだけの札は、ボタンを右に置いて2段を1画面に。「戻る」のない店でも上の帯を同じ高さに（「閉じる」が紙に重なっていた） */
+@media (orientation:landscape) and (max-height:400px){#pg-items .mhead{min-height:47px}#pg-items .itmoney{margin:2px 0 6px}
+  body.field-page .itcard.insell:not(:has([data-itcraft])){padding-top:6px;padding-bottom:6px;padding-right:84px;gap:3px}body.field-page .itcard.insell:not(:has([data-itcraft])) .ith{justify-content:flex-start;gap:12px}body.field-page .itcard.insell:not(:has([data-itcraft])) .itact{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}body.field-page .itcard.insell:not(:has([data-itcraft])) .itwhy{display:none}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
