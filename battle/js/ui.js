@@ -856,7 +856,7 @@
     var empty = { mini: 'まだ遊んだミニゲームがない。', nazo: 'まだ謎解きの本がない。', fight: 'まだ勝った戦いがない。勝つと、ここから何度でも戦える。' };
     box.innerHTML = back + (jAt === 'fight' ? jHow(J && J.tuts) : '') + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); jAt = b.getAttribute('data-jt'); drawQuests(true); var f = document.querySelector('#questBox [data-jt], #questBox .jcard, #questBox [data-nav]'); if (f && f.focus) f.focus(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); var jFrom = jAt; jAt = b.getAttribute('data-jt'); drawQuests(true); nav.to(document.querySelector(jAt === 'toc' ? '#questBox .jtoc [data-jt="' + jFrom + '"]' : '#questBox .jcard') || document.querySelector('#questBox [data-nav]')); var f = document.querySelector('#questBox [data-jt], #questBox .jcard, #questBox [data-nav]'); if (f && f.focus) f.focus(); });
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox .jcard'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-journal', kind: b.getAttribute('data-jk'), id: b.getAttribute('data-jid') }, location.origin); } catch (er) {} });
   function drawTrip(box) {
     var list = []; try { list = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { list = []; }
@@ -890,7 +890,7 @@
   function goPage(p) {
     if (p !== 'items') shopOpen = null;
     if (p === 'items') setTimeout(drawItems, 0);
-    $('title').setAttribute('data-page', p); var pgEl = document.getElementById('pg-' + p); if (pgEl) pgEl.scrollTop = 0;
+    var fromPage = $('title').getAttribute('data-page'); $('title').setAttribute('data-page', p); var pgEl = document.getElementById('pg-' + p); if (pgEl) pgEl.scrollTop = 0;
     try { sessionStorage.setItem('sr-page', p); } catch (e) {}
     if (p === 'book') drawLoadout();
     if (p === 'settings') drawDev();
@@ -901,6 +901,13 @@
     if (p === 'map') { mapRegion = null; drawTownMap(); }
     requestAnimationFrame(fitPage);
     lastMode = null; nav.refresh();
+    if (p === 'items') setTimeout(function () { firstAim(p, fromPage); }, 0); else firstAim(p, fromPage);
+  }
+  /* キー・コントローラーで頁を開いたときのカーソル（2026-12-09 自動改善：いつも「戻る」に乗っていて、続けて A を押すと戻ってしまった）：頁の最初の項目へ。地図は今いる所、メニューへ戻ったら今いた頁の札へ */
+  function firstAim(p, from) {
+    if (!FIELD || !document.body.classList.contains('kbd')) return;
+    var el = p === 'menu' ? document.querySelector('#title .rcmd[data-page="' + from + '"]') : p === 'map' ? document.querySelector('#mapBox .tm-cell.here') : nav.items().filter(function (e) { return e.closest('#pg-' + p) && !e.matches('.mback,.itmap'); })[0];
+    nav.to(el || document.querySelector('#pg-' + p + ' .mback'));
   }
   $('title').addEventListener('click', function (ev) {
     var s = ev.target.closest('[data-stsel]');
@@ -2333,7 +2340,8 @@
     idx: 0,
     items: function () {
       var scope = st.mode === 'title' || $('battle').classList.contains('hidden') ? $('title') : $('panel');
-      return Array.prototype.filter.call(scope.querySelectorAll('[data-nav]'), function (b) { return !b.disabled && b.offsetParent !== null; });
+      var cur = document.body.classList.contains('fdev-win') ? null : document.getElementById('pg-' + $('title').getAttribute('data-page')); /* 頁をめくる途中、うしろに残っている前の頁の項目は数えない（2026-12-09） */
+      return Array.prototype.filter.call(scope.querySelectorAll('[data-nav]'), function (b) { var pg = b.closest('.mpage'); return !b.disabled && b.offsetParent !== null && (!cur || !pg || pg === cur); });
     },
     refresh: function () {
       var it = this.items();
@@ -2369,7 +2377,8 @@
       else this.move(name === 'up' || name === 'left' ? -1 : 1);
     },
     press: function () { var el = this.items()[this.idx]; if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ },
-    back: function () { var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
+    to: function (el) { var it = this.items(), i = el ? it.indexOf(el) : -1; if (i >= 0) { this.idx = i; this.paint(it); } },
+    back: function () { var jb = st.mode === 'title' && document.querySelector('#questBox .jback'); if (jb && jb.offsetParent !== null) { jb.click(); return; } /* 手記の章からは、まず目次へ（2026-12-09） */ var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
   };
   // 画面が変わったら最初の項目に合わせる
   var lastMode = null;
