@@ -3233,10 +3233,14 @@ export function createThreeStage(canvasEl, assets) {
   }));
   // 立っている人の息（2026-12-07 自動改善）：止まっている仲間・町の人の絵が、2.8 秒ほどの間で、ドット1つぶんだけ縦にのび、もどる（ドット絵の待機中によくある、息をしている動き）。
   // 足もと（板の根もと）は動かさない。のびる量はドット1つ（絵の高さ分の1）なので、ドットがにじまない。人ごとに息の時刻をずらす。歩いている間・演出の間はしない
-  const BREATH_SEC = 2.8;
+  const BREATH_SEC = 2.8, SPEAK_SEC = 0.42, SPEAK_UP = 0.05, spoke = { id: '', t: 0 };
   const breathe = (/** @type {any} */ am, /** @type {boolean} */ still, /** @type {number} */ now, /** @type {string} */ id) => {
     if (!still) return 1;
     const fh = am.sheet?.idle?.e?.frame?.[1] || 64, ph = am.breathPh ?? (am.breathPh = ([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000);
+    if (spoke.id === id) { // 話し始め（2026-12-09 自動改善）：吹き出しの言葉が変わると、話す人が一度、背のび してもどる（だれの言葉かが、動きでも分かる）。足もとは動かさず、のびる量はドットの刻み
+      if (spoke.t < 0) spoke.t = now + Math.abs(grp.asideTo - grp.aside) / 2.6; /* 主人公がよけ終わって、姿が見えてから */ const u = (now - spoke.t) / SPEAK_SEC;
+      if (u >= 0 && u < 1) return 1 + Math.round(SPEAK_UP * fh * (u < 0.7 ? Math.sin(Math.PI * u / 0.7) : -0.35 * Math.sin(Math.PI * (u - 0.7) / 0.3))) / fh; // のびて、少し沈んで、もどる
+    }
     return ((now / BREATH_SEC + ph) % 1) < 0.5 ? 1 + 1 / fh : 1;
   };
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
@@ -5311,6 +5315,8 @@ export function createThreeStage(canvasEl, assets) {
     cameraPose: () => ({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, aspect: camera.aspect }),
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
     setCapturePose(pose) { capturePose = pose || null; },
+    /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
+    speak(id) { spoke.id = id; spoke.t = -1; },
     /** 主人公が、話す相手を見せるために横へよけている量（マス。主人公の吹き出しの位置に足す） */
     leadAside: () => grp.aside ?? 0,
     /** マス (x,y) の上 up の高さが、画面（ページ）のどこに見えるか（吹き出し用。2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」） */
