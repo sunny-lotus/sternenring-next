@@ -1818,7 +1818,9 @@ body.field-page .rcmd{transition:transform .32s cubic-bezier(.34,1.56,.64,1),fil
 /* 低い画面（横向きのスマホ。高さ400より下）：仲間5人と右の札・下のボタンが、1画面に入るようにする（2026-11-30 自動改善。740×360 で5人目と下のボタンが切れていた） */
 @media (orientation:landscape) and (max-height:400px){
   body.field-page .rpg-party{gap:3px}body.field-page #menuParty .rpm{flex:1 1 0;min-height:0;padding-top:0;padding-bottom:0}
-  body.field-page .rpg-side{gap:4px}body.field-page .rpg-cmd{gap:3px;align-items:center}body.field-page .rcmd{width:82%}
+  body.field-page .rpg-side{gap:4px}body.field-page .rpg-cmd{gap:3px;align-items:center}body.field-page .rcmd{width:82%;aspect-ratio:auto;height:40px}
+  body.field-page #menuInfo{padding:0 10px} /* iPhone 横（高さ342）：2人目の段とお金が下で切れていた。札を45→40に（2026-12-09） */
+  #questBox .jtoc{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;max-width:none;margin:0}#questBox .jtoc button{padding:10px 4px;column-gap:8px;grid-template-columns:auto auto 1fr}#questBox .jtoc .jic{width:84px;height:80px}#questBox .jtoc b{font-size:17px;letter-spacing:.04em}#questBox .jtoc .jdots{display:none}#questBox .jtoc small{grid-column:3} /* 手記の目次：4つを2列で1画面に（前は2つしか見えなかった） */
 }
 /* 2026-11-30 サニー「メニューにカーソルを合わせた時の見え方変」：水色の四角い枠（戦闘の試作のキー操作の印）と、左へ12ずれる動きをやめ、札は動かさず、明るい札の絵＋金色の光で選んだことを見せる。メニューの中のほかの選べる物も、水色ではなく金の細い線に */
 body.field-page .rcmd:hover,body.field-page .rcmd.focus{outline:none;filter:drop-shadow(0 0 3px rgba(255,214,120,.95)) drop-shadow(0 0 8px rgba(230,170,60,.6))}
@@ -2115,7 +2117,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261206l"></script>
+<script src="js/ui.js?v=20261209a"></script>
 <script src="js/lion-guide.js?v=b6"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>
