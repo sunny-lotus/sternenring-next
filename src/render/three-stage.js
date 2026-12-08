@@ -2872,6 +2872,7 @@ export function createThreeStage(canvasEl, assets) {
       const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
       const st = decal(t, g.w, g.d, g.x, g.z, g.rot || 0); st.material.color.set(DAY ? 0xd8d0c4 : 0x7c726a); // 光を受けない板なので、地面の明るさに合わせる（2026-12-08：夜の飛び石が真っ白だった）
     }
+    exitLit = []; const exitGlow = (/** @type {[any, number, number, number, number, number, boolean, number, number]} */ ...a) => { exitLit.push({ m: decal(...a), op: a[8], z: a[4] }); };
     for (const e of map.exits || []) {
       const v = V[e.dir]; if (!v) continue;
       // 広い出入口（span）：明るい丸は入口の幅いっぱいにのばす（2026-11-22 作者「ひろくしたら光もひろく」）
@@ -2880,11 +2881,11 @@ export function createThreeStage(canvasEl, assets) {
       const fx = ex - v[0], fy = ey - v[1]; // 入口の手前の列の真ん中
       const along = n + 1.2, rot = { up: 0, down: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[e.dir];
       const onEdge = e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1;
-      decal(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true, 0.12, DAY && onEdge ? 0.6 : 1);
+      exitGlow(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true, 0.12, DAY && onEdge ? 0.6 : 1);
       if (onEdge && !interior) { // ページのはしの出入口：はしに沿って光る帯（はしがいちばん明るく、内へ薄れる。作者「はしのほうに沿って光があるように」）
         const eo = DAY ? 0.26 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった。12-08：土や草の出口はまだ白く飛んだので、もう半分に）
-        decal(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true, 0.12, eo);
-        const sd = Math.max(0.35, Math.min(1.8, (bookSize(map).BH - map.height) / 2)); if (e.dir === 'down') decal(edgeT, n + 0.6, sd, ex + 0.5, ey + 1 + sd / 2, 0, true, 0.12, eo); /* sd：余白のない広場などは、紙のふちの細い帯だけ（長いと机の上に光が浮く） */ // 手前のはし：光がページの外の地面へも薄れながら続く（2026-12-07：はしでまっすぐ切れて見えた）
+        exitGlow(edgeT, n + 0.6, 2.2, ex + 0.5 - v[0] * 0.6, ey + 0.5 - v[1] * 0.6, rot, true, 0.12, eo);
+        const sd = Math.max(0.35, Math.min(1.8, (bookSize(map).BH - map.height) / 2)); if (e.dir === 'down') exitGlow(edgeT, n + 0.6, sd, ex + 0.5, ey + 1 + sd / 2, 0, true, 0.12, eo); /* sd：余白のない広場などは、紙のふちの細い帯だけ（長いと机の上に光が浮く） */ // 手前のはし：光がページの外の地面へも薄れながら続く（2026-12-07：はしでまっすぐ切れて見えた）
         // 奥へ続く道（2026-11-26 夜 サニー「続く感じにしたいんだよね」：森の道が奥の背景の前で行き止まりに見えた）：
         // 奥のはしの出入口に、小道の絵で「遠くへ細くなっていく道」を描いた板を、背景のすぐ手前に立てる（低いカメラから見ると地面の続きに見える）
         const pathIm = e.dir === 'up' && TOWN_IMG?.[TOWN_CFG?.ground?.path];
@@ -2910,7 +2911,7 @@ export function createThreeStage(canvasEl, assets) {
       if (interior && e.dir === 'down') continue; // ブックヌックの手前（開いた側）には壁が無い
       // 影の帯：入口のマスの、壁のある側（進む向きの先）から手前へ。幅は入口の左右1マスずつまで
       if (interior) decal(shadeInT, n + 0.6, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot, false, 0.02); /* 中の戸口の影は床のすぐ上に、戸の幅だけ・両はしをぼかして（2026-12-07 自動改善：高さ 0.12 に3マスの帯が浮いて、戸のわきの壁の下に灰色のすき間のように見えた） */
-      else { const sh = decal(shadeInT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot), b = boards.find((/** @type {any} */ q) => q.door?.exit === e.id); if (b) b.door.shade = sh; } // 外も両はしをぼかす。家の戸口の影は、家が透けたらいっしょに薄く（2026-12-07：地面に黒い帯だけ残っていた）
+      else { const sh = decal(shadeInT, n + 2, 0.6, ex + 0.5 + v[0] * 0.2, ey + 0.5 + v[1] * 0.2, rot), b = boards.find((/** @type {any} */ q) => q.door?.exit === e.id); if (b) b.door.shade = sh; else exitLit.push({ m: sh, op: 1, z: ey }); } // 外も両はしをぼかす。家の戸口の影は、家が透けたらいっしょに薄く（2026-12-07：地面に黒い帯だけ残っていた）
     }
   }
 
@@ -4049,6 +4050,7 @@ export function createThreeStage(canvasEl, assets) {
 
   // 街灯・屋台の光源の使い回し（2026-12-08 自動改善）：光源は1つごとに、画面の全部の点で計算がふえる。街灯をたくさん立てても重くならないよう、本物の光源は 4 か 8 個だけにして、カメラの前の近い灯りから順に使う。
   // ガラスの光・足もとの輪は絵なので、遠い街灯もちゃんと灯って見える。光源がべつの街灯へ移るときは、いちど暗くしてから移して、ふわっと明るくする。数を 4・8 にそろえたので、町のあいだを移っても光の計算を組み直さない
+  /** @type {{m:any, op:number, z:number}[]} 出入口の足もとの光と、扉の板とつながっていない戸口の影（op＝ふだんの濃さ） */ let exitLit = [];
   /** @type {{P:any, l:any, w:number}[]} */ let lampPool = []; let lampPoolT = 0; const lampW = new THREE.Vector3();
   function updateLampPool(/** @type {number} */ now) {
     const dt = Math.min(0.1, Math.max(0, now - lampPoolT)); lampPoolT = now; if (!lampPool.length) return;
@@ -4499,6 +4501,8 @@ export function createThreeStage(canvasEl, assets) {
       }
       // 板：起き上がる（少し行きすぎて戻る）。手前の板は、主人公が近いと薄くなる
       const lead = view.actors[0];
+      // 出入口の足もとの光は、家が起き上がるのといっしょに灯り、倒れるといっしょに消える（2026-12-08 自動改善：本が開く途中、まだ何もない紙の上に、光の点だけが先に出ていた）。地図の絵を撮るとき（SHOT）はそのまま
+      if (pages) for (const q of exitLit) q.m.material.opacity = q.op * (SHOT || deep === 'layers' ? 1 : cl(kOf(q.z, false)) ** 2);
       for (const b of boards) {
         const keepBack = b.band === 'backdrop' && ((deep === 'light' && (diveL || emA)) || deep === 'curtain');
         const k = deep === 'layers' || keepBack ? 1 : kOf(b.z, false); // 背景に入りこむ・出てくるとき、背景の絵は倒さない（幕・紙の層は倒さない）
@@ -4782,7 +4786,7 @@ export function createThreeStage(canvasEl, assets) {
         if (efk === 'nook-out:arrive') { const ex = (map.exits || []).find((/** @type {any} */ e) => e.id === b.door.exit); if (ex && Math.abs(lead.x - ex.x) + Math.abs(lead.y - ex.y) <= 2) open = outA ? 1 - ez(cl((ep - 0.6) / 0.35)) : 1 - ez(cl((ep - 0.3) / 0.45)); }
         for (const pv of b.door.pivots || [b.door]) { pv.pivot.rotation.y = pv.sign * open * Math.PI * 0.55; if (b.door.dark) pv.pivot.visible = open > 0; } // 閉まっているあいだは、家の絵の扉が見える
         if (b.door.dark) b.door.dark.visible = open > 0;
-        if (b.door.shade) b.door.shade.material.opacity = fadeOf(b.mesh.material, b.door.shade) ** 2;
+        if (b.door.shade) b.door.shade.material.opacity = fadeOf(b.mesh.material, b.door.shade) ** 2 * (SHOT ? 1 : cl(kOf(b.z, false)) ** 2); // 家が寝ているあいだは、影もない
       }
       for (const dr of innerDoors) { // 中の扉：入るときに開き、部屋から出てきたら開いたまま着いて閉まる
         let open = 0;
