@@ -34,7 +34,7 @@ import { createIntro, shouldPlayIntro, gateInput, startWhenReady, INTRO_TIMING }
 import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } from './audio/sound.js';
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
-import { bubbleX } from './core/bubble-place.js';
+import { bubbleX, bubbleY } from './core/bubble-place.js';
 import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
 
@@ -524,7 +524,7 @@ async function boot() {
     const p = t.actor ? v.actors.find((/** @type {any} */ a) => a.id === t.actor) : t.npc ? v.npcs.find((/** @type {any} */ n) => n.id === t.npc) : t;
     const s = p && renderers.paper?.screenAt?.(p.x, p.y, t.up ?? 2.9);
     if (!s) { bubbleEl.style.opacity = '0'; return; }
-    bubbleEl.style.opacity = '1'; { const bx = bubbleX(window.innerWidth, bubbleEl.offsetWidth, s.x); bubbleEl.style.left = bx.cx + 'px'; bubbleEl.style.setProperty('--tail-dx', bx.dx + 'px'); } /* 吹き出しは幅ぶん画面の中に収め、しっぽだけ話す人の方へずらす（2026-12-03：はしの人では半分が画面の外に出た） */ bubbleEl.style.top = Math.round(Math.max(70, bubbleEl.offsetHeight + 74, s.y) /* 上は地名の札（上から約 45px）の下まで（2026-12-03：上から 7px まで上がって札に重なった） */) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
+    bubbleEl.style.opacity = '1'; { const bx = bubbleX(window.innerWidth, bubbleEl.offsetWidth, s.x); bubbleEl.style.left = bx.cx + 'px'; bubbleEl.style.setProperty('--tail-dx', bx.dx + 'px'); } /* 吹き出しは幅ぶん画面の中に収め、しっぽだけ話す人の方へずらす（2026-12-03：はしの人では半分が画面の外に出た） */ bubbleEl.style.top = bubbleY(bubbleEl.offsetHeight, s.y, $('hud').offsetHeight > 0) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };
   bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
   /* 目当て（金の羽根ペン）が画面の外にある時、画面の縁に金の矢印（2026-12-05 自動改善）。西の通りの西門のように、印が画面の端や外だと見落とす。
