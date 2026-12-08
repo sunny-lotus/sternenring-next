@@ -507,7 +507,6 @@
         "lantern-iron": "lantern_iron_hanging.webp",
         "sw_boot_sign_landmark": "sw_boot_sign_landmark.webp",
         "sw_bench": "sw_bench.webp",
-        "sw_table_chairs": "sw_table_chairs.webp",
         "sw_travel_gear": "sw_travel_gear.webp",
         "shop-*": [
           "shop_travel.webp",
@@ -549,7 +548,9 @@
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
         "clock-tower": "clock_tower.webp",
-        "lantern-iron-wall": "lantern_iron_wall.webp"
+        "lantern-iron-wall": "lantern_iron_wall.webp",
+        "table-candle": "table_candle.webp",
+        "table-candle-lit": "table_candle_lit.webp"
       }
     },
     "paved": [
@@ -1088,7 +1089,7 @@
             "alley": true
           },
           {
-            "asset": "placeholder:sw_table_chairs",
+            "asset": "placeholder:table-candle",
             "x": 13,
             "y": 23,
             "w": 3,
@@ -1098,7 +1099,7 @@
             "showH": 1.5
           },
           {
-            "asset": "placeholder:sw_table_chairs",
+            "asset": "placeholder:table-candle",
             "x": 26,
             "y": 23,
             "w": 3,

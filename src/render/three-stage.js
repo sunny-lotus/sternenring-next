@@ -2646,8 +2646,8 @@ export function createThreeStage(canvasEl, assets) {
       const T = map.tileSize || 32, b = placeBoard(it, layer.band, T, rc ? [rc.width, rc.height] : null);
       const name = it.asset.replace('placeholder:', '');
       // 町の絵の板は、扉を切り抜いたあとの絵・扉・窓の明かりまで取りおいて使い回す（BOARD_CACHE）
-      const bk = `${map.id}|${it.x},${it.y},${it.w},${it.h}|${it.asset}|${it.art || ''}`, hit = rc ? null : BOARD_CACHE.get(bk);
-      const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name, b, it);
+      const bk = `${map.id}|${it.x},${it.y},${it.w},${it.h}|${it.asset}|${it.art || ''}${name === 'table-candle' && DAY ? '|day' : ''}`, hit = rc ? null : BOARD_CACHE.get(bk);
+      const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name === 'table-candle' && !DAY ? 'table-candle-lit' : name, b, it);
       const artC = rc || townC ? null : (ART[name] || ((w, h) => genericArt(w, h, boards.length + 5)))(b.w, b.h, it.x * 131 + it.y * 37 + 1); // 3つめ＝板ごとの seed（位置から決まるので、開き直しても同じ家）。町の絵があれば描かない
       let art = rc ? texOf(rc, true) : townC ? null : PIXROOM && interior ? pixTex(artC, b.w, b.h) : texOf(artC);
       const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file] || it.cut, TOWN_CFG?.doors?.[townC.file]?.cut || it.cut /* 森の奥の家のように、高さで置いた家は地図の it.cut（2026-12-08 サニー「全ての建物の扉を開くように」） */) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
@@ -2797,6 +2797,10 @@ export function createThreeStage(canvasEl, assets) {
         pool.rotation.x = -Math.PI / 2; pool.scale.set(3.4, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(0, 0.03, 0.5)); parent.add(pool);
         const moths = [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xc8b48e, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; hinge.add(sp); return { sp, ph: i * 2.1 + b.x * 0.7, r: 0.4 + i * 0.15, sp2: 2.2 + i * 0.7, at: p0 }; });
         winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: true, ph, fadeM: mesh.material, moths });
+      }
+      if (name === 'table-candle' && !DAY) { // 広場の食卓の手燭（2026-12-08 自動改善）：夜は火がともり、風でゆらぐ。絵（512×239）の火は、左から 353・上から 38。昼は火のない絵
+        const px = b.h / 239, p0 = new THREE.Vector3((353 - 256) * px, b.h - 38 * px, 0.03), ph = b.x * 2.3 + b.z;
+        for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, 0.16], [0x6a3812, 0.8]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); sp.renderOrder = 1; hinge.add(sp); winGlows.push({ sp, root, p0, sz, pull: 0.1, lamp: true, ph, fadeM: mesh.material }); }
       }
       if (name === 'garden_birdhouse' && DAY && !interior) { // 巣箱の小鳥（2026-12-08 自動改善）：絵（193×512）の穴は上から 104、とまり木は上から 130
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
