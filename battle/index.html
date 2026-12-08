@@ -1350,6 +1350,13 @@ svg.coin.cbig{width:18px;height:18px}
 #pg-menu .mhead .mhere{display:none}@media (max-height:480px){#pg-menu .mhead .mhere:not([hidden]){display:block;flex:0 1 auto;min-width:0;max-width:30vw;margin:0 62px 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;letter-spacing:.02em;color:#e8d6a8;padding:2px 8px;border:1px solid rgba(201,163,74,.55);border-radius:999px;background:rgba(20,12,6,.35)}} @media (max-height:400px){#pg-menu .mhead .mhere:not([hidden]){margin-right:46px}} /* 低い画面のメニュー：上の帯の右に、いまいる所（右上のライオンのボタンの分だけ空ける。.fm-go と同じ。題の横は「閉じる」まで狭く、長い地名で重なった。2026-12-04 自動改善） */
 #battle.hd #panel .sk>b.nlong{font-size:max(calc(var(--u)*1.1),12px)!important;letter-spacing:0}#battle.hd #panel .sk>b.nlong.xl{font-size:max(calc(var(--u)*.95),10.5px)!important;letter-spacing:-.04em}#battle.hd #panel .sk>b{padding-right:2.4em!important}#battle.hd #panel .sk>.c{font-size:max(calc(var(--u)*.9),11px)!important}
 #battle.hd #panel .sk .sktags>.c.inrow{position:static!important;margin-left:auto!important;transform:none!important;background:none!important;box-shadow:none!important;border:none!important;width:auto!important;padding:0 2px!important;display:inline-flex!important;align-items:center}#battle.hd #panel .sk>b.nlong.xl{padding-right:0!important}
+/* iPhone 横（高さ342。2026-12-09 自動改善）：6つの命令のいちばん下「防御」が名前の帯に隠れて押せなかった→札と間をつめて全部出す。技は6つまでなら2列（3列は幅105pxで、技の名前と消費MPが重なった）。立ち絵の「通常」の札は、命令の札に半分隠れるので出さない（仲間の札に同じ字がある） */
+@media (orientation:landscape) and (max-height:400px){
+  #battle.hd .bubs:has(>.bub:nth-child(6)){gap:1.5px;margin-top:0}#battle.hd .bubs:has(>.bub:nth-child(6)) .bub{padding-top:4px;padding-bottom:4px}
+  #battle.hd #panel .list:not(:has(>.sk:nth-child(7))){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #battle.hd #panel .list:not(:has(>.sk:nth-child(7))) .sk>b.nlong{font-size:14px!important}#battle.hd #panel .list:not(:has(>.sk:nth-child(7))) .sk>b.nlong.xl{font-size:13px!important;letter-spacing:0}
+  #battle.hd #cutin .cform{display:none}
+}
 .money.mnum{display:inline-flex;align-items:baseline;gap:0;font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .money.mnum b{font-weight:700}
 .money.mnum .au{color:#ffd65a;text-shadow:0 0 6px rgba(255,200,60,.55)}
