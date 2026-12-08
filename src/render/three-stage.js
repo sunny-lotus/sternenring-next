@@ -3815,6 +3815,7 @@ export function createThreeStage(canvasEl, assets) {
         const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex[P.k % 2]); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.6, OWL_W * 0.81, 1); branch.position.set(0, OWL_W * 0.02, -0.01); /* 枝の太いほうが幹のがわ */
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffc850, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
         const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z); /* 枝は木の左か右（木の位置で決める） */ if (sp0.y < 12 && P.y > 6) g.scale.setScalar(0.65); /* 手前の木しかない地図では、そばで見ても大きすぎないように */ P.hinge.add(g);
+        const far = P.y <= 2 ? 0.5 : P.y <= 3 ? 0.7 : 1; for (const q of [body, head, branch]) q.material.color.multiplyScalar(q === branch ? far * 0.85 : far); /* 森のいちばん奥の木はとても暗いので、フクロウと枝も合わせて暗く（枝だけ明るくて、宙に浮いて見えた。2026-12-08） */
         owl = { g, body, head, glow, look: 0, ph: (P.k % 100) / 16 };
       }
     }
@@ -4995,7 +4996,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       // カメラ：主人公を追う（作者の決定：見下ろし10度・画角60度。?cam=1 の値があればそちらを使う）
       const cfg = map.stage.camera || {}, ov = window.SR_CAM || {};
-      const pitch = (ov.pitchDeg ?? cfg.pitchDeg ?? 10) * Math.PI / 180, fov0 = ov.fovDeg ?? cfg.fovDeg ?? 60, calm = ov.fovDeg ? 1 : calmLens(fov0), fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * calm) * 180 / Math.PI, dist = (ov.distance ?? cfg.distance ?? 9) / calm * (camera.aspect < 1 ? 1.35 : 1); lensBack = dist * (1 - calm); // スマホ縦は少し引く（試作も縦では画角を広げている）
+      const pitch = (ov.pitchDeg ?? cfg.pitchDeg ?? 10) * Math.PI / 180, fov0 = ov.fovDeg ?? cfg.fovDeg ?? 60, calmK = /^nook-(in|out):leave$/.test(efk) ? 1 - ez(cl(ep / 0.45)) : /^nook-(in|out):arrive$/.test(efk) ? ez(cl((ep - 0.5) / 0.5)) : 1 /* 扉の出入りの間は、PCと同じカメラへなめらかに寄せる（スマホだけ人が一度ふくらんで見えた。2026-12-08） */, calm = ov.fovDeg ? 1 : 1 - (1 - calmLens(fov0)) * calmK, fov = 2 * Math.atan(Math.tan(fov0 * Math.PI / 360) * calm) * 180 / Math.PI, dist = (ov.distance ?? cfg.distance ?? 9) / calm * (camera.aspect < 1 ? 1.35 : 1); lensBack = dist * (1 - calm); // スマホ縦は少し引く（試作も縦では画角を広げている）
       const tx = Math.max(Math.min(W / 2, 4), Math.min(W - Math.min(W / 2, 4), lead.x + 0.5)), tz = lead.y + 0.5;
       // カメラは主人公にぴったりついていく（遅れて追うと、歩くあいだキャラが画面の上で少しずつずれ、ドットがにじんで見えた。2026-11-22 作者「横に動くときブラーがかかるみたい」）
       // 位置はドット1つ分の刻みにそろえる（キャラとカメラのずれが、いつもドットのちょうど何個分かになる）
