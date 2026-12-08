@@ -522,7 +522,7 @@ async function boot() {
     if (!chatOn || !chatSpk) return;
     const v = field.view(), t = chatSpk;
     const p = t.actor ? v.actors.find((/** @type {any} */ a) => a.id === t.actor) : t.npc ? v.npcs.find((/** @type {any} */ n) => n.id === t.npc) : t;
-    const s = p && renderers.paper?.screenAt?.(p.x + (t.actor && p === v.actors[0] ? renderers.paper.leadAside?.() ?? 0 : 0), p.y, t.up ?? 2.9);
+    const q = t.actor && renderers.paper?.seenAt?.(t.actor) || p, s = p && renderers.paper?.screenAt?.(q.x, q.y, t.up ?? 2.9);
     if (!s) { bubbleEl.style.opacity = '0'; return; }
     bubbleEl.style.opacity = '1'; { const bx = bubbleX(window.innerWidth, bubbleEl.offsetWidth, s.x); bubbleEl.style.left = bx.cx + 'px'; bubbleEl.style.setProperty('--tail-dx', bx.dx + 'px'); } /* 吹き出しは幅ぶん画面の中に収め、しっぽだけ話す人の方へずらす（2026-12-03：はしの人では半分が画面の外に出た） */ bubbleEl.style.top = bubbleY(bubbleEl.offsetHeight, s.y, $('hud').offsetHeight > 0) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };

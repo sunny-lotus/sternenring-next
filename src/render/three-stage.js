@@ -4827,6 +4827,8 @@ export function createThreeStage(canvasEl, assets) {
           const sx = L0 ? L0.x + Math.max(-1, Math.min(1, (camera.position.x - L0.x - 0.5) * (ty - L0.y) / Math.max(1, camera.position.z - L0.y - 0.62))) : 0;
           let want = 0, wantY = 0; const front = L0 && ty > L0.y + 0.3 && ty < L0.y + 3 && Math.abs(tx - sx) < 0.75;
           if (!efk && front) { const sgn = Math.abs(tx - sx) < 0.01 ? side : Math.sign(tx - sx); if (okAt(a.x, a.y, sx + sgn * 0.8, ty)) want = sx + sgn * 0.8 - tx; else if (okAt(a.x, a.y, sx - sgn * 0.8, ty)) want = sx - sgn * 0.8 - tx; }
+          // 主人公が手前を向いて話しているあいだは、主人公の後ろに隠れた仲間が、横へ出て姿を見せる（2026-12-09 自動改善：森の小道で、話しているヴォルトがナハトに隠れていた）
+          if (!efk && view.message && L0 && ty < L0.y - 0.3 && ty > L0.y - 3 && Math.abs(tx - sx) < 0.9) { const s0 = Math.abs(tx - sx) < 0.01 ? side : Math.sign(tx - sx); for (const s2 of [s0, -s0]) if (okAt(a.x, a.y, sx + s2 * 0.95, ty)) { want = sx + s2 * 0.95 - tx; break; } }
           // 家に入った所など、うしろがすぐ壁で左右へよけられないときは、主人公の横に並んで立つ（2026-12-08 自動改善：着いたあと、仲間が真うしろに立ったままで、主人公が見えなかった）
           if (!want && front && L0.motion !== 'walk' && (!efk || efk === 'nook-in:arrive')) for (const s2 of [side, -side]) if (!okAt(L0.x, L0.y, L0.x + s2, ty) && okAt(L0.x, L0.y, L0.x + s2, L0.y)) { want = L0.x + s2 * 0.9 - tx; wantY = L0.y + 0.05 - ty; break; }
           st.dy = ease(st.dy ?? 0, wantY, 6); ty += st.dy; if (Math.abs(st.dy - wantY) > 0.02) moving = true;
@@ -5317,8 +5319,8 @@ export function createThreeStage(canvasEl, assets) {
     setCapturePose(pose) { capturePose = pose || null; },
     /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
     speak(id) { spoke.id = id; spoke.t = -1; },
-    /** 主人公が、話す相手を見せるために横へよけている量（マス。主人公の吹き出しの位置に足す） */
-    leadAside: () => grp.aside ?? 0,
+    /** 仲間（主人公も）を、いま画面のどのマスに描いているか。計算の上の一列の位置とはちがう（左右に並ぶ・よける）ので、吹き出しはこちらに合わせる（2026-12-09：ヴォルトの言葉の吹き出しが、ナハトを指していた） @param {string} id */
+    seenAt: (id) => { const v = grp.vis[id]; return v && v.px !== undefined ? { x: v.px, y: v.py } : null; },
     /** マス (x,y) の上 up の高さが、画面（ページ）のどこに見えるか（吹き出し用。2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」） */
     screenAt(x, y, up = 2.9) {
       if (!root || !map) return null;
