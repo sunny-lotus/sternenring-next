@@ -3220,10 +3220,11 @@ export function createThreeStage(canvasEl, assets) {
   function updateBeams(/** @type {number} */ now, show = true) {
     if (beamsRoot !== root) {
       beamsRoot = root; beams = null;
-      if (root && map && !interior && !DAY && /^erde-/.test(map.id || '') && map.collision) {
+      const spots = map?.stage?.beams; // 地図が場所を決めた帯 [[x, y]…]（1章ブックヌックの森。中なので昼も夜も同じ。2026-12-08）
+      if (root && map && map.collision && (spots || (!interior && !DAY && /^erde-/.test(map.id || '')))) {
         const g = new THREE.Group(), list = [], H = map.height, mid = Math.floor(H / 2);
-        for (const [n, f] of BEAM_FX.entries()) { // 地図の左・まん中・右で、歩ける地面のマスをさがす（まん中の行から上下へ）
-          const x0 = Math.round((map.width - 1) * f); let ty = -1;
+        for (const [n, f] of (spots || BEAM_FX).entries()) { // 地図の左・まん中・右で、歩ける地面のマスをさがす（まん中の行から上下へ）
+          const x0 = spots ? f[0] : Math.round((map.width - 1) * f); let ty = spots ? f[1] : -1;
           for (let d = 0; d < H && ty < 0; d++) for (const y of [mid - d, mid + d]) if (ty < 0 && y > 0 && y < H - 1 && !isWallAt(map, x0, y)) ty = y;
           if (ty < 0) continue;
           const ground = heightOf(map, x0, ty) * HU, bx = x0 + 0.5, bz = ty + 0.3;
