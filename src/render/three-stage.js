@@ -1164,6 +1164,7 @@ function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissi
 //   ふだんは広くやわらかい丸（WIDE）、マップの stage.hiddenPaths の中にいるときだけ小さな丸（SMALL）。uHole.w＝丸のうち、まったく薄い内側の割合
 const HOLE = { uHole: { value: new THREE.Vector4(0, 0, 0, 0.7) } };
 const HOLE_ALPHA = 0.22;
+const HIDE_H = CHIBI_H * 0.73; // 外で、これより高い物は、うしろの主人公をほとんどかくす（首まで）ので、のぞき穴で透かす
 const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
 // 草木のそよぎ（2026-12-06 自動改善）：外の花・しげみ・木の板の上のほうだけを、風でゆっくり左右にゆらす（根もとは動かない）。
@@ -4761,7 +4762,7 @@ export function createThreeStage(canvasEl, assets) {
         // 主人公より手前の板は、主人公のまわりの丸（のぞき穴）だけ透かす。板のほかの所はそのまま
         // （前は「基本手前にあるやつは近づかなくても透けるように」で板ぜんぶを 0.35 にしていた。2026-11-22 作者「スポットライトが当たるところだけすけるとか」）
         const hole = b.mesh.material && b.mesh.material.userData && b.mesh.material.userData.holeOn;
-        const low = (b.artH ?? b.h ?? 99) < CHIBI_H; // キャラより低い物（荷箱・植木など）は透かさない（2026-11-23 作者「キャラよりひくいオブジェクトは別に透過しなくていい」）
+        const low = (b.artH ?? b.h ?? 99) < HIDE_H; // キャラより低い物（荷箱・植木など）は透かさない（2026-11-23 作者「キャラよりひくいオブジェクトは別に透過しなくていい」）。首までかくす荷馬車などは透かす（2026-12-09）
         if (hole) hole.value = !low && !b.fade && b.z > lead.y + 0.7 ? 1 : 0;
         if (hole?.value && b.lamp) { alpha = lampHole(b); hole.value = 0; } // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
         if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
