@@ -2257,7 +2257,7 @@ export function createThreeStage(canvasEl, assets) {
           renderer.localClippingEnabled = true;
           // 脚の絵は腰より少し上（LAP）まで取って、座面より上にも重ねる（2026-11-24 作者「座った時に、椅子の部分が腰に見えないように」：上半身と脚のあいだに座面のふちが帯のように見えた）
           const LAP = 0.08, EXT = bh * LAP; // EXT：座面より上に重ねる高さ（絵の LAP 分）
-          const lt = sh.t.clone(); lt.needsUpdate = true; lt.repeat.set(f.sw / img.width, f.sh * (HIP + LAP) / img.height); lt.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); // 絵の下の3割と少し（脚と腰）
+          const lt = shareCast(sh.t, sh.t.generateMipmaps); lt.repeat.set(f.sw / img.width, f.sh * (HIP + LAP) / img.height); lt.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); // 絵の下の3割と少し（脚と腰）
           const front = dir === 'down', LH = front ? EXT + 0.36 : SEAT + EXT; // 正面は、ひざから下だけ（もも は手前に向くので見えない）が座面からたれる
           const legs = new THREE.Mesh(new THREE.PlaneGeometry(bw, LH), fillMaterial(new THREE.MeshStandardMaterial({ map: lt, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide }), lt));
           legs.position.set(fwd * 0.2, SEAT + EXT - LH / 2 - am.hinge.position.y, front ? 0.3 : 0.006); legs.castShadow = true; // 正面の脚は座面の前のふちより手前
@@ -2978,13 +2978,35 @@ export function createThreeStage(canvasEl, assets) {
     const am = actorMesh0((assets.ledger.cast || []).find((p) => p.id === id).fallback); if (am) am.waitOwn = id; return am;
   }
   /** いまの舞台の人の絵（歩き・立ち・座り）。張っていない姿の絵も、舞台を替える時に片づける @type {any[]} */ let castTex = [];
+  /** 人の絵の元（1枚の絵につき1つ）。みんなはその写しを使い、画面側の絵はいっしょに使う。前は同じ絵の町の人でも1人ずつ、地図を移るたびに全部送り直していた（1枚20〜30ms・約12MB。2026-12-09 重さの点検） @type {Map<any, any>} */ const castHold = new Map();
+  const castLook = (/** @type {any} */ t, /** @type {boolean} */ smooth) => { t.colorSpace = THREE.SRGBColorSpace; if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } return t; };
+  const holdCast = (/** @type {any} */ img, smooth = false) => {
+    let t = castHold.get(img); if (t) return t;
+    t = castLook(new THREE.Texture(img), smooth); t.needsUpdate = true; castHold.set(img, t); return t;
+  };
+  /** 元の絵をいっしょに使う写し。clone() と needsUpdate は「絵を送り直す」印がつくので使わず、版だけ上げる @param {any} h */
+  const shareCast = (h, smooth = false) => { const t = new THREE.Texture(); t.source = h.source; castLook(t, smooth); t.version++; castTex.push(t); return t; };
+  /** この地図ですぐ使う人の絵（隊と歩く人は歩き・立ち、立っている人は立ち） @param {string[]} party @param {any} m */
+  function castOf(party, m) {
+    const out = new Map(), all = [...(assets.ledger.party || []), ...(assets.ledger.cast || [])];
+    const add = (/** @type {string} */ id, /** @type {string[]} */ keys) => {
+      if (!ownReady(id)) id = all.find((p) => p.id === id).fallback;
+      const pe = all.find((p) => p.id === id), byId = (/** @type {string} */ x) => assets.ledger.assets.find((/** @type {any} */ a) => a.id === x), we = pe && byId(pe.walk); if (we?.style !== 'chibi') return;
+      for (const k of keys) { const e = byId(pe[k]), im = e && assets.images[e.id], f = e?.frame || we.frame; if (im) out.set(toneSheet(id, im, f[1], we.artScale ? f[0] : 0), !!we.artScale); }
+    };
+    for (const id of party) add(id, ['walk', 'idle']);
+    for (const w of m.walkers || []) if (w.sprite) add(w.sprite, ['walk', 'idle']);
+    for (const n of [...(m.npcs || []), ...(m.stage?.npcs || [])]) if (n.sprite && !n.showWhen && !n.scene) add(n.sprite, ['idle']);
+    return out;
+  }
+  /** いまの隊（次の地図でも使う） @type {string[]} */ let castParty = [];
   function actorMesh0(id) {
     // デフォルメの歩きのドット絵（台帳の style: chibi）があれば、4方向×4コマのシートで歩かせる（2026-11-22 ナハトから）
     const pe = [...(assets.ledger.party || []), ...(assets.ledger.cast || [])].find((p) => p.id === id), byId = (x) => assets.ledger.assets.find((a) => a.id === x);
     const we = pe && byId(pe.walk), ie = pe && byId(pe.idle);
     if (we?.style === 'chibi' && assets.images[we.id] && assets.images[ie?.id]) {
       const art = we.artScale || 0; // ?chara=art：元の絵（なめらかに拡大縮小する）
-      const mk = (img, smooth = false) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } t.needsUpdate = true; castTex.push(t); return t; };
+      const mk = (img, smooth = false) => shareCast(holdCast(img, smooth), smooth);
       const walkT = mk(toneSheet(id, assets.images[we.id], we.frame[1], art ? we.frame[0] : 0), !!art), idleT = mk(toneSheet(id, assets.images[ie.id], (ie.frame || we.frame)[1], art ? (ie.frame || we.frame)[0] : 0), !!art);
       const [fw, fh] = we.frame, h = fh * DOT / (art || 1), w = h * fw / fh; // ドットの大きさはみんな同じ（DOT）。絵の高さで背の高さが決まる（フレアは小柄）
       const mesh = boardMesh(walkT, w, h); fillMaterial(mesh.material, walkT); mesh.position.y = h / 2 - (fh - we.anchor[1]) / fh * h; // 足の裏（anchor）を地面に
@@ -3085,7 +3107,7 @@ export function createThreeStage(canvasEl, assets) {
    */
   async function warmUp() {
     scene.traverse((/** @type {any} */ o) => { if (o.isLight) o.layers.enable(1); }); // 灯りはキャラ（layer 1）も照らす
-    const t0 = performance.now(), seen = new Set();
+    const t0 = performance.now(), seen = new Set(); for (const [im, smooth] of castOf(castParty, map)) seen.add(holdCast(im, smooth)); // 人の絵も先に（前は、舞台が出る最初のコマに集まって 0.15秒ほど止まっていた）
     scene.traverse((/** @type {any} */ o) => {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m) continue;
@@ -4561,7 +4583,11 @@ export function createThreeStage(canvasEl, assets) {
     /** @param {any} mapData */
     async loadInner(mapData) {
       await flutterReady; await bookReady;
-      if (root) { scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = []; }
+      if (root) {
+        castParty = Object.keys(actors).filter((k) => !k.startsWith('npc:')); const want = castOf(castParty, mapData); // 次の地図でも使う人の絵は残す。ほかは片づける
+        for (const [im, h] of castHold) if (want.has(im)) renderer.initTexture(h); else { h.dispose(); castHold.delete(im); }
+        scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
+      }
       map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; cam.init = false;
       interior = map.kind === 'interior'; nook = null;
       // ?perf=1：マップを開くときの各段の時間をコンソールに出す（2026-11-22 作者「町が出るまで時間がかかる理由」を調べるため）
