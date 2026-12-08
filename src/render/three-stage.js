@@ -1658,14 +1658,16 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{p:number[], q:number[], fov:number}|null} 撮影の道具だけが使う、決めたカメラ */ let capturePose = null; // 中の眺めの写しへ寄って入った（着くときに暗くしない）
   /** 影の節約（2026-12-08 サニー「ときどき重くなっていないかの改善も加えてほしい」）：外で、めくり・ぼかし・本がひらく動きが終わって落ち着いている間だけ。見た目は変えない
    * ・机のランプの影：ランプも板も動かないので、主人公がランプに近い時は2コマに1回、遠い時は30コマに1回だけ描き直す
-   * ・月や日の影：板もその影も画面の外なら、影の絵に描かない（描いたあとすぐ元に戻す） */
-  let deskSpot = /** @type {THREE.SpotLight|null} */ (null), calmT0 = performance.now(), calmN = 0;
+   * ・月や日の影：板もその影も画面の外なら、影の絵に描かない（描いたあとすぐ元に戻す）。主人公が立ち止まって 0.5 秒たったら、2コマに1回だけ描き直す（歩きだしたら毎コマ） */
+  let deskSpot = /** @type {THREE.SpotLight|null} */ (null), calmT0 = performance.now(), calmN = 0, stillT0 = 0, stillX = 0, stillZ = 0;
   const thriftFr = new THREE.Frustum(), thriftM = new THREE.Matrix4(), thriftS = new THREE.Sphere(), thriftOff = /** @type {any[]} */ ([]);
   const thriftShadows = (/** @type {boolean} */ calm, /** @type {number} */ leadX, /** @type {number} */ leadZ) => {
     const t = performance.now(); if (!calm) calmT0 = t;
     const on = calm && t - calmT0 > 2500, sh = deskSpot?.shadow; calmN++;
     if (sh) sh.autoUpdate = !on;
     if (!on) return;
+    if (Math.hypot(leadX - stillX, leadZ - stillZ) > 0.002) { stillX = leadX; stillZ = leadZ; stillT0 = t; }
+    if (t - stillT0 > 500 && calmN % 2) { key.shadow.autoUpdate = false; return; } // 描いたあと、すぐ元に戻す
     const lampNow = !!sh && calmN % (Math.hypot(leadX - deskSpot.position.x, leadZ - deskSpot.position.z) < 18 ? 2 : 30) === 0;
     if (lampNow) { sh.needsUpdate = true; return; } // ランプの影を描くコマは、画面の外の板も入れる（ランプのそばの板の影が、画面に届くことがある）
     camera.updateMatrixWorld(); thriftFr.setFromProjectionMatrix(thriftM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -2809,10 +2811,9 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        for (let i = 0; i < (/erde_/.test(it.image || '') ? 0 : TOWN_STAR_N); i++) { // 森の絵には空がないので、星を置かない
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
-          const base = 0.25 + rnd() * 0.35; sp.scale.setScalar(base); sp.position.set((rnd() - 0.5) * b.w, b.h * (0.42 + rnd() * 0.17), 0.03); hinge.add(sp);
-          townStars.push({ sp, root, base, ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4, fadeM: mesh.material });
+        if (!/erde_/.test(it.image || '')) { // 森の絵には空がないので、星を置かない
+          const list = Array.from({ length: TOWN_STAR_N }, () => ({ base: 0.25 + rnd() * 0.35, x: (rnd() - 0.5) * b.w, y: b.h * (rnd() * 0.17 - 0.08), ph: rnd() * 6.28, sp2: 0.6 + rnd() * 1.4 }));
+          const f = starField(list); f.m.position.set(0, b.h / 2, 0.03); hinge.add(f.m); townStars.push({ f, root, fadeM: mesh.material });
         }
       }
       if (name === 'clock-tower' && TOWN_IMG?.['clock_tower.webp'] && !interior) { // 時計塔の針（2026-12-07 自動改善）：1分ごとに、長い針がこつんと進む。夜は文字盤がほのかに灯る
@@ -3205,24 +3206,32 @@ export function createThreeStage(canvasEl, assets) {
   // 止まった背景の絵の空に、命を足す（舞台の書き割りの前に、星の明かりを吊るすイメージ）。昼・町・森には出さない。
   /** 奥の絵が森の地図（南の草原3枚）か。空が見えないので、月・星・雲・流れ星は出さない（2026-12-08：森の木の前に月がうかんでいた） */
   const forestBack = () => (map?.stage?.layers || []).some((/** @type {any} */ l) => l.band === 'backdrop' && l.items.some((/** @type {any} */ i) => /erde_/.test(i.image || '')));
-  let stars = null, starsRoot = null;
+  /** またたく星の集まり（2026-12-08 重さの点検）：前は星1つを1回ずつ描いていた（30回）。四角を1つの形にまとめて、1回で描く。明るさは頂点の透明度、大きさは頂点の位置で変える
+   * @param {{x:number, y:number, base:number, ph:number, sp2:number}[]} list */
+  function starField(list) {
+    const n = list.length, pos = new Float32Array(n * 12), col = new Float32Array(n * 16), uv = new Float32Array(n * 8), idx = [], c = [new THREE.Color(0xcfe0ff), new THREE.Color(0xfff6dc)];
+    const X = [-0.5, 0.5, 0.5, -0.5], Y = [-0.5, -0.5, 0.5, 0.5];
+    for (let i = 0; i < n; i++) { for (let k = 0; k < 4; k++) { c[i % 4 ? 1 : 0].toArray(col, (i * 4 + k) * 4); uv.set([X[k] + 0.5, Y[k] + 0.5], (i * 4 + k) * 2); } idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: starTex, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); m.frustumCulled = false;
+    return { m, twinkle(/** @type {number} */ now, /** @type {number} */ op) {
+      for (let i = 0; i < n; i++) { const q = list[i], tw = Math.pow(0.5 + 0.5 * Math.sin(now * q.sp2 + q.ph), 3), a = (0.15 + 0.85 * tw) * op, sz = q.base * (0.7 + 0.5 * tw);
+        for (let k = 0; k < 4; k++) { const v = i * 4 + k; pos[v * 3] = q.x + X[k] * sz; pos[v * 3 + 1] = q.y + Y[k] * sz; col[v * 4 + 3] = a; } }
+      geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+    } };
+  }
+  /** @type {ReturnType<typeof starField>|null} */ let stars = null; let starsRoot = null;
   function updateStars(/** @type {number} */ now, show = true) {
     if (starsRoot !== root) {
       starsRoot = root; stars = null;
       if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
-        const g = new THREE.Group(), list = [];
         let sd = [...map.id].reduce((a, c) => (a * 47 + c.charCodeAt(0)) >>> 0, 13); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        for (let i = 0; i < 34; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 4 ? 0xfff6dc : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
-          const sz = 0.25 + rnd() * 0.35; sp.scale.setScalar(sz); sp.position.set(rnd() * map.width, STAR_Y0 + rnd() * STAR_H, STAR_Z); g.add(sp);
-          list.push({ sp, ph: rnd() * 6.28, sp2: 0.4 + rnd() * 0.9, base: sz });
-        }
-        root.add(g); stars = { g, list };
+        const list = Array.from({ length: 34 }, () => ({ base: 0.25 + rnd() * 0.35, x: (rnd() - 0.5) * map.width, y: (rnd() - 0.5) * STAR_H, ph: rnd() * 6.28, sp2: 0.4 + rnd() * 0.9 }));
+        stars = starField(list); stars.m.position.set(map.width / 2, STAR_Y0 + STAR_H / 2, STAR_Z); root.add(stars.m);
       }
     }
     if (!stars) return;
-    stars.g.visible = show;
-    for (const st of stars.list) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * st.sp2 + st.ph), 3); st.sp.material.opacity = 0.15 + 0.85 * tw; st.sp.scale.setScalar(st.base * (0.7 + 0.5 * tw)); }
+    stars.m.visible = show; stars.twinkle(now, 1);
   }
   // 夜の草原の月（2026-12-07 自動改善）：星と雲はあるのに月がなかった。夜の草原の空の右上に、青白いかさをまとった月を出す（夜の野外の舞台の照明のしるし）。
   // 星の少し手前、流れる雲のうしろに置くので、雲が月の前を通ると、月がかすむ。かさはゆっくり息をするように明るさが変わる。絵はコードの仮の絵（美術室の絵が来たら差しかえ）
@@ -3828,7 +3837,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
   /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, on?:{value:number}, wx?:number}[]} */ let winGlows = [];
-  /** @type {{sp:any, root:any, base:number, ph:number, sp2:number, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
+  /** @type {{f:any, root:any, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(canvas(32, 40, (g) => { g.filter = 'blur(1.2px)'; g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
@@ -3964,7 +3973,7 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.copy(smokeAt).lerp(glintCam, k); q.sp.scale.setScalar(EMBER_SIZE * (1 - 0.5 * u) * (1 - k));
       q.sp.material.opacity = EMBER_GAIN * Math.min(1, u / 0.08) * (1 - u) * (0.7 + 0.3 * Math.sin(now * 23 + q.ph * 5)) * (q.fadeM ? q.fadeM.opacity : 1); // ちらちら。星の絵はふちがほとんど透明で、1 までだと夜空で見えなかった。足し算の光なので 1 をこえて濃くする
     }
-    for (const q of townStars) { const tw = Math.pow(0.5 + 0.5 * Math.sin(now * q.sp2 + q.ph), 3); q.sp.visible = show; q.sp.material.opacity = (0.15 + 0.85 * tw) * (q.fadeM ? q.fadeM.opacity : 1); q.sp.scale.setScalar(q.base * (0.7 + 0.5 * tw)); } // 草原の星と同じまたたき
+    for (const q of townStars) { q.f.m.visible = show; q.f.twinkle(now, q.fadeM ? q.fadeM.opacity : 1); } // 草原の星と同じまたたき
     if (winLamps.length && winLamps[0].root !== root) winLamps = winLamps.filter((q) => q.root === root);
     for (const q of winLamps) { // 吹き消すと 0.5 秒で暗く。ともすときは、ろうそくの火が育つように 1.6 秒かけて、ゆらぎながら明るく
       const t = (now + q.ph) % q.per, u = Math.min(1, Math.max(0, (t - LAMP_OUT) / 1.6));
@@ -5198,7 +5207,7 @@ export function createThreeStage(canvasEl, assets) {
         if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); renderer.render(scene, camera);
-        for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0;
+        for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
       if (grabNow) grabHold(); else if (!ef) holdOk = false; // 読みこみ中に見せる、キャラ込みの画面
