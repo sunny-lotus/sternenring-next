@@ -2387,8 +2387,8 @@
     if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) SR.sound.se('tick'); }
     else if (name === 'a') nav.press();
     else if (name === 'b') nav.back();
-    else if (st.mode === 'title') { if (name === 'start') start(); }
-    else if (st.mode === 'result') { if (name === 'start') start(); }
+    else if (st.mode === 'title') { if (name === 'start' && !FIELD) start(); } /* フィールドのメニューでは戦いを始めない（2026-12-09：S キーで、いきなり戦いが始まっていた） */
+    else if (st.mode === 'result') { if (name === 'start') { if (FIELD) nav.press(); else start(); } } /* フィールドの戦いの結果では、A と同じ「先へ」。終わった戦いをやり直さない（2026-12-09） */
     else if (name === 'l') cycleActor(-1);
     else if (name === 'r') cycleActor(1);
     else if (name === 'x') startSwap();
@@ -2397,6 +2397,8 @@
   document.addEventListener('keydown', function (e) {
     var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a',
       Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start', h: 'y', v: 'select', V: 'select', H: 'y' };
+    if (FIELD) { map.w = 'up'; map.a = 'left'; map.s = 'down'; map.d = 'right'; } /* 町を歩く WASD のまま、カーソルを動かせる（2026-12-09） */
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     var n = map[e.key]; if (!n) return;
     e.preventDefault(); input(n);
   });
