@@ -1,0 +1,324 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "norn-room-tower-road-s",
+  "title": "ノルン・東門の外の塔・南（仮）",
+  "kind": "interior",
+  "footsteps": "wood",
+  "status": "provisional",
+  "provenance": "2026-12-08 サニー「全ての建物の扉を開くように」で、Claude が作った塔の中の仮の小部屋（人は置かない。家具は町の部屋の絵を使い回し）。",
+  "width": 9,
+  "height": 7,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "#########",
+    "####.####",
+    "#.......#",
+    "##......#",
+    "#.....###",
+    "#.......#",
+    "####D####"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "door",
+      "x": 4,
+      "y": 6,
+      "dir": "down",
+      "effect": "nook-out",
+      "to": {
+        "map": "norn-kingsroad",
+        "exit": "tower-road-s",
+        "arrive": {
+          "x": 2,
+          "y": 20,
+          "dir": "down"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 4,
+      "y": 5,
+      "dir": "up"
+    }
+  },
+  "events": [],
+  "stage": {
+    "look": "home",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "textures": {
+      "note": "塔の中（石の壁・石の床。北東の倉庫の部屋セットの使い回し）",
+      "base": "assets/interiors/",
+      "floor": "district/mat_floor_stone_in.webp",
+      "wall": "district/mat_wall_stone.webp",
+      "ceiling": "district/mat_ceiling_gray.webp",
+      "brick": "silver-deer/brick.webp",
+      "window": "silver-deer/window.webp",
+      "tabletop": "silver-deer/tabletop.webp",
+      "counter": "silver-deer/counter.webp",
+      "blanket": "silver-deer/blanket.webp",
+      "door": "silver-deer/door.webp",
+      "wood": "silver-deer/wood_side.webp",
+      "wainscot": "silver-deer/wainscot.webp",
+      "linen": "silver-deer/linen.webp",
+      "rug": "home/rug_home.webp",
+      "barrels": "silver-deer/barrels.webp",
+      "bottles": "silver-deer/bottles.webp",
+      "mugs": "silver-deer/mugs.webp",
+      "candle": "silver-deer/candle.webp",
+      "lampHanging": "silver-deer/lamp_hanging.webp",
+      "lampWall": "silver-deer/lamp_wall.webp",
+      "flame": "silver-deer/hearth_flame.webp",
+      "logs": "silver-deer/hearth_logs.webp",
+      "bedHome": "home/bed_home.webp",
+      "tableHome": "home/table_home.webp",
+      "cupboard": "home/cupboard.webp",
+      "herbs": "home/herbs_hanging.webp",
+      "pot": "home/hearth_pot.webp",
+      "chest": "home/chest.webp",
+      "washTub": "home/wash_tub.webp",
+      "cuts": {
+        "rug": [
+          [
+            0,
+            0,
+            767,
+            392
+          ],
+          768,
+          393
+        ],
+        "bedHome": [
+          [
+            0,
+            0,
+            767,
+            302
+          ],
+          768,
+          303
+        ],
+        "tableHome": [
+          [
+            0,
+            0,
+            767,
+            336
+          ],
+          768,
+          337
+        ],
+        "cupboard": [
+          [
+            0,
+            0,
+            433,
+            767
+          ],
+          434,
+          768
+        ],
+        "herbs": [
+          [
+            0,
+            0,
+            612,
+            281
+          ],
+          613,
+          282
+        ],
+        "pot": [
+          [
+            0,
+            0,
+            287,
+            724
+          ],
+          288,
+          725
+        ],
+        "chest": [
+          [
+            0,
+            0,
+            714,
+            196
+          ],
+          715,
+          197
+        ],
+        "washTub": [
+          [
+            0,
+            0,
+            664,
+            294
+          ],
+          665,
+          295
+        ],
+        "shared_barrels": [
+          [
+            0,
+            0,
+            433,
+            511
+          ],
+          434,
+          512
+        ],
+        "shared_crates": [
+          [
+            0,
+            0,
+            511,
+            279
+          ],
+          512,
+          280
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
+        ],
+        "shared_bench": [
+          [
+            0,
+            0,
+            511,
+            249
+          ],
+          512,
+          250
+        ]
+      },
+      "winDay": "district/window_town_day.webp",
+      "winNight": "district/window_town_night.webp",
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_crates": "district/shared_crates.webp",
+      "shared_sacks": "district/shared_sacks.webp",
+      "materials_box": "district/materials_box.webp",
+      "shared_bench": "district/shared_bench.webp"
+    },
+    "windowView": {},
+    "backWindows": false,
+    "orbs": {
+      "count": 8,
+      "alpha": 0.85,
+      "color": [
+        1,
+        0.92,
+        0.72
+      ],
+      "size": 0.95,
+      "note": "宿の中：暖炉の火の粉のような、暖かい粒（仮）。2026-11-23 作者「オーブの量を増やして」：暖かい壁に溶けて見えなかったので、濃く大きく少し白く"
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": [
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 2,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 7,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_bench",
+            "x": 6,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.72
+          }
+        ]
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

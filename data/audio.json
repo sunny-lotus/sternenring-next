@@ -1427,7 +1427,16 @@
     "norn-room-so-02-fam1": "bgm.town.celtic.v30",
     "norn-house-plaza-19-fam1": "bgm.town.celtic.v30",
     "norn-house-street-02-fam1": "bgm.town.celtic.v30",
-    "norn-house-street-03-fam1": "bgm.town.celtic.v30"
+    "norn-house-street-03-fam1": "bgm.town.celtic.v30",
+    "norn-room-tower-clock": "bgm.town.celtic.v30",
+    "norn-room-tower-west": "bgm.town.celtic.v30",
+    "norn-room-tower-east": "bgm.town.celtic.v30",
+    "norn-room-tower-south-w": "bgm.town.celtic.v30",
+    "norn-room-tower-south-e": "bgm.town.celtic.v30",
+    "norn-room-tower-meadow-w": "bgm.field.hikari-no-arpeggio",
+    "norn-room-tower-meadow-e": "bgm.field.hikari-no-arpeggio",
+    "norn-room-tower-road-n": "bgm.town.celtic.v30",
+    "norn-room-tower-road-s": "bgm.town.celtic.v30"
   },
   "ambience": {
     "town": {

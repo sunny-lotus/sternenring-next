@@ -183,7 +183,16 @@
     "norn-room-sw-02-fam1",
     "norn-room-sw-02-fam2",
     "norn-room-sw-03",
-    "test-mystery"
+    "test-mystery",
+    "norn-room-tower-clock",
+    "norn-room-tower-west",
+    "norn-room-tower-east",
+    "norn-room-tower-south-w",
+    "norn-room-tower-south-e",
+    "norn-room-tower-meadow-w",
+    "norn-room-tower-meadow-e",
+    "norn-room-tower-road-n",
+    "norn-room-tower-road-s"
   ],
   "start": {
     "map": "norn-inn-street",

@@ -218,6 +218,39 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "tower-south-w",
+      "x": 9,
+      "y": 24,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-tower-south-w",
+        "exit": "door",
+        "arrive": {
+          "x": 4,
+          "y": 5,
+          "dir": "up"
+        }
+      }
+    },
+    {
+      "id": "tower-south-e",
+      "x": 15,
+      "y": 24,
+      "span": 2,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-tower-south-e",
+        "exit": "door",
+        "arrive": {
+          "x": 4,
+          "y": 5,
+          "dir": "up"
+        }
+      }
     }
   ],
   "spawns": {
@@ -290,7 +323,7 @@
     "#........................#",
     "#.......##............##.#",
     "#........................#",
-    "##......##.....##........#",
+    "##......#D.....DD........#",
     "#########........#########",
     "#.........#...#..........#",
     "###########DDD############"
@@ -1155,7 +1188,16 @@
             "h": 1,
             "standH": 12,
             "zOffset": 0.03,
-            "showH": 12
+            "showH": 12,
+            "doorExit": "tower-south-w",
+            "cut": {
+              "x0": 0.355,
+              "x1": 0.62,
+              "y0": 0.778,
+              "y1": 0.983,
+              "arch": 0.013,
+              "hinge": "left"
+            }
           },
           {
             "asset": "placeholder:gate-tower",
@@ -1165,7 +1207,16 @@
             "h": 1,
             "standH": 12,
             "zOffset": 0.03,
-            "showH": 12
+            "showH": 12,
+            "doorExit": "tower-south-e",
+            "cut": {
+              "x0": 0.355,
+              "x1": 0.62,
+              "y0": 0.778,
+              "y1": 0.983,
+              "arch": 0.013,
+              "hinge": "left"
+            }
           }
         ]
       }

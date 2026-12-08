@@ -2936,7 +2936,7 @@ export function createThreeStage(canvasEl, assets) {
       const ex = e.x + (vert ? 0 : mid), ey = e.y + (vert ? mid : 0); // 入口の真ん中
       const fx = ex - v[0], fy = ey - v[1]; // 入口の手前の列の真ん中
       const along = n + 1.2, rot = { up: 0, down: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[e.dir];
-      const onEdge = e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1;
+      const onEdge = e.effect !== 'nook-in' /* 建物の扉（草原の門の塔）は、はしにあっても道ではない */ && (e.x === 0 || e.y === 0 || e.x === map.width - 1 || e.y === map.height - 1);
       exitGlow(glowT, vert ? 2.2 : along, vert ? along : 2.2, fx + 0.5 - v[0] * 0.1, fy + 0.5 - v[1] * 0.1, 0, true, 0.12, DAY && onEdge ? 0.6 : 1);
       if (onEdge && !interior) { // ページのはしの出入口：はしに沿って光る帯（はしがいちばん明るく、内へ薄れる。作者「はしのほうに沿って光があるように」）
         const eo = DAY ? 0.26 : 0.85; // 昼は地面が明るいので弱く（2026-12-07：白く飛んで、石畳が見えなかった。12-08：土や草の出口はまだ白く飛んだので、もう半分に）

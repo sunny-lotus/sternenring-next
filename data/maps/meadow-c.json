@@ -88,6 +88,40 @@
           "dir": "down"
         }
       }
+    },
+    {
+      "id": "tower-meadow-w",
+      "x": 17,
+      "y": 0,
+      "span": 2,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-tower-meadow-w",
+        "exit": "door",
+        "arrive": {
+          "x": 4,
+          "y": 5,
+          "dir": "up"
+        }
+      }
+    },
+    {
+      "id": "tower-meadow-e",
+      "x": 22,
+      "y": 0,
+      "span": 2,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "norn-room-tower-meadow-e",
+        "exit": "door",
+        "arrive": {
+          "x": 4,
+          "y": 5,
+          "dir": "up"
+        }
+      }
     }
   ],
   "spawns": {
@@ -195,7 +229,7 @@
     }
   ],
   "collision": [
-    "###################DDD##################",
+    "#################DDDDDDD################",
     "#.###.##.####.#.#...........#...#.#....#",
     "#.........#...........................##",
     "##................#.....#..#..........##",
@@ -392,16 +426,16 @@
             "asset": "placeholder:town-wall",
             "x": 0,
             "y": 0.5,
-            "w": 18,
+            "w": 17.45,
             "h": 1,
             "standH": 4.2,
             "nornWall": true
           },
           {
             "asset": "placeholder:town-wall",
-            "x": 23,
+            "x": 23.55,
             "y": 0.5,
-            "w": 17,
+            "w": 16.45,
             "h": 1,
             "standH": 4.2,
             "nornWall": true
@@ -418,7 +452,16 @@
             "w": 2,
             "h": 1,
             "standH": 8,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "doorExit": "tower-meadow-w",
+            "cut": {
+              "x0": 0.355,
+              "x1": 0.62,
+              "y0": 0.778,
+              "y1": 0.983,
+              "arch": 0.013,
+              "hinge": "left"
+            }
           },
           {
             "asset": "placeholder:gate-tower",
@@ -427,7 +470,16 @@
             "w": 2,
             "h": 1,
             "standH": 8,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "doorExit": "tower-meadow-e",
+            "cut": {
+              "x0": 0.355,
+              "x1": 0.62,
+              "y0": 0.778,
+              "y1": 0.983,
+              "arch": 0.013,
+              "hinge": "left"
+            }
           },
           {
             "asset": "placeholder:tree-broad",

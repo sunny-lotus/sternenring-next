@@ -101,7 +101,7 @@ test('王道の地図：南北の出入口は石畳の道の上にある（道�
     if (!/^norn-kingsroad(-[ab][0-9])?$/.test(m.id)) continue;
     const paved = m.stage?.paved || [];
     for (const e of m.exits || []) {
-      if (e.dir !== 'up' && e.dir !== 'down') continue;
+      if ((e.dir !== 'up' && e.dir !== 'down') || e.effect === 'nook-in') continue; // 塔の扉（建物の中へ）は道ではない
       const yIn = e.dir === 'up' ? e.y + 1 : e.y - 1;
       for (let k = 0; k < (e.span || 1); k++) if (!paved.some((p) => e.x + k >= p.x && e.x + k < p.x + p.w && yIn >= p.y && yIn < p.y + p.h)) bad.push(`${m.id}.${e.id} (${e.x + k},${yIn})`);
     }
