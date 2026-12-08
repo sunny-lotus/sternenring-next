@@ -4254,7 +4254,7 @@ export function createThreeStage(canvasEl, assets) {
   // ゆっくり明るさが息をするように変わる（舞台の照明のような森。サニーは舞台のような光が好き）。カメラの近くでは消す。
   let rays = null, raysRoot = null;
   const rayTex = texOf(canvas(64, 256, (g, w, h) => {
-    const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(255,255,255,0.9)'); v.addColorStop(0.55, 'rgba(255,255,255,0.45)'); v.addColorStop(1, 'rgba(255,255,255,0)');
+    const v = g.createLinearGradient(0, 0, 0, h); for (const [p, a] of [[0, 0], [0.1, 0.1], [0.25, 0.42], [0.4, 0.66], [0.5, 0.68], [0.7, 0.42], [1, 0]]) v.addColorStop(p, `rgba(255,255,255,${a})`); // 上のはしも、すっと消える（前は一番明るい所で四角く切れて見えた。2026-12-08）
     g.fillStyle = v; g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = 'destination-in'; const hz = g.createLinearGradient(0, 0, w, 0); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(0.5, 'rgba(0,0,0,1)'); hz.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h);
   }));
@@ -4266,7 +4266,7 @@ export function createThreeStage(canvasEl, assets) {
         let sd = [...map.id].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 11); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const n = Math.min(18, Math.round((map.width * map.height) / 45));
         for (let i = 0; i < n; i++) {
-          const x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2), wdt = 0.8 + rnd() * 1.1, hgt = 5.5;
+          const x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2), wdt = 0.8 + rnd() * 1.1, hgt = 7;
           const m = new THREE.Mesh(new THREE.PlaneGeometry(wdt, hgt), new THREE.MeshBasicMaterial({ map: rayTex, color: DAY ? 0xffe2a0 : 0xa8c4ff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
           m.rotation.z = -0.38; m.position.set(x + Math.sin(0.38) * hgt / 2, heightOf(map, Math.floor(x), Math.floor(y)) * HU + Math.cos(0.38) * hgt / 2 - 0.1, y); // 足もとが地面にとどく（上が右へかたむく）
           g.add(m); list.push({ m, x, y, ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.2 });
