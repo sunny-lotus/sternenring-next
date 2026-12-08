@@ -202,7 +202,7 @@
     "#..........................................#",
     "#..........................................#",
     "#.............#.............#..............#",
-    "#.###.............##..####....##....#......#",
+    "#.###.............##..####....##....#..###.#",
     "########...................................#",
     "##...###...................................#",
     "#############D##############################"
@@ -439,7 +439,9 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -699,6 +701,158 @@
             "standH": 1.3,
             "zOffset": 0.05,
             "alley": true
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 17,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 20,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 27,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 32,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 34,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 37,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 34,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.03,
+            "showH": 0.6,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:bench",
+            "x": 39,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "zOffset": 0.03,
+            "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:lamp",
+            "x": 41,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 3.8,
+            "zOffset": 0.05,
+            "note": "2026-12-08 自動改善"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 42,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 41,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 41,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.03,
+            "showH": 0.85,
+            "note": "2026-12-08 自動改善",
+            "solid": false
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 15,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "standH": 0.62,
+            "zOffset": 0.03,
+            "showH": 0.62,
+            "note": "2026-12-08 自動改善",
+            "solid": false
           }
         ]
       },
