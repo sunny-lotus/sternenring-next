@@ -1386,12 +1386,14 @@ function wellBucketMaterial(m, ph, w, h, artH) {
   m.customProgramCacheKey = () => (key ? key() : '') + '-well';
   return m;
 }
+const SHADE_FLOOR = [0.16, 0.175, 0.21]; // 外の板の明るさの下限（2026-12-08 自動改善）：夜、木や家の影に入った道しるべ・花が真っ黒になっていた。月明かりの色でうっすら形と色を残す。下限なので、明るい所は変わらない
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uHole = HOLE.uHole; sh.uniforms.uHoleOn = on;
     sh.fragmentShader = 'uniform vec4 uHole;\nuniform float uHoleOn;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>',
-      `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) diffuseColor.a *= mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`);
+      `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) diffuseColor.a *= mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`)
+      .replace('#include <opaque_fragment>', `outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(${SHADE_FLOOR.map((v) => v.toFixed(3)).join(', ')}));\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'hole';
   return m;
