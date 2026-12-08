@@ -761,6 +761,7 @@ function pageCanvasNew(map) { // 羊皮紙のページ（見開きの大きさ�
   const mc = mapCanvas(map, T), ox = Math.round((PW - mc.width) / 2), oy = Math.round((PH - mc.height) / 2);
   return canvas(PW, PH, (g) => {
     const R = rnd(3); g.fillStyle = '#e9dcbc'; g.fillRect(0, 0, PW, PH); if (BOOK_IMG.paper_page) fillTiled(g, BOOK_IMG.paper_page, PW, PH, 0.75); // 届いた紙の絵（2026-11-24 美術・演出室）
+    if (map.kind === 'exterior' && map.stage?.townArt && oy >= T) g.drawImage(groundWash(map, mc, T, oy), ox, oy + mc.height - T); // 手前の余白へ、地面の絵を水彩のにじみのように溶かす
     g.drawImage(mc, ox, oy);
     if (map.kind === 'exterior' && map.stage?.floor === 'soil') { // 森の奥のふち：木の根もとから奥へ、地面をだんだん暗く（奥の光が木の影の届かない帯を明るく照らし、木が浮いて見えた。2026-12-05 サニー「浮いているように見える」）
       const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(12,9,7,1)'); dk.addColorStop(0.3, 'rgba(12,9,7,.8)'); dk.addColorStop(0.6, 'rgba(14,10,8,.35)'); dk.addColorStop(1, 'rgba(14,10,8,0)'); g.fillStyle = dk; g.fillRect(ox, oy, mc.width, 4 * T);
@@ -772,6 +773,27 @@ function pageCanvasNew(map) { // 羊皮紙のページ（見開きの大きさ�
     }
     const gut = g.createLinearGradient(W / 2 - 40, 0, W / 2 + 40, 0); gut.addColorStop(0, 'rgba(60,40,20,0)'); gut.addColorStop(0.5, 'rgba(60,40,20,.3)'); gut.addColorStop(1, 'rgba(60,40,20,0)');
     g.fillStyle = gut; g.fillRect(W / 2 - 40, 0, 80, H); noise(g, W, H, R, 16);
+  });
+}
+/**
+ * 手前の余白へにじむ地面（2026-12-08 自動改善）：町の地図の南のはしでは、画面の下半分がまっすぐ切れたベージュの面に見えた。
+ * 地面の一番下の行の色を手前へのばし、ふちを不ぞろいの丸いにじみと小さなしずくで紙に溶かす（絵本の挿絵のふちのように。線や枠は描かない） @param {any} map @param {HTMLCanvasElement} mc @param {number} T @param {number} room 余白の高さ（px）
+ */
+function groundWash(map, mc, T, room) {
+  const W = mc.width, reach = Math.min(room * 0.72, T * 3.4), h = Math.ceil(T + reach + T), R = rnd(17);
+  return canvas(W, h, (g) => {
+    const blot = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ q, /** @type {number} */ a) => { const gr = g.createRadialGradient(x, y, q * 0.55, x, y, q); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); };
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, T * 1.2);
+    for (let x = -T; x < W + T; x += T * 0.45) {
+      const wave = 0.55 + 0.25 * Math.sin(x / T * 0.55) + 0.2 * Math.sin(x / T * 1.37 + 2), end = T + reach * Math.max(0.15, wave * (0.75 + R() * 0.35));
+      for (let y = T; y < end; y += T * 0.5) blot(x + (R() - 0.5) * T * 0.5, y, T * (0.6 + R() * 0.4), 0.9 - 0.5 * (y - T) / reach);
+      if (R() < 0.3) blot(x + R() * T, end + T * (0.2 + R() * 0.5), T * (0.07 + R() * 0.12), 0.45); // はねたしずく
+    }
+    g.globalCompositeOperation = 'source-in';
+    const cut = [...(map.stage?.paved ?? []), ...(map.stage?.dirtRoads ?? [])].some((/** @type {any} */ q) => [q.y, q.y + q.h].some((e) => e > map.height - 3 && e < map.height - 1)), n = cut ? T : 2 * T, f = T * 0.4; // ふつうは下の2行。石畳がその中で終わる地図（銀鹿亭前）は、石と草がくり返さないように一番下の1行だけ
+    const row = canvas(W, n, (k) => { k.drawImage(mc, 0, mc.height - T - n, W, n, 0, 0, W, n); k.globalCompositeOperation = 'destination-out'; const v = k.createLinearGradient(0, 0, 0, f); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = v; k.fillRect(0, 0, W, f); });
+    const c = canvas(W, h, (k) => { k.drawImage(mc, 0, mc.height - T - n, W, n, 0, T - n, W, n); for (let y = T - f; y < h; y += n - f) k.drawImage(row, 0, y); }); // 行の上をぼかして重ね、継ぎ目を見せない。伸ばすと石畳が板のように見えた。横にはずらさない（南へ出る道が、そのまま手前へ続く）
+    g.drawImage(c, 0, 0);
   });
 }
 /** 地図の部分（地図の広さ）。ふちは紙になじむよう、外側の1マスで薄くする */
