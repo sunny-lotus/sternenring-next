@@ -1660,16 +1660,20 @@ export function createThreeStage(canvasEl, assets) {
     const tx = m.stage?.textures;
     if (tx && new URLSearchParams(location.search).get('innart') !== '0') for (const k of artKeys(tx)) {
       if (!tx[k]) continue; const url = (tx.base || '') + tx[k]; if (url in artCache) continue;
-      jobs.push(loader.loadAsync(url).then(async (x) => { try { await x.image?.decode?.(); } catch { /* ほどけなくても張るときにほどく */ } x.colorSpace = THREE.SRGBColorSpace; if (!(url in artCache)) { artCache[url] = x; upQ.push(x); pumpUploads(); } }, () => {}));
+      jobs.push(loader.loadAsync(url).then(async (x) => { try { await x.image?.decode?.(); } catch { /* ほどけなくても張るときにほどく */ } x.colorSpace = THREE.SRGBColorSpace; if (!(url in artCache)) { artCache[url] = x; /* 画面側へは warmUp が張る形で送る。前はここでも送っていたが、張り方（くり返し・なめらかさ）がちがって使われず、残ったままだった（2026-12-09 重さの点検） */ } }, () => {}));
     }
     await Promise.all(jobs);
   }
-  // GPU へ送るのは1コマに少しずつ（2026-11-24 作者の録画「銀鹿亭の中の部屋に入るとき」：扉に入った瞬間に約1秒止まっていた。先読みした部屋の絵を、届いたそばから一度に送っていた）
-  /** @type {any[]} */ const upQ = []; let pumping = false;
-  async function pumpUploads() {
-    if (pumping) return; pumping = true;
-    try { let tb = performance.now(); while (upQ.length) { renderer.initTexture(upQ.shift()); if (performance.now() - tb > 6) { await new Promise((res) => requestAnimationFrame(() => res(undefined))); tb = performance.now(); } } }
-    finally { pumping = false; }
+  /** 同じ絵をいっしょに使う写し。clone() と needsUpdate は「絵を送り直す」印がつくので、版だけ上げる（shareCast と同じ。2026-12-09） @param {any} b */
+  const shareArt = (b) => { const t = new THREE.Texture(); t.source = b.source; for (const k of ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'anisotropy', 'format', 'type', 'generateMipmaps', 'flipY', 'premultiplyAlpha', 'unpackAlignment', 'colorSpace']) t[k] = b[k]; t.repeat.copy(b.repeat); t.offset.copy(b.offset); t.version++; return t; };
+  /** 奥の背景の絵（いまの地図の分だけ） @type {Record<string, any>} */ let farTex = {};
+  /** 次の地図でも使う内装と背景の絵。舞台を替えるあいだ持っておく（前は、宿の1階と客室、民家どうし、町の通りどうしで、同じ床・壁・天井・夜空を毎回送り直していた。2026-12-09 重さの点検） @type {any[]} */ let artHold = [];
+  function holdArt(/** @type {any} */ next) {
+    const want = new Set(), tx = next.stage?.textures, far = /** @type {Record<string, any>} */ ({}), now = /** @type {Map<string, any>} */ (new Map());
+    if (tx) for (const k of artKeys(tx)) { const c = tx[k] && artCache[(tx.base || '') + tx[k]]; if (c?.source) want.add(c.source); }
+    for (const l of next.stage?.layers || []) for (const it of l.items || []) for (const u of [it.image, it.imageDay]) if (u && farTex[u]) { far[u] = farTex[u]; want.add(farTex[u].source); }
+    root.traverse((/** @type {any} */ o) => { for (const m of [].concat(o.material || [])) for (const t of [m?.map, m?.emissiveMap]) if (t && want.has(t.source) && renderer.properties.get(t).__webglTexture) now.set([t.source.uuid, t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy].join(), t); });
+    const old = artHold; artHold = [...now.values()].map((t) => { const h = shareArt(t); renderer.initTexture(h); return h; }); for (const h of old) h.dispose(); farTex = far;
   }
   /** 元絵の手ざわり（写しを作って繰り返し数を決める。写しはマップを替えるときに片づく）。無ければ null */
   /** 切り抜きの元絵の、絵のある範囲（px。美術・演出室の 追加元絵_生成一覧_v01.json の content_bounds_alpha128）と絵の大きさ */
@@ -1681,7 +1685,7 @@ export function createThreeStage(canvasEl, assets) {
   const POT_CUPS = [[31, 106, 224, 246], [543, 106, 735, 246]]; // v03 pottery の生成りの杯2つ（皿2枚は正面から見た丸い絵なので、卓には寝かせられず使わない）
   const MUGS = [[37, 113, 158, 243], [242, 114, 361, 243], [446, 113, 568, 243]]; // mugs.png の木のジョッキ2つ・錫のジョッキ1つ（あとの2つは木の皿）
   /** 元絵の一部（b＝[x0,y0,x1,y1] px）だけを使う手ざわり。flip：左右を返す（壁の右側の灯りなど、物の向きだけ。キャラには使わない） */
-  const cutT = (k, b, W, H, flip = false) => { const base = ART2?.[k]; if (!base) return null; const t = base.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; const rx = (b[2] - b[0] + 1) / W, ry = (b[3] - b[1] + 1) / H; t.repeat.set(flip ? -rx : rx, ry); t.offset.set(flip ? (b[0] / W + rx) : b[0] / W, 1 - (b[3] + 1) / H); t.anisotropy = 8; return t; };
+  const cutT = (k, b, W, H, flip = false) => { const base = ART2?.[k]; if (!base) return null; const t = shareArt(base); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; const rx = (b[2] - b[0] + 1) / W, ry = (b[3] - b[1] + 1) / H; t.repeat.set(flip ? -rx : rx, ry); t.offset.set(flip ? (b[0] / W + rx) : b[0] / W, 1 - (b[3] + 1) / H); t.anisotropy = 8; return t; };
   /** 切り抜きの紙の板（高さ h、幅は絵の縦横比）。まんなかが原点。無ければ null（前のコードの形にもどす） */
   const cutPlane = (k, h, { b = (CUT_OVR[k] ?? CUT[k])?.[0], W = (CUT_OVR[k] ?? CUT[k])?.[1], H = (CUT_OVR[k] ?? CUT[k])?.[2], flip = false, emissive = 0 } = {}) => {
     if (!b) return null; const t = cutT(k, b, W, H, flip); if (!t) return null;
@@ -1699,7 +1703,7 @@ export function createThreeStage(canvasEl, assets) {
   const warmWall = (/** @type {any} */ m) => { if (map.stage?.look === 'home' && /wall_warm/.test(map.stage.textures?.wall || '')) paleWood(m, 0.22, '1.14, 1.0, 0.8'); return m; };
   /** 樽と木箱（2026-12-07 自動改善）：淡い部屋で橙色だけ浮いて見えたので、色を落ち着かせる */
   const paleGoods = (/** @type {any} */ p) => { if (p && map.stage?.look === 'home') paleWood(p.material, 0.3, '1.24, 1.0, 0.84'); };
-  const artT = (k, rx = 1, ry = 1) => { const b = ART2?.[k]; if (!b) return null; const t = b.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
+  const artT = (k, rx = 1, ry = 1) => { const b = ART2?.[k]; if (!b) return null; const t = shareArt(b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
   /** @type {any[]} 中の扉（ちょうつがいで回る） */ let innerDoors = [];
   /** @type {any[]} 仮の客の絵（カメラのほうを向ける） */ let npcHinges = [];
   /** @type {any} 書斎の奥の本棚（入る演出 shelf で寄る） */ let studyShelf = null;
@@ -2197,7 +2201,7 @@ export function createThreeStage(canvasEl, assets) {
       const ph = 1.3;
       const wsc = artT('wainscot', 1, 1); // 腰板の元絵（v02 wainscot）：上のはしに見切りの横木まで描いてあるので、横木の箱は足さない。左右だけくり返す
       const strip = (len, x, z, ry) => {
-        if (wsc) { const t = wsc.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(len / ph, 1); const p = new THREE.Mesh(roundBox(len, ph, 0.08), new THREE.MeshStandardMaterial({ map: t, roughness: WOOD_ROUGH, color: WOOD_TINT })); p.position.set(x, ph / 2, z); p.rotation.y = ry; p.receiveShadow = true; root.add(p); return; }
+        if (wsc) { const t = shareArt(wsc); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(len / ph, 1); const p = new THREE.Mesh(roundBox(len, ph, 0.08), new THREE.MeshStandardMaterial({ map: t, roughness: WOOD_ROUGH, color: WOOD_TINT })); p.position.set(x, ph / 2, z); p.rotation.y = ry; p.receiveShadow = true; root.add(p); return; }
         const p = new THREE.Mesh(roundBox(len, ph, 0.08), panel(rep(planksCanvas(), 1, 1, 2), len / 3)); p.position.set(x, ph / 2, z); p.rotation.y = ry; p.receiveShadow = true; root.add(p);
         const r = new THREE.Mesh(roundBox(len, 0.1, 0.16), panel(rep(woodCanvas(), 1, 1, 1), len / 3)); r.position.set(x, ph + 0.05, z); r.rotation.y = ry; root.add(r);
       };
@@ -2574,7 +2578,7 @@ export function createThreeStage(canvasEl, assets) {
       const flameArt = ART2?.flame, logsArt = ART2?.logs, nF = flameArt ? 8 : FIRE_FRAMES;
       let ft, flame;
       if (flameArt) {
-        ft = flameArt.clone(); ft.needsUpdate = true; ft.wrapS = ft.wrapT = THREE.ClampToEdgeWrapping; ft.repeat.set(1 / 8, 1);
+        ft = shareArt(flameArt); ft.wrapS = ft.wrapT = THREE.ClampToEdgeWrapping; ft.repeat.set(1 / 8, 1);
         const fhH = hh * 0.42, fwW = fhH * 256 / 320, rootY = 0.17; // 根もと（絵の下から 8/320）を薪の上に
         flame = new THREE.Mesh(new THREE.PlaneGeometry(fwW, fhH), new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
         flame.position.set(0, rootY - fhH * 8 / 320 + fhH / 2, 0.03); g.add(flame);
@@ -2584,7 +2588,7 @@ export function createThreeStage(canvasEl, assets) {
         flame.position.set(0, hh * 0.18, 0.03); g.add(flame);
       }
       if (logsArt) { // 薪と熾火：炎の手前に。足もとを炉の床に
-        const lt = logsArt.clone(); lt.needsUpdate = true; const lw = w * 0.5, lh = lw * 192 / 512;
+        const lt = shareArt(logsArt); const lw = w * 0.5, lh = lw * 192 / 512;
         const logs = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), new THREE.MeshStandardMaterial({ map: lt, transparent: true, alphaTest: 0.3, roughness: 0.9, emissive: 0xff7a30, emissiveMap: lt, emissiveIntensity: 0.5 }));
         logs.position.set(0, lh / 2 - lh * (192 - 184) / 192 + 0.01, 0.05); g.add(logs);
       }
@@ -2665,7 +2669,7 @@ export function createThreeStage(canvasEl, assets) {
     const doorArt = artT('door'), doorM = doorArt ? new THREE.MeshStandardMaterial({ map: doorArt, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.8 }), frameM2 = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.8 }), knob = new THREE.MeshStandardMaterial({ color: 0x9a8a5a, roughness: 0.4, metalness: 0.6 });
     const darkM = new THREE.MeshBasicMaterial({ color: 0x0c0705 });
     // 扉の裏（2026-11-23 作者「開いた向こうの扉は左右反対にしないとね」）：裏から見ると、ちょうつがいと取っ手は表と左右が逆になる。裏の面には左右を返した絵を張る
-    const doorBackArt = doorArt ? (() => { const t = doorArt.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; return t; })() : null;
+    const doorBackArt = doorArt ? (() => { const t = shareArt(doorArt); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; return t; })() : null;
     const doorBackM = doorBackArt ? new THREE.MeshStandardMaterial({ map: doorBackArt, roughness: 0.8 }) : doorM, edgeM = frameM2;
     if (map.stage?.look === 'home') { // 家と店の扉（2026-12-07 自動改善）：銀鹿亭の濃い赤茶の扉と黒い枠が、淡い部屋で浮いて見えた。扉の絵の色を淡く落ち着かせ、枠は窓枠と同じ木に。絵のファイルは変えない
       for (const m of new Set([doorM, doorBackM])) paleWood(m, 0.22);
@@ -2740,8 +2744,8 @@ export function createThreeStage(canvasEl, assets) {
       if (it.encounter && SYM[it.encounter]) art = texOf(symbolCanvas(SYM[it.encounter], b.w, b.h), true); // 見えている敵は、戦う敵の姿 // 内装（絵柄）を「ドット」にすると町の絵もドットに
       const img = DAY && !interior && it.imageDay ? it.imageDay : it.image; // 昼は昼の背景
       if (img) { // 絵のファイルを張る（奥の背景。下をそろえ、板の形に合わせて上を切る＝引き伸ばさない）
-        const bw = b.w, bh = b.h; art = loader.load(img, (t) => { const iw = t.image.width, ih = t.image.height, f = Math.min(1, (iw / ih) / (bw / bh)); t.repeat.set(1, f); t.offset.set(0, 0); t.needsUpdate = true; });
-        art.colorSpace = THREE.SRGBColorSpace; art.anisotropy = 8;
+        const bw = b.w, bh = b.h, fit = (/** @type {any} */ t) => { const iw = t.image.width, ih = t.image.height, f = Math.min(1, (iw / ih) / (bw / bh)); t.repeat.set(1, f); t.offset.set(0, 0); };
+        if (farTex[img]) { art = shareArt(farTex[img]); fit(art); } else { art = loader.load(img, (t) => { fit(t); t.needsUpdate = true; farTex[img] = t; }); art.colorSpace = THREE.SRGBColorSpace; art.anisotropy = 8; }
       }
       // ブックヌック（中）の物は立体：板ではなく厚みのある箱にし、側面と上にも手ざわりを張る（2026-11-22 作者：「ブックヌックは、シャドーボックスと違って立体もある。横も描けるテクスチャで」）
       // 奥の壁の絵（backdrop）だけは、壁に貼った平らな絵のまま
@@ -4587,7 +4591,7 @@ export function createThreeStage(canvasEl, assets) {
       if (root) {
         castParty = Object.keys(actors).filter((k) => !k.startsWith('npc:')); const want = castOf(castParty, mapData); // 次の地図でも使う人の絵は残す。ほかは片づける
         for (const [im, h] of castHold) if (want.has(im)) renderer.initTexture(h); else { h.dispose(); castHold.delete(im); }
-        scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
+        holdArt(mapData); scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
       }
       map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; cam.init = false;
       interior = map.kind === 'interior'; nook = null;
