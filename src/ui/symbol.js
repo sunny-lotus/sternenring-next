@@ -20,9 +20,9 @@ export function symbolSvg({ ring = true, size = 64, cls = 'sr-symbol' } = {}) {
   const grad = `<defs><linearGradient id="${id}" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".5" stop-color="#e2b65a"/><stop offset="1" stop-color="#a7782c"/></linearGradient></defs>`;
   let body = '';
   if (ring) {
-    body += `<circle cx="0" cy="0" r="${R}" fill="none" stroke="url(#${id})" stroke-width="1.7"/><circle cx="0" cy="0" r="${R * 0.86}" fill="none" stroke="url(#${id})" stroke-width="0.9"/>`;
+    body += `<g class="sy-ring"><circle cx="0" cy="0" r="${R}" fill="none" stroke="url(#${id})" stroke-width="1.7"/><circle cx="0" cy="0" r="${R * 0.86}" fill="none" stroke="url(#${id})" stroke-width="0.9"/>`;
     for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + i * Math.PI / 6, rr = i % 3 ? R * 0.054 : R * 0.092; body += `<polygon points="${starPoints(Math.cos(a) * R * 0.93, Math.sin(a) * R * 0.93, rr)}" fill="url(#${id})"/>`; }
-    body += `<polygon points="${starPoints(0, 0, R * 0.38)}" fill="url(#${id})"/>`;
+    body += `</g><polygon class="sy-star" points="${starPoints(0, 0, R * 0.38)}" fill="url(#${id})"/>`;
   } else body += `<polygon points="${starPoints(0, 0, R)}" fill="url(#${id})"/>`;
   return `<svg class="${cls}" viewBox="-104 -104 208 208" width="${size}" height="${size}" aria-hidden="true">${grad}${body}</svg>`;
 }
