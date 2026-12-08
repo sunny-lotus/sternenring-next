@@ -672,7 +672,7 @@ function windowGlow(c, file, seed) {
 const SHOW_H = { tree: 6, 'tree-small': 2.8, stall: 3.2, 'flower-stall': 3.2, pine: 6, 'dungeon-gate': 5.2 }; // pine・dungeon-gate：森の元絵 v01（2026-11-23。木は約6マス、門の口がキャラより高い）
 /** @type {Map<string, {c: HTMLCanvasElement, tex: any}>} */ const BOARD_ART = new Map();
 /** 板の絵とテクスチャを、key（絵のファイルと形）ごとに1枚だけ作って使い回す。描きかえる板（扉を切り抜く家）には使わない @param {string} key @param {() => HTMLCanvasElement} draw */
-function boardArt(key, draw) { let a = BOARD_ART.get(key); if (!a) { const c = draw(); a = { c, tex: texOf(c) }; BOARD_ART.set(key, a); } return a; }
+function boardArt(key, draw) { let a = BOARD_ART.get(key); if (!a) { const c = draw(); a = { c, tex: texOf(c) }; BOARD_ART.set(key, a); } return { c: a.c, tex: a.tex }; }
 /** 絵の下の透明な余白の割合（足もとを地面につけるため。絵ごとに一度だけ数える） @param {HTMLImageElement} im */
 const padMemo = new WeakMap();
 function bottomPad(im) {
@@ -1776,7 +1776,29 @@ export function createThreeStage(canvasEl, assets) {
   /** 地図の演出の光の点（先頭）と足あと */
   const trailDots = Array.from({ length: 7 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.visible = false; scene.add(s); return s; });
 
-  function disposeTree(o) { o.traverse((m) => { if (m.geometry) m.geometry.dispose(); const ms = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []; for (const mt of ms) { if (mt.map && !Object.values(flutter).includes(mt.map) && mt.map !== hexTex) mt.map.dispose(); mt.dispose(); } if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }); }
+  /** 最近いたマップ（新しい順） @type {any[]} */ let recent = [];
+  /**
+   * 通りすぎた場所の絵を手放す（2026-12-08 サニー「こういうこと他にはないかな？？」：前にいた場所の絵を全部持ち続けていて、歩くほどメモリが増えていた）。
+   * 最近いた場所（スマホ3つ、ほかは12）の絵は残すので、行き来は速いまま。キャンバスは大きさを0にすると、iPhone でもすぐメモリが戻る
+   */
+  function forgetFar() {
+    recent = [map, ...recent.filter((m) => m.id !== map.id)].slice(0, TOUCH ? 3 : 12);
+    const ids = new Set(recent.map((m) => m.id)), near = (/** @type {string} */ k) => ids.has(k.slice(0, k.indexOf('|')));
+    const urls = new Set(), live = new Set([curPageTex?.image, prevPageTex?.image]);
+    for (const m of recent) {
+      const t = m.stage?.townArt, x = m.stage?.textures;
+      if (t) for (const f of [...Object.values(t.ground || {}), ...Object.values(t.boards || {}).flat()]) urls.add((t.base || '') + f);
+      if (x) for (const k of artKeys(x)) if (x[k]) urls.add((x.base || '') + x[k]);
+    }
+    for (const [k, v] of BOARD_CACHE) if (near(k)) live.add(v.townC.c);
+    const drop = (/** @type {any} */ c) => { if (c instanceof HTMLCanvasElement && !live.has(c)) c.width = c.height = 0; };
+    for (const [k, c] of PAGE_CACHE) if (!near(k) && !live.has(c)) { PAGE_CACHE.delete(k); drop(c); }
+    for (const [k, v] of BOARD_CACHE) if (!near(k)) { BOARD_CACHE.delete(k); drop(v.townC.c); drop(v.glow); }
+    for (const [k, a] of BOARD_ART) if (!live.has(a.c)) { BOARD_ART.delete(k); a.tex.dispose(); drop(a.c); }
+    for (const u of Object.keys(townCache)) if (!urls.has(u)) delete townCache[u];
+    for (const u of Object.keys(artCache)) if (!urls.has(u.replace(/#.*$/, '')) && !(artCache[u] instanceof Promise)) { artCache[u]?.dispose(); delete artCache[u]; }
+  }
+  function disposeTree(o) { o.traverse((m) => { if (m.isLight) m.dispose(); /* 机のランプの影の絵（8MB）。外へ出るたびに残っていた */ if (m.geometry) m.geometry.dispose(); const ms = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []; for (const mt of ms) { if (mt.map && !Object.values(flutter).includes(mt.map) && mt.map !== hexTex) mt.map.dispose(); if (mt.emissiveMap && mt.emissiveMap !== mt.map) mt.emissiveMap.dispose(); /* 窓の明かりの絵も片づける */ mt.dispose(); } if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }); }
 
   /** 画像のある板（タイル画像の領域を切り出す。にじませない） */
   function regionCanvas(it) {
@@ -2897,13 +2919,14 @@ export function createThreeStage(canvasEl, assets) {
     if (ownReady(id)) return actorMesh0(id);
     const am = actorMesh0((assets.ledger.cast || []).find((p) => p.id === id).fallback); if (am) am.waitOwn = id; return am;
   }
+  /** いまの舞台の人の絵（歩き・立ち・座り）。張っていない姿の絵も、舞台を替える時に片づける @type {any[]} */ let castTex = [];
   function actorMesh0(id) {
     // デフォルメの歩きのドット絵（台帳の style: chibi）があれば、4方向×4コマのシートで歩かせる（2026-11-22 ナハトから）
     const pe = [...(assets.ledger.party || []), ...(assets.ledger.cast || [])].find((p) => p.id === id), byId = (x) => assets.ledger.assets.find((a) => a.id === x);
     const we = pe && byId(pe.walk), ie = pe && byId(pe.idle);
     if (we?.style === 'chibi' && assets.images[we.id] && assets.images[ie?.id]) {
       const art = we.artScale || 0; // ?chara=art：元の絵（なめらかに拡大縮小する）
-      const mk = (img, smooth = false) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } t.needsUpdate = true; return t; };
+      const mk = (img, smooth = false) => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } t.needsUpdate = true; castTex.push(t); return t; };
       const walkT = mk(toneSheet(id, assets.images[we.id], we.frame[1], art ? we.frame[0] : 0), !!art), idleT = mk(toneSheet(id, assets.images[ie.id], (ie.frame || we.frame)[1], art ? (ie.frame || we.frame)[0] : 0), !!art);
       const [fw, fh] = we.frame, h = fh * DOT / (art || 1), w = h * fw / fh; // ドットの大きさはみんな同じ（DOT）。絵の高さで背の高さが決まる（フレアは小柄）
       const mesh = boardMesh(walkT, w, h); fillMaterial(mesh.material, walkT); mesh.position.y = h / 2 - (fh - we.anchor[1]) / fh * h; // 足の裏（anchor）を地面に
@@ -4474,7 +4497,7 @@ export function createThreeStage(canvasEl, assets) {
     /** @param {any} mapData */
     async loadInner(mapData) {
       await flutterReady; await bookReady;
-      if (root) { scene.remove(root); disposeTree(root); }
+      if (root) { scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = []; }
       map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; cam.init = false;
       interior = map.kind === 'interior'; nook = null;
       // ?perf=1：マップを開くときの各段の時間をコンソールに出す（2026-11-22 作者「町が出るまで時間がかかる理由」を調べるため）
@@ -4485,7 +4508,7 @@ export function createThreeStage(canvasEl, assets) {
       if (interior) buildInterior(); else buildExterior(); mark();
       await nextFrame();
       buildBoards(); mark(); await nextFrame();
-      buildExitMarks();
+      forgetFar(); buildExitMarks();
       applyOrbs(map); mark(); await nextFrame();
       if (PF) console.info('[perf] load', map.id, ['art', 'town', 'symbols', 'ground', 'boards', 'marks'].map((k, i) => k + ' ' + Math.round(pt[i + 1] - pt[i]) + 'ms').join(' / '));
       lastLoad = { id: map.id, parts: ['絵', '町', '敵', '床', '板', '印'].map((k, i) => k + Math.round(pt[i + 1] - pt[i])).join(' '), t0: pt[0] }; // ?perf=1 の画面の表示に（2026-11-24 作者「銀鹿亭の中の部屋に入るとき」重い：作者の画面で何にかかっているか見る）

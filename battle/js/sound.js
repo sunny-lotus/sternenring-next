@@ -27,7 +27,10 @@ SR.sound = (function () {
   // つなぎは音声の時計（Web Audio）で予約する。フェードや無音は足さない。
   var TRACKS = {
     normal: { first: 'audio/seika-no-kenbu_29_loop.mp3' },
-    boss: { first: 'audio/rinkai-no-yaiba_62_loop.mp3', repeat: 'audio/rinkai-no-yaiba_62_repeat.mp3' },
+    boss: { first: 'audio/rinkai-no-yaiba_62_loop.mp3', repeat: 'audio/rinkai-no-yaiba_62_repeat.mp3',
+      // 反復用は、初回の 15.38秒から先と同じ音で、違うのは頭の2秒だけ（前の周の余韻が重なっている）。頭3秒だけを別に持ち、残りは初回の音源を使い回す。
+      // 2本とも広げると約80MBあり、iPhone のメモリを食っていた（2026-12-08）。聞こえ方は同じ
+      join: 'audio/rinkai-no-yaiba_62_join.wav', full: 120, from: 678462 / 44100, head: 3 },
     // メニュー：まなびクエストのメニュー曲「光のアルペジオ」（教材作成/manabiquest/音楽 の WAV と「光のアルペジオ_繰り返し方.txt」）。
     // 1周は (60 / 78 / 4) × 128.16 = 約24.646秒。ファイルの終わりを待たず、その周期で次の周を始め、前の周の余韻を次の頭に重ねる。
     menu: { first: 'audio/menu-hikari-no-arpeggio.mp3', period: 60 / 78 / 4 * 128.16 }
@@ -63,7 +66,8 @@ SR.sound = (function () {
       el.play().catch(function () {}); return;
     }
     bgmGain = c.createGain(); bgmGain.gain.value = BGM_VOL * volBgm; bgmGain.connect(c.destination);
-    var g = bgmGain, pRep = tr.repeat ? loadBuf(tr.repeat) : null;
+    var g = bgmGain, pRep = tr.repeat && !tr.join ? loadBuf(tr.repeat) : null, pJoin = tr.join ? loadBuf(tr.join) : null;
+    Object.keys(bufs).forEach(function (u) { if (u !== tr.first && u !== tr.repeat && u !== tr.join) delete bufs[u]; });   // ほかの曲は手放す（広げた曲は1本20〜45MB）
     loadBuf(tr.first).then(function (b1) {
       if (my !== bgmToken) return;
       var t0 = c.currentTime + 0.06, s1 = c.createBufferSource();
@@ -81,6 +85,26 @@ SR.sound = (function () {
         })();
         return;
       }
+      if (pJoin && Math.abs(b1.duration - tr.full) < 0.004) {   // 初回 → 頭3秒 → 初回の続き → 頭3秒 → … と、すき間なく予約する
+        s1.start(t0); bgmSrcs.push(s1);
+        pJoin.then(function (bj) {
+          var at = t0 + tr.full, lap = tr.full - tr.from;
+          (function sched() {
+            if (my !== bgmToken) return;
+            if (at < c.currentTime) at = c.currentTime + 0.05;
+            while (at < c.currentTime + 60) {
+              [[bj, 0, tr.head, at], [b1, tr.from + tr.head, lap - tr.head, at + tr.head]].forEach(function (q) {
+                var s = c.createBufferSource(); s.buffer = q[0]; s.connect(g); s.start(q[3], q[1], q[2]); bgmSrcs.push(s);
+                s.onended = function () { var i = bgmSrcs.indexOf(this); if (i >= 0) bgmSrcs.splice(i, 1); };
+              });
+              at += lap;
+            }
+            setTimeout(sched, 2000);
+          })();
+        }, function () { if (my === bgmToken) again(b1, t0 + tr.full); });
+        return;
+      }
+      if (tr.repeat && !pRep) pRep = loadBuf(tr.repeat);   // 長さがずれて読まれる端末は、前のやり方（2本）で
       if (!pRep) {
         s1.loop = true; var off = 0;
         if (tr.trim) { var e = edges(b1); off = e[0] / b1.sampleRate; s1.loopStart = off; s1.loopEnd = e[1] / b1.sampleRate; }
@@ -92,11 +116,10 @@ SR.sound = (function () {
         if (my !== bgmToken) return;
         var s2 = c.createBufferSource(); s2.buffer = b2; s2.loop = true; s2.connect(g);
         s2.start(Math.max(tEnd, c.currentTime + 0.02)); bgmSrcs.push(s2);   // 初回は120秒あるので、ふつうはそれより前に読み終わる（遅れたときだけ、読めたそばから始める）
-      }, function () {   // 反復用が読めなかった：初回が終わったあと無音にならないよう、初回の全体を繰り返す
-        if (my !== bgmToken) return;
-        var s3 = c.createBufferSource(); s3.buffer = b1; s3.loop = true; s3.connect(g); s3.start(Math.max(tEnd, c.currentTime + 0.02)); bgmSrcs.push(s3);
-      });
+      }, function () { if (my === bgmToken) again(b1, tEnd); });
     }).catch(function () {});
+    // 反復用が読めなかった：初回が終わったあと無音にならないよう、初回の全体を繰り返す
+    function again(b, t) { var s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(Math.max(t, c.currentTime + 0.02)); bgmSrcs.push(s); }
   }
   function stopBgm(keepKind) {
     bgmToken++;
@@ -117,11 +140,13 @@ SR.sound = (function () {
     document.removeEventListener('pointerdown', pre, true);
     var t = document.getElementById('title');
     if (!bgmKind && t && !t.classList.contains('hidden')) playBgm('menu');
-    if (on.bgm) loadBuf(TRACKS.normal.first).catch(function () {});
+    if (on.bgm && !/[?&]field=1(&|$)/.test(location.search)) loadBuf(TRACKS.normal.first).catch(function () {});
   }, true);
 
   // ---- 効果音（合成） ----
   var ctx = null, master = null;
+  // 戦いやメニューを閉じたら、音の置き場もすぐ返す（2026-12-08 iPhone のメモリ）
+  if (window.addEventListener) window.addEventListener('pagehide', function (e) { if (ctx && !e.persisted && ctx.state !== 'closed') { stopBgm(true); ctx.close().catch(function () {}); } });
   // iPhone（2026-12-08）：マナーモードでも鳴るよう、「再生」の音だと伝える（フィールドの src/main.js と同じ。音が全部「なし」なら伝えない）
   function phoneAudio() { try { var a = navigator.audioSession, t = on.se || on.bgm ? 'playback' : 'auto'; if (a && a.type !== t) a.type = t; } catch (e) {} }
   // iPhone は、指を離した時（touchend・click）でないと音を始められない。戦いが自動で始まって止まったままの音を、さわった時に動かす

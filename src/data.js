@@ -78,8 +78,11 @@ export async function loadGameData(opt = {}) {
   const artMode = !!(opt.charaArt || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chara') === 'art'));
   // ?chara=art（ふつうの設定も元の絵）：キャラを元の絵（水彩の歩きの元絵を、ドット絵と同じ並びにしたもの。tools/make-art-walk.py・make-art-npc50.py）で（2026-11-25 サニー「元の絵だったらどうなるか試したい」）。
   // 絵は大きさが artScale 倍なので、コマの大きさと足の位置も同じ倍にする（画面での背の高さは変わらない）。台帳に art があればそのパス（50人は軽い WebP）
+  // スマホ（画面の短い辺が600より小さい）は、縦横6割の写し（phone-*.webp。tools/make-phone-cast.py）。元の大きさだと1枚12MB、1人で3枚あり、町に人が多いとメモリが足りなくなる（2026-12-08）。ナハトは元の絵のまま（黒くする処理 tonePixels が元の大きさに合わせてあるので、縮めてまだらになるのを避ける）
+  const phone = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches && Math.min(screen.width, screen.height, innerWidth, innerHeight) < 600;
   const useArt = async (/** @type {any} */ a) => {
-    const im = await loadImage(a.art || a.path.replace('/chibi-', '/art-')).catch(() => null); if (!im) return false;
+    const full = a.art || a.path.replace('/chibi-', '/art-');
+    const im = (phone && !full.includes('/nacht/') && /\/art-\w+\.webp$/.test(full) && await loadImage(full.replace('/art-', '/phone-')).catch(() => null)) || await loadImage(full).catch(() => null); if (!im) return false;
     const k = im.height / (a.frame[1] * 4); a.artScale = k; a.frame = a.frame.map((/** @type {number} */ v) => v * k); a.anchor = a.anchor.map((/** @type {number} */ v) => v * k); if (a.seat) a.seat = a.seat.map((/** @type {number} */ v) => v * k); // 座り姿の座面も同じ倍（2026-11-25 座りも元の絵）
     images[a.id] = im; return true;   // 絵は最後に入れる（入ったら、その大きさで描かれる）
   };

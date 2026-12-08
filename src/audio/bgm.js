@@ -146,10 +146,16 @@ export function createBgm(ledger, opts = {}) {
   /** @type {{ key: string, g: GainNode, srcs: AudioBufferSourceNode[] } | null} */ let ambLive = null;
   let ambWant = '', ambIntro = false;
   /** @type {Record<string, Promise<void>>} */ const ambLoading = {};
+  /** 残しておく環境音（今のと、ひとつ前の）。広げた音は1つ20MBほどあるので、ほかは手放す（2026-12-08 iPhone のメモリ） @type {string[]} */ let ambKeep = [];
   const ambLoad = (/** @type {string} */ k) => ambLoading[k] || (ambLoading[k] = (async () => {
     if (!ctx || !AMBS[k]) return;
     try { const res = await fetch(AMBS[k].loop, { cache: 'no-cache' }); if (res.ok) ambBuf[k] = await ctx.decodeAudioData(await res.arrayBuffer()); } catch { /* 環境音が無くても進む */ }
+    if (!ambKeep.includes(k)) { delete ambBuf[k]; delete ambLoading[k]; } /* 読んでいる間に、遠くへ移っていた */
   })());
+  const keepAmb = (/** @type {string} */ k) => {
+    ambKeep = [k, ...ambKeep.filter((x) => x !== k)].slice(0, 2);
+    for (const x of Object.keys(ambBuf)) if (!ambKeep.includes(x)) { delete ambBuf[x]; delete ambLoading[x]; }
+  };
   const ambStart = () => {
     const A = AMBS[ambWant];
     if (!ctx || !ambMaster || !A || ambLive || ctx.state !== 'running' || hiddenPaused || ambLevel === 'off' || !ambBuf[ambWant]) return;
@@ -179,6 +185,8 @@ export function createBgm(ledger, opts = {}) {
     checks[t.id] = checkBuffer(buf, t);
   };
   /** @type {Record<string, Promise<void>>} 場面の曲（lazy）を読んでいるところ */ const lazyLoads = {};
+  /** 別の曲に替わったら、場面の曲（lazy）は手放す。広げた曲は1つ20〜30MBある（2026-12-08 iPhone のメモリ）。次に流す時にまた読む */
+  const dropScenes = () => { for (const t of /** @type {any[]} */ (tracks)) if (t.lazy && t.id !== current && buffers[t.id]) { delete buffers[t.id]; delete lazyLoads[t.id]; } };
   const ready = (async () => {
     if (!ctx) return;
     try {
@@ -207,9 +215,10 @@ export function createBgm(ledger, opts = {}) {
       if (id === current) return;
       current = id;
       if (!id || (live && live.id !== id)) halt();
+      if (id) dropScenes();
       const t = id ? /** @type {any} */ (tracks.find((x) => x.id === id)) : null;
       if (t?.lazy && !buffers[id] && !lazyLoads[id]) { /* 場面の曲は、はじめて流す時に読む（2026-12-05。始めの読み込みを重くしない）。曲が「なし」の間は、上げるまで待つ */
-        lazyLoads[id] = ready.then(() => loadGate).then(() => loadTrack(t)).then(tryStart, (e) => { error = /** @type {Error} */ (e).message; });
+        lazyLoads[id] = ready.then(() => loadGate).then(() => loadTrack(t)).then(() => { if (current && current !== id) dropScenes(); tryStart(); }).then(undefined, (e) => { error = /** @type {Error} */ (e).message; });
       }
       tryStart();
     },
@@ -222,7 +231,7 @@ export function createBgm(ledger, opts = {}) {
       ambStop();
       if (!k) return;
       if (ambLevel === 'off') return; /* 環境音が「なし」（?mute=1 も）のあいだは読まない・鳴らさない */
-      ambLoad(k).then(ambStart);
+      keepAmb(k); ambLoad(k).then(ambStart);
     },
     get ambienceOn() { return !!ambLive; },
     /** 流すと決めたか（読込中・音量なしでも true） */
@@ -259,7 +268,7 @@ export function createBgm(ledger, opts = {}) {
       if (!SOUND_LEVELS.some((l) => l.id === id)) return;
       ambLevel = id;
       if (ctx && ambMaster) ambMaster.gain.setValueAtTime(SOUND_LEVELS.find((l) => l.id === id)?.gain ?? 0, ctx.currentTime);
-      if (id === 'off') ambStop(); else if (ambWant && !ambLive) ambLoad(ambWant).then(ambStart);
+      if (id === 'off') ambStop(); else if (ambWant && !ambLive) { keepAmb(ambWant); ambLoad(ambWant).then(ambStart); }
     },
     /** 確認口用（読むだけ） */
     snapshot() {
