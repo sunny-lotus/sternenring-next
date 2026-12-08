@@ -2953,7 +2953,7 @@ export function createThreeStage(canvasEl, assets) {
           embers.push({ sp, root, p0: p0.clone(), per: EMBER_PER + ((Math.abs(it.x * 13 + it.y * 5) + i * 3) % 5), ph: (Math.abs(it.x * 0.71 + it.y * 0.29) + i * 0.5) % 7, fadeM: mesh.material });
         }
       }
-      if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, 18, 9, b.h * 0.45, 0.8);
+      if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, name === 'stall' ? 7 : 18, 9, b.h * 0.45, 0.8); // 屋台は弱く：18だと台の品物が白くとぶ
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
         if (!DAY) for (const [px, py, sz, lamp] of WITCH_LIGHTS) { // 夜は窓とランプにあたたかい明かり（2026-12-06 自動改善）：家の絵の窓・ランプの位置（絵の幅・高さの割合）に、やわらかい光をのせる

@@ -886,7 +886,8 @@
         "lantern-iron-wall": "lantern_iron_wall.webp",
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp",
+        "stall-bread": "stall_bread.webp"
       }
     },
     "floor": "cobble",
@@ -1287,7 +1288,8 @@
             "y": 8,
             "w": 4,
             "h": 2,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "art": "stall_bread.webp"
           },
           {
             "asset": "placeholder:house-small",

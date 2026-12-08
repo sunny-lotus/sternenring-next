@@ -550,7 +550,10 @@
         "clock-tower": "clock_tower.webp",
         "lantern-iron-wall": "lantern_iron_wall.webp",
         "table-candle": "table_candle.webp",
-        "table-candle-lit": "table_candle_lit.webp"
+        "table-candle-lit": "table_candle_lit.webp",
+        "stall-produce": "stall_produce.webp",
+        "stall-bread": "stall_bread.webp",
+        "stall-ware": "stall_ware.webp"
       }
     },
     "paved": [
@@ -802,7 +805,8 @@
             "w": 3,
             "h": 2,
             "standH": 3.2,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "art": "stall_produce.webp"
           },
           {
             "asset": "placeholder:stall",
@@ -811,7 +815,8 @@
             "w": 3,
             "h": 2,
             "standH": 3.2,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "art": "stall_bread.webp"
           },
           {
             "asset": "placeholder:stall",
@@ -820,7 +825,8 @@
             "w": 3,
             "h": 2,
             "standH": 3.2,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "art": "stall_ware.webp"
           },
           {
             "asset": "placeholder:stall",
@@ -829,7 +835,8 @@
             "w": 3,
             "h": 2,
             "standH": 3.2,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "art": "stall_bread.webp"
           },
           {
             "asset": "placeholder:well",
