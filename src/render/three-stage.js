@@ -1581,8 +1581,10 @@ export function createThreeStage(canvasEl, assets) {
   const flutter = {};
   // 書斎の元絵（美術・演出室 v02：本と書斎 desk_lamp・book_spines・desk_edge）。読めなければコードの仮の絵
   /** @type {Record<string, any>} */ const bookArt = {};
+  /** 机・本棚・ランプ・紙の絵は、どの地図でも同じ。前は地図を移るたびに捨てて送り直し、そのたびに 0.1〜0.2秒止まっていた。一度送ったら持っておく（userData.keep は disposeTree が捨てない。2026-12-09） @type {Record<string, any>} */ const bookClones = {};
+  const bookTex = (/** @type {string} */ n) => { let t = bookClones[n]; if (!t) { t = bookClones[n] = bookArt[n].clone(); t.userData = { keep: true }; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; } return t; };
   const bookReady = Promise.all([...['desk_lamp', 'book_spines', 'desk_edge', 'leather_cover', 'paper_page', 'page_edge', 'desk_wood', 'lamp_brass', 'lamp_glass', ...(STUDY_BACKDROP ? ['study_backdrop'] : [])].map((n) => ['assets/book/' + n + '.webp', n]), ...['wall', 'wainscot', 'wood_side'].map((n) => ['assets/interiors/silver-deer/' + n + '.webp', 'st_' + n]), ['assets/backdrops/norn_day_v02.jpg', 'st_paint']]
-    .map(([url, n]) => loader.loadAsync(url).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; bookArt[n] = t; BOOK_IMG[n] = t.image; }, () => {}))); // leather_cover・paper_page・page_edge・desk_wood：美術・演出室 2026-11-24 の本と机の質感。st_＊：書斎の壁・腰板・窓・木（2026-11-23 作者「簡単な書斎」）
+    .map(([url, n]) => loader.loadAsync(url).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { keep: true }; bookArt[n] = t; BOOK_IMG[n] = t.image; }, () => {}))); // leather_cover・paper_page・page_edge・desk_wood：美術・演出室 2026-11-24 の本と机の質感。st_＊：書斎の壁・腰板・窓・木（2026-11-23 作者「簡単な書斎」）
   const flutterReady = Promise.all(Object.entries(FLUTTER).map(([id, path]) => loader.loadAsync(path).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; flutter[id] = t; }, () => {})));
 
   // マップの手ざわり（stage.textures）：美術・演出室の元絵をそのまま張る（2026-11-22 作者「試しにドット化しないでそのまま張ったらどうなる？」）。?innart=0 で前のコードの絵
@@ -1852,7 +1854,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const u of Object.keys(townCache)) if (!urls.has(u)) delete townCache[u];
     for (const u of Object.keys(artCache)) if (!urls.has(u.replace(/#.*$/, '')) && !(artCache[u] instanceof Promise)) { artCache[u]?.dispose(); delete artCache[u]; }
   }
-  function disposeTree(o) { o.traverse((m) => { if (m.isLight) m.dispose(); /* 机のランプの影の絵（8MB）。外へ出るたびに残っていた */ if (m.geometry) m.geometry.dispose(); const ms = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []; for (const mt of ms) { if (mt.map && !Object.values(flutter).includes(mt.map) && mt.map !== hexTex) mt.map.dispose(); if (mt.emissiveMap && mt.emissiveMap !== mt.map) mt.emissiveMap.dispose(); /* 窓の明かりの絵も片づける */ mt.dispose(); } if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }); }
+  function disposeTree(o) { o.traverse((m) => { if (m.isLight) m.dispose(); /* 机のランプの影の絵（8MB）。外へ出るたびに残っていた */ if (m.geometry) m.geometry.dispose(); const ms = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []; for (const mt of ms) { if (mt.map && !mt.map.userData?.keep && !Object.values(flutter).includes(mt.map) && mt.map !== hexTex) mt.map.dispose(); for (const k of ['emissiveMap', 'roughnessMap', 'bumpMap']) if (mt[k] && mt[k] !== mt.map && !mt[k].userData?.keep) mt[k].dispose(); /* 窓の明かりの絵も片づける */ mt.dispose(); } if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }); }
 
   /** 画像のある板（タイル画像の領域を切り出す。にじませない） */
   function regionCanvas(it) {
@@ -1866,7 +1868,7 @@ export function createThreeStage(canvasEl, assets) {
     const { BW, BH } = bookSize(map); // 見開きの大きさ（縦横の比率はどのエリアも同じ。地図は真ん中）
     const pageCv = pageCanvas(map), leather = texOf(leatherCanvas()), coverT = texOf(coverCanvas((BH + 2 * M) / (BW / 2 + M)));
     leather.wrapS = leather.wrapT = THREE.RepeatWrapping; leather.repeat.set(2, 2);
-    const edgeT = bookArt.page_edge ? bookArt.page_edge.clone() : texOf(pageEdgeCanvas()); edgeT.needsUpdate = true; edgeT.wrapS = edgeT.wrapT = THREE.RepeatWrapping; edgeT.repeat.set(bookArt.page_edge ? 2 : 6, 1); // 届いた小口の絵（2026-11-24）
+    const edgeT = bookArt.page_edge ? bookTex('page_edge') : texOf(pageEdgeCanvas()); edgeT.wrapS = edgeT.wrapT = THREE.RepeatWrapping; edgeT.repeat.set(bookArt.page_edge ? 2 : 6, 1); // 届いた小口の絵（2026-11-24）
     const leatherM = new THREE.MeshPhysicalMaterial({ map: leather, roughness: 0.62, bumpMap: leather, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.45, envMap: getStudyEnv(), envMapIntensity: 0.55 }); // 革：うすいつやと書斎の映りこみ（2026-11-23 作者「本と机とランプはリアルに」）
     const coverM = new THREE.MeshPhysicalMaterial({ map: coverT, roughness: 0.6, bumpMap: coverT, bumpScale: 1.5, clearcoat: 0.4, clearcoatRoughness: 0.4, envMap: getStudyEnv(), envMapIntensity: 0.6 });
     const edgeM = new THREE.MeshStandardMaterial({ map: edgeT, roughness: 1 }), stackTopM = new THREE.MeshStandardMaterial({ map: bookArt.paper_page || null, color: bookArt.paper_page ? 0xffffff : 0xd8c8a2, roughness: 1 });
@@ -1912,12 +1914,12 @@ export function createThreeStage(canvasEl, assets) {
   };
   function buildStudy(W, H, BW, BH) {
     const cx = W / 2, cz = H / 2, DW = BW * 3, DD = BH + 22, back = cz - BH / 2 - 10;
-    const deskT = bookArt.desk_wood ? bookArt.desk_wood.clone() : texOf(woodCanvas()); deskT.needsUpdate = true; deskT.wrapS = deskT.wrapT = THREE.RepeatWrapping; deskT.repeat.set(bookArt.desk_wood ? DW / 26 : DW / 6, bookArt.desk_wood ? DD / 26 : DD / 6); deskT.anisotropy = 8; // 届いた机の木目（2026-11-24 美術・演出室）
+    const deskT = bookArt.desk_wood ? bookTex('desk_wood') : texOf(woodCanvas()); deskT.wrapS = deskT.wrapT = THREE.RepeatWrapping; deskT.repeat.set(bookArt.desk_wood ? DW / 26 : DW / 6, bookArt.desk_wood ? DD / 26 : DD / 6); deskT.anisotropy = 8; // 届いた机の木目（2026-11-24 美術・演出室）
     const env = getStudyEnv();
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(DW, DD), new THREE.MeshPhysicalMaterial({ map: deskT, color: bookArt.desk_wood ? 0x9a8070 : 0xc89a70, roughness: 0.5, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.35, envMap: env, envMapIntensity: 0.4 })); // ニスを塗った机（ランプの光がつやに映る）
     desk.rotation.x = -Math.PI / 2; desk.position.set(cx, -0.52, back + DD / 2); desk.receiveShadow = true; root.add(desk);
     const edgeSide = new THREE.MeshPhysicalMaterial({ map: deskT, color: 0x9a7050, roughness: 0.55, clearcoat: 0.7, clearcoatRoughness: 0.3, envMap: env, envMapIntensity: 0.6 });
-    const edgeFront = bookArt.desk_edge ? (() => { const t = bookArt.desk_edge.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.set(DW / 9.6, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); })() : edgeSide; // v02 desk_edge（1024×128＝高さ1.2で幅9.6）
+    const edgeFront = bookArt.desk_edge ? (() => { const t = bookTex('desk_edge'); t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(DW / 9.6, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); })() : edgeSide; // v02 desk_edge（1024×128＝高さ1.2で幅9.6）
     const edge = new THREE.Mesh(roundBox(DW, 1.2, 0.6), [edgeSide, edgeSide, edgeSide, edgeSide, edgeFront, edgeSide]); edge.position.set(cx, -1.12, back + DD); root.add(edge); // 机の手前のふち
     // 書斎の奥（2026-11-23 作者「簡単な書斎、こんなに本だけが並んでるの変だから」）：壁（下は腰板・上はしっくい）・右に本棚を1つ・左に窓。
     // どれもピントの外なので、絵を少しぼかして張る（作者「後ろの本棚もピンとぼけ」「ぼかしはもう少し少なめに」）。くり返す絵は、まわりに並べてからぼかして真ん中を切り出す（つなぎ目が暗くならない）
@@ -1931,7 +1933,7 @@ export function createThreeStage(canvasEl, assets) {
     if (bookArt.study_backdrop) {
       const im = bookArt.study_backdrop.image, bw = DW * 1.25, bh = bw * im.height / im.width;
       const small = canvas(Math.max(2, Math.round(im.width / 3)), Math.max(2, Math.round(im.height / 3)), (g, w, h) => g.drawImage(im, 0, 0, w, h)); // 縮めてから引きのばして、やわらかくぼかす
-      const REP = 5, bt = STUDY_BLUR ? texOf(small) : bookArt.study_backdrop; bt.wrapS = THREE.RepeatWrapping; bt.repeat.set(REP, 1); bt.offset.set((1 - REP) / 2 % 1, 0); bt.needsUpdate = true; /* 2026-11-24 作者「同じ絵でいいから横につなげて」：左右にくり返す */
+      const REP = 5, bt = STUDY_BLUR ? texOf(small) : bookArt.study_backdrop; if (bt.wrapS !== THREE.RepeatWrapping) { bt.wrapS = THREE.RepeatWrapping; bt.needsUpdate = true; } bt.repeat.set(REP, 1); bt.offset.set((1 - REP) / 2 % 1, 0); /* 2026-11-24 作者「同じ絵でいいから横につなげて」：左右にくり返す */
       const bdG = new THREE.PlaneGeometry(bw * REP, bh, REP * 24, 1), bp = bdG.attributes.position, bc = [];
       for (let i = 0; i < bp.count; i++) { // 明るさ：まん中の1枚はそのまま、右どなりからはぐっと暗く（2026-11-24 作者「右側もっと暗く」：くり返した絵の左はしの明るい柱が目立った）、左は少しずつ暗く
         const u = bp.getX(i) / bw, k = u > 0.36 ? Math.max(0.2, 1 - (u - 0.36) / 0.15 * 0.8) : u < -0.5 ? Math.max(0.4, 1 - (-0.5 - u) * 0.5) : 1;
@@ -1987,7 +1989,7 @@ export function createThreeStage(canvasEl, assets) {
     { // 立体の机のランプ（2026-11-23 作者「置いてある机のランプはリアルにしたい、3Dで」）：元絵 v02 desk_lamp と同じ形を、ろくろで回した形（LatheGeometry）で作る。
       // 丸い台・細い柱と節・波打つふちのだいだい色のガラスの笠（真鍮の骨とふち）・鋲のついた笠の頭・てっぺんの飾り。高さは前の絵と同じ約14
       const g = new THREE.Group(); g.position.set(lx, -0.52, lz); root.add(g);
-      const [bCol, bRough] = brassCanvases(), bMap = bookArt.lamp_brass ? bookArt.lamp_brass.clone() : texOf(bCol), bRM = texOf(bRough); bMap.needsUpdate = true; /* 届いた真鍮の絵（2026-11-24 美術・演出室 lamp_brass） */ for (const t of [bMap, bRM]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); t.anisotropy = 8; } bRM.colorSpace = THREE.NoColorSpace;
+      const [bCol, bRough] = brassCanvases(), bMap = bookArt.lamp_brass ? bookTex('lamp_brass') : texOf(bCol), bRM = texOf(bRough); /* 届いた真鍮の絵（2026-11-24 美術・演出室 lamp_brass） */ for (const t of [bMap, bRM]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); t.anisotropy = 8; } bRM.colorSpace = THREE.NoColorSpace;
       const brassM = new THREE.MeshStandardMaterial({ map: bMap, roughnessMap: bRM, color: bookArt.lamp_brass ? 0xffe6c0 : 0xc4a070, roughness: 0.9, metalness: 0.85, envMap: getStudyEnv(), envMapIntensity: 0.8, side: THREE.DoubleSide }); /* 質感の絵を貼る（2026-11-24 作者「テクスチャ張るとかできないか」） */ /* 2026-11-24 作者「ランプだけやっぱり浮いている」：つるつるの金色→少し古びた、落ち着いたつやに */ // 真鍮：書斎を映す（裏からも見えるように：柱のてっぺんが穴に見えた）
       const softEdge = (/** @type {any} */ m, /** @type {number} */ w) => { m.transparent = true; m.onBeforeCompile = (/** @type {any} */ sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float ef = abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.a *= smoothstep(0.0, ' + w.toFixed(2) + ', ef); }'); }; m.customProgramCacheKey = () => 'softEdge' + w; return m; };
       softEdge(brassM, 0.22); // 輪郭のところだけ少し透けて、まわりになじむ（2026-11-24 作者「輪郭柔らかく見えるような気がするんだよね、現実だったらもっと」）
@@ -1999,7 +2001,7 @@ export function createThreeStage(canvasEl, assets) {
       const shadeG = new THREE.LatheGeometry(shadePts, 64), sp = shadeG.attributes.position;
       for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), z = sp.getZ(i), y = sp.getY(i), ang = Math.atan2(z, x), low = Math.max(0, 1 - (y - 9.42) / 0.5); sp.setY(i, y - low * 0.16 * (1 - Math.abs(Math.cos(ang * 6)))); } // 10か所でふちが少し下がる（波）
       shadeG.computeVertexNormals();
-      const gT = bookArt.lamp_glass ? bookArt.lamp_glass.clone() : texOf(glassCanvas()); gT.needsUpdate = true; gT.wrapS = THREE.RepeatWrapping; gT.repeat.set(bookArt.lamp_glass ? 1 : 2, 1); /* 届いた色ガラスの絵（2026-11-24 美術・演出室 lamp_glass） */ gT.anisotropy = 8; /* 笠に色ガラスの質感（作者「おねがい」） */
+      const gT = bookArt.lamp_glass ? bookTex('lamp_glass') : texOf(glassCanvas()); gT.wrapS = THREE.RepeatWrapping; gT.wrapT = THREE.ClampToEdgeWrapping; gT.repeat.set(bookArt.lamp_glass ? 1 : 2, 1); /* 届いた色ガラスの絵（2026-11-24 美術・演出室 lamp_glass） */ gT.anisotropy = 8; /* 笠に色ガラスの質感（作者「おねがい」） */
       const glassM = new THREE.MeshPhysicalMaterial({ map: gT, emissiveMap: gT, color: bookArt.lamp_glass ? 0xffc890 : 0xe08038, emissive: bookArt.lamp_glass ? 0xffb070 : 0xf08a38, emissiveIntensity: 0.5, roughness: 0.45, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: getStudyEnv(), envMapIntensity: 0.5, transparent: true, opacity: 0.95, side: THREE.DoubleSide }); // ガラスの表のつや // 光りすぎると白っぽくなるので、だいだい色を濃く、自分の光はひかえめに
       softEdge(glassM, 0.3); const shade = new THREE.Mesh(shadeG, glassM); shade.castShadow = true; g.add(shade);
       // 笠の骨（真鍮の細い線）とふち
