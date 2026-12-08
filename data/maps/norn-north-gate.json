@@ -127,7 +127,7 @@
     "######################################",
     "######################################",
     "######################################",
-    "#.############....................#..#",
+    "#.############.##....##...........#..#",
     "#.####D#####..#.........#...###......#",
     "#....................................#",
     "D....................................D",
@@ -384,7 +384,8 @@
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
         "garden_lantern": "../../forest/garden_lantern.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp",
+        "lantern-iron-wall": "lantern_iron_wall.webp"
       }
     },
     "paved": [
@@ -463,6 +464,78 @@
             "zOffset": 0.1,
             "art": "house_d_workshop.webp",
             "doorExit": "room-01"
+          },
+          {
+            "asset": "placeholder:festival-banner",
+            "x": 15,
+            "y": 1,
+            "w": 1,
+            "h": 3,
+            "standH": 5.2,
+            "zOffset": 0.14,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:festival-banner",
+            "x": 22,
+            "y": 1,
+            "w": 1,
+            "h": 3,
+            "standH": 5.2,
+            "zOffset": 0.14,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:festival-banner",
+            "x": 27,
+            "y": 1,
+            "w": 1,
+            "h": 3,
+            "standH": 5.2,
+            "zOffset": 0.14,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:festival-banner",
+            "x": 31,
+            "y": 1,
+            "w": 1,
+            "h": 3,
+            "standH": 5.2,
+            "zOffset": 0.14,
+            "prop": true,
+            "solid": false,
+            "festival": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 16.4,
+            "y": 1,
+            "w": 0.85,
+            "h": 3,
+            "standH": 3.6,
+            "zOffset": 0.18,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
+          },
+          {
+            "asset": "placeholder:lantern-iron-wall",
+            "x": 20.75,
+            "y": 1,
+            "w": 0.85,
+            "h": 3,
+            "standH": 3.6,
+            "zOffset": 0.18,
+            "prop": true,
+            "solid": false,
+            "wallLamp": true
           }
         ]
       },
@@ -816,6 +889,26 @@
             "showH": 0.5,
             "solid": false,
             "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:door-pots",
+            "x": 15,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.03,
+            "showH": 1.0
+          },
+          {
+            "asset": "placeholder:door-pots",
+            "x": 21,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.03,
+            "showH": 1.0
           }
         ]
       },
