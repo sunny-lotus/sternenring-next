@@ -341,9 +341,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 7.4,
+            "standH": 8.0,
             "zOffset": 0,
-            "showH": 7.4
+            "showH": 8.0,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -361,9 +362,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 6.7,
+            "standH": 7.2,
             "zOffset": 0,
-            "showH": 6.7
+            "showH": 7.2,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -371,9 +373,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 6.0,
+            "standH": 6.5,
             "zOffset": 0,
-            "showH": 6.0
+            "showH": 6.5,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -381,9 +384,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 7.3,
+            "standH": 6.2,
             "zOffset": 0,
-            "showH": 7.3
+            "showH": 6.2,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -431,9 +435,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 5.8,
+            "standH": 6.3,
             "zOffset": 0,
-            "showH": 5.8
+            "showH": 6.3,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -441,9 +446,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 5.6,
+            "standH": 6.0,
             "zOffset": 0,
-            "showH": 5.6
+            "showH": 6.0,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -451,9 +457,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 6.1,
+            "standH": 6.6,
             "zOffset": 0,
-            "showH": 6.1
+            "showH": 6.6,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -471,9 +478,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 7.2,
+            "standH": 6.1,
             "zOffset": 0,
-            "showH": 7.2
+            "showH": 6.1,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",

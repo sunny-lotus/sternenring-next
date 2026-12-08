@@ -296,9 +296,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.3,
+            "standH": 3.3,
             "zOffset": 0,
-            "showH": 4.3
+            "showH": 3.3
           },
           {
             "asset": "placeholder:tree-broad",
@@ -306,9 +306,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.6,
+            "standH": 3.2,
             "zOffset": 0,
-            "showH": 4.6
+            "showH": 3.2,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -316,9 +317,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 3.7,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 3.7
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -326,9 +328,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.7,
+            "standH": 3.2,
             "zOffset": 0,
-            "showH": 4.7
+            "showH": 3.2,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -336,9 +339,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.1,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 4.1
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -346,9 +350,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.7,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 4.7
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -356,9 +361,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.3,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 4.3
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -366,9 +372,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 3.9,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 3.9
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -378,31 +385,12 @@
             "h": 1,
             "standH": 4.6,
             "zOffset": 0,
-            "showH": 4.6
+            "showH": 4.6,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
             "x": 25,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 4.4,
-            "zOffset": 0,
-            "showH": 4.4
-          },
-          {
-            "asset": "placeholder:tree-broad",
-            "x": 27,
-            "y": 1,
-            "w": 1,
-            "h": 1,
-            "standH": 4.2,
-            "zOffset": 0,
-            "showH": 4.2
-          },
-          {
-            "asset": "placeholder:tree-broad",
-            "x": 28,
             "y": 1,
             "w": 1,
             "h": 1,
@@ -412,13 +400,33 @@
           },
           {
             "asset": "placeholder:tree-broad",
+            "x": 27,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 4.4,
+            "zOffset": 0,
+            "showH": 4.4
+          },
+          {
+            "asset": "placeholder:tree-broad",
+            "x": 28,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 5,
+            "zOffset": 0,
+            "showH": 5
+          },
+          {
+            "asset": "placeholder:tree-broad",
             "x": 29,
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.2,
+            "standH": 5,
             "zOffset": 0,
-            "showH": 4.2
+            "showH": 5
           },
           {
             "asset": "placeholder:tree-broad",
@@ -426,9 +434,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.2,
+            "standH": 5,
             "zOffset": 0,
-            "showH": 4.2
+            "showH": 5
           },
           {
             "asset": "placeholder:tree-broad",
@@ -436,9 +444,10 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.2,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 4.2
+            "showH": 3.8,
+            "art": "tree_fir.webp"
           },
           {
             "asset": "placeholder:tree-broad",
@@ -446,9 +455,9 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.5,
+            "standH": 3.8,
             "zOffset": 0,
-            "showH": 4.5
+            "showH": 3.8
           },
           {
             "asset": "placeholder:tree-broad",
@@ -456,19 +465,20 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.3,
+            "standH": 5.2,
             "zOffset": 0,
-            "showH": 4.3
+            "showH": 5.2,
+            "art": "tree_fir.webp"
           },
           {
-            "asset": "placeholder:tree-broad",
+            "asset": "placeholder:bush",
             "x": 38,
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 4.1,
+            "standH": 1.2,
             "zOffset": 0,
-            "showH": 4.1
+            "showH": 1.2
           },
           {
             "asset": "placeholder:tree-broad",
