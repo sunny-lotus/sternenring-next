@@ -298,6 +298,26 @@
           ],
           115,
           55
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -312,7 +332,9 @@
       "shared_crates": "district/shared_crates.webp",
       "shared_barrels": "district/shared_barrels.webp",
       "shared_sacks": "district/shared_sacks.webp",
-      "price_tags": "district/price_tags.webp"
+      "price_tags": "district/price_tags.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -452,7 +474,7 @@
             "standH": 0.26,
             "liftY": 1.1,
             "nudgeZ": 0.06,
-            "nudgeX": -0.05
+            "nudgeX": 0.25
           },
           {
             "asset": "placeholder:furn-price_tags",
@@ -464,6 +486,17 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": 0.2
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 9,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.07,
+            "nudgeX": -0.33
           }
         ]
       },

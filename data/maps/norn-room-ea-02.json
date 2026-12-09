@@ -502,7 +502,7 @@
             "standH": 0.2,
             "liftY": 1.1,
             "nudgeZ": 0.06,
-            "nudgeX": 0.3
+            "nudgeX": 0.58
           },
           {
             "asset": "placeholder:furn-shared_breadbasket",
@@ -558,6 +558,17 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": -0.42
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 10,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.07,
+            "nudgeX": 0.16
           }
         ]
       },

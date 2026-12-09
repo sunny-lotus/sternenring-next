@@ -302,6 +302,26 @@
           ],
           115,
           55
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -315,7 +335,9 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "price_tags": "district/price_tags.webp"
+      "price_tags": "district/price_tags.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -452,7 +474,18 @@
             "standH": 0.15,
             "liftY": 1.1,
             "nudgeZ": 0.06,
-            "nudgeX": -0.2
+            "nudgeX": 0.4
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 5,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.07,
+            "nudgeX": -0.36
           }
         ]
       },

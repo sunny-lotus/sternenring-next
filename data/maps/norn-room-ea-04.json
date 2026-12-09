@@ -338,6 +338,26 @@
           ],
           512,
           304
+        ],
+        "chamberstick": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
+        ],
+        "chamberstick_out": [
+          [
+            0,
+            0,
+            69,
+            81
+          ],
+          70,
+          82
         ]
       },
       "herb_bottle_shelf": "district/herb_bottle_shelf.webp",
@@ -352,7 +372,9 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_barrels": "district/shared_barrels.webp",
-      "tea_table": "district/tea_table.webp"
+      "tea_table": "district/tea_table.webp",
+      "chamberstick": "district/chamberstick.webp",
+      "chamberstick_out": "district/chamberstick_out.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -460,7 +482,7 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "note": "机・カウンターの上（2026-11-30 サニー「ビンや食器が直置きはないかな」。tools/fix-loose-props.py）",
-            "nudgeX": 0.32
+            "nudgeX": 0.48
           },
           {
             "asset": "placeholder:furn-shared_barrels",
@@ -504,6 +526,17 @@
             "h": 1,
             "standH": 1.2,
             "note": "2026-12-09 自動改善（薬草の店の右半分が がらんとしていた）"
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 2,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.07,
+            "nudgeX": 0.16
           }
         ]
       },
