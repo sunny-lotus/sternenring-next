@@ -1366,7 +1366,7 @@ function cartClothMaterial(m, ph, w, h, artH) {
 // 花壇（flowerbed.webp、512×94）：花と葉は上から 0〜0.55、その下が石。前は板の根もとからゆらしていて、花先が 0.015 マスしか動かず、石も少し動いていた（2026-12-06 こちらへ移した）
 // 戸口の鉢植え（door_pots.webp・se_door_pots.webp、512×257、3つの鉢）：花と葉は上から 0〜0.42（まん中の大きい鉢のふちまで）。両わきの小さい鉢はもっと下にふちがあるので、ふちの近くの葉は止まったまま。se は showH で絵が板いっぱい（artH なし）なので、板の高さで数える（2026-12-06）
 // 部屋の壁に下がっている物のゆれ（2026-12-07 自動改善）。top：ゆれ始める高さ（上から。ひも・板・かぎは動かさない）、cuts：となりの物との境め（横）、amp：人が通ったときのすそのゆれ（マス）、idle：ふだんのゆれ、sp：速さ、fix：動かさない横の範囲、rot：1枚の板ごと、上の輪を中心に回す
-/** @type {Record<string, {top:number, cuts:[number, number], amp:number, idle:number, sp:number, fix?:[number, number], rot?:boolean}>} */
+/** @type {Record<string, {top:number, cuts:[number, number], amp:number, idle:number, sp:number, fix?:[number, number], rot?:boolean, bot?:number}>} */
 const FURN_HANG = {
   'furn-tool_rack': { top: 0.32, cuts: [0.19, 0.7], amp: 0.1, idle: 0, sp: 3.4, fix: [0.19, 0.55] }, // 木づち・やっとこ・のみ。かんなの棚は止まったまま
   'furn-shared_key_rack': { top: 0.06, cuts: [2, 2], amp: 0.05, idle: 0, sp: 4.2, rot: true }, // 宿の鍵の板
@@ -1375,6 +1375,7 @@ const FURN_HANG = {
   'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'furn-shared_hearth_pot': { top: 0.03, cuts: [2, 2], amp: 0.11, idle: 0.006, sp: 2.7, rot: true }, // くさりで吊った鍋（2026-12-08）：上のかぎを中心に、くさりごとゆれる
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
+  'furn-shared_scale': { top: 0.2, cuts: [0.5, 2], amp: 0.16, idle: 0, sp: 3.2, fix: [0.37, 0.655], bot: 0.6 }, // 天秤の皿（2026-12-09 自動改善）：くさりで下がった左右の皿だけ、そばを通るとゆれる。柱・おもり・台（上から 0.6 より下）は止まったまま
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
 /** @type {Record<string, number[][]>} */
@@ -2324,7 +2325,7 @@ export function createThreeStage(canvasEl, assets) {
       cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, 64, 12);
       mat.onBeforeCompile = (/** @type {any} */ sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHgA = uA;
         sh.vertexShader = 'uniform float uSwayT;\nuniform float uHgA;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-          `#include <begin_vertex>\n  { float fx = position.x / ${f(pw)} + 0.5; float n = step(${f(hs.cuts[0])}, fx) + step(${f(hs.cuts[1])}, fx); float k = clamp((0.5 - position.y / ${f(ph)} - ${f(hs.top)}) / ${f(1 - hs.top)}, 0.0, 1.0)${hs.fix ? ` * (1.0 - step(${f(hs.fix[0])}, fx) * step(fx, ${f(hs.fix[1])}))` : ''};\n    float s = uHgA * sin(uSwayT * (${f(hs.sp)} + n * 0.25) + n * 1.3); transformed.x += k * s;${hs.rot ? ` transformed.y += s * position.x / ${f(ph * (1 - hs.top))};` : ''} }`); };
+          `#include <begin_vertex>\n  { float fx = position.x / ${f(pw)} + 0.5; float n = step(${f(hs.cuts[0])}, fx) + step(${f(hs.cuts[1])}, fx); float k = clamp((0.5 - position.y / ${f(ph)} - ${f(hs.top)}) / ${f(1 - hs.top)}, 0.0, 1.0)${hs.bot ? ` * (1.0 - smoothstep(${f(hs.bot)}, ${f(hs.bot + 0.02)}, 0.5 - position.y / ${f(ph)}))` : ''}${hs.fix ? ` * (1.0 - step(${f(hs.fix[0])}, fx) * step(fx, ${f(hs.fix[1])}))` : ''};\n    float s = uHgA * sin(uSwayT * (${f(hs.sp)} + n * 0.25) + n * 1.3); transformed.x += k * s;${hs.rot ? ` transformed.y += s * position.x / ${f(ph * (1 - hs.top))};` : ''} }`); };
       mat.customProgramCacheKey = () => `-hang-${name}-${f(pw)}`;
       clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: hs.amp, idle: hs.idle, r: 2.3 }); // 奥の壁なので、1段手前の通り道からでも届くように
     };
