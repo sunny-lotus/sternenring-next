@@ -989,16 +989,19 @@ function coverTitle(g, w, h) {
     g.save(); g.translate(-1.5, -1.5); g.fillStyle = 'rgba(8,4,2,.75)'; g.strokeStyle = 'rgba(8,4,2,.75)'; draw(); g.restore();
     g.save(); g.translate(1.5, 1.5); g.fillStyle = 'rgba(160,110,70,.35)'; g.strokeStyle = 'rgba(160,110,70,.35)'; draw(); g.restore();
     // 金箔の質感（2026-11-24 作者「文字もテクスチャにしようかな」）：別の紙に金を描いて、細かい粒・よこの細いすじをのせ、ところどころ箔がはげて革がのぞくようにしてから重ねる
-    const main = g, fc = canvas(w, h, (f) => {
-      g = f; f.fillStyle = gold(y0, y1); f.strokeStyle = gold(y0, y1); draw();
+    const main = g, bt = Math.max(0, Math.floor(y0 - 40)), fc = canvas(w, Math.min(h, Math.ceil(y1 + 40)) - bt, (f) => { // 箔のある帯だけの紙（2026-12-10 重さ：表紙全体の大きさの紙を5枚作っていた。時間はほぼ同じだが、紙が小さくなる）
+      f.translate(0, -bt); g = f; f.fillStyle = gold(y0, y1); f.strokeStyle = gold(y0, y1); draw();
       f.globalCompositeOperation = 'source-atop';
-      for (let i = 0; i < 5200; i++) { const x = FR() * w, y = y0 + FR() * (y1 - y0 + 40) - 20, l = FR(); f.fillStyle = l < 0.5 ? `rgba(255,244,200,${0.25 + FR() * 0.35})` : `rgba(90,58,18,${0.2 + FR() * 0.3})`; f.fillRect(x, y, 1 + FR() * 1.4, 1 + FR() * 1.4); } // 箔の細かい粒
+      /** @type {Map<string, Path2D>} */ const bk = new Map(), at = (/** @type {string} */ c, /** @type {number} */ a) => { const k = c + (Math.round(a * 20) / 20) + ')'; let pa = bk.get(k); if (!pa) bk.set(k, (pa = new Path2D())); return pa; }; // 同じ色・同じ濃さ（0.05 きざみ）の粒は、まとめて1回で塗る（2026-12-10 重さ：1粒ずつ色を変えて5200回塗っていた）
+      for (let i = 0; i < 5200; i++) { const x = FR() * w, y = y0 + FR() * (y1 - y0 + 40) - 20, l = FR(), pa = l < 0.5 ? at('rgba(255,244,200,', 0.25 + FR() * 0.35) : at('rgba(90,58,18,', 0.2 + FR() * 0.3); pa.rect(x, y, 1 + FR() * 1.4, 1 + FR() * 1.4); } // 箔の細かい粒
+      for (const [k, pa] of bk) { f.fillStyle = k; f.fill(pa); } bk.clear();
       for (let i = 0; i < 160; i++) { const y = y0 - 20 + FR() * (y1 - y0 + 40); f.fillStyle = FR() < 0.5 ? 'rgba(255,240,190,0.12)' : 'rgba(80,50,15,0.12)'; f.fillRect(0, y, w, 0.8); } // よこの細いすじ
       f.globalCompositeOperation = 'destination-out';
-      for (let i = 0; i < 520; i++) { const x = FR() * w, y = y0 - 20 + FR() * (y1 - y0 + 40), r = 0.5 + FR() * (FR() < 0.12 ? 3.2 : 1.3); f.fillStyle = `rgba(0,0,0,${0.45 + FR() * 0.5})`; f.beginPath(); f.ellipse(x, y, r * (1 + FR()), r, FR() * 3, 0, Math.PI * 2); f.fill(); } // 箔のはげ（革がのぞく）
+      for (let i = 0; i < 520; i++) { const x = FR() * w, y = y0 - 20 + FR() * (y1 - y0 + 40), r = 0.5 + FR() * (FR() < 0.12 ? 3.2 : 1.3), pa = at('rgba(0,0,0,', 0.45 + FR() * 0.5), rx = r * (1 + FR()), ro = FR() * 3; pa.moveTo(x + rx * Math.cos(ro), y + rx * Math.sin(ro)); pa.ellipse(x, y, rx, r, ro, 0, Math.PI * 2); } // 箔のはげ（革がのぞく）
+      for (const [k, pa] of bk) { f.fillStyle = k; f.fill(pa); }
       f.globalCompositeOperation = 'source-over';
     });
-    g = main; g.save(); g.shadowColor = 'rgba(255,220,140,.22)'; g.shadowBlur = 3; g.drawImage(fc, 0, 0); g.restore();
+    g = main; g.save(); g.shadowColor = 'rgba(255,220,140,.22)'; g.shadowBlur = 3; g.drawImage(fc, 0, bt); g.restore();
   };
   const spaced = (text, y, size, track) => { // 字間を広げて真ん中にそろえる
     g.font = `600 ${size}px ${FONT}`; g.textBaseline = 'alphabetic';
