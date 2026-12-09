@@ -3057,6 +3057,10 @@ export function createThreeStage(canvasEl, assets) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
+      if (name === 'village-fence' && DAY && !interior && /^erde-village/.test(map?.id || '') && b.x % 16 < 8) { // 村のめんどり（2026-12-10 自動改善）：昼、エルデの村の柵の前を、めんどりが1羽ゆっくり行き来し、ときどき地面をつつく（コードの絵のつなぎ）
+        const hh = 0.72 /* 0.5 では村のカメラで小さすぎた */, hm = new THREE.Mesh(new THREE.PlaneGeometry(hh * 1.25, hh), new THREE.MeshBasicMaterial({ map: henTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); hinge.add(hm);
+        hens.push({ m: hm, root, y: hh * 0.45, w: b.w, ph: (b.x * 2.7) % 24 });
+      }
       if (name === 'crates' && townC && !interior) { // 木箱のくも（2026-12-10 自動改善）：町の外の木箱の上のふちから、くもが糸でするする下りてぶらさがり、また上る（部屋の棚のくもと同じ動き）
         const aH = townC.artH ?? b.h, sm = (o) => { const x = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false, transparent: true, fog: false, ...o })); x.renderOrder = 1; hinge.add(x); return x; };
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
@@ -4201,6 +4205,16 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{m:any, root:any, y:number, w:number, ph:number}[]} */ let hens = [];
+  const henTex = [false, true].map((peck) => [1, -1].map((dir) => texOf(canvas(80, 64, (g) => { g.translate(40, 34); g.scale(dir, 1); // めんどり（茶色。白では草と土の上でとけた。横向き。dir：1＝右向き、-1＝左向き。peck：首を下げてつつく）
+    g.strokeStyle = '#c89a3a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-3, 12); g.lineTo(-4, 26); g.moveTo(5, 12); g.lineTo(6, 26); g.stroke(); // 足
+    g.fillStyle = '#4a2a1a'; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(-30, -2, -18, 4); g.closePath(); g.fill(); // しっぽ
+    g.fillStyle = '#a8603a'; g.beginPath(); g.ellipse(-2, 2, 19, 13, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(120,100,80,.55)'; g.lineWidth = 1.5; g.stroke(); // 体
+    g.strokeStyle = 'rgba(150,130,110,.6)'; g.beginPath(); g.arc(-4, 1, 8, 0.3, 2.4); g.stroke(); // 羽のすじ
+    const hx = peck ? 18 : 13, hy = peck ? 10 : -13; g.fillStyle = '#c07a48'; g.beginPath(); g.moveTo(9, -4); g.lineTo(hx - 2, hy + 4); g.lineTo(hx + 4, hy + 2); g.lineTo(14, 2); g.closePath(); g.fill(); // 首
+    g.beginPath(); g.arc(hx, hy, 6.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(120,100,80,.55)'; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = '#d43a2a'; g.beginPath(); g.arc(hx - 2, hy - 6, 2.6, 0, Math.PI * 2); g.arc(hx + 1.5, hy - 6.5, 2.6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(hx + 3, hy + 6, 1.8, 2.6, 0, 0, Math.PI * 2); g.fill(); // とさか・肉ぜん
+    g.fillStyle = '#e8a428'; g.beginPath(); g.moveTo(hx + 5, hy - 1.5); g.lineTo(hx + 11, hy + 1); g.lineTo(hx + 5, hy + 2.5); g.closePath(); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.arc(hx + 1.5, hy - 1, 1.3, 0, Math.PI * 2); g.fill(); }))));
   /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
   /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
@@ -4384,6 +4398,12 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (hens.length && hens[0].root !== root) hens = hens.filter((q) => q.root === root);
+    for (const q of hens) { // 24 秒で1往復：右へ 9 秒歩く（とちゅう 3 秒つつく） → 左へ 9 秒 → 6 秒その場でつつく。歩くときは体が小さく上下
+      const u = (now + q.ph) % 24, seg = u < 4 ? [u / 9, 1, false] : u < 7 ? [4 / 9, 1, true] : u < 12 ? [(u - 3) / 9, 1, false] : u < 21 ? [1 - (u - 12) / 9, -1, false] : [0, 1, true];
+      const [k, dir, rest] = seg, peck = rest && Math.sin((now + q.ph) * 5) > 0.3, x = (-0.35 + 0.7 * k) * q.w, tex = henTex[peck ? 1 : 0][dir > 0 ? 0 : 1];
+      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(x, q.y + (rest ? 0 : 0.02 * Math.abs(Math.sin(now * 9 + q.ph))), 1); /* 柵の1マス手前の道（0.45 では柵の前の花だんにかくれた） */ q.m.visible = show;
+    }
     if (catEyes.length && catEyes[0].root !== root) catEyes = catEyes.filter((q) => q.root === root);
     for (const q of catEyes) { // 15 秒に1回：0.4 秒でぼうっと光る → 6 秒（2 秒と 4 秒でまばたき、3 秒すぎに少し横を見る） → 0.5 秒で消える
       const t = (now + q.ph) % 15; if (t > 7 || t < 0.1) { root && root.worldToLocal(q.g.getWorldPosition(eyeV)); q.near = !!root && Math.hypot(eyeV.x - critLook.x, eyeV.z - critLook.z) < 2.5; } // 出ていない間に、人が近いか見る
