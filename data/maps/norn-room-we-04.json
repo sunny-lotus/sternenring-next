@@ -19,11 +19,11 @@
     "############",
     "D..######..D",
     "#..........#",
-    "#..........#",
+    "###........#",
     "D......###.#",
     "#..........#",
     "###.......##",
-    "#..........#",
+    "#.......##.#",
     "######D#####"
   ],
   "ground": {
@@ -327,6 +327,36 @@
           ],
           70,
           82
+        ],
+        "tool_rack": [
+          [
+            0,
+            0,
+            511,
+            185
+          ],
+          512,
+          186
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -341,7 +371,10 @@
       "shared_logbasket": "district/shared_logbasket.webp",
       "shared_wash_tub": "district/shared_wash_tub.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "tool_rack": "district/tool_rack.webp",
+      "rope_bundle": "district/rope_bundle.webp",
+      "materials_box": "district/materials_box.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -444,6 +477,30 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": -0.42
+          },
+          {
+            "asset": "placeholder:furn-tool_rack",
+            "x": 1,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 8,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 9,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
           }
         ]
       },
