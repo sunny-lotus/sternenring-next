@@ -2992,8 +2992,8 @@ export function createThreeStage(canvasEl, assets) {
           }
         }
       }
-      if (townC?.file && TOWN_IMG?.[townC.file] && !interior && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 3 === 0) { // 屋根の風見鶏（2026-12-09 自動改善）：3軒に1軒、屋根のいちばん高い所（煙突はよける）に鉄の風見鶏。ゆっくり向きを変え、風のひと吹きでくるっと西を向く
-        const pk = roofPeak(townC.file); if (pk) { const vh = 0.62, vw = vh * 4 / 3, g2 = new THREE.Group(); g2.position.set((pk[0] - 0.5) * b.w, (1 - pk[1]) * b.h - 0.02, 0.01); hinge.add(g2);
+      if (townC?.file && TOWN_IMG?.[townC.file] && !interior && it.y <= VANE_ROW && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 2 === 0) { // 屋根の風見鶏（2026-12-09 自動改善）：いちばん奥の列（地図の上のはし）の家の2軒に1軒（779-384：手前の列の家では、屋根が画面の上に切れたり、さらに手前の家がすけて重なったりして見えなかった）、屋根のいちばん高い所（煙突はよける）に鉄の風見鶏。ゆっくり向きを変え、風のひと吹きでくるっと西を向く
+        const pk = roofPeak(townC.file); if (pk) { const vh = 0.85, vw = vh * 4 / 3, g2 = new THREE.Group(); g2.position.set((pk[0] - 0.5) * b.w, (1 - pk[1]) * b.h - 0.02, 0.01); hinge.add(g2);
           const mat = (/** @type {any} */ t) => new THREE.MeshBasicMaterial({ map: t, color: DAY ? 0xffffff : 0x9aa0b4, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false });
           const pole = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh * 0.75), mat(vaneTex[2])); pole.position.y = vh * 0.375; g2.add(pole);
           const cock = new THREE.Mesh(new THREE.PlaneGeometry(vw, vw * 0.75), mat(vaneTex[0])); cock.position.y = vh * 0.75 + vw * 0.3; g2.add(cock);
@@ -3357,7 +3357,7 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.moveTo(X(1), 42); g.lineTo(X(8), 37); g.lineTo(X(8), 47); g.closePath(); g.fill(); g.beginPath(); g.moveTo(X(55), 42); g.lineTo(X(63), 36); g.lineTo(X(63), 48); g.lineTo(X(59), 42); g.lineTo(X(63), 48); g.closePath(); g.fill(); // 矢じりと矢羽
   };
   const vaneTex = [texOf(canvas(64, 48, vaneDraw(0))), texOf(canvas(64, 48, vaneDraw(1))), texOf(canvas(64, 48, (g) => { g.fillStyle = '#2a2420'; g.fillRect(30.5, 0, 3, 48); g.beginPath(); g.arc(32, 2, 3, 0, 7); g.fill(); for (const y of [14, 30]) g.fillRect(18, y, 28, 2); }))]; // [左向き, 右向き, 柱と方角の十字]
-  /** @type {Record<string, number[]|null>} */ const ROOF_PEAK = {};
+  /** @type {Record<string, number[]|null>} */ const ROOF_PEAK = {}; const VANE_ROW = 2; // 風見鶏をのせる家：地図の上から何マス目までの家か
   /** 家の絵で、いちばん高い屋根の所（煙突の左右 0.07 はよける）。[横, 上から] の割合 @param {string} file */
   function roofPeak(file) {
     if (file in ROOF_PEAK) return ROOF_PEAK[file];
