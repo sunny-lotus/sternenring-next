@@ -3051,6 +3051,11 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
+      if (name === 'fence' && townC && !interior) { // 柵のすきまのくもの巣（2026-12-10 自動改善）：右から2つ目のすきまの右上のすみに、くもの巣が1つ。昼はときどき露がきらっと光る（家の中のくもの巣の絵を使い回し）
+        const S = 0.5, aH = townC.artH ?? b.h, hx = (316 / 512 - 0.5) * b.w, hy = aH * (1 - 62 / 188); // 柵の絵（fence.webp 512×188）：すきまの右上のすみ＝横木の下・柱の左
+        const wm = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ map: webTex, color: 0xf4f0f8, transparent: true, depthWrite: false, opacity: DAY ? 0.85 : 0.35 /* 0.5 ではすきまの向こうの明るい地面にとけた */, fog: false })); wm.position.set(hx - 0.125 * S, hy - 0.1875 * S, 0.03); hinge.add(wm); // 巣の中心（絵の右上の点）をすみに合わせる
+        if (DAY) { const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xfff8ec, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); gs.visible = false; hinge.add(gs); glasses.push({ sp: gs, root, at: [[-0.08, -0.1], [-0.15, -0.04], [-0.05, -0.17], [-0.12, -0.13]].map(([dx, dy]) => [hx + dx * S / 0.5, hy + dy * S / 0.5, 0.04]), ph: (b.x * 1.3) % 7 }); } // 露：ビンの光りと同じしくみ
+      }
       if (name === 'firewood' && townC && !interior) { // まきの山のねずみ（2026-12-10 自動改善）：ときどき、まきの山の右はしのすきまから、ねずみが顔を出してにおいをかぎ、また引っこむ。人が近いと出てこない
         const mh = 0.42 /* 0.3 では町のカメラで灰色の点だった */, mm = new THREE.Mesh(new THREE.PlaneGeometry(mh * 64 / 36, mh), new THREE.MeshBasicMaterial({ map: mouseTexR, color: DAY ? 0xffffff : 0x8a8498, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); mm.visible = false; hinge.add(mm);
         pileMice.push({ m: mm, root, x0: b.w * 0.5 - mh * 0.3, x1: b.w * 0.5 + mh * 0.25, y: (townC.artH ?? b.h) * 0.08 + mh * 0.5, ph: (b.x * 2.3) % 18 }); // x0：右はしの丸太のかげ、x1：頭が出た所
