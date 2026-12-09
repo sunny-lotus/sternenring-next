@@ -3057,6 +3057,11 @@ export function createThreeStage(canvasEl, assets) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
+      if (name === 'barrels' && townC && !DAY && !interior && b.w >= 2) { // たるのかげの猫の目（2026-12-10 自動改善）：夜、町のたるのすき間の暗がりに、ときどき光る目が2つ。まばたきして、横を見て、消える（人が近いと出ない）
+        const g = new THREE.Group(); g.position.set(b.w * 0.16, (townC.artH ?? b.h) * 0.22, 0.3); /* まん中と右のたるのすき間の下（0.02 ではたるの前に見えた） */ hinge.add(g); g.visible = false;
+        for (const dx of [-0.055, 0.055]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.scale.set(0.13, 0.085, 1); sp.position.x = dx; g.add(sp); }
+        g.userData.x0 = g.position.x; catEyes.push({ g, root, ph: (b.x * 1.9) % 15 });
+      }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfaf8ee, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 2.3) % 12 });
@@ -4189,6 +4194,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
   /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
@@ -4371,6 +4377,12 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (catEyes.length && catEyes[0].root !== root) catEyes = catEyes.filter((q) => q.root === root);
+    for (const q of catEyes) { // 15 秒に1回：0.4 秒でぼうっと光る → 6 秒（2 秒と 4 秒でまばたき、3 秒すぎに少し横を見る） → 0.5 秒で消える
+      const t = (now + q.ph) % 15; if (t > 7 || t < 0.1) { root && root.worldToLocal(q.g.getWorldPosition(eyeV)); q.near = !!root && Math.hypot(eyeV.x - critLook.x, eyeV.z - critLook.z) < 2.5; } // 出ていない間に、人が近いか見る
+      const k = t < 0.4 ? t / 0.4 : t < 6.4 ? 1 : t < 6.9 ? 1 - (t - 6.4) / 0.5 : 0, blink = Math.abs(t - 2) < 0.07 || Math.abs(t - 4) < 0.07;
+      q.g.visible = show && k > 0 && !q.near && !blink; q.g.position.x += ((t > 3.2 && t < 4.6 ? 0.04 : 0) + q.g.userData.x0 - q.g.position.x) * 0.2; for (const e of q.g.children) e.material.opacity = 0.9 * k;
+    }
     if (cabbageWhites.length && cabbageWhites[0].root !== root) cabbageWhites = cabbageWhites.filter((q) => q.root === root);
     for (const q of cabbageWhites) { // 12 秒ごと：8 秒 かごの上を大きな8の字にひらひら → 0.6 秒でおりる → 3 秒キャベツにとまる（羽をゆっくり開け閉め） → 0.4 秒で飛び立つ
       const u = (now + q.ph) % 12, a = (now + q.ph) * 0.9, fx = 0.55 * Math.sin(a), fy = q.h + 0.45 + 0.25 * Math.sin(a * 2) + 0.06 * Math.sin(now * 7), lx = 0.08, ly = q.h * 0.85;
