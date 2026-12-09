@@ -3057,9 +3057,13 @@ export function createThreeStage(canvasEl, assets) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
+      if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfaf8ee, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
+        cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 2.3) % 12 });
+      }
       if (name === 'apple-basket' && townC && DAY && !interior) { // りんごのてんとう虫（2026-12-10 自動改善）：昼、かごのりんごの上を、てんとう虫が1匹ゆっくり歩いて行き来し、ときどき止まる
         const aH = townC.artH ?? b.h, lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S, LADY_S), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 1; hinge.add(lm);
-        ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7 + b.y) % 20 }); // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
+        ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7) % 20 }); /* b.y は無い（NaN になる）。779-410 で直した */ // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
       }
       if (name === 'fence' && townC && !interior) { // 柵のすきまのくもの巣（2026-12-10 自動改善）：右から2つ目のすきまの右上のすみに、くもの巣が1つ。昼はときどき露がきらっと光る（家の中のくもの巣の絵を使い回し）
         const S = 0.5, aH = townC.artH ?? b.h, hx = (316 / 512 - 0.5) * b.w, hy = aH * (1 - 62 / 188); // 柵の絵（fence.webp 512×188）：すきまの右上のすみ＝横木の下・柱の左
@@ -4185,6 +4189,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
@@ -4366,6 +4371,13 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (cabbageWhites.length && cabbageWhites[0].root !== root) cabbageWhites = cabbageWhites.filter((q) => q.root === root);
+    for (const q of cabbageWhites) { // 12 秒ごと：8 秒 かごの上を大きな8の字にひらひら → 0.6 秒でおりる → 3 秒キャベツにとまる（羽をゆっくり開け閉め） → 0.4 秒で飛び立つ
+      const u = (now + q.ph) % 12, a = (now + q.ph) * 0.9, fx = 0.55 * Math.sin(a), fy = q.h + 0.45 + 0.25 * Math.sin(a * 2) + 0.06 * Math.sin(now * 7), lx = 0.08, ly = q.h * 0.85;
+      const k = u < 8 ? 0 : u < 8.6 ? (u - 8) / 0.6 : u < 11.6 ? 1 : 1 - (u - 11.6) / 0.4, e = k * k * (3 - 2 * k);
+      q.sp.position.set(fx + (lx - fx) * e, fy + (ly - fy) * e, 0.25); const flap = e >= 1 ? 0.25 + 0.75 * Math.abs(Math.sin(now * 1.6 + q.ph)) : Math.abs(Math.sin(now * 13 + q.ph)) * 0.8 + 0.2;
+      q.sp.scale.set(0.42 * flap, 0.42, 1); q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め
+    }
     if (rosePetals.length && rosePetals[0].root !== root) rosePetals = rosePetals.filter((q) => q.root === root);
     for (const q of rosePetals) { // 9.3 秒に1回：花の所（上半分のどこか）からはなれ、4.5 秒でひらひら（左右にゆれ、くるくる回り）足もとへ落ち、0.8 秒で消える
       const t = (now + q.ph) / 9.3, c = Math.floor(t), u = (t - c) * 9.3, r = Math.sin(c * 78.233 + q.ph * 12.9) * 43758.5453, f = r - Math.floor(r);
