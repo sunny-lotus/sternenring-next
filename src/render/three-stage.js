@@ -3045,6 +3045,10 @@ export function createThreeStage(canvasEl, assets) {
         }
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xb4bac8, /* 昼の森の背景は白っぽく、白いけむりは溶けて見えなかった。昼は灰色 */ fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, up: hinge, p0: top.clone(), ph: i / SMOKE_N }); }
       }
+      if (name === 'flower-stall' && DAY && !interior) for (let k = 0; k < 2; k++) { // 花屋のみつばち（2026-12-10 自動改善）：昼、花屋の花のまわりを、みつばちが2匹ぶんぶん飛びまわり、ときどき花にとまる
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); /* 0.3 ではふつうのカメラで見えなかった */ sp.renderOrder = 1; hinge.add(sp);
+        bees.push({ sp, root, cx: (k ? 0.18 : -0.2) * b.w, cy: b.h * 0.3, rx: b.w * 0.22, ph: k * 4.1 + (b.x % 7) });
+      }
       if (name === 'trough' && DAY && !interior && /^norn-/.test(map?.id || '')) { // 水おけの鳩（2026-12-10 自動改善）：昼の町の水おけのふちの左はしに、鳩が1羽。ときどき首を下げて水をのみ、向きを変える（屋根の鳩と同じ動き）
         const bh = 0.6 /* 0.42 では灰色の石の上でとけた */, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(-b.w * 0.3, b.h * TROUGH_RIM + bh * 0.42, 0.12); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9) % 17, dir: 1 });
@@ -4117,6 +4121,10 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.ellipse(24, 28, 6.5, 7.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(24, 19, 4, 0, Math.PI * 2); g.fill(); }));
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
+  /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  const beeTex = [0, 1].map((f) => texOf(canvas(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
+    g.fillStyle = 'rgba(235,245,255,0.85)'; g.beginPath(); g.ellipse(17, f ? 7 : 10, 6, 4, f ? -0.5 : -0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(23, f ? 8 : 11, 5, 3.5, f ? 0.4 : 0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f2b81c'; g.beginPath(); g.ellipse(20, 18, 10, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#2a2018'; g.fillRect(15, 11.5, 3, 13); g.fillRect(21, 11.5, 3, 13); g.beginPath(); g.arc(30, 17, 4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(10, 18); g.lineTo(6, 19.5); g.lineTo(10, 21); g.fill(); })));
   const bubbleTex = texOf(canvas(32, 32, (g) => { g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(16, 18, 11, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(11, 12, 3, 2, -0.6, 0, Math.PI * 2); g.fill(); })); // あわ：白いふちと、左上の小さな光
   const webTex = texOf(canvas(96, 96, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 1.3; const cx = 60, cy = 30, sp = 8; // くもの巣：右上の点から放射状の糸8本と、たるんだ横糸の輪5つ（すみに張った形）
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
@@ -4272,6 +4280,12 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
+    if (bees.length && bees[0].root !== root) bees = bees.filter((q) => q.root === root);
+    for (const q of bees) { // 9 秒ごと：6 秒 ふらふら8の字に飛ぶ → 3 秒 花にとまる（羽だけ動く）
+      const t = now + q.ph, u = t % 9, rest = u >= 6, tt = rest ? Math.floor(t / 9) * 9 + 6 - q.ph : now;
+      const a = (tt + q.ph) * 1.3, x = q.cx + q.rx * Math.sin(a) + (rest ? 0 : 0.06 * Math.sin(now * 9 + q.ph)), y = q.cy + 0.25 * Math.sin(a * 2) + (rest ? 0 : 0.05 * Math.sin(now * 11));
+      q.sp.position.set(x, y, 0.1); const fr = beeTex[Math.floor(now * (rest ? 6 : 24)) % 2]; if (q.sp.material.map !== fr) { q.sp.material.map = fr; q.sp.material.needsUpdate = true; } q.sp.visible = show;
     }
     if (bubbles.length && bubbles[0].root !== root) bubbles = bubbles.filter((q) => q.root === root);
     for (const q of bubbles) { // 3.1 秒ごと：0.9 秒でふくらむ → 0.12 秒でぱちんと広がって消える → あとは何もない
