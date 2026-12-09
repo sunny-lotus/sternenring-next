@@ -3057,6 +3057,10 @@ export function createThreeStage(canvasEl, assets) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
+      if (name === 'tree' && !interior && /^erde-village/.test(map?.id || '')) for (let k = 0; k < 2; k++) { // 村の木の葉（2026-12-10 自動改善）：木から、ときどき葉が1枚ずつ、ひらひらと足もとへ落ちる（つるバラの花びらと同じ動き）
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeLeafTex, color: DAY ? [0x8fae4a, 0xc8a040][k] : 0x5a6450, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.5); sp.visible = false; hinge.add(sp);
+        rosePetals.push({ sp, root, w: b.w * 0.6, h: (townC?.artH ?? b.h) * 0.8, ph: k * 4.7 + (b.x * 2.9) % 9 });
+      }
       if (name === 'village-fence' && DAY && !interior && /^erde-village/.test(map?.id || '') && b.x % 16 < 8) { // 村のめんどり（2026-12-10 自動改善）：昼、エルデの村の柵の前を、めんどりが1羽ゆっくり行き来し、ときどき地面をつつく（コードの絵のつなぎ）
         const hh = 0.72 /* 0.5 では村のカメラで小さすぎた */, hm = new THREE.Mesh(new THREE.PlaneGeometry(hh * 1.25, hh), new THREE.MeshBasicMaterial({ map: henTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); hinge.add(hm);
         hens.push({ m: hm, root, y: hh * 0.45, w: b.w, ph: (b.x * 2.7) % 24 });
@@ -4231,6 +4235,7 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#e8a428'; g.beginPath(); g.moveTo(hx + 5, hy - 1.5); g.lineTo(hx + 11, hy + 1); g.lineTo(hx + 5, hy + 2.5); g.closePath(); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.arc(hx + 1.5, hy - 1, 1.3, 0, Math.PI * 2); g.fill(); }))));
   /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
   /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
+  const treeLeafTex = texOf(canvas(32, 32, (g) => { g.translate(16, 16); g.rotate(-0.5); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -9, 12, 0); g.quadraticCurveTo(0, 9, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.stroke(); })); // 木の葉（白で描いて色をかける）
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
