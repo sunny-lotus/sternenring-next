@@ -3060,6 +3060,7 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'village-fence' && DAY && !interior && /^erde-village/.test(map?.id || '') && b.x % 16 < 8) { // 村のめんどり（2026-12-10 自動改善）：昼、エルデの村の柵の前を、めんどりが1羽ゆっくり行き来し、ときどき地面をつつく（コードの絵のつなぎ）
         const hh = 0.72 /* 0.5 では村のカメラで小さすぎた */, hm = new THREE.Mesh(new THREE.PlaneGeometry(hh * 1.25, hh), new THREE.MeshBasicMaterial({ map: henTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); hinge.add(hm);
         hens.push({ m: hm, root, y: hh * 0.45, w: b.w, ph: (b.x * 2.7) % 24 });
+        for (const [k, lag] of [[0, 0.7], [1, 1.3]]) { const cm = new THREE.Mesh(new THREE.PlaneGeometry(0.3 * 1.1, 0.3), new THREE.MeshBasicMaterial({ map: chickTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); hinge.add(cm); hens.push({ m: cm, root, y: 0.3 * 0.45, w: b.w, ph: (b.x * 2.7) % 24 - lag, chick: k + 1 }); } // ひよこ2羽：めんどりの少しうしろを、同じ道で追いかける（779-415）
       }
       if (name === 'crates' && townC && !interior) { // 木箱のくも（2026-12-10 自動改善）：町の外の木箱の上のふちから、くもが糸でするする下りてぶらさがり、また上る（部屋の棚のくもと同じ動き）
         const aH = townC.artH ?? b.h, sm = (o) => { const x = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false, transparent: true, fog: false, ...o })); x.renderOrder = 1; hinge.add(x); return x; };
@@ -4205,7 +4206,11 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
-  /** @type {{m:any, root:any, y:number, w:number, ph:number}[]} */ let hens = [];
+  /** @type {{m:any, root:any, y:number, w:number, ph:number, chick?:number}[]} */ let hens = [];
+  const chickTex = [1, -1].map((dir) => texOf(canvas(48, 44, (g) => { g.translate(24, 24); g.scale(dir, 1); // ひよこ（横向き。黄色い丸い体と頭、だいだいのくちばし）
+    g.strokeStyle = '#d0902a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, 9); g.lineTo(-3, 17); g.moveTo(3, 9); g.lineTo(4, 17); g.stroke();
+    g.fillStyle = '#f6d64a'; g.beginPath(); g.ellipse(-2, 3, 11, 9, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(8, -6, 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(170,120,30,.6)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(-2, 3, 11, 9, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(8, -6, 7, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#e8862a'; g.beginPath(); g.moveTo(14, -7); g.lineTo(19, -5); g.lineTo(14, -3); g.closePath(); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.arc(10, -7, 1.2, 0, Math.PI * 2); g.fill(); })));
   const henTex = [false, true].map((peck) => [1, -1].map((dir) => texOf(canvas(80, 64, (g) => { g.translate(40, 34); g.scale(dir, 1); // めんどり（茶色。白では草と土の上でとけた。横向き。dir：1＝右向き、-1＝左向き。peck：首を下げてつつく）
     g.strokeStyle = '#c89a3a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-3, 12); g.lineTo(-4, 26); g.moveTo(5, 12); g.lineTo(6, 26); g.stroke(); // 足
     g.fillStyle = '#4a2a1a'; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(-30, -2, -18, 4); g.closePath(); g.fill(); // しっぽ
@@ -4401,8 +4406,8 @@ export function createThreeStage(canvasEl, assets) {
     if (hens.length && hens[0].root !== root) hens = hens.filter((q) => q.root === root);
     for (const q of hens) { // 24 秒で1往復：右へ 9 秒歩く（とちゅう 3 秒つつく） → 左へ 9 秒 → 6 秒その場でつつく。歩くときは体が小さく上下
       const u = (now + q.ph) % 24, seg = u < 4 ? [u / 9, 1, false] : u < 7 ? [4 / 9, 1, true] : u < 12 ? [(u - 3) / 9, 1, false] : u < 21 ? [1 - (u - 12) / 9, -1, false] : [0, 1, true];
-      const [k, dir, rest] = seg, peck = rest && Math.sin((now + q.ph) * 5) > 0.3, x = (-0.35 + 0.7 * k) * q.w, tex = henTex[peck ? 1 : 0][dir > 0 ? 0 : 1];
-      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(x, q.y + (rest ? 0 : 0.02 * Math.abs(Math.sin(now * 9 + q.ph))), 1); /* 柵の1マス手前の道（0.45 では柵の前の花だんにかくれた） */ q.m.visible = show;
+      const [k, dir, rest] = seg, peck = rest && Math.sin((now + q.ph) * 5) > 0.3, x = (-0.35 + 0.7 * k) * q.w, tex = q.chick ? chickTex[dir > 0 ? 0 : 1] : henTex[peck ? 1 : 0][dir > 0 ? 0 : 1];
+      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(x, q.y + (rest ? (q.chick && Math.sin((now + q.ph) * 4) > 0.6 ? 0.03 : 0) : 0.02 * Math.abs(Math.sin(now * (q.chick ? 14 : 9) + q.ph))), 1 + (q.chick ? 0.12 * q.chick : 0)); /* 柵の1マス手前の道（0.45 では柵の前の花だんにかくれた） */ q.m.visible = show;
     }
     if (catEyes.length && catEyes[0].root !== root) catEyes = catEyes.filter((q) => q.root === root);
     for (const q of catEyes) { // 15 秒に1回：0.4 秒でぼうっと光る → 6 秒（2 秒と 4 秒でまばたき、3 秒すぎに少し横を見る） → 0.5 秒で消える
