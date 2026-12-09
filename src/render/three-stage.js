@@ -2393,6 +2393,10 @@ export function createThreeStage(canvasEl, assets) {
         });
         if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
       }
+      if (fireAt?.steam && name === 'furn-witch_cauldron_hearth') { // 大釜のあわ（2026-12-10 自動改善）：煮えた水面に、あわが3か所でぷくっとふくらんで、ぱちんとはじける（それぞれ別の間合いで）
+        const sh = it.standH ?? 1, top = [fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0) - 0.02, -d / 2 + (it.nudgeZ || 0) + 0.1];
+        for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex, color: 0xc8ff98 /* 魔女の薬のうすい緑 */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp); bubbles.push({ sp, root, x: top[0] + (i / 2 - 0.5) * 0.18 * sh, y: top[1] + (i % 2) * 0.03, z: top[2], ph: i * 0.77 + (b.x % 3) }); }
+      }
       if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
         for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x8c8680 /* 青みをなくした灰色（2026-12-07：クリーム色の壁の前で、湯気が青く見えた。白や明るい灰色だと壁にとけて消える） */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 6 }); }
@@ -4108,6 +4112,8 @@ export function createThreeStage(canvasEl, assets) {
     for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const a0 = -0.9 + i * 0.55; g.beginPath(); g.moveTo(24, 24); const kx = 24 + sx * 10 * Math.cos(a0 * 0.6), ky = 24 + 11 * Math.sin(a0) - 4; g.lineTo(kx, ky); g.lineTo(kx + sx * 7, ky + 9); g.stroke(); }
     g.beginPath(); g.ellipse(24, 28, 6.5, 7.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(24, 19, 4, 0, Math.PI * 2); g.fill(); }));
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
+  /** @type {{sp:any, root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
+  const bubbleTex = texOf(canvas(32, 32, (g) => { g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(16, 18, 11, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(11, 12, 3, 2, -0.6, 0, Math.PI * 2); g.fill(); })); // あわ：白いふちと、左上の小さな光
   const webTex = texOf(canvas(96, 96, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 1.3; const cx = 60, cy = 30, sp = 8; // くもの巣：右上の点から放射状の糸8本と、たるんだ横糸の輪5つ（すみに張った形）
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
@@ -4262,6 +4268,12 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
+    if (bubbles.length && bubbles[0].root !== root) bubbles = bubbles.filter((q) => q.root === root);
+    for (const q of bubbles) { // 3.1 秒ごと：0.9 秒でふくらむ → 0.12 秒でぱちんと広がって消える → あとは何もない
+      const u = (now * 1.0 + q.ph * 1.3) % 3.1, on = u < 1.02; q.sp.visible = show && on; if (!on) continue;
+      const grow = Math.min(1, u / 0.9), pop = u > 0.9 ? (u - 0.9) / 0.12 : 0, r = 0.1 + 0.26 * grow * grow + 0.16 * pop; /* 部屋のカメラは遠いので大きめ（0.15・0.24 では点だった） */
+      q.sp.position.set(q.x, q.y + r * 0.35, q.z); q.sp.scale.set(r, r * (1 - 0.1 * grow), 1); q.sp.material.opacity = 0.95 * (1 - pop);
     }
     if (spiders.length && spiders[0].root !== root) spiders = spiders.filter((q) => q.root === root);
     for (const q of spiders) { // 16 秒ごと：3 秒で下りる → 5 秒ぶらさがって少しゆれる → 3 秒で上る → 5 秒は上（糸も見えない）
