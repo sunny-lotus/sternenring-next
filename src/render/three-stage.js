@@ -1386,7 +1386,7 @@ const FURN_HANG = {
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
 /** @type {Record<string, number[][]>} */
-const FURN_FLOUR = { 'furn-kneading_table': [0.27, 0.12] }; // こね台の小麦粉（2026-12-09 自動改善）：生地の板（絵の左上）から、ときどき白い粉がふわっと舞い上がって消える（絵の中の位置：横・上からの割合）
+const FURN_FLOUR = { 'furn-kneading_table': [0.27, 0.12] }; // こね台の小麦粉（2026-12-09 自動改善）：生地の板（絵の左上）から、ときどき白い粉がふわっと舞い上がって消える（絵の中の位置：横・上からの割合）。昼だけ（夜はパンをこねていない。779-383）
 const FURN_STEAM = { 'furn-shared_table_chairs': [[0.5, 0.1]], tableHome: [[0.5, 0.1]], 'furn-shared_pottery': [[0.4, 0.05]], 'furn-tea_table': [[0.41, 0.05], [0.385, 0.14], [0.62, 0.14]], 'furn-bread_shelf': [[0.3, 0.2, 1], [0.68, 0.46, 1], [0.3, 0.7, 1]], 'furn-shared_breadbasket': [[0.3, 0.2, 1], [0.68, 0.15, 1]] /* パン屋の棚とかご：焼きたてのパンの湯気。3つ目の 1＝白い湯気（茶色い棚の前では灰色が見えない） */ };
 // 棚・机・台のガラスのビンと、たらいの水（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
 /** @type {Record<string, number[][]>} */
@@ -2331,7 +2331,7 @@ export function createThreeStage(canvasEl, assets) {
       const pw = cp.geometry.parameters.width, at = (/** @type {number[]} */ [x, y]) => [(x - 0.5) * pw + x0, (1 - y) * sh + y0, z0 + 0.03];
       const mk = (/** @type {any} */ o) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, depthWrite: false, transparent: true, opacity: 0, ...o })); sp.renderOrder = 1; g.add(sp); return sp; };
       FURN_STEAM[key]?.forEach((q, n) => { const p0 = new THREE.Vector3(...at(q)); for (let i = 0; i < 3; i++) steams.push({ sp: mk({ map: dustTex, color: q[2] ? 0xffffff : CUP_STEAM_COLOR }), root, p0, ph: i / 3 + n * 0.37 + b.x * 0.13, s: q[2] ? 0.6 : CUP_STEAM, op: q[2] ? 1.5 : undefined }); });
-      if (FURN_FLOUR[key]) flours.push({ sps: Array.from({ length: 6 }, () => mk({ map: dustTex, color: 0xf8f2e6 })), root, p0: new THREE.Vector3(...at(FURN_FLOUR[key])), ph: (b.x * 2.3 + it.y * 1.1) % 11 });
+      if (FURN_FLOUR[key] && DAY) flours.push({ sps: Array.from({ length: 6 }, () => mk({ map: dustTex, color: 0xf8f2e6 })), root, p0: new THREE.Vector3(...at(FURN_FLOUR[key])), ph: (b.x * 2.3 + it.y * 1.1) % 11 });
       // ガラスのビン・たらいの水：ときどき、どこか1か所に小さな光が「きらっ」と走る
       if (FURN_GLASS[key]) glasses.push({ sp: mk({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending }), root, at: FURN_GLASS[key].map(at), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
     };
