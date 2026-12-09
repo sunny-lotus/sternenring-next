@@ -17,10 +17,10 @@
   },
   "collision": [
     "############",
-    "#####......#",
+    "#####.##.###",
     "#..........D",
     "#..........#",
-    "#.###......#",
+    "#.###....###",
     "#.......#..#",
     "##.......###",
     "#..........#",
@@ -328,6 +328,16 @@
           ],
           434,
           512
+        ],
+        "tea_table": [
+          [
+            0,
+            0,
+            511,
+            303
+          ],
+          512,
+          304
         ]
       },
       "herb_bottle_shelf": "district/herb_bottle_shelf.webp",
@@ -341,7 +351,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_barrels": "district/shared_barrels.webp"
+      "shared_barrels": "district/shared_barrels.webp",
+      "tea_table": "district/tea_table.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -366,7 +377,7 @@
         "items": [
           {
             "asset": "placeholder:furn-shared_herbs",
-            "x": 8,
+            "x": 7,
             "y": 1,
             "w": 2,
             "h": 1,
@@ -383,7 +394,7 @@
           },
           {
             "asset": "placeholder:furn-shared_herbs",
-            "x": 6,
+            "x": 5,
             "y": 1,
             "w": 2,
             "h": 1,
@@ -466,6 +477,33 @@
             "w": 2,
             "h": 1,
             "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-herb_sort_table",
+            "x": 6,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "note": "2026-12-09 自動改善（薬草の店の右半分が がらんとしていた）"
+          },
+          {
+            "asset": "placeholder:furn-herb_bottle_shelf",
+            "x": 9,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64,
+            "note": "2026-12-09 自動改善（薬草の店の右半分が がらんとしていた）"
+          },
+          {
+            "asset": "placeholder:furn-tea_table",
+            "x": 9,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "note": "2026-12-09 自動改善（薬草の店の右半分が がらんとしていた）"
           }
         ]
       },
