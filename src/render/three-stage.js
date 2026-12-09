@@ -3148,6 +3148,10 @@ export function createThreeStage(canvasEl, assets) {
         const aH = townC.artH ?? b.h, bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set((u - 0.5) * b.w, aH * (1 - v) + bh * 0.42, 0.35); /* 0.06 では下の2羽が門の絵（深さを書く）のうしろにかくれた */ hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9 + k * 5.3) % 17, dir: k === 1 ? -1 : 1 });
       }
+      if (name === 'trough' && DAY && !interior) { // 水おけのトンボ（2026-12-10 自動改善）：昼、水おけの上に、トンボが1匹。空中に止まるように浮かび、ときどき、すっと別の場所へ動く
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dragonflyTex, depthWrite: false, transparent: true, alphaTest: 0.05, fog: false })); sp.scale.set(0.75, 0.75, 1); /* 0.6 では細い線に見えた */ hinge.add(sp);
+        dragonflies.push({ sp, root, w: b.w, y: b.h + 0.5, ph: (b.x * 2.3) % 8 });
+      }
       if (name === 'trough' && DAY && !interior && /^norn-/.test(map?.id || '')) { // 水おけの鳩（2026-12-10 自動改善）：昼の町の水おけのふちの左はしに、鳩が1羽。ときどき首を下げて水をのみ、向きを変える（屋根の鳩と同じ動き）
         const bh = 0.6 /* 0.42 では灰色の石の上でとけた */, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(-b.w * 0.3, b.h * TROUGH_RIM + bh * 0.42, 0.12); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9) % 17, dir: 1 });
@@ -4246,6 +4250,12 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
   /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
   const treeLeafTex = texOf(canvas(32, 32, (g) => { g.translate(16, 16); g.rotate(-0.5); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -9, 12, 0); g.quadraticCurveTo(0, 9, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.stroke(); })); // 木の葉（白で描いて色をかける）
+  /** @type {{sp:any, root:any, w:number, y:number, ph:number}[]} */ let dragonflies = [];
+  const dragonflyTex = texOf(canvas(64, 64, (g) => { g.translate(32, 32); // トンボ（上から少しななめに見た形・右向き。細い体、すきとおった4枚の羽、大きな目）
+    g.fillStyle = 'rgba(220,235,245,.55)'; g.strokeStyle = 'rgba(120,140,160,.6)'; g.lineWidth = 0.8;
+    for (const [x, a] of [[4, -1.25], [4, 1.25], [-2, -1.6], [-2, 1.6]]) { g.save(); g.translate(x, 0); g.rotate(a); g.beginPath(); g.ellipse(0, -11, 3.6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); } // 羽
+    g.strokeStyle = '#2e5a8a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-24, 1); g.stroke(); // 体（青）
+    g.fillStyle = '#3a6ea0'; g.beginPath(); g.ellipse(6, 0, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e3248'; g.beginPath(); g.arc(12, -2, 2.6, 0, Math.PI * 2); g.arc(12, 2, 2.6, 0, Math.PI * 2); g.fill(); })); // 胸・目
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
@@ -4450,6 +4460,12 @@ export function createThreeStage(canvasEl, assets) {
       const k = u < 8 ? 0 : u < 8.6 ? (u - 8) / 0.6 : u < 11.6 ? 1 : 1 - (u - 11.6) / 0.4, e = k * k * (3 - 2 * k);
       q.sp.position.set(fx + (lx - fx) * e, fy + (ly - fy) * e, 0.25); const flap = e >= 1 ? 0.25 + 0.75 * Math.abs(Math.sin(now * 1.6 + q.ph)) : Math.abs(Math.sin(now * 13 + q.ph)) * 0.8 + 0.2;
       q.sp.scale.set(0.42 * flap, 0.42, 1); q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め
+    }
+    if (dragonflies.length && dragonflies[0].root !== root) dragonflies = dragonflies.filter((q) => q.root === root);
+    for (const q of dragonflies) { // 8 秒に4か所：1か所に 1.7 秒浮かび（ごく小さくゆれる）、0.3 秒ですっと次の場所へ。羽は小さくふるえる
+      const t = (now + q.ph) / 2, c = Math.floor(t), u = (t - c) * 2, pt = (/** @type {number} */ i) => { const r = Math.sin(i * 91.7 + q.ph * 7.1) * 43758.5453, f = r - Math.floor(r); return [(f - 0.5) * 0.8 * q.w, q.y + ((f * 13.7) % 1) * 0.6]; };
+      const [x0, y0] = pt(c), [x1, y1] = pt(c + 1), k = u < 1.7 ? 0 : (u - 1.7) / 0.3, e = k * k * (3 - 2 * k);
+      q.sp.position.set(x0 + (x1 - x0) * e + 0.02 * Math.sin(now * 5 + q.ph), y0 + (y1 - y0) * e + 0.025 * Math.sin(now * 3.3 + q.ph), 0.5); q.sp.scale.y = 0.75 * (0.94 + 0.06 * Math.sin(now * 60)); q.sp.visible = show;
     }
     if (rosePetals.length && rosePetals[0].root !== root) rosePetals = rosePetals.filter((q) => q.root === root);
     for (const q of rosePetals) { // 9.3 秒に1回：花の所（上半分のどこか）からはなれ、4.5 秒でひらひら（左右にゆれ、くるくる回り）足もとへ落ち、0.8 秒で消える
