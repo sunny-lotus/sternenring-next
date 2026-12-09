@@ -40,3 +40,7 @@ test('星獣の場面は一大事に見せる（2026-12-05 サニー「さらっ
   assert.ok(main.includes('performance.now() < lineHoldUntil'));
   assert.ok(html.includes('@keyframes sr-quake') && html.includes('body.fx-dread::after'));
 });
+test('ほっとする行（ease）は、そのまま渡る', () => {
+  const L = resolveTalk([{ text: 'a', music: 'hush' }, { text: 'b', ease: true }]);
+  assert.equal(/** @type {any} */ (L[0]).ease, undefined); assert.equal(/** @type {any} */ (L[1]).ease, true);
+});

@@ -271,7 +271,7 @@ async function boot() {
   const bgmStart = startLevel ?? (() => { try { return JSON.parse(record.store['sr-settings-v1'] || '{}')?.bgm === 'off' ? 'off' : undefined; } catch { return undefined; } })();
   const bgm = createBgm(ledger, { level: bgmStart, ambLevel: startLevel, after: afterFirstDraw });
   const bgmByMap = ledger.bgmByMap || {};
-  const bgmByScene = /** @type {Record<string, string|null>} */ (/** @type {any} */ (ledger).bgmByScene || {}); let seriousOn = false; /* 場面の曲（推理・緊迫・ミニゲーム。2026-12-05 サニー）。緊迫の曲があれば、hush の行で曲を消す代わりにそれを流す */
+  const bgmByScene = /** @type {Record<string, string|null>} */ (/** @type {any} */ (ledger).bgmByScene || {}); let seriousOn = false, /** 助かってほっとした行（ease）から、暗い背景をほどく。会話が終わるまで */ eased = false; /* 場面の曲（推理・緊迫・ミニゲーム。2026-12-05 サニー）。緊迫の曲があれば、hush の行で曲を消す代わりにそれを流す */
   /* iPhone（2026-12-08 サニー「iPhoneだと音ならないらしい」）：Web Audio の音は、何も言わないとマナーモードで消える。音楽や動画と同じ「再生」の音だと伝える（iOS 16.4 から）。
      音を全部「なし」にしているときは伝えない（ほかのアプリで流している音楽を止めないため） */
   const syncPhoneAudio = () => { try { const a = /** @type {any} */ (navigator).audioSession, t = [sound.level, bgm.level, bgm.ambLevel].some((l) => l !== 'off') ? 'playback' : 'auto'; if (a && a.type !== t) a.type = t; } catch { /* 伝えられない端末は、そのまま */ } };
@@ -656,6 +656,7 @@ async function boot() {
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
+    if (/** @type {any} */ (l)?.ease) eased = true; else if (/** @type {any} */ (l)?.music === 'hush') eased = false;
     if (/** @type {any} */ (l)?.music && !msgActed.has('music' + msgAt)) { msgActed.add('music' + msgAt); const mu = /** @type {any} */ (l).music, h = mu === 'hush' || mu === 'rest'; /* rest＝宿で休む：緊迫の曲にはせず、曲と町の音を止めるだけ（休む曲を聞かせる。2026-12-05 サニー） */ if (mu === 'hush' && bgmByScene.serious) seriousOn = true; else { seriousOn = false; bgm.hush(h); } } /* シリアスな場面で曲を消す・戻す（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.rest && !msgActed.has('rest' + msgAt)) { msgActed.add('rest' + msgAt); /** @type {any} */ (window).SR_RECORD_STORE.removeItem('sr-battle-party-v1'); saver.schedule(); } /* 宿で休む：戦いの HP・MP の引きつぎを消す（消すと次の戦いは全回復。戦いの「休む」と同じ。2026-12-05 サニー） */
     /* その行のごほうび（give）。once の旗があれば一度だけ（第1章 v07 CH1-06A 救出の礼。読み直しても二重にもらわない。2026-12-06） */
@@ -809,7 +810,7 @@ async function boot() {
         lastStep = set[k]; sound.play(set[k], 0, { rate: 0.94 + Math.random() * 0.12, vol: 0.85 + Math.random() * 0.3 }); }
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
-    novel.classList.toggle('tense', bgm.hushed || seriousOn); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
+    if (!field.state.message) eased = false; novel.classList.toggle('tense', (bgm.hushed || seriousOn) && !eased); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
     const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
     if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
     const bgmScene = seriousOn ? 'serious' : uiScene;

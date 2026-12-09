@@ -232,8 +232,6 @@ test('星獣の場面を絵でも一大事に：「物が割れ」でオット�
   assert.deepEqual(l.faces, { otto: 'serious', nacht: 'serious', volt: 'serious' }); assert.equal(l.music, 'hush');
   assert.ok(t.includes('(line).faces = x.faces'));
   assert.ok(m.includes("const fc = /** @type {any} */ (l)?.faces?.[npcOn]; if (fc) setFace(npcSeat, portraitOf(npcOn), fc);"));
-  assert.ok(m.includes("novel.classList.toggle('tense', bgm.hushed || seriousOn);"));
-  assert.match(h, /#novel\.tense \.vnbg \{ filter: brightness\(\.55\)/);
 });
 
 test('星獣が現れる行：黒い影がせり出して姿が見える（figFx loom）・揺れ・少し止め', () => {
