@@ -774,7 +774,10 @@
         ((m.main || m.sub) && tile /* 羽根ペンがある時だけ下じき（店の札だけの区画に、空の白い丸が出ていた。2026-12-05 自動改善） */ ? '<rect x="' + (qx - (m.sub > 1 ? 14 : 4)) + '" y="' + (p.y + 3) + '" width="' + (p.x + CW - 3 - (qx - (m.sub > 1 ? 14 : 4))) + '" height="26" rx="13" fill="rgba(251,243,222,.88)"/>' : '') + icons + '</g>'; }).join('');
     /* 地方の切りかえ（行ったことのある地方が2つ以上あるときだけ出す） */
     var regBar = (T.regions || []).length > 1 ? '<div class="tm-regs">' + T.regions.map(function (r) { return '<button type="button" class="btn mini' + (r.id === T.region ? ' sel' : '') + '" data-nav data-treg="' + r.id + '" data-help="' + esc(r.name) + 'の地図を見るよ。">' + esc(r.name) + '</button>'; }).join('') + '</div>' : '';
-    box.innerHTML = regBar + '<svg class="tm" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>' +
+    /* スマホ横で5段ある地図（エルデ森林・王道）は、高さに合わせると約0.3倍に縮み、名前が 6px だった。0.55倍で出して縦にすべらせ、いまいる段をまん中に（2026-12-09 自動改善） */
+    var tmTall = y1 - y0 + 1 >= 5 && document.body.classList.contains('field-page') && window.matchMedia && matchMedia('(orientation:landscape) and (max-height:400px)').matches;
+    var tmSvg = '<svg class="tm"' + (tmTall ? ' style="width:' + Math.round(W * 0.55) + 'px"' : '') + ' viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ノルンの町の地図">' + roads + gates + cells + '</svg>';
+    box.innerHTML = regBar + (tmTall ? '<div class="tm-sc">' + tmSvg + '</div>' : tmSvg) +
       '<p class="tm-note">' + (T.inTown ? '' : T.hereName ? 'いまは、' + (T.hereRegionName ? esc(T.hereRegionName) + 'の' : '') + esc(T.hereName) + (T.insideName ? '（' + esc(T.insideName) + (/の中$/.test(T.insideName) ? '' : 'の中') + '）' : '') + 'にいる。<br>' : 'いまは、ほかの場所にいる。<br>') /* いまいる所の文は1行目、記号の説明は2行目に（折り返しで「る。」だけ残るのを避ける。2026-12-03） */ /* 「ほかの場所」だけでは、どこか分からなかった（2026-12-03） */ + '<img class="tm-ico" src="../assets/ui/menu/quest_quill_main.webp" alt="金の羽根ペン">＝メイン、<img class="tm-ico" src="../assets/ui/menu/quest_quill_sub.webp" alt="白い羽根ペン">＝サブ。<span class="tm-shopico">店</span>＝買い物ができる所。' /* 説明の言葉を、地図の上と同じしるしの絵に（言葉で探さなくても見比べられる。2026-12-04） */ + '絵を押すと大きく見えて、行った所へはそこから行ける。</p>';
     /* 区画を押すと大きく見える（2026-11-30 自動改善）：その区画の見開きの絵を、地図の上に大きく出す。もう一度押すか、閉じるで戻る（上の「閉じる」と字をそろえた。2026-12-05 自動改善） */
     var big = function (id) {
@@ -796,6 +799,7 @@
     };
     Array.prototype.forEach.call(box.querySelectorAll('[data-greg]'), function (b) { var go = function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-greg'); SR.sound.se('tick'); drawTownMap(); lastMode = null; nav.refresh(); }; b.addEventListener('click', go); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
     Array.prototype.forEach.call(box.querySelectorAll('[data-treg]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-treg'); drawTownMap(); lastMode = null; nav.refresh(); }); });
+    var tmSc = box.querySelector('.tm-sc'); if (tmSc) setTimeout(function () { var h = tmSc.querySelector('.tm-cell.here'); if (!h) return; var r = h.getBoundingClientRect(), q = tmSc.getBoundingClientRect(); tmSc.scrollTop += r.top - q.top - (q.height - r.height) / 2; }, 0);
     if (mapOpen) { var mo = mapOpen; mapOpen = null; if (T.cells.some(function (k) { return k.id === mo; })) setTimeout(function () { big(mo); }, 60); } /* 手記の「地図で見る」から来たとき、その区画を大きく */
     Array.prototype.forEach.call(box.querySelectorAll('.tm-cell[tabindex]'), function (g) {
       g.addEventListener('click', function () { big(g.getAttribute('data-id')); });
