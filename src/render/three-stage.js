@@ -4768,7 +4768,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateSteps(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (stepsRoot !== root) { stepsRoot = root; steps = null; const wetAt = root && !interior ? puddles.filter((q) => q.root === root) : []; // 町：井戸の水たまり。ふんだあと数歩だけ、ぬれた足あとがのこる（779-397）
       if (root && map && !interior && (/^meadow-|^erde-|forest/.test(map.id || '') || wetAt.length)) { const g = new THREE.Group(); root.add(g); steps = { g, wetAt, town: !/^meadow-|^erde-|forest/.test(map.id || ''), list: /** @type {any[]} */ ([]), last: /** @type {Record<string,{t:number,x:number,y:number,n:number,wet?:number}>} */ ({}) }; } }
-        if (!steps) return;
+    if (!steps) return;
     steps.g.visible = show;
     for (const [id, p] of Object.entries(place)) {
       const L = steps.last[id];
