@@ -15,7 +15,7 @@ import { createThreeStage, RIFFLE } from './render/three-stage.js';
 import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble, padToast } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
-import { migrateNornElze } from './core/mystery.js';
+import { activeCases, migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { bookState } from './core/book-puzzle.js';
 import { questList, stepDone, stepGoal } from './core/quests.js';
@@ -652,7 +652,7 @@ async function boot() {
     const next = () => { const u = urls.shift(); if (!u) return; loadImg(u).then(() => setTimeout(next, 30)); }; /* 読めた絵は imgOk に入り、会話ですぐ使える */
     next(); next(); /* 2本ずつ */
   }, 8000);
-  const msgKeys = () => mysteryCases.filter((c) => c.map === field.state.mapId).flatMap((c) => c.keywords || []); // 推理の短編の店では、手掛かりの言葉を朱書きに（2026-11-30 サニー）
+  const msgKeys = () => activeCases(mysteryCases, record.flags).filter((/** @type {any} */ c) => c.map === field.state.mapId).flatMap((/** @type {any} */ c) => c.keywords || []); // 謎を追っている間だけ、手掛かりの言葉を朱書きに（2026-11-30 サニー。2026-12-09：始まる前の「包み紙」まで赤かった）
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
