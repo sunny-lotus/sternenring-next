@@ -3051,6 +3051,10 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
+      if (name === 'wall-roses' && townC && !interior) for (let k = 0; k < 3; k++) { // つるバラの花びら（2026-12-10 自動改善）：城壁のつるバラから、ときどき花びらが1枚ずつ、ひらひらと足もとへ落ちる
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
+        rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
+      }
       if (name === 'apple-basket' && townC && DAY && !interior) { // りんごのてんとう虫（2026-12-10 自動改善）：昼、かごのりんごの上を、てんとう虫が1匹ゆっくり歩いて行き来し、ときどき止まる
         const aH = townC.artH ?? b.h, lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S, LADY_S), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 1; hinge.add(lm);
         ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7 + b.y) % 20 }); // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
@@ -4175,6 +4179,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
     g.fillStyle = '#1c1618'; g.beginPath(); g.arc(13, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillRect(15, -4, 2, 2); g.fillRect(15, 2, 2, 2);
@@ -4355,6 +4360,13 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (rosePetals.length && rosePetals[0].root !== root) rosePetals = rosePetals.filter((q) => q.root === root);
+    for (const q of rosePetals) { // 9.3 秒に1回：花の所（上半分のどこか）からはなれ、4.5 秒でひらひら（左右にゆれ、くるくる回り）足もとへ落ち、0.8 秒で消える
+      const t = (now + q.ph) / 9.3, c = Math.floor(t), u = (t - c) * 9.3, r = Math.sin(c * 78.233 + q.ph * 12.9) * 43758.5453, f = r - Math.floor(r);
+      if (u > 5.3) { q.sp.visible = false; continue; } const k = Math.min(1, u / 4.5), x0 = (f - 0.5) * 0.8 * q.w, y0 = q.h * (0.5 + 0.4 * ((f * 7.3) % 1));
+      q.sp.position.set(x0 + 0.25 * Math.sin(u * 2.2 + f * 6) + 0.3 * k, y0 + (0.06 - y0) * k, 0.7); /* 0.2 ではバラの絵（深さを書く）のうしろにかくれた */ q.sp.material.rotation = u * 2.6 + f * 6;
+      q.sp.material.opacity = Math.min(1, u / 0.3) * (u > 4.5 ? 1 - (u - 4.5) / 0.8 : 1); q.sp.visible = show;
+    }
     if (ladybugs.length && ladybugs[0].root !== root) ladybugs = ladybugs.filter((q) => q.root === root);
     for (const q of ladybugs) { // 20 秒で1往復：左はし→右はしへ 8 秒歩き、2 秒止まって、もどる。りんごの丸みにそって上下する
       const u = (now + q.ph) % 20, go = u < 8 ? u / 8 : u < 10 ? 1 : u < 18 ? 1 - (u - 10) / 8 : 0, walk = (u < 8 || (u >= 10 && u < 18)), k = go * go * (3 - 2 * go);
