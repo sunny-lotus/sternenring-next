@@ -1895,7 +1895,7 @@ export function createThreeStage(canvasEl, assets) {
   function buildExterior() {
     const W = map.width, H = map.height, bk = style.book || DEFAULT_STYLE.book, M = Math.max(0.6, bk.margin ?? 0.6);
     const { BW, BH } = bookSize(map); // 見開きの大きさ（縦横の比率はどのエリアも同じ。地図は真ん中）
-    const pageCv = pageCanvas(map), leather = texOf(leatherCanvas()), coverT = texOf(coverCanvas((BH + 2 * M) / (BW / 2 + M)));
+    const pageCv = pageCanvas(map), leather = texOf(leatherCanvas()), coverT = texOf(coverCanvas(Math.round((BH + 2 * M) / (BW / 2 + M) * 10) / 10)); /* 表紙の縦横の比は 0.1 きざみ（外の地図45枚で 1.26 と 1.27 の2つだけだった。同じ表紙を使い回し、2つ目を描く約30msをなくす。革の絵なので数%のちがいは見えない。2026-12-09 重さの点検） */
     leather.wrapS = leather.wrapT = THREE.RepeatWrapping; leather.repeat.set(2, 2);
     const edgeT = bookArt.page_edge ? bookTex('page_edge') : texOf(pageEdgeCanvas()); edgeT.wrapS = edgeT.wrapT = THREE.RepeatWrapping; edgeT.repeat.set(bookArt.page_edge ? 2 : 6, 1); // 届いた小口の絵（2026-11-24）
     const leatherM = new THREE.MeshPhysicalMaterial({ map: leather, roughness: 0.62, bumpMap: leather, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.45, envMap: getStudyEnv(), envMapIntensity: 0.55 }); // 革：うすいつやと書斎の映りこみ（2026-11-23 作者「本と机とランプはリアルに」）
