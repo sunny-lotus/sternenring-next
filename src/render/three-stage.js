@@ -1399,7 +1399,7 @@ const FURN_GLASS = {
   cupboard: [[0.3, 0.12], [0.6, 0.135], [0.76, 0.175], [0.62, 0.355], [0.4, 0.445], [0.465, 0.665], [0.535, 0.665]], // 家の食器棚（2026-12-09 自動改善・25軒）：皿のふち・水差しの肩・扉の取っ手の金物
   chest: [[0.5, 0.26], [0.5, 0.4], [0.08, 0.08], [0.92, 0.08], [0.08, 0.45], [0.92, 0.45]], // 家の衣装箱（2026-12-09 自動改善・8軒）：真ん中の留め金と、両はしの鉄の帯のびょう
   'furn-shared_barrels': [[0.5, 0.26], [0.3, 0.265], [0.62, 0.45], [0.22, 0.74], [0.74, 0.74], [0.4, 0.93]], barrels: [[0.5, 0.26], [0.3, 0.265], [0.62, 0.45], [0.22, 0.74], [0.74, 0.74], [0.4, 0.93]], // 3つ積みの樽（2026-12-09 自動改善・87か所）：鉄の輪（たが）の上
-  'furn-shared_key_rack': [[0.5, 0.045], [0.105, 0.62], [0.29, 0.62], [0.475, 0.62], [0.665, 0.62], [0.85, 0.62]], // 宿の鍵かけ（2026-12-09 自動改善・5か所）：つり輪と、5本の鍵の持ち手の輪
+  'furn-shared_key_rack': [[0.5, 0.045], [0.105, 0.62], [0.29, 0.62], [0.475, 0.62], [0.665, 0.62], [0.85, 0.62]], keyRack: [[0.5, 0.045], [0.105, 0.62], [0.29, 0.62], [0.475, 0.62], [0.665, 0.62], [0.85, 0.62]], // 宿の鍵かけ（2026-12-09 自動改善・5か所）：つり輪と、5本の鍵の持ち手の輪
   'furn-shared_scale': [[0.5, 0.05], [0.5, 0.15], [0.24, 0.66], [0.68, 0.66]], // 天秤の真鍮（2026-12-09 自動改善）：柱の先・柱の玉・おもりの肩。そばを通るとかたむく腕と皿には置かない（光が離れるので）
 };
 // 人がそばを通るとゆれる服（k＝ゆれる所の重み、lamp＝腕木から下がるランタンの重み。fx・fy は絵の左上からの割合）
@@ -2400,7 +2400,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
-      else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, cp.position.y - sh / 2, cp.position.z, cp.position.x); } // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
+      else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
         // 絵（toys_chest.webp 512×330）は 343 の列がすき間。箱と木馬を別の板に分ける
         const sh = it.standH ?? 1, k = sh / 330, z = -d / 2 + (it.nudgeZ || 0), y = sh / 2 + (it.liftY || 0), x0 = it.nudgeX || 0, box2 = cutPlane('toys_chest', sh, { b: [0, 0, 343, 329], W: 512, H: 330 }), horse = cutPlane('toys_chest', sh, { b: [344, 0, 511, 329], W: 512, H: 330 });
@@ -2592,7 +2592,7 @@ export function createThreeStage(canvasEl, assets) {
           napCats.push({ g, body, zs, root, lx, ly, lz, awake: 0 });
         }
         { const gb = cutPlane('guestBook', 0.36); if (gb) { gb.position.set(w * 0.08, ch + 0.18, -d / 2 + 0.2); g.add(gb); } } // v03 宿帳（受付の台の上）
-        { const kr = cutPlane('keyRack', 0.62); if (kr) { kr.position.set(w / 2 - 0.7, sh + 0.42, zb + 0.08); g.add(kr); } } // v03 鍵掛け（受付の奥の壁、酒の棚の上）
+        { const kr = cutPlane('keyRack', 0.62); if (kr) { kr.position.set(w / 2 - 0.7, sh + 0.42, zb + 0.08); g.add(kr); artFx(kr, 'keyRack', 0.62, sh + 0.42 - 0.31, zb + 0.08, w / 2 - 0.7); /* 鍵のきらめき（779-374） */ } } // v03 鍵掛け（受付の奥の壁、酒の棚の上）
         const mugM = new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: 0.6, metalness: 0.2 });
         [-w * 0.3, -w * 0.1, w * 0.25].forEach((x, k) => { const mc = cutPlane('mugs', 0.3, { b: MUGS[k], W: 1024, H: 256 }); if (mc) { mc.position.set(x, ch + 0.15, -d / 2 + 0.1); g.add(mc); return; } const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), mugM); mug.position.set(x, ch + 0.11, -d / 2 + 0.1); g.add(mug); });
       }
