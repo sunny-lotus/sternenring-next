@@ -652,10 +652,13 @@ function windowGlow(c, file, seed) {
   const rects = TOWN_WINDOWS[file]; if (!rects) return null;
   const im = TOWN_IMG?.[file]; if (!im) return null;
   const sx = c.width / im.naturalWidth, sy = c.height / im.naturalHeight;
-  const src = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  /* 灯す窓のまわりだけを読み書きする（前は家の絵の全体を2回読み出していた。広場に初めて入るとき合わせて約100ms。2026-12-09 重さの点検） */
+  const box = rects.map((r, i) => winLit(file, seed, i) ? [Math.max(0, Math.floor(r[0] * sx)), Math.max(0, Math.floor(r[1] * sy)), Math.min(c.width, Math.ceil(r[2] * sx)), Math.min(c.height, Math.ceil(r[3] * sy))] : null).filter((q) => q && q[2] > q[0] && q[3] > q[1]);
+  const bx = box.length ? Math.min(...box.map((q) => q[0])) : 0, by = box.length ? Math.min(...box.map((q) => q[1])) : 0, bw = box.length ? Math.max(...box.map((q) => q[2])) - bx : 0, bh = box.length ? Math.max(...box.map((q) => q[3])) - by : 0;
+  const src = bw && bh ? c.getContext('2d').getImageData(bx, by, bw, bh).data : new Uint8ClampedArray(0);
   return canvas(c.width, c.height, (g, W, H) => {
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    const out = g.getImageData(0, 0, W, H), d = out.data;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (!bw || !bh) return;
+    const out = g.createImageData(bw, bh), d = out.data; for (let k = 3; k < d.length; k += 4) d[k] = 255;
     // 作者「まどわくだけあかるいだけで変」（2026-11-22）：明るさで選ぶと、窓まわりの白い壁や枠が光っていた。
     // 窓の内側だけ（四方を少し内へ）を、色の薄い所（ガラス・カーテン）は同じ暖かい色でむらなく灯し、色の濃い木（枠・桟・鎧戸）は暗いままにする。ふちはやわらかく
     rects.forEach((r, i) => {
@@ -663,8 +666,8 @@ function windowGlow(c, file, seed) {
       const iw = (r[2] - r[0]) * 0.1, ih = (r[3] - r[1]) * 0.1;
       const x0 = Math.floor((r[0] + iw) * sx), y0 = Math.floor((r[1] + ih) * sy), x1 = Math.ceil((r[2] - iw) * sx), y1 = Math.ceil((r[3] - ih) * sy);
       const fx = Math.max(1, (x1 - x0) * 0.18), fy = Math.max(1, (y1 - y0) * 0.18);
-      for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
-        const k = (y * W + x) * 4; if (src[k + 3] < 90) continue;
+      for (let y = Math.max(by, y0); y < Math.min(by + bh, y1); y++) for (let x = Math.max(bx, x0); x < Math.min(bx + bw, x1); x++) {
+        const k = ((y - by) * bw + (x - bx)) * 4; if (src[k + 3] < 90) continue;
         const R = src[k], G = src[k + 1], B = src[k + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
         const sat = mx ? (mx - mn) / mx : 0, lum = (R + G + B) / 765;
         const glass = Math.min(1, Math.max(0, (0.42 - sat) / 0.22)) * Math.min(1, Math.max(0, (lum - 0.12) / 0.15)); // 色が薄い（濃い木でない）・真っ黒でない
@@ -673,7 +676,7 @@ function windowGlow(c, file, seed) {
         d[k] = 255 * v; d[k + 1] = 150 * v; d[k + 2] = 55 * v; // 白いカーテンに重ねても白く飛ばないよう、濃いめの橙
       }
     });
-    g.putImageData(out, 0, 0);
+    g.putImageData(out, bx, by);
   });
 }
 /**
