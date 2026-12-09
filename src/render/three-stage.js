@@ -3051,6 +3051,10 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
+      if (name === 'signpost' && townC && DAY && !interior) { // 道しるべのかたつむり（2026-12-10 自動改善）：昼、つたのからまった柱を、かたつむりが1匹ゆっくりのぼる（50秒で下の板の下まで → 休む → 消えて、また下から）
+        const sn = new THREE.Mesh(new THREE.PlaneGeometry(SNAIL_L, SNAIL_L * 0.62), new THREE.MeshBasicMaterial({ map: snailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false, opacity: 0 })); sn.rotation.z = Math.PI / 2; /* 頭を上へ */ sn.renderOrder = 1; hinge.add(sn);
+        snails.push({ m: sn, root, x: b.w * 0.02, y0: (townC.artH ?? b.h) * 0.1, y1: (townC.artH ?? b.h) * 0.36, ph: (b.x * 3.1) % 50 });
+      }
       if (it.art === 'stall_bread.webp' && DAY) [0.23, 0.46, 0.73].forEach((u, n) => { // 焼きたてパンの湯気（2026-12-10 自動改善）：昼、パン屋の屋台の3つのかごから、うすい湯気がゆらゆら上がる（串焼きの湯気と同じしくみ。夜は出さない）
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.47 * b.h, 0.15);
         for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 2 + n * 0.29, s: 0.75, op: 1.4, up: hinge, fadeM: mesh.material }); }
@@ -4158,6 +4162,13 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{m:any, root:any, x:number, y0:number, y1:number, ph:number}[]} */ let snails = []; const SNAIL_L = 0.4; // 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4
+  const snailTex = texOf(canvas(64, 40, (g) => { // かたつむり（右が頭）：うすい灰茶の体、茶色のうずまきのから、2本の目のつの
+    g.fillStyle = '#b8a890'; g.beginPath(); g.moveTo(4, 34); g.quadraticCurveTo(30, 30, 50, 30); g.quadraticCurveTo(60, 30, 60, 24); g.quadraticCurveTo(58, 34, 50, 36); g.lineTo(6, 37); g.closePath(); g.fill(); // 体
+    g.strokeStyle = '#8a7a64'; g.lineWidth = 2; g.lineCap = 'round'; for (const [x, y] of [[57, 8], [61, 11]]) { g.beginPath(); g.moveTo(56, 25); g.lineTo(x, y); g.stroke(); g.fillStyle = '#5a4a38'; g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); } // つの
+    g.fillStyle = '#a0683a'; g.beginPath(); g.arc(28, 20, 15, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#6a3e1e'; g.lineWidth = 2.4; g.beginPath(); for (let k = 0; k < 40; k++) { const a = k * 0.42, r = 13 - k * 0.31; const x = 28 + Math.cos(a) * r, y = 20 + Math.sin(a) * r; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); // から（うずまき）
+    g.fillStyle = 'rgba(255,240,210,.55)'; g.beginPath(); g.ellipse(22, 12, 5, 3, -0.5, 0, Math.PI * 2); g.fill(); // からのつや
+  }));
   /** @type {{pm:any, rg:any, gl:any, root:any, ph:number}[]} */ let puddles = [];
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
@@ -4324,6 +4335,11 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
+    if (snails.length && snails[0].root !== root) snails = snails.filter((q) => q.root === root);
+    for (const q of snails) { // 50 秒：40 秒のぼる → 6 秒休む → 4 秒で消える（のぼり始めは1秒で出てくる）。のびちぢみしながら進む
+      const t = (now + q.ph) % 50, k = Math.min(1, t / 40), y = q.y0 + (q.y1 - q.y0) * k + 0.01 * Math.sin(now * 2.2 + q.ph);
+      q.m.position.set(q.x, y, 0.1); q.m.scale.x = 1 + (t < 40 ? 0.07 * Math.sin(now * 2.2 + q.ph) : 0); q.m.material.opacity = Math.min(1, t, Math.max(0, (50 - t) / 4)); q.m.visible = show;
+    }
     if (bees.length && bees[0].root !== root) bees = bees.filter((q) => q.root === root);
     for (const q of bees) { // 9 秒ごと：6 秒 ふらふら8の字に飛ぶ → 3 秒 花にとまる（羽だけ動く）
       const t = now + q.ph, u = t % 9, rest = u >= 6, tt = rest ? Math.floor(t / 9) * 9 + 6 - q.ph : now;
