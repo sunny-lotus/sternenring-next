@@ -3101,6 +3101,8 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
+        if (DAY) { const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xfffaf0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); gs.visible = false; hinge.add(gs); // 昼の窓ガラスのきらめき（2026-12-10 自動改善）：日の光が窓ガラスに当たって、ときどきどこかの窓の右上が「きらっ」と光る（ビンの光りと同じしくみ）
+          glasses.push({ sp: gs, root, at: WITCH_LIGHTS.filter((w) => !w[3]).map(([px, py, sz]) => [(px - 0.5 + sz * 0.25) * b.w, (1 - py + sz * 0.3) * b.h, 0.3]), ph: (b.x * 1.1) % 7, big: 2.2 }); }
         if (!DAY) for (const [px, py, sz, lamp] of WITCH_LIGHTS) { // 夜は窓とランプにあたたかい明かり（2026-12-06 自動改善）：家の絵の窓・ランプの位置（絵の幅・高さの割合）に、やわらかい光をのせる
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: lamp ? 0xffc46a : 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
           const p0 = new THREE.Vector3((px - 0.5) * b.w, (1 - py) * b.h, 0.02).add(hinge.position); sp.position.copy(p0); parent.add(sp); winGlows.push({ sp, root, p0, sz: sz * b.w, lamp, ph: px * 7 + py * 3 });
@@ -4486,13 +4488,13 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.scale.setScalar((0.8 + 1.6 * u) * (1 - k)); q.sp.material.rotation = q.ph * 6 + u * 0.8;
     }
   }
-  /** @type {{sp:any, root:any, at:number[][], ph:number}[]} */ let glasses = [];
+  /** @type {{sp:any, root:any, at:number[][], ph:number, big?:number}[]} */ let glasses = [];
   /** @type {{sp:any, root:any, xr:number, z0:number, ph:number}[]} */ let mice = [];
   function updateGlints(/** @type {number} */ now, show = true) {
     if (glasses.length && glasses[0].root !== root) glasses = glasses.filter((q) => q.root === root);
     for (const q of glasses) { // 2.6 秒に1回、0.9 秒だけ光る。光るビンは毎回変わる
       const t = now / 2.6 + q.ph, c = Math.floor(t), u = (t - c) / 0.35, r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, f = u < 1 ? Math.sin(u * Math.PI) : 0;
-      const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar(0.12 + 0.26 * f); q.sp.visible = show && f > 0; q.sp.material.opacity = (q.sp.parent?.userData.fadeA ?? 1) ** 2 * (0.9 * f);
+      const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar((0.12 + 0.26 * f) * (q.big ?? 1)); /* 家の窓は大きいので光りも大きく（779-413） */ q.sp.visible = show && f > 0; q.sp.material.opacity = (q.sp.parent?.userData.fadeA ?? 1) ** 2 * (0.9 * f);
     }
     if (mice.length && mice[0].root !== root) mice = mice.filter((q) => q.root === root);
     for (const q of mice) { // 14 秒に1回：箱の右はしのかげから出て（0.6秒）、箱の前を真ん中まで走り（1.4秒）、止まって鼻をひくひく（1秒）、走ってもどり（1.2秒）、かげに入る（0.6秒）
