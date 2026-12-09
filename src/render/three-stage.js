@@ -3051,6 +3051,10 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
+      if (name === 'apple-basket' && townC && DAY && !interior) { // りんごのてんとう虫（2026-12-10 自動改善）：昼、かごのりんごの上を、てんとう虫が1匹ゆっくり歩いて行き来し、ときどき止まる
+        const aH = townC.artH ?? b.h, lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S, LADY_S), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 1; hinge.add(lm);
+        ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7 + b.y) % 20 }); // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
+      }
       if (name === 'fence' && townC && !interior) { // 柵のすきまのくもの巣（2026-12-10 自動改善）：右から2つ目のすきまの右上のすみに、くもの巣が1つ。昼はときどき露がきらっと光る（家の中のくもの巣の絵を使い回し）
         const S = 0.5, aH = townC.artH ?? b.h, hx = (316 / 512 - 0.5) * b.w, hy = aH * (1 - 62 / 188); // 柵の絵（fence.webp 512×188）：すきまの右上のすみ＝横木の下・柱の左
         const wm = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ map: webTex, color: 0xf4f0f8, transparent: true, depthWrite: false, opacity: DAY ? 0.85 : 0.35 /* 0.5 ではすきまの向こうの明るい地面にとけた */, fog: false })); wm.position.set(hx - 0.125 * S, hy - 0.1875 * S, 0.03); hinge.add(wm); // 巣の中心（絵の右上の点）をすみに合わせる
@@ -4171,6 +4175,12 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
+  const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
+    g.fillStyle = '#1c1618'; g.beginPath(); g.arc(13, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillRect(15, -4, 2, 2); g.fillRect(15, 2, 2, 2);
+    g.fillStyle = '#d42a1e'; g.beginPath(); g.ellipse(-2, 0, 15, 13, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#1c1618'; g.lineWidth = 3; g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-17, 0); g.lineTo(12, 0); g.stroke();
+    g.fillStyle = '#1c1618'; for (const [x, y, r] of [[4, -6, 3.2], [4, 6, 3.2], [-6, -8, 2.6], [-6, 8, 2.6], [-11, -3, 2.4], [-11, 3, 2.4]]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(2, -5, 4, 2, -0.4, 0, Math.PI * 2); g.fill(); }));
   /** @type {{m:any, root:any, x:number, y0:number, y1:number, ph:number}[]} */ let snails = []; /** @type {{m:any, root:any, x0:number, x1:number, y:number, ph:number, near?:boolean}[]} */ let pileMice = []; const mouseV = new THREE.Vector3(); // まきの山のねずみ（779-404）。絵は家のねずみの右向き const SNAIL_L = 0.4; // 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4
   const snailTex = texOf(canvas(64, 40, (g) => { // かたつむり（右が頭）：うすい灰茶の体、茶色のうずまきのから、2本の目のつの
     g.fillStyle = '#b8a890'; g.beginPath(); g.moveTo(4, 34); g.quadraticCurveTo(30, 30, 50, 30); g.quadraticCurveTo(60, 30, 60, 24); g.quadraticCurveTo(58, 34, 50, 36); g.lineTo(6, 37); g.closePath(); g.fill(); // 体
@@ -4345,6 +4355,12 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (ladybugs.length && ladybugs[0].root !== root) ladybugs = ladybugs.filter((q) => q.root === root);
+    for (const q of ladybugs) { // 20 秒で1往復：左はし→右はしへ 8 秒歩き、2 秒止まって、もどる。りんごの丸みにそって上下する
+      const u = (now + q.ph) % 20, go = u < 8 ? u / 8 : u < 10 ? 1 : u < 18 ? 1 - (u - 10) / 8 : 0, walk = (u < 8 || (u >= 10 && u < 18)), k = go * go * (3 - 2 * go);
+      const x = (-0.3 + 0.6 * k) * q.w, y = q.h * (0.8 + 0.06 * Math.abs(Math.sin(k * Math.PI * 4))); q.m.position.set(x, y, 0.05);
+      q.m.rotation.z = (u >= 10 ? Math.PI : 0) + (walk ? 0.12 * Math.sin(now * 14) : 0) + (u >= 10 ? -1 : 1) * 0.5 * Math.cos(k * Math.PI * 4) * Math.sign(Math.sin(k * Math.PI * 4)); q.m.visible = show; // 向き：行きは右、帰りは左。りんごの坂で少しかたむく
+    }
     for (const q of pileMice) { // 18 秒に1回：0.5 秒で顔を出す → 3 秒においをかぐ（鼻先が小さく上下） → 0.4 秒で引っこむ
       const t = (now + q.ph) % 18; if (t < 0.02 && root) { root.worldToLocal(q.m.getWorldPosition(mouseV)); q.near = Math.hypot(mouseV.x - critLook.x, mouseV.z - critLook.z) < 2.2; } // 出る前に、人が近いか見る
       const k = t < 0.5 ? t / 0.5 : t < 3.5 ? 1 : t < 3.9 ? 1 - (t - 3.5) / 0.4 : 0; q.m.visible = show && k > 0 && !q.near;
