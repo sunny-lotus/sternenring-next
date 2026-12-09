@@ -21,9 +21,9 @@
     "#..........#",
     "##......####",
     "#..........#",
-    "###........#",
+    "###.....##.#",
     "#..........#",
-    "#..........#",
+    "#.##.....###",
     "######D#####"
   ],
   "ground": {
@@ -247,6 +247,26 @@
           ],
           512,
           280
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
         ]
       },
       "shared_workbench": "district/shared_workbench.webp",
@@ -258,7 +278,9 @@
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_logbasket": "district/shared_logbasket.webp",
-      "shared_crates": "district/shared_crates.webp"
+      "shared_crates": "district/shared_crates.webp",
+      "rope_bundle": "district/rope_bundle.webp",
+      "shared_sacks": "district/shared_sacks.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -358,6 +380,38 @@
             "w": 2,
             "h": 1,
             "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-tool_rack",
+            "x": 8,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 9,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 10,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 2,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
           }
         ]
       },
