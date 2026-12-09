@@ -1391,6 +1391,7 @@ const FURN_HANG = {
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
 /** @type {Record<string, number[][]>} */
+const FURN_SPIDER = { 'furn-witch_potion_shelf': [-0.07, 0.04], 'furn-shared_barrels': [-0.05, 0.1] }; // 棚のすみのくも（2026-12-10 自動改善）：棚の左のはしのすぐ外（明るい壁の前。棚や本の前だと暗くて見えなかった）で、糸をのばして、すうっと下りてきて、少しゆれてから、また上へもどる（絵の中の位置：横・上からの割合）
 const FURN_FLOUR = { 'furn-kneading_table': [0.27, 0.12] }; // こね台の小麦粉（2026-12-09 自動改善）：生地の板（絵の左上）から、ときどき白い粉がふわっと舞い上がって消える（絵の中の位置：横・上からの割合）。昼だけ（夜はパンをこねていない。779-383）
 const FURN_STEAM = { 'furn-shared_table_chairs': [[0.5, 0.1]], tableHome: [[0.5, 0.1]], 'furn-shared_pottery': [[0.4, 0.05]], 'furn-tea_table': [[0.41, 0.05], [0.385, 0.14], [0.62, 0.14]], 'furn-bread_shelf': [[0.3, 0.2, 1], [0.68, 0.46, 1], [0.3, 0.7, 1]], 'furn-shared_breadbasket': [[0.3, 0.2, 1], [0.68, 0.15, 1]] /* パン屋の棚とかご：焼きたてのパンの湯気。3つ目の 1＝白い湯気（茶色い棚の前では灰色が見えない） */ };
 // 棚・机・台のガラスのビンと、たらいの水（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
@@ -2336,6 +2337,7 @@ export function createThreeStage(canvasEl, assets) {
       const pw = cp.geometry.parameters.width, at = (/** @type {number[]} */ [x, y]) => [(x - 0.5) * pw + x0, (1 - y) * sh + y0, z0 + 0.03];
       const mk = (/** @type {any} */ o) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, depthWrite: false, transparent: true, opacity: 0, ...o })); sp.renderOrder = 1; g.add(sp); return sp; };
       FURN_STEAM[key]?.forEach((q, n) => { const p0 = new THREE.Vector3(...at(q)); for (let i = 0; i < 3; i++) steams.push({ sp: mk({ map: dustTex, color: q[2] ? 0xffffff : CUP_STEAM_COLOR }), root, p0, ph: i / 3 + n * 0.37 + b.x * 0.13, s: q[2] ? 0.6 : CUP_STEAM, op: q[2] ? 1.5 : undefined }); });
+      if (FURN_SPIDER[key]) { const sp = mk({ map: spiderTex, color: 0x3a3036, opacity: 1 }), th = mk({ map: threadTex, color: 0xf0ecf6, opacity: 0.7 }); sp.scale.set(0.6, 0.6, 1); /* 部屋のカメラは遠いので、0.3 では点にしか見えなかった */ spiders.push({ sp, th, root, p0: new THREE.Vector3(...at(FURN_SPIDER[key])), ph: (b.x * 1.9 + it.y) % 16 }); }
       if (FURN_FLOUR[key] && DAY) flours.push({ sps: Array.from({ length: 6 }, () => mk({ map: dustTex, color: 0xf8f2e6 })), root, p0: new THREE.Vector3(...at(FURN_FLOUR[key])), ph: (b.x * 2.3 + it.y * 1.1) % 11 });
       // ガラスのビン・たらいの水：ときどき、どこか1か所に小さな光が「きらっ」と走る
       if (FURN_GLASS[key]) glasses.push({ sp: mk({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending }), root, at: FURN_GLASS[key].map(at), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
@@ -4101,7 +4103,11 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
-  /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = [];
+  /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = []; /** @type {{sp:any, th:any, root:any, p0:any, ph:number}[]} */ let spiders = [];
+  const spiderTex = texOf(canvas(48, 48, (g) => { g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 2.2; g.lineCap = 'round'; // くも：丸い腹と小さな頭、左右に4本ずつの足（ひざで折れる）。左右対称
+    for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const a0 = -0.9 + i * 0.55; g.beginPath(); g.moveTo(24, 24); const kx = 24 + sx * 10 * Math.cos(a0 * 0.6), ky = 24 + 11 * Math.sin(a0) - 4; g.lineTo(kx, ky); g.lineTo(kx + sx * 7, ky + 9); g.stroke(); }
+    g.beginPath(); g.ellipse(24, 28, 6.5, 7.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(24, 19, 4, 0, Math.PI * 2); g.fill(); }));
+  const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
   /** @type {{m:any, ey:any, root:any, ph:number}[]} */ let roofCats = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const ROOF_CAT_FOOT = 0.42; // 猫の絵の中心から足もとまで（絵の高さの割合）
@@ -4253,6 +4259,12 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
+    if (spiders.length && spiders[0].root !== root) spiders = spiders.filter((q) => q.root === root);
+    for (const q of spiders) { // 16 秒ごと：3 秒で下りる → 5 秒ぶらさがって少しゆれる → 3 秒で上る → 5 秒は上（糸も見えない）
+      const u = (now + q.ph) % 16, e = (/** @type {number} */ k) => k * k * (3 - 2 * k), dn = u < 3 ? e(u / 3) : u < 8 ? 1 : u < 11 ? 1 - e((u - 8) / 3) : 0, len = 0.04 + 0.8 * dn, sw = u >= 3 && u < 8 ? Math.sin((u - 3) * 2.4) * 0.03 * (1 - (u - 3) / 5) : 0;
+      q.sp.position.set(q.p0.x + sw, q.p0.y - len, q.p0.z + 0.16); q.th.position.set(q.p0.x + sw / 2, q.p0.y - len / 2, q.p0.z + 0.15); /* 棚の箱より手前に（0.01 では箱にかくれた） */ q.th.scale.set(0.02, len, 1); q.th.material.rotation = -sw / Math.max(0.05, len);
+      q.sp.visible = q.th.visible = show && u < 11.2;
     }
     if (flours.length && flours[0].root !== root) flours = flours.filter((q) => q.root === root);
     for (const q of flours) { // 11 秒に1回、生地をたたいたように、6つの粉のかたまりが左右に広がりながら 2.4 秒で上がって消える
