@@ -19,11 +19,11 @@
     "############",
     "D..######..D",
     "#..........#",
-    "#..........#",
+    "###........#",
     "#......###.#",
     "##.........#",
     "#........###",
-    "#..........#",
+    "#......##..#",
     "######D#####"
   ],
   "ground": {
@@ -310,6 +310,26 @@
           ],
           70,
           82
+        ],
+        "shared_household_shelf": [
+          [
+            0,
+            0,
+            335,
+            511
+          ],
+          336,
+          512
+        ],
+        "ledger_desk": [
+          [
+            0,
+            0,
+            511,
+            432
+          ],
+          512,
+          433
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -324,7 +344,9 @@
       "shared_crates": "district/shared_crates.webp",
       "knitting_basket": "district/knitting_basket.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_household_shelf": "district/shared_household_shelf.webp",
+      "ledger_desk": "district/ledger_desk.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -427,6 +449,22 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": -0.42
+          },
+          {
+            "asset": "placeholder:furn-shared_household_shelf",
+            "x": 1,
+            "y": 3,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-ledger_desk",
+            "x": 7,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32
           }
         ]
       },
