@@ -19,8 +19,8 @@
     "###########",
     "###.#..####",
     "###....####",
-    "#...##....#",
-    "#...##...##",
+    "#...###...#",
+    "#.#.##...##",
     "#.........#",
     "#####D#####"
   ],
@@ -220,11 +220,33 @@
           ],
           665,
           295
+        ],
+        "rocking_chair": [
+          [
+            0,
+            0,
+            323,
+            511
+          ],
+          324,
+          512
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "rocking_chair": "district/rocking_chair.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -307,6 +329,22 @@
             "w": 1,
             "h": 1,
             "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-rocking_chair",
+            "x": 2,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },
