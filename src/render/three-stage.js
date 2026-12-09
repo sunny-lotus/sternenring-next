@@ -2395,7 +2395,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (fireAt?.steam && name === 'furn-witch_cauldron_hearth') { // 大釜のあわ（2026-12-10 自動改善）：煮えた水面に、あわが3か所でぷくっとふくらんで、ぱちんとはじける（それぞれ別の間合いで）
         const sh = it.standH ?? 1, top = [fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0) - 0.02, -d / 2 + (it.nudgeZ || 0) + 0.1];
-        for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex, color: 0xc8ff98 /* 魔女の薬のうすい緑 */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp); bubbles.push({ sp, root, x: top[0] + (i / 2 - 0.5) * 0.18 * sh, y: top[1] + (i % 2) * 0.03, z: top[2], ph: i * 0.77 + (b.x % 3) }); }
+        for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex, color: 0xc8ff98 /* 魔女の薬のうすい緑 */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp); const drops = Array.from({ length: 4 }, () => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xc8ff98, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.renderOrder = 2; g.add(e); return e; }); /* はじけたときのしぶき（779-392） */ bubbles.push({ sp, drops, root, x: top[0] + (i / 2 - 0.5) * 0.18 * sh, y: top[1] + (i % 2) * 0.03, z: top[2], ph: i * 0.77 + (b.x % 3) }); }
       }
       if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
@@ -4112,7 +4112,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const a0 = -0.9 + i * 0.55; g.beginPath(); g.moveTo(24, 24); const kx = 24 + sx * 10 * Math.cos(a0 * 0.6), ky = 24 + 11 * Math.sin(a0) - 4; g.lineTo(kx, ky); g.lineTo(kx + sx * 7, ky + 9); g.stroke(); }
     g.beginPath(); g.ellipse(24, 28, 6.5, 7.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(24, 19, 4, 0, Math.PI * 2); g.fill(); }));
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
-  /** @type {{sp:any, root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
+  /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   const bubbleTex = texOf(canvas(32, 32, (g) => { g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(16, 18, 11, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(11, 12, 3, 2, -0.6, 0, Math.PI * 2); g.fill(); })); // あわ：白いふちと、左上の小さな光
   const webTex = texOf(canvas(96, 96, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 1.3; const cx = 60, cy = 30, sp = 8; // くもの巣：右上の点から放射状の糸8本と、たるんだ横糸の輪5つ（すみに張った形）
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
@@ -4271,7 +4271,9 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (bubbles.length && bubbles[0].root !== root) bubbles = bubbles.filter((q) => q.root === root);
     for (const q of bubbles) { // 3.1 秒ごと：0.9 秒でふくらむ → 0.12 秒でぱちんと広がって消える → あとは何もない
-      const u = (now * 1.0 + q.ph * 1.3) % 3.1, on = u < 1.02; q.sp.visible = show && on; if (!on) continue;
+      const u = (now * 1.0 + q.ph * 1.3) % 3.1, on = u < 1.02, k = (u - 0.9) / 0.55; // しぶき：はじけてから 0.55 秒、4つの粒が上と左右へとび、ゆるく落ちて消える
+      q.drops.forEach((e, i) => { const vis = show && k >= 0 && k < 1; e.visible = vis; if (!vis) return; const a = -0.9 + i * 0.6; e.position.set(q.x + Math.sin(a) * 0.22 * k, q.y + 0.1 + (0.3 + 0.08 * (i % 2)) * k - 0.32 * k * k, q.z + 0.01); e.scale.setScalar(0.07); e.material.opacity = 0.9 * (1 - k); });
+      q.sp.visible = show && on; if (!on) continue;
       const grow = Math.min(1, u / 0.9), pop = u > 0.9 ? (u - 0.9) / 0.12 : 0, r = 0.1 + 0.26 * grow * grow + 0.16 * pop; /* 部屋のカメラは遠いので大きめ（0.15・0.24 では点だった） */
       q.sp.position.set(q.x, q.y + r * 0.35, q.z); q.sp.scale.set(r, r * (1 - 0.1 * grow), 1); q.sp.material.opacity = 0.95 * (1 - pop);
     }
