@@ -3124,6 +3124,7 @@ export function createThreeStage(canvasEl, assets) {
         const rg = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: rippleTex, color: DAY ? 0xffffff : 0xb8c8e8, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); rg.rotation.x = -Math.PI / 2; rg.position.set(b.w * 0.3 - 0.1, 0.03, 0.3); rg.renderOrder = 0; /* 水たまり（-1）の後にぬる。同じ順だと水たまりにかくれた */ hinge.add(rg);
         let gl = null; if (!DAY) { gl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.75), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffb860, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); gl.rotation.x = -Math.PI / 2; gl.position.set(b.w * 0.3 + 0.18, 0.03, 0.3); gl.renderOrder = 0; hinge.add(gl); } // 夜：街灯や窓のあかりが水面にうつる、たてに長いだいだいの光（779-396）。ゆらゆら
         puddles.push({ pm, rg, gl, root, ph: (b.x * 1.3) % 5 });
+        if (!DAY) { const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61) /* 0.42 では村のカメラで5ピクセルほどしかなかった */, new THREE.MeshBasicMaterial({ map: frogTex[0], color: 0xc4ccc4, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); fm.position.set(b.w * 0.3 - 0.35, 0.27, 0.36); hinge.add(fm); frogs.push({ m: fm, root, x0: fm.position.x, ph: (b.x * 1.7) % 9 }); } // 夜の水たまりのかえる（2026-12-10 自動改善）：水たまりの左のふちに、かえるが1匹。のどをふくらませて鳴き、ときどきその場で小さくはねる（コードの絵のつなぎ）
       }
       if (name === 'flower-stall' && DAY && !interior) for (let k = 0; k < 2; k++) { // 花屋のみつばち（2026-12-10 自動改善）：昼、花屋の花のまわりを、みつばちが2匹ぶんぶん飛びまわり、ときどき花にとまる
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); /* 0.3 ではふつうのカメラで見えなかった */ sp.renderOrder = 1; hinge.add(sp);
@@ -4206,6 +4207,14 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
+  /** @type {{m:any, root:any, x0:number, ph:number}[]} */ let frogs = [];
+  const frogTex = [0, 1].map((puff) => texOf(canvas(64, 52, (g) => { g.translate(32, 30); // かえる（右向き・すわった横の形。puff：のどの袋がふくらむ）
+    g.fillStyle = '#4e8a3a'; g.beginPath(); g.ellipse(-4, 4, 17, 12, -0.25, 0, Math.PI * 2); g.fill(); // 体
+    g.beginPath(); g.ellipse(-14, 12, 10, 5, 0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(6, 10); g.lineTo(10, 18); g.lineTo(15, 18); g.lineTo(9, 9); g.fill(); // 後ろ足・前足
+    g.beginPath(); g.ellipse(10, -5, 11, 8, 0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#6aa84a'; g.beginPath(); g.arc(9, -12, 5, 0, Math.PI * 2); g.fill(); // 頭・目のでっぱり
+    g.fillStyle = '#e8d070'; g.beginPath(); g.arc(10, -13, 3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.ellipse(10.5, -13, 1.2, 2.2, 0, 0, Math.PI * 2); g.fill(); // 目
+    g.fillStyle = 'rgba(30,50,20,.5)'; for (const [x, y] of [[-10, -2], [-3, 6], [-14, 6]]) { g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill(); } // せなかのもよう
+    if (puff) { g.fillStyle = '#e8e0b0'; g.beginPath(); g.arc(15, 4, 6.5, 0, Math.PI * 2); g.fill(); } })));
   /** @type {{m:any, root:any, y:number, w:number, ph:number, chick?:number}[]} */ let hens = [];
   const chickTex = [1, -1].map((dir) => texOf(canvas(48, 44, (g) => { g.translate(24, 24); g.scale(dir, 1); // ひよこ（横向き。黄色い丸い体と頭、だいだいのくちばし）
     g.strokeStyle = '#d0902a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, 9); g.lineTo(-3, 17); g.moveTo(3, 9); g.lineTo(4, 17); g.stroke();
@@ -4403,6 +4412,11 @@ export function createThreeStage(canvasEl, assets) {
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
+    if (frogs.length && frogs[0].root !== root) frogs = frogs.filter((q) => q.root === root);
+    for (const q of frogs) { // 9 秒ごと：のどを3回ふくらませて鳴く（0〜2.4 秒） → 休む → 7 秒で小さくはねて少し横へ → もどる
+      const u = (now + q.ph) % 9, puff = u < 2.4 && (u % 0.8) < 0.45, hop = u > 7 && u < 7.5 ? Math.sin((u - 7) / 0.5 * Math.PI) : 0, tex = frogTex[puff ? 1 : 0];
+      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(q.x0 + (u > 7.5 ? 0.12 : u > 7 ? 0.12 * (u - 7) / 0.5 : 0), 0.27 + 0.2 * hop, 0.36); q.m.visible = show;
+    }
     if (hens.length && hens[0].root !== root) hens = hens.filter((q) => q.root === root);
     for (const q of hens) { // 24 秒で1往復：右へ 9 秒歩く（とちゅう 3 秒つつく） → 左へ 9 秒 → 6 秒その場でつつく。歩くときは体が小さく上下
       const u = (now + q.ph) % 24, seg = u < 4 ? [u / 9, 1, false] : u < 7 ? [4 / 9, 1, true] : u < 12 ? [(u - 3) / 9, 1, false] : u < 21 ? [1 - (u - 12) / 9, -1, false] : [0, 1, true];
