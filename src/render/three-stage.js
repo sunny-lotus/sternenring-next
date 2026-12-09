@@ -3050,7 +3050,7 @@ export function createThreeStage(canvasEl, assets) {
         pm.rotation.x = -Math.PI / 2; pm.position.set(b.w * 0.3, 0.025, 0.32); /* 0.42・0.55 では井戸からはなれて見えた */ pm.renderOrder = -1; hinge.add(pm);
         const rg = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: rippleTex, color: DAY ? 0xffffff : 0xb8c8e8, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); rg.rotation.x = -Math.PI / 2; rg.position.set(b.w * 0.3 - 0.1, 0.03, 0.3); rg.renderOrder = 0; /* 水たまり（-1）の後にぬる。同じ順だと水たまりにかくれた */ hinge.add(rg);
         let gl = null; if (!DAY) { gl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.75), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffb860, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); gl.rotation.x = -Math.PI / 2; gl.position.set(b.w * 0.3 + 0.18, 0.03, 0.3); gl.renderOrder = 0; hinge.add(gl); } // 夜：街灯や窓のあかりが水面にうつる、たてに長いだいだいの光（779-396）。ゆらゆら
-        puddles.push({ rg, gl, root, ph: (b.x * 1.3) % 5 });
+        puddles.push({ pm, rg, gl, root, ph: (b.x * 1.3) % 5 });
       }
       if (name === 'flower-stall' && DAY && !interior) for (let k = 0; k < 2; k++) { // 花屋のみつばち（2026-12-10 自動改善）：昼、花屋の花のまわりを、みつばちが2匹ぶんぶん飛びまわり、ときどき花にとまる
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); /* 0.3 ではふつうのカメラで見えなかった */ sp.renderOrder = 1; hinge.add(sp);
@@ -4129,7 +4129,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
-  /** @type {{rg:any, gl:any, root:any, ph:number}[]} */ let puddles = [];
+  /** @type {{pm:any, rg:any, gl:any, root:any, ph:number}[]} */ let puddles = [];
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
@@ -4758,6 +4758,7 @@ export function createThreeStage(canvasEl, assets) {
   let dust = null, dustRoot = null;
   // 足あと（2026-12-07 自動改善）：草原・森の土の上を歩くと、うしろに小さな足あとが左右交互について、数秒でうすれて消える（歩いた道すじが見える）
   const STEP_GAP = 0.3, STEP_LIFE = 4.5, STEP_MAX = 48, STEP_SIDE = 0.12, STEP_OP_DAY = 0.6, STEP_OP_NIGHT = 0.6, STEP_COLOR = 0x1e1208, STEP_W = 0.24, STEP_H = 0.42;
+  const WET_STEPS = 8, WET_LIFE = 7, WET_COLOR = 0x20242c, wetV = new THREE.Vector3(); // ぬれた足あと：水たまりのあと8歩、少し長くのこる。水でぬれた石の、つめたい暗い色
   /** @type {any} */ let steps = null, stepsRoot = null;
   const stepTex = texOf(canvas(32, 48, (g, w, h) => { // 足あと1つ：つま先のまるい大きめの楕円と、かかとの小さな楕円（上がつま先）
     g.fillStyle = '#fff';
@@ -4765,8 +4766,9 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.ellipse(w / 2, h * 0.78, w * 0.22, h * 0.15, 0, 0, Math.PI * 2); g.fill();
   }));
   function updateSteps(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, show = true) {
-    if (stepsRoot !== root) { stepsRoot = root; steps = null; if (root && map && !interior && /^meadow-|^erde-|forest/.test(map.id || '')) { const g = new THREE.Group(); root.add(g); steps = { g, list: /** @type {any[]} */ ([]), last: /** @type {Record<string,{t:number,x:number,y:number,n:number}>} */ ({}) }; } }
-    if (!steps) return;
+    if (stepsRoot !== root) { stepsRoot = root; steps = null; const wetAt = root && !interior ? puddles.filter((q) => q.root === root) : []; // 町：井戸の水たまり。ふんだあと数歩だけ、ぬれた足あとがのこる（779-397）
+      if (root && map && !interior && (/^meadow-|^erde-|forest/.test(map.id || '') || wetAt.length)) { const g = new THREE.Group(); root.add(g); steps = { g, wetAt, town: !/^meadow-|^erde-|forest/.test(map.id || ''), list: /** @type {any[]} */ ([]), last: /** @type {Record<string,{t:number,x:number,y:number,n:number,wet?:number}>} */ ({}) }; } }
+        if (!steps) return;
     steps.g.visible = show;
     for (const [id, p] of Object.entries(place)) {
       const L = steps.last[id];
@@ -4775,6 +4777,8 @@ export function createThreeStage(canvasEl, assets) {
       const dx = p.x - L.x, dy = p.y - L.y, len = Math.hypot(dx, dy);
       if (len < 0.15) continue; // 止まっている・その場で向きを変えただけ
       L.t = now; L.x = p.x; L.y = p.y; L.n++;
+      if (steps.wetAt.some((/** @type {any} */ q) => { const v = root.worldToLocal(q.pm.getWorldPosition(wetV)); return Math.hypot(p.x + 0.5 - v.x, p.y + 0.55 - v.z) < 0.75; })) L.wet = WET_STEPS; // 水たまりをふんだ（板が立ち上がったあとの位置で見る）
+      const wet = (L.wet ?? 0) > 0; if (wet) L.wet--; else if (steps.town) continue; // 町の石だたみには、ぬれた足あとだけ
       let st = steps.list.find((q) => q.t0 < 0);
       if (!st) {
         if (steps.list.length >= STEP_MAX) st = steps.list.reduce((a, b) => (a.t0 < b.t0 ? a : b)); // いちばん古いのを使い回す
@@ -4782,13 +4786,13 @@ export function createThreeStage(canvasEl, assets) {
       }
       const ux = dx / len, uy = dy / len, side = (L.n % 2 ? 1 : -1) * STEP_SIDE; // 進む向きに直角へ、左右交互にずらす
       const fx = p.x + 0.5 - ux * 0.15 - uy * side, fy = p.y + 0.55 - uy * 0.15 + ux * side;
-      st.t0 = now; st.m.position.set(fx, 0.02 + heightLerp(map, fx - 0.5, fy - 0.5) * HU, fy);
+      st.t0 = now; st.wet = wet; st.m.material.color.setHex(wet ? WET_COLOR : STEP_COLOR); st.m.scale.setScalar(wet ? 1.6 : 1); /* 町のカメラは低く、ふつうの大きさでは細い線にしか見えなかった */ st.m.position.set(fx, 0.02 + heightLerp(map, fx - 0.5, fy - 0.5) * HU, fy);
       st.m.rotation.set(-Math.PI / 2, Math.atan2(-ux, -uy), 0);
     }
     const op = DAY ? STEP_OP_DAY : STEP_OP_NIGHT;
     for (const st of steps.list) {
       if (st.t0 < 0) continue;
-      const k = (now - st.t0) / STEP_LIFE; if (k >= 1 || k < 0) { st.t0 = -1; st.m.material.opacity = 0; continue; }
+      const k = (now - st.t0) / (st.wet ? WET_LIFE : STEP_LIFE); if (k >= 1 || k < 0) { st.t0 = -1; st.m.material.opacity = 0; continue; }
       st.m.material.opacity = op * Math.min(1, k * 20) * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
     }
   }
