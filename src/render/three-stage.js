@@ -3046,10 +3046,11 @@ export function createThreeStage(canvasEl, assets) {
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0x5e5854 : 0xb4bac8, /* 昼の森の背景は白っぽく、白いけむりは溶けて見えなかった。昼は灰色 */ fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, up: hinge, p0: top.clone(), ph: i / SMOKE_N }); }
       }
       if (name === 'well' && !interior) { // 井戸のわきの水たまり（2026-12-10 自動改善）：くみ上げた水がこぼれた小さな水たまり。空（夜は暗い空）がうつり、ときどき、つるべのしずくが落ちて波の輪が広がる
-        const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), new THREE.MeshBasicMaterial({ map: puddleTex, color: DAY ? 0x9cb4cc : 0x4a5a78, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), new THREE.MeshBasicMaterial({ map: puddleTex, color: DAY ? 0x9cb4cc : 0x2a2c38 /* 夜：0x4a5a78 はあざやかな青に見えた。暗い水面に */, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
         pm.rotation.x = -Math.PI / 2; pm.position.set(b.w * 0.3, 0.025, 0.32); /* 0.42・0.55 では井戸からはなれて見えた */ pm.renderOrder = -1; hinge.add(pm);
         const rg = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshBasicMaterial({ map: rippleTex, color: DAY ? 0xffffff : 0xb8c8e8, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); rg.rotation.x = -Math.PI / 2; rg.position.set(b.w * 0.3 - 0.1, 0.03, 0.3); rg.renderOrder = 0; /* 水たまり（-1）の後にぬる。同じ順だと水たまりにかくれた */ hinge.add(rg);
-        puddles.push({ rg, root, ph: (b.x * 1.3) % 5 });
+        let gl = null; if (!DAY) { gl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.75), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffb860, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); gl.rotation.x = -Math.PI / 2; gl.position.set(b.w * 0.3 + 0.18, 0.03, 0.3); gl.renderOrder = 0; hinge.add(gl); } // 夜：街灯や窓のあかりが水面にうつる、たてに長いだいだいの光（779-396）。ゆらゆら
+        puddles.push({ rg, gl, root, ph: (b.x * 1.3) % 5 });
       }
       if (name === 'flower-stall' && DAY && !interior) for (let k = 0; k < 2; k++) { // 花屋のみつばち（2026-12-10 自動改善）：昼、花屋の花のまわりを、みつばちが2匹ぶんぶん飛びまわり、ときどき花にとまる
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); /* 0.3 ではふつうのカメラで見えなかった */ sp.renderOrder = 1; hinge.add(sp);
@@ -4128,7 +4129,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
-  /** @type {{rg:any, root:any, ph:number}[]} */ let puddles = [];
+  /** @type {{rg:any, gl:any, root:any, ph:number}[]} */ let puddles = [];
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
@@ -4293,7 +4294,7 @@ export function createThreeStage(canvasEl, assets) {
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
     }
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
-    for (const q of puddles) { const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
+    for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
     if (bees.length && bees[0].root !== root) bees = bees.filter((q) => q.root === root);
     for (const q of bees) { // 9 秒ごと：6 秒 ふらふら8の字に飛ぶ → 3 秒 花にとまる（羽だけ動く）
       const t = now + q.ph, u = t % 9, rest = u >= 6, tt = rest ? Math.floor(t / 9) * 9 + 6 - q.ph : now;
