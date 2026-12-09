@@ -1597,7 +1597,7 @@
       "equipmentSide": "刀は左の腰",
       "sha256": "114bbfcebae31afe32c287f4791f9e6339dd754d1f9aa1fcff9109032c1bf166",
       "poseB": {
-        "body": "assets/portraits/nacht/b_body.png",
+        "body": "assets/portraits/nacht/b_body_clean.png",
         "size": [
           768,
           1152
@@ -1624,7 +1624,7 @@
             "sha256": "eac02e056f44c78955c69f18bfb25baae1e0a17597584e89d9ebe6d2418798d6"
           }
         },
-        "sha256": "3e7eadb488b99be96482e019eff6fd1e576d8b30a0cdc97e8caf24d88c35da8c",
+        "sha256": "42e6f4f55c8e9adfb58f2fbdb5851fd047eb9512106c49378239f17179d8e37a",
         "sourceArt": "pixel/元絵/立ち絵_v01/nacht_poseB_*.png（美術・演出室 ART-DIALOGUE-20261125 制作記録 v02。白い背景を透明にした）",
         "note": "2つ目のポーズ（気持ちが大きく動いたとき）。会話で face が serious・surprise のとき、この体と顔を使う。normal は体のまま"
       }
@@ -1719,7 +1719,7 @@
       "equipmentSide": "右手に杖・右の義足（服で隠れる）",
       "sha256": "fe8cf29504ea85dc08c060a8ba9ed3dde38abc42b7c7f0819b5c96529bb74b3b",
       "poseB": {
-        "body": "assets/portraits/volt/b_body.png",
+        "body": "assets/portraits/volt/b_body_clean.png",
         "size": [
           768,
           1152
@@ -1746,7 +1746,7 @@
             "sha256": "50339b52076a3bc9343aed41e8f020029a5a01638c4cca57ecf8a5999668fc56"
           }
         },
-        "sha256": "6eb8f5755019d267e3f40b0ac3e8a144cb7a990be4dfe640c5b49f2abc6fd403",
+        "sha256": "41a318c2acd904f4fcdfae1d45cf320c5351a0861ce207f97b1df486738051da",
         "sourceArt": "pixel/元絵/立ち絵_v01/volt_poseB_*.png（美術・演出室 ART-DIALOGUE-20261125 制作記録 v02。白い背景を透明にした）",
         "note": "2つ目のポーズ（気持ちが大きく動いたとき）。会話で face が serious・surprise のとき、この体と顔を使う。normal は体のまま"
       }
