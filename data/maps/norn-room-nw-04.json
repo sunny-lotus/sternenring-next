@@ -18,12 +18,12 @@
   "collision": [
     "############",
     "#..#########",
-    "#..........#",
+    "#....##....#",
     "###........#",
     "#......##..#",
     "##.........#",
     "#.........##",
-    "#..........#",
+    "#..#....####",
     "######D#####"
   ],
   "ground": {
@@ -267,6 +267,36 @@
           ],
           392,
           476
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
+        ],
+        "shared_scale": [
+          [
+            0,
+            0,
+            458,
+            511
+          ],
+          459,
+          512
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
         ]
       },
       "shared_herbs": "district/shared_herbs.webp",
@@ -280,7 +310,10 @@
       "shared_cupboard": "district/shared_cupboard.webp",
       "shared_crates": "district/shared_crates.webp",
       "shared_barrels": "district/shared_barrels.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "materials_box": "district/materials_box.webp",
+      "shared_scale": "district/shared_scale.webp",
+      "shared_sacks": "district/shared_sacks.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -380,6 +413,38 @@
             "w": 1,
             "h": 1,
             "standH": 0.9
+          },
+          {
+            "asset": "placeholder:furn-shared_herbs",
+            "x": 5,
+            "y": 2,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 3,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_scale",
+            "x": 8,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 1.32
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 9,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
           }
         ]
       },
