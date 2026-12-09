@@ -2992,6 +2992,10 @@ export function createThreeStage(canvasEl, assets) {
           }
         }
       }
+      if (townC?.file && TOWN_IMG?.[townC.file] && !interior && DAY && it.y <= VANE_ROW && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 2 === 1 && !roofBirds.some((q) => q.root === root)) { // 昼の屋根の鳩（2026-12-10 自動改善）：夜に猫がすわる屋根に、昼は鳩が2羽。屋根のてっぺんの左右にとまり、ときどき向きを変えたり、羽をつくろったりする
+        const pk = roofPeak(townC.file), tops = ROOF_TOPS[townC.file]; if (pk && tops) for (const [k, du] of [[0, -0.07], [1, 0.08]]) { const u = pk[0] + du, v = tops[Math.max(0, Math.min(95, Math.round(u * 96)))], bh = 0.42, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+          bm.position.set((u - 0.5) * b.w, (1 - v) * b.h + bh * 0.42, 0.015 + k * 0.002); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (it.x * 1.7 + k * 5.3) % 17, dir: k ? -1 : 1 }); }
+      }
       if (townC?.file && TOWN_IMG?.[townC.file] && !interior && !DAY && it.y <= VANE_ROW && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 2 === 1 && !roofCats.some((q) => q.root === root)) { // 夜の屋根の猫（2026-12-09 自動改善）：風見鶏のない奥の家の1軒（地図に1匹）、屋根のいちばん高い所に、黒猫が空を背にすわる。ときどき顔を洗う（月夜の影絵）
         const pk = roofPeak(townC.file); if (pk) { const ch = 0.9, /* 0.62 では遠くの屋根で小さすぎた（779-386） */ cm = new THREE.Mesh(new THREE.PlaneGeometry(ch, ch), new THREE.MeshBasicMaterial({ map: catTex, color: 0x5c5a74 /* 月明かりで、夜空より少しだけ明るい青灰 */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); cm.position.set((pk[0] - 0.5) * b.w, (1 - pk[1]) * b.h + ch * ROOF_CAT_FOOT, 0.015); hinge.add(cm);
           const ey = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.5, ch * 0.24), new THREE.MeshBasicMaterial({ map: catEyeTex, color: 0xf4f070, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); ey.position.set(cm.position.x, cm.position.y + ch * (0.625 - 0.5), 0.02); hinge.add(ey); // 目が小さく光る（町の猫と同じ）。影絵だけでは夜空にとけて見えなかった
@@ -3362,13 +3366,16 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.moveTo(X(1), 42); g.lineTo(X(8), 37); g.lineTo(X(8), 47); g.closePath(); g.fill(); g.beginPath(); g.moveTo(X(55), 42); g.lineTo(X(63), 36); g.lineTo(X(63), 48); g.lineTo(X(59), 42); g.lineTo(X(63), 48); g.closePath(); g.fill(); // 矢じりと矢羽
   };
   const vaneTex = [texOf(canvas(64, 48, vaneDraw(0))), texOf(canvas(64, 48, vaneDraw(1))), texOf(canvas(64, 48, (g) => { g.fillStyle = '#2a2420'; g.fillRect(30.5, 0, 3, 48); g.beginPath(); g.arc(32, 2, 3, 0, 7); g.fill(); for (const y of [14, 30]) g.fillRect(18, y, 28, 2); }))]; // [左向き, 右向き, 柱と方角の十字]
+  /** @type {Record<string, Float32Array>} */ const ROOF_TOPS = {}; // 家の絵の列ごとの、屋根のいちばん上（上からの割合。横 96 列）
   /** @type {Record<string, number[]|null>} */ const ROOF_PEAK = {}; const VANE_ROW = 2; // 風見鶏をのせる家：地図の上から何マス目までの家か
   /** 家の絵で、いちばん高い屋根の所（煙突の左右 0.07 はよける）。[横, 上から] の割合 @param {string} file */
   function roofPeak(file) {
     if (file in ROOF_PEAK) return ROOF_PEAK[file];
     const im = TOWN_IMG?.[file]; let best = null;
-    if (im && im.naturalWidth) { const W = 96, H = Math.round(96 * im.naturalHeight / im.naturalWidth), c = canvas(W, H, (g) => g.drawImage(im, 0, 0, W, H)), d = c.getContext('2d').getImageData(0, 0, W, H).data, ch = TOWN_CHIMNEY[file]?.[0] ?? -1;
-      for (let x = Math.round(W * 0.15); x < W * 0.85; x++) { if (Math.abs(x / W - ch) < 0.07) continue; let y = 0; while (y < H && d[(y * W + x) * 4 + 3] < 140) y++; if (y < H && (!best || y < best[1] * H - 0.5)) best = [x / W, y / H]; } }
+    if (im && im.naturalWidth) { const W = 96, H = Math.round(96 * im.naturalHeight / im.naturalWidth), c = canvas(W, H, (g) => g.drawImage(im, 0, 0, W, H)), d = c.getContext('2d').getImageData(0, 0, W, H).data, ch = TOWN_CHIMNEY[file]?.[0] ?? -1, tops = new Float32Array(W);
+      for (let x = 0; x < W; x++) { let y = 0; while (y < H && d[(y * W + x) * 4 + 3] < 140) y++; tops[x] = y / H; }
+      for (let x = Math.round(W * 0.15); x < W * 0.85; x++) { if (Math.abs(x / W - ch) < 0.07) continue; if (tops[x] < 1 && (!best || tops[x] < best[1] - 0.5 / H)) best = [x / W, tops[x]]; }
+      ROOF_TOPS[file] = tops; }
     return (ROOF_PEAK[file] = best);
   }
   const mouseDraw = (/** @type {number} */ r) => (/** @type {any} */ g) => { // 夜の家のねずみ（2026-12-09 自動改善・コードの絵のつなぎ）：灰茶の丸い体、大きな耳、黒い目、細いしっぽ。r=0 左向き・r=1 右向き（反転は使わず、x を 64-x で描く）
@@ -4091,7 +4098,8 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = [];
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
-  /** @type {{m:any, ey:any, root:any, ph:number}[]} */ let roofCats = []; const ROOF_CAT_FOOT = 0.42; // 猫の絵の中心から足もとまで（絵の高さの割合）
+  /** @type {{m:any, ey:any, root:any, ph:number}[]} */ let roofCats = [];
+  /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const ROOF_CAT_FOOT = 0.42; // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -4262,6 +4270,11 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1) * airIn; /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
     if (vanes.length && vanes[0].root !== root) vanes = vanes.filter((q) => q.root === root);
+    if (roofBirds.length && roofBirds[0].root !== root) roofBirds = roofBirds.filter((q) => q.root === root);
+    for (const q of roofBirds) { // 17 秒ごとに：0〜1.2 秒 羽をつくろう（首を下げる）、8 秒目に向きを変える。ふだんは止まっている
+      const n = Math.floor((now + q.ph) / 17), u = (now + q.ph) % 17, d = n % 2 ? -q.dir : q.dir, t = facing(u < 1.2 && Math.floor(u * 3) % 2 === 0 ? pigeonPeckTex : pigeonTex, u >= 8 ? -d : d);
+      if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show;
+    }
     if (roofCats.length && roofCats[0].root !== root) roofCats = roofCats.filter((q) => q.root === root);
     for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; q.ey.visible = show && u >= 2.4 && (now * 0.23 + q.ph) % 1 > 0.03; } // 14 秒に1回、2.4 秒だけ前足で顔を洗う
     for (const q of vanes) { // 風見鶏：ふだんはゆっくり向きを変え（横向き＝絵いっぱい、こちら向き＝細く）、ときどき向こう側を向く。風のひと吹きが来ると、くるっと風上（西＝左）を向く
