@@ -2604,7 +2604,7 @@ export function createThreeStage(canvasEl, assets) {
       const mouth = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.55, hh * 0.46), new THREE.MeshBasicMaterial({ map: texOf(fireboxCanvas()), transparent: true, alphaTest: 0.3 })); mouth.position.set(0, hh * 0.23, 0.01); g.add(mouth); // 炉の中（2026-11-23 作者「暖炉黒い部分はどうしようか違和感がある」：まっ黒の四角をやめ、上がアーチの、すすけたレンガの奥が火で照らされる絵に）
       const fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95 })); fire.scale.set(1.4, 1.1, 1); fire.position.set(0, 0.35, 0.15); g.add(fire);
       { const lb = cutPlane('logBasket', 0.85); if (lb) { lb.position.set(-w / 2 - 0.45, 0.425, -0.3); g.add(lb); } } // v03 薪籠（暖炉の左脇）
-      if (map.stage?.look === 'home') { const pt = cutPlane('pot', 1.1); if (pt) { pt.position.set(0, 0.85, 0.06); g.add(pt); } } // 民家の暖炉には、鎖で吊った鍋（内装_民家_v01 hearth_pot）
+      if (map.stage?.look === 'home') { const pt = cutPlane('pot', 1.1); if (pt) { pt.position.set(0, 0.85, 0.06); g.add(pt); const top = new THREE.Vector3(0.12, 0.62, 0.12); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0x8c8680, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4 + w * 0.21 }); } /* 鍋のふたのすきま（絵の右、上から73%）から湯気（2026-12-09 自動改善：店の吊り鍋は湯気が出るのに、民家の暖炉の鍋は出ていなかった） */ } } // 民家の暖炉には、鎖で吊った鍋（内装_民家_v01 hearth_pot）
       // 揺れる炎（6コマを順に）と、舞い上がる火の粉
       // 炎（2026-11-23 美術・演出室 v02 hearth_flame：水彩の8コマ。1コマ 256×320、根もと (128,312)）と薪と熾火（hearth_logs、足もと (256,184)）。無ければコードの6コマ
       const flameArt = ART2?.flame, logsArt = ART2?.logs, nF = flameArt ? 8 : FIRE_FRAMES;
