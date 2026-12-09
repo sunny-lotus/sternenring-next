@@ -2992,6 +2992,11 @@ export function createThreeStage(canvasEl, assets) {
           }
         }
       }
+      if (townC?.file && TOWN_IMG?.[townC.file] && !interior && !DAY && it.y <= VANE_ROW && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 2 === 1 && !roofCats.some((q) => q.root === root)) { // 夜の屋根の猫（2026-12-09 自動改善）：風見鶏のない奥の家の1軒（地図に1匹）、屋根のいちばん高い所に、黒猫が空を背にすわる。ときどき顔を洗う（月夜の影絵）
+        const pk = roofPeak(townC.file); if (pk) { const ch = 0.62, cm = new THREE.Mesh(new THREE.PlaneGeometry(ch, ch), new THREE.MeshBasicMaterial({ map: catTex, color: 0x4a4858, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); cm.position.set((pk[0] - 0.5) * b.w, (1 - pk[1]) * b.h + ch * ROOF_CAT_FOOT, 0.015); hinge.add(cm);
+          const ey = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.45, ch * 0.2), new THREE.MeshBasicMaterial({ map: catEyeTex, color: 0xd8e050, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); ey.position.set(cm.position.x, cm.position.y + ch * (0.625 - 0.5), 0.02); hinge.add(ey); // 目が小さく光る（町の猫と同じ）。影絵だけでは夜空にとけて見えなかった
+          roofCats.push({ m: cm, ey, root, ph: (it.x * 2.1) % 14 }); }
+      }
       if (townC?.file && TOWN_IMG?.[townC.file] && !interior && it.y <= VANE_ROW && Math.abs(Math.round(it.x * 5 + it.y * 11)) % 2 === 0) { // 屋根の風見鶏（2026-12-09 自動改善）：いちばん奥の列（地図の上のはし）の家の2軒に1軒（779-384：手前の列の家では、屋根が画面の上に切れたり、さらに手前の家がすけて重なったりして見えなかった）、屋根のいちばん高い所（煙突はよける）に鉄の風見鶏。ゆっくり向きを変え、風のひと吹きでくるっと西を向く
         const pk = roofPeak(townC.file); if (pk) { const vh = 0.85, vw = vh * 4 / 3, g2 = new THREE.Group(); g2.position.set((pk[0] - 0.5) * b.w, (1 - pk[1]) * b.h - 0.02, 0.01); hinge.add(g2);
           const mat = (/** @type {any} */ t) => new THREE.MeshBasicMaterial({ map: t, color: DAY ? 0xffffff : 0x9aa0b4, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false });
@@ -4086,6 +4091,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = [];
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
+  /** @type {{m:any, ey:any, root:any, ph:number}[]} */ let roofCats = []; const ROOF_CAT_FOOT = 0.42; // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -4256,6 +4262,8 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1) * airIn; /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
     if (vanes.length && vanes[0].root !== root) vanes = vanes.filter((q) => q.root === root);
+    if (roofCats.length && roofCats[0].root !== root) roofCats = roofCats.filter((q) => q.root === root);
+    for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; q.ey.visible = show && u >= 2.4 && (now * 0.23 + q.ph) % 1 > 0.03; } // 14 秒に1回、2.4 秒だけ前足で顔を洗う
     for (const q of vanes) { // 風見鶏：ふだんはゆっくり向きを変え（横向き＝絵いっぱい、こちら向き＝細く）、ときどき向こう側を向く。風のひと吹きが来ると、くるっと風上（西＝左）を向く
       if (q.wx === undefined) q.wx = q.cock.getWorldPosition(new THREE.Vector3()).x;
       const th = (1.4 * Math.sin(now * 0.11 + q.ph) + 0.5 * Math.sin(now * 0.37 + q.ph * 1.7)) * (1 - Math.min(1, gustAt(q.wx) * 1.6)), c = Math.cos(th), tex = vaneTex[c >= 0 ? 0 : 1];
