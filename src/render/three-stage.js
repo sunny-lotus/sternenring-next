@@ -1398,6 +1398,7 @@ const FURN_GLASS = {
   'furn-shared_household_shelf': [[0.665, 0.665], [0.58, 0.705], [0.77, 0.71]], // 家の棚（2026-12-09 自動改善）：下の段の金物のなべの、ふたのつまみとふち
   cupboard: [[0.3, 0.12], [0.6, 0.135], [0.76, 0.175], [0.62, 0.355], [0.4, 0.445], [0.465, 0.665], [0.535, 0.665]], // 家の食器棚（2026-12-09 自動改善・25軒）：皿のふち・水差しの肩・扉の取っ手の金物
   chest: [[0.5, 0.26], [0.5, 0.4], [0.08, 0.08], [0.92, 0.08], [0.08, 0.45], [0.92, 0.45]], // 家の衣装箱（2026-12-09 自動改善・8軒）：真ん中の留め金と、両はしの鉄の帯のびょう
+  'furn-shared_barrels': [[0.5, 0.26], [0.3, 0.265], [0.62, 0.45], [0.22, 0.74], [0.74, 0.74], [0.4, 0.93]], barrels: [[0.5, 0.26], [0.3, 0.265], [0.62, 0.45], [0.22, 0.74], [0.74, 0.74], [0.4, 0.93]], // 3つ積みの樽（2026-12-09 自動改善・87か所）：鉄の輪（たが）の上
   'furn-shared_scale': [[0.5, 0.05], [0.5, 0.15], [0.24, 0.66], [0.68, 0.66]], // 天秤の真鍮（2026-12-09 自動改善）：柱の先・柱の玉・おもりの肩。そばを通るとかたむく腕と皿には置かない（光が離れるので）
 };
 // 人がそばを通るとゆれる服（k＝ゆれる所の重み、lamp＝腕木から下がるランタンの重み。fx・fy は絵の左上からの割合）
@@ -2475,7 +2476,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (name === 'barrels') { // 樽：たが（鉄の輪）の付いた木の樽を並べ、2つ以上なら上にもう1つ
       const bp = cutPlane('barrels', w >= 2 ? 2.1 : 1.4); paleGoods(bp); // v02 barrels（下に2つ・上に1つ）の切り抜き
-      if (bp) { bp.position.set(0, bp.geometry.parameters.height / 2, -d / 2); bp.receiveShadow = true; g.add(bp); return g; }
+      if (bp) { bp.position.set(0, bp.geometry.parameters.height / 2, -d / 2); bp.receiveShadow = true; g.add(bp); artFx(bp, 'barrels', bp.geometry.parameters.height); return g; }
       const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.5, metalness: 0.6 }), bw = M(tile(woodCanvas(), 1, 1));
       const n = Math.max(1, Math.round(w)), r = Math.min(0.45, w / n / 2 - 0.02), bh = 1.05;
       const barrel = (x, y, z) => {
