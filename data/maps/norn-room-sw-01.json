@@ -24,7 +24,7 @@
     "#.######....##.#",
     "#..............#",
     "#..###.....#####",
-    "#..............#",
+    "#..###......####",
     "#..............#",
     "########D#######"
   ],
@@ -450,6 +450,46 @@
           ],
           70,
           82
+        ],
+        "rocking_chair": [
+          [
+            0,
+            0,
+            323,
+            511
+          ],
+          324,
+          512
+        ],
+        "tea_table": [
+          [
+            0,
+            0,
+            511,
+            303
+          ],
+          512,
+          304
+        ],
+        "shared_sacks": [
+          [
+            0,
+            0,
+            511,
+            322
+          ],
+          512,
+          323
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "counter_plain": "district/counter_plain.webp",
@@ -473,7 +513,11 @@
       "shared_herbs": "district/shared_herbs.webp",
       "guest_book": "silver-deer/guest_book.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "rocking_chair": "district/rocking_chair.webp",
+      "tea_table": "district/tea_table.webp",
+      "shared_sacks": "district/shared_sacks.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -607,6 +651,38 @@
             "liftY": 1.1,
             "nudgeZ": 0.07,
             "nudgeX": -0.35
+          },
+          {
+            "asset": "placeholder:furn-rocking_chair",
+            "x": 3,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-tea_table",
+            "x": 4,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 12,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 14,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },
