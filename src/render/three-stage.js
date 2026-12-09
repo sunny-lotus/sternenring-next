@@ -3057,6 +3057,11 @@ export function createThreeStage(canvasEl, assets) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
+      if (name === 'crates' && townC && !interior) { // 木箱のくも（2026-12-10 自動改善）：町の外の木箱の上のふちから、くもが糸でするする下りてぶらさがり、また上る（部屋の棚のくもと同じ動き）
+        const aH = townC.artH ?? b.h, sm = (o) => { const x = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false, transparent: true, fog: false, ...o })); x.renderOrder = 1; hinge.add(x); return x; };
+        const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
+        const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
+      }
       if (name === 'barrels' && townC && !DAY && !interior && b.w >= 2) { // たるのかげの猫の目（2026-12-10 自動改善）：夜、町のたるのすき間の暗がりに、ときどき光る目が2つ。まばたきして、横を見て、消える（人が近いと出ない）
         const g = new THREE.Group(); g.position.set(b.w * 0.16, (townC.artH ?? b.h) * 0.22, 0.3); /* まん中と右のたるのすき間の下（0.02 ではたるの前に見えた） */ hinge.add(g); g.visible = false;
         for (const dx of [-0.055, 0.055]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.scale.set(0.13, 0.085, 1); sp.position.x = dx; g.add(sp); }
