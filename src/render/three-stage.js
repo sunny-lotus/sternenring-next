@@ -3180,7 +3180,29 @@ export function createThreeStage(canvasEl, assets) {
     // ぼかすとき（いったん絵に描く）の描き方も先に準備：はじめてぼかすコマで、全部の描き方を組み直して引っかかっていた（2026-11-23 作者「今もいったん止まって見えてしまう」）
     renderer.setRenderTarget(blurRT[0]); await renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
     renderer.compile(blurScene, fadeCam); renderer.compile(blurOutScene, fadeCam); renderer.compile(veilScene, fadeCam); renderer.compile(holdScene, fadeCam);
+    await gpuDone(); keepPrograms();
     return { textures: seen.size, ms: Math.round(performance.now() - t0) };
+  }
+  /** 送った絵や描き方を画面の側（GPU）がさばき終わるまで、止めずに待つ（長くて1.5秒）。待たずに最初のコマを描くと、その中で 0.2〜0.3秒止まる（2026-12-09 重さの点検） */
+  async function gpuDone() {
+    const gl = /** @type {WebGL2RenderingContext} */ (renderer.getContext()), f = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!f) return;
+    gl.flush(); const t = performance.now();
+    while (performance.now() - t < 1500 && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) await new Promise((res) => setTimeout(res, 8));
+    gl.deleteSync(f);
+  }
+  /**
+   * 描き方（シェーダー）を、地図を移っても取っておく（2026-12-09 重さの点検）：前の地図を片づけると描き方も捨てられ、移るたびに約30個を組み立て直していた。
+   * 使う数に1つ足しておくと、three.js は捨てない。PROGRAMS_MAX をこえたら、いま使っていない古いものから捨てる。ShaderMaterial は作るたびに別の名前になり、取っておいても使えないので入れない
+   */
+  const heldPrograms = new Map(), PROGRAMS_MAX = TOUCH ? 100 : 260; let heldTurn = 0;
+  function keepPrograms() {
+    const all = /** @type {any[]} */ (renderer.info.programs || []); heldTurn++;
+    for (const p of all) { if (!heldPrograms.has(p)) { if (p.type === 'ShaderMaterial' || p.type === 'RawShaderMaterial') continue; p.usedTimes++; heldPrograms.set(p, heldTurn); } else if (p.usedTimes > 1) heldPrograms.set(p, heldTurn); }
+    for (const [p] of [...heldPrograms].sort((a, b) => a[1] - b[1])) {
+      if (heldPrograms.size <= PROGRAMS_MAX) break;
+      if (p.usedTimes > 1) continue;
+      heldPrograms.delete(p); p.usedTimes = 0; const i = all.indexOf(p); if (i >= 0) { all[i] = all[all.length - 1]; all.pop(); } p.destroy();
+    }
   }
   let lastWarm = { textures: 0, ms: 0 }, loading = false, /** @type {any} */ lastLoad = null;
   /**
