@@ -2429,6 +2429,7 @@ export function createThreeStage(canvasEl, assets) {
       if (cp) {
         if (name === 'home-herbs') { hangSway(cp); cp.position.set(0, 2.55, -d + 0.08); } // 奥の壁に、目の高さより上に吊るす
         else { cp.position.set(0, HK[1] / 2, -d / 2); artFx(cp, HK[0], HK[1]); railSway(cp, HK[0]); }
+        if (name === 'home-chest' && !DAY) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mouseTex, color: 0xb0a49a, depthWrite: false, transparent: true, alphaTest: 0.2 })); sp.center.set(0.5, 0); sp.visible = false; g.add(sp); mice.push({ sp, root, xr: cp.geometry.parameters.width / 2 + 0.05, z0: -d / 2, ph: (it.x * 3.7 + it.y * 1.3) % 14 }); } // 夜、箱のかげから出てくるねずみ（2026-12-09 自動改善）
         cp.receiveShadow = true; g.add(cp); return g;
       }
     }
@@ -3340,6 +3341,12 @@ export function createThreeStage(canvasEl, assets) {
       for (const t of [0.3, 0.55, 0.8]) { const ex = (p[2] * (1 - t) + p[6] * t) * 0.42 + p[4] * 0.4, ey = (p[3] * (1 - t) + p[7] * t) * 0.42 + p[5] * 0.4; g.beginPath(); g.moveTo(sx, p[10] + 1); g.quadraticCurveTo(sx * ex * 0.5, (p[10] + ey) * 0.45, sx * ex, ey); g.stroke(); } // 羽すじ
     }
   };
+  const mouseTex = texOf(canvas(64, 36, (g) => { // 夜の家のねずみ（2026-12-09 自動改善・コードの絵のつなぎ）：左向き。灰茶の丸い体、大きな耳、黒い目、細いしっぽ
+    g.strokeStyle = '#6a5a4e'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(44, 26); g.quadraticCurveTo(56, 30, 62, 20); g.stroke();
+    g.fillStyle = '#7d6d60'; g.beginPath(); g.ellipse(30, 24, 16, 10, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(14, 24, 9, 7, -0.2, 0, 7); g.fill();
+    g.fillStyle = '#9a887a'; g.beginPath(); g.arc(19, 15, 6, 0, 7); g.fill(); g.fillStyle = '#c9a8a0'; g.beginPath(); g.arc(19, 15, 3.5, 0, 7); g.fill();
+    g.fillStyle = '#1a1412'; g.beginPath(); g.arc(10, 22, 1.8, 0, 7); g.fill(); g.fillStyle = '#d8a0a0'; g.beginPath(); g.arc(5, 25, 1.6, 0, 7); g.fill();
+  }));
   const mothTex = texOf(canvas(64, 64, (g) => { g.translate(32, 30); // 蛾：三角にひろがる前羽、茶色い帯、ふさふさの胴
     wingPair(g, [[6, 4, 18, 18, 15, 19, 4, 22, 2, 10, 2], [10, -14, 24, -12, 28, 4, 24, 10, 8, 8, -4]], ['rgba(255,255,255,.96)', 'rgba(225,216,204,.96)', 'rgba(130,108,88,.9)']);
     g.strokeStyle = 'rgba(110,86,66,.5)'; g.lineWidth = 1.6; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 15, -8); g.quadraticCurveTo(sx * 19, 0, sx * 16, 7); g.stroke(); }
@@ -4225,11 +4232,18 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   /** @type {{sp:any, root:any, at:number[][], ph:number}[]} */ let glasses = [];
+  /** @type {{sp:any, root:any, xr:number, z0:number, ph:number}[]} */ let mice = [];
   function updateGlints(/** @type {number} */ now, show = true) {
     if (glasses.length && glasses[0].root !== root) glasses = glasses.filter((q) => q.root === root);
     for (const q of glasses) { // 2.6 秒に1回、0.9 秒だけ光る。光るビンは毎回変わる
       const t = now / 2.6 + q.ph, c = Math.floor(t), u = (t - c) / 0.35, r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, f = u < 1 ? Math.sin(u * Math.PI) : 0;
       const [x, y, z] = q.at[Math.floor((r - Math.floor(r)) * q.at.length)]; q.sp.position.set(x, y, z); q.sp.scale.setScalar(0.12 + 0.26 * f); q.sp.visible = show && f > 0; q.sp.material.opacity = (q.sp.parent?.userData.fadeA ?? 1) ** 2 * (0.9 * f);
+    }
+    if (mice.length && mice[0].root !== root) mice = mice.filter((q) => q.root === root);
+    for (const q of mice) { // 14 秒に1回：箱の右はしのかげから出て（0.6秒）、箱の前を真ん中まで走り（1.4秒）、止まって鼻をひくひく（1秒）、走ってもどり（1.2秒）、かげに入る（0.6秒）
+      const u = (now + q.ph) % 14, S = 0.26, back = q.z0 - 0.2, front = q.z0 + 0.22; let x = q.xr, z = back, dir = -1, on = true;
+      if (u < 0.6) z = back + (front - back) * (u / 0.6); else if (u < 2) { z = front; x = q.xr * (1 - (u - 0.6) / 1.4); } else if (u < 3) { z = front; x = 0; } else if (u < 4.2) { z = front; x = q.xr * ((u - 3) / 1.2); dir = 1; } else if (u < 4.8) { z = front + (back - front) * ((u - 4.2) / 0.6); dir = 1; } else on = false;
+      const run = (u >= 0.6 && u < 2) || (u >= 3 && u < 4.2); q.sp.visible = show && on; q.sp.position.set(x, run ? Math.abs(Math.sin(u * 30)) * 0.015 : 0, z); q.sp.scale.set(S * 64 / 36 * (dir < 0 ? 1 : -1) * (u >= 2 && u < 3 ? 1 + Math.sin(u * 40) * 0.03 : 1), S, 1);
     }
     if (glints.length && glints[0].root !== root) glints = glints.filter((q) => q.root === root);
     for (const q of glints) { // ひとつずつ、ちがう時に「きらっ」（光るたびに少し横へずれる）
