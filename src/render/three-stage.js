@@ -3060,7 +3060,7 @@ export function createThreeStage(canvasEl, assets) {
         cm.position.set(b.w * 0.28, (townC.artH ?? b.h) * BENCH_SEAT + ch * ROOF_CAT_FOOT, 0.05); hinge.add(cm);
         const tl = new THREE.Group(), tm = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.39, ch * 0.58), new THREE.MeshBasicMaterial({ map: catTailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); tm.position.y = ch * 0.29; tl.add(tm); // しっぽ（779-401）：体のうしろ、右下の根もとを軸にゆっくり左右にふる（町を歩くねこと同じ絵）
         tl.position.set(cm.position.x + ch * 0.22, cm.position.y - ch * 0.5 + 0.03, 0.045); hinge.add(tl);
-        roofCats.push({ m: cm, ey: null, tl, root, ph: (b.x * 1.9) % 14 });
+        roofCats.push({ m: cm, ey: null, tl, root, ph: (b.x * 1.9) % 14, bench: { x0: cm.position.x, y0: cm.position.y, tx: tl.position.x, ty: tl.position.y, away: false, t: -99, far: 0 } });
       }
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
@@ -4171,7 +4171,7 @@ export function createThreeStage(canvasEl, assets) {
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
-  /** @type {{m:any, ey:any, tl?:any, root:any, ph:number}[]} */ let roofCats = [];
+  /** @type {{m:any, ey:any, tl?:any, root:any, ph:number, bench?:any}[]} */ let roofCats = []; const benchV = new THREE.Vector3(), BENCH_SCARE = 1.4, BENCH_BACK = 3, BENCH_WAIT = 6, BENCH_JUMP = 0.6; // ベンチのねこ（779-402）：人が近づくと飛びおりて消え、はなれて6秒たつともどる
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
@@ -4371,7 +4371,11 @@ export function createThreeStage(canvasEl, assets) {
       if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show;
     }
     if (roofCats.length && roofCats[0].root !== root) roofCats = roofCats.filter((q) => q.root === root);
-    for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; if (q.tl) { q.tl.visible = show; q.tl.rotation.z = -0.5 + 0.3 * Math.sin(now * 1.3 + q.ph) + (u < 2.4 ? 0 : 0.12 * Math.sin(now * 5.1 + q.ph) * Math.max(0, Math.sin(now * 0.4 + q.ph))); } if (q.ey) q.ey.visible = show && u >= 2.4 && (now * 0.23 + q.ph) % 1 > 0.03; } // 14 秒に1回、2.4 秒だけ前足で顔を洗う
+    for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; if (q.bench && root) { const B = q.bench; root.worldToLocal(q.m.getWorldPosition(benchV)); const d = Math.hypot(benchV.x - critLook.x, benchV.z - critLook.z); // 人との近さ（カメラが追う所＝主人公のあたり）
+        if (!B.away && d < BENCH_SCARE) { B.away = true; B.t = now; } else if (B.away) { if (d > BENCH_BACK) { B.far ||= now; if (now - B.far > BENCH_WAIT && now - B.t > BENCH_JUMP) { B.away = false; B.t = now; B.far = 0; } } else B.far = 0; }
+        const k0 = Math.min(1, (now - B.t) / BENCH_JUMP), k = B.away ? k0 : 1 - k0, dx = 0.55 * k, dy = 0.3 * Math.sin(Math.PI * k) - 0.45 * k * k; // 右へぴょんと飛びおりる（もどるときは逆にのぼる）
+        q.m.position.set(B.x0 + dx, B.y0 + dy, q.m.position.z); q.tl.position.set(B.tx + dx, B.ty + dy, q.tl.position.z); q.m.material.opacity = q.tl.children[0].material.opacity = 1 - k; }
+      if (q.tl) { q.tl.visible = show; q.tl.rotation.z = -0.5 + 0.3 * Math.sin(now * 1.3 + q.ph) + (u < 2.4 ? 0 : 0.12 * Math.sin(now * 5.1 + q.ph) * Math.max(0, Math.sin(now * 0.4 + q.ph))); } if (q.ey) q.ey.visible = show && u >= 2.4 && (now * 0.23 + q.ph) % 1 > 0.03; } // 14 秒に1回、2.4 秒だけ前足で顔を洗う
     for (const q of vanes) { // 風見鶏：ふだんはゆっくり向きを変え（横向き＝絵いっぱい、こちら向き＝細く）、ときどき向こう側を向く。風のひと吹きが来ると、くるっと風上（西＝左）を向く
       if (q.wx === undefined) q.wx = q.cock.getWorldPosition(new THREE.Vector3()).x;
       const th = (1.4 * Math.sin(now * 0.11 + q.ph) + 0.5 * Math.sin(now * 0.37 + q.ph * 1.7)) * (1 - Math.min(1, gustAt(q.wx) * 1.6)), c = Math.cos(th), tex = vaneTex[c >= 0 ? 0 : 1];
