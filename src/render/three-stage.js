@@ -2930,6 +2930,10 @@ export function createThreeStage(canvasEl, assets) {
       if ((name === 'laundry' || name === 'herbs') && it.posts) { // 洗濯ひもの柱（2026-12-07 自動改善）：家と家のあいだに渡していないひもは、両はしに木の柱を立てる（宙に浮いて見えた）。森の奥の家の薬草のひもも同じ（2026-12-08）
         const pm = new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: 1, transparent: true }); holeMaterial(pm); boards[boards.length - 1].postM = pm;
         for (const sx of [-1, 1]) { const ph = b.h * 0.99, post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, ph, 7), pm); post.position.set(sx * (b.w / 2 - 0.03), ph / 2, -0.03); post.castShadow = true; hinge.add(post); }
+        if (name === 'laundry' && DAY && !interior && /^erde-village/.test(map?.id || '')) { // 柱のすずめ（2026-12-10 自動改善）：昼、村の洗濯ひもの左の柱のてっぺんに、茶色の小鳥が1羽。ときどき首を下げ、向きを変える（屋根の鳩と同じ動き・同じ絵を小さく茶色に）
+          const bh = 0.58 /* 0.42・うすい茶色では、森の背景にとけて見えなかった */, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+          bm.position.set(-(b.w / 2 - 0.03), b.h * 0.99 + bh * 0.4, 0.1); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 3.1) % 17, dir: 1 });
+        }
       }
       if (name === 'tree-small' && TOWN_IMG?.['tree_small.webp'] && !interior) { // りんごの木（2026-12-07 自動改善）：そばを歩くと、りんごが1つ落ちて、ころがって止まる。りんごは木の絵から切り抜く
         const im = TOWN_IMG['tree_small.webp'], iw = im.naturalWidth, ih = im.naturalHeight, aw = Math.min(b.w, b.h * iw / ih), left = (it.x * 7 + it.y * 5) % 2 === 1, [u, v, ur] = left ? [0.128, 0.636, 0.0285] : [0.782, 0.648, 0.0305], rp = ur * iw;
