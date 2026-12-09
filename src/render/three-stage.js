@@ -29,6 +29,24 @@ const snapDot = (v) => Math.round(v / DOT) * DOT;
 
 function rnd(seed) { let x = seed >>> 0 || 1; const f = () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; f.st = () => x; f.set = (/** @type {number} */ v) => { x = v; }; return f; } // st・set：noise() が乱数の計算をじかに回すため（重さの点検11・2026-12-09）
 function noise(g, w, h, R, a) { const im = g.getImageData(0, 0, w, h), d = im.data; if (R.st) { let x = R.st(); for (let i = 0; i < d.length; i += 4) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const v = (x / 4294967296 - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } R.set(x); } else for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0); } // rnd() の乱数なら、呼び出しをやめて同じ計算をじかに回す（同じ絵のまま約半分の時間。重さの点検11）
+/**
+ * 大きい紙のざらつき（2026-12-10 重さの点検13）：noise() は絵の全部の画素を読み出して書きもどすので、見開きのページ1枚で約32msかかっていた。
+ * 同じ大きさの明るさのゆらぎを 512 四方のタイル2枚（足す分・引く分）に一度だけ作り、敷きつめて重ねる（lighter＝足す、difference＝明るい紙からは引くのと同じ）。
+ * @param {CanvasRenderingContext2D} g @param {number} w @param {number} h @param {number} a
+ */
+const NOISE_TILES = new Map();
+function noiseTiled(g, w, h, a) {
+  let t = NOISE_TILES.get(a);
+  if (!t) {
+    const N = 512, R = rnd(29), up = new ImageData(N, N), dn = new ImageData(N, N);
+    for (let i = 0; i < up.data.length; i += 4) { const v = (R() - 0.5) * a, q = v > 0 ? up.data : dn.data, m = Math.round(Math.abs(v)); q[i] = q[i + 1] = q[i + 2] = m; up.data[i + 3] = dn.data[i + 3] = 255; }
+    const mk = (/** @type {ImageData} */ im) => canvas(N, N, (k) => k.putImageData(im, 0, 0));
+    t = { up: mk(up), dn: mk(dn) }; NOISE_TILES.set(a, t);
+  }
+  g.save();
+  for (const [c, op] of /** @type {const} */ ([[t.up, 'lighter'], [t.dn, 'difference']])) { g.globalCompositeOperation = op; g.fillStyle = /** @type {CanvasPattern} */ (g.createPattern(c, 'repeat')); g.fillRect(0, 0, w, h); }
+  g.restore();
+}
 function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(c.getContext('2d'), c.width, c.height); return c; }
 /**
  * ぼかした絵を描く。iPhone の Safari はキャンバスの filter が使えず、石畳と芝生の境目や森の小道のふちが、くっきりした線になっていた（2026-12-08）。
@@ -815,7 +833,7 @@ function pageCanvasNew(map) { // 羊皮紙のページ（見開きの大きさ�
       g.fillStyle = gr; g.fillRect(x0, 0, W / 2, H); if (!map.stage?.townArt) { g.strokeStyle = 'rgba(120,90,50,.25)'; g.lineWidth = 2; g.strokeRect(x0 + 14, 14, W / 2 - 28, H - 28); } // 町の絵のマップでは飾り線を引かない（地面に枠が見えるので）
     }
     const gut = g.createLinearGradient(W / 2 - 40, 0, W / 2 + 40, 0); gut.addColorStop(0, 'rgba(60,40,20,0)'); gut.addColorStop(0.5, 'rgba(60,40,20,.3)'); gut.addColorStop(1, 'rgba(60,40,20,0)');
-    g.fillStyle = gut; g.fillRect(W / 2 - 40, 0, 80, H); noise(g, W, H, R, 16);
+    g.fillStyle = gut; g.fillRect(W / 2 - 40, 0, 80, H); noiseTiled(g, W, H, 16); void R; // ざらつきはタイルで（重さの点検13）
   });
 }
 /**
