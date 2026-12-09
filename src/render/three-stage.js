@@ -3148,9 +3148,13 @@ export function createThreeStage(canvasEl, assets) {
         const aH = townC.artH ?? b.h, bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set((u - 0.5) * b.w, aH * (1 - v) + bh * 0.42, 0.35); /* 0.06 では下の2羽が門の絵（深さを書く）のうしろにかくれた */ hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9 + k * 5.3) % 17, dir: k === 1 ? -1 : 1 });
       }
+      if (name === 'notice-board' && !interior) { // めくれるはり紙（2026-12-10 自動改善）：掲示板の右下に、上だけピンでとめたはり紙が1枚。ときどき風が吹くと、下のはしがめくれ上がって、ぱたぱたして、もどる
+        const aH = townC?.artH ?? b.h, pv = new THREE.Group(), pm = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.42), new THREE.MeshBasicMaterial({ map: paperTex, color: DAY ? 0xffffff : 0x8a8478, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+        pm.position.y = -0.21; pv.add(pm); pv.position.set(b.w * 0.2, aH * 0.62, 0.12); hinge.add(pv); papers.push({ pv, pm, root, ph: (b.x * 1.9) % 7, c: DAY ? 0.84 : 0.54 }); /* 1 では掲示板の絵より明るく浮いた */
+      }
       if (name === 'trough' && DAY && !interior) { // 水おけのトンボ（2026-12-10 自動改善）：昼、水おけの上に、トンボが1匹。空中に止まるように浮かび、ときどき、すっと別の場所へ動く
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dragonflyTex, depthWrite: false, transparent: true, alphaTest: 0.05, fog: false })); sp.scale.set(0.75, 0.75, 1); /* 0.6 では細い線に見えた */ hinge.add(sp);
-        dragonflies.push({ sp, root, w: b.w, y: b.h + 0.5, ph: (b.x * 2.3) % 8 });
+        dragonflies.push({ sp, root, w: b.w, y: b.h + 0.3, ph: (b.x * 2.3) % 8 });
       }
       if (name === 'trough' && DAY && !interior && /^norn-/.test(map?.id || '')) { // 水おけの鳩（2026-12-10 自動改善）：昼の町の水おけのふちの左はしに、鳩が1羽。ときどき首を下げて水をのみ、向きを変える（屋根の鳩と同じ動き）
         const bh = 0.6 /* 0.42 では灰色の石の上でとけた */, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
@@ -4250,6 +4254,9 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
   /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
   const treeLeafTex = texOf(canvas(32, 32, (g) => { g.translate(16, 16); g.rotate(-0.5); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -9, 12, 0); g.quadraticCurveTo(0, 9, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.stroke(); })); // 木の葉（白で描いて色をかける）
+  /** @type {{pv:any, pm:any, root:any, ph:number, c:number}[]} */ let papers = [];
+  const paperTex = texOf(canvas(68, 84, (g, w, h) => { g.fillStyle = '#efe4c8'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = 'rgba(120,90,50,.5)'; g.lineWidth = 1.5; g.strokeRect(2, 2, w - 4, h - 4); // はり紙（字の線と、上の赤いピン）
+    g.fillStyle = 'rgba(70,50,30,.55)'; for (let i = 0; i < 6; i++) g.fillRect(10, 18 + i * 10, (i === 0 ? 30 : 48) - (i * 7) % 13, 2.4); g.fillStyle = '#b03a2a'; g.beginPath(); g.arc(w / 2, 7, 3.4, 0, Math.PI * 2); g.fill(); }));
   /** @type {{sp:any, root:any, w:number, y:number, ph:number}[]} */ let dragonflies = [];
   const dragonflyTex = texOf(canvas(64, 64, (g) => { g.translate(32, 32); // トンボ（上から少しななめに見た形・右向き。細い体、すきとおった4枚の羽、大きな目）
     g.fillStyle = 'rgba(220,235,245,.55)'; g.strokeStyle = 'rgba(120,140,160,.6)'; g.lineWidth = 0.8;
@@ -4461,9 +4468,14 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.set(fx + (lx - fx) * e, fy + (ly - fy) * e, 0.25); const flap = e >= 1 ? 0.25 + 0.75 * Math.abs(Math.sin(now * 1.6 + q.ph)) : Math.abs(Math.sin(now * 13 + q.ph)) * 0.8 + 0.2;
       q.sp.scale.set(0.42 * flap, 0.42, 1); q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め
     }
+    if (papers.length && papers[0].root !== root) papers = papers.filter((q) => q.root === root);
+    for (const q of papers) { // 7 秒に1回、2 秒の風：下のはしが前へめくれ上がり（上のピンを軸に）、ぱたぱたしてもどる。めくれると、紙のうらの影で少し暗くなる
+      const u = (now + q.ph) % 7, k = u < 2 ? Math.sin(u / 2 * Math.PI) : 0, a = k * (0.75 + 0.25 * Math.sin(now * 17 + q.ph));
+      q.pv.rotation.x = -a; const d = q.c * (1 - 0.3 * a); q.pm.material.color.setRGB(d, d, d * 0.97); q.pv.visible = show;
+    }
     if (dragonflies.length && dragonflies[0].root !== root) dragonflies = dragonflies.filter((q) => q.root === root);
     for (const q of dragonflies) { // 8 秒に4か所：1か所に 1.7 秒浮かび（ごく小さくゆれる）、0.3 秒ですっと次の場所へ。羽は小さくふるえる
-      const t = (now + q.ph) / 2, c = Math.floor(t), u = (t - c) * 2, pt = (/** @type {number} */ i) => { const r = Math.sin(i * 91.7 + q.ph * 7.1) * 43758.5453, f = r - Math.floor(r); return [(f - 0.5) * 0.8 * q.w, q.y + ((f * 13.7) % 1) * 0.6]; };
+      const t = (now + q.ph) / 2, c = Math.floor(t), u = (t - c) * 2, pt = (/** @type {number} */ i) => { const r = Math.sin(i * 91.7 + q.ph * 7.1) * 43758.5453, f = r - Math.floor(r); return [(f - 0.5) * 0.45 * q.w, q.y + ((f * 13.7) % 1) * 0.35]; }; /* 0.8・0.6 では、水おけのそばに立つ人の顔に重なった */
       const [x0, y0] = pt(c), [x1, y1] = pt(c + 1), k = u < 1.7 ? 0 : (u - 1.7) / 0.3, e = k * k * (3 - 2 * k);
       q.sp.position.set(x0 + (x1 - x0) * e + 0.02 * Math.sin(now * 5 + q.ph), y0 + (y1 - y0) * e + 0.025 * Math.sin(now * 3.3 + q.ph), 0.5); q.sp.scale.y = 0.75 * (0.94 + 0.06 * Math.sin(now * 60)); q.sp.visible = show;
     }
