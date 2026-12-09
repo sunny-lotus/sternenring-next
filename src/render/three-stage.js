@@ -648,9 +648,17 @@ const clockHandCanvas = (w, h) => canvas(w, h, (g) => { g.fillStyle = '#4a3328';
 /** 夜、この窓は灯っているか。町の家は5つに1つくらい消えている。窓の少ない村の家は、消えると空き家に見えたので全部灯す（2026-12-08） @param {string} file @param {number} seed @param {number} i */
 const winLit = (file, seed, i) => file.startsWith('village_') || ((seed * 7 + i * 13) % 5) !== 0;
 /** 窓の明かりの絵（emissiveMap）。窓の外は黒 @param {HTMLCanvasElement} c 家の絵を描いた板のキャンバス @param {string} file @param {number} seed */
+const glowMemo = new Map();
 function windowGlow(c, file, seed) {
   const rects = TOWN_WINDOWS[file]; if (!rects) return null;
   const im = TOWN_IMG?.[file]; if (!im) return null;
+  /* 灯る窓の組み合わせは seed を5で割った余りで決まる（winLit）。同じ家の絵・同じ大きさ・同じ余りなら、同じ窓あかりを使い回す（広場では同じ家の絵が何軒もあり、毎回読み直していた。2026-12-09 重さの点検10） */
+  const gk = `${file}|${c.width}x${c.height}|${file.startsWith('village_') ? 'all' : (seed * 7) % 5}`;
+  if (glowMemo.has(gk)) return glowMemo.get(gk);
+  const made = windowGlowMake(c, file, seed, rects, im); glowMemo.set(gk, made); return made;
+}
+/** @param {HTMLCanvasElement} c @param {string} file @param {number} seed @param {number[][]} rects @param {HTMLImageElement} im */
+function windowGlowMake(c, file, seed, rects, im) {
   const sx = c.width / im.naturalWidth, sy = c.height / im.naturalHeight;
   /* 灯す窓のまわりだけを読み書きする（前は家の絵の全体を2回読み出していた。広場に初めて入るとき合わせて約100ms。2026-12-09 重さの点検） */
   const box = rects.map((r, i) => winLit(file, seed, i) ? [Math.max(0, Math.floor(r[0] * sx)), Math.max(0, Math.floor(r[1] * sy)), Math.min(c.width, Math.ceil(r[2] * sx)), Math.min(c.height, Math.ceil(r[3] * sy))] : null).filter((q) => q && q[2] > q[0] && q[3] > q[1]);
