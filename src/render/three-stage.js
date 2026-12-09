@@ -1386,6 +1386,7 @@ const FURN_HANG = {
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
 /** @type {Record<string, number[][]>} */
+const FURN_FLOUR = { 'furn-kneading_table': [0.27, 0.12] }; // こね台の小麦粉（2026-12-09 自動改善）：生地の板（絵の左上）から、ときどき白い粉がふわっと舞い上がって消える（絵の中の位置：横・上からの割合）
 const FURN_STEAM = { 'furn-shared_table_chairs': [[0.5, 0.1]], tableHome: [[0.5, 0.1]], 'furn-shared_pottery': [[0.4, 0.05]], 'furn-tea_table': [[0.41, 0.05], [0.385, 0.14], [0.62, 0.14]], 'furn-bread_shelf': [[0.3, 0.2, 1], [0.68, 0.46, 1], [0.3, 0.7, 1]], 'furn-shared_breadbasket': [[0.3, 0.2, 1], [0.68, 0.15, 1]] /* パン屋の棚とかご：焼きたてのパンの湯気。3つ目の 1＝白い湯気（茶色い棚の前では灰色が見えない） */ };
 // 棚・机・台のガラスのビンと、たらいの水（2026-12-07 自動改善）。光る所［横, 高さ］＝絵の左上からの割合（ビンの肩のあたり。陶器のつぼは光らない）
 /** @type {Record<string, number[][]>} */
@@ -2330,6 +2331,7 @@ export function createThreeStage(canvasEl, assets) {
       const pw = cp.geometry.parameters.width, at = (/** @type {number[]} */ [x, y]) => [(x - 0.5) * pw + x0, (1 - y) * sh + y0, z0 + 0.03];
       const mk = (/** @type {any} */ o) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, depthWrite: false, transparent: true, opacity: 0, ...o })); sp.renderOrder = 1; g.add(sp); return sp; };
       FURN_STEAM[key]?.forEach((q, n) => { const p0 = new THREE.Vector3(...at(q)); for (let i = 0; i < 3; i++) steams.push({ sp: mk({ map: dustTex, color: q[2] ? 0xffffff : CUP_STEAM_COLOR }), root, p0, ph: i / 3 + n * 0.37 + b.x * 0.13, s: q[2] ? 0.6 : CUP_STEAM, op: q[2] ? 1.5 : undefined }); });
+      if (FURN_FLOUR[key]) flours.push({ sps: Array.from({ length: 6 }, () => mk({ map: dustTex, color: 0xf8f2e6 })), root, p0: new THREE.Vector3(...at(FURN_FLOUR[key])), ph: (b.x * 2.3 + it.y * 1.1) % 11 });
       // ガラスのビン・たらいの水：ときどき、どこか1か所に小さな光が「きらっ」と走る
       if (FURN_GLASS[key]) glasses.push({ sp: mk({ map: starTex, color: 0xfff4dc, blending: THREE.AdditiveBlending }), root, at: FURN_GLASS[key].map(at), ph: (b.x * 1.7 + it.y * 0.6) % 7 });
     };
@@ -4059,6 +4061,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
+  /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = [];
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
@@ -4207,6 +4210,12 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
+    if (flours.length && flours[0].root !== root) flours = flours.filter((q) => q.root === root);
+    for (const q of flours) { // 11 秒に1回、生地をたたいたように、6つの粉のかたまりが左右に広がりながら 2.4 秒で上がって消える
+      const u = ((now + q.ph) % 11) / 2.4;
+      q.sps.forEach((sp, i) => { const on = u < 1, a = (i / 5 - 0.5) * 2, e = 1 - (1 - Math.min(1, u)) ** 2; sp.visible = show && on; if (!on) return;
+        sp.position.set(q.p0.x + a * 0.5 * e, q.p0.y + 0.03 + (0.08 + 0.1 * ((i * 7) % 3) / 2) * e - 0.06 * u * u, q.p0.z + 0.04); sp.scale.setScalar(0.09 + 0.15 * e); sp.material.opacity = 0.9 * Math.min(1, u * 6) * (1 - u); }); // 光の玉に見えないよう、小さな粒を横に広く散らし、部屋になじむ生成り色に（779-381：大きな白い粒を重ねると、光る玉に見えた）
     }
     for (const q of steams) { // 湯気：3.5 秒で 0.9 上がりながら細く広がり、左右にゆれて消える
       const k = q.s ?? 1, u = (now / (3.5 * (k < 1 ? 0.8 : 1)) + q.ph) % 1, sw = Math.sin(now * 1.6 + q.ph * 11) * 0.12 * u * k;
