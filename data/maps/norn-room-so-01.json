@@ -19,11 +19,11 @@
     "############",
     "D..######..D",
     "#..........#",
-    "#..........#",
+    "###........#",
     "D......###.#",
     "#..........#",
-    "##.......###",
-    "#..........#",
+    "###......###",
+    "#.##.......#",
     "######D#####"
   ],
   "ground": {
@@ -327,6 +327,46 @@
           ],
           70,
           82
+        ],
+        "rocking_chair": [
+          [
+            0,
+            0,
+            323,
+            511
+          ],
+          324,
+          512
+        ],
+        "stool": [
+          [
+            0,
+            0,
+            387,
+            511
+          ],
+          388,
+          512
+        ],
+        "yarn_ball": [
+          [
+            0,
+            0,
+            179,
+            179
+          ],
+          180,
+          180
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -341,7 +381,11 @@
       "knitting_basket": "district/knitting_basket.webp",
       "shared_sacks": "district/shared_sacks.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "rocking_chair": "district/rocking_chair.webp",
+      "stool": "district/stool.webp",
+      "yarn_ball": "district/yarn_ball.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -444,6 +488,38 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": -0.42
+          },
+          {
+            "asset": "placeholder:furn-rocking_chair",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-stool",
+            "x": 2,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.672
+          },
+          {
+            "asset": "placeholder:furn-yarn_ball",
+            "x": 2,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.2
+          },
+          {
+            "asset": "placeholder:furn-shared_wash_tub",
+            "x": 2,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },
