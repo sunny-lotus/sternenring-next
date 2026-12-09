@@ -3079,6 +3079,9 @@ export function createThreeStage(canvasEl, assets) {
         for (const dx of [-0.055, 0.055]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.scale.set(0.13, 0.085, 1); sp.position.x = dx; g.add(sp); }
         g.userData.x0 = g.position.x; catEyes.push({ g, root, ph: (b.x * 1.9) % 15 });
       }
+      if (name === 'carrot-basket' && DAY && !interior && /^erde-village/.test(map?.id || '')) { // にんじんのかごのうさぎ（2026-12-10 自動改善）：昼、村のにんじんのかごの右に、うさぎが1匹。ときどき耳をぴくっと動かし、たまに小さくはねる（かえると同じ動き。野原のうさぎの絵を使う）
+        const rm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.6), new THREE.MeshBasicMaterial({ map: rabbitTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); rm.position.set(b.w * 0.5 + 0.3, 0.3, 0.4); hinge.add(rm); frogs.push({ m: rm, root, x0: rm.position.x, y0: 0.3, z: 0.4, ph: (b.x * 1.3) % 9, tex: [rabbitTex[0], rabbitTex[3]] });
+      }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfaf8ee, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 2.3) % 12 });
@@ -4214,7 +4217,7 @@ export function createThreeStage(canvasEl, assets) {
   const threadTex = texOf(canvas(4, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(1, 0, 2, 64); }));
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
-  /** @type {{m:any, root:any, x0:number, ph:number}[]} */ let frogs = [];
+  /** @type {{m:any, root:any, x0:number, ph:number, y0?:number, z?:number, tex?:any[]}[]} */ let frogs = [];
   const frogTex = [0, 1].map((puff) => texOf(canvas(64, 52, (g) => { g.translate(32, 30); // かえる（右向き・すわった横の形。puff：のどの袋がふくらむ）
     g.fillStyle = '#4e8a3a'; g.beginPath(); g.ellipse(-4, 4, 17, 12, -0.25, 0, Math.PI * 2); g.fill(); // 体
     g.beginPath(); g.ellipse(-14, 12, 10, 5, 0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(6, 10); g.lineTo(10, 18); g.lineTo(15, 18); g.lineTo(9, 9); g.fill(); // 後ろ足・前足
@@ -4422,8 +4425,8 @@ export function createThreeStage(canvasEl, assets) {
     if (pileMice.length && pileMice[0].root !== root) pileMice = pileMice.filter((q) => q.root === root);
     if (frogs.length && frogs[0].root !== root) frogs = frogs.filter((q) => q.root === root);
     for (const q of frogs) { // 9 秒ごと：のどを3回ふくらませて鳴く（0〜2.4 秒） → 休む → 7 秒で小さくはねて少し横へ → もどる
-      const u = (now + q.ph) % 9, puff = u < 2.4 && (u % 0.8) < 0.45, hop = u > 7 && u < 7.5 ? Math.sin((u - 7) / 0.5 * Math.PI) : 0, tex = frogTex[puff ? 1 : 0];
-      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(q.x0 + (u > 7.5 ? 0.12 : u > 7 ? 0.12 * (u - 7) / 0.5 : 0), 0.27 + 0.2 * hop, 0.36); q.m.visible = show;
+      const u = (now + q.ph) % 9, puff = u < 2.4 && (u % 0.8) < 0.45, hop = u > 7 && u < 7.5 ? Math.sin((u - 7) / 0.5 * Math.PI) : 0, tex = (q.tex ?? frogTex)[puff ? 1 : 0];
+      if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(q.x0 + (u > 7.5 ? 0.12 : u > 7 ? 0.12 * (u - 7) / 0.5 : 0), (q.y0 ?? 0.27) + 0.2 * hop, q.z ?? 0.36); q.m.visible = show;
     }
     if (hens.length && hens[0].root !== root) hens = hens.filter((q) => q.root === root);
     for (const q of hens) { // 24 秒で1往復：右へ 9 秒歩く（とちゅう 3 秒つつく） → 左へ 9 秒 → 6 秒その場でつつく。歩くときは体が小さく上下
