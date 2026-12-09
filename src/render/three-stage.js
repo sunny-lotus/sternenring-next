@@ -3232,7 +3232,7 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   const markV = new THREE.Vector3(), markB = new THREE.Vector3(), markC = new THREE.Vector3();
-  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true, /** @type {{x:number,y:number}[]} */ actors = []) {
+  function updateMarks(/** @type {{id:string,x:number,y:number,npc:boolean,main?:boolean,shop?:string}[]} */ list, /** @type {number} */ now, show = true, /** @type {{x:number,y:number}[]} */ actors = [], talk = false) {
     if (markRoot !== root) { markObjs = new Map(); markRoot = root; }
     if (!root || !map) return;
     const want = new Set(list.map((m) => m.id));
@@ -3255,7 +3255,7 @@ export function createThreeStage(canvasEl, assets) {
       const dist = o.sp.getWorldPosition(markV).distanceTo(markC), k = bodies.length ? Math.max(.4, Math.min(1, dist / bodies[0].dist)) : 1; o.sp.scale.set(o.size * k, o.size * k, 1);
       const halfY = o.size * k / 2 * camera.projectionMatrix.elements[5] / Math.max(dist, .1), halfX = halfY / camera.aspect; markV.project(camera);
       const over = bodies.some((b) => b.dist > dist + .2 && Math.abs(b.x - markV.x) < halfX + (b.top - b.bottom) * .22 / camera.aspect && markV.y - halfY * .7 < b.top && markV.y + halfY * .7 > b.bottom);
-      o.dim += ((over ? .08 : 1) - o.dim) * .12; o.sp.visible = show; o.sp.material.opacity = o.fade * o.dim;
+      o.dim += ((talk ? 0 : over ? .08 : 1) - o.dim) * (talk ? .25 : .12); /* talk：会話のあいだは、しるしと店の看板を消す（ふきだしに重なり、息をひそめる場面でも大きく浮いていた。2026-12-09 自動改善） */ o.sp.visible = show; o.sp.material.opacity = o.fade * o.dim;
     }
   }
   function updateSparkles(/** @type {{id:string,x:number,y:number}[]} */ list, /** @type {number} */ now, show = true) {
@@ -4975,7 +4975,7 @@ export function createThreeStage(canvasEl, assets) {
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
       updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
-      updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || []); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
+      updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
       // キャラ（左右反転しない。いまは1方向の絵のまま）
       const seen = new Set();
