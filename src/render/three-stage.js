@@ -53,7 +53,9 @@ function canvas(w, h, draw) { const c = document.createElement('canvas'); c.widt
  * 使えない端末では、半分ずつ小さくしてから半分ずつ戻す（px：ぼかしの強さ。filter の blur と同じくらいに見える） @param {number} px @param {(g:any,w:number,h:number)=>void} draw
  */
 function softCanvas(w, h, px, draw) {
-  if ('filter' in CanvasRenderingContext2D.prototype) return canvas(w, h, (g, W, H) => { const src = canvas(W, H, draw); g.filter = `blur(${px}px)`; g.drawImage(src, 0, 0); src.width = src.height = 0; });
+  if ('filter' in CanvasRenderingContext2D.prototype) return canvas(w, h, (g, W, H) => { const src = canvas(W, H, draw);
+    if (px >= 4 && W * H > 200000) { const hw = Math.ceil(W / 2), hh = Math.ceil(H / 2), half = canvas(hw, hh, (q) => { q.filter = `blur(${px / 2}px)`; q.drawImage(src, 0, 0, hw, hh); }); g.drawImage(half, 0, 0, W, H); half.width = half.height = 0; } // 大きくて強いぼかしは、半分の大きさでぼかしてから広げる（同じ見た目で、ぼかす画素が1/4。779-408 重さの回）
+    else { g.filter = `blur(${px}px)`; g.drawImage(src, 0, 0); } src.width = src.height = 0; });
   const steps = []; let c = canvas(w, h, draw); const W = c.width, H = c.height;
   for (let k = 2; k <= Math.max(2, px * 1.5); k *= 2) { const b = c; steps.push([b.width, b.height]); c = canvas(Math.ceil(W / k), Math.ceil(H / k), (g, cw, ch) => g.drawImage(b, 0, 0, cw, ch)); b.width = b.height = 0; }
   for (const [cw, ch] of steps.reverse()) { const b = c; c = canvas(cw, ch, (g) => g.drawImage(b, 0, 0, cw, ch)); b.width = b.height = 0; }
