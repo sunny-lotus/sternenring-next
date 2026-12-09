@@ -20,7 +20,7 @@
     "D..#.####",
     "#....####",
     "#..##...D",
-    "#..##...#",
+    "#..##..##",
     "#......##",
     "####D####"
   ],
@@ -268,12 +268,23 @@
           ],
           434,
           512
+        ],
+        "shared_logbasket": [
+          [
+            0,
+            0,
+            391,
+            475
+          ],
+          392,
+          476
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_barrels": "district/shared_barrels.webp"
+      "shared_barrels": "district/shared_barrels.webp",
+      "shared_logbasket": "district/shared_logbasket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -348,6 +359,14 @@
             "w": 1,
             "h": 1,
             "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 7,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },
