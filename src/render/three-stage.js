@@ -27,8 +27,8 @@ const CHIBI_H = 2.4; // デフォルメの歩きのドット絵の高さ（マ�
 const DOT = CHIBI_H / 98; // キャラの1ドットの大きさ（マス）。位置をこの刻みにそろえる
 const snapDot = (v) => Math.round(v / DOT) * DOT;
 
-function rnd(seed) { let x = seed >>> 0 || 1; return () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; }
-function noise(g, w, h, R, a) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0); }
+function rnd(seed) { let x = seed >>> 0 || 1; const f = () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296; f.st = () => x; f.set = (/** @type {number} */ v) => { x = v; }; return f; } // st・set：noise() が乱数の計算をじかに回すため（重さの点検11・2026-12-09）
+function noise(g, w, h, R, a) { const im = g.getImageData(0, 0, w, h), d = im.data; if (R.st) { let x = R.st(); for (let i = 0; i < d.length; i += 4) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const v = (x / 4294967296 - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } R.set(x); } else for (let i = 0; i < d.length; i += 4) { const v = (R() - 0.5) * a; d[i] += v; d[i + 1] += v; d[i + 2] += v; } g.putImageData(im, 0, 0); } // rnd() の乱数なら、呼び出しをやめて同じ計算をじかに回す（同じ絵のまま約半分の時間。重さの点検11）
 function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(c.getContext('2d'), c.width, c.height); return c; }
 /**
  * ぼかした絵を描く。iPhone の Safari はキャンバスの filter が使えず、石畳と芝生の境目や森の小道のふちが、くっきりした線になっていた（2026-12-08）。
