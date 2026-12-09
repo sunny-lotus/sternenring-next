@@ -401,6 +401,17 @@
             "standH": 0.48,
             "liftY": 0.69,
             "nudgeZ": 0.03
+          },
+          {
+            "asset": "placeholder:furn-chamberstick",
+            "x": 8,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 1.1,
+            "nudgeZ": 0.06,
+            "nudgeX": -0.42
           }
         ]
       },

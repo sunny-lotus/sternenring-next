@@ -2360,11 +2360,11 @@ export function createThreeStage(canvasEl, assets) {
           clothes.push({ uA: uF, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, r: 2.2, flame: 1 });
         }
         fireAt.fires.forEach(([fx, fy, fw, n, rise], i) => {
-          const x0 = fx * sh, y0 = fy * sh + (it.liftY || 0), mw = fw * sh, glow = mkS(0xff7a2a); glow.position.set(x0, y0, z0); glow.scale.set(mw * 1.5, mw, 1);
+          const x0 = fx * sh + (it.nudgeX || 0), y0 = fy * sh + (it.liftY || 0), mw = fw * sh, glow = mkS(0xff7a2a); glow.position.set(x0, y0, z0); glow.scale.set(mw * 1.5, mw, 1);
           const sparks = Array.from({ length: n }, () => { const e = mkS(0xffb050); e.scale.set(0.06, 0.06, 1); return e; });
           ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise, uF });
         });
-        if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh, fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
+        if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
       }
       if (cp && name === 'furn-shared_hearth_pot' && it.hangY) { // 吊った鍋から湯気（2026-12-06 自動改善）：ふたのすきまから白い湯気がゆらゆら上がって消える（家の中のあたたかさ）
         const top = new THREE.Vector3(0, it.hangY - (it.standH ?? 1) / 2 + (it.standH ?? 1) * 0.34, -d + 0.2);
