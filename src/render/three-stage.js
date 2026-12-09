@@ -3051,6 +3051,10 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
+      if (it.art === 'stall_bread.webp' && DAY) [0.23, 0.46, 0.73].forEach((u, n) => { // 焼きたてパンの湯気（2026-12-10 自動改善）：昼、パン屋の屋台の3つのかごから、うすい湯気がゆらゆら上がる（串焼きの湯気と同じしくみ。夜は出さない）
+        const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.47 * b.h, 0.15);
+        for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 2 + n * 0.29, s: 0.75, op: 1.4, up: hinge, fadeM: mesh.material }); }
+      });
       if (name === 'witch-house') { // 煙突のけむり（2026-12-06 自動改善）：森の奥の家の煙突から、うすいけむりがゆらゆら上がって消える（人が住んでいる家のしるし）
         const top = new THREE.Vector3(b.w * SMOKE_X, b.h * SMOKE_Y, -0.05).add(hinge.position);
         if (!DAY) for (const [px, py, sz, lamp] of WITCH_LIGHTS) { // 夜は窓とランプにあたたかい明かり（2026-12-06 自動改善）：家の絵の窓・ランプの位置（絵の幅・高さの割合）に、やわらかい光をのせる
