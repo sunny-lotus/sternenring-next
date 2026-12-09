@@ -6908,6 +6908,7 @@
       "lines": [
         {
           "bg": "assets/backdrops/novel/bg_beast_street.webp",
+          "music": "hush",
           "text": "ヴォルトが荷車へ駆け寄る。その前へ飛び出し、ナハトが刀を抜いた。",
           "act": [
             {
