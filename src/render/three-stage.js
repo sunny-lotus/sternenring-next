@@ -3136,6 +3136,25 @@ export function createThreeStage(canvasEl, assets) {
   }
 
   /**
+   * これから送る絵を、画面の外で先にほどく（2026-12-09 重さの点検）：img のまま送ると、送るたびにその場でほどき直して1枚10〜30ms止まる。ほどいた絵なら約2ms。
+   * Chrome の仲間だけ（PC・Chromebook・Android）。iPhone は、ほどいた絵の上下の向きのあつかいを実機で確かめていないので、今までどおり。読めない絵・おそい絵も今までどおり送る
+   * @param {any[]} seen @returns {Promise<{ ready: Map<any, any>, later: Set<any> }>} later＝次の回に回す絵
+   */
+  async function unpackArt(seen) {
+    const out = new Map(), later = new Set(); if (!/Chrome\//.test(navigator.userAgent) || typeof createImageBitmap !== 'function') return { ready: out, later };
+    const sent = (/** @type {any} */ t) => !!renderer.properties.get(t).__webglTexture, done = new Set([...castHold.values(), ...artHold].filter(sent).map((t) => t.source)), todo = new Set();
+    for (const t of seen) { const im = t.source?.data; if (im instanceof HTMLImageElement && im.complete && im.naturalWidth * im.naturalHeight > 60000 && t.flipY && !t.premultiplyAlpha && !done.has(t.source) && !sent(t)) todo.add(t.source); }
+    const list = /** @type {any[]} */ ([]); let late = false, px = 0; for (const src of todo) { if (px > 16e6) later.add(src); else { list.push(src); px += src.data.naturalWidth * src.data.naturalHeight; } }
+    const one = async () => {
+      for (let src = list.pop(); src && !late; src = list.pop()) try {
+        const im = src.data, b = await createImageBitmap(await (await fetch(im.src, { cache: 'force-cache' })).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        if (late || b.width !== im.naturalWidth || b.height !== im.naturalHeight) b.close(); else out.set(src, b);
+      } catch { /* 今までどおり送る */ }
+    };
+    await Promise.race([Promise.all([one(), one(), one(), one()]), new Promise((res) => setTimeout(res, 1200))]); late = true;
+    return { ready: out, later };
+  }
+  /**
    * 先に準備（2026-11-23 作者「飛び出す様子をかくかくしたくない」）：板が起き上がる瞬間に、絵のほどき・GPUへの送りこみ・光の計算の組み立てが
    * 一度に来て 90〜120ms 止まっていた。マップを開くとき（表紙を待つ間・めくりの裏）に、見えていない板の分もまとめてすませる
    */
@@ -3152,7 +3171,11 @@ export function createThreeStage(canvasEl, assets) {
     });
     // 絵を画面の側へ送るのは、1コマに少しずつ（123枚を一度に送ると0.2秒止まっていた。2026-11-23 作者「今もいったん止まって見えてしまう」）。合間に、取っておいた画面を描く
     let tb = performance.now();
-    for (const t of seen) { renderer.initTexture(t); if (performance.now() - tb > 8) { await new Promise((res) => requestAnimationFrame(() => res(undefined))); tb = performance.now(); } }
+    for (let rest = [...seen]; rest.length;) { // ほどいた絵は重いので、約64MBずつ ほどく→送る→捨てる
+    const { ready, later } = await unpackArt(rest), now = rest.filter((t) => !later.has(t.source)); rest = rest.filter((t) => later.has(t.source)); tb = performance.now();
+    for (const t of now) { const b = ready.get(t.source), im = t.source?.data; if (b) t.source.data = b; try { renderer.initTexture(t); } finally { if (b) t.source.data = im; } if (performance.now() - tb > 8) { await new Promise((res) => requestAnimationFrame(() => res(undefined))); tb = performance.now(); } }
+    for (const b of ready.values()) b.close();
+    }
     await renderer.compileAsync(scene, camera); // 光の計算の組み立ては、待てるところで（並べて）すませる
     // ぼかすとき（いったん絵に描く）の描き方も先に準備：はじめてぼかすコマで、全部の描き方を組み直して引っかかっていた（2026-11-23 作者「今もいったん止まって見えてしまう」）
     renderer.setRenderTarget(blurRT[0]); await renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
