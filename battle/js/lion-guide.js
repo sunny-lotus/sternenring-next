@@ -10,7 +10,7 @@
   var title = document.getElementById('title'); if (!title) return;
   /* ページの説明（合わせている項目が無いとき。札に合わせたときは、その札のページの説明） */
   var PAGE = {
-    menu: 'ここがメニューだよ。右の札で持ち物や技の書がひらく。左の仲間を押すと、その人の様子が見られるよ。',
+    menu: 'メニューだよ。右の札でページがひらくよ。仲間を押すと、その人の様子だよ。',
     status: '仲間のくわしい様子だよ。HPは体力、MPは技に使う力だよ。',
     formation: '隊列だよ。戦いに出る人と、控えの人を決める所だよ。',
     items: '持ち物だよ。持っている道具が、ここに並ぶよ。',
@@ -59,7 +59,7 @@
   var on = false, hover = null, raf = 0;
   function page() { return title.getAttribute('data-page') || ''; }
   /** いまのページの説明。持ち物のページが店になっているときは店の説明（2026-11-30 町の店） */
-  function pageText() { var p = page(); if (p === 'items') { var hd = document.querySelector('#pg-items .mhead h2'); if (hd && hd.textContent !== '持ち物') return '店だよ。お金で買うか、素材とお代で作れるよ。作るほうが安いよ。'; } return PAGE[p] || null; }
+  function pageText() { var p = page(); if (p === 'items') { var hd = document.querySelector('#pg-items .mhead h2'); if (hd && hd.textContent !== '持ち物') return '店だよ。お金で買えるよ。素材で作るのは、メニューの持ち物でできるよ。'; } return PAGE[p] || null; }
   function visible(el) { if (!el || !document.contains(el)) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
   /** いま合わせている項目：キー・コントローラーならカーソル（.focus）、それ以外は最後に乗せた・押した項目 */
   function target() {
@@ -73,13 +73,16 @@
     if (!text) { tip.hidden = true; return; }
     if (!own) el = null; /* 説明の無い項目では、ページの説明を右上に */
     var p = tip.querySelector('p'); if (p.textContent !== text) p.textContent = text; tip.hidden = false;
+    /* スマホ横の頁の説明は、ライオンのボタンの左どなり。まん中の「閉じる」（フィールドの側のボタン）にかからない幅にして、顔は出さない（すぐ横にある）（2026-12-09 自動改善：「閉じる」に重なって、はじめの字が読めなかった） */
+    var side = !el && window.innerHeight <= 480, close = null; if (side) try { close = window.parent !== window && window.parent.document.getElementById('battle-back'); } catch (e) { close = null; }
+    tip.classList.toggle('side', side); tip.style.maxWidth = close ? Math.max(180, btn.getBoundingClientRect().left - close.getBoundingClientRect().right - 12) + 'px' : '';
     var vw = window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, x, y, below = false;
     if (el) {
       var r = el.getBoundingClientRect();
       x = r.left + Math.min(r.width * 0.3, 60) - 30; y = r.top - h + 6;
       if (y < 4) { y = r.bottom - 6; below = true; }
       if (y + h > vh - 4) y = Math.max(4, vh - h - 4);
-    } else { var b = btn.getBoundingClientRect(); if (vh <= 480) { x = b.left - w - 4; y = b.top - 2; } else { x = b.right - w; y = b.bottom + 6; below = true; } } /* 頁の説明：スマホ横では「おしえて」の真下に右の札（持ち物など）が並ぶので、左どなりに出す（2026-12-03） */
+    } else { var b = btn.getBoundingClientRect(); if (side) { x = b.left - w - 6; y = b.top - 2; } else { x = b.right - w; y = b.bottom + 6; below = true; } } /* 頁の説明：スマホ横では「おしえて」の真下に右の札（持ち物など）が並ぶので、左どなりに出す（2026-12-03） */
     x = Math.max(4, Math.min(vw - w - 4, x));
     tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px'; if (tip.classList.contains('below') !== below) tip.classList.toggle('below', below);
   }
