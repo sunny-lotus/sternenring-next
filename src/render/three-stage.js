@@ -3667,6 +3667,16 @@ export function createThreeStage(canvasEl, assets) {
   // 夜の草原・森・王道では、ほたるも花にとまり、その間は消えずに、ゆっくり息をするように光る。
   // ちょうちょが花にとまる（2026-12-08 自動改善）：昼のちょうちょは、ときどき近くの花におりて、羽をゆっくり開け閉めして休む。人がそばに来ると飛びたつ。ノルンの町では、花のそばにだけ数匹
   const PERCH = /^placeholder:(wildflowers|garden_flower_lavender|garden_wildflowers_patch|garden_flower_tall|garden_flower_bush_rose|flowerbed)$/, PERCH_NEAR = 5, ease = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
+  // 草原のとんぼ（2026-12-11 自動改善）：昼の草原に2匹。ちょうちょの「ふわふわ」とちがい、すっと飛んで、ぴたっと止まる（とんぼらしい動き）。人が近づくと、すっと離れる。
+  // 横から見た形を、右向き・左向きで別に描く（反転しない）。羽は、すき通った細長い形を上に4枚
+  const dragonTex = [1, -1].map((dir) => texOf(canvas(128, 64, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 128 - x;
+    g.fillStyle = 'rgba(228,240,248,.72)'; g.strokeStyle = 'rgba(70,96,110,.8)'; g.lineWidth = 2.4;
+    for (const [cx, cy, rx, ry, rot] of /** @type {number[][]} */ ([[70, 22, 27, 5.5, -0.22], [76, 26, 24, 5, -0.08], [62, 27, 22, 4.5, 0.05], [68, 30, 20, 4, 0.18]])) { g.beginPath(); g.ellipse(X(cx), cy, rx, ry, dir > 0 ? rot : -rot, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    g.strokeStyle = '#2d5b68'; g.lineCap = 'round'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(X(18), 38); g.lineTo(X(88), 36); g.stroke(); /* 長いおなか */
+    g.fillStyle = '#35677a'; g.beginPath(); g.ellipse(X(92), 36, 11, 7, 0, 0, Math.PI * 2); g.fill(); /* むね */ g.fillStyle = '#4c8a8c'; g.beginPath(); g.arc(X(105), 35, 7, 0, Math.PI * 2); g.fill(); /* 頭と大きな目 */
+    g.strokeStyle = '#1f3c46'; g.lineWidth = 1; for (const x of [30, 44, 58, 72]) { g.beginPath(); g.moveTo(X(x), 35.5); g.lineTo(X(x), 39.5); g.stroke(); } /* おなかのふし */
+  })));
+  /** @type {{g:any, list:{sp:any, hx:number, hy:number, x:number, y:number, fx:number, fy:number, tx:number, ty:number, t0:number, until:number, dir:number, h:number, ph:number, s:number}[]}|null} */ let dragons = null;
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
@@ -3687,6 +3697,14 @@ export function createThreeStage(canvasEl, assets) {
         }
         root.add(g); critters = { g, list, day: DAY };
       }
+    }
+    if (dragons?.root !== root) { dragons = null; if (root && map && !interior && DAY && /^meadow-/.test(map.id || '')) { const g = new THREE.Group(), list = []; let s = [...map.id].reduce((q, c) => (q * 17 + c.charCodeAt(0)) >>> 0, 3); const fl = boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '') && b.x0 > 2 && b.x1 < map.width - 2).sort((/** @type {any} */ a, /** @type {any} */ b) => a.x0 - b.x0); /* すみかは野の花のそば（でたらめな場所だと、木のうしろや地図のはしで見えなかった） */ for (let i = 0; i < 2; i++) { s = (s * 1664525 + 1013904223) >>> 0; const f = fl.length ? fl[Math.floor((i + 0.5) / 2 * fl.length)] : null, hx = f ? (f.x0 + f.x1) / 2 : 3 + (s / 4294967296) * (map.width - 6); s = (s * 1664525 + 1013904223) >>> 0; const hy = f ? f.z - 0.5 : 3 + (s / 4294967296) * (map.height - 6); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dragonTex[0], depthWrite: false, transparent: true })); sp.scale.set(1.0, 0.5, 1); /* 0.56 では細い体が1点より細くなって見えなかった */ g.add(sp); list.push({ sp, hx, hy, x: hx, y: hy, fx: hx, fy: hy, tx: hx, ty: hy, t0: -99, until: 0, dir: 1, h: heightOf(map, Math.floor(hx), Math.floor(hy)) * HU, ph: i * 2.7, s: s || 1 }); } root.add(g); dragons = { g, list, root }; } }
+    if (dragons) { dragons.g.visible = show; const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DART = quiet ? 1.6 : 0.32, ddx = critLook.x - camera.position.x, ddz = critLook.z - camera.position.z, dl2 = Math.hypot(ddx, ddz) || 1; /* 動きを減らす設定では、すっと飛ばずにゆっくり移る */
+      for (const d of dragons.list) { const rnd = () => (d.s = (d.s * 1664525 + 1013904223) >>> 0) / 4294967296; let scare = null; for (const q of Object.values(place)) if (Math.hypot(q.x + 0.5 - d.tx, q.y + 0.5 - d.ty) < 1.4) { scare = q; break; }
+        if (now >= d.until || (scare && now - d.t0 > DART)) { d.fx = d.x; d.fy = d.y; let a = rnd() * 6.28, r = 0.8 + rnd() * 2; if (scare) { a = Math.atan2(d.ty - scare.y - 0.5, d.tx - scare.x - 0.5) + (rnd() - 0.5); r = 2.2; } d.tx = Math.max(1.5, Math.min(map.width - 1.5, (scare ? d.x : d.hx) + Math.cos(a) * r)); d.ty = Math.max(1.5, Math.min(map.height - 1.5, (scare ? d.y : d.hy) + Math.sin(a) * r * 0.7)); if (scare) { d.hx = d.tx; d.hy = d.ty; } d.t0 = now; d.until = now + DART + 1.2 + rnd() * 1.8; if (Math.abs(d.tx - d.fx) > 0.05) d.dir = d.tx > d.fx ? 1 : -1; }
+        const k = Math.min(1, (now - d.t0) / DART), e = k * k * (3 - 2 * k), hov = k >= 1 ? 1 : 0; d.x = d.fx + (d.tx - d.fx) * e + hov * 0.04 * Math.sin(now * 3.1 + d.ph); d.y = d.fy + (d.ty - d.fy) * e;
+        const tex = dragonTex[d.dir > 0 ? 0 : 1]; if (d.sp.material.map !== tex) { d.sp.material.map = tex; d.sp.material.needsUpdate = true; } d.sp.position.set(d.x, d.h + 0.85 + 0.06 * Math.sin(now * 2.3 + d.ph) + 0.25 * Math.sin(Math.PI * k) * (1 - hov), d.y);
+        d.sp.material.opacity = Math.max(0, Math.min(1, ((d.x - camera.position.x) * ddx / dl2 + (d.y - camera.position.z) * ddz / dl2 - dl2 * 0.5) / (dl2 * 0.2))); /* ちょうちょと同じく、カメラのすぐ前では消す */ }
     }
     if (!critters) return;
     critters.g.visible = show;
