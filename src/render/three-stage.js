@@ -2986,6 +2986,7 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
         nestBirds.push({ sp, root, hole: b.h - 0.203 * hi, perch: b.h - 0.252 * hi, x: it.x + it.w / 2, y: it.y + 0.5, ph: (it.x * 0.37 + it.y * 0.21) % 1, out: 0, scare: -99, t: 0, fadeM: mesh.material });
       }
+      if (name === 'pine' && DAY && !interior && /^erde-/.test(map?.id || '')) peckTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // キツツキの木の候補（779-439）
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -4201,6 +4202,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
   // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let peckTrees = []; let pecker = null;
   /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗いので、森の葉より少しだけ明るい色で */
   // フクロウの絵（2026-12-08 描き直し）：前の絵は、のっぺりした明るい色と輪郭で、森の絵から浮いていた。羽を短い筆の線で重ね、上から月の光・下は影。頭は大きく丸く、首のない形
   /** 羽の筆あと：だ円の中に、下へ流れる短い線を重ねる @param {any} g @param {number[]} e [中心x, 中心y, 半径x, 半径y] @param {string[]} cols @param {number} n @param {number} len */
@@ -4261,6 +4263,23 @@ export function createThreeStage(canvasEl, assets) {
   }
   function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (owlRoot !== root) { owlRoot = root; owl = null; }
+    if (!pecker && peckTrees.length) { // 森のキツツキ（2026-12-10 779-439）：昼の森の道で、見える木の幹に、キツツキが1羽。ときどき「こここっ」と速く幹をつつき、ちょんと幹を上る。
+      // 何回か上ると、ぱっと下の方へ飛びうつってまた上る。木は、手前の木にかくれず、そのときの主人公の少し前（奥）の、道の横のものをえらぶ
+      peckTrees = peckTrees.filter((q) => q.root === root);
+      if (peckTrees.length && map) {
+        const pines = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => i.asset === 'placeholder:pine'));
+        const covered = (/** @type {any} */ q) => pines.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 5 && Math.abs(t.x - q.x) < 1.8).length; /* 幹のまわりだけ（木の多い森では、葉の広さで見ると、どの木もかくれる扱いになった） */
+        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => covered(q) * 12 + Math.abs(Math.abs(q.x - c0.x) - 4.5) * 1.5 /* 3 だと主人公の頭にかさなった */ + Math.abs(q.y - (c0.y - 4)) * 1.5 + (q.y >= c0.y - 1 || Math.abs(q.x - c0.x) > 6 ? 40 : 0); /* そのときの主人公の少し前（奥）の、道の横の木。出てきた所の近くだと、うしろの見えない木になった */
+        const P = peckTrees.reduce((a, q) => (score(q) < score(a) ? q : a)), side = P.x < c0.x ? -1 : 1 /* 道と反対がわの幹のはし（道がわは主人公の頭にかさなる） */, W = 0.7 /* 0.5 は幹の上で小さすぎた */;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 1.4), new THREE.MeshBasicMaterial({ map: side > 0 ? facing(peckerTex, -1) : peckerTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        m.renderOrder = 2; /* 木の板より後にかく（同じすき通る板どうしで、幹の絵が上にかかれて消えていた） */ P.hinge.add(m); pecker = { m, root, x0: side * 0.16 /* 幹のはし。くちばしを幹に向ける */, side, y0: P.h * 0.3, ph: (P.k % 50) / 7 };
+      }
+    }
+    if (pecker && pecker.root !== root) pecker = null;
+    if (pecker) { // 1 段 = 4 秒：0〜1 秒 つつく（くちばしを幹へ小さく速く）→ 2.4 秒 ちょんと上へ 0.12。4 段上ったら、下の方へ飛びうつる
+      const T = (now + pecker.ph) % 16, step = Math.floor(T / 4), u = T % 4, drum = u < 1 && (u * 9) % 1 < 0.5, hop = Math.min(1, Math.max(0, (u - 2.4) / 0.2));
+      pecker.m.position.set(pecker.x0 - pecker.side * (drum ? 0.035 : 0), pecker.y0 + (step + hop) * 0.12 + 0.5 * 0.28, 0.06); pecker.m.rotation.z = pecker.side * (drum ? 0.12 : 0); pecker.m.visible = show;
+    }
     if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
       owlPerches = owlPerches.filter((q) => q.root === root);
       if (owlPerches.length && map && /^erde-/.test(map.id || '')) {
@@ -4391,6 +4410,15 @@ export function createThreeStage(canvasEl, assets) {
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
+  const peckerTex = texOf(canvas(40, 56, (g) => { // キツツキ（779-439）：幹に縦にとまった横向き。左がくちばし（幹の側）。黒い背に白いまだら、頭に赤い帽子、かたいしっぽで体をささえる
+    g.fillStyle = '#2a2622'; g.beginPath(); g.moveTo(22, 40); g.lineTo(30, 54); g.lineTo(24, 54); g.lineTo(18, 42); g.fill(); // しっぽ
+    g.beginPath(); g.ellipse(22, 28, 8, 14, -0.12, 0, Math.PI * 2); g.fill(); // 体
+    g.fillStyle = '#f0ece2'; g.beginPath(); g.ellipse(18, 30, 4, 10, -0.12, 0, Math.PI * 2); g.fill(); for (const [x, y] of [[25, 24], [27, 30], [25, 36]]) { g.beginPath(); g.ellipse(x, y, 2, 1.4, 0, 0, Math.PI * 2); g.fill(); } // 胸とまだら
+    g.fillStyle = '#2a2622'; g.beginPath(); g.arc(19, 12, 6.5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f0ece2'; g.beginPath(); g.ellipse(18, 14, 4, 2.4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c8302a'; g.beginPath(); g.arc(21, 8, 4.2, Math.PI * 0.9, Math.PI * 2.1); g.fill(); // 赤い帽子
+    g.fillStyle = '#4a4036'; g.beginPath(); g.moveTo(13, 11); g.lineTo(3, 13); g.lineTo(13, 14.5); g.fill(); g.fillStyle = '#111'; g.fillRect(15, 10.5, 2, 2); // くちばしと目
+    g.strokeStyle = '#3a342c'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 40); g.lineTo(12, 42); g.moveTo(17, 36); g.lineTo(12, 37); g.stroke(); // 幹をつかむ足
+  }));
   const lizardTex = texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
     g.strokeStyle = '#3e6a1e'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.bezierCurveTo(20, 50, 12, 54, 16, 62); g.stroke();
     g.lineWidth = 2.4; for (const [x0, y0, x1, y1, x2, y2] of [[17, 22, 9, 20, 7, 14], [23, 22, 31, 20, 33, 14], [17, 36, 9, 38, 8, 44], [23, 36, 31, 38, 32, 44]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke(); }
