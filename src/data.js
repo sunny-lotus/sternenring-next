@@ -82,8 +82,9 @@ export async function loadGameData(opt = {}) {
   const phone = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches && Math.min(screen.width, screen.height, innerWidth, innerHeight) < 600;
   const useArt = async (/** @type {any} */ a) => {
     const full = a.art || a.path.replace('/chibi-', '/art-');
-    const im = (phone && !full.includes('/nacht/') && /\/art-\w+\.webp$/.test(full) && await loadImage(full.replace('/art-', '/phone-')).catch(() => null)) || await loadImage(full).catch(() => null); if (!im) return false;
+    const im = ((phone || /\/mob0\d\//.test(full)) && !full.includes('/nacht/') && /\/art-\w+\.webp$/.test(full) && await loadImage(full.replace('/art-', '/phone-')).catch(() => null)) || await loadImage(full).catch(() => null); if (!im) return false;
     const k = im.height / (a.frame[1] * 4); a.artScale = k; a.frame = a.frame.map((/** @type {number} */ v) => v * k); a.anchor = a.anchor.map((/** @type {number} */ v) => v * k); if (a.seat) a.seat = a.seat.map((/** @type {number} */ v) => v * k); // 座り姿の座面も同じ倍（2026-11-25 座りも元の絵）
+    /* 名前のない通行人 mob01〜04 は、パソコンでも6割の絵（名前のある町の人と同じ大きさ。元の絵は1枚400KB台で、はじめの読みこみが約1.5MB重かった。2026-12-10 重さ測り） */
     images[a.id] = im; return true;   // 絵は最後に入れる（入ったら、その大きさで描かれる）
   };
   const artable = (/** @type {any} */ a) => a.style === 'chibi' && /\/chibi-(walk|idle|sit)\.png$/.test(a.path || '');
