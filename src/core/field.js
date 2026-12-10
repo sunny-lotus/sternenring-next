@@ -350,6 +350,19 @@ export function createField(data) {
    * @param {import('./input.js').InputState} input
    */
   let autoOn = false;
+  /* 立ち止まっている間、仲間がときどき横を向いてあたりを見る（2026-12-11 自動改善：止まると全員が同じ向きのまま固まっていた）。
+     7秒止まると一人ずつ、1.6秒だけ横を向いて、元の向きにもどる。歩く・話す・出来事の歩きでは止める */
+  let idleMs = 0, lookI = 0, /** @type {{f:any, dir:string, to:string, ms:number}|null} */ looking = null;
+  function idleLook(/** @type {number} */ dt) {
+    const fs = state.actors.slice(1), still = !moving() && !state.message && !state.autoWalk?.length && !autoOn && fs.length > 0;
+    if (looking && (!still || !state.actors.includes(looking.f))) { if (looking.f.dir === looking.to) looking.f.dir = looking.dir; looking = null; } /* ほかの決まり（会話で向きを変えた等）で向きが変わっていたら、さわらない */
+    if (!still) { idleMs = 0; return; }
+    idleMs += dt;
+    if (looking) { looking.ms -= dt; if (looking.ms <= 0) { if (looking.f.dir === looking.to) looking.f.dir = looking.dir; looking = null; idleMs = 0; } return; }
+    if (idleMs < 7000) return;
+    const f = fs[lookI++ % fs.length], side = { up: ['left', 'right'], down: ['left', 'right'], left: ['up', 'down'], right: ['up', 'down'] }[/** @type {'up'} */ (f.dir)] || ['left', 'right'];
+    const to = side[(lookI + Math.round(f.x + f.y)) % 2]; looking = { f, dir: f.dir, to, ms: 1600 }; f.dir = to;
+  }
   /** 会話の walk の1歩ずつ（言葉が出ているあいだも進む）。出口・踏むと始まる出来事・敵は起こさない @param {number} dt */
   function autoTick(dt) {
     if (moving()) { for (const a of state.actors) if (a.from) { a.t += dt; a.animMs += dt; } if (player().t < stepMs) return; for (const a of state.actors) if (a.from) { a.from = null; a.t = 0; } }
@@ -358,6 +371,7 @@ export function createField(data) {
   }
   function update(dt, input) {
     for (const c of Object.values(state.cast)) if (c.t < 1) c.t = Math.min(1, c.t + dt / c.dur);
+    idleLook(dt);
     // 家族の会話がまだ読まれていない家では、そろった人が順に頭に♪を出す（にぎやかに話している気配。5秒ごとに一人。読み終えたら出さない。2026-11-29）
     if (state.homeScene && !data.record?.flags?.['seen.' + state.homeScene] && !state.message) {
       state.sceneNote = (state.sceneNote || 0) + dt;
