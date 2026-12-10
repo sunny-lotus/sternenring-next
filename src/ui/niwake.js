@@ -112,8 +112,8 @@ export function createNiwake({ onDone, sound, store }) {
   function shelf(i) {
     if (scene !== 'play' || !G || G.stun > 0 || G.over > 0) return;
     const c = G.q[0]; if (!c) return;
-    G.flash = i; G.flashT = 220;
-    if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); shake(); return; }
+    G.flash = i; G.flashT = 220; G.flashBad = MARKS[i] !== c.mark;
+    if (G.flashBad) { G.flashT = 420; /* まちがいは赤く少し長く（2026-12-10 自動改善：正しい時と同じ黄色に光っていた） */ G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); shake(); if (!still()) box.querySelector(`[data-shelf="${i}"]`)?.animate([0, -4, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 240 }); return; }
     c.left--;
     if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
     G.combo++; G.n++; G.got = G.got || [0, 0, 0]; G.got[i]++;
@@ -179,7 +179,7 @@ export function createNiwake({ onDone, sound, store }) {
     box.innerHTML = card(`<div class="nw-top"><b>${tut ? '練習（ライオンと一緒に）' : '荷分け'}</b>${tut ? '<button type="button" data-k="tutquit">練習をやめる</button>' : `<span class="nw-time"><i style="width:${Math.max(0, 100 - G.t / G.limit * 100)}%"></i></span>`}<span class="nw-score">${G.score} 点${G.combo >= 2 ? `　${G.combo}連続` : ''}</span></div>` +
       `<div class="nw-lane${G.stun > 0 ? ' stun' : ''}">${q.map((c, i) => crateHtml(c, i === 0)).join('')}<span class="nw-pop">${esc(G.pop || '')}</span>${G.banner ? `<span class="nw-banner">${esc(G.banner)}</span>` : ''}</div>` +
       (tut ? `<p class="nw-say">${LION}<span class="nw-bub">${esc(G.say || '')}</span></p>` : `<div class="nw-says nw-cheer${G.otto ? '' : ' off'}"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${esc(G.otto || '　')}</p></div>`) + /* 本番：オットーの声かけの行（無い時も高さは取っておく。札がゆれない） */
-      `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? 'on' : ''}${tut && G.stun <= 0 && G.q[0]?.mark === m ? ' cue' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
+      `<div class="nw-shelves">${MARKS.map((m, i) => `<button type="button" data-shelf="${i}" class="${G.flash === i ? (G.flashBad ? 'on no' : 'on') : ''}${tut && G.stun <= 0 && G.q[0]?.mark === m ? ' cue' : ''}">${markSvg(m, 40)}<small>${['←', '↓', '→'][i]}</small></button>`).join('')}</div>`);
   }
   function loop(/** @type {number} */ now) {
     if (box.hidden) { raf = 0; return; }
