@@ -2202,6 +2202,9 @@ export function createThreeStage(canvasEl, assets) {
       const x0 = ax + dir * k * bot, x1 = ax + dir * k * top, pw = Math.abs(x1 - x0) + 0.6;
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(pw, ww * 1.3), new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, opacity: DAY ? 0.5 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool); for (const m of [sh.material, pool.material]) sunbeams.push({ root, m, base: m.opacity, dim: 0.8 });
+      // 帯の中を舞うほこり（2026-12-11 自動改善：外の光の帯の粒を家の中にも）。窓のある高さから、光の向きにそって床へゆっくり下りる
+      const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.05, 0.05, 1); root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
+      shaftMotes.push({ root, ms, ax, dir, k, z, day: DAY });
     };
     let side = 1;
     for (let z = H - 2.5; z > 1.5 && !forest; z -= 4.5, side = -side) {
@@ -4688,7 +4691,8 @@ export function createThreeStage(canvasEl, assets) {
   }
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
-  /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = []; // 窓の外を通る小鳥（779-443）
+  /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
+  /** @type {{root:any, ms:{sp:any, ph:number, h:number}[], ax:number, dir:number, k:number, z:number, day:boolean}[]} */ let shaftMotes = []; // 窓の光の帯のほこり（779-490） // 窓の外を通る小鳥（779-443）
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
   /** @type {{root:any, h:any, m:any}|null} */ let clock = null;
   function updateSmoke(/** @type {number} */ now, show = true) {
@@ -4698,6 +4702,13 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of winBirds) { const u = ((now + q.ph) % 15) / 2.5; // 0〜1 のあいだ飛んでいる。2 羽めは少しおくれて、少し下を
       q.sp.forEach((b, i) => { const v = u - i * 0.14, on = show && v > 0 && v < 1; b.visible = on; if (!on) return; const f = Math.sin(now * 22 + i * 2) > 0;
         b.position.set(q.x, q.y - i * 0.3 + 0.06 * Math.sin(v * 9 + i), q.z0 + (q.z1 - q.z0) * v); b.scale.set(0.6, f ? 0.3 : 0.16, 1); /* 0.3 は窓の中で点のようだった */ });
+    }
+    if (shaftMotes.length && shaftMotes[0].root !== root) shaftMotes = shaftMotes.filter((q) => q.root === root);
+    if (shaftMotes.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, c = 1 - 0.8 * cloudPass(now);
+      for (const q of shaftMotes) for (const m of q.ms) { m.sp.visible = show && !quiet; if (!m.sp.visible) continue; // 動きをへらす設定では出さない
+        const u = (now / 14 + m.ph) % 1, y = m.h * (1 - u) + 0.05; // 窓の高さ h から床へ。光は 1 下がるごとに k だけ部屋の内側へ進む
+        m.sp.position.set(q.ax + q.dir * q.k * (m.h - y) + Math.sin(now * 0.6 + m.ph * 9) * 0.06, y, q.z + Math.sin(now * 0.45 + m.ph * 7) * 0.12);
+        m.sp.material.opacity = c * (q.day ? 0.8 : 0.6) * Math.min(1, u / 0.12, (1 - u) / 0.25) * (0.55 + 0.45 * Math.sin(now * 2.1 + m.ph * 13)); }
     }
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
