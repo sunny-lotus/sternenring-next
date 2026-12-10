@@ -3137,7 +3137,7 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
       if (name === 'town-wall' && townC && DAY && !interior && b.w >= 5 && !lizards.some((q) => q.root === root)) { // 壁のトカゲ（2026-12-10 779-436）：昼、町の広い石の壁に、トカゲが1匹はりついて日なたぼっこ。ときどき首をくいくい上下し、すっと走って場所を変える
-        const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
+        const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0xd8dccc /* 色がこくて目立ちすぎた（2026-12-10 見回り）。少しだけ石になじませる */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
         lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
       }
       if (name === 'third-wall' && DAY && !interior) { // 城壁の上の鳩（2026-12-10 779-435）：昼、北門前の高い城壁のてっぺんを、鳩が1羽、ちょこちょこ歩いては止まってつつき、はしまで行くと折り返す
@@ -3973,6 +3973,7 @@ export function createThreeStage(canvasEl, assets) {
     let l = leftTex.get(t); if (!l) { const im = t.image; l = texOf(canvas(im.width, im.height, (g, w, h) => { for (let x = 0; x < w; x++) g.drawImage(im, x, 0, 1, h, w - 1 - x, 0, 1, h); })); leftTex.set(t, l); }
     return l;
   };
+  const LIZARD_NEAR_K = 0.06; // 壁のトカゲの大きさの上限（カメラからの距離 × これ）
   const BEE_NEAR_K = 0.09; // みつばちの大きさ：カメラからの距離 × これ を上限の倍率に（遠い所の 0.44 はそのまま）
   let pigeons = null, pigeonsRoot = null;
   const furPart = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry, rot], /** @type {string} */ top, /** @type {string} */ low, /** @type {string[]} */ cols, /** @type {number} */ n, lie = 2.9) => {
@@ -4812,6 +4813,7 @@ export function createThreeStage(canvasEl, assets) {
       const T = (now + q.ph) / 9, n = Math.floor(T), u = (T - n) * 9, a = q.pts[(n + q.pts.length - 1) % q.pts.length], c = q.pts[n % q.pts.length], k = Math.min(1, u / 0.35), e = k * k * (3 - 2 * k);
       q.m.position.x = a[0] + (c[0] - a[0]) * e; q.m.position.y = a[1] + (c[1] - a[1]) * e + (u > 4 && u < 4.9 ? Math.abs(Math.sin((u - 4) * Math.PI * 3.3)) * 0.025 : 0);
       q.m.rotation.z = Math.atan2(-(c[0] - a[0]), c[1] - a[1]) * (k < 1 ? 1 : 0.6); q.m.visible = show;
+      { const sc = Math.min(1, q.m.getWorldPosition(glintCam).distanceTo(camera.position) * LIZARD_NEAR_K); q.m.scale.set(sc, sc, 1); } /* 近い壁では頭ほどの大きさで目立ちすぎた（2026-12-10 見回り・南門）。遠い壁の大きさはそのまま */
     }
     if (wallBirds.length && wallBirds[0].root !== root) wallBirds = wallBirds.filter((q) => q.root === root);
     for (const q of wallBirds) { // 1 往復 = 2 × 14 秒。3.5 秒ごとに「1.5 秒歩く（小さく上下）→ 2 秒止まってつつく」を 4 回くり返して、はしからはしへ
