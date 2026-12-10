@@ -515,6 +515,30 @@ function cobbleFloor(g, map, T, W, H) { // 石畳：角の丸い四角い石が�
   noise(g, W, H, R, 14);
 }
 /** 町の石畳でない所：家ぎわ（となりに壁があるマス＝路地・裏道）は踏み固めた土、開けた所は芝生 */
+/** 芝生と石畳の境目に、草のふさを石のほうへ少しはみ出させる（2026-12-10 見回り：東の通りの右下の芝生が、石畳の上に四角いまま置かれて、ふちに草がまったく無かった）。
+ * 石畳の四角のふちを少しずつ進み、外側が石畳でない（地図の中の）所だけ、芝生の絵で小さな丸いふさを重ね、細い葉を数本立てる */
+function grassFringe(g, map, T, paved) {
+  const gp = townPattern(g, 'grass', T, 4); if (!gp) return;
+  const R = rnd(53), inPaved = (/** @type {number} */ x, /** @type {number} */ y) => paved.some((/** @type {any} */ q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+  const grassAt = (/** @type {number} */ x, /** @type {number} */ y) => x >= 0 && y >= 0 && x < map.width && y < map.height && !inPaved(x, y); // 通れない芝生（壁のマス）のふちにも出す。家の下のふさは家の板にかくれる
+  const tufts = /** @type {[number, number, number, number][]} */ ([]); // [x, y, 内向きの x, 内向きの y]
+  for (const p of paved) for (const [ax, ay, bx, by, nx, ny] of [[p.x, p.y, p.x + p.w, p.y, 0, 1], [p.x, p.y + p.h, p.x + p.w, p.y + p.h, 0, -1], [p.x, p.y, p.x, p.y + p.h, 1, 0], [p.x + p.w, p.y, p.x + p.w, p.y + p.h, -1, 0]]) {
+    const len = Math.hypot(bx - ax, by - ay);
+    for (let t = R() * 0.3; t < len; t += 0.22 + R() * 0.3) {
+      const x = ax + (bx - ax) * t / len, y = ay + (by - ay) * t / len;
+      if (grassAt(x - nx * 0.5, y - ny * 0.5) && inPaved(x + nx * 0.05, y + ny * 0.05)) tufts.push([x * T, y * T, nx, ny]);
+    }
+  }
+  if (!tufts.length) return;
+  g.save(); g.beginPath();
+  for (const [x, y, nx, ny] of tufts) { const d = T * (0.08 + R() * 0.22), r = T * (0.1 + R() * 0.12); g.moveTo(x + nx * d + r, y + ny * d); g.ellipse(x + nx * d, y + ny * d, r, r * (0.7 + R() * 0.3), R() * 3, 0, Math.PI * 2); }
+  g.fillStyle = gp; g.fill(); g.restore();
+  g.lineCap = 'round'; g.lineWidth = Math.max(1, T * 0.025);
+  for (const [x, y, nx, ny] of tufts) for (let k = 0; k < 3; k++) { // 細い葉：ふさから石のほうへ、少し曲がって
+    const sx = x + (R() - 0.5) * T * 0.25 * (ny ? 1 : 0.4), sy = y + (R() - 0.5) * T * 0.25 * (nx ? 1 : 0.4), l = T * (0.12 + R() * 0.2);
+    g.strokeStyle = R() < 0.5 ? 'rgba(86,112,52,.8)' : 'rgba(118,140,70,.8)'; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + nx * l * 0.6 + (R() - 0.5) * l, sy + ny * l * 0.6 + (R() - 0.5) * l, sx + nx * l + (R() - 0.5) * l * 0.6, sy + ny * l + (R() - 0.5) * l * 0.6); g.stroke();
+  }
+}
 function townYardFloor(g, map, T, W, H, paved) {
   const R = rnd(97);
   // 町の絵の芝生があれば、石畳でない所は芝生を基本にする（2026-11-22 作者「芝生のテクスチャ張っている？」・緑の町）。
@@ -907,6 +931,7 @@ function mapCanvas(map, T, soft = true) { // soft：本のページになじむ�
       g.save(); g.beginPath(); for (const p of paved) g.rect(p.x * T, p.y * T, p.w * T, p.h * T); g.clip(); cobbleFloor(g, map, T, W, H); g.restore();
       // 石畳と土の境目は線を引かず、ぼかしてなじませる（2026-11-22 作者「地面の変な枠もどうにかしたい」）
       g.drawImage(softCanvas(W, H, 5, (d) => { d.strokeStyle = 'rgba(120,100,72,.55)'; d.lineWidth = 7; d.beginPath(); for (const p of paved) d.rect(p.x * T, p.y * T, p.w * T, p.h * T); d.stroke(); }), 0, 0); /* 1回の線で（ぼかしも1回） */
+      grassFringe(g, map, T, paved);
     }
     else if (floor === 'cobble') cobbleFloor(g, map, T, W, H);
     else if (floor === 'soil') soilFloor(g, map, T, W, H);
