@@ -252,6 +252,27 @@
   @keyframes cover-open { 0% { transform: rotateY(0); filter: brightness(1); } 55% { filter: brightness(1.15); } 100% { transform: rotateY(-178deg); filter: brightness(.6); } }
   @keyframes cover-shut { 0% { transform: rotateY(-178deg); filter: brightness(.6); } 100% { transform: rotateY(0); filter: brightness(1); } }
   @media (prefers-reduced-motion: reduce) { #battle-overlay .bcover { display: none; } }
+  /* はじめての人への指の案内（2026-12-10 サニー「初めてやった人が話しかける動作、メニューを開く動作がわからなかったね」）：スマホだけ、要る時に1つずつ。
+     #tip-tap：話せる人の前で、右側に「ここをタップ」の輪と指の点。#tip-page：右下のすみの紙の角が少しめくれて、指の点が左上へなでる */
+  #tip-tap, #tip-page { position: fixed; z-index: 45; pointer-events: none; }
+  #tip-tap[hidden], #tip-page[hidden] { display: none; }
+  #tip-tap b, #tip-page b { display: block; padding: 3px 10px; border-radius: 4px; background: rgba(27,26,34,.82); color: #f3e7c8; font: 14px/1.5 "Shippori Mincho B1", serif; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  #tip-tap { right: 18%; top: 50%; width: 120px; margin: -40px -60px 0 0; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: tip-in .5s ease-out both; }
+  #tip-tap .ring, #tip-tap .dot { position: relative; display: block; width: 60px; height: 60px; }
+  #tip-tap .ring { border-radius: 50%; border: 2px solid rgba(255,236,190,.9); box-shadow: 0 0 12px rgba(255,220,150,.6); animation: tip-ring 1.6s ease-out infinite; }
+  #tip-tap .dot { position: absolute; top: 18px; left: 48px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,246,222,.92); box-shadow: 0 0 10px rgba(255,220,150,.8); animation: tip-press 1.6s ease-in-out infinite; }
+  @keyframes tip-ring { 0%, 30% { transform: scale(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+  @keyframes tip-press { 0%, 100% { transform: scale(1); } 30% { transform: scale(.7); } 45% { transform: scale(1); } }
+  @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+  #tip-page { right: 0; bottom: 0; width: 170px; height: 130px; animation: tip-in .8s ease-out both; }
+  #tip-page .under, #tip-page .flap { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; animation: tip-lift 2.2s ease-in-out infinite; }
+  #tip-page .under { clip-path: polygon(100% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse at 70% 70%, #4a3624, #2a1c10); }
+  #tip-page .flap { clip-path: polygon(100% 0, 0 100%, 0 0); background: linear-gradient(135deg, #f6ecd4, #d9c69c); filter: drop-shadow(-3px -3px 4px rgba(20,12,6,.45)); transform-origin: 100% 100%; }
+  #tip-page .dot { position: absolute; right: 14px; bottom: 14px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,246,222,.92); box-shadow: 0 0 10px rgba(255,220,150,.8); animation: tip-swipe 2.2s ease-in-out infinite; }
+  #tip-page b { position: absolute; right: 12px; bottom: 74px; }
+  @keyframes tip-lift { 0%, 100% { width: 40px; height: 40px; } 50% { width: 64px; height: 64px; } }
+  @keyframes tip-swipe { 0%, 15% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } 75% { transform: translate(-110px, -20px); opacity: 1; } 90%, 100% { transform: translate(-120px, -22px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #tip-tap .ring, #tip-tap .dot, #tip-page .under, #tip-page .flap, #tip-page .dot { animation-duration: 3.2s; } }
   /* タップした所の光の輪（2026-11-29 サニー「右側をタップして調べる話す」）：押せたことが分かるように、短く広がって消える */
   .tap-ring { position: fixed; z-index: 40; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid rgba(255,236,190,.85); box-shadow: 0 0 10px rgba(255,220,150,.6); pointer-events: none; animation: tap-ring .45s ease-out forwards; }
   @keyframes tap-ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
@@ -648,6 +669,8 @@ window.SR_PRE = (() => {
 <div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="route-edge" aria-hidden="true"><i></i><b></b></div>
+<div id="tip-tap" hidden aria-hidden="true"><i class="ring"></i><i class="dot"></i><b>タップで<span>話す</span></b></div>
+<div id="tip-page" hidden aria-hidden="true"><i class="under"></i><i class="flap"></i><i class="dot"></i><b>めくってメニュー</b></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>
 <div id="pageturn" hidden aria-hidden="true"><div class="under"></div><div class="flapwrap"><div class="flap"></div></div></div>
 <div id="rotate" aria-live="polite"><div class="phone"></div><p>スマホを横にしてね</p></div>

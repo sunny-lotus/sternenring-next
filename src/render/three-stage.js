@@ -3369,7 +3369,7 @@ export function createThreeStage(canvasEl, assets) {
             g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, DAY ? 'rgba(200,210,200,.45)' : 'rgba(40,52,84,.6)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
           });
           const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false, color: DAY ? 0xffffff : 0x8e7c74 })); // 夜は地面の道と同じ暗さに（2026-12-08：昼の明るさのままで、森の前に白い三角が立って見えた）
-          vm.renderOrder = 1; const vx = ex + 0.5, vz = 1.04, vy = vh / 2 - 0.02;
+          vm.renderOrder = 1; vistas.push({ m: vm, root }); const vx = ex + 0.5, vz = 1.04, vy = vh / 2 - 0.02;
           if (pages) { (vx < map.width / 2 ? pages.left : pages.right).add(vm); vm.position.set(vx - map.width / 2, vy, vz - map.height / 2); } else { vm.position.set(vx, vy, vz); root.add(vm); }
         }
         continue;
@@ -4393,12 +4393,15 @@ export function createThreeStage(canvasEl, assets) {
   const standOf = (/** @type {any} */ h) => Math.max(0, Math.min(1, 1 + h.rotation.x / (Math.PI / 2))) ** 2; // 板が立っていれば 1、寝ていれば 0
   // 空と空気のもの（2026-12-08 自動改善）：ページをめくるとき、空の絵が倒れたあとも、月・星・雲が本棚の前に浮いたまま、霧・ほたる・落ち葉も残っていた。空のものは空の絵と、霧などは地面の物といっしょに消えて、いっしょに出る。本が開いたあとは AIR_IN 秒かけて、ふわっと出る（前は急に出た）
   const AIR_IN = 1.2; let airIn = 1, introEnd = -99;
+  /** @type {{m:any, root:any}[]} */ let vistas = []; // 奥へ続く道の板：空の絵（奥の背景の板）といっしょに倒れて消える（2026-12-10 サニー「道の先を描いてる背景が残っててへん」：ページをめくるとき、道の三角だけ本の奥に立っていた）
   function fadeAir(/** @type {number} */ now, /** @type {boolean} */ opening, /** @type {number} */ ground) {
     if (opening) introEnd = now;
     airIn = Math.min(1, (now - introEnd) / AIR_IN);
     const back = boards.find((/** @type {any} */ b) => b.band === 'backdrop'), sky = (back ? standOf(back.hinge) : ground) * airIn, low = ground * airIn;
     const dim = (/** @type {any} */ o, /** @type {number} */ k) => { if (o && k < 1) o.traverse((/** @type {any} */ q) => { if (q.material) q.material.opacity *= k; }); }; // どれも毎コマ濃さを決め直すので、そのあとで掛ける
     for (const o of [stars?.g, moon?.sp, nightClouds?.g, shoot?.sp, birds?.g, bats?.g]) dim(o, sky);
+    if (vistas.length && vistas[0].root !== root) vistas = vistas.filter((q) => q.root === root);
+    for (const q of vistas) { const k = back ? standOf(back.hinge) : ground; q.m.material.opacity = k; q.m.visible = k > 0.01; }
     for (const o of [mist?.g, beams?.g, rays?.g, leaves?.g, petals?.g, gust?.g, critters?.g]) dim(o, low);
     for (const q of smokes) dim(q.sp, airIn);
     for (const o of sparkleObjs.values()) dim(o.g, low); // 調べる所のきらめき
