@@ -5307,19 +5307,21 @@ export function createThreeStage(canvasEl, assets) {
   // 家の中に漂うほこりの粒（2026-12-06 自動改善）：ランプの明かりの中を、小さな光の粒がゆっくり漂う。
   // 舞台のような部屋の空気を足す（光の中のほこりは、古い本の部屋らしさの定番の演出）。外には出さない。
   // 人がそばを歩くと、歩いた風でふわっと舞い上がって少し明るくなり、ゆっくりもとの所へもどる（2026-12-07 自動改善）
-  let motes = null, motesRoot = null;
+  let motes = null, motesRoot = null; const MOTE_SIZE = 0.18;
   const moteTex = texOf(canvas(32, 32, (g, w, h) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 小さな丸い光の粒（六角のオーブとは別）
   function updateMotes(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (motesRoot !== root) {
       motesRoot = root; motes = null;
       if (root && map && interior) {
-        const g = new THREE.Group(), list = [];
+        /* 粒は1つの Points にまとめて、1回で描く（2026-12-11 重さの点検：粒ごとの Sprite だと、広い部屋で64回描いていた）。明るさは色にかけて（足して光らせる描き方なので、黒は見えない） */
+        const list = [];
         let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const n = Math.min(64, Math.max(12, Math.round((map.width * map.height) / 4)));
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+        const g = new THREE.Points(geo, new THREE.PointsMaterial({ map: moteTex, size: MOTE_SIZE, sizeAttenuation: true, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); g.frustumCulled = false;
         for (let i = 0; i < n; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: i % 3 ? 0xffe2a8 : 0xfff4dc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-          const sz = 0.13 + rnd() * 0.1; sp.scale.setScalar(sz); g.add(sp);
-          list.push({ sp, x: 0.5 + rnd() * (map.width - 1), y: 0.5 + rnd() * (map.height - 1), h: 0.6 + rnd() * 2.2, ph: rnd() * 6.28, sp2: 0.15 + rnd() * 0.2, ox: 0, oy: 0, oh: 0, vx: 0, vy: 0, vh: 0, k: 0 });
+          rnd(); /* 前は粒ごとの大きさ（0.13〜0.23）。いまは同じ大きさ。ほかの粒の場所が変わらないように、乱数は1つ読みとばす */
+          list.push({ c: new THREE.Color(i % 3 ? 0xffe2a8 : 0xfff4dc), x: 0.5 + rnd() * (map.width - 1), y: 0.5 + rnd() * (map.height - 1), h: 0.6 + rnd() * 2.2, ph: rnd() * 6.28, sp2: 0.15 + rnd() * 0.2, ox: 0, oy: 0, oh: 0, vx: 0, vy: 0, vh: 0, k: 0 });
         }
         root.add(g); motes = { g, list };
       }
@@ -5328,7 +5330,8 @@ export function createThreeStage(canvasEl, assets) {
     motes.g.visible = show;
     const walkers = Object.values(place).filter((p) => p.walk), drag = Math.exp(-1.5 * dt), back = Math.exp(-0.4 * dt);
     const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
-    for (const m of motes.list) {
+    const pos = motes.g.geometry.attributes.position, col = motes.g.geometry.attributes.color; motes.g.material.size = MOTE_SIZE / Math.tan(camera.fov * Math.PI / 360) / renderer.getPixelRatio(); /* Sprite の大きさ MOTE_SIZE と同じに見える点の大きさ（点の大きさにはピクセル比が2回かかるので、1回ぶん割る） */
+    motes.list.forEach((m, i) => {
       const t = now * m.sp2 + m.ph;
       const near = Math.max(0, Math.min(1, ((m.x - camera.position.x) * dx / dl + (m.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.25))); // カメラの近くでは大きく見えすぎるので消す
       const bx = m.x + Math.sin(t) * 0.5, by = m.y + Math.cos(t * 0.8) * 0.3;
@@ -5337,9 +5340,10 @@ export function createThreeStage(canvasEl, assets) {
         const f = (1 - d / 1.5) * 7 * dt, c = ex / (d || 1), q = ey / (d || 1); m.vx += (c - q * 0.8) * f; m.vy += (q + c * 0.8) * f * 0.6; m.vh += f * 0.7; m.k = Math.min(1, m.k + dt * 5); // 外へ押しながら、うずをまかせる
       }
       m.vx *= drag; m.vy *= drag; m.vh *= drag; m.ox = (m.ox + m.vx * dt) * back; m.oy = (m.oy + m.vy * dt) * back; m.oh = (m.oh + m.vh * dt) * back; m.k *= Math.exp(-0.7 * dt);
-      m.sp.position.set(bx + m.ox, Math.min(3.4, m.h + Math.sin(t * 0.7 + 1.3) * 0.35 + m.oh), by + m.oy);
-      m.sp.material.opacity = near * Math.max(m.k * 0.95, 0.3 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9), 2)); // ふっと光って、ふっと消える
-    }
+      pos.setXYZ(i, bx + m.ox, Math.min(3.4, m.h + Math.sin(t * 0.7 + 1.3) * 0.35 + m.oh), by + m.oy);
+      const a = near * Math.max(m.k * 0.95, 0.3 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9), 2)); col.setXYZ(i, m.c.r * a, m.c.g * a, m.c.b * a); // ふっと光って、ふっと消える
+    });
+    pos.needsUpdate = true; col.needsUpdate = true;
   }
 
   // 歩くと足もとに小さな土ぼこり（2026-12-06 自動改善）：草原・森の土の上を歩くと、ふわっと出て消える。
