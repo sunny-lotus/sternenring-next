@@ -3872,7 +3872,9 @@ export function createThreeStage(canvasEl, assets) {
           const pool = new THREE.Mesh(new THREE.PlaneGeometry(BEAM_W * 1.5, BEAM_W * 1.5), new THREE.MeshBasicMaterial({ map: glowTex, ...add }));
           pool.rotation.x = -Math.PI / 2; pool.position.set(bx, ground + 0.03, bz + 0.2); pool.scale.y = 0.7; g.add(pool);
           const motes = Array.from({ length: BEAM_MOTES }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, ...add, color: 0xdfe8ff })); sp.scale.set(0.07, 0.07, 1); g.add(sp); return { sp, ph: i / BEAM_MOTES + n * 0.37 }; });
-          list.push({ beam, pool, motes, bx, bz, ground, ph: n * 2.3 });
+          /* 光に寄ってくる蛾（2026-12-11 自動改善）：夜の森の月の光の帯のまわりを、白っぽい小さな蛾が2匹、ひらひら不規則に回る（ちょうの絵を小さく、白っぽく。美術室の蛾の絵が届くまでのつなぎ）。地図が決めた帯（本の中の部屋）には出さない */
+          const moths = spots ? [] : [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xd8dae4, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); g.add(sp); return { sp, ph: i * 2.9 + n * 1.3, h: 1.4 + i * 0.9 }; });
+          list.push({ beam, pool, motes, moths, bx, bz, ground, ph: n * 2.3 });
         }
         root.add(g); beams = { g, list };
       }
@@ -3886,6 +3888,11 @@ export function createThreeStage(canvasEl, assets) {
         const u = (now / 11 + m.ph) % 1, hgt = (1 - u) * BEAM_H * 0.7, along = Math.sin(BEAM_TILT) * hgt;
         m.sp.position.set(b.bx + along + Math.sin(now * 0.7 + m.ph * 9) * 0.25, b.ground + hgt + 0.2, b.bz + 0.05);
         m.sp.material.opacity = br * Math.min(1, u / 0.1, (1 - u) / 0.2) * (0.6 + 0.4 * Math.sin(now * 2.3 + m.ph * 13));
+      }
+      for (const m of b.moths) { // 帯のかたむきにそって、高さ h のあたりを、ゆがんだ輪をえがいて回る。羽は速く開け閉め（幅だけ細くする。反転はしない）
+        const t = now * 1.1 + m.ph, hgt = m.h + 0.35 * Math.sin(t * 1.7) + 0.15 * Math.sin(t * 4.3), along = Math.sin(BEAM_TILT) * hgt;
+        m.sp.position.set(b.bx + along + 0.5 * Math.cos(t) + 0.12 * Math.sin(t * 5.1), b.ground + hgt, b.bz + 0.3 * Math.sin(t) + 0.1);
+        m.sp.scale.set(0.26 * (0.35 + 0.65 * Math.abs(Math.sin(now * 13 + m.ph))), 0.24, 1); m.sp.material.opacity = 0.55 + 0.35 * br;
       }
     }
   }
