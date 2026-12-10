@@ -1647,6 +1647,8 @@ export function createThreeStage(canvasEl, assets) {
   // stage-style.json の orbs を上書きする。玉は ORB_MAX 個まで先に作っておき、マップを読むたびに数と色を合わせる
   const ORB_MAX = 80, ORB_MORE = 0.5, NEAR_ORBS = 2; // 2026-12-06 サニー「六角のオーブへらすか」：マップの数の半分、カメラの前に2個（道しるべの粒の数はそのまま）。 2026-11-23 作者「オーブの量を増やして」「カメラ付近にも出るように」のあと「オーブ多すぎるかな」：マップの数の1.3倍、カメラの前に8個。2026-11-24 作者「オーブが多いかも」：マップの数のまま、カメラの前に5個
   const orbSprites = [];
+  /** カメラに近いオーブの大きさの上限（カメラからの距離 × この数）。2026-12-10 見回り：カメラのすぐ前の玉が画面の約1/4の白い六角形になり、主人公や景色にかぶさった（森・部屋）。形はサニーの選択なのでそのまま、近い玉だけ小さく */
+  const ORB_NEAR_K = 0.22;
   for (let i = 0; i < ORB_MAX; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: hexTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, rotation: i * 1.7, toneMapped: false, fog: false }) /* 明るい部屋でも消えないように、明るさをおさえる処理（トーンマッピング）ともやを受けない */); s.visible = false; orbGroup.add(s); orbSprites.push(s); }
   let orbCfg = { count: 0, alpha: 0.7, size: 1 }, orbTrail = null; // orbTrail：道しるべの光の粒がたどる折れ線（stage.orbs.trail。1章ブックヌックの正しい道。2026-12-06）
   const nearOrbs = []; for (let i = 0; i < NEAR_ORBS; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: hexTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, rotation: i * 2.3, toneMapped: false, fog: false })); s.visible = false; orbGroup.add(s); nearOrbs.push(s); }
@@ -5991,7 +5993,7 @@ export function createThreeStage(canvasEl, assets) {
       if (orbTrail && interior) { // 道しるべ：はじめの n 個は、正しい道の上をゆっくり奥へ流れる（迷路で、たどれば奥へ行ける。2026-12-06）
         const T = orbTrail; for (let i = 0; i < T.n; i++) { const u = ((i / T.n + sec * 0.01) % 1), d = u * T.L; let k = 1; while (k < T.seg.length - 1 && T.seg[k] < d) k++; const a = T.pts[k - 1], b = T.pts[k], f = (d - T.seg[k - 1]) / Math.max(1e-6, T.seg[k] - T.seg[k - 1]); ps[i] = { x: a[0] + (b[0] - a[0]) * f + Math.sin(sec * 0.9 + i) * 0.25, z: a[1] + (b[1] - a[1]) * f + Math.cos(sec * 0.7 + i * 1.3) * 0.25, y: 0.55 + Math.sin(sec * 1.3 + i * 2.1) * 0.15, size: 0.6, alpha: 1.6 * Math.min(1, u * 8, (1 - u) * 8) * (0.7 + 0.3 * Math.sin(sec * 2.4 + i * 3.7)) }; }
       }
-      orbSprites.forEach((s, i) => { const p = ps[i]; if (!p) { s.visible = false; return; } s.visible = p.alpha * orbMul > 0.01; if (!s.visible) return; s.position.set(p.x, p.y * 1.4, p.z); const sz = p.size * 2.0 * orbCfg.size; s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, p.alpha * orbMul * orbCfg.alpha * 1.45); /* 2026-11-23 作者「オーブの量を増やして」：濃さも1.6倍 */ orbsShown++; }); // 2026-11-23 作者「オーブについてもう少し存在感あってもいい」：大きさ1.25倍・濃さ1.5倍
+      orbSprites.forEach((s, i) => { const p = ps[i]; if (!p) { s.visible = false; return; } s.visible = p.alpha * orbMul > 0.01; if (!s.visible) return; s.position.set(p.x, p.y * 1.4, p.z); const sz = Math.min(p.size * 2.0 * orbCfg.size, camera.position.distanceTo(s.position) * ORB_NEAR_K); s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, p.alpha * orbMul * orbCfg.alpha * 1.45); /* 2026-11-23 作者「オーブの量を増やして」：濃さも1.6倍 */ orbsShown++; }); // 2026-11-23 作者「オーブについてもう少し存在感あってもいい」：大きさ1.25倍・濃さ1.5倍
       { // カメラのそばのオーブ：カメラの前（横10・奥7マスの箱）にただよう。箱は世界に止まっていて、カメラが動くと、はしで折り返して反対側から出る（はしでは薄く）
         const fw = camera.getWorldDirection(new THREE.Vector3()); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1); fw.normalize();
         const c = camera.position.clone().addScaledVector(fw, 3.5), BX = 10, BZ = 7, gy = camera.position.y - 2.2;
@@ -6003,7 +6005,7 @@ export function createThreeStage(canvasEl, assets) {
           const x = wrap(p.x + i * 3.1, c.x - BX / 2, BX), z = wrap(p.z + i * 1.7, c.z - BZ / 2, BZ);
           const edge = Math.min(1, (x - (c.x - BX / 2)) / 1.2, (c.x + BX / 2 - x) / 1.2, (z - (c.z - BZ / 2)) / 1.2, (c.z + BZ / 2 - z) / 1.2);
           const a = (0.35 + p.alpha) * show * orbCfg.alpha * Math.max(0, edge); s.visible = a > 0.01; if (!s.visible) return; /* そばのオーブは見えるように、少し濃く大きく */
-          s.position.set(x, gy + p.y * 1.3, z); const sz = p.size * 2.4 * orbCfg.size; s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, a);
+          s.position.set(x, gy + p.y * 1.3, z); const sz = Math.min(p.size * 2.4 * orbCfg.size, camera.position.distanceTo(s.position) * ORB_NEAR_K); s.scale.set(sz, sz, 1); s.material.opacity = Math.min(1, a);
         });
       }
       { // キャラの絵は、いつもカメラと平行に向ける（2026-11-23 作者「左の側面の部屋に入るとき、キャラクターがそのままだから、つねに、カメラと平行にしておいてほしい」）。回すだけで左右は返さない
