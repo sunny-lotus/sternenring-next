@@ -257,7 +257,18 @@
   /* はじめての人への指の案内（2026-12-10 サニー「初めてやった人が話しかける動作、メニューを開く動作がわからなかったね」）：スマホだけ、要る時に1つずつ。
      #tip-tap：話せる人の前で、右側に「ここをタップ」の輪と指の点。#tip-page：右下のすみの紙の角が少しめくれて、指の点が左上へなでる */
   #tip-tap, #tip-page { position: fixed; z-index: 45; pointer-events: none; }
-  #tip-tap[hidden], #tip-page[hidden] { display: none; }
+  #tip-tap[hidden], #tip-page[hidden], #tip-walk[hidden], #talk-mark[hidden] { display: none; }
+  /* 話せる相手の頭の上の「！」の吹き出し（2026-12-10 サニー）：押しても話せる。指で押しやすいよう、見た目より広く当たる */
+  #talk-mark { position: fixed; z-index: 44; width: 34px; height: 34px; padding: 0; margin: 0; transform: translate(-50%, -100%); border-radius: 50%; border: 2px solid #c9a050; background: #fffaf0; color: #b0392a; font: 700 21px/30px "Shippori Mincho B1", serif; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); animation: talk-bob 1.2s ease-in-out infinite alternate; touch-action: none; }
+  #talk-mark::before { content: ""; position: absolute; inset: -14px; } #talk-mark::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid #c9a050; border-bottom: 0; }
+  @keyframes talk-bob { from { margin-top: 0; } to { margin-top: -5px; } }
+  @media (prefers-reduced-motion: reduce) { #talk-mark { animation: none; } } body.calm #talk-mark { animation: none; }
+  #tip-walk { position: fixed; z-index: 45; pointer-events: none; left: 22%; top: 50%; width: 140px; margin: -50px 0 0 -70px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: tip-in .6s ease-out both; }
+  #tip-walk .pad { position: relative; display: block; width: 80px; height: 80px; border-radius: 50%; border: 2px solid rgba(255,236,190,.75); background: rgba(255,246,222,.12); box-shadow: 0 0 12px rgba(255,220,150,.35); }
+  #tip-walk .dot { position: absolute; top: 28px; left: 58px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,246,222,.92); box-shadow: 0 0 10px rgba(255,220,150,.8); animation: tip-walk 3.2s ease-in-out infinite; }
+  #tip-walk b { display: block; padding: 3px 10px; border-radius: 4px; background: rgba(27,26,34,.82); color: #f3e7c8; font: 14px/1.5 "Shippori Mincho B1", serif; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  @keyframes tip-walk { 0%, 10%, 100% { transform: translate(0, 0); } 30% { transform: translate(28px, 0); } 45% { transform: translate(0, 0); } 65% { transform: translate(0, -28px); } 80% { transform: translate(0, 0); } }
+  @media (prefers-reduced-motion: reduce) { #tip-walk .dot { animation-duration: 6s; } } body.calm #tip-walk .dot { animation-duration: 6s; }
   #tip-tap b, #tip-page b { display: block; padding: 3px 10px; border-radius: 4px; background: rgba(27,26,34,.82); color: #f3e7c8; font: 14px/1.5 "Shippori Mincho B1", serif; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   #tip-tap { right: 18%; top: 50%; width: 120px; margin: -40px -60px 0 0; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: tip-in .5s ease-out both; }
   #tip-tap .ring, #tip-tap .dot { position: relative; display: block; width: 60px; height: 60px; }
@@ -674,6 +685,8 @@ window.SR_PRE = (() => {
 <div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="route-edge" aria-hidden="true"><i></i><b></b></div>
+<button type="button" id="talk-mark" hidden aria-label="話す">！</button>
+<div id="tip-walk" hidden aria-hidden="true"><i class="pad"></i><i class="dot"></i><b>左がわを<span>なぞって歩く</span></b></div>
 <div id="tip-tap" hidden aria-hidden="true"><i class="ring"></i><i class="dot"></i><b>タップで<span>話す</span></b></div>
 <div id="tip-page" hidden aria-hidden="true"><i class="under"></i><i class="flap"></i><i class="dot"></i><b>めくってメニュー</b></div>
 <div id="bubble" hidden aria-hidden="true"><p class="who"></p><p class="tx"></p></div>

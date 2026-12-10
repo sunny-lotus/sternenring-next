@@ -487,7 +487,7 @@ async function boot() {
   // 覚えたことはセーブとは別に、この端末に残す（はじめの情報は少なく：一度に1つだけ、要る場面でだけ出す）
   const TIP_PAGE_MS = 40000, tips = loadTips();
   const tipDone = (/** @type {string} */ k) => { if (tips[k]) return; tips[k] = 1; saveTips(tips); };
-  const tapTip = $('tip-tap'), pageTip = $('tip-page'); let freeMs = 0, freeAt = 0;
+  const tapTip = $('tip-tap'), pageTip = $('tip-page'), walkTip = $('tip-walk'); let freeMs = 0, freeAt = 0, walkFrom = '';
   const placeTips = (/** @type {any} */ fv) => {
     if (!TOUCH_UI || !tapTip || !pageTip) return;
     const now = performance.now(), busy = !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
@@ -496,9 +496,21 @@ async function boot() {
     const t = (!busy && !tips.tap && (fv.facing === 'talk' || fv.facing === 'look')) || (talkOpen && !tips.next);
     if (t) { const w = talkOpen ? 'つづき' : fv.facing === 'talk' ? '話す' : '調べる'; const b = tapTip.querySelector('span'); if (b && b.textContent !== w) b.textContent = w; }
     tapTip.hidden = !t;
+    /* 歩き方（2026-12-10 自動改善）：はじめて自由に動ける時、左がわに、指でなぞる輪と点。1マスでも歩いたら、もう出さない */
+    { const p = fv.actors?.[0], k = p ? `${fv.mapId || ''}:${Math.round(p.x)},${Math.round(p.y)}` : ''; if (!busy && k) { if (!walkFrom) walkFrom = k; else if (k !== walkFrom) tipDone('walk'); } }
+    if (walkTip) walkTip.hidden = busy || t || !!tips.walk || freeMs < 1500;
     pageTip.hidden = busy || t; // 右下の紙の角は、スマホではいつも出す（2026-12-10 サニー「右下の角っ子にメニューをめくる部分があるといい」）
     pageTip.classList.toggle('quiet', !!tips.page || !(tips.tap || freeMs > TIP_PAGE_MS)); // 「めくってメニュー」の字と指の点は、はじめの1回だけ
   };
+  /* 話せる時だけ、相手の頭の上に「！」の吹き出し（2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」「それをタップするとはなせるし、右側をタップしても話せる」） */
+  const talkMark = $('talk-mark');
+  const placeTalkMark = (/** @type {any} */ fv) => {
+    if (!talkMark) return;
+    const busy = !fv.talkAt || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
+    const s = busy ? null : renderers.paper?.screenAt?.(fv.talkAt.x, fv.talkAt.y, 3.1);
+    talkMark.hidden = !s; if (s) { talkMark.style.left = s.x + 'px'; talkMark.style.top = s.y + 'px'; }
+  };
+  talkMark?.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tipDone('tap'); input.pressAction(); });
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), stick: $('stick'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
     onTap: (x, y) => { if (TOUCH_UI && !field.state.message && x > window.innerWidth - 72 && y > window.innerHeight - 72) { tipDone('page'); curlOpen(); return; } /* 右下の紙の角を押しても、めくってメニュー */ if (field.state.message) tipDone('next'); else if (actFacing === 'talk' || actFacing === 'look') tipDone('tap'); tapRing(x, y); if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
@@ -841,7 +853,7 @@ async function boot() {
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
     placeRouteEdge(fv);
-    placeTips(fv);
+    placeTips(fv); placeTalkMark(fv);
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
     const now = performance.now();
     perf.drawMs = now - t0; perf.frames++; perf.worstMs = Math.max(perf.worstMs, now - perf.last); perf.last = now;

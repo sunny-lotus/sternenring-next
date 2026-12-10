@@ -229,6 +229,13 @@ export function createField(data) {
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
     return list.some((/** @type {any} */ e) => (e.x === fx && e.y === fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
   }
+  /** 話せる相手のいる所（頭の上に「！」の吹き出しを出す。2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」）。話せなければ null */
+  function talkAt() {
+    if (facing() !== 'talk') return null;
+    const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
+    const w = /** @type {any} */ (npcAt(fx, fy)?.pages ? npcAt(fx, fy) : overCounter(p, dx, dy) || walkerNear(fx, fy) || seatedAt(fx, fy));
+    return w && Number.isFinite(w.x) && Number.isFinite(w.y) ? { x: w.x, y: w.y } : { x: fx, y: fy };
+  }
   /** カウンター・机ごしに話す（2026-11-30 サニー「カウンター越しに話せるように」）：目の前のマスが通れない（カウンターなど）で人がいなければ、その一つ先の人 */
   function overCounter(/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) {
     const fx = p.x + dx, fy = p.y + dy;
@@ -484,7 +491,7 @@ export function createField(data) {
         const at = a ? { x: a.from ? a.from.x + (a.x - a.from.x) * Math.min(1, a.t / curStep) : a.x, y: a.from ? a.from.y + (a.y - a.from.y) * Math.min(1, a.t / curStep) : a.y } : c ? { x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, h: c.h } : n ? { x: n.x, y: n.y } : null;
         return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
-      facing: facing(), // 向いている先に話せる人・調べる物があるか（talk・look・null）
+      facing: facing(), talkAt: talkAt(), // 話せる相手のいる所（「！」の吹き出し） // 向いている先に話せる人・調べる物があるか（talk・look・null）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down', glance: glancing(n.glance, data.record?.flags, state.message) })),
         ...walkersNow(),
