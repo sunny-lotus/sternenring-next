@@ -3063,6 +3063,10 @@ export function createThreeStage(canvasEl, assets) {
         }
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, name === 'stall' ? 7 : 18, 9, b.h * 0.45, 0.8); // 屋台は弱く：18だと台の品物が白くとぶ
+      if (townC?.file === 'shop_eatery.webp' && !interior && TOWN_IMG?.[townC.file]) { // 食堂の窓の湯気（2026-12-10 779-434）：食堂の日よけの下（1階の店の窓の前）から、料理の湯気がうすくゆらゆら上がって消える（昼も夜も。店があいている町のにおい）
+        const im = TOWN_IMG[townC.file], p0 = new THREE.Vector3((282 / im.naturalWidth - 0.5) * b.w, (1 - 352 / im.naturalHeight) * b.h, 0.15); // 日よけ（SHOP_AWNINGS [195,370,301,347]）のすそのまん中の、すぐ下。2階の窓 [278,154,…] からでは料理の湯気に見えない
+        for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0xa8a29a : 0xc8c0b4 /* クリーム色の壁で白い湯気はとける。昼は灰色、夜は窓あかりの前で明るめ */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + 0.21, s: 0.85, op: 1.4, up: hinge, fadeM: mesh.material }); }
+      }
       if (it.art === 'stall_skewer.webp') [0.2, 0.34, 0.48].forEach((u, n) => { // 串焼きの網の湯気（2026-12-09 自動改善）：焼いている串から、うすく上がって日よけの前で消える
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.53 * b.h, 0.15);
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
