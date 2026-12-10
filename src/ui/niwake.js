@@ -68,10 +68,10 @@ export const OTTO = { start: 'たのむぞ', heavy: '重いのは2回だ', rush:
 /** 練習で出す箱（決まった順） */
 export const TUT_CRATES = [{ mark: '肉', kind: '', left: 1 }, { mark: '炭', kind: '', left: 1 }, { mark: '野菜', kind: '', left: 1 }, { mark: '肉', kind: 'heavy', left: 2 }, { mark: '炭', kind: '', left: 1 }];
 
-/** 印の絵（形と字で分ける。肉＝丸・炭＝四角・野菜＝三角） @param {string} m @param {number} s */
+/** 印の絵（形と字で分ける。肉＝丸・炭＝四角・野菜＝三角）。絵は美術室（2026-12-10 ART-NIWAKE assets/niwake/mark_*.png）、字は下にふちどりで小さく @param {string} m @param {number} s */
+const MARK_FILE = /** @type {Record<string, string>} */ ({ 肉: 'meat', 炭: 'coal', 野菜: 'veg' });
 function markSvg(m, s) {
-  const ink = '#3a2c1e', shape = m === '肉' ? `<circle cx="20" cy="20" r="16" fill="#b8553f" stroke="${ink}" stroke-width="2"/>` : m === '炭' ? `<rect x="5" y="5" width="30" height="30" rx="3" fill="#4a4540" stroke="${ink}" stroke-width="2"/>` : `<path d="M20,3 L37,35 L3,35 Z" fill="#6f9a4c" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
-  return `<svg class="nw-mark" viewBox="0 0 40 40" width="${s}" height="${s}" aria-hidden="true">${shape}<text x="20" y="${m === '野菜' ? 30 : 26}" font-size="${m === '野菜' ? 11 : 15}" text-anchor="middle" fill="#fff8e8" font-weight="700">${m}</text></svg>`;
+  return `<svg class="nw-mark" viewBox="0 0 40 46" width="${s}" height="${Math.round(s * 46 / 40)}" aria-label="${m}" role="img"><image href="assets/niwake/mark_${MARK_FILE[m]}.png" x="0" y="0" width="40" height="40"/><text x="20" y="44.5" font-size="${m === '野菜' ? 9 : 10}" text-anchor="middle" fill="#fff8e8" stroke="#3a2c1e" stroke-width="2.6" paint-order="stroke" font-weight="700">${m}</text></svg>`;
 }
 
 /**
@@ -130,8 +130,8 @@ export function createNiwake({ onDone, sound, store }) {
   function lift(i) {
     const f = box.querySelector('.nw-crate.front'), b = box.querySelector(`[data-shelf="${i}"]`); if (still() || !f || !b) return () => {};
     const r = f.getBoundingClientRect(), to = b.getBoundingClientRect(), cs = getComputedStyle(f), g = document.createElement('div'), svg = /** @type {SVGElement|undefined} */ (f.querySelector('svg')?.cloneNode(true));
-    g.style.cssText = `position:fixed;z-index:74;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:2px solid ${cs.borderTopColor};border-radius:4px;background:${cs.backgroundColor}`;
-    if (svg) { svg.style.width = svg.style.height = '62%'; g.append(svg); }
+    g.style.cssText = `position:fixed;z-index:74;pointer-events:none;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${cs.backgroundImage} center / contain no-repeat`; /* 飛ぶ箱も同じ木箱の絵（2026-12-10） */
+    if (svg) { svg.style.width = '50%'; svg.style.height = 'auto'; svg.style.marginTop = '26%'; g.append(svg); }
     const dx = to.left + to.width / 2 - r.left - r.width / 2, dy = to.top + to.height / 2 - r.top - r.height / 2;
     return () => {
       document.body.append(g); const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.55}px, ${dy * 0.3 - 14}px) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(.45)`, opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' });
