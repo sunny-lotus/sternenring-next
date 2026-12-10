@@ -515,7 +515,9 @@ async function boot() {
     /* 調べる物・話す人が主人公のうしろ（奥）にあると、「？」「！」が主人公の頭に重なった。重なる時は、主人公の頭の上へ逃がす（2026-12-11 自動改善） */
     const ld = fv.actors?.[0], hd = s && ld ? renderers.paper?.screenAt?.(ld.x, ld.y, 2.4) : null;
     if (s && hd && Math.abs(s.x - hd.x) < 36 && s.y > hd.y - 30) s.y = hd.y - 30;
-    if (s && talkMark.dataset.k !== (look ? 'look' : 'talk')) { talkMark.dataset.k = look ? 'look' : 'talk'; const im = talkMark.querySelector('img'); if (im) im.src = look ? 'assets/ui/balloon_question.webp' : 'assets/ui/balloon_surprise.webp'; talkMark.setAttribute('aria-label', look ? '調べる' : '話す'); talkMark.hidden = true; }
+    /* 一度聞いた話の人は「！」の代わりに「…」（2026-12-11 自動改善：美術室の balloon_silence。まだ使っていなかった。サニーに見てもらう） */
+    const heard = !look && !!lookKey && lookedAt.has(lookKey), kind = look ? 'look' : heard ? 'heard' : 'talk';
+    if (s && talkMark.dataset.k !== kind) { talkMark.dataset.k = kind; const im = talkMark.querySelector('img'); if (im) im.src = look ? 'assets/ui/balloon_question.webp' : heard ? 'assets/ui/balloon_silence.webp' : 'assets/ui/balloon_surprise.webp'; talkMark.setAttribute('aria-label', look ? '調べる' : '話す'); talkMark.hidden = true; }
     talkMark.classList.toggle('seen', !!lookKey && lookedAt.has(lookKey));
     const was = !talkMark.hidden; talkMark.hidden = !s; if (s) { talkMark.style.left = s.x + 'px'; talkMark.style.top = s.y + 'px'; }
     /* 出た時は、ぽんと飛び出す（2026-12-10 自動改善：すっと現れるだけで目に入りにくかった）。動きをおさえる設定では出さない */
