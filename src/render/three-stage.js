@@ -3624,6 +3624,7 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = 'rgba(120,98,78,.95)'; g.beginPath(); g.ellipse(0, 3, 3.4, 11, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(200,184,164,.9)'; g.beginPath(); g.ellipse(0, -5, 3.6, 4.4, 0, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(110,88,70,.9)'; g.lineWidth = 1.1; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx, -9); g.quadraticCurveTo(sx * 4, -13, sx * 8, -14); g.stroke(); }
   }));
+  const BFLY_NEAR_K = 0.09, BFLY_W = new THREE.Vector3(); // ちょうの大きさの上限（カメラからの距離 × これ）。みつばち・トカゲ・かえると同じ考え
   const butterflyTex = texOf(canvas(128, 128, (g) => { g.translate(64, 66); g.scale(2, 2); // 蝶：前羽の先が黒っぽく、点が1つ。しょっ角の先は丸い
     wingPair(g, [[14, 0, 24, 8, 18, 19, 13, 26, 4, 20, 1], [4, -16, 16, -27, 26, -22, 29, -10, 16, 2, -3]], ['rgba(255,255,255,.97)', 'rgba(238,234,228,.97)', 'rgba(150,130,112,.85)']);
     for (const sx of [-1, 1]) { const q = g.createRadialGradient(sx * 27, -24, 1, sx * 27, -24, 11); q.addColorStop(0, 'rgba(70,52,42,.8)'); q.addColorStop(0.55, 'rgba(70,52,42,.5)'); q.addColorStop(1, 'rgba(70,52,42,0)'); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(sx * 27 - 12, -36, 24, 24); g.restore(); g.fillStyle = 'rgba(70,52,42,.6)'; g.beginPath(); g.arc(sx * 17, -9, 1.7, 0, Math.PI * 2); g.arc(sx * 12, 12, 1.2, 0, Math.PI * 2); g.fill(); }
@@ -3682,7 +3683,7 @@ export function createThreeStage(canvasEl, assets) {
       const x = Math.max(1.2, Math.min(map.width - 1.2, x0 + c.kx * 1.5 * kick + GUST_DRIFT * gw)), y = Math.max(1.2, Math.min(map.height - 1.2, y0 + c.ky * 0.8 * kick)) /* 地図のはしから外（机・本棚の床）へ出ない（2026-12-10 見回り：erde-a1・b1 で蝶が机の上を飛んでいた） */, lift = 0.9 * kick + 0.25 * gw, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
-      if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); c.sp.scale.set(0.38 * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3, 1); } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
+      if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); { const nk = Math.min(1, c.sp.getWorldPosition(BFLY_W).distanceTo(camera.position) * BFLY_NEAR_K); c.sp.scale.set(0.38 * nk * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3 * nk, 1); } /* カメラの前を通ると画面の下に大きく写った（2026-12-10 見回り・中央広場）。距離×係数を上限に */ } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
       else { const fly = 0.45 + Math.sin(t * 0.8) * 0.3, lit = 0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest : fly), y); c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))) * Math.max(lit + (0.5 + 0.3 * Math.sin(now * 1.5 + c.ph) - lit) * rest, 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
     }
   }
@@ -4759,7 +4760,7 @@ export function createThreeStage(canvasEl, assets) {
       const u = (now + q.ph) % 12, a = (now + q.ph) * 0.9, fx = 0.55 * Math.sin(a), fy = q.h + 0.45 + 0.25 * Math.sin(a * 2) + 0.06 * Math.sin(now * 7), lx = 0.08, ly = q.h * 0.85;
       const k = u < 8 ? 0 : u < 8.6 ? (u - 8) / 0.6 : u < 11.6 ? 1 : 1 - (u - 11.6) / 0.4, e = k * k * (3 - 2 * k);
       q.sp.position.set(fx + (lx - fx) * e, fy + (ly - fy) * e, 0.25); const flap = e >= 1 ? 0.25 + 0.75 * Math.abs(Math.sin(now * 1.6 + q.ph)) : Math.abs(Math.sin(now * 13 + q.ph)) * 0.8 + 0.2;
-      q.sp.scale.set(0.42 * flap, 0.42, 1); q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め
+      { const nk = Math.min(1, q.sp.getWorldPosition(BFLY_W).distanceTo(camera.position) * BFLY_NEAR_K); q.sp.scale.set(0.42 * flap * nk, 0.42 * nk, 1); } q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め。カメラに近いときは小さく
     }
     if (papers.length && papers[0].root !== root) papers = papers.filter((q) => q.root === root);
     for (const q of papers) { // 7 秒に1回、2 秒の風：下のはしが前へめくれ上がり（上のピンを軸に）、ぱたぱたしてもどる。めくれると、紙のうらの影で少し暗くなる
