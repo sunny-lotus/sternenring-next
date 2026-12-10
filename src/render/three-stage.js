@@ -5382,6 +5382,29 @@ export function createThreeStage(canvasEl, assets) {
   const dustTex = texOf(canvas(64, 64, (g, w, h) => { // ふわっとした土けむり：いくつかの丸を重ねた、ふちのやわらかい雲
     for (const [x, y, r] of [[32, 36, 22], [20, 40, 14], [44, 40, 14], [32, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
   }));
+  /* 草むらのバッタ（2026-12-11 自動改善）：昼の草原・王道で、道ではない草の上を主人公が歩くと、ときどき足もとからバッタが1匹、弧をえがいて跳んで逃げ、少しとまってから消える。絵は美術室の絵が届くまでのコードの仮の絵（右向き・左向きを別に描く。反転はしない） */
+  const hopTex = [1, -1].map((dir) => texOf(canvas(64, 40, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 64 - x; g.lineCap = 'round';
+    g.strokeStyle = '#4e6a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(30), 22); g.lineTo(X(20), 8); g.lineTo(X(12), 32); g.stroke(); /* 大きな後ろ足（くの字） */
+    g.fillStyle = '#7da036'; g.strokeStyle = '#3e5a1a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(X(32), 24, 19, 6.5, dir > 0 ? -0.12 : 0.12, 0, Math.PI * 2); g.fill(); g.stroke(); /* 体 */
+    g.fillStyle = '#8fb442'; g.beginPath(); g.ellipse(X(50), 21, 6.5, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke(); /* 頭 */
+    g.fillStyle = '#2a2a14'; g.beginPath(); g.arc(X(52), 19, 1.8, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#4e6a22'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X(54), 15); g.quadraticCurveTo(X(60), 4, X(46), 2); g.stroke(); g.beginPath(); g.moveTo(X(40), 29); g.lineTo(X(42), 36); g.moveTo(X(34), 29); g.lineTo(X(32), 36); g.stroke(); /* 触角と前足 */
+  })));
+  /** @type {{root:any, sp:any[], k:any[], lastTile:string}|null} */ let hops = null;
+  function updateHoppers(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {string|undefined} */ leadId, /** @type {number} */ now, show = true) {
+    if (!hops || hops.root !== root) { hops = null; if (root && map && DAY && !interior && /^meadow-|^norn-kingsroad/.test(map.id || '')) { const sp = [0, 1, 2].map(() => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: hopTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false, opacity: 0 })); m.scale.set(0.44, 0.27, 1); /* 0.36 では草原のカメラで小さな棒に見えた */ m.visible = false; root.add(m); return m; }); hops = { root, sp, k: sp.map(() => null), lastTile: '' }; } }
+    if (!hops) return;
+    const L = leadId ? place[leadId] : null;
+    if (L && L.walk && show) { const tx = Math.round(L.x), ty = Math.round(L.y), key = tx + ',' + ty;
+      if (key !== hops.lastTile) { hops.lastTile = key; const road = (map.roads || []).some((/** @type {any} */ r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h), h = Math.abs(Math.sin(tx * 12.99 + ty * 78.23 + Math.floor(now)) * 43758.5) % 1, i = hops.k.findIndex((q) => !q);
+        if (!road && h < 0.4 && i >= 0) { const dir = h < 0.2 ? 1 : -1, a = (h * 37) % 1; hops.k[i] = { t0: now, x0: L.x + 0.5 + dir * 0.15, z0: L.y + 0.75, dx: dir * (0.7 + 0.5 * a), dz: 0.5 + 0.4 * a, dir }; /* 手前（カメラ側）へ跳ぶ。奥や横だと仲間や草のかげにかくれた */ hops.sp[i].material.map = hopTex[dir > 0 ? 0 : 1]; } }
+    }
+    const JUMP = 0.5, REST = 0.9;
+    hops.k.forEach((q, i) => { const m = hops?.sp[i]; if (!m) return; if (!q || !show) { m.visible = false; if (q && !show) hops.k[i] = null; return; }
+      const t = now - q.t0, u = Math.min(1, t / JUMP); if (t > JUMP + REST) { hops.k[i] = null; m.visible = false; return; }
+      const x = q.x0 + q.dx * u, z = q.z0 + q.dz * u, gy = heightLerp(map, x - 0.5, z - 0.75) * HU;
+      m.position.set(x, gy + 0.13 + 0.42 * Math.sin(Math.PI * u), z); m.visible = true; m.material.opacity = t < JUMP + REST - 0.3 ? 1 : (JUMP + REST - t) / 0.3; });
+  }
   function updateDust(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (dustRoot !== root) { dustRoot = root; dust = null; if (root && map && !interior && /^meadow-|^erde-|forest/.test(map.id || '')) { const g = new THREE.Group(); root.add(g); dust = { g, puffs: /** @type {any[]} */ ([]), last: /** @type {Record<string,number>} */ ({}) }; } }
     if (!dust) return;
@@ -5742,7 +5765,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place, view.actors[0]?.id);
-      updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
+      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
