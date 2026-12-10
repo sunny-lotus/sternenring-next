@@ -3973,6 +3973,7 @@ export function createThreeStage(canvasEl, assets) {
     let l = leftTex.get(t); if (!l) { const im = t.image; l = texOf(canvas(im.width, im.height, (g, w, h) => { for (let x = 0; x < w; x++) g.drawImage(im, x, 0, 1, h, w - 1 - x, 0, 1, h); })); leftTex.set(t, l); }
     return l;
   };
+  const BEE_NEAR_K = 0.09; // みつばちの大きさ：カメラからの距離 × これ を上限の倍率に（遠い所の 0.44 はそのまま）
   let pigeons = null, pigeonsRoot = null;
   const furPart = (/** @type {any} */ g, /** @type {number[]} */ [cx, cy, rx, ry, rot], /** @type {string} */ top, /** @type {string} */ low, /** @type {string[]} */ cols, /** @type {number} */ n, lie = 2.9) => {
     let sd = 31 + n; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -4768,6 +4769,7 @@ export function createThreeStage(canvasEl, assets) {
       const t = now + q.ph, u = t % 9, rest = u >= 6, tt = rest ? Math.floor(t / 9) * 9 + 6 - q.ph : now;
       const a = (tt + q.ph) * 1.3, x = q.cx + q.rx * Math.sin(a) + (rest ? 0 : 0.06 * Math.sin(now * 9 + q.ph)), y = q.cy + 0.25 * Math.sin(a * 2) + (rest ? 0 : 0.05 * Math.sin(now * 11));
       q.sp.position.set(x, y, 0.1); const fr = beeTex[Math.floor(now * (rest ? 6 : 24)) % 2]; if (q.sp.material.map !== fr) { q.sp.material.map = fr; q.sp.material.needsUpdate = true; } q.sp.visible = show;
+      { const k = Math.min(1, q.sp.getWorldPosition(glintCam).distanceTo(camera.position) * BEE_NEAR_K); q.sp.scale.set(0.44 * k, 0.33 * k, 1); } /* カメラに近いと、主人公の顔ほどに大きく写った（2026-12-10 見回り・宿の通り）。遠いときの大きさはそのまま */
     }
     if (bubbles.length && bubbles[0].root !== root) bubbles = bubbles.filter((q) => q.root === root);
     for (const q of bubbles) { // 3.1 秒ごと：0.9 秒でふくらむ → 0.12 秒でぱちんと広がって消える → あとは何もない
