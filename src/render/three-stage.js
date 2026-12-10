@@ -3136,7 +3136,9 @@ export function createThreeStage(canvasEl, assets) {
           const mat = (/** @type {any} */ t) => new THREE.MeshBasicMaterial({ map: t, color: DAY ? 0xffffff : 0x9aa0b4, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false });
           const pole = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh * 0.75), mat(vaneTex[2])); pole.position.y = vh * 0.375; g2.add(pole);
           const cock = new THREE.Mesh(new THREE.PlaneGeometry(vw, vw * 0.75), mat(vaneTex[0])); cock.position.y = vh * 0.75 + vw * 0.3; g2.add(cock);
-          vanes.push({ cock, root, ph: (it.x * 1.3 + it.y * 0.7) % 6.28, fadeM: mesh.material, wx: undefined }); }
+          // 夜は月明かりのふち（2026-12-11 779-386）：同じ切り絵を少し大きく、うすい青白で光らせてうしろに重ねる。暗い屋根と夜空にとけて見えなかった
+          const rims = DAY ? [] : [pole, cock].map((o) => { const rm = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ map: vaneRimTex[vaneTex.indexOf(o.material.map)], color: 0x56628c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.85, fog: false })); rm.scale.set(1.12, 1.1, 1); rm.position.z = -0.003; o.add(rm); return rm; });
+          vanes.push({ cock, root, ph: (it.x * 1.3 + it.y * 0.7) % 6.28, fadeM: mesh.material, wx: undefined, rims }); }
       }
       if (townC?.file && TOWN_CHIMNEY[townC.file] && !interior && (FIRE_ALWAYS.test(townC.file) || Math.abs(Math.round(it.x * 7 + it.y * 3)) % 3 !== 1)) { // 町の家の煙突のけむり（2026-12-06 自動改善）：3軒に2軒くらいの煙突から、うすいけむりが上がる（町に人が暮らしているしるし）。
         // 板（hinge）の子にする：手前の列の家は倒して隠すので、けむりもいっしょに隠れる。家が透けたら、けむりも薄く
@@ -3611,6 +3613,7 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.moveTo(X(1), 42); g.lineTo(X(8), 37); g.lineTo(X(8), 47); g.closePath(); g.fill(); g.beginPath(); g.moveTo(X(55), 42); g.lineTo(X(63), 36); g.lineTo(X(63), 48); g.lineTo(X(59), 42); g.lineTo(X(63), 48); g.closePath(); g.fill(); // 矢じりと矢羽
   };
   const vaneTex = [texOf(canvas(64, 48, vaneDraw(0))), texOf(canvas(64, 48, vaneDraw(1))), texOf(canvas(64, 48, (g) => { g.fillStyle = '#2a2420'; g.fillRect(30.5, 0, 3, 48); g.beginPath(); g.arc(32, 2, 3, 0, 7); g.fill(); for (const y of [14, 30]) g.fillRect(18, y, 28, 2); }))]; // [左向き, 右向き, 柱と方角の十字]
+  const vaneRimTex = vaneTex.map((t) => texOf(canvas(64, 48, (g) => { g.drawImage(t.image, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 48); }))); // 夜の月明かりのふち用：同じ形の白い影絵（黒い鉄に光を足しても見えないので）
   /** @type {Record<string, Float32Array>} */ const ROOF_TOPS = {}; // 家の絵の列ごとの、屋根のいちばん上（上からの割合。横 96 列）
   /** @type {Record<string, number[]|null>} */ const ROOF_PEAK = {}; const VANE_ROW = 2; // 風見鶏をのせる家：地図の上から何マス目までの家か
   /** 家の絵で、いちばん高い屋根の所（煙突の左右 0.07 はよける）。[横, 上から] の割合 @param {string} file */
@@ -4900,7 +4903,8 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of vanes) { // 風見鶏：ふだんはゆっくり向きを変え（横向き＝絵いっぱい、こちら向き＝細く）、ときどき向こう側を向く。風のひと吹きが来ると、くるっと風上（西＝左）を向く
       if (q.wx === undefined) q.wx = q.cock.getWorldPosition(new THREE.Vector3()).x;
       const th = (1.4 * Math.sin(now * 0.11 + q.ph) + 0.5 * Math.sin(now * 0.37 + q.ph * 1.7)) * (1 - Math.min(1, gustAt(q.wx) * 1.6)), c = Math.cos(th), tex = vaneTex[c >= 0 ? 0 : 1];
-      if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; } q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
+      if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; if (q.rims?.[1]) { q.rims[1].material.map = vaneRimTex[vaneTex.indexOf(tex)]; q.rims[1].material.needsUpdate = true; } }
+      for (const rm of q.rims || []) rm.material.opacity = 0.85 * (q.fadeM?.opacity ?? 1); /* 家が透けたら、ふちもいっしょに */ q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
     }
     for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
       const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
