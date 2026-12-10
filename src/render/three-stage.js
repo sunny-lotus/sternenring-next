@@ -2806,18 +2806,28 @@ export function createThreeStage(canvasEl, assets) {
       for (const [dz, top] of [[0.25, Y], [0.75, Y - HU / 2]]) sbox(0.07, 0.95, 0.07, x, top + 0.475, y + dz);
       sbox(0.09, 0.08, Math.hypot(1, HU) + 0.04, x, Y - HU / 4 + 0.95, y + 0.5, Math.atan(HU));
     };
+    /* 2階の通路の床板（2026-12-11 重さの点検20回め）：1マスずつの箱（床の絵の切り出しが16通り）だと、銀鹿亭1階で70個・影もふくめて140回かいていた。
+       横の面は手すりと同じ side の木にまとめ、上の面は床の絵の1枚の中の、そのマスの場所を UV で指す薄い板にして、全部で1つにまとめる（見た目は前と同じ） */
+    const floorTex = artT('floor', 1, 1), topGeos = /** @type {THREE.BufferGeometry[]} */ ([]);
+    const walkTile = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ Y) => {
+      if (!floorTex) { box(1, 0.28, 1, x + 0.5, Y - 0.14, y + 0.5, floorAt(x, y)); return; }
+      sbox(1, 0.28, 1, x + 0.5, Y - 0.14, y + 0.5);
+      const tg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(x + 0.5, Y + 0.002, y + 0.5), uv = tg.getAttribute('uv'), ox = (((x % 4) + 4) % 4) / 4, oy = 1 - ((((y % 4) + 4) % 4) + 1) / 4;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, ox + uv.getX(i) / 4, oy + uv.getY(i) / 4);
+      topGeos.push(tg);
+    };
     /** @type {Set<string>} */ const edgeFill = new Set();
     for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) {
       const h = heightOf(map, x, y); if (h <= 0 || !walk(x, y)) continue;
       const Y = h * HU, cx = x + 0.5, cz = y + 0.5;
       if (h === top) { // 2階の通路
-        box(1, 0.28, 1, cx, Y - 0.14, cz, floorAt(x, y));
+        walkTile(x, y, Y);
         // 外まわりの壁のマス（奥・左・右のはし、角も）まで床をのばす（扉の下にすき間を作らない。作者「扉が地面から少し離れている」）。
         // 前は奥と左だけで、左奥の角と右の壁ぞいに穴があいていた（2026-11-23 作者「2階の隅っこ穴アイテル」）
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
           if (dx && dy && !(ny === 0 && (nx === 0 || nx === W - 1))) continue; // ななめは部屋の角だけ（2026-12-07：廊下のはしの先に、床板が1枚はみ出して浮いて見えた）
-          if ((dx || dy) && (nx === 0 || nx === W - 1 || ny === 0) && nx >= 0 && nx < W && ny >= 0 && !(ny >= 1 && heightOf(map, nx, ny) > 0 && walk(nx, ny)) && !edgeFill.has(k)) { edgeFill.add(k); box(1, 0.28, 1, nx + 0.5, Y - 0.14, ny + 0.5, floorAt(nx, ny)); }
+          if ((dx || dy) && (nx === 0 || nx === W - 1 || ny === 0) && nx >= 0 && nx < W && ny >= 0 && !(ny >= 1 && heightOf(map, nx, ny) > 0 && walk(nx, ny)) && !edgeFill.has(k)) { edgeFill.add(k); walkTile(nx, ny, Y); }
         }
         // 部屋側（低い床がある側）に手すりと、ところどころ1階までの柱。回廊が曲がっても四方を見る（2026-11-22 左の壁ぞいにものばした）
         const open = (dx, dy) => { const nx = x + dx, ny = y + dy; return heightOf(map, nx, ny) < h - 1 && (q.kindAt(nx, ny) !== 'wall' || (map.stage?.look === 'home' && nx > 0 && nx < W - 1 && ny > 0 && ny < H - 1)) && q.kindAt(nx, ny) !== null; }; // 小さな宿：廊下の下は入れないマス（wall）なので、部屋の内側なら手すりを付ける（2026-12-07：手すりが右のはしにしか無かった）
@@ -2831,6 +2841,7 @@ export function createThreeStage(canvasEl, assets) {
       }
     }
     if (sideGeos.length) { const b = new THREE.Mesh(mergeGeos(sideGeos), side); b.castShadow = true; b.receiveShadow = true; root.add(b); }
+    if (topGeos.length && floorTex) { const fm = new THREE.MeshStandardMaterial({ map: floorTex, roughness: WOOD_ROUGH, color: WOOD_TINT }); honeyWood(fm, 'floor'); const b = new THREE.Mesh(mergeGeos(topGeos), fm); b.receiveShadow = true; root.add(b); } // 床板の上の面（影は横の面の箱が落とす）
     // 奥の壁の出入口に扉（通路の高さ）
     const doorArt = artT('door'), doorM = doorArt ? new THREE.MeshStandardMaterial({ map: doorArt, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.8 }), frameM2 = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.8 }), knob = new THREE.MeshStandardMaterial({ color: 0x9a8a5a, roughness: 0.4, metalness: 0.6 });
     const darkM = new THREE.MeshBasicMaterial({ color: 0x0c0705 });
