@@ -353,6 +353,17 @@ export function createField(data) {
   /* 立ち止まっている間、仲間がときどき横を向いてあたりを見る（2026-12-11 自動改善：止まると全員が同じ向きのまま固まっていた）。
      7秒止まると一人ずつ、1.6秒だけ横を向いて、元の向きにもどる。歩く・話す・出来事の歩きでは止める */
   let idleMs = 0, lookI = 0, /** @type {{f:any, dir:string, to:string, ms:number}|null} */ looking = null;
+  /* 立っている町の人も、ときどき横を向く（2026-12-11 自動改善）。5秒ごとに一人、2秒だけ。話しかけた人（npcFace で主人公を向いている）はさわらない。
+     向きは npcFace に入れ、もどす時は自分が入れた向きのままなら消す */
+  let townMs = 0, /** @type {{id:string, to:string, ms:number}|null} */ townLooking = null;
+  function townLook(/** @type {number} */ dt) {
+    if (townLooking) { townLooking.ms -= dt; if (townLooking.ms <= 0 || state.message) { if (state.npcFace[townLooking.id] === townLooking.to) delete state.npcFace[townLooking.id]; townLooking = null; } return; }
+    if (state.message || (townMs += dt) < 5000) return; townMs = 0;
+    const ns = (data.maps[state.mapId]?.npcs || []).filter((/** @type {any} */ n) => npcShown(n) && !state.npcFace[n.id] && n.turn !== false && !n.seat && !n.sit && Math.abs(n.x - player().x) + Math.abs(n.y - player().y) > 1);
+    if (!ns.length) return;
+    const n = ns[Math.floor(Math.random() * ns.length)], d = n.dir || 'down', side = d === 'left' || d === 'right' ? ['up', 'down'] : ['left', 'right'], to = side[Math.random() < 0.5 ? 0 : 1];
+    state.npcFace[n.id] = to; townLooking = { id: n.id, to, ms: 2000 };
+  }
   function idleLook(/** @type {number} */ dt) {
     const fs = state.actors.slice(1), still = !moving() && !state.message && !state.autoWalk?.length && !autoOn && fs.length > 0;
     if (looking && (!still || !state.actors.includes(looking.f))) { if (looking.f.dir === looking.to) looking.f.dir = looking.dir; looking = null; } /* ほかの決まり（会話で向きを変えた等）で向きが変わっていたら、さわらない */
@@ -371,7 +382,7 @@ export function createField(data) {
   }
   function update(dt, input) {
     for (const c of Object.values(state.cast)) if (c.t < 1) c.t = Math.min(1, c.t + dt / c.dur);
-    idleLook(dt);
+    idleLook(dt); townLook(dt);
     // 家族の会話がまだ読まれていない家では、そろった人が順に頭に♪を出す（にぎやかに話している気配。5秒ごとに一人。読み終えたら出さない。2026-11-29）
     if (state.homeScene && !data.record?.flags?.['seen.' + state.homeScene] && !state.message) {
       state.sceneNote = (state.sceneNote || 0) + dt;
