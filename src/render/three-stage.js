@@ -3408,9 +3408,9 @@ export function createThreeStage(canvasEl, assets) {
             });
             const fadeUp = canvas(W, H, (d) => { const gr = d.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.fillRect(0, 0, W, H); });
             g.drawImage(road, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); g.drawImage(fadeUp, 0, 0);
-            g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, DAY ? 'rgba(200,210,200,.45)' : 'rgba(40,52,84,.6)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
+            g.globalCompositeOperation = 'source-atop'; const haze = g.createLinearGradient(0, H, 0, 0); haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, DAY ? 'rgba(200,210,200,.45)' : 'rgba(14,18,32,.8)'); g.fillStyle = haze; g.fillRect(0, 0, W, H); // 遠くはかすむ
           });
-          const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false, color: DAY ? 0xffffff : 0x8e7c74 })); // 夜は地面の道と同じ暗さに（2026-12-08：昼の明るさのままで、森の前に白い三角が立って見えた）
+          const vm = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: texOf(vc), transparent: true, depthWrite: false, fog: false, color: DAY ? 0xffffff : 0x4e4448 })); // 夜は地面の道と同じ暗さに（2026-12-08：昼の明るさのままで、森の前に白い三角が立って見えた。2026-12-11 森の見回り#6：0x8e7c74 でも、暗い森の絵の前でオレンジの三角に浮いたので、もっと暗く）
           vm.renderOrder = 1; vistas.push({ m: vm, root }); const vx = ex + 0.5, vz = 1.04, vy = vh / 2 - 0.02;
           if (pages) { (vx < map.width / 2 ? pages.left : pages.right).add(vm); vm.position.set(vx - map.width / 2, vy, vz - map.height / 2); } else { vm.position.set(vx, vy, vz); root.add(vm); }
         }
