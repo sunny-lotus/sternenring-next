@@ -1463,6 +1463,7 @@ const FURN_FIRES = {
   'furn-chamberstick': { fires: [[-0.05, 0.82, 1.5, 0, 0]] }, // 寝室の長持の上の手燭（2026-12-08 自動改善）：夜だけ火がともる。昼は火のない絵（chamberstick_out）
   'furn-shared_travel_gear': { fires: [[0.345, 0.845, 0.22, 0, 0]] }, // 腕木のランタン
   'furn-forge_hearth': { fires: [[0, 0.176, 0.32, 5, 0.6]] },
+  'furn-anvil': { fires: [[0.06, 0.95, 0.3, 3, 0.25]] }, // 金床の上の、打ちかけの赤い鉄（2026-12-10 779-444）：鉄が赤くほてり、火の粉が少しだけ上がる（鍛冶屋さんがちょっと席を外したところ）
   'furn-witch_cauldron_hearth': { fires: [[-0.016, 0.137, 0.24, 3, 0.35]], steam: [-0.016, 0.33] },
   'furn-witch_books_candles': { fires: [[-0.113, 0.962, 0.2, 0, 0], [0.054, 0.89, 0.2, 0, 0]] },
 };
@@ -2423,7 +2424,9 @@ export function createThreeStage(canvasEl, assets) {
         fireAt.fires.forEach(([fx, fy, fw, n, rise], i) => {
           const x0 = fx * sh + (it.nudgeX || 0), y0 = fy * sh + (it.liftY || 0), mw = fw * sh, glow = mkS(0xff7a2a); glow.position.set(x0, y0, z0); glow.scale.set(mw * 1.5, mw, 1);
           const sparks = Array.from({ length: n }, () => { const e = mkS(0xffb050); e.scale.set(0.06, 0.06, 1); return e; });
-          ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise, uF });
+          const bar = name === 'furn-anvil' ? new THREE.Sprite(new THREE.SpriteMaterial({ map: hotBarTex, fog: false, depthWrite: false, transparent: true })) : null; // 金床の上の打ちかけの鉄（779-444）：火あかりだけでは昼の部屋で見えなかったので、赤い鉄の棒を描く
+          if (bar) { bar.position.set(x0, y0 + 0.02, z0 + 0.01); bar.scale.set(sh * 0.42, sh * 0.08, 1); g.add(bar); }
+          ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise, uF, bar });
         });
         if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
       }
@@ -3808,6 +3811,10 @@ export function createThreeStage(canvasEl, assets) {
   // 昼の空をわたる鳥の群れ（2026-12-06 自動改善）：昼の草原の空を、小さな鳥が5羽、くの字に並んで羽ばたきながら横切る。しばらく間をあけて、また来る。
   // ひらけた野の広さを、空の動きで見せる（野外のフィールドでよく見る演出）。夜は星、昼は鳥。空の高さは星と同じ、画面に見える帯
   let birds = null, birdsRoot = null;
+  const hotBarTex = texOf(canvas(64, 12, (g) => { // 赤くほてった鉄の棒（779-444）：まん中ほど明るい黄みのだいだい、はしは暗い赤
+    const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, '#7a1c0c'); gr.addColorStop(0.25, '#e0481a'); gr.addColorStop(0.5, '#ffb040'); gr.addColorStop(0.75, '#e0481a'); gr.addColorStop(1, '#7a1c0c');
+    g.fillStyle = gr; g.beginPath(); g.roundRect(2, 3, 60, 6, 3); g.fill();
+  }));
   const birdTex = texOf(canvas(64, 32, (g) => { // 鳥：やわらかく曲がった、くの字の翼（色はスプライトの color）
     g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(6, 12); g.quadraticCurveTo(20, 4, 32, 18); g.quadraticCurveTo(44, 4, 58, 12); g.stroke();
     g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(32, 19, 3.5, 2.5, 0, 0, Math.PI * 2); g.fill();
@@ -4495,7 +4502,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
-  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
+  /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any, bar?:any}[]} */ let ovens = [];
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
   function updateApples(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // 落ちる→2回はねる→外へころがる→しばらくして消える
@@ -4645,7 +4652,7 @@ export function createThreeStage(canvasEl, assets) {
     if (ovens.length && ovens[0].root !== root) ovens = ovens.filter((q) => q.root === root);
     for (const o of ovens) { // 火あかりは2つの速さのゆらぎを重ねる（火らしい不規則さ）。火の粉は 2.4 秒で口の上からふわっと上がって消える
       const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
-      o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1);
+      o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1); if (o.bar) { o.bar.visible = show; o.bar.material.opacity = 0.7 + 0.3 * fl; } // 赤い鉄も火あかりといっしょに、ほてりがゆらぐ
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
     }
