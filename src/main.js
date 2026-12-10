@@ -496,10 +496,11 @@ async function boot() {
     const t = (!busy && !tips.tap && (fv.facing === 'talk' || fv.facing === 'look')) || (talkOpen && !tips.next);
     if (t) { const w = talkOpen ? 'つづき' : fv.facing === 'talk' ? '話す' : '調べる'; const b = tapTip.querySelector('span'); if (b && b.textContent !== w) b.textContent = w; }
     tapTip.hidden = !t;
-    pageTip.hidden = busy || t || !!tips.page || !(tips.tap || freeMs > TIP_PAGE_MS);
+    pageTip.hidden = busy || t; // 右下の紙の角は、スマホではいつも出す（2026-12-10 サニー「右下の角っ子にメニューをめくる部分があるといい」）
+    pageTip.classList.toggle('quiet', !!tips.page || !(tips.tap || freeMs > TIP_PAGE_MS)); // 「めくってメニュー」の字と指の点は、はじめの1回だけ
   };
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), stick: $('stick'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
-    onTap: (x, y) => { if (field.state.message) tipDone('next'); else if (actFacing === 'talk' || actFacing === 'look') tipDone('tap'); tapRing(x, y); if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
+    onTap: (x, y) => { if (TOUCH_UI && !field.state.message && x > window.innerWidth - 72 && y > window.innerHeight - 72) { tipDone('page'); curlOpen(); return; } /* 右下の紙の角を押しても、めくってメニュー */ if (field.state.message) tipDone('next'); else if (actFacing === 'talk' || actFacing === 'look') tipDone('tap'); tapRing(x, y); if (!closeMsg()) input.pressAction(); }, onSwipeDown: () => { if (fsOn()) fsExit(); },
     // 右のはしから紙をめくる（2026-11-26 夜 サニー「右からスライドしたらその指に沿って紙をめくる感じ」）：めくった量だけ紙が左へ回る。開ききったらメニュー
     onPage: (x, y) => { // めくり始めたら、下にもうメニューを開いておき、めくれた所だけ見せる（2026-11-26 夜 サニー「めくったらもうメニューが見えるように」）
       if (!curlBox && !statusUi && !field.state.message) { openStatus(undefined, true); if (statusUi) { curlBox = statusUi; curlBox.classList.add('curlopen'); pageEl.classList.add('back'); } }

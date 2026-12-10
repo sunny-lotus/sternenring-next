@@ -272,6 +272,8 @@
   #tip-page .flap { clip-path: polygon(100% 0, 0 100%, 0 0); background: linear-gradient(135deg, #f6ecd4, #d9c69c); filter: drop-shadow(-3px -3px 4px rgba(20,12,6,.45)); transform-origin: 100% 100%; }
   #tip-page .dot { position: absolute; right: 14px; bottom: 14px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,246,222,.92); box-shadow: 0 0 10px rgba(255,220,150,.8); animation: tip-swipe 2.2s ease-in-out infinite; }
   #tip-page b { position: absolute; right: 12px; bottom: 74px; }
+  #tip-page.quiet b, #tip-page.quiet .dot { display: none; } #tip-page.quiet .under, #tip-page.quiet .flap { width: 34px; height: 34px; animation: tip-peek 6s ease-in-out infinite; } /* 覚えたあとも、角は小さく残り、ときどき少しめくれる */
+  @keyframes tip-peek { 0%, 80%, 100% { width: 34px; height: 34px; } 88% { width: 46px; height: 46px; } }
   @keyframes tip-lift { 0%, 100% { width: 40px; height: 40px; } 50% { width: 64px; height: 64px; } }
   @keyframes tip-swipe { 0%, 15% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } 75% { transform: translate(-110px, -20px); opacity: 1; } 90%, 100% { transform: translate(-120px, -22px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #tip-tap .ring, #tip-tap .dot, #tip-page .under, #tip-page .flap, #tip-page .dot { animation-duration: 3.2s; } } body.calm #tip-tap .ring, body.calm #tip-tap .dot, body.calm #tip-page .under, body.calm #tip-page .flap, body.calm #tip-page .dot { animation-duration: 3.2s; }
