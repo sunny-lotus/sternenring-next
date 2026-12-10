@@ -1205,6 +1205,8 @@ function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissi
 //   ふだんは広くやわらかい丸（WIDE）、マップの stage.hiddenPaths の中にいるときだけ小さな丸（SMALL）。uHole.w＝丸のうち、まったく薄い内側の割合
 const HOLE = { uHole: { value: new THREE.Vector4(0, 0, 0, 0.7) } };
 const HOLE_ALPHA = 0.22;
+/* 雲の影が板にかかる（2026-12-10 779-430）：地面を流れる雲の影（updateCloudShades）の位置を、外の板の色にも渡す。影の下に立つ木・家・花が少しかげる。(x, z, 濃さ 0〜1, 横の半径) */
+const CLOUD_ON_BOARDS = { uCs0: { value: new THREE.Vector4(0, 0, 0, 5) }, uCs1: { value: new THREE.Vector4(0, 0, 0, 6.5) } }, CLOUD_BOARD_DARK = 0.28;
 const HIDE_H = CHIBI_H * 0.73; // 外で、これより高い物は、うしろの主人公をほとんどかくす（首まで）ので、のぞき穴で透かす
 const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
@@ -1521,10 +1523,11 @@ const SHADE_FLOOR = [0.16, 0.175, 0.21]; // 外の板の明るさの下限（202
 function holeMaterial(m) {
   const on = { value: 0 }; m.userData.holeOn = on;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uHole = HOLE.uHole; sh.uniforms.uHoleOn = on;
-    sh.fragmentShader = 'uniform vec4 uHole;\nuniform float uHoleOn;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>',
+    sh.uniforms.uHole = HOLE.uHole; sh.uniforms.uHoleOn = on; sh.uniforms.uCs0 = CLOUD_ON_BOARDS.uCs0; sh.uniforms.uCs1 = CLOUD_ON_BOARDS.uCs1;
+    sh.vertexShader = 'varying vec2 vCsW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vCsW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = 'uniform vec4 uHole;\nuniform float uHoleOn;\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nvarying vec2 vCsW;\nfloat csAt(vec4 c) { vec2 d = (vCsW - c.xy) / vec2(c.w, c.w * 0.7); return c.z * exp(-2.5 * dot(d, d)); }\n' + sh.fragmentShader.replace('#include <alphatest_fragment>',
       `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) diffuseColor.a *= mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`)
-      .replace('#include <opaque_fragment>', `outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(${SHADE_FLOOR.map((v) => v.toFixed(3)).join(', ')}));\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(${SHADE_FLOOR.map((v) => v.toFixed(3)).join(', ')}));\n  outgoingLight *= 1.0 - ${CLOUD_BOARD_DARK.toFixed(2)} * min(1.0, csAt(uCs0) + csAt(uCs1));\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'hole';
   return m;
@@ -3692,10 +3695,11 @@ export function createThreeStage(canvasEl, assets) {
         cloudShades = { list, W };
       }
     }
-    if (!cloudShades) return;
+    if (!cloudShades) { CLOUD_ON_BOARDS.uCs0.value.z = 0; CLOUD_ON_BOARDS.uCs1.value.z = 0; return; }
     for (const c of cloudShades.list) { // 東へ。地図の西の外から出て、東の外へ消える
       const x = -12 + ((c.x0 + now * CLOUD_SHADE_SPEED) % cloudShades.W), edge = Math.min(1, (x + 12) / 6, (cloudShades.W - 12 - x) / 6);
       c.m.visible = show; c.m.position.set(x, CLOUD_SHADE_Y, c.z + Math.sin(now * 0.03 + c.x0) * 1.5); c.m.material.opacity = CLOUD_SHADE_OP * Math.max(0, edge);
+      const u = cloudShades.list.indexOf(c) ? CLOUD_ON_BOARDS.uCs1 : CLOUD_ON_BOARDS.uCs0; u.value.set(c.m.position.x, c.m.position.z, show ? Math.max(0, edge) : 0, c.m.geometry.parameters.width / 2); // 板にも同じ所の影を
     }
   }
   // 夜の草原の地面の霧（2026-12-07 自動改善）：夜の草原で、地面すれすれを、うすい霧の帯がいくつか、ゆっくり東へ流れる（夜の野でよく見る、低くたなびく霧）。
