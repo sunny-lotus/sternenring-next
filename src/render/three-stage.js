@@ -4209,7 +4209,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
   // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
-  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let peckTrees = []; let pecker = null;
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let peckTrees = []; let pecker = null, pkRoot = null, pkT0 = 0;
   /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let squirrelTrees = []; let squirrel = null, sqRoot = null, sqT0 = 0;
   /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗いので、森の葉より少しだけ明るい色で */
   // フクロウの絵（2026-12-08 描き直し）：前の絵は、のっぺりした明るい色と輪郭で、森の絵から浮いていた。羽を短い筆の線で重ね、上から月の光・下は影。頭は大きく丸く、首のない形
@@ -4269,17 +4269,21 @@ export function createThreeStage(canvasEl, assets) {
       });
     }
   }
+  /** 幹に生きもの（リス・キツツキ）をのせる木をえらぶ（779-442 でまとめた）。木の幹のまん中あたりを画面の座標にして（project）、まん中から左右に cx ほどはなれた、
+   *  近めで、手前の木にかくれない木。主人公の横・手前の木は、主人公のまわりをすかす仕組みで薄く見えるのでえらばない */
+  function pickTrunkTree(/** @type {any[]} */ list, /** @type {RegExp} */ treeRe, /** @type {{x:number,y:number}} */ c0, /** @type {number} */ cx) {
+    const trees = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => treeRe.test(i.asset || '')));
+    const covered = (/** @type {any} */ q) => trees.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 5 && t.y <= c0.y /* 主人公より手前の木はすけるので、かくさない */ && Math.abs(t.x - q.x) < 1.8).length; /* 幹のまわりだけ */
+    const sv = new THREE.Vector3(), score = (/** @type {any} */ q) => { q.hinge.getWorldPosition(sv); sv.y += q.h * 0.25; const d = sv.distanceTo(camera.position); sv.project(camera); return covered(q) * 12 + Math.abs(Math.abs(sv.x) - cx) * 12 + d * 0.15 + (Math.abs(sv.x) > 0.85 || Math.abs(sv.y) > 0.8 || sv.z > 1 || q.y >= c0.y ? 60 : 0); };
+    return list.reduce((a, q) => (score(q) < score(a) ? q : a));
+  }
   function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (owlRoot !== root) { owlRoot = root; owl = null; }
     if (!squirrel && squirrelTrees.length) { // 草原のリス（2026-12-10 779-440）：昼の草原（ノルンの城壁の前など）で、主人公の少し前の木の幹に、リスが1匹。上でしっぽをふるわせて休み、頭から幹を駆けおりて、
       // 下で左右を見てから、また駆けのぼる（14 秒でひとめぐり）。木はキツツキと同じ考えで、手前の木にかくれない、主人公の少し奥・横の木
       squirrelTrees = squirrelTrees.filter((q) => q.root === root); if (sqRoot !== root) { sqRoot = root; sqT0 = now; } // カメラが主人公に追いつくまで（1.5 秒）待ってから、画面の上の位置で木をえらぶ
       if (squirrelTrees.length && map && now - sqT0 > 1.5) {
-        const trees = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => /^placeholder:(tree|bush)/.test(i.asset || '')));
-        const c1 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 };
-        const covered = (/** @type {any} */ q) => trees.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 5 && t.y <= c1.y /* 主人公より手前の木はすけるので、かくさない */ && Math.abs(t.x - q.x) < 1.8).length;
-        const c0 = c1, sv = new THREE.Vector3(), score = (/** @type {any} */ q) => { q.hinge.getWorldPosition(sv); sv.y += q.h * 0.25; const d = sv.distanceTo(camera.position); sv.project(camera); return covered(q) * 12 + Math.abs(Math.abs(sv.x) - 0.4) * 12 + d * 0.15 + (Math.abs(sv.x) > 0.85 || Math.abs(sv.y) > 0.8 || sv.z > 1 || q.y >= c0.y /* 主人公の横・手前の木は、主人公のまわりをすかす仕組みで薄く見える（王道でためして見えなかった） */ ? 60 : 0); }; /* 画面の上での位置でえらぶ：まん中から少し左右（主人公にかさならない）の、近い木。地図のマスで考えると、見えない木や遠い木になった */
-        const P = squirrelTrees.reduce((a, q) => (score(q) < score(a) ? q : a)), side = P.x < c0.x ? -1 : 1, W = 0.62;
+        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, P = pickTrunkTree(squirrelTrees, /^placeholder:(tree|bush)/, c0, 0.4), side = P.x < c0.x ? -1 : 1, W = 0.62;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 4 / 3), new THREE.MeshBasicMaterial({ map: side > 0 ? squirrelTex : facing(squirrelTex, -1), transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         m.renderOrder = 2; /* 木の板より後にかく */ P.hinge.add(m); squirrel = { m, root, bm: P.hinge.children[0], x: side * 0.12, lo: P.h * 0.1, hi: P.h * 0.32, ph: (P.k % 70) / 5, tex: side > 0 ? squirrelTex : facing(squirrelTex, -1), texL: side > 0 ? facing(squirrelTex, -1) : squirrelTex };
       }
@@ -4294,12 +4298,9 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (!pecker && peckTrees.length) { // 森のキツツキ（2026-12-10 779-439）：昼の森の道で、見える木の幹に、キツツキが1羽。ときどき「こここっ」と速く幹をつつき、ちょんと幹を上る。
       // 何回か上ると、ぱっと下の方へ飛びうつってまた上る。木は、手前の木にかくれず、そのときの主人公の少し前（奥）の、道の横のものをえらぶ
-      peckTrees = peckTrees.filter((q) => q.root === root);
-      if (peckTrees.length && map) {
-        const pines = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => i.asset === 'placeholder:pine'));
-        const covered = (/** @type {any} */ q) => pines.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 5 && Math.abs(t.x - q.x) < 1.8).length; /* 幹のまわりだけ（木の多い森では、葉の広さで見ると、どの木もかくれる扱いになった） */
-        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, score = (/** @type {any} */ q) => covered(q) * 12 + Math.abs(Math.abs(q.x - c0.x) - 4.5) * 1.5 /* 3 だと主人公の頭にかさなった */ + Math.abs(q.y - (c0.y - 4)) * 1.5 + (q.y >= c0.y - 1 || Math.abs(q.x - c0.x) > 6 ? 40 : 0); /* そのときの主人公の少し前（奥）の、道の横の木。出てきた所の近くだと、うしろの見えない木になった */
-        const P = peckTrees.reduce((a, q) => (score(q) < score(a) ? q : a)), side = P.x < c0.x ? -1 : 1 /* 道と反対がわの幹のはし（道がわは主人公の頭にかさなる） */, W = 0.7 /* 0.5 は幹の上で小さすぎた */;
+      peckTrees = peckTrees.filter((q) => q.root === root); if (pkRoot !== root) { pkRoot = root; pkT0 = now; } // リスと同じく、カメラが落ちついてから画面の上の位置でえらぶ（779-442）
+      if (peckTrees.length && map && now - pkT0 > 1.5) {
+        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, P = pickTrunkTree(peckTrees, /^placeholder:pine/, c0, 0.45), side = P.x < c0.x ? -1 : 1 /* 道と反対がわの幹のはし（道がわは主人公の頭にかさなる） */, W = 0.7 /* 0.5 は幹の上で小さすぎた */;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 1.4), new THREE.MeshBasicMaterial({ map: side > 0 ? facing(peckerTex, -1) : peckerTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         m.renderOrder = 2; /* 木の板より後にかく（同じすき通る板どうしで、幹の絵が上にかかれて消えていた） */ P.hinge.add(m); pecker = { m, root, x0: side * 0.16 /* 幹のはし。くちばしを幹に向ける */, side, y0: P.h * 0.3, ph: (P.k % 50) / 7 };
       }
