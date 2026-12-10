@@ -3099,6 +3099,12 @@ export function createThreeStage(canvasEl, assets) {
         const bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(0, b.h * 0.99 + bh * 0.28 /* 0.4 だと狭間の上で浮いて見えた */, 0.12); hinge.add(bm); wallBirds.push({ m: bm, root, x0: -b.w * 0.42, x1: -b.w * 0.08 /* 門より左の壁の上だけ（門の上は高さがちがう） */, ph: (b.x * 1.7) % 7 });
       }
+      if (it.art === 'village_house_a.webp' && DAY && !interior) { // 村の犬（2026-12-10 779-441）：昼、村のわら屋根の家の、戸口の右の窓の下に、茶色い犬が1匹ふせている。ふだんはあごを前足にのせて眠り（ゆっくり息）、
+        // ときどき頭を上げて、しっぽをふり、また眠る（村の家の番犬）
+        const D = 2.0 /* 1.1 は家の前で小さかった */, g0 = new THREE.Group(), mk = (/** @type {any} */ t, /** @type {number} */ w, /** @type {number} */ h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 2; return m; };
+        const body = mk(dogTex[0], D, D * 44 / 72), tail = mk(dogTailTex, D * 0.3, D * 0.15); tail.geometry.translate(D * 0.15, 0, 0); tail.position.set(D * 0.3, -D * 0.02, -0.01); g0.add(body, tail);
+        g0.position.set(b.w * 0.2 /* 戸口の右の窓の下（左は主人公たちの頭にかさなりやすい） */, D * 44 / 72 / 2 + 0.06, 0.45); g0.rotation.x = -0.6; /* 上から見るカメラで、立てたままだと平たくつぶれて見えた。うしろへ少しねかせてカメラに向ける */ hinge.add(g0); dogs.push({ body, tail, root, ph: (b.x * 1.3) % 20 });
+      }
       if (name === 'sacks' && townC && DAY && !interior && !sackBirds.some((q) => q.root === root)) { // 麦の袋のすずめ（2026-12-10 779-433）：昼、商店通りの麦の袋の前で、すずめが1羽、袋の山のてっぺんで麦をせわしなくついばみ、ときどきちょんと横へはねて向きを変える
         const bh = 0.4, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x9a6a40 /* すずめの茶色 */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(-b.w * 0.36, (townC.artH ?? b.h) * 0.9 + bh * 0.35, 0.05); /* 袋の山のてっぺん（まん中の高い袋の上）。袋の手前の地面（z 0.35）は画面の下の外だった */ hinge.add(bm); sackBirds.push({ m: bm, root, x0: bm.position.x, y0: bm.position.y, ph: (b.x * 2.7) % 13 });
@@ -4451,6 +4457,16 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#4a4036'; g.beginPath(); g.moveTo(13, 11); g.lineTo(3, 13); g.lineTo(13, 14.5); g.fill(); g.fillStyle = '#111'; g.fillRect(15, 10.5, 2, 2); // くちばしと目
     g.strokeStyle = '#3a342c'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 40); g.lineTo(12, 42); g.moveTo(17, 36); g.lineTo(12, 37); g.stroke(); // 幹をつかむ足
   }));
+  const dogTex = [0, 1].map((up) => texOf(canvas(72, 44, (g) => { // 村の犬（779-441）：横向きにふせた小さな茶色い犬。up：0＝あごを前足にのせて眠る、1＝頭を上げる（しっぽは別の絵）
+    g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(40, 32, 22, 9, 0, 0, Math.PI * 2); g.fill(); // 体
+    g.fillStyle = '#e8d6b4'; g.beginPath(); g.ellipse(36, 38, 14, 4, 0, 0, Math.PI * 2); g.fill(); // おなかと胸の白
+    g.fillStyle = '#8a5c32'; g.beginPath(); g.ellipse(14, 40, 10, 3.2, 0, 0, Math.PI * 2); g.fill(); // 前足
+    const hy = up ? 16 : 30, hx = up ? 16 : 12; g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(hx, hy, 9, 8, 0, 0, Math.PI * 2); g.fill(); // 頭
+    g.beginPath(); g.ellipse(hx - 8, hy + 2.5, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e1610'; g.beginPath(); g.arc(hx - 12.5, hy + 1.5, 1.8, 0, Math.PI * 2); g.fill(); // 鼻先・鼻
+    g.fillStyle = '#6a4424'; g.beginPath(); g.ellipse(hx + 4, hy - 1, 3.4, 7, 0.5, 0, Math.PI * 2); g.fill(); // たれ耳
+    g.strokeStyle = '#1e1610'; g.lineWidth = 1.6; g.beginPath(); if (up) { g.arc(hx - 3, hy - 2, 1.5, 0, Math.PI * 2); g.fillStyle = '#1e1610'; g.fill(); } else { g.moveTo(hx - 5, hy - 2); g.quadraticCurveTo(hx - 3, hy, hx - 1, hy - 2); g.stroke(); } // 目（眠っているときは線）
+  })));
+  const dogTailTex = texOf(canvas(24, 12, (g) => { g.strokeStyle = '#8a5c32'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 8); g.quadraticCurveTo(12, 9, 21, 3); g.stroke(); })); // しっぽ：左はしがつけね
   const lizardTex = texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
     g.strokeStyle = '#3e6a1e'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.bezierCurveTo(20, 50, 12, 54, 16, 62); g.stroke();
     g.lineWidth = 2.4; for (const [x0, y0, x1, y1, x2, y2] of [[17, 22, 9, 20, 7, 14], [23, 22, 31, 20, 33, 14], [17, 36, 9, 38, 8, 44], [23, 36, 31, 38, 32, 44]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke(); }
@@ -4468,6 +4484,7 @@ export function createThreeStage(canvasEl, assets) {
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
   /** @type {{m:any, ey:any, tl?:any, root:any, ph:number, bench?:any}[]} */ let roofCats = []; const benchV = new THREE.Vector3(), BENCH_SCARE = 1.4, BENCH_BACK = 3, BENCH_WAIT = 6, BENCH_JUMP = 0.6; // ベンチのねこ（779-402）：人が近づくと飛びおりて消え、はなれて6秒たつともどる
+  /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
@@ -4735,6 +4752,11 @@ export function createThreeStage(canvasEl, assets) {
       const T = (now + q.ph) % 28, back = T >= 14, u = T % 14, step = Math.floor(u / 3.5), v = u % 3.5, walk = v < 1.5, k = (step + (walk ? v / 1.5 : 1)) / 4;
       const f = back ? 1 - k : k, t = facing(!walk && (v * 3) % 1 < 0.4 ? pigeonPeckTex : pigeonTex, back ? -1 : 1); if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; }
       q.m.position.x = q.x0 + (q.x1 - q.x0) * f; q.m.rotation.z = walk ? Math.sin(v * 25) * 0.06 : 0; q.m.visible = show;
+    }
+    if (dogs.length && dogs[0].root !== root) dogs = dogs.filter((q) => q.root === root);
+    for (const q of dogs) { // 20 秒ごと：0〜8 秒 眠る → 8〜14 秒 頭を上げる（9〜12 秒 しっぽをふる）→ 眠る。眠っている間は、体がゆっくりふくらむ（息）
+      const t = (now + q.ph) % 20, up = t >= 8 && t < 14, tx = dogTex[up ? 1 : 0]; if (q.body.material.map !== tx) { q.body.material.map = tx; q.body.material.needsUpdate = true; }
+      q.body.scale.y = up ? 1 : 1 + 0.03 * Math.sin(now * 1.6); q.tail.rotation.z = t >= 9 && t < 12 ? 0.5 * Math.sin(now * 14) + 0.3 : -0.25; q.body.visible = q.tail.visible = show;
     }
     if (sackBirds.length && sackBirds[0].root !== root) sackBirds = sackBirds.filter((q) => q.root === root);
     for (const q of sackBirds) { // 13 秒ごと：0〜5 秒 ついばむ（0.35 秒ごとに首を下げる）→ 5 秒 ちょんと右へ → 5.5〜9 秒 ついばむ → 9 秒 ちょんと左へもどる → 休む
