@@ -1340,7 +1340,12 @@
         ]
       ],
       "speed": 0.7,
-      "wait": 2400
+      "wait": 2400,
+      "pages": [
+        {
+          "dialogue": "life.walker.road"
+        }
+      ]
     },
     {
       "id": "norn-kingsroad-b3-w2",
@@ -1355,7 +1360,12 @@
           8
         ]
       ],
-      "speed": 0.8
+      "speed": 0.8,
+      "pages": [
+        {
+          "dialogue": "life.walker.road"
+        }
+      ]
     }
   ]
 }

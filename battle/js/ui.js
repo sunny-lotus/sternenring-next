@@ -825,9 +825,9 @@
   function jHow(t) {
     var H = [];
     if (t && t.first) H.push({ h: 'ブレイク', l: [TUT_T.gauge, TUT_T.analyze(), TUT_T.kuzushi()] });
-    if (t && t.boss) H.push({ h: '回復', l: [TUT_T.magic, '{{HP}}が減ったら、ヴォルトの魔法 [[' + tutNm('小回復') + ']] で回復しよう。'] });
+    if (t && t.boss) H.push({ h: '魔法と回復', l: [TUT_T.magic, '減った{{HP}}は、\nヴォルトの魔法 [[' + tutNm('小回復') + ']] で回復できるよ。'] }); /* 読み返し用の言い方（シナリオ室 2026-12-10 STORY-BATTLE-JOURNAL-REREAD） */
     if (!H.length) return '';
-    return '<section class="jhow"><h3><img src="../assets/ui/guide/lion_full.webp?v=3" alt="">遊び方<small>ライオンに教わったこと</small></h3>' + H.map(function (x) { return '<div class="jh"><b class="jht">' + x.h + '</b>' + x.l.map(function (l) { return '<p>' + tutFmt(l) + '</p>'; }).join('') + '</div>'; }).join('') + '</section>';
+    return '<section class="jhow"><h3><img src="../assets/ui/guide/lion_full.webp?v=3" alt="">戦いのおさらい<small>ライオンに教わったこと</small></h3>' + H.map(function (x) { return '<div class="jh"><b class="jht">' + x.h + '</b>' + x.l.map(function (l) { return '<p>' + tutFmt(l) + '</p>'; }).join('') + '</div>'; }).join('') + '</section>';
   }
   var JCH = [['trip', '旅の手記'], ['mini', 'ミニゲームの手記（仮）'], ['nazo', '謎解きの手記'], ['fight', '戦いの手記']];
   function drawQuests(keep) {
