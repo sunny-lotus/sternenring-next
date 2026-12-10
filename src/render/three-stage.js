@@ -78,7 +78,7 @@ function roundBox(w, h, d, r = ROUND_R) {
   if (r < 1e-3) { const b = new THREE.BoxGeometry(w, h, d); roundCache.set(key, b); return b; }
   const K = ROUND_K, half = [w / 2, h / 2, d / 2];
   // まんなかの分け方は長さに合わせる（手描きのうねりを長い辺にも出すため。0.4マスに1本、最大24）
-  const Mid = half.map((hh) => Math.max(1, Math.min(24, Math.round((hh * 2 - 2 * r) / 0.4)))), Sn = Mid.map((m) => 2 * K + m);
+  const flat = Math.max(w, h, d) > 3; /* うねらせない長い箱（下の amp と同じ決まり） */ const Mid = half.map((hh) => flat ? 1 : Math.max(1, Math.min(24, Math.round((hh * 2 - 2 * r) / 0.4)))), Sn = Mid.map((m) => 2 * K + m); // うねらない箱は、まんなかを分けても形が変わらない。本の表紙とページの山（外の地図で4つ）が1つ約4,300三角だった（2026-12-11 重さの点検20回め：28×5×28 → 5×5×5）
   const g = new THREE.BoxGeometry(2, 2, 2, Sn[0], Sn[1], Sn[2]);
   const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
   const remap = (c, a) => { // c は -1〜1（Sn[a] 等分の格子）→ はしの帯に寄せた座標
@@ -90,7 +90,7 @@ function roundBox(w, h, d, r = ROUND_R) {
   // 手描きのうねり（2026-11-23 作者「丸みと直線だけでなく、ほんの少しだけ、手書きのようにうねうね」）：面の向きに、ゆっくり変わる小さなずれ。
   // 同じ点はどの面から見ても同じずれ（位置だけで決める）なので、角で割れない。大きさは短い辺に合わせて小さく
   // 長い箱（額縁・棚板・壁ぎわの板など、ほかの面とぴったり接する物）はうねらせない：うねりで床や壁とくいちがい、くり返す黒い形が出た（2026-11-23 作者「これはなんだ」）
-  const amp = Math.max(w, h, d) > 3 ? 0 : Math.min(WOBBLE, Math.min(w, h, d) * 0.06), ph = (w * 3.1 + h * 1.7 + d * 2.3) % 6.283;
+  const amp = flat ? 0 : Math.min(WOBBLE, Math.min(w, h, d) * 0.06), ph = (w * 3.1 + h * 1.7 + d * 2.3) % 6.283;
   const wob = (x, y, z) => amp * (Math.sin(x * 2.1 + z * 1.3 + ph) * 0.6 + Math.sin(y * 2.7 - x * 1.1 + ph * 2) * 0.4);
   const v = new THREE.Vector3(), inner = new THREE.Vector3(), dv = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
