@@ -500,7 +500,7 @@
     {
       "id": "night-town-village-02",
       "sprite": "mob04",
-      "x": 5,
+      "x": 3,
       "y": 3,
       "dir": "right",
       "scene": "HH-F13",
@@ -523,7 +523,7 @@
       "sprite": "mob02",
       "tone": "#8a5a6a",
       "wantSprite": "mob08",
-      "x": 7,
+      "x": 9,
       "y": 3,
       "dir": "left",
       "scene": "HH-F13",
@@ -543,8 +543,8 @@
     {
       "id": "night-town-village-01",
       "sprite": "mob03",
-      "x": 5,
-      "y": 5,
+      "x": 3,
+      "y": 6,
       "dir": "up",
       "scene": "HH-F13",
       "pages": [

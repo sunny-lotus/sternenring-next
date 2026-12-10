@@ -79,7 +79,7 @@
       "id": "life-keeper-matilda",
       "sprite": "mob02",
       "tone": "#8a6a4a",
-      "x": 5,
+      "x": 8,
       "y": 2,
       "dir": "down",
       "status": "provisional",
