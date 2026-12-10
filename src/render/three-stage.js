@@ -2449,6 +2449,13 @@ export function createThreeStage(canvasEl, assets) {
         mat.customProgramCacheKey = () => `-scale-${f(ph)}`;
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: ph * 0.075, r: 2.6 /* 人のかげにかくれる前に動きだす */, tip: true });
       }
+      if (cp && name === 'furn-counter_plain' && !it.hangY && map?.id === 'norn-room-se-01') { // 仕立て屋の店のねこ（2026-12-10 779-446）：服と布の店の帳場の台の上、毛糸玉とかごのあいだに、店のねこが1匹すわっている。
+        // 14 秒に1回、前足で顔を洗い、しっぽをゆっくりふる（ベンチのねこと同じ絵と動き。人が来ても逃げない）
+        const sh = it.standH ?? 1, ch = 0.72, cm = new THREE.Mesh(new THREE.PlaneGeometry(ch, ch), new THREE.MeshBasicMaterial({ map: catTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        cm.position.set(-0.1, sh * 0.97 + (it.liftY || 0) + ch * ROOF_CAT_FOOT, -d / 2 + (it.nudgeZ || 0) + 0.2); cm.renderOrder = 2; g.add(cm);
+        const tl = new THREE.Group(), tm = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.39, ch * 0.58), new THREE.MeshBasicMaterial({ map: catTailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); tm.position.y = ch * 0.29; tm.renderOrder = 2; tl.add(tm);
+        tl.position.set(cm.position.x + ch * 0.22, cm.position.y - ch * 0.5 + 0.03, cm.position.z - 0.005); g.add(tl); roofCats.push({ m: cm, ey: null, tl, root, ph: 3.3 });
+      }
       if (cp && it.hangY && name === 'furn-shared_herbs') { // 干した薬草の落ち葉（2026-12-10 779-445）：梁につるした薬草の束から、ときどき乾いた葉が1枚、ひらひらゆれながら床へ落ちて、しばらくして消える
         const sh = it.standH ?? 1, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeLeafTex, color: 0x6e6a2c /* 乾いた薬草のくすんだ緑（明るい壁・床の前で見えるよう濃いめ） */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp);
         herbLeaves.push({ sp, root, x0: (((b.x * 37 + it.y * 11) % 5) / 5 - 0.4) * (b.w || 1) * 0.6, y0: it.hangY - sh * 0.55, z0: -d + 0.3, ph: (b.x * 3.1 + it.y * 1.7) % 13 });
