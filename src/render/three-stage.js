@@ -2757,13 +2757,15 @@ export function createThreeStage(canvasEl, assets) {
     const box = (w, h, d, x, y, z, m = mats) => { const b = new THREE.Mesh(roundBox(w, h, d, 0), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; root.add(b); return b; };
     const q = mapQuery(map, { kinds: { floor: { passable: true }, door: { passable: true }, wall: {}, counter: {}, water: {}, bridge: { passable: true } } });
     const walk = (x, y) => q.passable(x, y);
+    /** 手すり・階段の手すり・1階までの柱（どれも side の木で動かない）は、1つの形にまとめて1回でかく（2026-12-10 重さ：銀鹿亭1階で、この箱だけで百回以上かいていた） @type {THREE.BufferGeometry[]} */ const sideGeos = [];
+    const sbox = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ d, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, rx = 0, ry = 0) => { sideGeos.push(new THREE.BoxGeometry(w, h, d).rotateX(rx).rotateY(ry).translate(x, y, z)); };
     const rail = (x0, z0, x1, z1, y) => { // 手すり：柱2本と上の横木
-      for (const [x, z] of [[x0, z0], [x1, z1]]) box(0.1, 0.95, 0.1, x, y + 0.475, z, side);
-      const len = Math.hypot(x1 - x0, z1 - z0), r = box(len + 0.1, 0.08, 0.08, (x0 + x1) / 2, y + 0.95, (z0 + z1) / 2, side); r.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+      for (const [x, z] of [[x0, z0], [x1, z1]]) sbox(0.1, 0.95, 0.1, x, y + 0.475, z);
+      const len = Math.hypot(x1 - x0, z1 - z0); sbox(len + 0.1, 0.08, 0.08, (x0 + x1) / 2, y + 0.95, (z0 + z1) / 2, 0, -Math.atan2(z1 - z0, x1 - x0));
     };
     const slope = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ Y) => { // 階段の手すり：段ごとに切れず、ななめに1本でつながる（2026-12-07 自動改善）
-      for (const [dz, top] of [[0.25, Y], [0.75, Y - HU / 2]]) box(0.07, 0.95, 0.07, x, top + 0.475, y + dz, side);
-      box(0.09, 0.08, Math.hypot(1, HU) + 0.04, x, Y - HU / 4 + 0.95, y + 0.5, side).rotation.x = Math.atan(HU);
+      for (const [dz, top] of [[0.25, Y], [0.75, Y - HU / 2]]) sbox(0.07, 0.95, 0.07, x, top + 0.475, y + dz);
+      sbox(0.09, 0.08, Math.hypot(1, HU) + 0.04, x, Y - HU / 4 + 0.95, y + 0.5, Math.atan(HU));
     };
     /** @type {Set<string>} */ const edgeFill = new Set();
     for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) {
@@ -2780,15 +2782,16 @@ export function createThreeStage(canvasEl, assets) {
         }
         // 部屋側（低い床がある側）に手すりと、ところどころ1階までの柱。回廊が曲がっても四方を見る（2026-11-22 左の壁ぞいにものばした）
         const open = (dx, dy) => { const nx = x + dx, ny = y + dy; return heightOf(map, nx, ny) < h - 1 && (q.kindAt(nx, ny) !== 'wall' || (map.stage?.look === 'home' && nx > 0 && nx < W - 1 && ny > 0 && ny < H - 1)) && q.kindAt(nx, ny) !== null; }; // 小さな宿：廊下の下は入れないマス（wall）なので、部屋の内側なら手すりを付ける（2026-12-07：手すりが右のはしにしか無かった）
-        if (open(0, 1)) { rail(x, y + 1, x + 1, y + 1, Y); if (x % 3 === 1) box(0.22, Y, 0.22, cx, Y / 2, y + 0.9, side); }
-        if (open(1, 0)) { rail(x + 1, y, x + 1, y + 1, Y); if (y % 3 === 0) box(0.22, Y, 0.22, x + 0.9, Y / 2, cz, side); }
-        if (open(-1, 0)) { rail(x, y, x, y + 1, Y); if (y % 3 === 0) box(0.22, Y, 0.22, x + 0.1, Y / 2, cz, side); }
+        if (open(0, 1)) { rail(x, y + 1, x + 1, y + 1, Y); if (x % 3 === 1) sbox(0.22, Y, 0.22, cx, Y / 2, y + 0.9); }
+        if (open(1, 0)) { rail(x + 1, y, x + 1, y + 1, Y); if (y % 3 === 0) sbox(0.22, Y, 0.22, x + 0.9, Y / 2, cz); }
+        if (open(-1, 0)) { rail(x, y, x, y + 1, Y); if (y % 3 === 0) sbox(0.22, Y, 0.22, x + 0.1, Y / 2, cz); }
       } else { // 階段：奥（yが小さい側）が高い。1マスを2段に
         box(1, Y, 0.5, cx, Y / 2, y + 0.25); box(1, Math.max(0.05, Y - HU / 2), 0.5, cx, Math.max(0.05, Y - HU / 2) / 2, y + 0.75);
         if (x === 1) slope(x + 1, y, Y); // 左の壁ぞいの階段（小さな宿）：手すりは部屋の側（右）に（2026-12-07：壁の側に付いていた）
         else if (heightOf(map, x - 1, y) < h - 1 || !walk(x - 1, y)) slope(x, y, Y); // 低い側（左）の手すり
       }
     }
+    if (sideGeos.length) { const b = new THREE.Mesh(mergeGeos(sideGeos), side); b.castShadow = true; b.receiveShadow = true; root.add(b); }
     // 奥の壁の出入口に扉（通路の高さ）
     const doorArt = artT('door'), doorM = doorArt ? new THREE.MeshStandardMaterial({ map: doorArt, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.8 }), frameM2 = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.8 }), knob = new THREE.MeshStandardMaterial({ color: 0x9a8a5a, roughness: 0.4, metalness: 0.6 });
     const darkM = new THREE.MeshBasicMaterial({ color: 0x0c0705 });
