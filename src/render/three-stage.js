@@ -3085,6 +3085,10 @@ export function createThreeStage(canvasEl, assets) {
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
+      if (name === 'sacks' && townC && DAY && !interior && !sackBirds.some((q) => q.root === root)) { // 麦の袋のすずめ（2026-12-10 779-433）：昼、商店通りの麦の袋の前で、すずめが1羽、袋の山のてっぺんで麦をせわしなくついばみ、ときどきちょんと横へはねて向きを変える
+        const bh = 0.4, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x9a6a40 /* すずめの茶色 */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        bm.position.set(-b.w * 0.36, (townC.artH ?? b.h) * 0.9 + bh * 0.35, 0.05); /* 袋の山のてっぺん（まん中の高い袋の上）。袋の手前の地面（z 0.35）は画面の下の外だった */ hinge.add(bm); sackBirds.push({ m: bm, root, x0: bm.position.x, y0: bm.position.y, ph: (b.x * 2.7) % 13 });
+      }
       if (name === 'barrels' && townC && !DAY && !interior && b.w >= 2) { // たるのかげの猫の目（2026-12-10 自動改善）：夜、町のたるのすき間の暗がりに、ときどき光る目が2つ。まばたきして、横を見て、消える（人が近いと出ない）
         const g = new THREE.Group(); g.position.set(b.w * 0.16, (townC.artH ?? b.h) * 0.22, 0.3); /* まん中と右のたるのすき間の下（0.02 ではたるの前に見えた） */ hinge.add(g); g.visible = false;
         for (const dx of [-0.055, 0.055]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.scale.set(0.13, 0.085, 1); sp.position.x = dx; g.add(sp); }
@@ -4366,6 +4370,7 @@ export function createThreeStage(canvasEl, assets) {
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
   /** @type {{m:any, ey:any, tl?:any, root:any, ph:number, bench?:any}[]} */ let roofCats = []; const benchV = new THREE.Vector3(), BENCH_SCARE = 1.4, BENCH_BACK = 3, BENCH_WAIT = 6, BENCH_JUMP = 0.6; // ベンチのねこ（779-402）：人が近づくと飛びおりて消え、はなれて6秒たつともどる
+  /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
@@ -4619,6 +4624,12 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (vanes.length && vanes[0].root !== root) vanes = vanes.filter((q) => q.root === root);
     if (roofBirds.length && roofBirds[0].root !== root) roofBirds = roofBirds.filter((q) => q.root === root);
+    if (sackBirds.length && sackBirds[0].root !== root) sackBirds = sackBirds.filter((q) => q.root === root);
+    for (const q of sackBirds) { // 13 秒ごと：0〜5 秒 ついばむ（0.35 秒ごとに首を下げる）→ 5 秒 ちょんと右へ → 5.5〜9 秒 ついばむ → 9 秒 ちょんと左へもどる → 休む
+      const u = (now + q.ph) % 13, hop = (a) => { const k = (u - a) / 0.3; return k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0; }, right = u >= 5.15 && u < 9.15, peck = (u < 5 || (u > 5.5 && u < 9)) && (u * 2.86) % 1 < 0.45;
+      const t = facing(peck ? pigeonPeckTex : pigeonTex, right ? 1 : -1); if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; }
+      q.m.position.x = q.x0 + (u < 5 ? 0 : u < 5.3 ? 0.35 * (u - 5) / 0.3 : u < 9 ? 0.35 : u < 9.3 ? 0.35 * (1 - (u - 9) / 0.3) : 0); q.m.position.y = q.y0 + 0.14 * (hop(5) + hop(9)); q.m.visible = show;
+    }
     for (const q of roofBirds) { // 17 秒ごとに：0〜1.2 秒 羽をつくろう（首を下げる）、8 秒目に向きを変える。ふだんは止まっている
       const n = Math.floor((now + q.ph) / 17), u = (now + q.ph) % 17, d = n % 2 ? -q.dir : q.dir, t = facing(u < 1.2 && Math.floor(u * 3) % 2 === 0 ? pigeonPeckTex : pigeonTex, u >= 8 ? -d : d);
       if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show;
