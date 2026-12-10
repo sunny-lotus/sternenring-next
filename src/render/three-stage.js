@@ -1589,6 +1589,13 @@ export function createThreeStage(canvasEl, assets) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = window.matchMedia?.('(pointer: coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; /* スマホは軽い影 */ renderer.autoClear = false;
   canvasEl.style.imageRendering = 'auto';
   const scene = new THREE.Scene(); const NIGHT = 0x0b0d22; scene.background = new THREE.Color(NIGHT);
+  /** 見えない物を描かない（2026-12-10 重さの点検18回め・779-447）：昼の街灯の光・まだ飛んでいない鳥など、すき通る物で濃さが 0 の物も、three.js は1回ずつ描いていた（広場の昼で 250 回のうち 15〜19 回）。
+   *  描く直前に、見えている物のうち、すき通っていて濃さが 0.003 未満で影も落とさない物を一時的に隠し、描いたあとにもどす（見た目は変わらない。数えるのは 0.03ms ほど） */
+  /** @type {any[]} */ const skipped = [];
+  function skipClear(/** @type {boolean} */ on) {
+    if (on) { scene.traverseVisible((/** @type {any} */ o) => { const m = o.material; if ((o.isMesh || o.isSprite) && m && !Array.isArray(m) && m.transparent && m.opacity < 0.003 && !o.castShadow) skipped.push(o); }); for (const o of skipped) o.visible = false; }
+    else { for (const o of skipped) o.visible = true; skipped.length = 0; }
+  }
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
   // 暗転（マップを移るとき）：画面全体に重ねる板
   const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -6025,7 +6032,7 @@ export function createThreeStage(canvasEl, assets) {
       if (blurAmt > 0.002) { thriftShadows(false, 0, 0); // キャラ以外をぼかして描き、その上にキャラをくっきり
         const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
         for (const t of blurRT) if (t.width !== w || t.height !== h) t.setSize(w, h);
-        camera.layers.disable(1); renderer.setRenderTarget(blurRT[0]); renderer.clear(); renderer.render(scene, camera);
+        camera.layers.disable(1); renderer.setRenderTarget(blurRT[0]); renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
         const Rb = blurAmt * 5;
         for (let i = 0; i < 4; i++) { // 4回くり返して、ぼかしを強く
           blurMat.uniforms.tDiffuse.value = blurRT[0].texture; blurMat.uniforms.dir.value.set(Rb * (i + 1) / w, 0); renderer.setRenderTarget(blurRT[1]); renderer.render(blurScene, fadeCam);
@@ -6043,7 +6050,7 @@ export function createThreeStage(canvasEl, assets) {
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
         if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
-        renderer.clear(); renderer.render(scene, camera);
+        renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
