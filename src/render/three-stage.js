@@ -3086,6 +3086,10 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'carrot-basket' && DAY && !interior && /^erde-village/.test(map?.id || '')) { // にんじんのかごのうさぎ（2026-12-10 自動改善）：昼、村のにんじんのかごの右に、うさぎが1匹。ときどき耳をぴくっと動かし、たまに小さくはねる（かえると同じ動き。野原のうさぎの絵を使う）
         const rm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.6), new THREE.MeshBasicMaterial({ map: rabbitTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); rm.position.set(b.w * 0.5 + 0.3, 0.3, 0.4); hinge.add(rm); frogs.push({ m: rm, root, x0: rm.position.x, y0: 0.3, z: 0.4, ph: (b.x * 1.3) % 9, tex: [rabbitTex[0], rabbitTex[3]] });
       }
+      if (name === 'planter' && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf4d850, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
+        cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12 });
+      }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfaf8ee, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 2.3) % 12 });
