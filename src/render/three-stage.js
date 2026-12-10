@@ -3858,6 +3858,26 @@ export function createThreeStage(canvasEl, assets) {
     for (let i = 0; i < n; i++) { const t = i / (n - 1); kite.pos.set([x + (ex - x) * t, y - 0.05 + (ey - y) * t - 0.6 * Math.sin(Math.PI * t), STAR_Z - 0.01], i * 3); }
     kite.line.geometry.attributes.position.needsUpdate = true;
   }
+  // 揚げひばり（2026-12-10 779-437）：昼の草原で、ときどき、ひばりが1羽、奥の草むらからまっすぐ空へ舞い上がり、高い所で羽ばたきながらとどまって（さえずっている）、
+  // 最後は羽をたたんで、すとんと草へ落ちる（春の野でよく見る動き）。30 秒に一度。出る場所は回ごとに横へずれる。夜・町には出さない
+  let lark = null, larkRoot = null; const LARK_T = 30, LARK_UP = 5, LARK_STAY = 15, LARK_DROP = 16.4;
+  function updateLark(/** @type {number} */ now, show = true) {
+    if (larkRoot !== root) {
+      larkRoot = root; lark = null;
+      if (root && map && !interior && DAY && /^meadow-/.test(map.id || '') && !forestBack()) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x5a4632, depthWrite: false, transparent: true, fog: false, opacity: 0 })); root.add(sp); lark = { sp, W: map.width };
+      }
+    }
+    if (!lark) return;
+    const t = (now + 7) % LARK_T, pass = Math.floor((now + 7) / LARK_T), x = lark.W * (0.25 + 0.5 * ((pass * 0.618) % 1)), y0 = STAR_Y0 - 1.2, top = STAR_Y0 + 2.2;
+    let y = y0, flap = 1, op = 0;
+    if (t < LARK_UP) { const k = t / LARK_UP; y = y0 + (top - y0) * (1 - (1 - k) * (1 - k)); op = Math.min(1, k * 4); } // 上がる：はじめ速く、上でゆっくり
+    else if (t < LARK_STAY) { y = top + 0.12 * Math.sin((t - LARK_UP) * 2.1); op = 1; } // とどまる：小さく上下
+    else if (t < LARK_DROP) { const k = (t - LARK_STAY) / (LARK_DROP - LARK_STAY); y = top - (top - y0) * k * k; flap = 0; op = Math.min(1, (1 - k) * 4); } // 羽をたたんで落ちる
+    lark.sp.visible = show && op > 0; lark.sp.material.opacity = 0.9 * op;
+    lark.sp.position.set(x + (t < LARK_STAY ? 0.15 * Math.sin(t * 0.9) : 0), y, STAR_Z);
+    lark.sp.scale.set(flap ? 0.7 : 0.28, flap ? 0.35 * (0.35 + 0.65 * Math.abs(Math.sin(now * 16))) : 0.22, 1); /* 0.5 では遠い空で点になった */ // とどまる間は速い羽ばたき、落ちるときは細く
+  }
   // 夜のコウモリ（2026-12-07 自動改善）：鳥は昼だけなので、夜の空は星と雲しか動かなかった。夜の町と草原の空を、ときどきコウモリが2匹、
   // ひらひらと不規則に上下しながら、速い羽ばたきで横切る（夜の野外でよく見る生きもの）。黒い影だと夜空にとけるので、町の灯りを受けた暗い茶色
   let bats = null, batsRoot = null; const BAT_T = 34, BAT_RUN = 9, BAT_COLOR = 0x050308, BAT_W = 1.6; // 空は遠い（星と同じ奥）ので、鳥より大きくしないと点にしか見えない
@@ -5490,7 +5510,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateKite(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateKite(now, !intro); updateLark(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
