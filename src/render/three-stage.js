@@ -1364,33 +1364,38 @@ const HOUSE_IVY = {
 const IVY_SWAY = [1.5, 5.0]; // ふだんのさざめき・風のひと吹きで足す分（画素）
 const FLOWER_SWAY = [5.0, 5.0]; // ふだんのゆれ・風のひと吹きで足すゆれ（画素）
 /** @param {any} m @param {string} file @param {number} ph @param {number} W 絵の幅 @param {number} H 絵の高さ */
+const HF_MAX = [Object.values(HOUSE_FLOWERS), Object.values(HOUSE_HANGS), Object.values(HOUSE_IVY)].map((vs) => Math.max(1, ...vs.map((b) => b.length))); // 1枚の絵の花・下げ物・ツタの場所の数の上限
 function houseFlowerMaterial(m, file, ph, W, H) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey, f = (/** @type {number} */ v) => v.toFixed(1);
+  // 家の絵ごとの花・下げ物・ツタの場所は、シェーダーに書きこまず値（uniform）で渡す。前は絵ごとに別のシェーダーになり、町の家の絵の数だけ作っていた（2026-12-11 重さの点検19回め）
+  const v4 = (/** @type {number[][]} */ bs, /** @type {number} */ n) => Array.from({ length: n }, (_, k) => new THREE.Vector4(...(bs[k] ?? [0, 0, 1, 1])));
+  const U = { uHfF: { value: v4(HOUSE_FLOWERS[file] ?? [], HF_MAX[0]) }, uHfH: { value: v4(HOUSE_HANGS[file] ?? [], HF_MAX[1]) }, uHfI: { value: v4(HOUSE_IVY[file] ?? [], HF_MAX[2]) },
+    uHfN: { value: new THREE.Vector3((HOUSE_FLOWERS[file] ?? []).length, (HOUSE_HANGS[file] ?? []).length, (HOUSE_IVY[file] ?? []).length) }, uHfWH: { value: new THREE.Vector2(W, H) } };
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
-    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uGust = GUST; sh.uniforms.uHfP = { value: ph };
+    sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uGust = GUST; sh.uniforms.uHfP = { value: ph }; Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying float vHfX;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHfX = (modelMatrix * vec4(position, 1.0)).x;');
-    sh.fragmentShader = `uniform float uSwayT;\nuniform vec2 uGust;\nuniform float uHfP;\nvarying float vHfX;
+    sh.fragmentShader = `uniform float uSwayT;\nuniform vec2 uGust;\nuniform float uHfP;\nvarying float vHfX;\nuniform vec4 uHfF[${HF_MAX[0]}];\nuniform vec4 uHfH[${HF_MAX[1]}];\nuniform vec4 uHfI[${HF_MAX[2]}];\nuniform vec3 uHfN;\nuniform vec2 uHfWH;
 float hfBand(vec2 q, vec4 b) { vec2 t = (q - b.xy) / (b.zw - b.xy); if (t.x <= 0.0 || t.x >= 1.0 || t.y <= 0.0 || t.y >= 1.0) return 0.0; return smoothstep(0.0, 0.12, t.x) * smoothstep(0.0, 0.12, 1.0 - t.x) * smoothstep(0.0, 0.3, t.y) * smoothstep(0.0, 0.6, 1.0 - t.y); }
 float hfIvy(vec2 q, vec4 b) { return smoothstep(b.x, b.x + 6.0, q.x) * (1.0 - smoothstep(b.z - 6.0, b.z, q.x)) * smoothstep(b.y, b.y + 8.0, q.y) * (1.0 - smoothstep(b.w - 8.0, b.w, q.y)); }
 float hfLeaf(vec4 c) { return smoothstep(1.35, 1.7, c.g / max(c.b, 0.004)) * smoothstep(0.72, 0.85, c.g / max(c.r, 0.004)) * step(0.35, c.a); } // 緑の葉か（明るさに直した色で）
 float hfHang(vec2 q, vec4 b) { return smoothstep(b.x - 7.0, b.x, q.x) * (1.0 - smoothstep(b.z, b.z + 7.0, q.x)) * (1.0 - smoothstep(b.w, b.w + 7.0, q.y)) * clamp((q.y - b.y) / (b.w - b.y), 0.0, 1.0); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-  vec2 hq = vec2(vMapUv.x * ${f(W)}, (1.0 - vMapUv.y) * ${f(H)}); float hk = 0.0;
-  ${(HOUSE_FLOWERS[file] ?? []).map((b) => `hk = max(hk, hfBand(hq, vec4(${b.map(f).join(', ')})));`).join('\n  ')}
-  float hh = 0.0; ${(HOUSE_HANGS[file] ?? []).map((b) => `hh = max(hh, hfHang(hq, vec4(${b.map(f).join(', ')})));`).join(' ')}
+  vec2 hq = vec2(vMapUv.x * uHfWH.x, (1.0 - vMapUv.y) * uHfWH.y); float hk = 0.0;
+  for (int k = 0; k < ${HF_MAX[0]}; k++) { if (float(k) >= uHfN.x) break; hk = max(hk, hfBand(hq, uHfF[k])); }
+  float hh = 0.0; for (int k = 0; k < ${HF_MAX[1]}; k++) { if (float(k) >= uHfN.y) break; hh = max(hh, hfHang(hq, uHfH[k])); }
   float gq = (vHfX - uGust.x) / 3.5; float gg = uGust.y * exp(-gq * gq);
   if (hk > 0.0) {
     hk *= ${f(FLOWER_SWAY[0])} * (0.7 * sin(uSwayT * 1.5 - hq.x * 0.06 + uHfP) + 0.3 * sin(uSwayT * 3.3 - hq.x * 0.17 + hq.y * 0.1 + uHfP)) + ${f(FLOWER_SWAY[1])} * gg * (0.7 + 0.3 * sin(uSwayT * 6.0 - hq.x * 0.1)); }
   hk += hh * (${f(HANG_SWING[0])} * (0.8 * sin(uSwayT * 1.7 + uHfP) + 0.2 * sin(uSwayT * 3.7 + uHfP)) + ${f(HANG_SWING[1])} * gg * (0.6 + 0.4 * sin(uSwayT * 5.0)));
-  vec2 hdx = dFdx(vMapUv), hdy = dFdy(vMapUv); vec4 hc = textureGrad(map, vMapUv - vec2(hk / ${f(W)}, 0.0), hdx, hdy);
-  float hi = 0.0; ${(HOUSE_IVY[file] ?? []).map((b) => `hi = max(hi, hfIvy(hq, vec4(${b.map(f).join(', ')})));`).join(' ')}
+  vec2 hdx = dFdx(vMapUv), hdy = dFdy(vMapUv); vec4 hc = textureGrad(map, vMapUv - vec2(hk / uHfWH.x, 0.0), hdx, hdy);
+  float hi = 0.0; for (int k = 0; k < ${HF_MAX[2]}; k++) { if (float(k) >= uHfN.z) break; hi = max(hi, hfIvy(hq, uHfI[k])); }
   if (hi > 0.0 && hk == 0.0) { hi *= ${f(IVY_SWAY[0])} * sin(uSwayT * 2.1 - hq.x * 0.13 + hq.y * 0.09 + uHfP) + ${f(IVY_SWAY[1])} * gg * (0.4 + 0.6 * sin(uSwayT * 8.0 - hq.x * 0.12 + hq.y * 0.07));
-    vec4 hl = textureGrad(map, vMapUv - vec2(hi / ${f(W)}, 0.3 * hi / ${f(H)}), hdx, hdy); hc = mix(hc, hl, max(hfLeaf(hc), hfLeaf(hl))); }
+    vec4 hl = textureGrad(map, vMapUv - vec2(hi / uHfWH.x, 0.3 * hi / uHfWH.y), hdx, hdy); hc = mix(hc, hl, max(hfLeaf(hc), hfLeaf(hl))); }
   diffuseColor *= hc;
 #endif`);
   };
-  m.customProgramCacheKey = () => (key ? key() : '') + '-flowers-' + file;
+  m.customProgramCacheKey = () => (key ? key() : '') + '-flowers'; // 家の絵が変わっても同じシェーダー
 }
 // 屋台の日よけのはためき（2026-12-06 自動改善）：しまの日よけの、波形のすその所だけが、風で波打つ（波が横へ流れる）。柱と台は動かさない
 // 屋台の絵（stall.webp）は板いっぱいに描いてある。日よけは上から 0.08〜0.33（すそ）、柱は左右のはし
@@ -6157,6 +6162,6 @@ export function createThreeStage(canvasEl, assets) {
     time: () => (DAY ? 'day' : 'night'),
     pixelRoom: () => PIXROOM,
     dispose() { if (root) { scene.remove(root); disposeTree(root); } renderer.dispose(); map = null; },
-    debug: () => ({ name: 'paper', engine: 'three', drawCalls: renderer.info.render.calls, boards: boards.length, inner: [Math.round(cssW * renderer.getPixelRatio()), Math.round(cssH * renderer.getPixelRatio())], eye: [...lastEye], pitch: +(Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI).toFixed(1), intro: lastIntro ? { ...lastIntro } : null, orbs: orbsShown, interior, hinges: Object.fromEntries(Object.entries(actors).map(([k, am]) => [k, [+am.hinge.position.x.toFixed(3), +am.hinge.position.z.toFixed(3)]])), actors: Object.keys(actors), effect: lastEffect, map: map?.id ?? null, warm: { ...lastWarm }, loadText: lastLoad?.text ?? '' }),
+    debug: () => ({ name: 'paper', engine: 'three', drawCalls: renderer.info.render.calls, programs: renderer.info.programs?.length ?? 0, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, boards: boards.length, inner: [Math.round(cssW * renderer.getPixelRatio()), Math.round(cssH * renderer.getPixelRatio())], eye: [...lastEye], pitch: +(Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI).toFixed(1), intro: lastIntro ? { ...lastIntro } : null, orbs: orbsShown, interior, hinges: Object.fromEntries(Object.entries(actors).map(([k, am]) => [k, [+am.hinge.position.x.toFixed(3), +am.hinge.position.z.toFixed(3)]])), actors: Object.keys(actors), effect: lastEffect, map: map?.id ?? null, warm: { ...lastWarm }, loadText: lastLoad?.text ?? '' }),
   };
 }
