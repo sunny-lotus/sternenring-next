@@ -94,7 +94,45 @@ export function createYatai({ onDone, sound, store }) {
   }
   const sizzle = makeSizzle(sound, () => 'sfx.mini.grill.loop');
   function stop() { clearInterval(timer); timer = 0; sizzle(false); }
+  /* 指やマウスで引っぱっても遊べる（2026-12-10 サニー「できた商品を客へドラッグする人もいました」「串焼きだいから下へ持ってきたり」）：
+     焼き台の串を下へ引く＝取る。手元の串をお客さんへ＝その串を選んで渡す、タレ・塩へ＝その串に味。タレ・塩を手元の串へ＝その串に味。押すだけの遊び方はそのまま */
+  let drag = /** @type {null|{kind:string, k:string, sk:number, x:number, y:number, id:number, ghost:HTMLElement|null}} */ (null), dragEnd = 0;
+  box.addEventListener('pointerdown', (e) => {
+    if (asking || ended || drag) return;
+    const b = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest('.yt-gr[data-y],[data-sk],.yt-obj[data-y]')); if (!b) return;
+    const sk = b.dataset.sk != null ? Number(b.dataset.sk) : -1, k = String(b.dataset.y || '');
+    if (sk < 0 && b.classList.contains('yt-gr') && !S.stock[/** @type {'pork'|'chicken'} */ (k)]) return;
+    drag = { kind: sk >= 0 ? 'hand' : b.classList.contains('yt-gr') ? 'grill' : 'flavor', k, sk, x: e.clientX, y: e.clientY, id: e.pointerId, ghost: null };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
+      const g = document.createElement('div'); g.className = 'yt-ghost'; g.setAttribute('aria-hidden', 'true');
+      const h = drag.kind === 'hand' ? S.hand[drag.sk] : null;
+      g.innerHTML = drag.kind === 'flavor' ? `<img src="assets/mini/kushiyaki/${drag.k === 'sauce' ? 'sauce_pot' : 'salt_dish'}.webp" alt="">` : stick(h ? h.meat : drag.k, h ? h.flavor : null);
+      document.body.append(g); drag.ghost = g;
+    }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  });
+  const endDrag = (/** @type {PointerEvent} */ e, drop = true) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; if (!d.ghost) return; // 動かしていなければ、ふつうの「押す」
+    d.ghost.remove(); dragEnd = performance.now(); if (!drop) return;
+    const at = /** @type {HTMLElement|null} */ (document.elementFromPoint(e.clientX, e.clientY)), on = (/** @type {string} */ q) => /** @type {HTMLElement|null} */ (at?.closest(q) || null);
+    const seat = on('[data-seat]'), hs = on('[data-sk]'), fl = on('.yt-obj[data-y]');
+    if (d.kind === 'grill') { if (!on('.yt-gr')) act(d.k); return; } // 焼き台の外（手元・下のほう）へ引いたら取る
+    if (d.kind === 'hand') {
+      if (d.sk >= S.hand.length) return; select(S, d.sk);
+      if (seat) act('seat', Number(seat.dataset.seat)); else if (fl) act(String(fl.dataset.y)); else draw();
+      return;
+    }
+    if (d.kind === 'flavor' && hs) { select(S, Number(hs.dataset.sk)); act(d.k); }
+  };
+  box.addEventListener('dragstart', (e) => e.preventDefault()); // マウスで引くと、ブラウザが串の絵そのものを持ち上げて、引っぱりが止まった
+  window.addEventListener('pointerup', (e) => endDrag(e)); window.addEventListener('pointercancel', (e) => endDrag(e, false));
   box.addEventListener('click', (e) => {
+    if (performance.now() - dragEnd < 300) { e.stopPropagation(); return; } // 引いて離したあとの click は無視
     const t = /** @type {HTMLElement} */ (e.target); const b = /** @type {HTMLElement|null} */ (t.closest('[data-y],[data-sk],[data-seat]')); if (!b || /** @type {HTMLButtonElement} */ (b).disabled) return;
     e.stopPropagation();
     if (b.dataset.sk != null) { select(S, Number(b.dataset.sk)); play('sfx.ui.select'); draw(); return; }
