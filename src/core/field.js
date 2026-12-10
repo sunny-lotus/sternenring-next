@@ -491,7 +491,7 @@ export function createField(data) {
         const at = a ? { x: a.from ? a.from.x + (a.x - a.from.x) * Math.min(1, a.t / curStep) : a.x, y: a.from ? a.from.y + (a.y - a.from.y) * Math.min(1, a.t / curStep) : a.y } : c ? { x: c.fx + (c.tx - c.fx) * c.t, y: c.fy + (c.ty - c.fy) * c.t, h: c.h } : n ? { x: n.x, y: n.y } : null;
         return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
-      facing: facing(), talkAt: talkAt(), // 話せる相手のいる所（「！」の吹き出し） // 向いている先に話せる人・調べる物があるか（talk・look・null）
+      facing: facing(), talkAt: talkAt(), lookAt: facing() === 'look' ? (() => { const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0]; return { x: p.x + dx, y: p.y + dy }; })() : null, // 調べる物の所（「？」の吹き出し。2026-12-10） // 話せる相手のいる所（「！」の吹き出し） // 向いている先に話せる人・調べる物があるか（talk・look・null）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down', glance: glancing(n.glance, data.record?.flags, state.message) })),
         ...walkersNow(),

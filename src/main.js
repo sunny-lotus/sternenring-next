@@ -506,8 +506,10 @@ async function boot() {
   const talkMark = $('talk-mark');
   const placeTalkMark = (/** @type {any} */ fv) => {
     if (!talkMark) return;
-    const busy = !fv.talkAt || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
-    const s = busy ? null : renderers.paper?.screenAt?.(fv.talkAt.x, fv.talkAt.y, 3.1);
+    const at = fv.talkAt || fv.lookAt, look = !fv.talkAt; /* 調べる物の前では「？」（2026-12-10 自動改善：美術室の balloon_question。使われていなかった） */
+    const busy = !at || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
+    const s = busy ? null : renderers.paper?.screenAt?.(at.x, at.y, look ? 1.9 : 3.1);
+    if (s && talkMark.dataset.k !== (look ? 'look' : 'talk')) { talkMark.dataset.k = look ? 'look' : 'talk'; const im = talkMark.querySelector('img'); if (im) im.src = look ? 'assets/ui/balloon_question.webp' : 'assets/ui/balloon_surprise.webp'; talkMark.setAttribute('aria-label', look ? '調べる' : '話す'); talkMark.hidden = true; }
     const was = !talkMark.hidden; talkMark.hidden = !s; if (s) { talkMark.style.left = s.x + 'px'; talkMark.style.top = s.y + 'px'; }
     /* 出た時は、ぽんと飛び出す（2026-12-10 自動改善：すっと現れるだけで目に入りにくかった）。動きをおさえる設定では出さない */
     if (s && !was && !document.body.classList.contains('calm') && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) talkMark.querySelector('img')?.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
