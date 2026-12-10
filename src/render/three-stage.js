@@ -3089,6 +3089,10 @@ export function createThreeStage(canvasEl, assets) {
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
+      if (name === 'town-wall' && townC && DAY && !interior && b.w >= 5 && !lizards.some((q) => q.root === root)) { // 壁のトカゲ（2026-12-10 779-436）：昼、町の広い石の壁に、トカゲが1匹はりついて日なたぼっこ。ときどき首をくいくい上下し、すっと走って場所を変える
+        const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
+        lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
+      }
       if (name === 'third-wall' && DAY && !interior) { // 城壁の上の鳩（2026-12-10 779-435）：昼、北門前の高い城壁のてっぺんを、鳩が1羽、ちょこちょこ歩いては止まってつつき、はしまで行くと折り返す
         const bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(0, b.h * 0.99 + bh * 0.28 /* 0.4 だと狭間の上で浮いて見えた */, 0.12); hinge.add(bm); wallBirds.push({ m: bm, root, x0: -b.w * 0.42, x1: -b.w * 0.08 /* 門より左の壁の上だけ（門の上は高さがちがう） */, ph: (b.x * 1.7) % 7 });
@@ -4367,6 +4371,12 @@ export function createThreeStage(canvasEl, assets) {
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
+  const lizardTex = texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
+    g.strokeStyle = '#3e6a1e'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.bezierCurveTo(20, 50, 12, 54, 16, 62); g.stroke();
+    g.lineWidth = 2.4; for (const [x0, y0, x1, y1, x2, y2] of [[17, 22, 9, 20, 7, 14], [23, 22, 31, 20, 33, 14], [17, 36, 9, 38, 8, 44], [23, 36, 31, 38, 32, 44]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke(); }
+    g.fillStyle = '#4c8a22'; g.beginPath(); g.ellipse(20, 30, 5.2, 11, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(20, 13, 4.4, 6, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#9ac850'; g.beginPath(); g.ellipse(20, 29, 2.2, 8, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e1a14'; g.fillRect(16.5, 11, 1.6, 1.6); g.fillRect(21.9, 11, 1.6, 1.6);
+  }));
   const dropTex = texOf(canvas(22, 32, (g) => { g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.moveTo(11, 2); g.bezierCurveTo(13, 10, 20, 16, 20, 22); g.arc(11, 22, 9, 0, Math.PI); g.bezierCurveTo(2, 16, 9, 10, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.ellipse(8, 21, 2, 3.4, 0, 0, Math.PI * 2); g.fill(); })); // 井戸の石のふちのしずく（779-427）。下が丸く上がとがった形、左に光
   const rippleTex = texOf(canvas(128, 64, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(64, 32, 56, 26, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.ellipse(64, 32, 38, 17, 0, 0, Math.PI * 2); g.stroke(); })); // 波の輪（ふたえ）
   const beeTex = [0, 1].map((f) => texOf(canvas(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
@@ -4380,6 +4390,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, ey:any, tl?:any, root:any, ph:number, bench?:any}[]} */ let roofCats = []; const benchV = new THREE.Vector3(), BENCH_SCARE = 1.4, BENCH_BACK = 3, BENCH_WAIT = 6, BENCH_JUMP = 0.6; // ベンチのねこ（779-402）：人が近づくと飛びおりて消え、はなれて6秒たつともどる
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
+  /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any}[]} */ let ovens = [];
@@ -4633,6 +4644,12 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (vanes.length && vanes[0].root !== root) vanes = vanes.filter((q) => q.root === root);
     if (roofBirds.length && roofBirds[0].root !== root) roofBirds = roofBirds.filter((q) => q.root === root);
+    if (lizards.length && lizards[0].root !== root) lizards = lizards.filter((q) => q.root === root);
+    for (const q of lizards) { // 1 か所に 9 秒：はじめの 0.35 秒で前の場所から走ってくる（向きは進む方へ）→ じっとして、4 秒目に首を3回くいくい
+      const T = (now + q.ph) / 9, n = Math.floor(T), u = (T - n) * 9, a = q.pts[(n + q.pts.length - 1) % q.pts.length], c = q.pts[n % q.pts.length], k = Math.min(1, u / 0.35), e = k * k * (3 - 2 * k);
+      q.m.position.x = a[0] + (c[0] - a[0]) * e; q.m.position.y = a[1] + (c[1] - a[1]) * e + (u > 4 && u < 4.9 ? Math.abs(Math.sin((u - 4) * Math.PI * 3.3)) * 0.025 : 0);
+      q.m.rotation.z = Math.atan2(-(c[0] - a[0]), c[1] - a[1]) * (k < 1 ? 1 : 0.6); q.m.visible = show;
+    }
     if (wallBirds.length && wallBirds[0].root !== root) wallBirds = wallBirds.filter((q) => q.root === root);
     for (const q of wallBirds) { // 1 往復 = 2 × 14 秒。3.5 秒ごとに「1.5 秒歩く（小さく上下）→ 2 秒止まってつつく」を 4 回くり返して、はしからはしへ
       const T = (now + q.ph) % 28, back = T >= 14, u = T % 14, step = Math.floor(u / 3.5), v = u % 3.5, walk = v < 1.5, k = (step + (walk ? v / 1.5 : 1)) / 4;
