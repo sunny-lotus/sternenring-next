@@ -341,7 +341,7 @@
         "items": [
           {
             "asset": "placeholder:furn-rocking_chair",
-            "x": 1,
+            "x": 6,
             "y": 1,
             "w": 1,
             "h": 1,
@@ -349,7 +349,7 @@
           },
           {
             "asset": "placeholder:furn-knitting_basket",
-            "x": 2,
+            "x": 7,
             "y": 1,
             "w": 1,
             "h": 1,
@@ -373,7 +373,7 @@
           },
           {
             "asset": "placeholder:furn-baking_oven",
-            "x": 6,
+            "x": 1,
             "y": 1,
             "w": 2,
             "h": 1,
