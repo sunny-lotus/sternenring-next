@@ -5383,8 +5383,8 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x, y, r] of [[32, 36, 22], [20, 40, 14], [44, 40, 14], [32, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
   }));
   /* 草むらのバッタ（2026-12-11 自動改善）：昼の草原・王道で、道ではない草の上を主人公が歩くと、ときどき足もとからバッタが1匹、弧をえがいて跳んで逃げ、少しとまってから消える。絵は美術室の絵が届くまでのコードの仮の絵（右向き・左向きを別に描く。反転はしない） */
-  const hopTex = [1, -1].map((dir) => texOf(canvas(64, 40, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 64 - x; g.lineCap = 'round';
-    g.strokeStyle = '#4e6a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(30), 22); g.lineTo(X(20), 8); g.lineTo(X(12), 32); g.stroke(); /* 大きな後ろ足（くの字） */
+  const hopTex = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([dir, jump]) => texOf(canvas(64, 40, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 64 - x; g.lineCap = 'round';
+    g.strokeStyle = '#4e6a22'; g.lineWidth = 3; g.beginPath(); if (jump) { g.moveTo(X(26), 24); g.lineTo(X(12), 20); g.lineTo(X(1), 30); } else { g.moveTo(X(30), 22); g.lineTo(X(20), 8); g.lineTo(X(12), 32); } g.stroke(); /* 大きな後ろ足（とまる：くの字／跳ぶ：うしろへのばす） */
     g.fillStyle = '#7da036'; g.strokeStyle = '#3e5a1a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(X(32), 24, 19, 6.5, dir > 0 ? -0.12 : 0.12, 0, Math.PI * 2); g.fill(); g.stroke(); /* 体 */
     g.fillStyle = '#8fb442'; g.beginPath(); g.ellipse(X(50), 21, 6.5, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke(); /* 頭 */
     g.fillStyle = '#2a2a14'; g.beginPath(); g.arc(X(52), 19, 1.8, 0, Math.PI * 2); g.fill();
@@ -5397,11 +5397,13 @@ export function createThreeStage(canvasEl, assets) {
     const L = leadId ? place[leadId] : null;
     if (L && L.walk && show) { const tx = Math.round(L.x), ty = Math.round(L.y), key = tx + ',' + ty;
       if (key !== hops.lastTile) { hops.lastTile = key; const road = (map.roads || []).some((/** @type {any} */ r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h), h = Math.abs(Math.sin(tx * 12.99 + ty * 78.23 + Math.floor(now)) * 43758.5) % 1, i = hops.k.findIndex((q) => !q);
-        if (!road && h < 0.4 && i >= 0) { const dir = h < 0.2 ? 1 : -1, a = (h * 37) % 1; hops.k[i] = { t0: now, x0: L.x + 0.5 + dir * 0.15, z0: L.y + 0.75, dx: dir * (0.7 + 0.5 * a), dz: 0.5 + 0.4 * a, dir }; /* 手前（カメラ側）へ跳ぶ。奥や横だと仲間や草のかげにかくれた */ hops.sp[i].material.map = hopTex[dir > 0 ? 0 : 1]; } }
+        if (!road && h < 0.4 && i >= 0) { const dir = h < 0.2 ? 1 : -1, a = (h * 37) % 1; hops.k[i] = { t0: now, x0: L.x + 0.5 + dir * 0.15, z0: L.y + 0.75, dx: dir * (0.7 + 0.5 * a), dz: 0.5 + 0.4 * a, dir, two: (a * 7) % 1 < 0.5 }; /* 手前（カメラ側）へ跳ぶ。奥や横だと仲間や草のかげにかくれた */ hops.sp[i].material.map = hopTex[dir > 0 ? 0 : 1]; } }
     }
     const JUMP = 0.5, REST = 0.9;
     hops.k.forEach((q, i) => { const m = hops?.sp[i]; if (!m) return; if (!q || !show) { m.visible = false; if (q && !show) hops.k[i] = null; return; }
-      const t = now - q.t0, u = Math.min(1, t / JUMP); if (t > JUMP + REST) { hops.k[i] = null; m.visible = false; return; }
+      let t = now - q.t0; if (q.two && t > JUMP + REST * 0.6) { q.x0 += q.dx; q.z0 += q.dz; q.dx *= 0.7; q.dz *= 0.5; q.two = false; q.t0 = now; t = 0; } /* 半分くらいは、もう1回「ぴょん」と跳ぶ（2026-12-11 自動改善） */
+      const u = Math.min(1, t / JUMP); if (t > JUMP + REST) { hops.k[i] = null; m.visible = false; return; }
+      m.material.map = hopTex[(q.dir > 0 ? 0 : 1) + (u < 1 ? 2 : 0)]; /* 跳んでいる間は、後ろ足をのばした絵 */
       const x = q.x0 + q.dx * u, z = q.z0 + q.dz * u, gy = heightLerp(map, x - 0.5, z - 0.75) * HU;
       m.position.set(x, gy + 0.13 + 0.42 * Math.sin(Math.PI * u), z); m.visible = true; m.material.opacity = t < JUMP + REST - 0.3 ? 1 : (JUMP + REST - t) / 0.3; });
   }
