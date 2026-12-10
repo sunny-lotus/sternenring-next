@@ -16,7 +16,7 @@
   :root { --bg: #1b1a22; --ink: #efe7d4; --paper: #e8dfca; --edge: #9c8f74; --accent: #c9a25e; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
     font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; -webkit-user-select: none; user-select: none; touch-action: none; }
-  #stage, #paper { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; image-rendering: pixelated; }
+  #stage, #paper { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; image-rendering: pixelated; } body:not(.map-ready) #paper { opacity: 0; } body.map-ready #paper { transition: opacity .7s ease-out; } @media (prefers-reduced-motion: reduce) { body.map-ready #paper { transition: none; } } body.calm.map-ready #paper { transition: none; } /* はじめに開いた時、町がぱっと出ずに浮かび上がる（2026-12-10 自動改善） */
   [hidden] { display: none !important; }
   /* 右上：効果音の大きさ（DEV-BOOK-001 rev2）・曲の大きさ（rev3）と表示切替を横に並べる */
   #topright { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 6px; }
