@@ -5569,6 +5569,7 @@ export function createThreeStage(canvasEl, assets) {
           const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - lensBack - b.z;
           if (lensBack && dz <= -0.5) alpha = 0; /* スマホで引いた分（calmLens）：もとのカメラより手前の家や木は、もともと写らない物なので出さない */
           if (dz > -0.5) { const dd = Math.hypot(dx * NEAR_SIDE, Math.max(0, dz)); /* 横にずれた板は、画面のはしに写るだけで前をふさがないので、透けにくく（2026-12-11 見回り：草原 30,17 で、左はしの木が主人公にかからないのに透けていた） */ if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
+          if (hole?.value && alpha < 1) alpha = Math.round(alpha ** 5 * 20) / 20; /* 主人公のまわりに穴をあけたカメラ近くの木は、穴の上の葉だけが残って空に浮いて見えた（2026-12-11 見回り：夜の草原・西 12,17）。穴のある板は、近いほどぐっと薄く */
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
