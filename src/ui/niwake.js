@@ -115,7 +115,7 @@ export function createNiwake({ onDone, sound, store }) {
     G.flash = i; G.flashT = 220; G.flashBad = MARKS[i] !== c.mark;
     if (G.flashBad) { G.flashT = 420; /* まちがいは赤く少し長く（2026-12-10 自動改善：正しい時と同じ黄色に光っていた） */ G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); shake(); if (!still()) box.querySelector(`[data-shelf="${i}"]`)?.animate([0, -4, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 240 }); return; }
     c.left--;
-    if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
+    if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); heave(); return; }
     G.combo++; G.n++; G.got = G.got || [0, 0, 0]; G.got[i]++;
     const quick = c.kind === 'rush' && G.t - G.frontAt <= G.rushMs, pts = crateScore(c.kind, G.combo, quick);
     G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : '') /* 連続の数は右上に出ている（2026-12-09） */; G.popT = 700;
@@ -143,6 +143,8 @@ export function createNiwake({ onDone, sound, store }) {
   /** 残りの箱が、1つずつ前へつめる */
   function slide() { if (!still()) box.querySelectorAll('.nw-lane .nw-crate').forEach((c, k) => c.animate([{ transform: k ? 'translateX(60%)' : 'translateX(45%) scale(.75)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' })); }
   /** ちがう棚：箱が首をふるようにゆれる */
+  /* 重い箱の1回目：少し持ち上がって、どすんと戻る（2026-12-10 自動改善：2回押す重さを手に） */
+  function heave() { if (!still()) box.querySelector('.nw-crate.front')?.animate([{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-2deg)', offset: 0.35 }, { transform: 'translateY(2px) scale(1.04, .95)', offset: 0.7 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); }
   function shake() { if (!still()) box.querySelector('.nw-crate.front')?.animate([0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 280 }); }
   function step(/** @type {number} */ dt) {
     if (scene !== 'play' || !G) return;
