@@ -3219,7 +3219,7 @@ export function createThreeStage(canvasEl, assets) {
         let gl = null; if (!DAY) { gl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.75), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffb860, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); gl.rotation.x = -Math.PI / 2; gl.position.set(b.w * 0.3 + 0.18, 0.03, 0.3); gl.renderOrder = 0; hinge.add(gl); } // 夜：街灯や窓のあかりが水面にうつる、たてに長いだいだいの光（779-396）。ゆらゆら
         const dr = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.2) /* 0.11 では広場のカメラで3ピクセルほど */, new THREE.MeshBasicMaterial({ map: dropTex, color: DAY ? 0xe4f2ff : 0x9aaccc, transparent: true, depthWrite: false, fog: false })); dr.position.set(b.w * 0.3 - 0.1, (townC?.artH ?? b.h) * 0.27, 0.34); dr.visible = false; dr.renderOrder = 1; hinge.add(dr); /* 石のふちのしずく（2026-12-10 779-427）：ぬれた井戸の石のふちに、しずくがふくらんで、ぽとんと水たまりに落ちる。落ちたときに波の輪が広がる */
         puddles.push({ pm, rg, gl, dr, y0: (townC?.artH ?? b.h) * 0.27, root, ph: (b.x * 1.3) % 5 });
-        if (!DAY) { const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61) /* 0.42 では村のカメラで5ピクセルほどしかなかった */, new THREE.MeshBasicMaterial({ map: frogTex[0], color: 0xc4ccc4, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); fm.position.set(b.w * 0.3 - 0.35, 0.27, 0.36); hinge.add(fm); frogs.push({ m: fm, root, x0: fm.position.x, ph: (b.x * 1.7) % 9 }); } // 夜の水たまりのかえる（2026-12-10 自動改善）：水たまりの左のふちに、かえるが1匹。のどをふくらませて鳴き、ときどきその場で小さくはねる（コードの絵のつなぎ）
+        if (!DAY) { const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61) /* 0.42 では村のカメラで5ピクセルほどしかなかった */, new THREE.MeshBasicMaterial({ map: frogTex[0], color: 0x9aa49a /* 0xc4ccc4 では夜の広場で明るい緑がうき上がった（2026-12-10） */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); fm.position.set(b.w * 0.3 - 0.35, 0.27, 0.36); hinge.add(fm); frogs.push({ m: fm, root, x0: fm.position.x, ph: (b.x * 1.7) % 9 }); } // 夜の水たまりのかえる（2026-12-10 自動改善）：水たまりの左のふちに、かえるが1匹。のどをふくらませて鳴き、ときどきその場で小さくはねる（コードの絵のつなぎ）
       }
       if (name === 'flower-stall' && DAY && !interior) for (let k = 0; k < 2; k++) { // 花屋のみつばち（2026-12-10 自動改善）：昼、花屋の花のまわりを、みつばちが2匹ぶんぶん飛びまわり、ときどき花にとまる
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); /* 0.3 ではふつうのカメラで見えなかった */ sp.renderOrder = 1; hinge.add(sp);
@@ -3973,6 +3973,7 @@ export function createThreeStage(canvasEl, assets) {
     let l = leftTex.get(t); if (!l) { const im = t.image; l = texOf(canvas(im.width, im.height, (g, w, h) => { for (let x = 0; x < w; x++) g.drawImage(im, x, 0, 1, h, w - 1 - x, 0, 1, h); })); leftTex.set(t, l); }
     return l;
   };
+  const FROG_NEAR_K = 0.06; // 水べのかえる・草原のウサギの大きさの上限（カメラからの距離 × これ）
   const LIZARD_NEAR_K = 0.06; // 壁のトカゲの大きさの上限（カメラからの距離 × これ）
   const BEE_NEAR_K = 0.09; // みつばちの大きさ：カメラからの距離 × これ を上限の倍率に（遠い所の 0.44 はそのまま）
   let pigeons = null, pigeonsRoot = null;
@@ -4711,6 +4712,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of frogs) { // 9 秒ごと：のどを3回ふくらませて鳴く（0〜2.4 秒） → 休む → 7 秒で小さくはねて少し横へ → もどる
       const u = (now + q.ph) % 9, puff = u < 2.4 && (u % 0.8) < 0.45, hop = u > 7 && u < 7.5 ? Math.sin((u - 7) / 0.5 * Math.PI) : 0, tex = (q.tex ?? frogTex)[puff ? 1 : 0];
       if (q.m.material.map !== tex) { q.m.material.map = tex; q.m.material.needsUpdate = true; } q.m.position.set(q.x0 + (u > 7.5 ? 0.12 : u > 7 ? 0.12 * (u - 7) / 0.5 : 0), (q.y0 ?? 0.27) + 0.2 * hop, q.z ?? 0.36); q.m.visible = show;
+      { const k = Math.min(1, q.m.getWorldPosition(glintCam).distanceTo(camera.position) * FROG_NEAR_K); q.m.scale.set(k, k, 1); } /* 広場の井戸のかえるが、カメラの近くで大きく写った（2026-12-10）。遠い所はそのまま */
     }
     if (hens.length && hens[0].root !== root) hens = hens.filter((q) => q.root === root);
     for (const q of hens) { // 24 秒で1往復：右へ 9 秒歩く（とちゅう 3 秒つつく） → 左へ 9 秒 → 6 秒その場でつつく。歩くときは体が小さく上下
