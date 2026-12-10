@@ -37,7 +37,7 @@ import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX, bubbleY } from './core/bubble-place.js';
 import { battleTut } from './core/battle-tut.js';
-import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText } from './save.js';
+import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText, loadTips, saveTips } from './save.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const params = new URLSearchParams(location.search);
@@ -485,9 +485,8 @@ async function boot() {
   // はじめての人への、指の操作の案内（2026-12-10 サニー「初めてやった人が話しかける動作、メニューを開く動作がわからなかったね」）：スマホだけ。
   // 話せる人・調べる物の前に立つと、右側に「タップ」の輪。1回できたら、もう出さない。そのあと右下のすみに、めくれる紙の角（＝メニュー）。1回めくって開いたら、もう出さない。
   // 覚えたことはセーブとは別に、この端末に残す（はじめの情報は少なく：一度に1つだけ、要る場面でだけ出す）
-  const TIP_KEY = 'sternenring-next-tips-v1', TIP_PAGE_MS = 40000;
-  const tips = /** @type {Record<string, number>} */ ((() => { try { return JSON.parse(localStorage.getItem(TIP_KEY) || '{}') || {}; } catch { return {}; } })());
-  const tipDone = (/** @type {string} */ k) => { if (tips[k]) return; tips[k] = 1; try { localStorage.setItem(TIP_KEY, JSON.stringify(tips)); } catch { /* 残せなくても遊べる */ } };
+  const TIP_PAGE_MS = 40000, tips = loadTips();
+  const tipDone = (/** @type {string} */ k) => { if (tips[k]) return; tips[k] = 1; saveTips(tips); };
   const tapTip = $('tip-tap'), pageTip = $('tip-page'); let freeMs = 0, freeAt = 0;
   const placeTips = (/** @type {any} */ fv) => {
     if (!TOUCH_UI || !tapTip || !pageTip) return;

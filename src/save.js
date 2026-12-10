@@ -14,6 +14,13 @@ function storage() { try { return globalThis.localStorage ?? null; } catch { ret
  * 保存してある記録を読む（無ければ新しい記録）。
  * 記録がまだ無いときだけ、今まで戦闘が同じアドレスに自分で保存していた項目（sr- で始まる名前：育ち・レベル・お金・アイテム・隊列など）を1回だけ写して引きつぐ
  */
+/** はじめての人への指の案内で、もう覚えた操作（tap・page）。冒険の記録とは別に、この端末に残す（2026-12-10） */
+export const TIPS_KEY = 'sternenring-next-tips-v1';
+/** @returns {Record<string, number>} */
+export function loadTips() { try { return JSON.parse(storage()?.getItem(TIPS_KEY) || '{}') || {}; } catch { return {}; } }
+/** @param {Record<string, number>} tips */
+export function saveTips(tips) { try { storage()?.setItem(TIPS_KEY, JSON.stringify(tips)); } catch { /* 残せなくても遊べる */ } }
+
 export function loadRecord() {
   const s = storage(); let text = null;
   try { text = s ? s.getItem(SAVE_KEY) : null; } catch { text = null; }

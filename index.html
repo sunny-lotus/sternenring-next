@@ -272,7 +272,7 @@
   #tip-page b { position: absolute; right: 12px; bottom: 74px; }
   @keyframes tip-lift { 0%, 100% { width: 40px; height: 40px; } 50% { width: 64px; height: 64px; } }
   @keyframes tip-swipe { 0%, 15% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } 75% { transform: translate(-110px, -20px); opacity: 1; } 90%, 100% { transform: translate(-120px, -22px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #tip-tap .ring, #tip-tap .dot, #tip-page .under, #tip-page .flap, #tip-page .dot { animation-duration: 3.2s; } }
+  @media (prefers-reduced-motion: reduce) { #tip-tap .ring, #tip-tap .dot, #tip-page .under, #tip-page .flap, #tip-page .dot { animation-duration: 3.2s; } } body.calm #tip-tap .ring, body.calm #tip-tap .dot, body.calm #tip-page .under, body.calm #tip-page .flap, body.calm #tip-page .dot { animation-duration: 3.2s; }
   /* タップした所の光の輪（2026-11-29 サニー「右側をタップして調べる話す」）：押せたことが分かるように、短く広がって消える */
   .tap-ring { position: fixed; z-index: 40; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px solid rgba(255,236,190,.85); box-shadow: 0 0 10px rgba(255,220,150,.6); pointer-events: none; animation: tap-ring .45s ease-out forwards; }
   @keyframes tap-ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
