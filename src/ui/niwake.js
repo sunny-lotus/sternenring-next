@@ -135,7 +135,9 @@ export function createNiwake({ onDone, sound, store }) {
     const dx = to.left + to.width / 2 - r.left - r.width / 2, dy = to.top + to.height / 2 - r.top - r.height / 2;
     return () => {
       document.body.append(g); const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * 0.55}px, ${dy * 0.3 - 14}px) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(.45)`, opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' });
-      a.onfinish = a.oncancel = () => g.remove(); setTimeout(() => g.remove(), 400);
+      a.oncancel = () => g.remove(); setTimeout(() => g.remove(), 400);
+      /* 箱が着いたら、棚が受けとめて小さくしずむ（2026-12-10 自動改善：棚の絵になったので、のせた手ごたえを棚にも） */
+      a.onfinish = () => { g.remove(); box.querySelector(`[data-shelf="${i}"]`)?.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.03, .96)', offset: 0.35 }, { transform: 'translateY(-1px)', offset: 0.7 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
     };
   }
   /** 残りの箱が、1つずつ前へつめる */
