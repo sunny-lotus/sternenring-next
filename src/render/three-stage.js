@@ -4144,10 +4144,12 @@ export function createThreeStage(canvasEl, assets) {
     g.restore();
     if (f) { const y = f === 1 ? 41 : 33; g.strokeStyle = C; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(50, 60); g.quadraticCurveTo(62, 52, 52, y + 3); g.stroke(); el(W, 51, y, 5, 4.5); } // 上げた前足
   }));
-  const catTex = catArt(0), catWashTex = [catArt(1), catArt(2)];
-  const catTailTex = texOf(canvas(64, 96, (g) => { g.scale(4, 4); g.lineCap = 'round'; // しっぽ（根もとが下のまん中）：先が少し細い
+  /* 美術室の生きもの（2026-12-10 ART-CRITTERS 21点。assets/critters）：読めたら、コードの仮の絵と同じ置き場（足もと・しっぽの根もと）に重ねて描きかえる。読めなければ仮の絵のまま */
+  const critterArt = (/** @type {any} */ t, /** @type {string} */ f, /** @type {number[]} */ [x, y, w, h]) => { const im = new Image(); im.onload = () => { const c = t.image, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(im, x, y, w, h); t.needsUpdate = true; }; im.src = 'assets/critters/' + f + '.png'; return t; };
+  const catTex = critterArt(catArt(0), 'cat_sit', [-1.6, 0, 163.2, 163.2]), catWashTex = [critterArt(catArt(1), 'cat_wash1', [-1.6, 0, 163.2, 163.2]), critterArt(catArt(2), 'cat_wash2', [-1.6, 0, 163.2, 163.2])]; // 足もと 32,60 を元の 80,153 に
+  const catTailTex = critterArt(texOf(canvas(64, 96, (g) => { g.scale(4, 4); g.lineCap = 'round'; // しっぽ（根もとが下のまん中）：先が少し細い
     for (let i = 0; i <= 40; i++) { const u = i / 40, x = 8 + 12 * u * (1 - u) * 0.95 + u * u, y = 22 - 19 * u; g.fillStyle = u > 0.5 ? '#403e48' : '#36343d'; g.beginPath(); g.arc(x, y, 1.9 - 0.5 * u * u, 0, Math.PI * 2); g.fill(); if (i % 2) { g.strokeStyle = '#5c5966'; g.lineWidth = 0.28; g.beginPath(); g.moveTo(x - 1, y); g.lineTo(x - 0.7, y - 1.3); g.stroke(); } }
-  }));
+  })), 'cat_tail', [11.7, 9.3, 40.6, 81.2]);
   // 走る猫・歩く猫（右向き。2026-12-08 描き直し）。feet＝[手前の前足, 奥の前足, 手前の後ろ足, 奥の後ろ足] の足先
   const catSide = (/** @type {number[][]} */ feet, /** @type {boolean} */ run, /** @type {number} */ bend) => texOf(canvas(160, 96, (g) => { g.scale(4, 4); g.lineCap = g.lineJoin = 'round';
     const leg = (/** @type {number} */ i) => { const hind = i > 1, far = i & 1, [x, y] = feet[i], x0 = hind ? 12 : 25.5, kx = (x0 + x) / 2 + (hind ? 1.6 : -0.6), ky = 17.6; g.strokeStyle = far ? '#2a2830' : '#423f4a'; g.lineWidth = hind ? 3.6 : 2.8; g.beginPath(); g.moveTo(x0, 14); g.lineTo(kx, ky); g.stroke(); g.lineWidth = 1.9; g.beginPath(); g.moveTo(kx, ky); if (hind) g.lineTo(x - 1.2, y - 2.2); g.lineTo(x, y); g.stroke(); g.fillStyle = far ? '#b0a69c' : '#dcd4ca'; g.beginPath(); g.ellipse(x + 0.5, y, 1.5, 1, 0, 0, Math.PI * 2); g.fill(); };
@@ -4158,7 +4160,7 @@ export function createThreeStage(canvasEl, assets) {
     furPart(g, [31.4, 8.4, 4.4, 4, 0.1], '#504d59', '#34323b', CATF, 70); g.fillStyle = '#dcd4ca'; g.beginPath(); g.ellipse(34.6, 10.3, 1.9, 1.5, 0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#b07878'; g.beginPath(); g.ellipse(36, 9.4, 0.6, 0.45, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#c8d070'; g.beginPath(); g.ellipse(33.4, 7.8, 0.95, 0.95, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1c1a20'; g.beginPath(); g.ellipse(33.6, 7.8, 0.35, 0.8, 0, 0, Math.PI * 2); g.fill();
   }));
-  const catRunTex = [[[[35, 18.5], [32, 19.5], [4, 18.5], [7, 19.5]], 0], [[[28, 22.6], [31, 22.2], [9, 20], [12, 20.6]], 0.6], [[[20, 21.4], [22.6, 20.8], [18, 22.4], [21, 22.6]], 1.6], [[[30, 18], [32, 18.6], [8, 22.6], [10.6, 22.6]], 0.6]].map(([f, b]) => catSide(/** @type {number[][]} */ (f), true, /** @type {number} */ (b))); // のびる→前足でつく→ちぢむ→後ろ足でける
+  const catRunTex = [[[[35, 18.5], [32, 19.5], [4, 18.5], [7, 19.5]], 0], [[[28, 22.6], [31, 22.2], [9, 20], [12, 20.6]], 0.6], [[[20, 21.4], [22.6, 20.8], [18, 22.4], [21, 22.6]], 1.6], [[[30, 18], [32, 18.6], [8, 22.6], [10.6, 22.6]], 0.6]].map(([f, b]) => catSide(/** @type {number[][]} */ (f), true, /** @type {number} */ (b))).map((t, i) => critterArt(t, 'cat_run' + (i + 1), [0, 0, 160, 96])); // のびる→前足でつく→ちぢむ→後ろ足でける（美術室の40×24は元と同じ並び・足 20,22）
   const catWalkTex = [0, 1, 2, 3, 4, 5].map((i) => catSide([0, 0.5, 0.75, 0.25].map((o, k) => { const u = (i / 6 + o) % 1, st = u < 0.5; return [(k > 1 ? 12 : 26) + (st ? 4.5 - 18 * u : 18 * u - 13.5), st ? 22.6 : 22.6 - Math.sin((u - 0.5) * 2 * Math.PI) * 1.8]; }), false, 0));
   const napCatTex = [0, 1].map((up) => texOf(canvas(192, 112, (g) => { g.scale(4, 4); g.lineCap = 'round'; // 丸くなった茶トラ（左に頭。2026-12-08 毛並みを描き直し）。up=1 は頭を上げて目を開けた絵
     const F = ['#d89a5c', '#bc7a3e', '#a0622c', '#844c20'], hy = up ? 11.5 : 17, stripe = (/** @type {number[]} */ [x, y, a, b, c, d], w = 1.5) => { g.strokeStyle = 'rgba(110,60,22,.75)'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(a, b, c, d); g.stroke(); };
@@ -4169,7 +4171,7 @@ export function createThreeStage(canvasEl, assets) {
     furPart(g, [11, hy, 7.2, 6.4, 0], '#cc8e50', '#a86a34', F, 130, -1.57); for (const k of [-1, 0, 1]) stripe([11 + k * 1.9, hy - 5.6, 11 + k * 1.7, hy - 4, 11 + k * 1.4, hy - 3], 0.8); for (const k of [-1, 1]) stripe([11 + k * 6.6, hy + 0.6, 11 + k * 5.4, hy + 0.8, 11 + k * 4.6, hy + 1.6], 0.7); // 頭と、ひたい・ほおのしま
     g.fillStyle = '#f0dcbc'; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(11 + k * 1.5, hy + 3.2, 2.1, 1.7, 0, 0, Math.PI * 2); g.fill(); } g.fillStyle = '#b86a5c'; g.beginPath(); g.ellipse(11, hy + 1.9, 0.9, 0.6, 0, 0, Math.PI * 2); g.fill(); // 口もとと鼻
     for (const x of [7.8, 14.2]) if (up) { g.fillStyle = '#c8c658'; g.beginPath(); g.ellipse(x, hy - 0.6, 1.5, 1.4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1c1408'; g.beginPath(); g.ellipse(x, hy - 0.6, 0.5, 1.2, 0, 0, Math.PI * 2); g.fill(); } else { g.strokeStyle = '#4a2a10'; g.lineWidth = 0.8; g.beginPath(); g.arc(x, hy - 1, 1.6, 0.35, Math.PI - 0.35); g.stroke(); } // 開けた目・閉じた目
-  })));
+  }))).map((t, up) => critterArt(t, up ? 'inn_cat_awake' : 'inn_cat_sleep', [0, 0, 192, 112]));
   const napZTex = texOf(canvas(32, 32, (g) => { g.font = 'bold 24px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#4a2c14'; g.strokeText('z', 16, 15); g.fillStyle = '#fff4dc'; g.fillText('z', 16, 15); })); // 寝息の z（文字）。白だけでは宿のクリーム色の壁に溶けて見えなかったので、こげ茶のふちどり
   function updateNapCats(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (napCats.length && napCats.some((q) => q.root !== root)) napCats = napCats.filter((q) => q.root === root);
@@ -4551,12 +4553,12 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#1e1610'; g.lineWidth = 1.6; g.beginPath(); if (up) { g.arc(hx - 3, hy - 2, 1.5, 0, Math.PI * 2); g.fillStyle = '#1e1610'; g.fill(); } else { g.moveTo(hx - 5, hy - 2); g.quadraticCurveTo(hx - 3, hy, hx - 1, hy - 2); g.stroke(); } // 目（眠っているときは線）
   })));
   const dogTailTex = texOf(canvas(24, 12, (g) => { g.strokeStyle = '#8a5c32'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 8); g.quadraticCurveTo(12, 9, 21, 3); g.stroke(); })); // しっぽ：左はしがつけね
-  const lizardTex = texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
+  const lizardTex = critterArt(texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
     g.strokeStyle = '#3e6a1e'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.bezierCurveTo(20, 50, 12, 54, 16, 62); g.stroke();
     g.lineWidth = 2.4; for (const [x0, y0, x1, y1, x2, y2] of [[17, 22, 9, 20, 7, 14], [23, 22, 31, 20, 33, 14], [17, 36, 9, 38, 8, 44], [23, 36, 31, 38, 32, 44]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke(); }
     g.fillStyle = '#4c8a22'; g.beginPath(); g.ellipse(20, 30, 5.2, 11, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(20, 13, 4.4, 6, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#9ac850'; g.beginPath(); g.ellipse(20, 29, 2.2, 8, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e1a14'; g.fillRect(16.5, 11, 1.6, 1.6); g.fillRect(21.9, 11, 1.6, 1.6);
-  }));
+  })), 'gecko_wall', [0, 0, 40, 64]);
   const dropTex = texOf(canvas(22, 32, (g) => { g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.moveTo(11, 2); g.bezierCurveTo(13, 10, 20, 16, 20, 22); g.arc(11, 22, 9, 0, Math.PI); g.bezierCurveTo(2, 16, 9, 10, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.ellipse(8, 21, 2, 3.4, 0, 0, Math.PI * 2); g.fill(); })); // 井戸の石のふちのしずく（779-427）。下が丸く上がとがった形、左に光
   const rippleTex = texOf(canvas(128, 64, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(64, 32, 56, 26, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.ellipse(64, 32, 38, 17, 0, 0, Math.PI * 2); g.stroke(); })); // 波の輪（ふたえ）
   const beeTex = [0, 1].map((f) => texOf(canvas(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
