@@ -3146,7 +3146,7 @@ export function createThreeStage(canvasEl, assets) {
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
       if (name === 'wall-roses' && townC && !interior) for (let k = 0; k < 3; k++) { // つるバラの花びら（2026-12-10 自動改善）：城壁のつるバラから、ときどき花びらが1枚ずつ、ひらひらと足もとへ落ちる
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: DAY ? ROSE_PETAL[k] : 0x8a6a78, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex('petal1'), color: DAY ? 0xffffff : PETAL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
       if (name === 'tree' && !interior && /^erde-village/.test(map?.id || '')) for (let k = 0; k < 2; k++) { // 村の木の葉（2026-12-10 自動改善）：木から、ときどき葉が1枚ずつ、ひらひらと足もとへ落ちる（つるバラの花びらと同じ動き）
@@ -4507,7 +4507,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x, a] of [[4, -1.25], [4, 1.25], [-2, -1.6], [-2, 1.6]]) { g.save(); g.translate(x, 0); g.rotate(a); g.beginPath(); g.ellipse(0, -11, 3.6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); } // 羽
     g.strokeStyle = '#2e5a8a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-24, 1); g.stroke(); // 体（青）
     g.fillStyle = '#3a6ea0'; g.beginPath(); g.ellipse(6, 0, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e3248'; g.beginPath(); g.arc(12, -2, 2.6, 0, Math.PI * 2); g.arc(12, 2, 2.6, 0, Math.PI * 2); g.fill(); })); // 胸・目
-  /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = []; const ROSE_PETAL = [0xf08aa0, 0xfac0cc, 0xe0607a];
+  /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = [];
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
     g.fillStyle = '#1c1618'; g.beginPath(); g.arc(13, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillRect(15, -4, 2, 2); g.fillRect(15, 2, 2, 2);
@@ -4930,8 +4930,8 @@ export function createThreeStage(canvasEl, assets) {
     if (gustRoot !== root) {
       gustRoot = root; gust = null;
       if (root && map && (!interior || map.stage?.layers?.some((/** @type {any} */ l) => l.items?.some((/** @type {any} */ i) => i.maze)))) { // 1章ブックヌックの森の中にも風がわたる（2026-12-08）
-        const g = new THREE.Group(), list = [], cols = DAY ? [0x9bb36a, 0xc9b25a, 0xb98a4a] : [0x6e7c58, 0x7c7248, 0x6c5a40];
-        for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
+        const g = new THREE.Group(), list = [];
+        for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
         g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list };
       }
     }
@@ -4981,19 +4981,18 @@ export function createThreeStage(canvasEl, assets) {
   // 舞い落ちる葉（2026-12-06 自動改善）：エルデ森林で、木の葉がゆらゆら回りながらゆっくり落ちてくる。地面に着いたら、また上から。
   // 森の「時間が流れている」感じ（RPG の森でよくある環境演出）。夜は暗い色で少なめ。カメラの近くでは消す。
   let leaves = null, leavesRoot = null;
-  const leafTex = texOf(canvas(32, 32, (g, w, h) => {
-    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(w / 2, h / 2, 6, 13, 0.5, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(w / 2 - 6, h / 2 + 11); g.lineTo(w / 2 + 6, h / 2 - 11); g.stroke(); // 葉の中のすじ
-  }));
+  /* 美術室の葉5・花びら3（2026-12-10 ART-CRITTERS。前は白い仮の絵に色をかけていた）。色は絵のまま、夜だけ暗くする */
+  /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
+  const LEAF_NIGHT = 0x7c8290, PETAL_NIGHT = 0xa8a8b8;
   function updateLeaves(/** @type {number} */ now, show = true) {
     if (leavesRoot !== root) {
       leavesRoot = root; leaves = null;
       if (root && map && !interior && /^erde-|forest/.test(map.id || '') && map.id !== 'erde-village') {
         const g = new THREE.Group(), list = [];
         let sd = [...map.id].reduce((a, c) => (a * 43 + c.charCodeAt(0)) >>> 0, 3); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        const n = DAY ? 22 : 12, cols = DAY ? [0x9bb36a, 0xc9b25a, 0xb98a4a] : [0x6e7c58, 0x7c7248, 0x6c5a40];
+        const n = DAY ? 22 : 12;
         for (let i = 0; i < n; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.1 }));
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
           sp.scale.setScalar(0.32 + rnd() * 0.1); g.add(sp);
           list.push({ sp, x: 1 + rnd() * (map.width - 2), y: 1 + rnd() * (map.height - 2), ph: rnd() * 100, fall: 0.35 + rnd() * 0.25, top: 4 + rnd() * 2 });
         }
@@ -5020,8 +5019,8 @@ export function createThreeStage(canvasEl, assets) {
     if (kickRoot !== root) {
       kickRoot = root; kick = null;
       if (root && map && map.id !== 'erde-village' && (interior ? map.stage?.look === 'forest' : /^erde-|forest/.test(map.id || ''))) {
-        const g = new THREE.Group(), cols = DAY ? [0xb88862, 0xa06a48, 0xc4a078] : [0x75584a, 0x644a3e, 0x7c6450];
-        const list = Array.from({ length: 40 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
+        const g = new THREE.Group();
+        const list = Array.from({ length: 40 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_brown1', 'leaf_brown2', 'leaf_brown2'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
         root.add(g); kick = { g, list, last: {}, i: 0 };
       }
     }
@@ -5129,8 +5128,8 @@ export function createThreeStage(canvasEl, assets) {
       shedRoot = root; shed = null;
       const trees = root && map && !interior ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => /^placeholder:tree(-broad)?$/.test(i.asset)).map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h, h: i.showH ?? Math.min(i.standH, 6), t0: -99, near: false })) : [];
       if (trees.length) {
-        const g = new THREE.Group(), cols = DAY ? [0x7f9a52, 0xa9b25e, 0xc2a04e] : [0x8a6440, 0x94683c, 0x7c5c3c];
-        const list = Array.from({ length: 16 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafTex, color: cols[i % 3], depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, top: 0, base: 0, ph: i * 1.9, fall: 0.8 }; });
+        const g = new THREE.Group();
+        const list = Array.from({ length: 16 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green2', 'leaf_herb', 'leaf_green1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, top: 0, base: 0, ph: i * 1.9, fall: 0.8 }; });
         root.add(g); shed = { g, trees, list, i: 0 };
       }
     }
@@ -5155,19 +5154,15 @@ export function createThreeStage(canvasEl, assets) {
   // 祭りの花びら（2026-12-06 自動改善）：星環祭のノルンの町で、うす桃・白・うす黄・うす青の花びらがひらひら舞い落ちる。
   // 祭りの町のにぎわいを、絵を足さずに空気で見せる（町の祭りの場面でよく使う演出）。王道・家の中には出さない。夜は少なく、色を落とす
   let petals = null, petalsRoot = null;
-  const petalTex = texOf(canvas(32, 32, (g) => { // 花びら：先に小さな切れこみのある、まるい涙形
-    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(16, 29); g.bezierCurveTo(4, 22, 5, 7, 12, 4); g.lineTo(16, 8); g.lineTo(20, 4); g.bezierCurveTo(27, 7, 28, 22, 16, 29); g.fill();
-    g.fillStyle = 'rgba(0,0,0,0.12)'; g.beginPath(); g.moveTo(16, 27); g.lineTo(16, 11); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.1)'; g.stroke();
-  }));
   function updatePetals(/** @type {number} */ now, show = true, festive = true) { // festive：祭りの最中か（星獣が出てから第1章が終わるまでは false。花びらはふっと消える）
     if (petalsRoot !== root) {
       petalsRoot = root; petals = null;
       if (root && map && !interior && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '')) {
         const g = new THREE.Group(), list = [];
         let sd = [...map.id].reduce((a, c) => (a * 53 + c.charCodeAt(0)) >>> 0, 5); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
-        const n = DAY ? 18 : 8, cols = DAY ? [0xffd6e0, 0xffffff, 0xfff0b0, 0xcfe4ff] : [0xb89aa4, 0xb8b8c4, 0xb8ac88, 0x98a8c8];
+        const n = DAY ? 18 : 8;
         for (let i = 0; i < n; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: petalTex, color: cols[i % 4], depthWrite: false, transparent: true, alphaTest: 0.1 }));
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['petal1', 'petal2', 'petal3', 'petal2'][i % 4]), color: DAY ? 0xffffff : PETAL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
           sp.scale.setScalar(0.2 + rnd() * 0.08); g.add(sp);
           list.push({ sp, x: rnd() * PET_BX, y: rnd() * PET_BZ, ph: rnd() * 100, fall: 0.3 + rnd() * 0.2, top: 3.5 + rnd() * 2 });
         }
