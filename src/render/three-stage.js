@@ -1204,7 +1204,7 @@ function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissi
 // 2026-11-22 作者「スポットライトのところだけ見えるのいいけど、これは隠し通路の時だけにしたい。ほかは普通に見えるようにスポットを広くする」：
 //   ふだんは広くやわらかい丸（WIDE）、マップの stage.hiddenPaths の中にいるときだけ小さな丸（SMALL）。uHole.w＝丸のうち、まったく薄い内側の割合
 const HOLE = { uHole: { value: new THREE.Vector4(0, 0, 0, 0.7) } };
-const HOLE_ALPHA = 0.22;
+const HOLE_ALPHA = 0.1; // のぞき穴のいちばん薄い所の濃さ。0.22 では、森で手前の木の板が4〜5枚重なると 1-(0.78)^4＝6割の白いもやになり、主人公が幽霊のように見えた（2026-12-10 見回り・erde-b3 30,6 夜）。0.1 なら4枚で約3割
 /* 雲の影が板にかかる（2026-12-10 779-430）：地面を流れる雲の影（updateCloudShades）の位置を、外の板の色にも渡す。影の下に立つ木・家・花が少しかげる。(x, z, 濃さ 0〜1, 横の半径) */
 const CLOUD_ON_BOARDS = { uCs0: { value: new THREE.Vector4(0, 0, 0, 5) }, uCs1: { value: new THREE.Vector4(0, 0, 0, 6.5) } }, CLOUD_BOARD_DARK = 0.28;
 /** 人の板にかける雲の影（779-431）：板のシェーダと同じ式で、足もと (x, z) の明るさの倍率（1＝影なし） @param {number} x @param {number} z */
