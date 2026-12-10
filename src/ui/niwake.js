@@ -116,7 +116,7 @@ export function createNiwake({ onDone, sound, store }) {
     if (MARKS[i] !== c.mark) { G.combo = 0; G.miss++; G.stun = G.stunMs; G.pop = 'ちがう棚！'; G.popT = 700; if (tut) G.say = COACH.wrong; otto('wrong', 1500); sfx('miss'); draw(); shake(); return; }
     c.left--;
     if (c.left > 0) { G.pop = 'もう一回！'; G.popT = 500; sfx('take'); draw(); return; }
-    G.combo++; G.n++;
+    G.combo++; G.n++; G.got = G.got || [0, 0, 0]; G.got[i]++;
     const quick = c.kind === 'rush' && G.t - G.frontAt <= G.rushMs, pts = crateScore(c.kind, G.combo, quick);
     G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : '') /* 連続の数は右上に出ている（2026-12-09） */; G.popT = 700;
     const put = lift(i); G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
@@ -171,7 +171,7 @@ export function createNiwake({ onDone, sound, store }) {
       return;
     }
     if (scene === 'end') {
-      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>${nextBar(nextRank(G.score), 'nw-next')}` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ `<p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
+      box.innerHTML = card(`<p class="nw-chap">荷分け</p><h2>${G.score} 点</h2><ol class="nw-ladder" aria-label="${rankOf(G.score)}">${['見習い', '一人前', '荷分けの名人'].map((t, i) => `<li class="${i + 1 < tierOf(G.score) ? 'got' : i + 1 === tierOf(G.score) ? 'now' : ''}">${t}</li>`).join('')}</ol>${nextBar(nextRank(G.score), 'nw-next')}` + /* 格は3段のはしご（屋台と同じ。いまの段が赤い札。2026-12-02） */ /* しまった箱を棚ごとに、棚の絵で（2026-12-10 自動改善） */ `<div class="nw-got">${MARKS.map((m, i) => `<span>${markSvg(m, 22)}<b>${(G.got || [0, 0, 0])[i]}</b></span>`).join('')}</div><p class="nw-rest"><span>しまった箱 ${G.n}個</span><span>まちがい ${G.miss}回</span></p>` +
         `<p>${G.newBest ? '<b class="nw-new">いちばんの記録！</b>' : `いちばんの記録 ${best()} 点`}<small class="nw-lvname">（${LEVEL_NAME[G.level]}）</small></p><div class="nw-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>${ottoSay(G.score)}</p></div><div class="nw-foot"><button type="button" class="go" data-k="start">もう一度</button><button type="button" data-k="end">おわる</button></div>`);
       return;
     }
