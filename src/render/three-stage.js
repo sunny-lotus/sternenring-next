@@ -2190,6 +2190,10 @@ export function createThreeStage(canvasEl, assets) {
           Object.assign(rightWall.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
           const far = 1.8, vw = ww * 3.2, vh = vw * 300 / 220 * 0.75;
           const vp = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: viewT, fog: false })); vp.position.set(W + far, wy + 0.2, z - ww * 0.5 /* カメラはいつも奥を向くので、奥へ寄せる（小さい部屋で、板の奥のはしの外の黒が見えていた。2026-12-07） */); vp.rotation.y = ry; root.add(vp);
+          if (DAY) { // 窓の外を通る小鳥（2026-12-10 779-443）：昼、窓の外の景色の前を、ときどき小鳥が2羽、羽ばたきながら横切る（15 秒に 1 回、2.5 秒で通りぬける）。景色の板のすぐ前を飛ぶので、壁の穴（窓）からだけ見える
+            const sp = [0, 1].map(() => { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x3a3430, transparent: true, depthWrite: false, fog: false })); b.visible = false; root.add(b); return b; });
+            winBirds.push({ root, sp, x: W + far - 0.25, z0: z + ww * 0.9, z1: z - ww * 1.9, y: wy + wh * 0.18, ph: (z * 3.7) % 15 });
+          }
           const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
         } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
@@ -4600,11 +4604,17 @@ export function createThreeStage(canvasEl, assets) {
   }
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
+  /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = []; // 窓の外を通る小鳥（779-443）
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
   /** @type {{root:any, h:any, m:any}|null} */ let clock = null;
   function updateSmoke(/** @type {number} */ now, show = true) {
     if (clock && clock.root === root) { const t = CLOCK.start + now / 60, f = t % 1, mn = Math.floor(t) + Math.min(1, f * 60 / 0.25) - 1 + 1e-6; clock.m.rotation.z = -mn / 60 * Math.PI * 2; clock.h.rotation.z = -mn / 720 * Math.PI * 2; } // 分が変わった 0.25 秒で、長い針がひと目もり進む
     if (sunbeams.length && sunbeams[0].root !== root) sunbeams = sunbeams.filter((q) => q.root === root);
+    if (winBirds.length && winBirds[0].root !== root) winBirds = winBirds.filter((q) => q.root === root);
+    for (const q of winBirds) { const u = ((now + q.ph) % 15) / 2.5; // 0〜1 のあいだ飛んでいる。2 羽めは少しおくれて、少し下を
+      q.sp.forEach((b, i) => { const v = u - i * 0.14, on = show && v > 0 && v < 1; b.visible = on; if (!on) return; const f = Math.sin(now * 22 + i * 2) > 0;
+        b.position.set(q.x, q.y - i * 0.3 + 0.06 * Math.sin(v * 9 + i), q.z0 + (q.z1 - q.z0) * v); b.scale.set(0.6, f ? 0.3 : 0.16, 1); /* 0.3 は窓の中で点のようだった */ });
+    }
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
