@@ -3171,7 +3171,7 @@ export function createThreeStage(canvasEl, assets) {
         const p0 = new THREE.Vector3((u - 0.5) * b.w, 0.47 * b.h, 0.15);
         for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 2 + n * 0.29, s: 0.75, op: 1.4, up: hinge, fadeM: mesh.material }); }
       });
-      if (name === 'bench' && townC && DAY && !interior && /^norn-/.test(map?.id || '')) { // ベンチのねこ（2026-12-10 自動改善）：昼、町のベンチの右はしの座る板の上に、ねこが1匹すわってひなたぼっこ。14秒に1回、前足で顔を洗う（屋根のねこと同じ動き）
+      if (name === 'bench' && townC && DAY && !interior && /^norn-/.test(map?.id || '') && !roofCats.some((q) => q.root === root && q.bench) /* 1つの地図に1匹（2026-12-10 見回り：北門前・王道で、同じねこが同じポーズで3つのベンチにいて、コピーに見えた） */) { // ベンチのねこ（2026-12-10 自動改善）：昼、町のベンチの右はしの座る板の上に、ねこが1匹すわってひなたぼっこ。14秒に1回、前足で顔を洗う（屋根のねこと同じ動き）
         const ch = 0.7, cm = new THREE.Mesh(new THREE.PlaneGeometry(ch, ch), new THREE.MeshBasicMaterial({ map: catTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         cm.position.set(b.w * 0.28, (townC.artH ?? b.h) * BENCH_SEAT + ch * ROOF_CAT_FOOT, 0.05); hinge.add(cm);
         const tl = new THREE.Group(), tm = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.39, ch * 0.58), new THREE.MeshBasicMaterial({ map: catTailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); tm.position.y = ch * 0.29; tl.add(tm); // しっぽ（779-401）：体のうしろ、右下の根もとを軸にゆっくり左右にふる（町を歩くねこと同じ絵）
