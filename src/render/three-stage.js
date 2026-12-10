@@ -3677,7 +3677,8 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#1f3c46'; g.lineWidth = 1; for (const x of [30, 44, 58, 72]) { g.beginPath(); g.moveTo(X(x), 35.5); g.lineTo(X(x), 39.5); g.stroke(); } /* おなかのふし */
   })));
   /** @type {{g:any, list:{sp:any, hx:number, hy:number, x:number, y:number, fx:number, fy:number, tx:number, ty:number, t0:number, until:number, dir:number, h:number, ph:number, s:number}[]}|null} */ let dragons = null;
-  function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}) {
+  const HEAD_SIT = 7; // 主人公が立ち止まって、ちょうちょが頭にとまりに来るまで（秒）
+  function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}, /** @type {string|undefined} */ leadId = undefined) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
       const wild = /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map?.id || '');
@@ -3721,6 +3722,12 @@ export function createThreeStage(canvasEl, assets) {
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
       if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); { const nk = Math.min(1, c.sp.getWorldPosition(BFLY_W).distanceTo(camera.position) * BFLY_NEAR_K); c.sp.scale.set(0.38 * nk * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3 * nk, 1); } /* カメラの前を通ると画面の下に大きく写った（2026-12-10 見回り・中央広場）。距離×係数を上限に */ } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
       else { const fly = 0.45 + Math.sin(t * 0.8) * 0.3, lit = 0.1 + 0.8 * Math.pow(Math.max(0, Math.sin(t * 1.3)), 3); c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest : fly), y); c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))) * Math.max(lit + (0.5 + 0.3 * Math.sin(now * 1.5 + c.ph) - lit) * rest, 0.95 * flash); c.sp.scale.setScalar(0.32 * (1 + 0.8 * flash)); } // ゆっくり光って消える
+    }
+    /* ちょうちょが頭にとまる（2026-12-11 自動改善）：昼の草原などで、主人公がしばらく立ち止まっていると、近くのちょうちょが1匹、頭の上にとまりに来て、羽をゆっくり開け閉めする。歩きだすと飛びたつ（立ち止まって景色を見る人への、小さなごほうび） */
+    const L = leadId ? place[leadId] : null;
+    if (critters.day && L) { const cs = /** @type {any} */ (critters); if (L.walk || cs.lx !== L.x || cs.ly !== L.y || cs.still == null) { cs.still = now; cs.lx = L.x; cs.ly = L.y; } const idle = now - cs.still; /* 時計で数える（1こまの時間で数えると、こまが少ない時に進まない） */
+      if (cs.sit == null && idle > HEAD_SIT) { let best = -1, bd = 9; critters.list.forEach((c, i) => { const d = Math.hypot(c.sp.position.x - L.x - 0.5, c.sp.position.z - L.y - 0.5); if (d < bd && c.sp.material.opacity > 0.5) { bd = d; best = i; } }); if (best >= 0) { cs.sit = best; cs.sk = 0; } }
+      if (cs.sit != null) { const c = critters.list[cs.sit], on = idle > HEAD_SIT; const dt = Math.min(0.25, now - (cs.skT ?? now)); cs.skT = now; cs.sk = Math.max(0, Math.min(1, cs.sk + (on ? 0.4 : -2) * dt)); /* 2.5秒かけて頭へ、歩きだしたら0.5秒で飛びたつ */ if (cs.sk <= 0 && !on) cs.sit = null; else { const k = cs.sk * cs.sk * (3 - 2 * cs.sk), hy = heightOf(map, Math.round(L.x), Math.round(L.y)) * HU + CHIBI_H * 0.97 + 0.04 * Math.sin(now * 1.3), p = c.sp.position; p.set(p.x + (L.x + 0.5 - p.x) * k, p.y + (hy + 0.35 * Math.sin(Math.PI * k) - p.y) * k, p.z + (L.y + 0.9 - p.z) * k); /* 頭の板と同じ奥行き（+0.55）だと、髪のうしろにかくれた。少し手前に */ c.sp.material.opacity = Math.max(c.sp.material.opacity, k); if (k > 0.98) c.sp.scale.x = c.sp.scale.y * (0.55 + 0.45 * Math.abs(Math.cos(now * 1.1))); /* とまったら、羽をゆっくり開け閉め（幅だけ細くする。反転はしない） */ } }
     }
   }
 
@@ -5734,7 +5741,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       updateSparkles(view.sparkles || [], now, !intro);
-      updateCritters(now, !intro, place);
+      updateCritters(now, !intro, place, view.actors[0]?.id);
       updateDust(place, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
