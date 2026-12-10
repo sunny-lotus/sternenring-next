@@ -1207,6 +1207,8 @@ const HOLE = { uHole: { value: new THREE.Vector4(0, 0, 0, 0.7) } };
 const HOLE_ALPHA = 0.22;
 /* 雲の影が板にかかる（2026-12-10 779-430）：地面を流れる雲の影（updateCloudShades）の位置を、外の板の色にも渡す。影の下に立つ木・家・花が少しかげる。(x, z, 濃さ 0〜1, 横の半径) */
 const CLOUD_ON_BOARDS = { uCs0: { value: new THREE.Vector4(0, 0, 0, 5) }, uCs1: { value: new THREE.Vector4(0, 0, 0, 6.5) } }, CLOUD_BOARD_DARK = 0.28;
+/** 人の板にかける雲の影（779-431）：板のシェーダと同じ式で、足もと (x, z) の明るさの倍率（1＝影なし） @param {number} x @param {number} z */
+function cloudLightAt(x, z) { let s = 0; for (const u of [CLOUD_ON_BOARDS.uCs0.value, CLOUD_ON_BOARDS.uCs1.value]) { if (u.z <= 0) continue; const dx = (x - u.x) / u.w, dz = (z - u.y) / (u.w * 0.7); s += u.z * Math.exp(-2.5 * (dx * dx + dz * dz)); } return 1 - CLOUD_BOARD_DARK * Math.min(1, s); }
 const HIDE_H = CHIBI_H * 0.73; // 外で、これより高い物は、うしろの主人公をほとんどかくす（首まで）ので、のぞき穴で透かす
 const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
@@ -5436,7 +5438,7 @@ export function createThreeStage(canvasEl, assets) {
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
         // 2階の回廊では、吊りランプがすぐ前にあって人が白く飛び、ナハトの黒髪まで茶色に見えた。近いランプの光が強すぎる分だけ、人の受ける光をおさえる（2026-12-08 自動改善）
         const hot = lampHeat(a);
-        { const r = carry?.ratio, t = tintK; for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== hot || mt.color.g !== hot || mt.color.b !== hot) { mt.color.setRGB(hot, hot, hot); mt.emissive.setHex(0xfff4e6); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
+        { const r = carry?.ratio, t = tintK, ck = interior ? 1 : cloudLightAt(am.hinge.position.x, am.hinge.position.z), hc = hot * ck; /* ck：雲の影の下では人も少しかげる（779-431。前のコマの足もとで見る） */ for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== hc || mt.color.g !== hc || mt.color.b !== hc) { mt.color.setRGB(hc, hc, hc); mt.emissive.setHex(0xfff4e6).multiplyScalar(ck); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
         am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         // 入るとき：キャラは入口の奥へ歩いて、入口の板の向こうに消える（カメラがキャラの絵に寄りすぎない）
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
