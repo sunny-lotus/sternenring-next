@@ -508,7 +508,9 @@ async function boot() {
     if (!talkMark) return;
     const busy = !fv.talkAt || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
     const s = busy ? null : renderers.paper?.screenAt?.(fv.talkAt.x, fv.talkAt.y, 3.1);
-    talkMark.hidden = !s; if (s) { talkMark.style.left = s.x + 'px'; talkMark.style.top = s.y + 'px'; }
+    const was = !talkMark.hidden; talkMark.hidden = !s; if (s) { talkMark.style.left = s.x + 'px'; talkMark.style.top = s.y + 'px'; }
+    /* 出た時は、ぽんと飛び出す（2026-12-10 自動改善：すっと現れるだけで目に入りにくかった）。動きをおさえる設定では出さない */
+    if (s && !was && !document.body.classList.contains('calm') && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) talkMark.querySelector('img')?.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
   };
   talkMark?.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tipDone('tap'); input.pressAction(); });
   bindTouchGestures([paperCanvas, $('stage')], input, { pad: $('pad'), stick: $('stick'), inMessage: () => !!field.state.message, blocked: () => document.body.classList.contains('cover') || !!document.getElementById('battle-overlay'),
