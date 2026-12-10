@@ -731,7 +731,7 @@ function bottomPad(im) {
 }
 /* 家の絵は、夜の窓あかりを作るときに窓のまわりを読み出す（windowGlowMake）。ふつうのキャンバスは絵がGPUにあり、読み出すたびに待たされる（ノルン広場の夜で17回・約35ms）。読み出す前提のキャンバスにしておくと、すぐ読める（2026-12-10 779-428 重さの点検16回め。扉の切り抜きは約7ms重くなるが、合わせて約30ms軽い） */
 const GLOW_READ = { willReadFrequently: true };
-function townBoardCanvas(name, b, it) {
+function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あかりのために絵を読み出すか（夜だけ。昼はGPUのふつうのキャンバスの方が、扉の切り抜きが軽い。779-438）
   const cfg = TOWN_CFG, imgs = TOWN_IMG; if (!cfg || !imgs) return null;
   let file = it.art || cfg.boards?.[name]; // it.art：地図で家の絵を決めているとき
   if (!file && /^house-/.test(name)) file = cfg.boards?.['house-*'];
@@ -742,7 +742,7 @@ function townBoardCanvas(name, b, it) {
     // ドアの高さをキャラにそろえる（2026-11-23 作者「家のドアとキャラの大きさを同じくらいに」）：townArt.doors[絵].h＝ドアの高さ（絵の高さに対する割合）、doorH＝そろえる高さ（マス）。
     // 絵の幅は足もとの幅と少し違ってよい（足もとの真ん中にそろえる）
     const df = cfg.doors?.[file]?.h, doorH = cfg.doorH;
-    const h = df && doorH ? doorH / df : b.w * ar, w = h / ar; return { w, h, file, c: canvas(w * PX, h * PX, (g, W, H) => g.drawImage(im, 0, 0, W, H), GLOW_READ) };
+    const h = df && doorH ? doorH / df : b.w * ar, w = h / ar; return { w, h, file, c: canvas(w * PX, h * PX, (g, W, H) => g.drawImage(im, 0, 0, W, H), read ? GLOW_READ : undefined) };
   }
   // 見せる高さ（マス）が決まっている物は、絵の形のまま、足もとより大きく描く（木の枝や屋台の屋根は、足もと＝ぶつかる所より広がる）。
   // キャラの背は約2.5マス（2026-11-23 作者「植木などのサイズを確認してほしい」：街路樹が2.6マス＝キャラとほぼ同じ、小さな木は0.9マスだった）
@@ -2816,7 +2816,7 @@ export function createThreeStage(canvasEl, assets) {
       const name = it.asset.replace('placeholder:', '');
       // 町の絵の板は、扉を切り抜いたあとの絵・扉・窓の明かりまで取りおいて使い回す（BOARD_CACHE）
       const bk = `${map.id}|${it.x},${it.y},${it.w},${it.h}|${it.asset}|${it.art || ''}${name === 'table-candle' && DAY ? '|day' : ''}`, hit = rc ? null : BOARD_CACHE.get(bk);
-      const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name === 'table-candle' && !DAY ? 'table-candle-lit' : name, b, it);
+      const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name === 'table-candle' && !DAY ? 'table-candle-lit' : name, b, it, !DAY && !interior);
       const artC = rc || townC ? null : (ART[name] || ((w, h) => genericArt(w, h, boards.length + 5)))(b.w, b.h, it.x * 131 + it.y * 37 + 1); // 3つめ＝板ごとの seed（位置から決まるので、開き直しても同じ家）。町の絵があれば描かない
       let art = rc ? texOf(rc, true) : townC ? null : PIXROOM && interior ? pixTex(artC, b.w, b.h) : texOf(artC);
       const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file] || it.cut, TOWN_CFG?.doors?.[townC.file]?.cut || it.cut /* 森の奥の家のように、高さで置いた家は地図の it.cut（2026-12-08 サニー「全ての建物の扉を開くように」） */) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
