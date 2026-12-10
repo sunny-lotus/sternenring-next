@@ -1248,7 +1248,7 @@ const CLOUD_ON_BOARDS = { uCs0: { value: new THREE.Vector4(0, 0, 0, 5) }, uCs1: 
 /** 人の板にかける雲の影（779-431）：板のシェーダと同じ式で、足もと (x, z) の明るさの倍率（1＝影なし） @param {number} x @param {number} z */
 function cloudLightAt(x, z) { let s = 0; for (const u of [CLOUD_ON_BOARDS.uCs0.value, CLOUD_ON_BOARDS.uCs1.value]) { if (u.z <= 0) continue; const dx = (x - u.x) / u.w, dz = (z - u.y) / (u.w * 0.7); s += u.z * Math.exp(-2.5 * (dx * dx + dz * dz)); } return 1 - CLOUD_BOARD_DARK * Math.min(1, s); }
 const HIDE_H = CHIBI_H * 0.73; // 外で、これより高い物は、うしろの主人公をほとんどかくす（首まで）ので、のぞき穴で透かす
-const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
+const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12, NEAR_SIDE = 2; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
 // 草木のそよぎ（2026-12-06 自動改善）：外の花・しげみ・木の板の上のほうだけを、風でゆっくり左右にゆらす（根もとは動かない）。
 // 止まった書き割りに「風」を足す（2D-HD の野外でよくある、草木が少しゆれる演出）。強さは草花 > しげみ > 木。
@@ -5552,7 +5552,8 @@ export function createThreeStage(canvasEl, assets) {
         // （前は「基本手前にあるやつは近づかなくても透けるように」で板ぜんぶを 0.35 にしていた。2026-11-22 作者「スポットライトが当たるところだけすけるとか」）
         const hole = b.mesh.material && b.mesh.material.userData && b.mesh.material.userData.holeOn;
         const low = (b.artH ?? b.h ?? 99) < HIDE_H; // キャラより低い物（荷箱・植木など）は透かさない（2026-11-23 作者「キャラよりひくいオブジェクトは別に透過しなくていい」）。首までかくす荷馬車などは透かす（2026-12-09）
-        if (hole) hole.value = !low && !b.fade && b.z > lead.y + 0.7 ? 1 : 0;
+        const sideOff = b.x1 !== undefined && Math.max(b.x0 - lead.x - 0.5, 0, lead.x + 0.5 - b.x1) > 1.2; // 主人公と横に重ならない板（左右のはしの木など）は、のぞき穴をあけない。広い丸のふちにかかって、主人公から遠い木まで透けていた（2026-12-11 見回り：草原 30,17）
+        if (hole) hole.value = !low && !b.fade && !sideOff && b.z > lead.y + 0.7 ? 1 : 0;
         if (hole?.value && b.lamp) { alpha = lampHole(b); hole.value = 0; } // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
         if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
         // 部屋の中で、カメラと主人公のあいだに人より背の高い家具（樽の山・棚）があると、主人公がすっかりかくれた。その家具だけ薄くする。低い家具はそのまま（2026-12-08 自動改善）
@@ -5567,7 +5568,7 @@ export function createThreeStage(canvasEl, assets) {
         if (!low && (!interior || b.maze) && b.x1 !== undefined && b.band !== 'backdrop') { /* 迷路の木（1章ブックヌック）は中でも、カメラに近い木を透かす（2026-12-06 サニー「ダンジョン木で見えない」） */
           const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - lensBack - b.z;
           if (lensBack && dz <= -0.5) alpha = 0; /* スマホで引いた分（calmLens）：もとのカメラより手前の家や木は、もともと写らない物なので出さない */
-          if (dz > -0.5) { const dd = Math.hypot(dx, Math.max(0, dz)); if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
+          if (dz > -0.5) { const dd = Math.hypot(dx * NEAR_SIDE, Math.max(0, dz)); /* 横にずれた板は、画面のはしに写るだけで前をふさがないので、透けにくく（2026-12-11 見回り：草原 30,17 で、左はしの木が主人公にかからないのに透けていた） */ if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
