@@ -504,12 +504,12 @@ async function boot() {
   };
   /* 話せる時だけ、相手の頭の上に「！」の吹き出し（2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」「それをタップするとはなせるし、右側をタップしても話せる」） */
   const talkMark = $('talk-mark');
-  /* 一度調べた物の「？」はうすく（2026-12-11 自動改善：まだ見ていない物と見分ける）。開いている間だけ覚える（セーブには入れない） */
+  /* 一度調べた物の「？」・一度聞いた話の「！」はうすく（2026-12-11 自動改善：まだ見ていない物と見分ける。人は話が進むと濃くもどる）。開いている間だけ覚える（セーブには入れない） */
   const lookedAt = new Set(); let lookKey = '';
   const placeTalkMark = (/** @type {any} */ fv) => {
     if (!talkMark) return;
     if (field.state.message && lookKey) { lookedAt.add(lookKey); lookKey = ''; }
-    const at = fv.talkAt || fv.lookAt, look = !fv.talkAt; if (!field.state.message) lookKey = look && at ? field.state.mapId + ':' + at.x + ',' + at.y : ''; /* 調べる物の前では「？」（2026-12-10 自動改善：美術室の balloon_question。使われていなかった） */
+    const at = fv.talkAt || fv.lookAt, look = !fv.talkAt; if (!field.state.message) lookKey = !at ? '' : look ? field.state.mapId + ':' + at.x + ',' + at.y : at.key ? field.state.mapId + ':' + at.key : ''; /* 調べる物の前では「？」（2026-12-10 自動改善：美術室の balloon_question。使われていなかった） */
     const busy = !at || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
     const s = busy ? null : renderers.paper?.screenAt?.(at.x, at.y, look ? 1.9 : 3.1);
     if (s && talkMark.dataset.k !== (look ? 'look' : 'talk')) { talkMark.dataset.k = look ? 'look' : 'talk'; const im = talkMark.querySelector('img'); if (im) im.src = look ? 'assets/ui/balloon_question.webp' : 'assets/ui/balloon_surprise.webp'; talkMark.setAttribute('aria-label', look ? '調べる' : '話す'); talkMark.hidden = true; }

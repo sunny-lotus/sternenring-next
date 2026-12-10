@@ -234,7 +234,9 @@ export function createField(data) {
     if (facing() !== 'talk') return null;
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
     const w = /** @type {any} */ (npcAt(fx, fy)?.pages ? npcAt(fx, fy) : overCounter(p, dx, dy) || walkerNear(fx, fy) || seatedAt(fx, fy));
-    return w && Number.isFinite(w.x) && Number.isFinite(w.y) ? { x: w.x, y: w.y } : { x: fx, y: fy };
+    /* key：その人と、いま出る話（話が進むと変わる）。一度聞いた話の「！」をうすくするのに使う（2026-12-11） */
+    const pg = w?.pages && data.record ? pickPage(data.record, w.pages) : null, key = w?.id ? w.id + '/' + (pg?.dialogue || '') : '';
+    return w && Number.isFinite(w.x) && Number.isFinite(w.y) ? { x: w.x, y: w.y, key } : { x: fx, y: fy, key };
   }
   /** カウンター・机ごしに話す（2026-11-30 サニー「カウンター越しに話せるように」）：目の前のマスが通れない（カウンターなど）で人がいなければ、その一つ先の人 */
   function overCounter(/** @type {any} */ p, /** @type {number} */ dx, /** @type {number} */ dy) {
