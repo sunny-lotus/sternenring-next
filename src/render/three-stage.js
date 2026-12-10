@@ -1606,7 +1606,8 @@ const GUEST_HIDE = 3.2; // 町の人・宿や家の客は、主人公より手�
 export function npcFadeWant(px, pz, vx, vz, vl) {
   const along = (px * vx + pz * vz) / vl, side = Math.abs(px * vz - pz * vx) / vl;
   if (along >= vl - 0.6 || pz - vz < (side < 1.3 ? 0.6 : 1.1)) return 1; // 奥行き（z）でも比べる：カメラがななめだと、真横の人も手前に数えられた
-  return Math.hypot(px, pz) < GUEST_HIDE ? 0 : along > 0 && side < 1.3 ? 0.4 : 1;
+  // 透かすのは、画面の上で主人公にかぶる人だけ。カメラに近い人ほど、横にずれただけで主人公から画面の上ではなれる（2026-12-11：広場 30,9 の夜、横に1マス・3マス手前の子どもが、主人公にかぶらないのに幽霊のように透けていた）
+  return Math.hypot(px, pz) < GUEST_HIDE ? 0 : along > 0 && side < Math.min(1.3, 0.55 + 0.5 * along / vl) ? 0.4 : 1;
 }
 function boardMesh(tex, w, h) {
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide, forceSinglePass: true });
