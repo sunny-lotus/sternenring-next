@@ -3654,7 +3654,7 @@ export function createThreeStage(canvasEl, assets) {
       const u = now - c.kt, kick = u < 0 ? 0 : (1 - Math.exp(-3 * u)) * Math.exp(-0.3 * u);
       if (u > 4) for (const q of Object.values(place)) { const ax = x0 - (q.x + 0.5), ay = y0 - (q.y + 0.5), d = Math.hypot(ax, ay); if (d < CRIT_KICK) { c.kt = now; c.k0 = calm; /* 花から急に飛び移らないように */ c.kx = ax / (d || 1); c.ky = ay / (d || 1); break; } }
       const gw = gustAt(root.localToWorld(gustW.set(x0, 0, y0)).x); // 風のひと吹きが来ると、東へ流され、少し浮く（2026-12-07 自動改善）
-      const x = x0 + c.kx * 1.5 * kick + GUST_DRIFT * gw, y = y0 + c.ky * 0.8 * kick, lift = 0.9 * kick + 0.25 * gw, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
+      const x = Math.max(1.2, Math.min(map.width - 1.2, x0 + c.kx * 1.5 * kick + GUST_DRIFT * gw)), y = Math.max(1.2, Math.min(map.height - 1.2, y0 + c.ky * 0.8 * kick)) /* 地図のはしから外（机・本棚の床）へ出ない（2026-12-10 見回り：erde-a1・b1 で蝶が机の上を飛んでいた） */, lift = 0.9 * kick + 0.25 * gw, flash = u < 0 ? 0 : Math.exp(-1.2 * u);
       // カメラと主人公のあいだの、カメラに近い半分に来たら、ふっと消える（近いと大きく写って目ざわり 2026-12-06）
       const near = Math.max(0, Math.min(1, ((x - camera.position.x) * fx + (y - camera.position.z) * fz - lookD * 0.5) / (lookD * 0.2)));
       if (critters.day) { c.sp.material.opacity = Math.max(near, rest * rest * (1 - Math.min(1, lift * 3))); /* 花にとまっている間は、手前の花でも消さない */ const fly = 0.55 + Math.sin(t * 1.7) * 0.22 + Math.abs(Math.sin(t * 5)) * 0.06, sit = rest > 0.985; c.sp.position.set(x, c.h + lift + (c.bed ? fly + (c.bed.up - c.h - fly) * rest + 0.35 * Math.sin(rest * Math.PI) : fly), y); c.sp.scale.set(0.38 * (0.3 + 0.7 * (sit ? 0.5 + 0.5 * Math.sin(now * 1.6 + c.ph) : Math.abs(Math.cos(t * 8)))), 0.3, 1); } // 羽ばたき（とまっている間は、ゆっくり開け閉め）
