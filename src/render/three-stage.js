@@ -3598,7 +3598,7 @@ export function createThreeStage(canvasEl, assets) {
 
   // 外の野の小さな生きもの（2026-12-06 自動改善）：夜はほたる、昼はちょうちょが、草原・森・王道をふわふわ飛ぶ。
   // 町の外が「通り抜けるだけの場所」に見えないように（RPG の野外の環境演出でよく使う、動く小さな命）。マップと昼夜ごとに作り直す。
-  let critters = null, critterRoot = null; const critLook = { x: 0, z: 0 };
+  let critters = null, critterRoot = null; const critLook = { x: 0, z: 0 }, leadAt = { x: -99, z: -99 }; /* leadAt：主人公の足もと（マスの中心）。カメラの見る所（critLook）は主人公からずれることがある */
   // 蝶と蛾の羽（2026-12-08 描き直し）：丸をならべた羽をやめ、前羽は先がとがり、後羽は丸い、左右でそろった形に。色はスプライトの color
   const wingPair = (/** @type {any} */ g, /** @type {number[][]} */ P, /** @type {string[]} */ [inner, outer, edge], vein = 0.28) => { // P＝[つけ根へのふくらみ1 x,y, 2 x,y, 先 x,y, もどり1 x,y, 2 x,y]。まん中から右の座標で、左右両方を描く
     for (const p of P) for (const sx of [-1, 1]) {
@@ -4919,6 +4919,12 @@ export function createThreeStage(canvasEl, assets) {
       const u = (now + q.ph) % 13, hop = (a) => { const k = (u - a) / 0.3; return k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0; }, right = u >= 5.15 && u < 9.15, peck = (u < 5 || (u > 5.5 && u < 9)) && (u * 2.86) % 1 < 0.45;
       const t = facing(peck ? pigeonPeckTex : pigeonTex, right ? 1 : -1); if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; }
       q.m.position.x = q.x0 + (u < 5 ? 0 : u < 5.3 ? 0.35 * (u - 5) / 0.3 : u < 9 ? 0.35 : u < 9.3 ? 0.35 * (1 - (u - 9) / 0.3) : 0); q.m.position.y = q.y0 + 0.14 * (hop(5) + hop(9)); q.m.visible = show;
+      /* 人が近づくと、ぱっと飛びたって右上へ消え、はなれて6秒たつと、もどってきて、またついばむ（2026-12-11 自動改善。ベンチのねこと同じ近さ・待ち時間） */
+      if (root) { const F = /** @type {any} */ (q); root.worldToLocal(q.m.parent.localToWorld(benchV.set(q.x0, q.y0, 0.05))); const d = Math.hypot(benchV.x - leadAt.x, benchV.z - leadAt.z);
+        if (!F.away && d < 2.2 /* 小鳥はねこより早く逃げる（袋の山は通りの1マス奥にあり、1.4 では通っても逃げなかった） */) { F.away = true; F.t = now; } else if (F.away) { if (d > BENCH_BACK) { F.far ||= now; if (now - F.far > BENCH_WAIT && now - F.t > 1.2) { F.away = false; F.t = now; F.far = 0; } } else F.far = 0; }
+        const k0 = F.t == null ? 1 : Math.min(1, (now - F.t) / 1.2), k = F.away ? k0 : 1 - k0;
+        if (k > 0) { const tf = facing((now * 9) % 1 < 0.5 ? pigeonPeckTex : pigeonTex, 1); if (q.m.material.map !== tf) { q.m.material.map = tf; q.m.material.needsUpdate = true; } q.m.position.x += 1.6 * k; q.m.position.y += 1.3 * k + 0.25 * Math.sin(Math.PI * k); q.m.rotation.z = 0.25 * k * Math.sin(now * 30); } else q.m.rotation.z = 0; /* 飛ぶ間は、首の上げ下げの絵を早く入れかえて羽ばたきに見せる */
+        q.m.material.opacity = 1 - k * k; }
     }
     for (const q of roofBirds) { // 17 秒ごとに：0〜1.2 秒 羽をつくろう（首を下げる）、8 秒目に向きを変える。ふだんは止まっている
       const n = Math.floor((now + q.ph) / 17), u = (now + q.ph) % 17, d = n % 2 ? -q.dir : q.dir, t = facing(u < 1.2 && Math.floor(u * 3) % 2 === 0 ? pigeonPeckTex : pigeonTex, u >= 8 ? -d : d);
@@ -5838,7 +5844,7 @@ export function createThreeStage(canvasEl, assets) {
         } else am.tex.offset.x = (Math.floor(now * FLUTTER_FPS + am.off) % FLUTTER_FRAMES) / FLUTTER_FRAMES;
       }
       // 町の人（2026-11-24 作者「イベントや会話、適当に沢山作っといて」）：仲間と同じ形で描く。立ったまま、向きだけ変わる（話すとこちらを向く）
-      const leadP = view.actors[0] ? place[view.actors[0].id] : null;
+      const leadP = view.actors[0] ? place[view.actors[0].id] : null; if (leadP) { leadAt.x = leadP.x + 0.5; leadAt.z = leadP.y + 0.5; }
       for (const n of view.npcs || []) {
         const key = 'npc:' + n.id; seen.add(key);
         if (actors[key]?.waitOwn && ownReady(actors[key].waitOwn)) { root.remove(actors[key].hinge); delete actors[key]; } // 固有の絵が読めたので作り直す
