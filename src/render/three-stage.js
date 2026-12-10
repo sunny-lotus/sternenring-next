@@ -3671,6 +3671,33 @@ export function createThreeStage(canvasEl, assets) {
       c.sp.position.set(x, c.y + Math.sin(now * 0.05 + c.ph) * 0.1, STAR_Z + 0.02); c.sp.material.opacity = c.op * Math.max(0, edge);
     }
   }
+  // 雲の影（2026-12-10 779-429）：昼の町と草原で、地面を大きな雲の影がゆっくり通りすぎる（晴れた日の広場で、日がかげってまた明るくなる、ゆっくりした光の動き）。
+  // 影は地面にねかせた、ふちのやわらかい黒い板。地図より広い道のりを東へ流れるので、影のない時間のほうが長い。森（空が見えない）・中・夜には出さない
+  let cloudShades = null, cloudShadesRoot = null;
+  const cloudShadeTex = texOf(canvas(256, 192, (g, w, h) => { // 丸いぼかしをいくつか重ねた、雲の形のかげ
+    for (const [x, y, r, a] of [[80, 100, 62, 0.55], [130, 84, 72, 0.7], [182, 104, 58, 0.55], [128, 122, 60, 0.5], [104, 70, 40, 0.35]]) {
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+  }));
+  const CLOUD_SHADE_SPEED = 0.45, CLOUD_SHADE_OP = 0.5, CLOUD_SHADE_Y = 0.25; // 1秒に0.45マス：人が歩くよりずっとおそい。濃さ 0.5（雲の形の絵はふちがうすく、低いカメラでは横に長くつぶれて見えるので、0.16・0.3 では見分けられなかった。0.5 で石だたみの色が残るかげ）。高さ 0.25：地面の絵は本のページの厚みの上にあり、0.04 では地面の下にかくれた
+  function updateCloudShades(/** @type {number} */ now, show = true) {
+    if (cloudShadesRoot !== root) {
+      cloudShadesRoot = root; cloudShades = null;
+      if (root && map && !interior && DAY && !forestBack() && (/^meadow-/.test(map.id || '') || TOWN_CFG)) {
+        const W = map.width + 24, list = [0, 1].map((i) => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(10 + i * 3, 7 + i * 2), new THREE.MeshBasicMaterial({ map: cloudShadeTex, color: 0x101828, transparent: true, depthWrite: false, opacity: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+          m.rotation.x = -Math.PI / 2; m.renderOrder = -1; root.add(m);
+          return { m, x0: i * W * 0.55, z: map.height * (0.35 + i * 0.3) };
+        });
+        cloudShades = { list, W };
+      }
+    }
+    if (!cloudShades) return;
+    for (const c of cloudShades.list) { // 東へ。地図の西の外から出て、東の外へ消える
+      const x = -12 + ((c.x0 + now * CLOUD_SHADE_SPEED) % cloudShades.W), edge = Math.min(1, (x + 12) / 6, (cloudShades.W - 12 - x) / 6);
+      c.m.visible = show; c.m.position.set(x, CLOUD_SHADE_Y, c.z + Math.sin(now * 0.03 + c.x0) * 1.5); c.m.material.opacity = CLOUD_SHADE_OP * Math.max(0, edge);
+    }
+  }
   // 夜の草原の地面の霧（2026-12-07 自動改善）：夜の草原で、地面すれすれを、うすい霧の帯がいくつか、ゆっくり東へ流れる（夜の野でよく見る、低くたなびく霧）。
   // 地面の板はカメラが低くて見えないので、立てた横長の帯（スプライト）にする。人より手前の帯は人の足もとをうっすらかくす。風のひと吹きでは速く流れる
   // 森の月の光の帯（2026-12-07 自動改善）：夜のエルデ森林で、木のあいだから青白い光の帯が斜めに地面へ差しこみ、足もとにうすい光だまり。帯の中を小さな粒がただよう。濃さはゆっくり息をする（舞台の明かりのような森）
@@ -5380,7 +5407,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
