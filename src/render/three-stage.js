@@ -3676,9 +3676,9 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#35677a'; g.beginPath(); g.ellipse(X(92), 36, 11, 7, 0, 0, Math.PI * 2); g.fill(); /* むね */ g.fillStyle = '#4c8a8c'; g.beginPath(); g.arc(X(105), 35, 7, 0, Math.PI * 2); g.fill(); /* 頭と大きな目 */
     g.strokeStyle = '#1f3c46'; g.lineWidth = 1; for (const x of [30, 44, 58, 72]) { g.beginPath(); g.moveTo(X(x), 35.5); g.lineTo(X(x), 39.5); g.stroke(); } /* おなかのふし */
   })));
-  /** @type {{g:any, list:{sp:any, hx:number, hy:number, x:number, y:number, fx:number, fy:number, tx:number, ty:number, t0:number, until:number, dir:number, h:number, ph:number, s:number}[]}|null} */ let dragons = null;
+  /** @type {{g:any, list:{sp:any, hx:number, hy:number, x:number, y:number, fx:number, fy:number, tx:number, ty:number, t0:number, until:number, dir:number, h:number, ph:number, s:number}[]}|null} */ let dragons = null; const DRAGON_SIT = 12; // 立ち止まって、とんぼが仲間の頭にとまりに来るまで（秒）
   const HEAD_SIT = 7; // 主人公が立ち止まって、ちょうちょが頭にとまりに来るまで（秒）
-  function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}, /** @type {string|undefined} */ leadId = undefined) {
+  function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}, /** @type {string|undefined} */ leadId = undefined, /** @type {string|undefined} */ followId = undefined) {
     if (critterRoot !== root) {
       critterRoot = root; critters = null;
       const wild = /^meadow-|^erde-|forest|^norn-kingsroad-/.test(map?.id || '');
@@ -3706,6 +3706,11 @@ export function createThreeStage(canvasEl, assets) {
         const k = Math.min(1, (now - d.t0) / DART), e = k * k * (3 - 2 * k), hov = k >= 1 ? 1 : 0; d.x = d.fx + (d.tx - d.fx) * e + hov * 0.04 * Math.sin(now * 3.1 + d.ph); d.y = d.fy + (d.ty - d.fy) * e;
         const tex = dragonTex[d.dir > 0 ? 0 : 1]; if (d.sp.material.map !== tex) { d.sp.material.map = tex; d.sp.material.needsUpdate = true; } d.sp.position.set(d.x, d.h + 0.85 + 0.06 * Math.sin(now * 2.3 + d.ph) + 0.25 * Math.sin(Math.PI * k) * (1 - hov), d.y);
         d.sp.material.opacity = Math.max(0, Math.min(1, ((d.x - camera.position.x) * ddx / dl2 + (d.y - camera.position.z) * ddz / dl2 - dl2 * 0.5) / (dl2 * 0.2))); /* ちょうちょと同じく、カメラのすぐ前では消す */ }
+      /* 仲間の頭にとまるとんぼ（2026-12-11 自動改善）：立ち止まって12秒ほどすると、とんぼが1匹すっと飛んできて、2人めの仲間（ヴォルト）の頭のてっぺんにとまる。歩きだすと飛びたつ（主人公の頭のちょうちょと、とまる人を分ける） */
+      const Ld = leadId ? place[leadId] : null, F = followId ? place[followId] : null, D = /** @type {any} */ (dragons);
+      if (Ld && (Ld.walk || D.lx !== Ld.x || D.ly !== Ld.y || D.still == null)) { D.still = now; D.lx = Ld.x; D.ly = Ld.y; }
+      const on = !!(F && !F.walk && Ld && now - D.still > DRAGON_SIT), dt2 = Math.min(0.25, now - (D.skT ?? now)); D.skT = now; D.sk = Math.max(0, Math.min(1, (D.sk || 0) + (on ? (quiet ? 0.5 : 1.2) : -3) * dt2));
+      if (D.sk > 0 && F) { const d = dragons.list[0], k = D.sk * D.sk * (3 - 2 * D.sk), p = d.sp.position, hy = heightOf(map, Math.round(F.x), Math.round(F.y)) * HU + CHIBI_H * 0.99 + 0.02; p.set(p.x + (F.x + 0.5 - p.x) * k, p.y + (hy - p.y) * k, p.z + (F.y + 0.9 - p.z) * k); d.sp.material.opacity = Math.max(d.sp.material.opacity, k); d.until = Math.max(d.until, now + 0.5); }
     }
     if (!critters) return;
     critters.g.visible = show;
@@ -5783,7 +5788,7 @@ export function createThreeStage(canvasEl, assets) {
       });
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       updateSparkles(view.sparkles || [], now, !intro);
-      updateCritters(now, !intro, place, view.actors[0]?.id);
+      updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id);
       updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
