@@ -2203,7 +2203,7 @@ export function createThreeStage(canvasEl, assets) {
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(pw, ww * 1.3), new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, opacity: DAY ? 0.5 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool); for (const m of [sh.material, pool.material]) sunbeams.push({ root, m, base: m.opacity, dim: 0.8 });
       // 帯の中を舞うほこり（2026-12-11 自動改善：外の光の帯の粒を家の中にも）。窓のある高さから、光の向きにそって床へゆっくり下りる
-      const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.05, 0.05, 1); root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
+      const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.09, 0.09, 1); /* 0.05 は明るい部屋の壁の前でほとんど見えなかった */ root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
       shaftMotes.push({ root, ms, ax, dir, k, z, day: DAY });
     };
     let side = 1;
@@ -4708,7 +4708,8 @@ export function createThreeStage(canvasEl, assets) {
       for (const q of shaftMotes) for (const m of q.ms) { m.sp.visible = show && !quiet; if (!m.sp.visible) continue; // 動きをへらす設定では出さない
         const u = (now / 14 + m.ph) % 1, y = m.h * (1 - u) + 0.05; // 窓の高さ h から床へ。光は 1 下がるごとに k だけ部屋の内側へ進む
         m.sp.position.set(q.ax + q.dir * q.k * (m.h - y) + Math.sin(now * 0.6 + m.ph * 9) * 0.06, y, q.z + Math.sin(now * 0.45 + m.ph * 7) * 0.12);
-        m.sp.material.opacity = c * (q.day ? 0.8 : 0.6) * Math.min(1, u / 0.12, (1 - u) / 0.25) * (0.55 + 0.45 * Math.sin(now * 2.1 + m.ph * 13)); }
+        const tw = 0.55 + 0.45 * Math.sin(now * 2.1 + m.ph * 13), sz = 0.07 + 0.04 * tw; m.sp.scale.set(sz, sz, 1); // 光を受けた時だけ、少し大きく光る
+        m.sp.material.opacity = c * (q.day ? 0.95 : 0.7) * Math.min(1, u / 0.12, (1 - u) / 0.25) * tw; }
     }
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
