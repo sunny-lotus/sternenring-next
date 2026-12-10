@@ -1868,6 +1868,8 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{HT:number, F:number}|null} ブックヌックの箱の大きさ（中のマップのとき） */ let nook = null;
   /** 仲間の見え方（2026-11-24 作者「２，４」）：広い所ではかたまって歩き、止まると主人公のまわりに集まる。core の並び（一列の足あと）は変えず、絵の位置だけずらす */
   const grp = { /** @type {Record<string,any>} 仲間ごとの「横へずれる量 lat・よける量 dx・集まる度合い g」 */ vis: {}, idleT: 0, lastT: 0, /** 話す相手を見せるために主人公が横へよける量 */ aside: 0, asideTo: 0, asideEv: '', /** @type {string|null} */ mapId: null };
+  /* 動的解像度（2026-12-10 サニー「ほかの人に勧めた時めっちゃ重い」「どっちも」）：コマが遅い時が続いたら描く細かさを2割ずつ下げる（いちばん下は6割）。速い時が続いたら少しもどす。画面の大きさ・字・ボタンは変わらない */
+  let qScale = 1, lastDpr = 1, frameAvg = 16, lastFrameT = 0, qNext = 0;
   let interior = false, cssW = 1, cssH = 1, lastEye = [0, 0, 0], lastIntro = null, orbsShown = 0, lastEffect = '';
 
   // めくれるページ（ページめくりの演出）。背を軸に、右ページから左ページへ。先のほうが遅れてしなる（試作と同じ形）
@@ -5391,10 +5393,10 @@ export function createThreeStage(canvasEl, assets) {
       if (lastLoad) lastLoad.text = `${lastLoad.id} 読む${Math.round(performance.now() - lastLoad.t0)}ms（${lastLoad.parts} 準備${lastWarm.ms}・${lastWarm.textures}枚）`;
     },
     resize(w, h, dpr) {
-      cssW = Math.max(1, w); cssH = Math.max(1, h);
+      cssW = Math.max(1, w); cssH = Math.max(1, h); lastDpr = dpr || 1;
       // 描く大きさは 420万画素まで（2026-11-24 作者の画面は 3820×1816＝約700万画素で、扉の出入りのぼかしなどが重かった）。ドット絵なので見た目はほとんど変わらない
       const pr = Math.min(TOUCH ? 1.5 : 2, dpr || 1, Math.sqrt((TOUCH ? 2.2e6 : 4.2e6) / (cssW * cssH))); // スマホは描く細かさを少し落とす（2026-11-26 夜 サニー「今重い気がする」）
-      renderer.setPixelRatio(Math.max(0.5, pr)); renderer.setSize(cssW, cssH, false); camera.aspect = cssW / cssH; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.max(0.5, pr * qScale)); renderer.setSize(cssW, cssH, false); camera.aspect = cssW / cssH; camera.updateProjectionMatrix();
       // ぼかし用の絵の置き場は、大きさが変わったときに作っておく（前は扉に入った最初のコマで作って、その分止まっていた）
       const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), bw = Math.max(2, sz.x >> 1), bh = Math.max(2, sz.y >> 1);
       for (const t of blurRT) if (t.width !== bw || t.height !== bh) { t.setSize(bw, bh); renderer.setRenderTarget(t); renderer.clear(); }
@@ -5410,6 +5412,7 @@ export function createThreeStage(canvasEl, assets) {
         return;
       }
       if (!map) return;
+      { const now = performance.now(), dt = now - lastFrameT; lastFrameT = now; if (dt > 0 && dt < 120 && !document.hidden) { frameAvg += (dt - frameAvg) * 0.05; if (now > qNext) { const q = frameAvg > 26 && qScale > 0.61 ? Math.max(0.6, qScale * 0.8) : frameAvg < 15 && qScale < 1 ? Math.min(1, qScale * 1.15) : qScale; if (q !== qScale) { qScale = q; this.resize(cssW, cssH, lastDpr); qNext = now + (q < 1 && frameAvg > 26 ? 3000 : 10000); if (/[?&]perf=1/.test(location.search)) console.info('[perf] 細かさ', q.toFixed(2), Math.round(frameAvg) + 'ms'); } } } }
 
       const intro = fx.intro ?? null, sec = fx.seconds ?? 0, now = performance.now() / 1000;
       lastIntro = intro;
