@@ -512,8 +512,8 @@ async function boot() {
     const at = fv.talkAt || fv.lookAt, look = !fv.talkAt; if (!field.state.message) lookKey = !at ? '' : look ? field.state.mapId + ':' + at.x + ',' + at.y : at.key ? field.state.mapId + ':' + at.key : ''; /* 調べる物の前では「？」（2026-12-10 自動改善：美術室の balloon_question。使われていなかった） */
     const busy = !at || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
     const s = busy ? null : renderers.paper?.screenAt?.(at.x, at.y, look ? 1.9 : 3.1);
-    /* 調べる物が主人公のうしろ（奥）にあると、「？」が主人公の頭に重なった。重なる時は、主人公の頭の上へ逃がす（2026-12-11 自動改善） */
-    const ld = fv.actors?.[0], hd = s && look && ld ? renderers.paper?.screenAt?.(ld.x, ld.y, 2.4) : null;
+    /* 調べる物・話す人が主人公のうしろ（奥）にあると、「？」「！」が主人公の頭に重なった。重なる時は、主人公の頭の上へ逃がす（2026-12-11 自動改善） */
+    const ld = fv.actors?.[0], hd = s && ld ? renderers.paper?.screenAt?.(ld.x, ld.y, 2.4) : null;
     if (s && hd && Math.abs(s.x - hd.x) < 36 && s.y > hd.y - 30) s.y = hd.y - 30;
     if (s && talkMark.dataset.k !== (look ? 'look' : 'talk')) { talkMark.dataset.k = look ? 'look' : 'talk'; const im = talkMark.querySelector('img'); if (im) im.src = look ? 'assets/ui/balloon_question.webp' : 'assets/ui/balloon_surprise.webp'; talkMark.setAttribute('aria-label', look ? '調べる' : '話す'); talkMark.hidden = true; }
     talkMark.classList.toggle('seen', !!lookKey && lookedAt.has(lookKey));
