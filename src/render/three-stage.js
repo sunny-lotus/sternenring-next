@@ -2986,6 +2986,7 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
         nestBirds.push({ sp, root, hole: b.h - 0.203 * hi, perch: b.h - 0.252 * hi, x: it.x + it.w / 2, y: it.y + 0.5, ph: (it.x * 0.37 + it.y * 0.21) % 1, out: 0, scare: -99, t: 0, fadeM: mesh.material });
       }
+      if (name === 'tree-broad' && DAY && !interior && /^meadow-/.test(map?.id || '')) squirrelTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // リスの木の候補（779-440）
       if (name === 'pine' && DAY && !interior && /^erde-/.test(map?.id || '')) peckTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // キツツキの木の候補（779-439）
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
@@ -4203,6 +4204,7 @@ export function createThreeStage(canvasEl, assets) {
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
   // ときどきゆっくりまばたきし、たまに羽をふくらませる。夜は目が金色に小さく光る（夜の森の「見られている」気配。逃げずに、見ているだけ）。絵はコードの仮の絵
   /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let peckTrees = []; let pecker = null;
+  /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let squirrelTrees = []; let squirrel = null, sqRoot = null, sqT0 = 0;
   /** @type {{hinge:any, w:number, h:number, root:any, k:number, x:number, y:number}[]} */ let owlPerches = []; let owl = null, owlRoot = null; const OWL_X = 0.36 /* 前の 0.2 は葉の外へはみ出し、宙にういて見える木があった（2026-12-08） */, OWL_Y = 0.56, OWL_W = 0.62, OWL_Z = 0.9, OWL_NIGHT = 0xa6aabb; /* 夜の森はとても暗いので、森の葉より少しだけ明るい色で */
   // フクロウの絵（2026-12-08 描き直し）：前の絵は、のっぺりした明るい色と輪郭で、森の絵から浮いていた。羽を短い筆の線で重ね、上から月の光・下は影。頭は大きく丸く、首のない形
   /** 羽の筆あと：だ円の中に、下へ流れる短い線を重ねる @param {any} g @param {number[]} e [中心x, 中心y, 半径x, 半径y] @param {string[]} cols @param {number} n @param {number} len */
@@ -4263,6 +4265,27 @@ export function createThreeStage(canvasEl, assets) {
   }
   function updateOwl(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (owlRoot !== root) { owlRoot = root; owl = null; }
+    if (!squirrel && squirrelTrees.length) { // 草原のリス（2026-12-10 779-440）：昼の草原（ノルンの城壁の前など）で、主人公の少し前の木の幹に、リスが1匹。上でしっぽをふるわせて休み、頭から幹を駆けおりて、
+      // 下で左右を見てから、また駆けのぼる（14 秒でひとめぐり）。木はキツツキと同じ考えで、手前の木にかくれない、主人公の少し奥・横の木
+      squirrelTrees = squirrelTrees.filter((q) => q.root === root); if (sqRoot !== root) { sqRoot = root; sqT0 = now; } // カメラが主人公に追いつくまで（1.5 秒）待ってから、画面の上の位置で木をえらぶ
+      if (squirrelTrees.length && map && now - sqT0 > 1.5) {
+        const trees = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => /^placeholder:(tree|bush)/.test(i.asset || '')));
+        const c1 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 };
+        const covered = (/** @type {any} */ q) => trees.filter((/** @type {any} */ t) => t.y > q.y && t.y <= q.y + 5 && t.y <= c1.y /* 主人公より手前の木はすけるので、かくさない */ && Math.abs(t.x - q.x) < 1.8).length;
+        const c0 = c1, sv = new THREE.Vector3(), score = (/** @type {any} */ q) => { q.hinge.getWorldPosition(sv); sv.y += q.h * 0.25; const d = sv.distanceTo(camera.position); sv.project(camera); return covered(q) * 12 + Math.abs(Math.abs(sv.x) - 0.4) * 12 + d * 0.15 + (Math.abs(sv.x) > 0.85 || Math.abs(sv.y) > 0.8 || sv.z > 1 || q.y >= c0.y /* 主人公の横・手前の木は、主人公のまわりをすかす仕組みで薄く見える（王道でためして見えなかった） */ ? 60 : 0); }; /* 画面の上での位置でえらぶ：まん中から少し左右（主人公にかさならない）の、近い木。地図のマスで考えると、見えない木や遠い木になった */
+        const P = squirrelTrees.reduce((a, q) => (score(q) < score(a) ? q : a)), side = P.x < c0.x ? -1 : 1, W = 0.62;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 4 / 3), new THREE.MeshBasicMaterial({ map: side > 0 ? squirrelTex : facing(squirrelTex, -1), transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        m.renderOrder = 2; /* 木の板より後にかく */ P.hinge.add(m); squirrel = { m, root, bm: P.hinge.children[0], x: side * 0.12, lo: P.h * 0.1, hi: P.h * 0.32, ph: (P.k % 70) / 5, tex: side > 0 ? squirrelTex : facing(squirrelTex, -1), texL: side > 0 ? facing(squirrelTex, -1) : squirrelTex };
+      }
+    }
+    if (squirrel && squirrel.root !== root) squirrel = null;
+    if (squirrel) { // 0〜5 秒 上で休む（しっぽをふるわせる）→ 5〜6 秒 頭から駆けおりる → 6〜9 秒 下で、左右を見る → 9〜10 秒 駆けのぼる → 休む
+      const q = squirrel, t = (now + q.ph) % 14, run = (a) => { const k = Math.min(1, Math.max(0, (t - a) / 1)); return k * k * (3 - 2 * k); };
+      const down = t >= 5 && t < 6, up = t >= 9 && t < 10, f = t < 5 ? 0 : t < 9 ? run(5) : 1 - run(9), y = q.hi + (q.lo - q.hi) * f;
+      q.m.position.set(q.x + (down || up ? Math.sin(t * 40) * 0.015 : 0), y + q.m.geometry.parameters.height * 0.4, 0.07); q.m.rotation.z = down ? Math.PI : 0; /* おりるときは頭が下 */
+      const look = t >= 6.6 && t < 7.8; const tx = look ? q.texL : q.tex; if (q.m.material.map !== tx) { q.m.material.map = tx; q.m.material.needsUpdate = true; }
+      q.m.scale.x = t < 5 && (t % 2.5) < 0.5 ? 1 + 0.06 * Math.sin(t * 50) : 1; q.m.material.opacity = q.bm?.userData.fadeA ?? 1; /* 木がすけたら、いっしょに */ q.m.visible = show; // しっぽのふるえ（体ごと小さく）
+    }
     if (!pecker && peckTrees.length) { // 森のキツツキ（2026-12-10 779-439）：昼の森の道で、見える木の幹に、キツツキが1羽。ときどき「こここっ」と速く幹をつつき、ちょんと幹を上る。
       // 何回か上ると、ぱっと下の方へ飛びうつってまた上る。木は、手前の木にかくれず、そのときの主人公の少し前（奥）の、道の横のものをえらぶ
       peckTrees = peckTrees.filter((q) => q.root === root);
@@ -4410,6 +4433,15 @@ export function createThreeStage(canvasEl, assets) {
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
+  const squirrelTex = texOf(canvas(48, 64, (g) => { // リス（779-440）：幹に頭を上にしてはりついた横向き。上が頭（右向き）、左に大きくまいたふさふさのしっぽ
+    g.fillStyle = '#a0562a'; g.beginPath(); g.moveTo(22, 46); g.bezierCurveTo(2, 50, 0, 20, 12, 12); g.bezierCurveTo(18, 8, 22, 18, 16, 22); g.bezierCurveTo(10, 28, 12, 40, 24, 40); g.fill(); // しっぽ
+    g.fillStyle = '#c87038'; g.beginPath(); g.moveTo(20, 44); g.bezierCurveTo(6, 46, 5, 24, 13, 16); g.bezierCurveTo(9, 28, 12, 38, 22, 38); g.fill(); // しっぽの明るいふち
+    g.fillStyle = '#b05e2c'; g.beginPath(); g.ellipse(28, 36, 7, 12, 0.1, 0, Math.PI * 2); g.fill(); // 体
+    g.fillStyle = '#ead2b0'; g.beginPath(); g.ellipse(32, 36, 3, 8, 0.1, 0, Math.PI * 2); g.fill(); // おなか
+    g.fillStyle = '#b05e2c'; g.beginPath(); g.ellipse(30, 20, 6.5, 6, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(27, 15); g.lineTo(28, 8); g.lineTo(31, 14); g.fill(); // 頭と耳
+    g.beginPath(); g.ellipse(36, 22, 3.5, 2.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1a120c'; g.fillRect(31, 18, 2.2, 2.2); g.fillRect(38.5, 21.5, 1.6, 1.4); // 鼻先・目・鼻
+    g.strokeStyle = '#7a4020'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(33, 30); g.lineTo(37, 32); g.moveTo(31, 46); g.lineTo(36, 50); g.stroke(); // 前足・うしろ足
+  }));
   const peckerTex = texOf(canvas(40, 56, (g) => { // キツツキ（779-439）：幹に縦にとまった横向き。左がくちばし（幹の側）。黒い背に白いまだら、頭に赤い帽子、かたいしっぽで体をささえる
     g.fillStyle = '#2a2622'; g.beginPath(); g.moveTo(22, 40); g.lineTo(30, 54); g.lineTo(24, 54); g.lineTo(18, 42); g.fill(); // しっぽ
     g.beginPath(); g.ellipse(22, 28, 8, 14, -0.12, 0, Math.PI * 2); g.fill(); // 体
