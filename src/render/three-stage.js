@@ -1701,6 +1701,8 @@ export function createThreeStage(canvasEl, assets) {
 
   // キャラ（なびくドット絵）。読み終わるまで load が待つ
   const loader = new THREE.TextureLoader();
+  /* はじめに開く時の「頁をひらいています…」の下の細い帯（2026-12-10 サニー「ほかの人に勧めた時めっちゃ重い」）：絵を何枚中何枚読んだか。読む数はあとから増えるので、帯はもどらないようにする */
+  { let shown = 0; const bar = document.querySelector('#map-loading i'); THREE.DefaultLoadingManager.onProgress = (_u, a, b) => { if (!bar || document.body.classList.contains('map-ready')) return; shown = Math.max(shown, b ? a / b : 0); bar.style.width = Math.round(shown * 85) + '%'; /* 絵を読んだあとも、舞台の準備が少しある。満タンで止まって見えないよう 85％まで */ }; }
   const flutter = {};
   // 書斎の元絵（美術・演出室 v02：本と書斎 desk_lamp・book_spines・desk_edge）。読めなければコードの仮の絵
   /** @type {Record<string, any>} */ const bookArt = {};
