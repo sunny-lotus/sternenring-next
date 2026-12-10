@@ -1198,6 +1198,19 @@ function toneSheet(id, img, fh, fw = 0) {
   tonePixels(px, c.width, c.height, t, fh, fw);
   g.putImageData(d, 0, 0); TONED.set(img, c); return c;
 }
+/** 同じ材質の形をいくつも、1つの形にまとめる（かく回数を減らす。2026-12-10 779-455）。どれも index つきで position・normal・uv をもつ形（Box・Cylinder など）。もとの形は捨てる
+ * @param {THREE.BufferGeometry[]} list */
+function mergeGeos(list) {
+  const names = ['position', 'normal', 'uv'], arr = Object.fromEntries(names.map((n) => [n, /** @type {number[]} */ ([])])), idx = /** @type {number[]} */ ([]);
+  let base = 0;
+  for (const g of list) {
+    for (const n of names) { const a = g.getAttribute(n); for (let i = 0; i < a.array.length; i++) arr[n].push(a.array[i]); }
+    const ix = g.getIndex(), cnt = g.getAttribute('position').count; if (ix) for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + base); else for (let i = 0; i < cnt; i++) idx.push(i + base);
+    base += cnt; g.dispose();
+  }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(arr.position, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(arr.normal, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(arr.uv, 2)); out.setIndex(idx);
+  out.computeBoundingSphere(); return out;
+}
 function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissiveMap = tex; m.emissiveIntensity = CHAR_FILL; return m; }
 /** のぞき穴（2026-11-22 作者「スポットライトが当たるところだけすけるとかできる？」）：主人公より手前の板は、画面で主人公のまわりの丸だけを透かす。
  * uHole＝画面の位置（描画バッファのピクセル）と半径。板ごとの uHoleOn が 1 のときだけ穴をあける */
@@ -2576,9 +2589,11 @@ export function createThreeStage(canvasEl, assets) {
       seatS.lineTo(-sw + cr, sd); seatS.quadraticCurveTo(-sw, sd, -sw, sd - cr); seatS.lineTo(-sw, -sd + cr); seatS.quadraticCurveTo(-sw, -sd, -sw + cr, -sd);
       const seat = new THREE.ExtrudeGeometry(seatS, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 8 });
       add(seat, woodTop, 0, 0.58, 0, -Math.PI / 2);
-      for (const lx of [-0.19, 0.19]) for (const lz of [-0.17, 0.17]) add(new THREE.CylinderGeometry(0.035, 0.035, 0.58, 8), woodD, lx, 0.29, lz); // 脚（まっすぐ。2026-11-23 作者「いすってむずかしいな」→形を減らす）
+      const sticks = []; // 脚4本と背の柱2本は同じ色の木なので、1つの形にまとめて1回でかく（2026-12-10 重さ：銀鹿亭1階は椅子だけで約200回かいていた）
+      for (const lx of [-0.19, 0.19]) for (const lz of [-0.17, 0.17]) sticks.push(new THREE.CylinderGeometry(0.035, 0.035, 0.58, 8).translate(lx, 0.29, lz)); // 脚（まっすぐ。2026-11-23 作者「いすってむずかしいな」→形を減らす）
       const bz = sz * 0.19;
-      for (const lx of [-0.2, 0.2]) add(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 8), woodD, lx, 0.9, bz); // 背の柱（玉はやめた）
+      for (const lx of [-0.2, 0.2]) sticks.push(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 8).translate(lx, 0.9, bz)); // 背の柱（玉はやめた）
+      add(mergeGeos(sticks), woodD, 0, 0, 0);
       const backS = new THREE.Shape(); backS.moveTo(-0.22, 0); backS.lineTo(0.22, 0); backS.lineTo(0.22, 0.34); backS.quadraticCurveTo(0, 0.46, -0.22, 0.34); backS.lineTo(-0.22, 0); // 上が弓なりの、1枚の大きな背板（丸棒と横木はやめた）
       const back = new THREE.ExtrudeGeometry(backS, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 10 });
       add(back, woodM, 0, 0.86, bz - 0.0175);
