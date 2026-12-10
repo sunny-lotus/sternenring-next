@@ -3808,6 +3808,40 @@ export function createThreeStage(canvasEl, assets) {
       b.sp.material.opacity = 0.85 * on;
     }
   }
+  // 広場のたこ（2026-12-10 779-432）：昼のノルン広場の空に、たこが1つ。屋根の向こうから糸がのび、風でゆっくりゆれて、しっぽのリボンが波うつ（向こうの通りで子どもがあげている）。
+  // 空の高さは鳥と同じ帯。風のひと吹き（GUST）では少し高く上がる。夜・ほかの地図には出さない
+  let kite = null, kiteRoot = null;
+  const kiteTex = texOf(canvas(64, 84, (g) => { // ひし形のたこ：赤と生成りの4枚、木の骨2本
+    const P = [[32, 4], [58, 30], [32, 80], [6, 30]];
+    const tri = (a, b, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(32, 30); g.lineTo(...P[a]); g.lineTo(...P[b]); g.closePath(); g.fill(); };
+    tri(0, 1, '#c8503c'); tri(1, 2, '#efe2c4'); tri(2, 3, '#c8503c'); tri(3, 0, '#efe2c4');
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(32, 4); g.lineTo(32, 80); g.moveTo(6, 30); g.lineTo(58, 30); g.stroke();
+    g.strokeStyle = 'rgba(60,40,24,0.7)'; g.lineWidth = 2; g.beginPath(); P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.stroke();
+  }));
+  const bowTex = texOf(canvas(32, 16, (g) => { g.fillStyle = '#e8b040'; g.beginPath(); g.moveTo(16, 8); g.lineTo(3, 2); g.lineTo(3, 14); g.closePath(); g.moveTo(16, 8); g.lineTo(29, 2); g.lineTo(29, 14); g.closePath(); g.fill(); })); // しっぽの蝶結び
+  const KITE_BOWS = 5;
+  function updateKite(/** @type {number} */ now, show = true) {
+    if (kiteRoot !== root) {
+      kiteRoot = root; kite = null;
+      if (root && map && !interior && DAY && /^norn-plaza/.test(map.id || '')) {
+        const g = new THREE.Group(), sm = (/** @type {any} */ t, /** @type {number} */ w, /** @type {number} */ h) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true, fog: false })); sp.scale.set(w, h, 1); g.add(sp); return sp; };
+        const body = sm(kiteTex, 1.2, 1.58) /* 0.62・0.85 では広場のカメラで小さく、しっぽも見えなかった */, bows = Array.from({ length: KITE_BOWS }, () => sm(bowTex, 0.38, 0.19));
+        const pos = new Float32Array(3 * 12), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x7a6a58 /* 白い糸は明るい空にとけた */, transparent: true, opacity: 0.85, fog: false, depthWrite: false })); line.frustumCulled = false; g.add(line);
+        root.add(g); kite = { g, body, bows, line, pos, x: map.width * 0.7 };
+      }
+    }
+    if (!kite) return;
+    kite.g.visible = show;
+    const gq = (kite.x - GUST.value.x) / 6, lift = 0.5 * GUST.value.y * Math.exp(-gq * gq); // 風のひと吹きで少し上がる
+    const x = kite.x + 0.35 * Math.sin(now * 0.31) + 0.15 * Math.sin(now * 0.83), y = STAR_Y0 + 2.6 + 0.2 * Math.sin(now * 0.47) + lift, tilt = 0.18 * Math.sin(now * 0.31 + 0.6);
+    kite.body.position.set(x, y, STAR_Z); kite.body.material.rotation = tilt;
+    let px = x - Math.sin(tilt) * 0.78, py = y - Math.cos(tilt) * 0.78; // しっぽ：たこの下のはしから、少しずつおくれて波うつ
+    kite.bows.forEach((b, i) => { px += 0.14 * Math.sin(now * 2.2 - i * 0.9); py -= 0.34; b.position.set(px, py, STAR_Z + 0.01); b.material.rotation = 0.4 * Math.sin(now * 2.2 - i * 0.9); });
+    const ex = x - 4.5, ey = STAR_Y0 - 2.5, n = kite.pos.length / 3; // 糸：たこの真ん中から、左下（屋根の向こう）へ、少したるんで
+    for (let i = 0; i < n; i++) { const t = i / (n - 1); kite.pos.set([x + (ex - x) * t, y - 0.05 + (ey - y) * t - 0.6 * Math.sin(Math.PI * t), STAR_Z - 0.01], i * 3); }
+    kite.line.geometry.attributes.position.needsUpdate = true;
+  }
   // 夜のコウモリ（2026-12-07 自動改善）：鳥は昼だけなので、夜の空は星と雲しか動かなかった。夜の町と草原の空を、ときどきコウモリが2匹、
   // ひらひらと不規則に上下しながら、速い羽ばたきで横切る（夜の野外でよく見る生きもの）。黒い影だと夜空にとけるので、町の灯りを受けた暗い茶色
   let bats = null, batsRoot = null; const BAT_T = 34, BAT_RUN = 9, BAT_COLOR = 0x050308, BAT_W = 1.6; // 空は遠い（星と同じ奥）ので、鳥より大きくしないと点にしか見えない
@@ -5413,7 +5447,7 @@ export function createThreeStage(canvasEl, assets) {
       updateClouds(now, !intro);
       SWAY_T.value = now;
       updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
+      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateKite(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
       updateEmotes(view.emotes || [], !intro);
       updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
