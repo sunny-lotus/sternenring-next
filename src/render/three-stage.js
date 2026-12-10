@@ -5759,6 +5759,7 @@ export function createThreeStage(canvasEl, assets) {
       const dirTo = (/** @type {number} */ dx, /** @type {number} */ dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
       const glance = (/** @type {number} */ i, /** @type {{x:number,y:number,dir:string}} */ pl) => {
         const L = place[view.actors[0].id], slot = Math.floor((grp.idleT - PARTY_GLANCE) / 3.2 + i * 0.45), h = Math.abs(Math.sin(slot * 12.9898 + i * 7.233) * 43758.5453) % 1;
+        if (/** @type {any} */ (critters)?.sk > 0.98 && L && Math.hypot(L.x - pl.x, L.y - pl.y) > 0.5) return Math.abs(L.x - pl.x) > 0.3 ? (L.x > pl.x ? 'right' : 'left') : dirTo(L.x - pl.x, L.y - pl.y); /* 横にずれていれば横を向く（ななめうしろで「上」を向いても、見ているとわからない）。ちょうちょ・ほたるが主人公の頭にとまっているあいだは、仲間はそれを見ている（2026-12-11 自動改善） */
         let nb = null, nd = 3.5; for (const n of view.npcs || []) { const d = Math.hypot(n.x - pl.x, n.y - pl.y); if (d < nd && d > 0.5) { nd = d; nb = n; } }
         if (h < 0.35 && nb) return dirTo(nb.x - pl.x, nb.y - pl.y); // そばの町の人
         if (h < 0.55 && L && Math.hypot(L.x - pl.x, L.y - pl.y) > 0.5) return dirTo(L.x - pl.x, L.y - pl.y); // 主人公
