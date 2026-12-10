@@ -4806,7 +4806,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (catEyes.length && catEyes[0].root !== root) catEyes = catEyes.filter((q) => q.root === root);
     for (const q of catEyes) { // 15 秒に1回：0.4 秒でぼうっと光る → 6 秒（2 秒と 4 秒でまばたき、3 秒すぎに少し横を見る） → 0.5 秒で消える
-      const t = (now + q.ph) % 15; if (t > 7 || t < 0.1) { root && root.worldToLocal(q.g.getWorldPosition(eyeV)); q.near = !!root && Math.hypot(eyeV.x - critLook.x, eyeV.z - critLook.z) < 2.5; } // 出ていない間に、人が近いか見る
+      const t = (now + q.ph) % 15; if (t > 7 || t < 0.1) { root && root.worldToLocal(q.g.getWorldPosition(eyeV)); q.near = !!root && Math.hypot(eyeV.x - leadAt.x, eyeV.z - leadAt.z) < 2.5; } // 出ていない間に、人が近いか見る
       const k = t < 0.4 ? t / 0.4 : t < 6.4 ? 1 : t < 6.9 ? 1 - (t - 6.4) / 0.5 : 0, blink = Math.abs(t - 2) < 0.07 || Math.abs(t - 4) < 0.07;
       q.g.visible = show && k > 0 && !q.near && !blink; q.g.position.x += ((t > 3.2 && t < 4.6 ? 0.04 : 0) + q.g.userData.x0 - q.g.position.x) * 0.2; for (const e of q.g.children) e.material.opacity = 0.9 * k;
     }
@@ -4844,7 +4844,7 @@ export function createThreeStage(canvasEl, assets) {
       q.m.rotation.z = (u >= 10 ? Math.PI : 0) + (walk ? 0.12 * Math.sin(now * 14) : 0) + (u >= 10 ? -1 : 1) * 0.5 * Math.cos(k * Math.PI * 4) * Math.sign(Math.sin(k * Math.PI * 4)); q.m.visible = show; // 向き：行きは右、帰りは左。りんごの坂で少しかたむく
     }
     for (const q of pileMice) { // 18 秒に1回：0.5 秒で顔を出す → 3 秒においをかぐ（鼻先が小さく上下） → 0.4 秒で引っこむ
-      const t = (now + q.ph) % 18; if (t < 0.02 && root) { root.worldToLocal(q.m.getWorldPosition(mouseV)); q.near = Math.hypot(mouseV.x - critLook.x, mouseV.z - critLook.z) < 2.2; } // 出る前に、人が近いか見る
+      const t = (now + q.ph) % 18; if (t < 0.02 && root) { root.worldToLocal(q.m.getWorldPosition(mouseV)); q.near = Math.hypot(mouseV.x - leadAt.x, mouseV.z - leadAt.z) < 2.2; } // 出る前に、人が近いか見る
       const k = t < 0.5 ? t / 0.5 : t < 3.5 ? 1 : t < 3.9 ? 1 - (t - 3.5) / 0.4 : 0; q.m.visible = show && k > 0 && !q.near;
       q.m.position.set(q.x0 + (q.x1 - q.x0) * k * k * (3 - 2 * k), q.y + (k === 1 ? 0.015 * Math.sin(now * 17) : 0), 0.02); q.m.material.opacity = Math.min(1, k * 1.6); /* まきの絵のうしろに置くと、絵の透明な所にもかくれて見えなかった。手前で、横へ出ながら現れる */
     }
@@ -4931,7 +4931,7 @@ export function createThreeStage(canvasEl, assets) {
       if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show;
     }
     if (roofCats.length && roofCats[0].root !== root) roofCats = roofCats.filter((q) => q.root === root);
-    for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; if (q.bench && root) { const B = q.bench; root.worldToLocal(q.m.getWorldPosition(benchV)); const d = Math.hypot(benchV.x - critLook.x, benchV.z - critLook.z); // 人との近さ（カメラが追う所＝主人公のあたり）
+    for (const q of roofCats) { const u = (now + q.ph) % 14, t = u < 2.4 ? catWashTex[Math.floor(u * 2.5) % 2] : catTex; if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; } q.m.visible = show; if (q.bench && root) { const B = q.bench; root.worldToLocal(q.m.getWorldPosition(benchV)); const d = Math.hypot(benchV.x - leadAt.x, benchV.z - leadAt.z); // 人との近さ（主人公の足もと。前はカメラが追う所で、カメラが寄るまで主人公から数マスずれていた。2026-12-11）
         if (!B.away && d < BENCH_SCARE) { B.away = true; B.t = now; } else if (B.away) { if (d > BENCH_BACK) { B.far ||= now; if (now - B.far > BENCH_WAIT && now - B.t > BENCH_JUMP) { B.away = false; B.t = now; B.far = 0; } } else B.far = 0; }
         const k0 = Math.min(1, (now - B.t) / BENCH_JUMP), k = B.away ? k0 : 1 - k0, dx = 0.55 * k, dy = 0.3 * Math.sin(Math.PI * k) - 0.45 * k * k; // 右へぴょんと飛びおりる（もどるときは逆にのぼる）
         q.m.position.set(B.x0 + dx, B.y0 + dy, q.m.position.z); q.tl.position.set(B.tx + dx, B.ty + dy, q.tl.position.z); q.m.material.opacity = q.tl.children[0].material.opacity = 1 - k; }
