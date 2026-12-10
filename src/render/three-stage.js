@@ -47,7 +47,7 @@ function noiseTiled(g, w, h, a) {
   for (const [c, op] of /** @type {const} */ ([[t.up, 'lighter'], [t.dn, 'difference']])) { g.globalCompositeOperation = op; g.fillStyle = /** @type {CanvasPattern} */ (g.createPattern(c, 'repeat')); g.fillRect(0, 0, w, h); }
   g.restore();
 }
-function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(c.getContext('2d'), c.width, c.height); return c; }
+function canvas(w, h, draw, opts = undefined) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); draw(/** @type {CanvasRenderingContext2D} */ (c.getContext('2d', opts)), c.width, c.height); return c; }
 /**
  * ぼかした絵を描く。iPhone の Safari はキャンバスの filter が使えず、石畳と芝生の境目や森の小道のふちが、くっきりした線になっていた（2026-12-08）。
  * 使えない端末では、半分ずつ小さくしてから半分ずつ戻す（px：ぼかしの強さ。filter の blur と同じくらいに見える） @param {number} px @param {(g:any,w:number,h:number)=>void} draw
@@ -729,6 +729,8 @@ function bottomPad(im) {
   } catch { pad = 0; }
   padMemo.set(im, pad); return pad;
 }
+/* 家の絵は、夜の窓あかりを作るときに窓のまわりを読み出す（windowGlowMake）。ふつうのキャンバスは絵がGPUにあり、読み出すたびに待たされる（ノルン広場の夜で17回・約35ms）。読み出す前提のキャンバスにしておくと、すぐ読める（2026-12-10 779-428 重さの点検16回め。扉の切り抜きは約7ms重くなるが、合わせて約30ms軽い） */
+const GLOW_READ = { willReadFrequently: true };
 function townBoardCanvas(name, b, it) {
   const cfg = TOWN_CFG, imgs = TOWN_IMG; if (!cfg || !imgs) return null;
   let file = it.art || cfg.boards?.[name]; // it.art：地図で家の絵を決めているとき
@@ -740,7 +742,7 @@ function townBoardCanvas(name, b, it) {
     // ドアの高さをキャラにそろえる（2026-11-23 作者「家のドアとキャラの大きさを同じくらいに」）：townArt.doors[絵].h＝ドアの高さ（絵の高さに対する割合）、doorH＝そろえる高さ（マス）。
     // 絵の幅は足もとの幅と少し違ってよい（足もとの真ん中にそろえる）
     const df = cfg.doors?.[file]?.h, doorH = cfg.doorH;
-    const h = df && doorH ? doorH / df : b.w * ar, w = h / ar; return { w, h, file, c: canvas(w * PX, h * PX, (g, W, H) => g.drawImage(im, 0, 0, W, H)) };
+    const h = df && doorH ? doorH / df : b.w * ar, w = h / ar; return { w, h, file, c: canvas(w * PX, h * PX, (g, W, H) => g.drawImage(im, 0, 0, W, H), GLOW_READ) };
   }
   // 見せる高さ（マス）が決まっている物は、絵の形のまま、足もとより大きく描く（木の枝や屋台の屋根は、足もと＝ぶつかる所より広がる）。
   // キャラの背は約2.5マス（2026-11-23 作者「植木などのサイズを確認してほしい」：街路樹が2.6マス＝キャラとほぼ同じ、小さな木は0.9マスだった）
