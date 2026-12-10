@@ -2449,6 +2449,10 @@ export function createThreeStage(canvasEl, assets) {
         mat.customProgramCacheKey = () => `-scale-${f(ph)}`;
         clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: ph * 0.075, r: 2.6 /* 人のかげにかくれる前に動きだす */, tip: true });
       }
+      if (cp && it.hangY && name === 'furn-shared_herbs') { // 干した薬草の落ち葉（2026-12-10 779-445）：梁につるした薬草の束から、ときどき乾いた葉が1枚、ひらひらゆれながら床へ落ちて、しばらくして消える
+        const sh = it.standH ?? 1, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeLeafTex, color: 0x6e6a2c /* 乾いた薬草のくすんだ緑（明るい壁・床の前で見えるよう濃いめ） */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp);
+        herbLeaves.push({ sp, root, x0: (((b.x * 37 + it.y * 11) % 5) / 5 - 0.4) * (b.w || 1) * 0.6, y0: it.hangY - sh * 0.55, z0: -d + 0.3, ph: (b.x * 3.1 + it.y * 1.7) % 13 });
+      }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
@@ -4503,6 +4507,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any, bar?:any}[]} */ let ovens = [];
+  /** @type {{sp:any, root:any, x0:number, y0:number, z0:number, ph:number}[]} */ let herbLeaves = []; // 干した薬草の落ち葉（779-445）
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
   function updateApples(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // 落ちる→2回はねる→外へころがる→しばらくして消える
@@ -4655,6 +4660,13 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1); if (o.bar) { o.bar.visible = show; o.bar.material.opacity = 0.7 + 0.3 * fl; } // 赤い鉄も火あかりといっしょに、ほてりがゆらぐ
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+    }
+    if (herbLeaves.length && herbLeaves[0].root !== root) herbLeaves = herbLeaves.filter((q) => q.root === root);
+    for (const q of herbLeaves) { // 13 秒ごと：0〜4 秒 ひらひら落ちる → 4〜8 秒 床にのる → 8〜9 秒 うすれて消える
+      const t = (now + q.ph) % 13, fall = Math.min(1, t / 4), e = fall * fall * (3 - 2 * fall), sw = Math.sin(t * 3.2) * 0.12 * (1 - fall * 0.7);
+      q.sp.visible = show && t < 9; if (!q.sp.visible) continue;
+      q.sp.position.set(q.x0 + sw + fall * 0.15, q.y0 + (0.03 - q.y0) * e, q.z0 + fall * 0.35); q.sp.material.rotation = t < 4 ? Math.sin(t * 3.2) * 0.9 : 0.3; q.sp.scale.set(0.5, t < 4 ? 0.5 * (0.6 + 0.4 * Math.abs(Math.cos(t * 3.2))) : 0.3, 1); /* 0.16・0.3 は奥の壁の前で細い点だった（葉の絵が細い） */
+      q.sp.material.opacity = Math.min(1, t / 0.3) * (t > 8 ? 9 - t : 1);
     }
     if (puddles.length && puddles[0].root !== root) puddles = puddles.filter((q) => q.root === root);
     for (const q of puddles) { if (q.gl) { q.gl.visible = show; const w = (now + q.ph) % 5 < 1.6 ? 0.25 : 0.08; q.gl.material.opacity = 0.75 + 0.15 * Math.sin(now * 2.3 + q.ph) + w * Math.sin(now * 11); q.gl.scale.x = 1 + w * Math.sin(now * 13); } if (q.dr) { const t = (now + q.ph) % 5; q.dr.visible = show && t > 3.4; if (q.dr.visible) { const g = Math.min(1, (t - 3.4) / 1.1), f = Math.max(0, (t - 4.55) / 0.45); q.dr.scale.set(0.5 + 0.5 * g, (0.5 + 0.5 * g) * (1 + 0.5 * f), 1); q.dr.position.y = q.y0 - (q.y0 - 0.06) * f * f; } } /* しずく：3.4 秒からふちでふくらみ、4.55 秒からぽとんと落ちる（5 秒で着水＝波の輪のはじまり） */ const u = ((now + q.ph) % 5) / 1.6, on = u < 1; q.rg.visible = show && on; if (!on) continue; const r = 0.12 + 0.6 * Math.sqrt(u); q.rg.scale.set(r, r, 1); q.rg.material.opacity = 0.95 * (1 - u); } // 5 秒に1回、しずくの波の輪が 1.6 秒で広がって消える
