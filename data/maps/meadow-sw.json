@@ -128,10 +128,10 @@
     "########################################",
     "####.##..##...#.##..#....#..##.#.#..####",
     "##...................#................##",
-    "#..........#..........................##",
-    "##....................................##",
-    "##...........#......#.........#........#",
-    "#......................#.....#.....#...#",
+    "#.........##..........................##",
+    "##.....#.....#........................##",
+    "##..................#.........#........#",
+    "#....#.....###.#.......#.....#.....#...#",
     "#........................##.......#....#",
     "##.#..................###..#...........#",
     "#......................................#",
@@ -208,7 +208,8 @@
         "tree-broad": "tree_broad.webp",
         "wildflowers": "garden_wildflowers_patch.webp",
         "town-wall": "../town/norn/town_wall.webp",
-        "gate-tower": "../town/norn/gate_tower.webp"
+        "gate-tower": "../town/norn/gate_tower.webp",
+        "ruin-stone": "stone_pillar.webp"
       }
     },
     "paths": [
@@ -727,16 +728,6 @@
             "zOffset": 0.01,
             "showH": 0.5,
             "solid": false
-          },
-          {
-            "asset": "placeholder:rock",
-            "x": 13,
-            "y": 5,
-            "w": 1,
-            "h": 1,
-            "standH": 0.8,
-            "zOffset": 0.02,
-            "showH": 0.8
           },
           {
             "asset": "placeholder:bush",
@@ -1361,6 +1352,156 @@
             "showH": 0.5,
             "solid": false,
             "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-pillar",
+            "x": 5,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 2.0,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-pillar",
+            "x": 7,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 3.1,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-pillar",
+            "x": 10,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 1.5,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-pillar",
+            "x": 13,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 3.1,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-pillar",
+            "x": 15,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.1,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:ruin-fallen",
+            "x": 11,
+            "y": 6,
+            "w": 3,
+            "h": 1,
+            "standH": 0.95,
+            "zOffset": 0.03,
+            "solid": true,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 6,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.5
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 8,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.6
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 14,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.55,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.55
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 4,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.9
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 11,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.45
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 16,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.8
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 12,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02,
+            "solid": false,
+            "note": "古い石の柱のあと（2026-12-11 自動改善）",
+            "showH": 0.45
           }
         ]
       },

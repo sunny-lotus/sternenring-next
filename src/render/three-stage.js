@@ -10,6 +10,7 @@
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
+import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
 import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
@@ -453,6 +454,8 @@ const ART = {
   // 試験区画（森・ダンジョン）の仮の板。試作の描き方と同じ
   pine: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#4a3020'; g.fillRect(W / 2 - W * 0.05, H * 0.78, W * 0.1, H * 0.22); g.fillStyle = '#244a34';
     for (let k = 0; k < 4; k++) { const y = H * (0.12 + k * 0.17), r = W * (0.2 + k * 0.09); g.beginPath(); g.moveTo(W / 2, y - H * 0.09); g.lineTo(W / 2 + r, y + H * 0.15); g.lineTo(W / 2 - r, y + H * 0.15); g.fill(); } noise(g, W, H, rnd(12), 16); }),
+  'ruin-pillar': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinPillar(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])), // 古い石の柱のあと（2026-12-11 779-560）
+  'ruin-fallen': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinFallen(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])),
   campfire: (w, h) => canvas(w * PX * 2, h * PX * 2, (g, W, H) => campStones(g, W, H, false)), // たき火（2026-12-11 779-553）：奥の石と灰。まき・炎・手前の石は buildBoards で重ねる
   rock: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#6a6c70'; g.beginPath(); g.moveTo(W * 0.05, H); g.quadraticCurveTo(W * 0.1, H * 0.2, W * 0.45, H * 0.14); g.quadraticCurveTo(W * 0.92, H * 0.14, W * 0.96, H); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(W * 0.4, H * 0.36, W * 0.2, H * 0.1, -0.3, 0, 7); g.fill(); noise(g, W, H, rnd(7), 24); }),
   bush: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { for (const [x, y, r, c] of [[0.27, 0.64, 0.36, '#2f5a3a'], [0.55, 0.54, 0.43, '#3a6a44'], [0.77, 0.68, 0.32, '#2a4f34']]) { g.fillStyle = c; g.beginPath(); g.arc(W * x, H * y, H * r, 0, 7); g.fill(); } noise(g, W, H, rnd(8), 16); }),
