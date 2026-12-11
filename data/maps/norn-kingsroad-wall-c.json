@@ -393,7 +393,10 @@
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
         "clock-tower": "clock_tower.webp",
-        "wall-ivy": "wall_ivy_cut.webp"
+        "wall-ivy": "wall_ivy_cut.webp",
+        "bush": "../../forest/bush_soft.webp",
+        "rock": "../../forest/rock.webp",
+        "wildflowers": "../../forest/garden_wildflowers_patch.webp"
       }
     },
     "paved": [
@@ -795,6 +798,69 @@
             "standH": 12,
             "zOffset": 0.06,
             "showH": 12
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 5.4,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 1.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 7.6,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 19.0,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 20.4,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 32.4,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 35.2,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 1.6,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 37.8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
           }
         ]
       },
