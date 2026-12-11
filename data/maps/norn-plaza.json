@@ -107,7 +107,7 @@
         "map": "norn-house-plaza-01",
         "exit": "door",
         "arrive": {
-          "x": 3,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -123,7 +123,7 @@
         "map": "norn-house-plaza-02",
         "exit": "door",
         "arrive": {
-          "x": 3,
+          "x": 5,
           "y": 5,
           "dir": "up"
         }
@@ -155,7 +155,7 @@
         "map": "norn-house-plaza-04",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 9,
           "y": 5,
           "dir": "up"
         }
@@ -203,7 +203,7 @@
         "map": "norn-house-plaza-07",
         "exit": "door",
         "arrive": {
-          "x": 3,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -251,7 +251,7 @@
         "map": "norn-house-plaza-10",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 3,
           "y": 5,
           "dir": "up"
         }
@@ -299,7 +299,7 @@
         "map": "norn-house-plaza-13",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -395,7 +395,7 @@
         "map": "norn-house-plaza-19",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }

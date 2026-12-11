@@ -48,7 +48,7 @@
         "map": "norn-room-vi-01",
         "exit": "door",
         "arrive": {
-          "x": 6,
+          "x": 2,
           "y": 7,
           "dir": "up"
         }

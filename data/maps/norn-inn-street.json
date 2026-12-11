@@ -48,7 +48,7 @@
         "map": "norn-house-street-01",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -64,7 +64,7 @@
         "map": "norn-house-street-02",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 8,
           "y": 5,
           "dir": "up"
         }
@@ -80,7 +80,7 @@
         "map": "norn-house-street-03",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -129,7 +129,7 @@
         "map": "norn-room-sw-02",
         "exit": "door",
         "arrive": {
-          "x": 6,
+          "x": 2,
           "y": 7,
           "dir": "up"
         }
