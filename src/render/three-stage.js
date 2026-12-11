@@ -3714,10 +3714,10 @@ export function createThreeStage(canvasEl, assets) {
   // しるしは羽根ペン（2026-11-30 サニー「クエストのフィールドアイコンも同じ羽根ペンに。金の羽根ペンがメインクエスト、白がサブクエスト」。前は金色の菱形）。ペン先が下の相手を指す
   // 絵は美術・演出室の羽根ペン（メニュー_手記の札_v01・provisional。色は tools/make-quest-art.py で金・白に）。うしろに淡い光を敷いて、夜の町でも見えるように。絵が読めるまでは光だけ
   const quillTex = (/** @type {string} */ src, /** @type {string} */ glowC) => {
-    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d'));
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); g.scale(2, 2);
     const glow = g.createRadialGradient(64, 64, 6, 64, 64, 62); glow.addColorStop(0, glowC); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-    const im = new Image(); im.onload = () => { /* 濃い影の縁どり：明るい宿の前・屋台の灯りの前でも羽根ペンの形が分かるように（2026-12-02。前は淡くて背景にとけ、オットーの印が見えなかった） */ g.save(); g.shadowColor = 'rgba(20,10,0,.9)'; g.shadowBlur = 6; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) { g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.drawImage(im, 10, 10, 108, 108); } g.restore(); g.drawImage(im, 10, 10, 108, 108); t.needsUpdate = true; }; im.src = src;
+    const im = new Image(); im.onload = () => { /* 濃い影の縁どり：明るい宿の前・屋台の灯りの前でも羽根ペンの形が分かるように（2026-12-02。前は淡くて背景にとけ、オットーの印が見えなかった） */ g.save(); g.shadowColor = 'rgba(20,10,0,.9)'; g.shadowBlur = 6; /* 影の大きさは拡大されないので、ふちは前の半分の太さ */ for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) { g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.drawImage(im, 10, 10, 108, 108); } g.restore(); g.drawImage(im, 10, 10, 108, 108); g.globalCompositeOperation = 'multiply'; for (let k = 0; k < (src.includes('_sub') ? 2 : 1); k++) g.drawImage(im, 10, 10, 108, 108); /* 同じ絵をかけ算で重ねて、羽のすじを濃く（779-585。白いほうは淡いので2回。3回では暗く沈んだ） */ g.globalCompositeOperation = 'source-over'; t.needsUpdate = true; }; im.src = src;
     return t;
   };
   const markTexMain = quillTex('assets/ui/menu/quest_quill_main.webp', 'rgba(255,214,120,.6)'); // 金：メインクエスト
@@ -3750,7 +3750,7 @@ export function createThreeStage(canvasEl, assets) {
     const want = new Set(list.map((m) => m.id));
     for (const m of list) {
       if (markObjs.has(m.id)) continue;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */ sp.renderOrder = 2; /* 地面に寝かせた絵（足跡・出口の光。renderOrder 1）より後に描く。前は足跡が羽根ペンの上に出た（2026-12-06 サニー「羽根ペンより足跡の方がうえになってる？」） */
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.shop ? shopMarkTex(m.shop) : m.main ? markTexMain : markTexSub, toneMapped: false /* 画面の色の補正で、白い羽根ペンの羽のすじが飛んで白い板に見えていた（779-585） */, transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(m.shop ? .62 : 1, m.shop ? .62 : 1, 1); /* 羽根ペン .8→1（2026-12-02） */ sp.renderOrder = 2; /* 地面に寝かせた絵（足跡・出口の光。renderOrder 1）より後に描く。前は足跡が羽根ペンの上に出た（2026-12-06 サニー「羽根ペンより足跡の方がうえになってる？」） */
       const baseY = heightOf(map, m.x, m.y) * HU + (m.npc ? CHIBI_H + .55 : 1.6);
       sp.position.set(m.x + .5, baseY, m.y + .55); root.add(sp); markObjs.set(m.id, { sp, baseY, fade: 0, ph: (m.x * 1.7 + m.y) % 6.28, x: m.x, y: m.y, npc: m.npc, lift: 0, size: m.shop ? .62 : 1, dim: 1 });
     }
@@ -4648,7 +4648,7 @@ export function createThreeStage(canvasEl, assets) {
       squirrelTrees = squirrelTrees.filter((q) => q.root === root); if (sqRoot !== root) { sqRoot = root; sqT0 = now; } // カメラが主人公に追いつくまで（1.5 秒）待ってから、画面の上の位置で木をえらぶ
       if (squirrelTrees.length && map && now - sqT0 > 1.5) {
         const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, P = pickTrunkTree(squirrelTrees, /^placeholder:(tree|bush)/, c0, 0.4), side = P.x < c0.x ? -1 : 1, W = 0.62;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 4 / 3), new THREE.MeshBasicMaterial({ map: side > 0 ? squirrelTex : facing(squirrelTex, -1), transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 4 / 3), new THREE.MeshBasicMaterial({ map: side > 0 ? squirrelTex : facing(squirrelTex, -1), toneMapped: false, color: new THREE.Color(1.25, 1.2, 1.15), transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         m.renderOrder = 2; /* 木の板より後にかく */ P.hinge.add(m); squirrel = { m, root, bm: P.hinge.children[0], x: side * 0.12, lo: P.h * 0.1, hi: P.h * 0.32, ph: (P.k % 70) / 5, tex: side > 0 ? squirrelTex : facing(squirrelTex, -1), texL: side > 0 ? facing(squirrelTex, -1) : squirrelTex };
       }
     }
