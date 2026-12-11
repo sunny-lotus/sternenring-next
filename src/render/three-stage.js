@@ -1355,6 +1355,13 @@ function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
 }
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
+/** 人がそばを通った時のゆれ（2026-12-11 779-575）：uA の大きさで、壁の飾りは上の釘から下ほど大きく、つぼのほうきと杖は口から上ほど大きく（1本ずつ少しずれて）ゆれる
+ * @param {any} m 材料 @param {number} h 板の高さ @param {'hang' | 'jar'} how @param {{value:number}} uA */
+function passSwayMaterial(m, h, how, uA) {
+  const k = how === 'jar' ? 'clamp((position.y / H + 0.5 - 0.4) / 0.6, 0.0, 1.0)' : 'clamp(0.47 - position.y / H, 0.0, 1.0)', ph = how === 'jar' ? 'step(0.0, position.x) * 1.5' : 'position.y * 0.35';
+  m.onBeforeCompile = (/** @type {any} */ sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uPsA = uA; sh.vertexShader = 'uniform float uSwayT;\nuniform float uPsA;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  { float k = ${k}; float s = uPsA * sin(uSwayT * ${how === 'jar' ? '4.6' : '3.0'} + ${ph}); transformed.x += s * k; transformed.y += abs(s) * k * 0.12; }`.replaceAll('H', h.toFixed(3))); };
+  m.customProgramCacheKey = () => `-pass-${how}-${h.toFixed(3)}`; return m;
+}
 const HANG_GUST = 1.5; // 風のひと吹きのとき、吊った物がふだんのゆれの何倍はためくか
 function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝ひもの両はしを止める（洗濯ひも・旗）、0＝はしも自由（上の棒から下がる垂れ幕。2026-12-06）
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
@@ -2411,12 +2418,15 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of map.stage.wallArt || []) { // 寝室の奥の壁（2026-12-11 自動改善）：大人の部屋は織りの壁かけ（すそが小さくゆれる）、子どもの部屋は子どもが描いた絵
       const own = HOME_ART_SIZE[q.kind], [w, h] = own ?? WALL_ART_SIZE[q.kind]; /* own：広場の家の壁の飾り（2026-12-11 779-573）。額の絵は textures の wallView */
       const m = new THREE.MeshStandardMaterial({ map: texOf(own ? canvas(w * 256, h * 256, (g, W, H) => homeWallArt(g, W, H, q.kind, q.n, ART2?.wallView?.image)) : wallArtCanvas(q.kind, q.n)), transparent: true, alphaTest: own ? 0.02 : 0.2, roughness: 1 });
-      const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), q.kind === 'cloth' ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), q.kind === 'cloth' || q.kind === 'quilt' ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
+      if ((q.kind === 'wreath' || q.kind === 'braid') && !quietMotion()) { const uA = { value: 0 }; passSwayMaterial(m, h, 'hang', uA); clothes.push({ uA, root, cx: q.x, cy: 1.6, t0: -99, near: false, amp: 0.18, idle: 0.01, r: 2.4 }); } // リースとつり飾り：奥のほうへ人が来ると、釘からゆれて止まる
     }
     if (map.stage.entry) { // 扉の内がわ（2026-12-11 779-574）：靴ふきマットと、そばの長靴・つぼ。歩くマスより手前（扉の列）に置くので、通り道はふさがない
       const q = map.stage.entry, tex = (/** @type {string} */ k) => texOf(canvas(ENTRY_SIZE[k][0] * 256, ENTRY_SIZE[k][1] * 256, (g, W, H) => entryArt(g, W, H, k, q.n)));
       const mat = new THREE.Mesh(new THREE.PlaneGeometry(...ENTRY_SIZE.mat), new THREE.MeshStandardMaterial({ map: tex('mat'), transparent: true, depthWrite: false, roughness: 1 })); mat.rotation.x = -Math.PI / 2; mat.position.set(q.x + 0.5, 0.02, map.height - 0.45); mat.receiveShadow = true; root.add(mat);
-      for (const [k, dx, dz] of q.things) { const b = boardMesh(tex(k), ...ENTRY_SIZE[k]); b.position.set(q.x + 0.5 + dx, ENTRY_SIZE[k][1] / 2, map.height + dz); root.add(b); }
+      for (const [k, dx, dz] of q.things) { const b = boardMesh(tex(k), ...ENTRY_SIZE[k]); b.position.set(q.x + 0.5 + dx, ENTRY_SIZE[k][1] / 2, map.height + dz); root.add(b);
+        if (k === 'jar' && !quietMotion()) { const uA = { value: 0 }, h = ENTRY_SIZE[k][1]; b.geometry.dispose(); b.geometry = new THREE.PlaneGeometry(ENTRY_SIZE[k][0], h, 8, 12); passSwayMaterial(b.material, h, 'jar', uA); clothes.push({ uA, root, cx: q.x + 0.5 + dx, cy: map.height + dz, t0: -99, near: false, amp: 0.12, r: 1.7 }); } // ほうきと杖：そばを通ると、つぼの口でかたかたゆれる
+      }
     }
     if (map.stage.ladder) { // [x, z]：塔の部屋の、上の見張り台へ上がるはしごと、天井のあげぶた（2026-12-11 自動改善）。左の壁に立てかける。かざりで、まだ登れない
       const [lx, lz] = map.stage.ladder, rise = HT + 0.1, lean = 0.42, len = Math.hypot(rise, lean), ang = Math.atan2(lean, rise), wood = new THREE.MeshStandardMaterial({ color: 0x86766a, roughness: WOOD_ROUGH }) /* 木の絵（wood）を張ると赤くなりすぎた。家具に近い灰色がかった茶 */, geos = /** @type {any[]} */ ([]);
