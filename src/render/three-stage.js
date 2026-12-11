@@ -5230,6 +5230,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of fireflies) { // ふわふわ飛ぶ（ゆっくりした sin の重ね）。光は 5 秒ほどでふくらんでうすれる。動きをへらす設定では、止まってうすく光るだけ
       const t = quietMotion() ? q.ph : now + q.ph, k = Math.max(0, Math.sin(t * 1.25 + q.ph)); q.sp.position.set(Math.sin(t * 0.37) * q.r + Math.sin(t * 0.91) * 0.2, 0.5 + 0.32 * Math.sin(t * 0.53) + 0.1 * Math.sin(t * 1.7), Math.cos(t * 0.29) * 0.35 + 0.1);
       q.sp.material.opacity = quietMotion() ? 0.5 : 0.2 + 0.8 * k * k; q.sp.visible = show;
+      q.sp.scale.setScalar(Math.min(0.3, q.sp.getWorldPosition(glintCam).distanceTo(camera.position) * 0.022)); /* カメラのすぐ前では、大きな光の玉に見えた（779-610）。遠くは今の大きさ */
     }
     if (dogs.length && dogs[0].root !== root) dogs = dogs.filter((q) => q.root === root);
     for (const q of dogs) { // 20 秒ごと：0〜8 秒 眠る → 8〜14 秒 頭を上げる（9〜12 秒 しっぽをふる）→ 眠る。眠っている間は、体がゆっくりふくらむ（息）
