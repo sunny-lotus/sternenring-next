@@ -131,7 +131,7 @@
         "map": "norn-room-ea-03",
         "exit": "door",
         "arrive": {
-          "x": 8,
+          "x": 6,
           "y": 9,
           "dir": "up"
         }

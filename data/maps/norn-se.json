@@ -65,7 +65,7 @@
         "map": "norn-room-se-01",
         "exit": "door",
         "arrive": {
-          "x": 6,
+          "x": 8,
           "y": 8,
           "dir": "up"
         }
