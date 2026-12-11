@@ -2816,6 +2816,9 @@ export function createThreeStage(canvasEl, assets) {
       for (let i = 0; i < uv.count; i++) uv.setXY(i, ox + uv.getX(i) / 4, oy + uv.getY(i) / 4);
       topGeos.push(tg);
     };
+    /* 階段の段（2026-12-11 重さ）：面ごとの材料の箱は1個で6回かかれる。横の面は side の木へ、上の面は板目の薄い板（plank）へ入れて、それぞれ1つにまとめる */
+    const plankGeos = /** @type {THREE.BufferGeometry[]} */ ([]);
+    const stepBox = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ d, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { sbox(w, h, d, x, y, z); plankGeos.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y + h / 2 + 0.002, z)); };
     /** @type {Set<string>} */ const edgeFill = new Set();
     for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) {
       const h = heightOf(map, x, y); if (h <= 0 || !walk(x, y)) continue;
@@ -2835,12 +2838,13 @@ export function createThreeStage(canvasEl, assets) {
         if (open(1, 0)) { rail(x + 1, y, x + 1, y + 1, Y); if (y % 3 === 0) sbox(0.22, Y, 0.22, x + 0.9, Y / 2, cz); }
         if (open(-1, 0)) { rail(x, y, x, y + 1, Y); if (y % 3 === 0) sbox(0.22, Y, 0.22, x + 0.1, Y / 2, cz); }
       } else { // 階段：奥（yが小さい側）が高い。1マスを2段に
-        box(1, Y, 0.5, cx, Y / 2, y + 0.25); box(1, Math.max(0.05, Y - HU / 2), 0.5, cx, Math.max(0.05, Y - HU / 2) / 2, y + 0.75);
+        stepBox(1, Y, 0.5, cx, Y / 2, y + 0.25); stepBox(1, Math.max(0.05, Y - HU / 2), 0.5, cx, Math.max(0.05, Y - HU / 2) / 2, y + 0.75);
         if (x === 1) slope(x + 1, y, Y); // 左の壁ぞいの階段（小さな宿）：手すりは部屋の側（右）に（2026-12-07：壁の側に付いていた）
         else if (heightOf(map, x - 1, y) < h - 1 || !walk(x - 1, y)) slope(x, y, Y); // 低い側（左）の手すり
       }
     }
     if (sideGeos.length) { const b = new THREE.Mesh(mergeGeos(sideGeos), side); b.castShadow = true; b.receiveShadow = true; root.add(b); }
+    if (plankGeos.length) { const b = new THREE.Mesh(mergeGeos(plankGeos), plank); b.receiveShadow = true; root.add(b); } // 段の上の面
     if (topGeos.length && floorTex) { const fm = new THREE.MeshStandardMaterial({ map: floorTex, roughness: WOOD_ROUGH, color: WOOD_TINT }); honeyWood(fm, 'floor'); const b = new THREE.Mesh(mergeGeos(topGeos), fm); b.receiveShadow = true; root.add(b); } // 床板の上の面（影は横の面の箱が落とす）
     // 奥の壁の出入口に扉（通路の高さ）
     const doorArt = artT('door'), doorM = doorArt ? new THREE.MeshStandardMaterial({ map: doorArt, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.8 }), frameM2 = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.8 }), knob = new THREE.MeshStandardMaterial({ color: 0x9a8a5a, roughness: 0.4, metalness: 0.6 });
