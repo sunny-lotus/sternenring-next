@@ -9,6 +9,7 @@
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
+import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
 import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
@@ -5442,6 +5443,24 @@ export function createThreeStage(canvasEl, assets) {
     for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i / 8 * 0.84); g.beginPath(); g.moveTo(24, 24); g.lineTo(24 + Math.cos(a) * 19, 24 + Math.sin(a) * 17); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(24 + Math.cos(a) * 19, 24 + Math.sin(a) * 17, 2.2, 0, 6.3); g.fill(); }
     g.strokeStyle = '#e8dcc0'; g.beginPath(); g.moveTo(24, 24); g.lineTo(24, 40); g.stroke(); g.fillStyle = '#a08a5c'; g.beginPath(); g.ellipse(24, 42, 2.2, 4, 0, 0, 6.3); g.fill();
   }));
+  /** @type {{root:any, g:any, beds:{x:number,y:number,up:number}[], list:any[], sps:any[]}|null} */ let flock = null;
+  function updateFlock(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 花畑の群れ（779-558）：ラベンダーの穂の蝶（夜は蛍）。動きの決まりは src/core/flock.js
+    if (flock?.root !== root) {
+      flock = null; const beds = root && map && !interior ? boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_flower_lavender').map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.08, up: (b.artH ?? b.h) * 0.92 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU })) : [];
+      if (beds.length < FLOCK_MIN) { flock = { root, g: null, beds, list: [], sps: [] }; return; }
+      const g = new THREE.Group(), list = flockStart(beds, DAY ? 9 : 14, Math.random);
+      const sps = list.map((_, i) => { const sp = new THREE.Sprite(DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xffffff, 0xfff0a8, 0xd9d0ff][i % 3], depthWrite: false, transparent: true, fog: false }) : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.renderOrder = 1; g.add(sp); return sp; });
+      root.add(g); flock = { root, g, beds, list, sps };
+    }
+    const F = /** @type {NonNullable<typeof flock>} */ (flock); if (!F.g) return; F.g.visible = show; if (!show) return;
+    const calm = quietMotion(), dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
+    flockStep(F.list, F.beds, Object.values(place).filter((p) => p.walk).map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 })), now, Math.random);
+    F.list.forEach((l, i) => { const p = flockAt(l, F.beds, now, calm), sp = F.sps[i]; sp.position.set(p.x, p.h, p.y);
+      const vis = Math.max(0, Math.min(1, ((p.x - camera.position.x) * dx / dl + (p.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.2))); /* カメラのすぐ前では消す */
+      if (DAY) { const w = p.fly && !calm ? 0.3 + 0.7 * Math.abs(Math.sin(now * 15 + l.ph)) : 0.55 + 0.4 * Math.sin(now * (calm ? 0 : 1.6) + l.ph); sp.scale.set(0.36 * Math.max(0.2, w), 0.36, 1); sp.material.opacity = vis; }
+      else { sp.scale.setScalar(p.fly ? 0.36 : 0.26); sp.material.opacity = vis * (p.fly ? 0.95 : 0.4 + 0.25 * Math.sin(now * (calm ? 0 : 1.1) + l.ph)); }
+    });
+  }
   function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (fluffRoot !== root) {
       fluffRoot = root; fluff = null;
@@ -6069,7 +6088,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
