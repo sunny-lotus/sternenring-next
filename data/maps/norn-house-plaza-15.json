@@ -17,9 +17,9 @@
   },
   "collision": [
     "###########",
-    "###.#..####",
+    "###########",
     "###....####",
-    "#...##....#",
+    "#...##...##",
     "##..##...##",
     "#.........#",
     "##D########"
@@ -220,11 +220,44 @@
           ],
           665,
           295
+        ],
+        "farm_tool_rack": [
+          [
+            0,
+            0,
+            313,
+            511
+          ],
+          314,
+          512
+        ],
+        "shared_travel_gear": [
+          [
+            0,
+            0,
+            434,
+            511
+          ],
+          435,
+          512
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "farm_tool_rack": "district/farm_tool_rack.webp",
+      "shared_travel_gear": "district/shared_travel_gear.webp",
+      "rope_bundle": "district/rope_bundle.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -315,6 +348,33 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-farm_tool_rack",
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.28,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.4,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
           }
         ]
       },

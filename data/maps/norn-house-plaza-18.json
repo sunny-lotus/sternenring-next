@@ -17,7 +17,7 @@
   },
   "collision": [
     "########",
-    "##..####",
+    "########",
     "#....###",
     "#..##..#",
     "##.##.##",
@@ -220,11 +220,22 @@
           ],
           665,
           295
+        ],
+        "shared_workbench": [
+          [
+            0,
+            0,
+            511,
+            329
+          ],
+          512,
+          330
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "shared_workbench": "district/shared_workbench.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -314,6 +325,15 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-shared_workbench",
+            "x": 2,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
           }
         ]
       },

@@ -17,9 +17,9 @@
   },
   "collision": [
     "#########",
-    "####.####",
+    "#########",
     "###..####",
-    "#..##...#",
+    "##.##...#",
     "##.##..##",
     "#.......#",
     "#######D#"
@@ -220,11 +220,33 @@
           ],
           665,
           295
+        ],
+        "clothes_rail": [
+          [
+            0,
+            0,
+            414,
+            511
+          ],
+          415,
+          512
+        ],
+        "knitting_basket": [
+          [
+            0,
+            0,
+            511,
+            375
+          ],
+          512,
+          376
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "clothes_rail": "district/clothes_rail.webp",
+      "knitting_basket": "district/knitting_basket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -315,6 +337,24 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 4,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.64,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
+          },
+          {
+            "asset": "placeholder:furn-knitting_basket",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
           }
         ]
       },

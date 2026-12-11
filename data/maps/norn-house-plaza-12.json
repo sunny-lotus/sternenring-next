@@ -17,10 +17,10 @@
   },
   "collision": [
     "###########",
-    "####..#.###",
+    "###########",
     "####....###",
     "#....##...#",
-    "##...##..##",
+    "##...##.###",
     "#.........#",
     "##D########"
   ],
@@ -220,11 +220,44 @@
           ],
           665,
           295
+        ],
+        "fabric_shelf": [
+          [
+            0,
+            0,
+            297,
+            511
+          ],
+          298,
+          512
+        ],
+        "clothes_rail": [
+          [
+            0,
+            0,
+            414,
+            511
+          ],
+          415,
+          512
+        ],
+        "rocking_chair": [
+          [
+            0,
+            0,
+            323,
+            511
+          ],
+          324,
+          512
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "fabric_shelf": "district/fabric_shelf.webp",
+      "clothes_rail": "district/clothes_rail.webp",
+      "rocking_chair": "district/rocking_chair.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -315,6 +348,33 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-fabric_shelf",
+            "x": 4,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 7,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.64,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
+          },
+          {
+            "asset": "placeholder:furn-rocking_chair",
+            "x": 8,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 1.44,
+            "note": "家ごとの暮らしの家具（2026-12-11 779-570）"
           }
         ]
       },
