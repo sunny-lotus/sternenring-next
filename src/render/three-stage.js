@@ -3411,8 +3411,8 @@ export function createThreeStage(canvasEl, assets) {
         const pole = new THREE.Mesh(new THREE.PlaneGeometry(0.05, up + 0.1), mat(poleTex)), wheel = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), mat(pinwheelTex[art])); pole.position.y = (up - 0.1) / 2; wheel.position.set(0, up, 0.01); pole.renderOrder = wheel.renderOrder = 1;
         g.add(pole, wheel); g.position.set(px * b.w, h * 0.62, 0.04); g.rotation.z = k ? -0.1 : 0.08; hinge.add(g); pinwheels.push({ wheel, pole, root, fadeM: mesh.material, v: 0.5, t: 0, dir: k ? -1 : 1 });
       });
-      if ((name === 'planter' || name === 'garden_flower_tall' || name === 'garden_flower_bush_rose' /* 庭の高い花・バラにも（779-614：森の奥の魔女の庭は、昼の花だんにちょうがいなかった） */) && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf6d860, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
+      if ((name === 'planter' || name === 'garden_flower_tall' || name === 'garden_flower_bush_rose' || name === 'garden_vegetable_patch' /* 野菜畑（キャベツ）にはモンシロチョウ（779-615） */ /* 庭の高い花・バラにも（779-614：森の奥の魔女の庭は、昼の花だんにちょうがいなかった） */) && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: name === 'garden_vegetable_patch' ? 0xfffaf0 : 0xf6d860, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12, s: name === 'planter' ? 0.42 : 0.66 /* 庭の花は町よりカメラが遠く、0.42 では見えなかった */ });
       }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
