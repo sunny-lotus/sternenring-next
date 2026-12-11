@@ -83,7 +83,7 @@
         "map": "silver-deer-room-b",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 5,
           "dir": "up"
         }
@@ -99,7 +99,7 @@
         "map": "silver-deer-room-c",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 5,
           "dir": "up"
         }
@@ -115,7 +115,7 @@
         "map": "silver-deer-room-d",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 5,
           "dir": "up"
         }

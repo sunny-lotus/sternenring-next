@@ -350,8 +350,8 @@ test('銀鹿亭：右の階段で吹き抜けの2階の通路へ上がり、奥�
   assert.deepEqual(pos(field), { x: 19, y: 1, dir: 'down' });
   tap(field, input, 'up', 1); // 奥の扉(19,0) → 客室B
   assert.equal(field.state.mapId, 'silver-deer-room-b');
-  assert.deepEqual(pos(field), { x: 4, y: 5, dir: 'up' });
-  tap(field, input, 'down', 1); // 客室の出口(4,6) → 通路の扉の前(19,1)
+  assert.deepEqual(pos(field), { x: 6, y: 5, dir: 'up' });
+  tap(field, input, 'down', 1); // 客室の出口(6,6) → 通路の扉の前(19,1)
   assert.equal(field.state.mapId, 'silver-deer-1f');
   assert.deepEqual(pos(field), { x: 19, y: 1, dir: 'down' });
   // 1階から通路へ、横からは上がれない

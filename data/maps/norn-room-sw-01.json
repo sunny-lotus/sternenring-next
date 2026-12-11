@@ -93,7 +93,7 @@
         "map": "norn-room-sw-01-guest-b",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 4,
           "dir": "up"
         }

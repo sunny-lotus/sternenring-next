@@ -22,7 +22,7 @@
     "##....###",
     "#.......#",
     "#.......#",
-    "####D####"
+    "######D##"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -33,7 +33,7 @@
   "exits": [
     {
       "id": "door",
-      "x": 4,
+      "x": 6,
       "y": 6,
       "dir": "down",
       "effect": "nook-out",
@@ -221,7 +221,7 @@
           },
           {
             "asset": "placeholder:furn-shared_herbs",
-            "x": 5,
+            "x": 2,
             "y": 1,
             "w": 2,
             "h": 1,

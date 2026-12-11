@@ -281,6 +281,14 @@
         "band": "front",
         "items": []
       }
+    ],
+    "wallArt": [
+      {
+        "kind": "cloth",
+        "x": 3.0,
+        "y": 3.1,
+        "n": 1
+      }
     ]
   }
 }
