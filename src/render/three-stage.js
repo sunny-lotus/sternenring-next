@@ -2337,6 +2337,15 @@ export function createThreeStage(canvasEl, assets) {
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
       }
     }
+    if (map.stage.ladder) { // [x, z]：塔の部屋の、上の見張り台へ上がるはしごと、天井のあげぶた（2026-12-11 自動改善）。左の壁に立てかける。かざりで、まだ登れない
+      const [lx, lz] = map.stage.ladder, rise = HT + 0.1, lean = 0.42, len = Math.hypot(rise, lean), ang = Math.atan2(lean, rise), wood = new THREE.MeshStandardMaterial({ color: 0x86766a, roughness: WOOD_ROUGH }) /* 木の絵（wood）を張ると赤くなりすぎた。家具に近い灰色がかった茶 */, geos = /** @type {any[]} */ ([]);
+      const part = (/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ d, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
+      for (const sz of [-0.36, 0.36]) geos.push(part(0.09, len, 0.1, 0, len / 2, sz)); for (let y = 0.4; y < len - 0.2; y += 0.42) geos.push(part(0.06, 0.06, 0.74, 0, y, 0));
+      const lad = new THREE.Mesh(mergeGeos(geos), wood); lad.position.set(lx + lean / 2, 0, lz); lad.rotation.z = ang; lad.castShadow = true; lad.receiveShadow = true; root.add(lad);
+      const hx = lx - lean / 2 + 0.28, hw = 1.15, hy = HT - 0.05, rim = mergeGeos([part(hw + 0.2, 0.12, 0.1, hx, hy, lz - hw / 2), part(hw + 0.2, 0.12, 0.1, hx, hy, lz + hw / 2), part(0.1, 0.12, hw, hx - hw / 2, hy, lz), part(0.1, 0.12, hw, hx + hw / 2, hy, lz)]);
+      const fr = new THREE.Mesh(rim, wood); root.add(fr); // あげぶたの木のわく
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(hw, hw), new THREE.MeshBasicMaterial({ color: DAY ? 0x5a4a3c : 0x141624, fog: false })); hole.rotation.x = Math.PI / 2; hole.position.set(hx, HT - 0.012, lz); root.add(hole); // 上の階のうす暗がり
+    }
     if (map.stage.pendulum) { // [x, z]：時計塔の部屋の奥に、天井から下がる振り子（2026-12-08 自動改善）。左右に、時計を動かす石のおもり2つ
       const [px, pz] = map.stage.pendulum;
       for (const [dx, len, bob] of /** @type {[number, number, boolean][]} */ ([[-0.62, 2.5, false], [0.62, 2.95, false], [0, 3.3, true]])) {
