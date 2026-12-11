@@ -29,7 +29,7 @@ import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
-import { ivyPlaces, rampartAge } from './rampart-art.js';
+import { ivyPlaces, rampartAge, towerIvyPlaces } from './rampart-art.js';
 import { ENTRY_SIZE, entryArt } from './entry-art.js';
 import { homeCatArt } from './cat-art.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
@@ -3360,14 +3360,15 @@ export function createThreeStage(canvasEl, assets) {
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
-      const ivyIm = name === 'town-wall' && townC && it.ivy?.length && TOWN_IMG?.[TOWN_CFG?.boards?.['wall-ivy']];
+      const tower = name === 'gate-tower', artH = townC?.artH ?? b.h, ivyIm = townC && !interior && (tower || (name === 'town-wall' && it.ivy?.length)) && TOWN_IMG?.[TOWN_CFG?.boards?.['wall-ivy']];
       if (ivyIm) { // 壁のつたの葉（779-596）：風のひと吹きが通ると、房がざわめく。房ごとに1枚の板で、細かい網の点を動かす。ときどき葉が1枚落ちる
         if (!ivyTex || ivyTex.image !== ivyIm) { ivyTex = new THREE.Texture(ivyIm); ivyTex.colorSpace = THREE.SRGBColorSpace; ivyTex.anisotropy = 4; ivyTex.needsUpdate = true; }
         const mat = new THREE.MeshStandardMaterial({ map: ivyTex, color: mesh.material.color, transparent: true, depthWrite: false, alphaTest: 0.04, roughness: 1, side: THREE.DoubleSide, fog: mesh.material.fog });
-        ivyPlaces(ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), b.w / b.h).forEach((p, n) => { const w = p.w * b.h, h = p.h * b.h, geo = new THREE.PlaneGeometry(w, h, Math.max(2, Math.round(w / 0.2)), Math.max(2, Math.round(h / 0.2))), uv = geo.attributes.uv;
+        /* 塔は、絵の左はしと上はしからの場所（絵は板の下にそろえてある） */ const aH = tower ? artH : b.h, left = tower ? -aH * 214 / 640 / 2 : -b.w / 2, topY = tower ? aH - b.h / 2 : b.h / 2;
+        (tower ? towerIvyPlaces() : ivyPlaces(ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), b.w / b.h)).forEach((p, n) => { const w = p.w * aH, h = p.h * aH, geo = new THREE.PlaneGeometry(w, h, Math.max(2, Math.round(w / 0.2)), Math.max(2, Math.round(h / 0.2))), uv = geo.attributes.uv;
           for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.u0 + (p.u1 - p.u0) * uv.getX(i)) / ivyIm.naturalWidth, 1 - (p.v1 + (p.v0 - p.v1) * uv.getY(i)) / ivyIm.naturalHeight);
-          const m = new THREE.Mesh(geo, mat), x = (p.x + p.w / 2) * b.h - b.w / 2, y = b.h / 2 - (p.y + p.h / 2) * b.h; m.position.set(x, y, 0.03); m.renderOrder = 1; m.receiveShadow = true; mesh.add(m); ivies.push({ m, root, wall: mesh, p0: Float32Array.from(geo.attributes.position.array), ph: n * 2.3 + b.x, still: false });
-          if (n % 2 === 0) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(n % 4 ? 'leaf_green2' : 'leaf_green1'), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.34); sp.visible = false; hinge.add(sp); rosePetals.push({ sp, root, w, h: b.h, ph: n * 5.3 + (b.x * 1.3) % 9, at: [x, y + b.h / 2] }); }
+          const m = new THREE.Mesh(geo, mat), x = (p.x + p.w / 2) * aH + left, y = topY - (p.y + p.h / 2) * aH; m.position.set(x, y, 0.03); m.renderOrder = 1; m.receiveShadow = true; mesh.add(m); ivies.push({ m, root, wall: mesh, p0: Float32Array.from(geo.attributes.position.array), ph: n * 2.3 + b.x, still: false });
+          if (n % 2 === 0 && !tower) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(n % 4 ? 'leaf_green2' : 'leaf_green1'), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.34); sp.visible = false; hinge.add(sp); rosePetals.push({ sp, root, w, h: b.h, ph: n * 5.3 + (b.x * 1.3) % 9, at: [x, y + b.h / 2] }); }
         });
       }
       if (name === 'town-wall' && townC && DAY && !interior && b.w >= 5 && !lizards.some((q) => q.root === root)) { // 壁のトカゲ（2026-12-10 779-436）：昼、町の広い石の壁に、トカゲが1匹はりついて日なたぼっこ。ときどき首をくいくい上下し、すっと走って場所を変える

@@ -18,6 +18,12 @@ export function ivyPlaces(seed, at, aspect) {
   }
   return out;
 }
+/** 塔の絵（214×640）の、描かれた細いつたの所に重ねる房 [房の番号, 左, 上, 大きさ（塔の絵のドット÷房の絵のドット）] @type {[number, number, number, number][]} */
+const TOWER_IVY = [[1, 112, 226, 0.62], [3, 20, 438, 0.6], [1, 146, 530, 0.36]];
+/** 塔のつた（779-597）。ivyPlaces と同じ形。塔の絵の高さを 1 とした座標。塔の横のふちで切れる（うしろへ回りこむように見える） @returns {ReturnType<typeof ivyPlaces>} */
+export function towerIvyPlaces() {
+  return TOWER_IVY.map(([n, x, y, k]) => { const [sx, sy, sw, sh] = IVY_RECTS[n], x0 = Math.max(27, x), x1 = Math.min(185, x + sw * k); return { x: x0 / 640, y: y / 640, w: (x1 - x0) / 640, h: sh * k / 640, u0: sx + (x0 - x) / k, v0: sy, u1: sx + (x1 - x) / k, v1: sy + sh }; });
+}
 /** 壁の絵の上に重ねる（石のむら・雨だれ・コケと、つたの影。つたの葉は、風でゆれるよう別の板にする）。石のある所だけにかかる @param {any} g @param {number} W @param {number} H @param {any} ivy つたの絵（無ければ石だけ） @param {number} seed @param {number[]} at つたのまん中の場所（0〜1。木のすき間） */
 export function rampartAge(g, W, H, ivy, seed, at) {
   const r = rnd(seed), top = H * 0.185; g.save(); g.globalCompositeOperation = 'source-atop';

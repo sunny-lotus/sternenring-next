@@ -392,7 +392,8 @@
         "third-wall": "third_wall.webp",
         "gate-tower": "gate_tower.webp",
         "kardia-gate": "kardia_gate.webp",
-        "clock-tower": "clock_tower.webp"
+        "clock-tower": "clock_tower.webp",
+        "wall-ivy": "wall_ivy_cut.webp"
       }
     },
     "paved": [

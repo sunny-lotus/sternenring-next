@@ -433,7 +433,8 @@
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
-        "lantern-iron-wall": "lantern_iron_wall.webp"
+        "lantern-iron-wall": "lantern_iron_wall.webp",
+        "wall-ivy": "wall_ivy_cut.webp"
       }
     },
     "paved": [
