@@ -1404,6 +1404,51 @@
             "standH": 0.8,
             "zOffset": 0.03,
             "note": "旅人の休み場（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 34.2,
+            "y": 4.2,
+            "w": 2,
+            "h": 1,
+            "standH": 1.48,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 28.9,
+            "y": 5.3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 15.3,
+            "y": 4.2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.49,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 15.3,
+            "y": 17.8,
+            "w": 2,
+            "h": 1,
+            "standH": 1.21,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 10.2,
+            "y": 4.2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
           }
         ]
       },
