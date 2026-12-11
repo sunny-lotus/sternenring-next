@@ -3378,6 +3378,9 @@ export function createThreeStage(canvasEl, assets) {
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0xd8dccc /* 色がこくて目立ちすぎた（2026-12-10 見回り）。少しだけ石になじませる */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
         lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
       }
+      if (!DAY && !interior && it.asset === 'placeholder:ne_covered_cart') { // 幌馬車の中の灯り（779-612）：夜、幌の中に小さなランプがともり、布ごしに火のようにゆらめく
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb060, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0.8 })); sp.scale.setScalar(b.w * 0.55); sp.position.set(b.w * 0.05, b.h * 0.6, 0.3); sp.renderOrder = 3; hinge.add(sp); cartGlows.push({ sp, root, ph: it.x * 1.3 });
+      }
       if (!DAY && !interior && /^placeholder:(bush|wildflowers|garden_wildflowers_patch)$/.test(it.asset) && !fireflies.some((q) => q.root === root && q.cell === `${Math.floor(it.x / 4)},${Math.floor(it.y / 4)}`)) { // 夜の草むらのホタル（779-606）：4マス四方のます目ごとに、いちばんはじめの草むら・野の花から2ひき（草原で 66 ひき、1こま 3.6 ミリ秒で軽い。779-607：数の上限だと、作る順で奥の列だけに使い切り、手前の草原にいなかった）。ふわふわ飛びながら、ゆっくり光ったり消えたりする
         for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.setScalar(0.3); sp.renderOrder = 3; hinge.add(sp); fireflies.push({ sp, root, cell: `${Math.floor(it.x / 4)},${Math.floor(it.y / 4)}`, ph: (it.x * 1.7 + it.y * 2.3 + i * 7.1) % 20, r: 0.5 + i * 0.35 }); }
       }
@@ -4900,6 +4903,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
+  /** @type {{sp:any, root:any, ph:number}[]} */ let cartGlows = []; // 夜の幌馬車の中の灯り（779-612）
   /** @type {{sp:any, root:any, cell:string, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
@@ -5232,6 +5236,8 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.material.opacity = quietMotion() ? 0.5 : 0.2 + 0.8 * k * k; q.sp.visible = show;
       q.sp.scale.setScalar(Math.min(0.3, q.sp.getWorldPosition(glintCam).distanceTo(camera.position) * 0.022)); /* カメラのすぐ前では、大きな光の玉に見えた（779-610）。遠くは今の大きさ */
     }
+    if (cartGlows.length && cartGlows[0].root !== root) cartGlows = cartGlows.filter((q) => q.root === root);
+    for (const q of cartGlows) { q.sp.visible = show; q.sp.material.opacity = quietMotion() ? 0.8 : 0.72 + 0.12 * Math.sin(now * 6.1 + q.ph) + 0.08 * Math.sin(now * 13.7 + q.ph * 2); }
     if (dogs.length && dogs[0].root !== root) dogs = dogs.filter((q) => q.root === root);
     for (const q of dogs) { // 20 秒ごと：0〜8 秒 眠る → 8〜14 秒 頭を上げる（9〜12 秒 しっぽをふる）→ 眠る。眠っている間は、体がゆっくりふくらむ（息）
       const t = (now + q.ph) % 20, up = t >= 8 && t < 14, tx = dogTex[up ? 1 : 0]; if (q.body.material.map !== tx) { q.body.material.map = tx; q.body.material.needsUpdate = true; }
