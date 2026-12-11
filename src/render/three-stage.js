@@ -3745,6 +3745,20 @@ export function createThreeStage(canvasEl, assets) {
     return ((now / BREATH_SEC + ph) % 1) < 0.5 ? 1 + 1 / fh : 1;
   };
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
+  const quietMotion = () => document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // 動きを減らす設定
+  const KIDS = new Set(['life-st-child', 'life-house10-resident', 'life-pl-child1', 'night-town-village-02', 'life-pl-child2']); // 子ども（data/npc-roster.json の age が「子ども」の人）
+  /** 町の人のあいさつ（2026-12-11 779-544 自動改善）：気づいてふり向いたあと、大人は紙の人形のように一度ぺこりと前へ傾き、子どもはうれしくて二度はねる。子どもは、ふだんも時々はねる。同じ人は、はなれて20秒たつまでくり返さない
+   * @param {any} am @param {any} n @param {string} dir @param {number} now @param {boolean} on */
+  const greet = (am, n, dir, now, on) => {
+    am.hinge.rotation.z = 0; if (!on || n.moving || n.glance || n.img || String(n.id).startsWith('cast:')) { am.greetT = undefined; return; }
+    const kid = KIDS.has(n.id);
+    if (am.lookAt !== undefined) { if (now >= am.lookAt + 0.25 && !am.near && now - (am.greetSeen ?? -99) > 20) am.greetT = now; if (now >= am.lookAt + 0.25) { am.near = true; am.greetSeen = now; } } else am.near = false;
+    const u = am.greetT === undefined ? 9 : now - am.greetT;
+    if (!kid) { if (u < NOD_SEC) { const k = Math.sin(Math.PI * u / NOD_SEC) ** 1.5; if (dir === 'left' || dir === 'right') am.hinge.rotation.z = (dir === 'left' ? 1 : -1) * NOD_SIDE * k; else am.hinge.rotation.x += (dir === 'up' ? -1 : 1) * NOD_FRONT * k; } return; }
+    const ph = am.breathPh ?? 0, w = u < 0.8 ? u : (now + ph * 9) % 9; // ふだんは9秒に1回、二度はねる
+    if (w < 0.8) am.hinge.position.y += HOP_H * Math.abs(Math.sin(Math.PI * w / 0.4)) * (w < 0.4 ? 1 : 0.7);
+  };
+  const NOD_SEC = 0.9, NOD_FRONT = 0.34, NOD_SIDE = 0.14, HOP_H = 0.2; // おじぎの長さ（秒）・前への傾き・横への傾き（ラジアン）・はねる高さ（マス）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
   // 夜の草原・森・王道では、ほたるも花にとまり、その間は消えずに、ゆっくり息をするように光る。
@@ -5003,7 +5017,7 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1) * airIn; /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
     if (pinwheels.length && pinwheels[0].root !== root) pinwheels = pinwheels.filter((q) => q.root === root);
-    if (pinwheels.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (pinwheels.length) { const quiet = quietMotion();
       for (const q of pinwheels) { // 回る速さ（ラジアン/秒）：風で速くなるのは早く、止まるのはゆっくり。動きを減らす設定では、ずっとゆっくり
         const dt = Math.min(0.1, Math.max(0, now - q.t)); q.t = now; q.wheel.getWorldPosition(pinV); const wx = pinV.x; root.worldToLocal(pinV);
         const near = Math.hypot(pinV.x - leadAt.x, pinV.z - leadAt.z) < 1.8, want = quiet ? 0.3 : 0.5 + 13 * gustAt(wx) + (near ? 2.5 : 0);
@@ -5991,6 +6005,7 @@ export function createThreeStage(canvasEl, assets) {
           const ld = leadP && !n.moving && !String(n.id).startsWith('cast:') ? Math.hypot(leadP.x - n.x, leadP.y - n.y) : 99;
           if (ld < NPC_LOOK) { if (am.lookAt === undefined) am.lookAt = now + NPC_LOOK_IN; am.lookEnd = now + NPC_LOOK_OUT; } else if (am.lookAt !== undefined && now > (am.lookEnd ?? 0)) am.lookAt = undefined;
           const dir = n.glance && !n.moving ? glanceDir(now) : am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
+          greet(am, n, dir, now, k >= 1 && !efk && !view.message && !view.battle && (fx.festive ?? true) && !quietMotion());
           const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
           if (am.npcDir !== dir || am.npcCol !== f.sx) { am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
