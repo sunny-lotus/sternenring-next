@@ -9,6 +9,7 @@
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
+import { flattenBoxes } from './flatten-box.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
 import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
 import * as THREE from '../vendor/three/three.module.js';
@@ -5715,7 +5716,7 @@ export function createThreeStage(canvasEl, assets) {
       await nextFrame();
       if (interior) buildInterior(); else buildExterior(); mark();
       await nextFrame();
-      buildBoards(); mark(); await nextFrame();
+      buildBoards(); flattenBoxes(root); /* 面ごとに材料を持つ箱を、1〜2回で描く形に（重さ 779-552） */ mark(); await nextFrame();
       forgetFar(); buildExitMarks();
       applyOrbs(map); mark(); await nextFrame();
       if (PF) console.info('[perf] load', map.id, ['art', 'town', 'symbols', 'ground', 'boards', 'marks'].map((k, i) => k + ' ' + Math.round(pt[i + 1] - pt[i]) + 'ms').join(' / '));
