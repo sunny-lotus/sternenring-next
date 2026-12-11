@@ -17,6 +17,7 @@ import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
 import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
+import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
 import { swingArt } from './swing-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
 import { ruinFallen, ruinPillar } from './ruin-art.js';
@@ -470,6 +471,7 @@ const ART = {
   'straw-hives': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => hiveArt(g, W, H)), // わらのみつばちの巣（2026-12-11 779-564）
   easel: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => easelArt(g, W, H, TOWN_IMG?.['../../forest/easel_view.webp'], true)), // 丘の画架（2026-12-11 779-565）。夜は布をかけた絵
   'easel-night': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => easelArt(g, W, H, null, false)),
+  'mossy-log': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => logArt(g, W, H, false)), 'mossy-stump': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => logArt(g, W, H, true)), // 森の苔むした倒木と切り株（2026-12-11 779-581）
   haystack: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => hayArt(g, W, H, w > 3)), // 干し草の山（2026-12-11 779-567）。大きい山にはフォークを立てかける
   scarecrow: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => scarecrowArt(g, W, H)), // 畑のかかし（2026-12-11 779-563）
   'ruin-pillar': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinPillar(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])), // 古い石の柱のあと（2026-12-11 779-560）
@@ -3419,9 +3421,9 @@ export function createThreeStage(canvasEl, assets) {
         const top = new THREE.Vector3(0, b.h * 0.42 + (DAY ? 0.15 : CAMP_FLAME * 0.95), 0.02).add(hinge.position);
         for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0xd8d4d0 : 0x8e94a6, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, up: hinge, p0: top.clone(), ph: i / SMOKE_N, sz: 0.45 }); }
       }
-      if (((name === 'firewood' && townC) || name === 'haystack') && !interior) { /* 干し草の山にも（779-567） */ // まきの山のねずみ（2026-12-10 自動改善）：ときどき、まきの山の右はしのすきまから、ねずみが顔を出してにおいをかぎ、また引っこむ。人が近いと出てこない
+      if (((name === 'firewood' && townC) || name === 'haystack' || name === 'mossy-log') && !interior) { /* 干し草の山にも（779-567） */ // まきの山のねずみ（2026-12-10 自動改善）：ときどき、まきの山の右はしのすきまから、ねずみが顔を出してにおいをかぎ、また引っこむ。人が近いと出てこない
         const mh = 0.42 /* 0.3 では町のカメラで灰色の点だった */, mm = new THREE.Mesh(new THREE.PlaneGeometry(mh * 64 / 36, mh), new THREE.MeshBasicMaterial({ map: mouseTexR, color: DAY ? 0xffffff : 0x8a8498, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); mm.visible = false; hinge.add(mm);
-        pileMice.push({ m: mm, root, x0: b.w * (townC ? 0.5 : 0.47) - mh * 0.3, x1: b.w * (townC ? 0.5 : 0.47) + mh * 0.25, y: (townC ? (townC.artH ?? b.h) * 0.08 : 0.04) + mh * 0.5, ph: (b.x * 2.3) % 18 }); // x0：右はしの丸太のかげ、x1：頭が出た所
+        if (name === 'mossy-log') { mm.renderOrder = 1; mm.scale.set(0.385, 0.7, 1); const uv = mm.geometry.attributes.uv; for (let i = 0; i < 4; i++) if (uv.getX(i) < 0.5) uv.setX(i, 0.45); pileMice.push({ m: mm, root, x0: b.w * 0.375, x1: b.w * 0.394, y: b.h * 0.275, ph: (b.x * 2.3) % 18 }); } /* 倒木（779-581）：穴は絵の中にあるので、絵のあとに、頭と前足だけを穴の中に描く */ else pileMice.push({ m: mm, root, x0: b.w * (townC ? 0.5 : 0.47) - mh * 0.3, x1: b.w * (townC ? 0.5 : 0.47) + mh * 0.25, y: (townC ? (townC.artH ?? b.h) * 0.08 : 0.04) + mh * 0.5, ph: (b.x * 2.3) % 18 }); // x0：右はしの丸太のかげ、x1：頭が出た所
       }
       if (name === 'signpost' && townC && DAY && !interior) { // 道しるべのかたつむり（2026-12-10 自動改善）：昼、つたのからまった柱を、かたつむりが1匹ゆっくりのぼる（50秒で下の板の下まで → 休む → 消えて、また下から）
         const sn = new THREE.Mesh(new THREE.PlaneGeometry(SNAIL_L, SNAIL_L * 0.62), new THREE.MeshBasicMaterial({ map: snailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false, opacity: 0 })); sn.rotation.z = Math.PI / 2; /* 頭を上へ */ sn.renderOrder = 1; hinge.add(sn);
@@ -5144,7 +5146,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of pileMice) { // 18 秒に1回：0.5 秒で顔を出す → 3 秒においをかぐ（鼻先が小さく上下） → 0.4 秒で引っこむ
       const t = (now + q.ph) % 18; if (t < 0.02 && root) { root.worldToLocal(q.m.getWorldPosition(mouseV)); q.near = Math.hypot(mouseV.x - leadAt.x, mouseV.z - leadAt.z) < 2.2; } // 出る前に、人が近いか見る
       const k = t < 0.5 ? t / 0.5 : t < 3.5 ? 1 : t < 3.9 ? 1 - (t - 3.5) / 0.4 : 0; q.m.visible = show && k > 0 && !q.near;
-      q.m.position.set(q.x0 + (q.x1 - q.x0) * k * k * (3 - 2 * k), q.y + (k === 1 ? 0.015 * Math.sin(now * 17) : 0), 0.02); q.m.material.opacity = Math.min(1, k * 1.6); /* まきの絵のうしろに置くと、絵の透明な所にもかくれて見えなかった。手前で、横へ出ながら現れる */
+      q.m.position.set(q.x0 + (q.x1 - q.x0) * k * k * (3 - 2 * k), q.y + (k === 1 ? 0.015 * Math.sin(now * 17) : 0), q.m.renderOrder ? 0.06 : 0.02); q.m.material.opacity = Math.min(1, k * 1.6); /* まきの絵のうしろに置くと、絵の透明な所にもかくれて見えなかった。手前で、横へ出ながら現れる */
     }
     if (snails.length && snails[0].root !== root) snails = snails.filter((q) => q.root === root);
     for (const q of snails) { // 50 秒：40 秒のぼる → 6 秒休む → 4 秒で消える（のぼり始めは1秒で出てくる）。のびちぢみしながら進む
@@ -5622,10 +5624,10 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {any} */ let ruins = null;
   function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
     if (ruins?.root !== root) {
-      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$|easel$|haystack$)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('easel'))) bs.push(...boards.filter((/** @type {any} */ b) => /^placeholder:(apple-basket|garden_lantern)$/.test(b.name) && Math.abs(b.x0 - bs[0].x0) < 9)); /* 丘の画架（779-565）：画架のてっぺんと、近くのりんごのかご・庭の灯りにとまる（ベンチには猫がいる） */ if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
+      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$|easel$|haystack$|mossy-)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('easel'))) bs.push(...boards.filter((/** @type {any} */ b) => /^placeholder:(apple-basket|garden_lantern)$/.test(b.name) && Math.abs(b.x0 - bs[0].x0) < 9)); /* 丘の画架（779-565）：画架のてっぺんと、近くのりんごのかご・庭の灯りにとまる（ベンチには猫がいる） */ if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
       const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
       if (DAY) {
-        const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.endsWith('haystack')) return HAY_TOP.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('easel')) return [{ ...p, x: b.x0 + w * EASEL_TOP[0], up: p.up - b.h * EASEL_TOP[1] }]; if (/basket|lantern/.test(b.name)) return [{ ...p, up: p.up - b.h + (b.artH ?? b.h) * (b.name.endsWith('basket') ? 0.8 : 0.97) }]; if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
+        const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.includes('mossy-')) return (b.name.endsWith('log') ? LOG_PERCH : STUMP_PERCH).map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('haystack')) return HAY_TOP.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('easel')) return [{ ...p, x: b.x0 + w * EASEL_TOP[0], up: p.up - b.h * EASEL_TOP[1] }]; if (/basket|lantern/.test(b.name)) return [{ ...p, up: p.up - b.h + (b.artH ?? b.h) * (b.name.endsWith('basket') ? 0.8 : 0.97) }]; if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
         ruins = { root, g, beds, list, sps: list.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.48), new THREE.MeshBasicMaterial({ map: pigeonTex, color: new THREE.Color(0xd8a878).multiplyScalar(1.9) /* 暗い茶色では森の背景にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 1; g.add(m); return m; }) };
       } else {
         const tall = bs.filter((/** @type {any} */ b) => b.h > 1.8 && b.name.includes('ruin-')).map(spot);
