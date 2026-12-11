@@ -3335,7 +3335,10 @@ export function createThreeStage(canvasEl, assets) {
           const ball = (/** @type {any} */ map, /** @type {number} */ color, /** @type {number} */ size) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); e.scale.setScalar(size); hinge.add(e); return e; };
           const glow = ball(glowTex, 0xffa040, 1.4); glow.position.set(0, b.h * 0.42 + fh * 0.35, 0.15);
           const embers = Array.from({ length: 8 }, (_, k) => ({ s: ball(glowTex, 0xffa040, 0.09), ph: k / 8, dx: (k % 5 - 2) * 0.1 })), pops = Array.from({ length: 8 }, () => { const e = ball(sparkTex, 0xffffff, 0.1); e.visible = false; return { s: e, vx: 0, vy: 0, vz: 0 }; });
-          fires.push({ tex: ft, frames: 8, embers, y0: b.h * 0.5, y1: fh * 1.7, w: b.w * 0.4, pops, fire: glow, cx: it.x + it.w / 2, cy: it.y + it.h, popT: -99, near: false });
+          // 火あかりと蛾（779-555）：地面の明るい輪が炎といっしょにゆれ、蛾が火のまわりを回る。火がはぜると、蛾はぱっと外へ逃げて、また寄ってくる
+          const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xff9a48, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); pool.rotation.x = -Math.PI / 2; pool.scale.set(6.4, 4.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(0, 0.025, 0.5)); parent.add(pool);
+          const moths = [0, 1, 2].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xd8c49c, depthWrite: false, transparent: true, fog: false })); sp.renderOrder = 1; hinge.add(sp); return { sp, ph: i * 2.1, r: 0.62 + i * 0.2, w: 1.5 + i * 0.45, y: b.h * 0.42 + fh * (0.75 + i * 0.22) }; });
+          fires.push({ camp: { pool, moths, hinge }, tex: ft, frames: 8, embers, y0: b.h * 0.5, y1: fh * 1.7, w: b.w * 0.4, pops, fire: glow, cx: it.x + it.w / 2, cy: it.y + it.h, popT: -99, near: false });
           Object.assign(lightAt(0xff9a4a, 16, 7, 0.9, 0.7), { fire: true, glow });
         }
         const top = new THREE.Vector3(0, b.h * 0.42 + (DAY ? 0.15 : CAMP_FLAME * 0.95), 0.02).add(hinge.position);
@@ -4882,6 +4885,10 @@ export function createThreeStage(canvasEl, assets) {
       if (near && !f.near && now - f.popT > 6) { f.popT = now; for (const e of f.pops) { e.vx = (Math.random() - 0.5) * 1.5; e.vy = 1.5 + Math.random() * 1.3; e.vz = 0.25 + Math.random() * 0.6; e.s.scale.setScalar(0.11 + Math.random() * 0.06); } }
       f.near = near;
       const t = now - f.popT, k = t < 1.5 ? Math.exp(-t * 3) : 0; f.fire.scale.set(1.4 * (1 + k * 0.35), 1.1 * (1 + k * 0.35), 1);
+      if (f.camp) { const c = f.camp, calm = quietMotion(), up = standOf(c.hinge), flee = calm || t > 4 ? 0 : t < 0.35 ? t / 0.35 : 0.5 + 0.5 * Math.cos((t - 0.35) / 3.65 * Math.PI), fl = calm ? 0 : Math.sin(now * 11.3) * Math.sin(now * 6.7) * 0.5 + Math.sin(now * 2.3) * 0.5;
+        c.pool.material.opacity = up * (0.34 + 0.05 * fl + k * 0.2);
+        for (const m of c.moths) { const q = calm ? m.ph : now * m.w + m.ph, r = m.r * (1 + flee * 1.5); m.sp.position.set(Math.cos(q) * r + Math.sin(q * 3.3) * 0.08, m.y + Math.sin(q * 1.7) * 0.16 + flee * 0.5, 0.16 + Math.sin(q) * r * 0.5); m.sp.scale.set(0.24 * (calm ? 0.8 : 0.35 + 0.65 * Math.abs(Math.sin(now * 24 + m.ph))), 0.24, 1); m.sp.material.opacity = 0.95 * up; }
+      }
       for (const e of f.pops) { e.s.visible = t < 1.4; if (e.s.visible) { e.s.position.set(e.vx * t, Math.max(0.04, 0.4 + e.vy * t - 2.6 * t * t), 0.3 + e.vz * t); e.s.material.opacity = Math.min(1, (1.4 - t) * 2.5); } }
     }
   }
