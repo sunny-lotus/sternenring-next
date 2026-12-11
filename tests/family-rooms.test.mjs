@@ -70,3 +70,15 @@ test('室内へ入ったとき：戻る扉とまっすぐ同じ列に立つ（�
   }
   assert.ok(n > 100, `室内への扉 ${n}`); assert.deepEqual(bad, []);
 });
+
+test('町の人の寝室は、奥の壁に壁かけ・絵・薬草のどれかがある', () => {
+  const bare = [];
+  for (const map of Object.values(d.maps).filter((m) => /^norn-.*fam\d$/.test(m.id))) {
+    const items = map.stage.layers.flatMap((l) => l.items.map((i) => i.asset));
+    if (!items.some((a) => /furn-(shared|child)_bed$/.test(a))) continue;
+    const art = map.stage.wallArt ?? [];
+    if (!art.length && !items.some((a) => a.endsWith('furn-shared_herbs'))) bare.push(map.id);
+    for (const q of art) assert.ok(['cloth', 'drawings'].includes(q.kind) && q.x > 1 && q.x < map.width, `${map.id} の壁かけの置き方`);
+  }
+  assert.deepEqual(bare, []);
+});

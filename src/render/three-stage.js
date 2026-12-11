@@ -687,6 +687,39 @@ const clockWeightCanvas = (bob) => canvas(128, 640, (g, W, H) => {
     g.lineWidth = 5; g.beginPath(); g.arc(cx, H - 130, 9, 0, 7); g.stroke();
   }
 });
+/** 寝室の壁かけの絵（2026-12-11 自動改善。美術室の絵が届くまでのつなぎ）。cloth＝織りの布、drawings＝子どもが描いた絵3まい @param {'cloth' | 'drawings'} kind @param {number} n 色と模様の番号 */
+const WALL_ART_SIZE = { cloth: [1.5, 1.2], drawings: [2.1, 0.95] };
+const wallArtCanvas = (kind, n) => canvas(WALL_ART_SIZE[kind][0] * 256, WALL_ART_SIZE[kind][1] * 256, (g, W, H) => {
+  g.lineJoin = g.lineCap = 'round'; const ink = '#6b5140';
+  if (kind === 'cloth') {
+    const [c1, c2, c3] = [['#7f9468', '#c08a4a', '#a8604a'], ['#6f7fa6', '#c9a35a', '#8f6f8f'], ['#a8604a', '#7f9468', '#c9a35a'], ['#8a7496', '#6f8f94', '#c08a4a']][n % 4], x0 = W * 0.1, x1 = W * 0.9, y0 = H * 0.2, y1 = H * 0.86, cw = x1 - x0, ch = y1 - y0;
+    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.14, H * 0.18); g.lineTo(W / 2, H * 0.03); g.lineTo(W * 0.86, H * 0.18); g.stroke(); // つりひも
+    g.fillStyle = '#efe2c6'; g.fillRect(x0, y0, cw, ch);
+    for (const [t, h, c] of [[0.05, 0.07, c1], [0.15, 0.03, c2], [0.82, 0.03, c2], [0.88, 0.07, c1]]) { g.fillStyle = c; g.fillRect(x0, y0 + ch * t, cw, ch * h); }
+    for (let i = 0; i < 5; i++) { // まん中の模様：ひし形・花・木
+      const cx = x0 + cw * (i + 0.5) / 5, cy = y0 + ch * 0.5, r = cw * 0.075, m = Math.floor(n / 4 + n) % 3; g.fillStyle = i % 2 ? c2 : c3;
+      if (m === 0) { for (const [k, c] of /** @type {[number, string][]} */ ([[1.5, i % 2 ? c1 : c3], [0.95, '#efe2c6'], [0.5, c2]])) { g.fillStyle = c; g.beginPath(); g.moveTo(cx, cy - r * k * 1.5); g.lineTo(cx + r * k * 0.85, cy); g.lineTo(cx, cy + r * k * 1.5); g.lineTo(cx - r * k * 0.85, cy); g.fill(); } }
+      else if (m === 1) { for (let q = 0; q < 6; q++) { g.beginPath(); g.ellipse(cx + Math.cos(q * 1.047) * r * 0.7, cy - r * 0.4 + Math.sin(q * 1.047) * r * 0.7, r * 0.42, r * 0.42, 0, 0, 7); g.fill(); } g.fillStyle = '#efe2c6'; g.beginPath(); g.arc(cx, cy - r * 0.4, r * 0.32, 0, 7); g.fill(); g.strokeStyle = c1; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy + r * 0.8); g.lineTo(cx, cy + r * 2); g.stroke(); }
+      else { g.fillStyle = i % 2 ? c1 : c3; for (const k of [0, 0.8, 1.6]) { g.beginPath(); g.moveTo(cx, cy + r * (k - 2)); g.lineTo(cx + r * (0.5 + k * 0.28), cy + r * (k - 0.7)); g.lineTo(cx - r * (0.5 + k * 0.28), cy + r * (k - 0.7)); g.fill(); } g.fillStyle = ink; g.fillRect(cx - 4, cy + r * 0.9, 8, r * 0.8); }
+    }
+    g.globalAlpha = 0.16; g.strokeStyle = '#5a4636'; g.lineWidth = 1; for (let y = y0; y < y1; y += 5) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); } for (let x = x0; x < x1; x += 7) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); } g.globalAlpha = 0.3; g.fillStyle = '#b9ab98'; g.fillRect(x0, y0, cw, ch); g.globalAlpha = 1; // 織り目と、家具の水彩になじむ色あせ
+    g.strokeStyle = '#d8c6a2'; g.lineWidth = 3; for (let x = x0 + 4; x < x1; x += 11) { g.beginPath(); g.moveTo(x, y1); g.lineTo(x + ((x * 7) % 5) - 2, y1 + H * 0.085); g.stroke(); } // ふさ
+    g.strokeStyle = ink; g.lineWidth = 2.5; g.strokeRect(x0, y0, cw, ch); g.fillStyle = '#8a6a4e'; g.beginPath(); g.roundRect(W * 0.04, H * 0.165, W * 0.92, H * 0.05, 6); g.fill(); g.stroke();
+    return;
+  }
+  const line = (/** @type {string} */ c, /** @type {number[]} */ pts, w = 5) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
+  const ring = (/** @type {string} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, w = 5) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0.3, 6.7); g.stroke(); };
+  for (let i = 0; i < 3; i++) {
+    g.save(); g.translate(W * (0.18 + i * 0.32), H * [0.5, 0.56, 0.48][i]); g.rotate([-0.07, 0.04, 0.08][(i + n) % 3]);
+    const w = W * 0.135, h = H * 0.4; g.fillStyle = ['#f8eed8', '#f4ead2', '#faf2e0'][i]; g.fillRect(-w, -h, w * 2, h * 2); g.strokeStyle = '#a58c70'; g.lineWidth = 2.5; g.strokeRect(-w, -h, w * 2, h * 2);
+    const k = (i + n) % 4;
+    if (k === 0) { line('#b0583e', [-36, 44, -36, 4, 0, -30, 36, 4, 36, 44, -36, 44]); line('#6f7fa6', [-8, 44, -8, 18, 10, 18, 10, 44]); ring('#d8982e', 38, -54, 12); for (let q = 0; q < 6; q++) line('#d8982e', [38 + Math.cos(q) * 18, -54 + Math.sin(q) * 18, 38 + Math.cos(q) * 26, -54 + Math.sin(q) * 26], 4); } // 家とおひさま
+    else if (k === 1) { ring('#5c4a3c', 0, -18, 26); line('#5c4a3c', [-22, -32, -24, -56, -6, -43]); line('#5c4a3c', [22, -32, 24, -56, 6, -43]); ring('#5c4a3c', 0, 36, 30); line('#5c4a3c', [28, 48, 48, 34, 46, 12]); for (const d of [-9, 9]) ring('#5c4a3c', d, -22, 2, 4); line('#b0583e', [-7, -8, 0, -4, 7, -8], 4); } // ねこ
+    else if (k === 2) { line('#6f8f5a', [0, 72, 2, 10]); line('#6f8f5a', [2, 46, 24, 32]); line('#6f8f5a', [2, 54, -22, 42]); for (let q = 0; q < 6; q++) ring('#c0607a', Math.cos(q * 1.047) * 22, -18 + Math.sin(q * 1.047) * 22, 11); ring('#d8982e', 0, -18, 8, 7); } // 花
+    else { for (const [x, y, r] of [[-20, -38, 20], [26, -8, 14], [-12, 34, 16]]) line('#d8982e', Array.from({ length: 11 }, (_, q) => [x + Math.cos(q * 2.513 - 1.57) * r, y + Math.sin(q * 2.513 - 1.57) * r]).flat(), 4); line('#6f7fa6', [-48, 72, -20, 64, 8, 72, 44, 62]); } // 星
+    g.fillStyle = '#8a5a48'; g.beginPath(); g.arc(0, -h + 10, 6, 0, 7); g.fill(); g.restore(); // 木のびょう
+  }
+});
 /** 時計塔の歯車。歯の大きさ（GEAR_M）がそろっているので、大きさのちがう歯車どうしがかみ合う @param {number} n 歯の数 */
 const GEAR_M = 0.06, gearSize = (/** @type {number} */ n) => (n / 2 + 1) * GEAR_M * 2 * 1.04; // 絵の一辺（歯の先まで＋少しのふち）
 const clockGearCanvas = (/** @type {number} */ n) => canvas(384, 384, (g, W) => {
@@ -1295,7 +1328,7 @@ function hangSwayMaterial(m, amp, ph, w, h, dep = 0.6, pin = 1) { // pin：1＝�
     sh.vertexShader = 'uniform float uSwayT;\nuniform float uHangA;\nuniform float uHangP;\nuniform float uHangW;\nuniform float uHangH;\nuniform float uHangD;\nuniform float uHangE;\nuniform vec2 uGust;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n  { float xn = position.x / (uHangW * 0.5); float ex = mix(1.0, clamp(1.0 - xn * xn, 0.0, 1.0), uHangE); float dy = clamp((uHangH * 0.5 - position.y) / (uHangH * uHangD), 0.0, 1.0); float k = ex * dy;\n    transformed.x += uHangA * k * (sin(uSwayT * 1.3 + uHangP + position.x * 0.7) + 0.3 * sin(uSwayT * 3.1 + uHangP * 1.3));\n    transformed.z += uHangA * 0.8 * k * sin(uSwayT * 2.0 + uHangP + position.x * 1.4);\n    vec4 gw = modelMatrix * vec4(position, 1.0); float gq = (gw.x - uGust.x) / 3.5; float gg = uHangA * k * uGust.y * exp(-gq * gq) * ' + HANG_GUST.toFixed(1) + ';\n    transformed.x += gg * (1.0 + sin(uSwayT * 7.0 + uHangP + position.x * 2.0)); transformed.z += gg * 0.8 * sin(uSwayT * 9.0 + uHangP + position.x * 3.0); }');
   };
-  m.customProgramCacheKey = () => (key ? key() : '') + '-hang';
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-hang';
   return m;
 }
 // 吊り看板のゆれ（2026-12-06 自動改善）：壁の金具と柱は動かさず、鎖から下の看板だけが、鎖の付け根を支点に小さく左右へふれる（ひとかたまりで、曲がらない）
@@ -2336,6 +2369,10 @@ export function createThreeStage(canvasEl, assets) {
         if (L) { L.position.set(x, y - 0.1, z); root.add(L); lights.push({ L, base: L.intensity, ph: x * 1.3 + z, z, glow: gl, hang: true }); }
         else lights.push({ L: { intensity: 0 }, base: 0, ph: x * 1.3 + z, z, glow: gl });
       }
+    }
+    for (const q of map.stage.wallArt || []) { // 寝室の奥の壁（2026-12-11 自動改善）：大人の部屋は織りの壁かけ（すそが小さくゆれる）、子どもの部屋は子どもが描いた絵
+      const [w, h] = WALL_ART_SIZE[q.kind], m = new THREE.MeshStandardMaterial({ map: texOf(wallArtCanvas(q.kind, q.n)), transparent: true, alphaTest: 0.2, roughness: 1 });
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), q.kind === 'cloth' ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
     }
     if (map.stage.ladder) { // [x, z]：塔の部屋の、上の見張り台へ上がるはしごと、天井のあげぶた（2026-12-11 自動改善）。左の壁に立てかける。かざりで、まだ登れない
       const [lx, lz] = map.stage.ladder, rise = HT + 0.1, lean = 0.42, len = Math.hypot(rise, lean), ang = Math.atan2(lean, rise), wood = new THREE.MeshStandardMaterial({ color: 0x86766a, roughness: WOOD_ROUGH }) /* 木の絵（wood）を張ると赤くなりすぎた。家具に近い灰色がかった茶 */, geos = /** @type {any[]} */ ([]);
