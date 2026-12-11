@@ -3411,9 +3411,9 @@ export function createThreeStage(canvasEl, assets) {
         const pole = new THREE.Mesh(new THREE.PlaneGeometry(0.05, up + 0.1), mat(poleTex)), wheel = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), mat(pinwheelTex[art])); pole.position.y = (up - 0.1) / 2; wheel.position.set(0, up, 0.01); pole.renderOrder = wheel.renderOrder = 1;
         g.add(pole, wheel); g.position.set(px * b.w, h * 0.62, 0.04); g.rotation.z = k ? -0.1 : 0.08; hinge.add(g); pinwheels.push({ wheel, pole, root, fadeM: mesh.material, v: 0.5, t: 0, dir: k ? -1 : 1 });
       });
-      if (name === 'planter' && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
+      if ((name === 'planter' || name === 'garden_flower_tall' || name === 'garden_flower_bush_rose' /* 庭の高い花・バラにも（779-614：森の奥の魔女の庭は、昼の花だんにちょうがいなかった） */) && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf6d860, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
-        cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12 });
+        cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12, s: name === 'planter' ? 0.42 : 0.66 /* 庭の花は町よりカメラが遠く、0.42 では見えなかった */ });
       }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfffaf0, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
@@ -4816,7 +4816,7 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#d43a2a'; g.beginPath(); g.arc(hx - 2, hy - 6, 2.6, 0, Math.PI * 2); g.arc(hx + 1.5, hy - 6.5, 2.6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(hx + 3, hy + 6, 1.8, 2.6, 0, 0, Math.PI * 2); g.fill(); // とさか・肉ぜん
     g.fillStyle = '#e8a428'; g.beginPath(); g.moveTo(hx + 5, hy - 1.5); g.lineTo(hx + 11, hy + 1); g.lineTo(hx + 5, hy + 2.5); g.closePath(); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.arc(hx + 1.5, hy - 1, 1.3, 0, Math.PI * 2); g.fill(); }))));
   /** @type {{g:any, root:any, ph:number, near?:boolean}[]} */ let catEyes = []; const eyeV = new THREE.Vector3();
-  /** @type {{sp:any, root:any, h:number, ph:number}[]} */ let cabbageWhites = [];
+  /** @type {{sp:any, root:any, h:number, ph:number, s?:number}[]} */ let cabbageWhites = [];
   const treeLeafTex = texOf(canvas(32, 32, (g) => { g.translate(16, 16); g.rotate(-0.5); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -9, 12, 0); g.quadraticCurveTo(0, 9, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-11, 0); g.lineTo(11, 0); g.stroke(); })); // 木の葉（白で描いて色をかける）
   /** @type {{pv:any, pm:any, root:any, ph:number, c:number}[]} */ let papers = [];
   const paperTex = texOf(canvas(68, 84, (g, w, h) => { g.fillStyle = '#efe4c8'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = 'rgba(120,90,50,.5)'; g.lineWidth = 1.5; g.strokeRect(2, 2, w - 4, h - 4); // はり紙（字の線と、上の赤いピン）
@@ -5121,7 +5121,7 @@ export function createThreeStage(canvasEl, assets) {
       const u = (now + q.ph) % 12, a = (now + q.ph) * 0.9, fx = 0.55 * Math.sin(a), fy = q.h + 0.45 + 0.25 * Math.sin(a * 2) + 0.06 * Math.sin(now * 7), lx = 0.08, ly = q.h * 0.85;
       const k = u < 8 ? 0 : u < 8.6 ? (u - 8) / 0.6 : u < 11.6 ? 1 : 1 - (u - 11.6) / 0.4, e = k * k * (3 - 2 * k);
       q.sp.position.set(fx + (lx - fx) * e, fy + (ly - fy) * e, 0.25); const flap = e >= 1 ? 0.25 + 0.75 * Math.abs(Math.sin(now * 1.6 + q.ph)) : Math.abs(Math.sin(now * 13 + q.ph)) * 0.8 + 0.2;
-      { const nk = Math.min(1, q.sp.getWorldPosition(BFLY_W).distanceTo(camera.position) * BFLY_NEAR_K); q.sp.scale.set(0.42 * flap * nk, 0.42 * nk, 1); } q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め。カメラに近いときは小さく
+      { const nk = Math.min(1, q.sp.getWorldPosition(BFLY_W).distanceTo(camera.position) * BFLY_NEAR_K); q.sp.scale.set((q.s ?? 0.42) * flap * nk, (q.s ?? 0.42) * nk, 1); } q.sp.visible = show; // 羽ばたき：横はばを縮めて開け閉め。カメラに近いときは小さく
     }
     if (papers.length && papers[0].root !== root) papers = papers.filter((q) => q.root === root);
     for (const q of papers) { // 7 秒に1回、2 秒の風：下のはしが前へめくれ上がり（上のピンを軸に）、ぱたぱたしてもどる。めくれると、紙のうらの影で少し暗くなる
