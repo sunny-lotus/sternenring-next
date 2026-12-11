@@ -399,7 +399,18 @@
         "items": []
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "entry": {
+      "x": 3,
+      "n": 2,
+      "things": [
+        [
+          "jar",
+          1.9,
+          -0.55
+        ]
+      ]
+    }
   },
   "npcs": [
     {

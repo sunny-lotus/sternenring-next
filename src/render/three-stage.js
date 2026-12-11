@@ -25,6 +25,7 @@ import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
+import { ENTRY_SIZE, entryArt } from './entry-art.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
 import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
 import * as THREE from '../vendor/three/three.module.js';
@@ -2411,6 +2412,11 @@ export function createThreeStage(canvasEl, assets) {
       const own = HOME_ART_SIZE[q.kind], [w, h] = own ?? WALL_ART_SIZE[q.kind]; /* own：広場の家の壁の飾り（2026-12-11 779-573）。額の絵は textures の wallView */
       const m = new THREE.MeshStandardMaterial({ map: texOf(own ? canvas(w * 256, h * 256, (g, W, H) => homeWallArt(g, W, H, q.kind, q.n, ART2?.wallView?.image)) : wallArtCanvas(q.kind, q.n)), transparent: true, alphaTest: own ? 0.02 : 0.2, roughness: 1 });
       const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), q.kind === 'cloth' ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
+    }
+    if (map.stage.entry) { // 扉の内がわ（2026-12-11 779-574）：靴ふきマットと、そばの長靴・つぼ。歩くマスより手前（扉の列）に置くので、通り道はふさがない
+      const q = map.stage.entry, tex = (/** @type {string} */ k) => texOf(canvas(ENTRY_SIZE[k][0] * 256, ENTRY_SIZE[k][1] * 256, (g, W, H) => entryArt(g, W, H, k, q.n)));
+      const mat = new THREE.Mesh(new THREE.PlaneGeometry(...ENTRY_SIZE.mat), new THREE.MeshStandardMaterial({ map: tex('mat'), transparent: true, depthWrite: false, roughness: 1 })); mat.rotation.x = -Math.PI / 2; mat.position.set(q.x + 0.5, 0.02, map.height - 0.45); mat.receiveShadow = true; root.add(mat);
+      for (const [k, dx, dz] of q.things) { const b = boardMesh(tex(k), ...ENTRY_SIZE[k]); b.position.set(q.x + 0.5 + dx, ENTRY_SIZE[k][1] / 2, map.height + dz); root.add(b); }
     }
     if (map.stage.ladder) { // [x, z]：塔の部屋の、上の見張り台へ上がるはしごと、天井のあげぶた（2026-12-11 自動改善）。左の壁に立てかける。かざりで、まだ登れない
       const [lx, lz] = map.stage.ladder, rise = HT + 0.1, lean = 0.42, len = Math.hypot(rise, lean), ang = Math.atan2(lean, rise), wood = new THREE.MeshStandardMaterial({ color: 0x86766a, roughness: WOOD_ROUGH }) /* 木の絵（wood）を張ると赤くなりすぎた。家具に近い灰色がかった茶 */, geos = /** @type {any[]} */ ([]);
