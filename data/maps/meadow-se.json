@@ -131,9 +131,9 @@
     "#......................................#",
     "#...................................#.##",
     "##......................#..............#",
-    "#......#...#............#...#.........##",
-    "#..................................#...#",
-    "#..............####.#..................#",
+    "#......#...#............#######.......##",
+    "#........................#####.....#...#",
+    "#..............####.#....######........#",
     "#......................................#",
     "D......................................D",
     "D......................................D",
@@ -872,7 +872,7 @@
           },
           {
             "asset": "placeholder:rock",
-            "x": 28,
+            "x": 30,
             "y": 6,
             "w": 1,
             "h": 1,
@@ -1479,6 +1479,138 @@
             "showH": 0.5,
             "solid": false,
             "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 23,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.95,
+            "zOffset": 0.02,
+            "showH": 0.95,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 25,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.55,
+            "zOffset": 0.02,
+            "showH": 0.55,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 27,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.02,
+            "showH": 0.6,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 30,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "zOffset": 0.02,
+            "showH": 0.9,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 31,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02,
+            "showH": 0.5,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 31,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.0,
+            "zOffset": 0.02,
+            "showH": 1.0,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 23,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02,
+            "showH": 0.5,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 30,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02,
+            "showH": 0.45,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 24,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.32,
+            "zOffset": 0.3,
+            "showH": 0.32,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 28,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.4,
+            "zOffset": 0.3,
+            "showH": 0.4,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 29,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.28,
+            "zOffset": 0.3,
+            "showH": 0.28,
+            "solid": false,
+            "note": "草原の池（2026-12-11 自動改善）"
           }
         ]
       },
@@ -1489,6 +1621,15 @@
       {
         "band": "front",
         "items": []
+      }
+    ],
+    "ponds": [
+      {
+        "x": 27.3,
+        "z": 7.0,
+        "w": 6.6,
+        "d": 4.4,
+        "note": "草原の池（2026-12-11 自動改善）"
       }
     ]
   },

@@ -10,6 +10,7 @@
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
+import { pondArt } from './pond-art.js';
 import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
@@ -3504,6 +3505,7 @@ export function createThreeStage(canvasEl, assets) {
       const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
       const st = decal(t, g.w, g.d, g.x, g.z, g.rot || 0); st.material.color.set(DAY ? 0xd8d0c4 : 0x7c726a); // 光を受けない板なので、地面の明るさに合わせる（2026-12-08：夜の飛び石が真っ白だった）
     }
+    for (const g of map.stage?.ponds || []) ponds.push(makePond(g)); // 小さな池（779-559）：{x, z（まん中）, w, d}
     exitLit = []; const exitGlow = (/** @type {[any, number, number, number, number, number, boolean, number, number]} */ ...a) => { exitLit.push({ m: decal(...a), op: a[8], z: a[4] }); };
     for (const e of map.exits || []) {
       const v = V[e.dir]; if (!v) continue;
@@ -5444,6 +5446,32 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#e8dcc0'; g.beginPath(); g.moveTo(24, 24); g.lineTo(24, 40); g.stroke(); g.fillStyle = '#a08a5c'; g.beginPath(); g.ellipse(24, 42, 2.2, 4, 0, 0, 6.3); g.fill();
   }));
   /** @type {{root:any, g:any, beds:{x:number,y:number,up:number}[], list:any[], sps:any[]}|null} */ let flock = null;
+  /** @type {any[]} */ let ponds = [];
+  function makePond(/** @type {{x:number,z:number,w:number,d:number}} */ g) { // 水面・波の輪・きらめき・岸のかえる。夜は月がうつる
+    const flat = (/** @type {any} */ map, /** @type {number} */ w, /** @type {number} */ d, /** @type {any} */ o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...o })); m.rotation.x = -Math.PI / 2; root.add(m); return m; };
+    const water = flat(texOf(canvas(1024, 512, (c, W, H) => pondArt(c, W, H, DAY))), g.w, g.d, { color: DAY ? 0xf2f2ee : 0xd8dcf0 }); water.position.set(g.x, 0.022, g.z); water.renderOrder = -2;
+    const rings = [0, 1, 2].map(() => { const m = flat(rippleTex, 1, 0.5, { opacity: 0, color: DAY ? 0xffffff : 0xa8bce8 }); m.renderOrder = -1; return { m, t0: -99, x: 0, z: 0, s: 1 }; });
+    const moon = DAY ? null : flat(moteTex, 0.9, 1.5, { color: 0xdfe8ff, blending: THREE.AdditiveBlending, opacity: 0.7 }); if (moon) { moon.position.set(g.x + g.w * 0.08, 0.03, g.z + g.d * 0.12); moon.renderOrder = -1; }
+    const glints = Array.from({ length: 5 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.position.set(g.x + g.w * (-0.32 + i * 0.16), 0.08, g.z + g.d * 0.28 * Math.sin(i * 2.3)); root.add(sp); return sp; });
+    const frog = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61), new THREE.MeshBasicMaterial({ map: frogTex[0], color: DAY ? 0xd2b4b0 : 0x86706c, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); root.add(frog);
+    return { root, g, water, rings, moon, glints, frog, fx: g.x - g.w * 0.3, fz: g.z + g.d * 0.5, jump: -99, next: 2 };
+  }
+  function updatePonds(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // ときどき波の輪が広がる。人がそばを歩くと、岸のかえるが水へ飛びこみ、人がいなくなると岸へもどる
+    if (ponds.length && ponds[0].root !== root) ponds = ponds.filter((q) => q.root === root);
+    const calm = quietMotion();
+    for (const q of ponds) { const g = q.g, ring = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ s) => { const r = q.rings.reduce((/** @type {any} */ a, /** @type {any} */ b) => b.t0 < a.t0 ? b : a); r.t0 = now; r.x = x; r.z = z; r.s = s; };
+      if (now > q.next || q.next > now + 9) { ring(g.x + (Math.random() - 0.5) * g.w * 0.55, g.z + (Math.random() - 0.5) * g.d * 0.45, 0.8 + Math.random() * 0.5); q.next = now + 2.6 + Math.random() * 3; }
+      for (const r of q.rings) { const u = (now - r.t0) / 2.2; r.m.visible = show && u >= 0 && u < 1; if (r.m.visible) { const s = r.s * (0.15 + 1.15 * Math.sqrt(u)); r.m.position.set(r.x, 0.032, r.z); r.m.scale.set(s, s, 1); r.m.material.opacity = 0.8 * (1 - u); } }
+      if (q.moon) { q.moon.visible = show; q.moon.scale.x = 1 + (calm ? 0 : 0.12 * Math.sin(now * 2.1) + 0.06 * Math.sin(now * 5.3)); }
+      q.glints.forEach((/** @type {any} */ sp, /** @type {number} */ i) => { const u = (now * 0.35 + i * 0.37) % 1, k = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) : 0; sp.visible = show && k > 0; sp.material.opacity = k * (DAY ? 0.9 : 0.6); sp.scale.setScalar(0.18 + 0.26 * k); });
+      const near = Object.values(place).some((p) => Math.hypot(p.x + 0.5 - q.fx, p.y + 0.5 - q.fz) < 2.6), t = now - q.jump;
+      if (near && t > 8 && !q.in) { q.jump = now; q.in = true; q.splash = false; } else if (!near && q.in && t > 8) { q.in = false; q.jump = now - 99; }
+      const k = Math.min(1, t / 0.55), air = q.in && k < 1, f = q.frog; f.visible = show && (!q.in || air); // 飛びこむ 0.55 秒
+      if (q.in && k >= 1 && !q.splash) { q.splash = true; ring(q.fx + 1.1, q.fz - 0.8, 1.7); q.next = now + 3; }
+      if (f.visible) { const puff = !air && now % 9 < 2.4 && (now % 0.8) < 0.45, tx = frogTex[puff ? 1 : 0]; if (f.material.map !== tx) { f.material.map = tx; f.material.needsUpdate = true; }
+        f.position.set(q.fx + (air ? 1.1 * k : 0), 0.28 + (air ? (calm ? 0.2 : 0.75) * Math.sin(Math.PI * k) - 0.2 * k : 0), q.fz - (air ? 0.8 * k : 0)); const z = Math.min(1, f.position.distanceTo(root.worldToLocal(camera.getWorldPosition(glintCam))) * FROG_NEAR_K); f.scale.set(z, z, 1); }
+    }
+  }
   function updateFlock(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 花畑の群れ（779-558）：ラベンダーの穂の蝶（夜は蛍）。動きの決まりは src/core/flock.js
     if (flock?.root !== root) {
       flock = null; const beds = root && map && !interior ? boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_flower_lavender').map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.08, up: (b.artH ?? b.h) * 0.92 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU })) : [];
@@ -6088,7 +6116,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
