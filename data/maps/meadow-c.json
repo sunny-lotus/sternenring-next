@@ -311,6 +311,7 @@
         "well": "../town/norn/well.webp",
         "tree-broad": "tree_broad.webp",
         "wildflowers": "garden_wildflowers_patch.webp",
+        "wall-ivy": "../town/norn/wall_ivy_cut.webp",
         "town-wall": "../town/norn/town_wall.webp",
         "gate-tower": "../town/norn/gate_tower.webp",
         "lantern-iron-wall": "../town/norn/lantern_iron_wall.webp"
@@ -430,7 +431,11 @@
             "w": 17.45,
             "h": 1,
             "standH": 4.2,
-            "nornWall": true
+            "nornWall": true,
+            "ivy": [
+              9.0,
+              14.5
+            ]
           },
           {
             "asset": "placeholder:town-wall",
@@ -439,7 +444,12 @@
             "w": 16.45,
             "h": 1,
             "standH": 4.2,
-            "nornWall": true
+            "nornWall": true,
+            "ivy": [
+              2.5,
+              6.9,
+              12.9
+            ]
           }
         ]
       },
