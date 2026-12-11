@@ -17,7 +17,7 @@ import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
 import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
-import { dragonArt, ladyArt, peckerArt, softCritter } from './small-life-art.js';
+import { dragonArt, ladyArt, peckerArt, softCritter, wingWash } from './small-life-art.js';
 import { pinwheelArt } from './pinwheel-art.js';
 import { BOAT_H, BOAT_LINE, BOAT_W, boatArt, glitterArt, ripplesArt } from './river-art.js';
 import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
@@ -3390,11 +3390,11 @@ export function createThreeStage(canvasEl, assets) {
         g.add(pole, wheel); g.position.set(px * b.w, h * 0.62, 0.04); g.rotation.z = k ? -0.1 : 0.08; hinge.add(g); pinwheels.push({ wheel, pole, root, fadeM: mesh.material, v: 0.5, t: 0, dir: k ? -1 : 1 });
       });
       if (name === 'planter' && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf4d850, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf6d860, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12 });
       }
       if (name === 'cabbage-basket' && townC && DAY && !interior) { // キャベツのモンシロチョウ（2026-12-10 自動改善）：昼、キャベツのかごのまわりを白いちょうが1匹ひらひら飛び、ときどきキャベツにとまって羽をとじたり開いたりする
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfaf8ee, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xfffaf0, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 2.3) % 12 });
       }
       if (name === 'apple-basket' && townC && DAY && !interior) { // りんごのてんとう虫（2026-12-10 自動改善）：昼、かごのりんごの上を、てんとう虫が1匹ゆっくり歩いて行き来し、ときどき止まる
@@ -3850,6 +3850,7 @@ export function createThreeStage(canvasEl, assets) {
   const butterflyTex = texOf(canvas(128, 128, (g) => { g.translate(64, 66); g.scale(2, 2); // 蝶：前羽の先が黒っぽく、点が1つ。しょっ角の先は丸い
     wingPair(g, [[14, 0, 24, 8, 18, 19, 13, 26, 4, 20, 1], [4, -16, 16, -27, 26, -22, 29, -10, 16, 2, -3]], ['rgba(255,255,255,.97)', 'rgba(238,234,228,.97)', 'rgba(150,130,112,.85)']);
     for (const sx of [-1, 1]) { const q = g.createRadialGradient(sx * 27, -24, 1, sx * 27, -24, 11); q.addColorStop(0, 'rgba(70,52,42,.8)'); q.addColorStop(0.55, 'rgba(70,52,42,.5)'); q.addColorStop(1, 'rgba(70,52,42,0)'); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(sx * 27 - 12, -36, 24, 24); g.restore(); g.fillStyle = 'rgba(70,52,42,.6)'; g.beginPath(); g.arc(sx * 17, -9, 1.7, 0, Math.PI * 2); g.arc(sx * 12, 12, 1.2, 0, Math.PI * 2); g.fill(); }
+    wingWash(g); // 付け根のかげ・すじ・むら（small-life-art.js。779-593）
     g.fillStyle = 'rgba(66,48,38,.95)'; g.beginPath(); g.ellipse(0, 2, 1.5, 10.5, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(0, -9, 1.8, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(66,48,38,.9)'; g.lineWidth = 0.7; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 0.6, -10); g.quadraticCurveTo(sx * 2, -16, sx * 6, -20); g.stroke(); g.beginPath(); g.arc(sx * 6, -20, 1, 0, Math.PI * 2); g.fill(); }
   }));
@@ -3922,7 +3923,7 @@ export function createThreeStage(canvasEl, assets) {
           let x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2);
           const free = beds.filter((b) => !b.taken).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0], bed = free && (!wild || Math.hypot(free.x - x, free.y - y) < PERCH_NEAR) ? free : null;
           if (bed) { bed.taken = true; if (!wild) { x = bed.x; y = bed.y; } }
-          const mat = DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfff6e0, 0xffe48a, 0xdfe8ff][i % 3], depthWrite: false, transparent: true })
+          const mat = DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfff8ea, 0xf8da6c, 0xd2dcfa][i % 3], toneMapped: false, depthWrite: false, transparent: true })
             : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
           const sp = new THREE.Sprite(mat); sp.scale.setScalar(DAY ? 0.38 : 0.32); g.add(sp);
           list.push({ sp, x, y, h: heightOf(map, Math.floor(x), Math.floor(y)) * HU, ph: rnd() * 6.28, sp2: 0.5 + rnd() * 0.5, kt: -99, k0: 0, kx: 0, ky: 0, bed, cyc: 24 + rnd() * 10 });
@@ -5541,7 +5542,7 @@ export function createThreeStage(canvasEl, assets) {
       flock = null; const beds = root && map && !interior ? boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_flower_lavender').map((/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.08, up: (b.artH ?? b.h) * 0.92 + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU })) : [];
       if (beds.length < FLOCK_MIN) { flock = { root, g: null, beds, list: [], sps: [] }; return; }
       const g = new THREE.Group(), list = flockStart(beds, DAY ? 9 : 14, Math.random);
-      const sps = list.map((_, i) => { const sp = new THREE.Sprite(DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xffffff, 0xfff0a8, 0xd9d0ff][i % 3], depthWrite: false, transparent: true, fog: false }) : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.renderOrder = 1; g.add(sp); return sp; });
+      const sps = list.map((_, i) => { const sp = new THREE.Sprite(DAY ? new THREE.SpriteMaterial({ map: butterflyTex, color: [0xfffaf0, 0xf8dc78, 0xddd2fc][i % 3], toneMapped: false, depthWrite: false, transparent: true, fog: false }) : new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.renderOrder = 1; g.add(sp); return sp; });
       root.add(g); flock = { root, g, beds, list, sps };
     }
     const F = /** @type {NonNullable<typeof flock>} */ (flock); if (!F.g) return; F.g.visible = show; if (!show) return;

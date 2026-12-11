@@ -53,3 +53,13 @@ export function softCritter(w, h, draw) {
   g.globalCompositeOperation = 'destination-over'; for (let k = 0; k < 8; k++) g.drawImage(mask, Math.cos(k * Math.PI / 4) * 2, Math.sin(k * Math.PI / 4) * 2);
   return c;
 }
+/** 蝶の羽の仕上げ（779-593。128×128 の絵の、もとの羽の上に重ねる）：付け根のかげ・羽のすじ・粉のようなむら。前は白いままで、画面では模様のない白い形に見えた。中心が原点・2倍の座標 @param {any} g */
+export function wingWash(g) {
+  const r = rnd(29); g.save(); g.globalCompositeOperation = 'source-atop'; g.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    const q = g.createRadialGradient(s * 2, -2, 1, s * 4, -3, 25); q.addColorStop(0, 'rgba(120,98,92,.36)'); q.addColorStop(0.45, 'rgba(170,150,138,.08)'); q.addColorStop(1, 'rgba(150,132,122,0)'); g.fillStyle = q; g.fillRect(s > 0 ? 0 : -32, -33, 32, 66); // 体に近いほど暗い
+    for (let i = 0; i < 40; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,252,240,.16)' : 'rgba(140,118,110,.06)'; g.beginPath(); g.ellipse(s * (3 + r() * 26), -28 + r() * 54, 1 + r() * 3, 0.7 + r() * 1.6, r() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(112,94,88,.26)'; g.lineWidth = 0.8; for (const [x, y, u, v] of [[12, -18, 21, -26], [14, -13, 28, -19], [14, -8, 28, -10], [12, 2, 23, 8], [11, 7, 19, 18], [7, 10, 11, 25]]) { g.beginPath(); g.moveTo(s * 2, y < 0 ? -5 : 2); g.quadraticCurveTo(s * x, y, s * u, v); g.stroke(); } // すじ
+  }
+  g.restore();
+}
