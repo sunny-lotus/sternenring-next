@@ -18,6 +18,7 @@ import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
 import { dragonArt, ladyArt, peckerArt, softCritter } from './small-life-art.js';
+import { pinwheelArt } from './pinwheel-art.js';
 import { BOAT_H, BOAT_LINE, BOAT_W, boatArt, glitterArt, ripplesArt } from './river-art.js';
 import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
 import { swingArt } from './swing-art.js';
@@ -3340,7 +3341,7 @@ export function createThreeStage(canvasEl, assets) {
         for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffffff, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); steams.push({ sp, root, p0, ph: i / 3 + n * 0.37, s: 0.9, op: 1.7, up: hinge, fadeM: mesh.material }); }
       });
       if (name === 'wall-roses' && townC && !interior) for (let k = 0; k < 3; k++) { // つるバラの花びら（2026-12-10 自動改善）：城壁のつるバラから、ときどき花びらが1枚ずつ、ひらひらと足もとへ落ちる
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex('petal1'), color: DAY ? 0xffffff : PETAL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex('petal1'), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY /* 補正で3色の花びらがみな白く飛んでいた（779-591） */, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.42); /* 0.24 では城壁の前で3ピクセルの点だった */ sp.visible = false; hinge.add(sp);
         rosePetals.push({ sp, root, w: b.w, h: townC.artH ?? b.h, ph: k * 3.1 + (b.x * 1.7) % 9 });
       }
       if (name === 'tree' && !interior && /^erde-village/.test(map?.id || '')) for (let k = 0; k < 2; k++) { // 村の木の葉（2026-12-10 自動改善）：木から、ときどき葉が1枚ずつ、ひらひらと足もとへ落ちる（つるバラの花びらと同じ動き）
@@ -3384,7 +3385,7 @@ export function createThreeStage(canvasEl, assets) {
         const rm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.6), new THREE.MeshBasicMaterial({ map: rabbitTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); rm.position.set(b.w * 0.5 + 0.3, 0.3, 0.4); hinge.add(rm); frogs.push({ m: rm, root, x0: rm.position.x, y0: 0.3, z: 0.4, ph: (b.x * 1.3) % 9, tex: [rabbitTex[0], rabbitTex[3]] });
       }
       if (name === 'planter' && townC && !interior) PINWHEELS.forEach(([px, up, sz, art], k) => { // 花壇のかざぐるま（2026-12-11 779-543 自動改善）：祭りの町の花壇に2本。ふだんはゆっくり、風のひと吹きが来ると勢いよく回り、過ぎるとだんだん止まる。人がそばを通っても少し回る（コードの絵のつなぎ）
-        const h = townC.artH ?? b.h, mat = (/** @type {any} */ map) => new THREE.MeshBasicMaterial({ map, color: DAY ? 0xffffff : 0xb0a8a8, transparent: true, depthWrite: false, alphaTest: 0.05, fog: false }), g = new THREE.Group();
+        const h = townC.artH ?? b.h, mat = (/** @type {any} */ map) => new THREE.MeshBasicMaterial({ map, color: DAY ? 0xffffff : 0xb0a8a8, toneMapped: !DAY, transparent: true, depthWrite: false, alphaTest: 0.05, fog: false }), g = new THREE.Group();
         const pole = new THREE.Mesh(new THREE.PlaneGeometry(0.05, up + 0.1), mat(poleTex)), wheel = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), mat(pinwheelTex[art])); pole.position.y = (up - 0.1) / 2; wheel.position.set(0, up, 0.01); pole.renderOrder = wheel.renderOrder = 1;
         g.add(pole, wheel); g.position.set(px * b.w, h * 0.62, 0.04); g.rotation.z = k ? -0.1 : 0.08; hinge.add(g); pinwheels.push({ wheel, pole, root, fadeM: mesh.material, v: 0.5, t: 0, dir: k ? -1 : 1 });
       });
@@ -4870,14 +4871,7 @@ export function createThreeStage(canvasEl, assets) {
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
   /** 花壇のかざぐるま：[横（花壇の幅の割合）, 棒の高さ（マス）, 羽根の大きさ, 絵] @type {[number, number, number, number][]} */ const PINWHEELS = [[-0.33, 0.78, 0.56, 0], [0.31, 0.62, 0.48, 1]];
-  const pinwheelTex = [['#b4766a', '#ebe2cc'], ['#7f98a4', '#dccb98']].map(([a, c]) => texOf(canvas(128, 128, (g) => { // 紙を折った羽根4枚。旗と同じ、くすんだ祭りの色
-    g.translate(64, 64); g.lineJoin = 'round'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(74,54,44,0.85)';
-    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2);
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -58); g.quadraticCurveTo(36, -52, 42, -40); g.closePath(); g.fillStyle = i % 2 ? c : a; g.fill(); g.stroke(); // 羽根のおもて
-      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(30, -14, 42, -40); g.quadraticCurveTo(16, -34, 0, 0); g.fillStyle = 'rgba(70,46,40,0.28)'; g.fill(); // 折り返しのかげ
-      g.restore(); }
-    g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fillStyle = '#d8b45c'; g.fill(); g.stroke(); // まん中のとめ玉
-  })));
+  const pinwheelTex = /** @type {[string, string][]} */ ([['#b4766a', '#ddd2bc'], ['#7f98a4', '#cfc096']]).map((c, i) => texOf(canvas(256, 256, (g) => pinwheelArt(g, c, 7 + i * 12)))); // くすんだ祭りの色。絵は pinwheel-art.js
   const poleTex = texOf(canvas(8, 64, (g) => { g.fillStyle = '#8a6a4c'; g.fillRect(1, 0, 6, 64); g.fillStyle = 'rgba(60,40,30,0.5)'; g.fillRect(5, 0, 2, 64); }));
   /** @type {{wheel:any, pole:any, root:any, fadeM:any, v:number, t:number, dir:number, wx?:number}[]} */ let pinwheels = []; const pinV = new THREE.Vector3();
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
@@ -5337,10 +5331,10 @@ export function createThreeStage(canvasEl, assets) {
   // 森の「時間が流れている」感じ（RPG の森でよくある環境演出）。夜は暗い色で少なめ。カメラの近くでは消す。
   let leaves = null, leavesRoot = null;
   /* 美術室の葉5・花びら3（2026-12-10 ART-CRITTERS。前は白い仮の絵に色をかけていた）。色は絵のまま、夜だけ暗くする */
-  /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { if (f.startsWith('leaf_')) return mutedLeaf(f); const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
+  /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { if (/^leaf_|^petal/.test(f)) return mutedLeaf(f); const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
   /** 葉の絵を、景色の水彩に合う色までくすませる（779-590：だいだいの葉が、緑の草原で花火のように目立った） @param {string} f */
   function mutedLeaf(f) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const t = new THREE.CanvasTexture(cv), im = new Image(); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true };
-    im.onload = () => { const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); g.drawImage(im, 0, 0, 64, 64); g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.45; g.fillStyle = '#808080'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.5; g.fillStyle = '#b8a890'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0, 64, 64); t.needsUpdate = true; };
+    im.onload = () => { const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); g.drawImage(im, 0, 0, 64, 64); if (f.startsWith('petal')) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.3; g.drawImage(im, 0, 0, 64, 64); g.globalAlpha = 1; t.needsUpdate = true; return; } /* 花びら：うすい色なので、同じ絵を重ねて、すじと色を少し濃く */ g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.45; g.fillStyle = '#808080'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.5; g.fillStyle = '#b8a890'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0, 64, 64); t.needsUpdate = true; };
     im.src = 'assets/critters/' + f + '.png'; return t; }
   // 昼の葉は、画面全体の色の補正（映画風）を外して、もとの絵の色のまま出す（779-584：補正で黄緑や黄色がまぶしくなっていた）
   const LEAF_NIGHT = 0x7c8290, PETAL_NIGHT = 0xa8a8b8;
@@ -5706,7 +5700,7 @@ export function createThreeStage(canvasEl, assets) {
         let sd = [...map.id].reduce((a, c) => (a * 53 + c.charCodeAt(0)) >>> 0, 5); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const n = DAY ? 18 : 8;
         for (let i = 0; i < n; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['petal1', 'petal2', 'petal3', 'petal2'][i % 4]), color: DAY ? 0xffffff : PETAL_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['petal1', 'petal2', 'petal3', 'petal2'][i % 4]), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY /* 補正で3色の花びらがみな白く飛んでいた（779-591） */, depthWrite: false, transparent: true, alphaTest: 0.1 }));
           sp.scale.setScalar(0.2 + rnd() * 0.08); g.add(sp);
           list.push({ sp, x: rnd() * PET_BX, y: rnd() * PET_BZ, ph: rnd() * 100, fall: 0.3 + rnd() * 0.2, top: 3.5 + rnd() * 2 });
         }
