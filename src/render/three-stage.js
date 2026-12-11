@@ -3486,8 +3486,8 @@ export function createThreeStage(canvasEl, assets) {
         bm.position.set(-b.w * 0.3, b.h * TROUGH_RIM + bh * 0.42, 0.12); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9) % 17, dir: 1 });
       }
       if (name === 'trough' || name === 'well' || name === 'garden_well') { // 水面のきらめき（2026-12-06 自動改善）：水おけ・井戸の水の上で、小さな光がちらちら光っては消える
-        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.52 : 0.2), gw = name === 'trough' ? b.w * 0.26 : b.w * 0.24, gh = name === 'trough' ? b.h * 0.15 : b.h * 0.085; /* 水面の見える広さに合わせた、ひらたい光（十字の星は記号のように見えた。779-589） */
-        for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rippleGlowTex[i % 2], color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, w: gw, h: gh, root, up: hinge, ph: i * 1.7 + b.x, p0: sp.position.clone(), fadeM: mesh.material }); }
+        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.52 : 0.2), gw = name === 'trough' ? b.w * 0.26 : b.w * 0.24, gh = name === 'trough' ? b.h * 0.15 : b.h * 0.06; /* 水面の見える広さに合わせた、ひらたい光（十字の星は記号のように見えた。779-589） */
+        for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rippleGlowTex[i % 2], color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, w: gw * (name === 'trough' ? 1 : 0.7 + 0.3 * i), h: gh, op: name === 'trough' ? 1 : [0.5, 0.28, 0.4][i], /* 井戸は暗い水なので、そろった強い光は白い石に見えた */ root, up: hinge, ph: i * 1.7 + b.x, p0: sp.position.clone(), fadeM: mesh.material }); }
       }
     }
     delayOf = riseDelayFn(boards.map((b) => b.z));
@@ -4730,7 +4730,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const o of markObjs.values()) dim(o.sp, low); // 羽根ペン
   }
   let critterUp = (/** @type {number} */ _z) => 1;
-  /** @type {{sp:any, w:number, h:number, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.735 /* 0.62 は手前の石のふちだった（779-589） */, GLINT_WELL = 0.3, TROUGH_RIM = 0.68; // TROUGH_RIM：水おけのふちの高さ（鳩がとまる） // 水おけ・井戸の板の高さのうち、水面の高さ
+  /** @type {{sp:any, w:number, h:number, op:number, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.735 /* 0.62 は手前の石のふちだった（779-589） */, GLINT_WELL = 0.3, TROUGH_RIM = 0.68; // TROUGH_RIM：水おけのふちの高さ（鳩がとまる） // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -5270,7 +5270,7 @@ export function createThreeStage(canvasEl, assets) {
       // カメラへ向かって少し手前に出し（見える場所は同じ。近づくぶん小さく）、板より手前・前を通る人より奥として塗らせる
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(0.7, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k);
-      q.sp.visible = show; q.sp.material.opacity = (DAY ? 1 : 0.85) * f * (f > 0 ? fadeOf(q.fadeM, q.sp) ** 2 * standOf(q.up) : 1); /* 透けた井戸の上で、きらめきだけ強く残っていた。足し算の光は目立つので、板より早く薄く（2026-12-07） */ q.sp.scale.set(q.w * (1 - k), q.h * (1 - k), 1); q.sp.center.set(0.5 + (rr - 0.5) * 0.4, 0.5);
+      q.sp.visible = show; q.sp.material.opacity = q.op * (DAY ? 1 : 0.85) * f * (f > 0 ? fadeOf(q.fadeM, q.sp) ** 2 * standOf(q.up) : 1); /* 透けた井戸の上で、きらめきだけ強く残っていた。足し算の光は目立つので、板より早く薄く（2026-12-07） */ q.sp.scale.set(q.w * (1 - k), q.h * (1 - k), 1); q.sp.center.set(0.5 + (rr - 0.5) * 0.4, 0.5);
     }
   }
   const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
