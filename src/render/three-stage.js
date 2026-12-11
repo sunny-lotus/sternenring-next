@@ -576,7 +576,7 @@ function grassFringe(g, map, T, paved) {
   }
   if (!tufts.length) return;
   g.save(); g.beginPath();
-  for (const [x, y, nx, ny] of tufts) { const d = T * (0.08 + R() * 0.22), r = T * (0.1 + R() * 0.12); g.moveTo(x + nx * d + r, y + ny * d); g.ellipse(x + nx * d, y + ny * d, r, r * (0.7 + R() * 0.3), R() * 3, 0, Math.PI * 2); }
+  for (const [x, y, nx, ny] of tufts) { const big = R() < 0.2 /* ところどころ大きなかたまりが石だたみへはみ出し、境がまっすぐな線に見えないように（779-604） */, d = T * (big ? 0.32 + R() * 0.26 : 0.08 + R() * 0.22), r = T * (big ? 0.42 + R() * 0.3 : 0.1 + R() * 0.12); g.moveTo(x + nx * d + r, y + ny * d); g.ellipse(x + nx * d, y + ny * d, r, r * (0.7 + R() * 0.3), R() * 3, 0, Math.PI * 2); }
   g.fillStyle = gp; g.fill(); g.restore();
   g.lineCap = 'round'; g.lineWidth = Math.max(1, T * 0.025);
   for (const [x, y, nx, ny] of tufts) for (let k = 0; k < 3; k++) { // 細い葉：ふさから石のほうへ、少し曲がって
