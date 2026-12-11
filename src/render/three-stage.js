@@ -29,6 +29,7 @@ import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
+import { paveAge } from './pave-art.js';
 import { ivyPlaces, rampartAge, towerIvyPlaces } from './rampart-art.js';
 import { ENTRY_SIZE, entryArt } from './entry-art.js';
 import { homeCatArt } from './cat-art.js';
@@ -530,6 +531,7 @@ function cobbleFloor(g, map, T, W, H) { // 石畳：角の丸い四角い石が�
     for (const p of paved) if (p.w <= p.h && !p.plaza) { pat.setTransform(new DOMMatrix().translate(rut(p.x, p.w), 0).scale(S, S)); g.fillStyle = pat; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); } // 縦の道を上に重ねる（交わる所は縦の向き）
     // 広場（paved の plaza: true）は、わだちの無い扇形の石畳（2026-11-26 サニー「広場とかはいらないかなこの線」）
     const sq = townPattern(g, 'square', T, 4); if (sq) for (const p of paved) if (p.plaza) { g.fillStyle = sq; g.fillRect(p.x * T, p.y * T, p.w * T, p.h * T); }
+    paveAge(g, T, paved, 17 + map.width); // 色のむら・目地の草（779-598）
     return;
   }
   g.fillStyle = '#6e665a'; g.fillRect(0, 0, W, H); // 目地
