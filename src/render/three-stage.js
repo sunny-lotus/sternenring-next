@@ -3378,6 +3378,9 @@ export function createThreeStage(canvasEl, assets) {
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0xd8dccc /* 色がこくて目立ちすぎた（2026-12-10 見回り）。少しだけ石になじませる */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
         lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
       }
+      if (!DAY && !interior && /^placeholder:(bush|wildflowers|garden_wildflowers_patch)$/.test(it.asset) && Math.abs(Math.floor(it.x * 3 + it.y * 7)) % 2 === 0 && fireflies.filter((q) => q.root === root).length < 28) { // 夜の草むらのホタル（779-606）：草むら・野の花の2つに1つから（1つの地図に 28 ひきまで）、2ひきずつ。ふわふわ飛びながら、ゆっくり光ったり消えたりする
+        for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.setScalar(0.3); sp.renderOrder = 3; hinge.add(sp); fireflies.push({ sp, root, ph: (it.x * 1.7 + it.y * 2.3 + i * 7.1) % 20, r: 0.5 + i * 0.35 }); }
+      }
       if (name === 'third-wall' && DAY && !interior) { // 城壁の上の鳩（2026-12-10 779-435）：昼、北門前の高い城壁のてっぺんを、鳩が1羽、ちょこちょこ歩いては止まってつつき、はしまで行くと折り返す
         const bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(0, b.h * 0.99 + bh * 0.28 /* 0.4 だと狭間の上で浮いて見えた */, 0.12); hinge.add(bm); wallBirds.push({ m: bm, root, x0: -b.w * 0.42, x1: -b.w * 0.08 /* 門より左の壁の上だけ（門の上は高さがちがう） */, ph: (b.x * 1.7) % 7 });
@@ -4897,6 +4900,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
+  /** @type {{sp:any, root:any, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
@@ -5221,6 +5225,11 @@ export function createThreeStage(canvasEl, assets) {
       const T = (now + q.ph) % 28, back = T >= 14, u = T % 14, step = Math.floor(u / 3.5), v = u % 3.5, walk = v < 1.5, k = (step + (walk ? v / 1.5 : 1)) / 4;
       const f = back ? 1 - k : k, t = facing(!walk && (v * 3) % 1 < 0.4 ? pigeonPeckTex : pigeonTex, back ? -1 : 1); if (q.m.material.map !== t) { q.m.material.map = t; q.m.material.needsUpdate = true; }
       q.m.position.x = q.x0 + (q.x1 - q.x0) * f; q.m.rotation.z = walk ? Math.sin(v * 25) * 0.06 : 0; q.m.visible = show;
+    }
+    if (fireflies.length && fireflies[0].root !== root) fireflies = fireflies.filter((q) => q.root === root);
+    for (const q of fireflies) { // ふわふわ飛ぶ（ゆっくりした sin の重ね）。光は 5 秒ほどでふくらんでうすれる。動きをへらす設定では、止まってうすく光るだけ
+      const t = quietMotion() ? q.ph : now + q.ph, k = Math.max(0, Math.sin(t * 1.25 + q.ph)); q.sp.position.set(Math.sin(t * 0.37) * q.r + Math.sin(t * 0.91) * 0.2, 0.5 + 0.32 * Math.sin(t * 0.53) + 0.1 * Math.sin(t * 1.7), Math.cos(t * 0.29) * 0.35 + 0.1);
+      q.sp.material.opacity = quietMotion() ? 0.5 : 0.2 + 0.8 * k * k; q.sp.visible = show;
     }
     if (dogs.length && dogs[0].root !== root) dogs = dogs.filter((q) => q.root === root);
     for (const q of dogs) { // 20 秒ごと：0〜8 秒 眠る → 8〜14 秒 頭を上げる（9〜12 秒 しっぽをふる）→ 眠る。眠っている間は、体がゆっくりふくらむ（息）
