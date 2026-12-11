@@ -17,6 +17,7 @@ import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
 import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
+import { dragonArt, ladyArt, peckerArt } from './small-life-art.js';
 import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
 import { swingArt } from './swing-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
@@ -3903,13 +3904,7 @@ export function createThreeStage(canvasEl, assets) {
   const PERCH = /^placeholder:(wildflowers|garden_flower_lavender|garden_wildflowers_patch|garden_flower_tall|garden_flower_bush_rose|flowerbed)$/, PERCH_NEAR = 5, ease = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
   // 草原のとんぼ（2026-12-11 自動改善）：昼の草原に2匹。ちょうちょの「ふわふわ」とちがい、すっと飛んで、ぴたっと止まる（とんぼらしい動き）。人が近づくと、すっと離れる。
   // 横から見た形を、右向き・左向きで別に描く（反転しない）。羽は、すき通った細長い形を上に4枚
-  const dragonTex = [1, -1].map((dir) => texOf(canvas(128, 64, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 128 - x;
-    g.fillStyle = 'rgba(228,240,248,.72)'; g.strokeStyle = 'rgba(70,96,110,.8)'; g.lineWidth = 2.4;
-    for (const [cx, cy, rx, ry, rot] of /** @type {number[][]} */ ([[70, 22, 27, 5.5, -0.22], [76, 26, 24, 5, -0.08], [62, 27, 22, 4.5, 0.05], [68, 30, 20, 4, 0.18]])) { g.beginPath(); g.ellipse(X(cx), cy, rx, ry, dir > 0 ? rot : -rot, 0, Math.PI * 2); g.fill(); g.stroke(); }
-    g.strokeStyle = '#2d5b68'; g.lineCap = 'round'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(X(18), 38); g.lineTo(X(88), 36); g.stroke(); /* 長いおなか */
-    g.fillStyle = '#35677a'; g.beginPath(); g.ellipse(X(92), 36, 11, 7, 0, 0, Math.PI * 2); g.fill(); /* むね */ g.fillStyle = '#4c8a8c'; g.beginPath(); g.arc(X(105), 35, 7, 0, Math.PI * 2); g.fill(); /* 頭と大きな目 */
-    g.strokeStyle = '#1f3c46'; g.lineWidth = 1; for (const x of [30, 44, 58, 72]) { g.beginPath(); g.moveTo(X(x), 35.5); g.lineTo(X(x), 39.5); g.stroke(); } /* おなかのふし */
-  })));
+  const dragonTex = [1, -1].map((dir) => texOf(canvas(256, 128, (g) => dragonArt(g, dir)))); // 絵は small-life-art.js
   /** @type {{g:any, list:{sp:any, hx:number, hy:number, x:number, y:number, fx:number, fy:number, tx:number, ty:number, t0:number, until:number, dir:number, h:number, ph:number, s:number}[]}|null} */ let dragons = null; const DRAGON_SIT = 12, DRAGON_GUST = 1.2; // DRAGON_GUST：風のひと吹きで流される幅（マス） // 立ち止まって、とんぼが仲間の頭にとまりに来るまで（秒）
   const HEAD_SIT = 7; // 主人公が立ち止まって、ちょうちょが頭にとまりに来るまで（秒）
   function updateCritters(/** @type {number} */ now, show = true, /** @type {Record<string,{x:number,y:number}>} */ place = {}, /** @type {string|undefined} */ leadId = undefined, /** @type {string|undefined} */ followId = undefined) {
@@ -3933,7 +3928,7 @@ export function createThreeStage(canvasEl, assets) {
         root.add(g); critters = { g, list, day: DAY };
       }
     }
-    if (dragons?.root !== root) { dragons = null; if (root && map && !interior && DAY && /^meadow-|^norn-kingsroad/.test(map.id || '') /* 王道も（川ぞいの道。2026-12-11 自動改善） */) { const g = new THREE.Group(), list = []; let s = [...map.id].reduce((q, c) => (q * 17 + c.charCodeAt(0)) >>> 0, 3); const road = /^norn-kingsroad/.test(map.id || ''), fl = boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '') && b.x0 > 2 && b.x1 < map.width - 2 && (!road || Math.abs(b.z - map.height / 2) < map.height * 0.2)) /* 王道は横に長い道。花が道から遠い（手前のカメラの近く・奥の画面の外）と見えないので、まん中の帯の花だけ */.sort((/** @type {any} */ a, /** @type {any} */ b) => a.x0 - b.x0); /* すみかは野の花のそば（でたらめな場所だと、木のうしろや地図のはしで見えなかった） */ for (let i = 0; i < 2; i++) { s = (s * 1664525 + 1013904223) >>> 0; const f = fl.length ? fl[Math.floor((i + 0.5) / 2 * fl.length)] : null, hx = f ? (f.x0 + f.x1) / 2 : 3 + (s / 4294967296) * (map.width - 6); s = (s * 1664525 + 1013904223) >>> 0; const hy = f ? f.z - 0.5 : 3 + (s / 4294967296) * (map.height - 6); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dragonTex[0], depthWrite: false, transparent: true })); sp.scale.set(1.0, 0.5, 1); /* 0.56 では細い体が1点より細くなって見えなかった */ g.add(sp); list.push({ sp, hx, hy, x: hx, y: hy, fx: hx, fy: hy, tx: hx, ty: hy, t0: -99, until: 0, dir: 1, h: heightOf(map, Math.floor(hx), Math.floor(hy)) * HU, ph: i * 2.7, s: s || 1 }); } root.add(g); dragons = { g, list, root }; } }
+    if (dragons?.root !== root) { dragons = null; if (root && map && !interior && DAY && /^meadow-|^norn-kingsroad/.test(map.id || '') /* 王道も（川ぞいの道。2026-12-11 自動改善） */) { const g = new THREE.Group(), list = []; let s = [...map.id].reduce((q, c) => (q * 17 + c.charCodeAt(0)) >>> 0, 3); const road = /^norn-kingsroad/.test(map.id || ''), fl = boards.filter((/** @type {any} */ b) => PERCH.test(b.name || '') && b.x0 > 2 && b.x1 < map.width - 2 && (!road || Math.abs(b.z - map.height / 2) < map.height * 0.2)) /* 王道は横に長い道。花が道から遠い（手前のカメラの近く・奥の画面の外）と見えないので、まん中の帯の花だけ */.sort((/** @type {any} */ a, /** @type {any} */ b) => a.x0 - b.x0); /* すみかは野の花のそば（でたらめな場所だと、木のうしろや地図のはしで見えなかった） */ for (let i = 0; i < 2; i++) { s = (s * 1664525 + 1013904223) >>> 0; const f = fl.length ? fl[Math.floor((i + 0.5) / 2 * fl.length)] : null, hx = f ? (f.x0 + f.x1) / 2 : 3 + (s / 4294967296) * (map.width - 6); s = (s * 1664525 + 1013904223) >>> 0; const hy = f ? f.z - 0.5 : 3 + (s / 4294967296) * (map.height - 6); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dragonTex[0], depthWrite: false, transparent: true })); sp.scale.set(0.8, 0.4, 1); /* 0.56 では細い体が1点より細くなって見えなかった */ g.add(sp); list.push({ sp, hx, hy, x: hx, y: hy, fx: hx, fy: hy, tx: hx, ty: hy, t0: -99, until: 0, dir: 1, h: heightOf(map, Math.floor(hx), Math.floor(hy)) * HU, ph: i * 2.7, s: s || 1 }); } root.add(g); dragons = { g, list, root }; } }
     if (dragons) { dragons.g.visible = show; const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DART = quiet ? 1.6 : 0.32, ddx = critLook.x - camera.position.x, ddz = critLook.z - camera.position.z, dl2 = Math.hypot(ddx, ddz) || 1; /* 動きを減らす設定では、すっと飛ばずにゆっくり移る */
       for (const d of dragons.list) { const rnd = () => (d.s = (d.s * 1664525 + 1013904223) >>> 0) / 4294967296; let scare = null; for (const q of Object.values(place)) if (Math.hypot(q.x + 0.5 - d.tx, q.y + 0.5 - d.ty) < 1.4) { scare = q; break; }
         if (now >= d.until || (scare && now - d.t0 > DART)) { d.fx = d.x; d.fy = d.y; let a = rnd() * 6.28, r = 0.8 + rnd() * 2; if (scare) { a = Math.atan2(d.ty - scare.y - 0.5, d.tx - scare.x - 0.5) + (rnd() - 0.5); r = 2.2; } d.tx = Math.max(1.5, Math.min(map.width - 1.5, (scare ? d.x : d.hx) + Math.cos(a) * r)); d.ty = Math.max(1.5, Math.min(map.height - 1.5, (scare ? d.y : d.hy) + Math.sin(a) * r * 0.7)); if (scare) { d.hx = d.tx; d.hy = d.ty; } d.t0 = now; d.until = now + DART + 1.2 + rnd() * 1.8; if (Math.abs(d.tx - d.fx) > 0.05) d.dir = d.tx > d.fx ? 1 : -1; }
@@ -4822,12 +4817,8 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   /** @type {{m:any, mesh:any, root:any, u:number, v:number, w:number, h:number, ph:number, k:number}[]} */ let riverGlints = []; /* k：明るさ（夜はひかえめ） */
-  /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
-  const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
-    g.fillStyle = '#1c1618'; g.beginPath(); g.arc(13, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillRect(15, -4, 2, 2); g.fillRect(15, 2, 2, 2);
-    g.fillStyle = '#d42a1e'; g.beginPath(); g.ellipse(-2, 0, 15, 13, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#1c1618'; g.lineWidth = 3; g.stroke(); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-17, 0); g.lineTo(12, 0); g.stroke();
-    g.fillStyle = '#1c1618'; for (const [x, y, r] of [[4, -6, 3.2], [4, 6, 3.2], [-6, -8, 2.6], [-6, 8, 2.6], [-11, -3, 2.4], [-11, 3, 2.4]]) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(2, -5, 4, 2, -0.4, 0, Math.PI * 2); g.fill(); }));
+  /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.21; /* 0.2 では王道のかごの上で点にもならなかった */
+  const ladyTex = texOf(canvas(96, 96, ladyArt)); // てんとう虫（上から見た形・右向き）。絵は small-life-art.js
   /** @type {{m:any, root:any, x:number, y0:number, y1:number, ph:number}[]} */ let snails = []; const SNAIL_L = 0.4; /* 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4。779-410 の書きかえで消えて、昼の道しるべのある町（ノルン広場）の組み立てがとちゅうで止まっていた（2026-12-10 779-425 で直した） */ /** @type {{m:any, root:any, x0:number, x1:number, y:number, ph:number, near?:boolean}[]} */ let pileMice = []; const mouseV = new THREE.Vector3(); // まきの山のねずみ（779-404）。絵は家のねずみの右向き const SNAIL_L = 0.4; // 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4
   const snailTex = texOf(canvas(64, 40, (g) => { // かたつむり（右が頭）：うすい灰茶の体、茶色のうずまきのから、2本の目のつの
     g.fillStyle = '#b8a890'; g.beginPath(); g.moveTo(4, 34); g.quadraticCurveTo(30, 30, 50, 30); g.quadraticCurveTo(60, 30, 60, 24); g.quadraticCurveTo(58, 34, 50, 36); g.lineTo(6, 37); g.closePath(); g.fill(); // 体
@@ -4848,15 +4839,7 @@ export function createThreeStage(canvasEl, assets) {
     g.beginPath(); g.ellipse(36, 22, 3.5, 2.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1a120c'; g.fillRect(31, 18, 2.2, 2.2); g.fillRect(38.5, 21.5, 1.6, 1.4); // 鼻先・目・鼻
     g.strokeStyle = '#7a4020'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(33, 30); g.lineTo(37, 32); g.moveTo(31, 46); g.lineTo(36, 50); g.stroke(); // 前足・うしろ足
   }));
-  const peckerTex = texOf(canvas(40, 56, (g) => { // キツツキ（779-439）：幹に縦にとまった横向き。左がくちばし（幹の側）。黒い背に白いまだら、頭に赤い帽子、かたいしっぽで体をささえる
-    g.fillStyle = '#2a2622'; g.beginPath(); g.moveTo(22, 40); g.lineTo(30, 54); g.lineTo(24, 54); g.lineTo(18, 42); g.fill(); // しっぽ
-    g.beginPath(); g.ellipse(22, 28, 8, 14, -0.12, 0, Math.PI * 2); g.fill(); // 体
-    g.fillStyle = '#f0ece2'; g.beginPath(); g.ellipse(18, 30, 4, 10, -0.12, 0, Math.PI * 2); g.fill(); for (const [x, y] of [[25, 24], [27, 30], [25, 36]]) { g.beginPath(); g.ellipse(x, y, 2, 1.4, 0, 0, Math.PI * 2); g.fill(); } // 胸とまだら
-    g.fillStyle = '#2a2622'; g.beginPath(); g.arc(19, 12, 6.5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f0ece2'; g.beginPath(); g.ellipse(18, 14, 4, 2.4, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#c8302a'; g.beginPath(); g.arc(21, 8, 4.2, Math.PI * 0.9, Math.PI * 2.1); g.fill(); // 赤い帽子
-    g.fillStyle = '#4a4036'; g.beginPath(); g.moveTo(13, 11); g.lineTo(3, 13); g.lineTo(13, 14.5); g.fill(); g.fillStyle = '#111'; g.fillRect(15, 10.5, 2, 2); // くちばしと目
-    g.strokeStyle = '#3a342c'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 40); g.lineTo(12, 42); g.moveTo(17, 36); g.lineTo(12, 37); g.stroke(); // 幹をつかむ足
-  }));
+  const peckerTex = texOf(canvas(120, 168, peckerArt)); // キツツキ（779-439）：幹に縦にとまった横向き。左がくちばし（幹の側）。絵は small-life-art.js
   const dogTex = [0, 1].map((up) => texOf(canvas(72, 44, (g) => { // 村の犬（779-441）：横向きにふせた小さな茶色い犬。up：0＝あごを前足にのせて眠る、1＝頭を上げる（しっぽは別の絵）
     g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(40, 32, 22, 9, 0, 0, Math.PI * 2); g.fill(); // 体
     g.fillStyle = '#e8d6b4'; g.beginPath(); g.ellipse(36, 38, 14, 4, 0, 0, Math.PI * 2); g.fill(); // おなかと胸の白
