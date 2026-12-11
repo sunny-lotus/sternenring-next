@@ -5492,6 +5492,28 @@ export function createThreeStage(canvasEl, assets) {
       else { sp.scale.setScalar(p.fly ? 0.36 : 0.26); sp.material.opacity = vis * (p.fly ? 0.95 : 0.4 + 0.25 * Math.sin(now * (calm ? 0 : 1.1) + l.ph)); }
     });
   }
+  /** @type {any} */ let ruins = null;
+  function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
+    if (ruins?.root !== root) {
+      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:ruin-/.test(b.name)) : []; ruins = { root, g: null }; if (!bs.length) return;
+      const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
+      if (DAY) {
+        const beds = bs.map((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
+        ruins = { root, g, beds, list, sps: list.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.48), new THREE.MeshBasicMaterial({ map: pigeonTex, color: new THREE.Color(0xd8a878).multiplyScalar(1.9) /* 暗い茶色では森の背景にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 1; g.add(m); return m; }) };
+      } else {
+        const tall = bs.filter((/** @type {any} */ b) => b.h > 1.8).map(spot);
+        ruins = { root, g, tall, sps: tall.flatMap((/** @type {any} */ t, /** @type {number} */ k) => [0, 1, 2, 3].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.renderOrder = 1; sp.userData = { t, u: (i + k * 0.4) / 4 }; g.add(sp); return sp; })) };
+      }
+    }
+    const R = ruins; if (!R.g) return; R.g.visible = show; if (!show) return; const calm = quietMotion();
+    if (R.list) {
+      flockStep(R.list, R.beds, Object.values(place).filter((p) => p.walk).map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 })), now, Math.random, 2.4);
+      R.list.forEach((/** @type {any} */ l, /** @type {number} */ i) => { const p = flockAt(l, R.beds, now, calm), m = R.sps[i], u = (now + l.ph * 3) % 11, dir = p.fly ? (R.beds[l.bed].x >= R.beds[l.from].x ? 1 : -1) : Math.floor((now + l.ph * 3) / 11) % 2 ? 1 : -1;
+        const tx = p.fly ? facing(pigeonFlyTex[calm ? 1 : [0, 1, 2, 1][Math.floor(now * 18 + l.ph * 3) & 3]], -dir) : facing(u < 1.6 && (u * 2.6) % 1 < 0.45 ? pigeonPeckTex : pigeonTex, dir); if (m.material.map !== tx) { m.material.map = tx; m.material.needsUpdate = true; }
+        m.position.set(p.x, p.h + 0.2, p.y); m.scale.y = p.fly ? 1.18 : 1; });
+    } else for (const sp of R.sps) { const t = sp.userData.t, k = calm ? sp.userData.u : (now * 0.055 + sp.userData.u) % 1, a = k * 13 + sp.userData.u * 20; // 1周のぼるのに約18秒。うしろへ回ると柱にかくれる
+      sp.position.set(t.x + Math.cos(a) * 0.72, 0.25 + k * (t.up + 0.5), t.y + Math.sin(a) * 0.5); sp.scale.setScalar(0.3 + 0.08 * Math.sin(a * 1.7)); sp.material.opacity = 0.95 * Math.min(1, k * 6, (1 - k) * 5); }
+  }
   function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (fluffRoot !== root) {
       fluffRoot = root; fluff = null;
@@ -6119,7 +6141,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;

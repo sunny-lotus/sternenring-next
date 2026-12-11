@@ -14,3 +14,8 @@ test('だれも歩いていなければ、とまったまま。飛んでいる�
   const me = beds[L[0].bed]; flockStep(L, beds, [me], 10, r); const to = L[0].bed; flockStep(L, beds, [beds[to]], 10.5, r); assert.equal(L[0].bed, to);
 });
 test('花より多くは出ない', () => { assert.equal(flockStart(beds.slice(0, 3), 8, rng()).length, 3); });
+test('飛び立つ近さを広げると、遠くの人にも気づく（石の柱の小鳥）', () => {
+  const tops = [{ x: 0, y: 0, up: 2 }, { x: 6, y: 0, up: 3 }], L = flockStart(tops, 1, () => 0), me = [{ x: 2, y: 0 }];
+  flockStep(L, tops, me, 10, () => 0); assert.equal(L[0].bed, 0);
+  flockStep(L, tops, me, 10, () => 0, 2.4); assert.equal(L[0].bed, 1);
+});

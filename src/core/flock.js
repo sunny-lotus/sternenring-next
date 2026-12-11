@@ -8,13 +8,13 @@ export function flockStart(beds, n, rnd) {
   while (out.length < n && free.length) { const bed = free.splice(Math.floor(rnd() * free.length), 1)[0]; out.push({ bed, from: bed, t0: -99, dur: 1, ph: rnd() * 6.28 }); }
   return out;
 }
-/** @param {Fly[]} list @param {Bed[]} beds @param {{x:number, y:number}[]} walkers 歩いている人の足もと（マスのまん中） @param {number} now 秒 @param {() => number} rnd */
-export function flockStep(list, beds, walkers, now, rnd) {
+/** @param {Fly[]} list @param {Bed[]} beds @param {{x:number, y:number}[]} walkers 歩いている人の足もと（マスのまん中） @param {number} now 秒 @param {() => number} rnd @param {number} [near] 飛び立つ近さ */
+export function flockStep(list, beds, walkers, now, rnd, near = FLOCK_NEAR) {
   const gap = (/** @type {Bed} */ b) => walkers.reduce((m, p) => Math.min(m, Math.hypot(p.x - b.x, p.y - b.y)), 99);
   for (const l of list) {
-    if (now < l.t0 + l.dur || gap(beds[l.bed]) > FLOCK_NEAR) continue;
+    if (now < l.t0 + l.dur || gap(beds[l.bed]) > near) continue;
     const used = new Set(list.map((q) => q.bed)), open = beds.map((b, i) => ({ i, d: gap(b) })).filter((q) => !used.has(q.i) && Math.hypot(beds[q.i].x - beds[l.bed].x, beds[q.i].y - beds[l.bed].y) < 8); if (!open.length) continue;
-    const far = open.filter((q) => q.d > 2.2), pick = far.length ? far[Math.floor(rnd() * far.length)] : open.reduce((a, b) => b.d > a.d ? b : a);
+    const far = open.filter((q) => q.d > near + 0.7), pick = far.length ? far[Math.floor(rnd() * far.length)] : open.reduce((a, b) => b.d > a.d ? b : a);
     l.from = l.bed; l.bed = pick.i; l.t0 = now + rnd() * 0.3; l.dur = 3.4 + rnd() * 1.8;
   }
 }
