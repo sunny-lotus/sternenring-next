@@ -453,7 +453,8 @@
         "garden_lantern": "../../forest/garden_lantern.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
-        "wall-roses": "wall_roses.webp"
+        "wall-roses": "wall_roses.webp",
+        "wall-ivy": "wall_ivy_cut.webp"
       }
     },
     "paved": [
@@ -534,7 +535,15 @@
             "w": 38,
             "h": 3,
             "standH": 8,
-            "zOffset": 0.02
+            "zOffset": 0.02,
+            "ivy": [
+              9.8,
+              15.8,
+              17,
+              23.6,
+              30.2,
+              36.9
+            ]
           },
           {
             "asset": "placeholder:gastel-great-gate",

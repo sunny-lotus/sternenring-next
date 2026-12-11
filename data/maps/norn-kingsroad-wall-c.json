@@ -455,7 +455,13 @@
             "w": 38,
             "h": 3,
             "standH": 8,
-            "zOffset": 0.02
+            "zOffset": 0.02,
+            "ivy": [
+              6.2,
+              18.1,
+              20.6,
+              33.7
+            ]
           },
           {
             "asset": "placeholder:kardia-great-gate",

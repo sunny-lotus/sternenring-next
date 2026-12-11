@@ -850,7 +850,8 @@ function bottomPad(im) {
 }
 /* 家の絵は、夜の窓あかりを作るときに窓のまわりを読み出す（windowGlowMake）。ふつうのキャンバスは絵がGPUにあり、読み出すたびに待たされる（ノルン広場の夜で17回・約35ms）。読み出す前提のキャンバスにしておくと、すぐ読める（2026-12-10 779-428 重さの点検16回め。扉の切り抜きは約7ms重くなるが、合わせて約30ms軽い） */
 const GLOW_READ = { willReadFrequently: true };
-const ivySeed = (/** @type {any} */ it) => 41 + Math.round(it.x * 7);
+const ivySize = (/** @type {string} */ name) => (name === 'third-wall' ? 0.55 : 1);
+const ivySeed = (/** @type {any} */ it) => 41 + Math.round(it.x * 7) + Math.round((it.standH >= 7 ? it.ivy?.[0] ?? 0 : 0) * 3); // 高い城壁は、どの地図でも同じ x に立つので、房の場所でも変える
 function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あかりのために絵を読み出すか（夜だけ。昼はGPUのふつうのキャンバスの方が、扉の切り抜きが軽い。779-438）
   const cfg = TOWN_CFG, imgs = TOWN_IMG; if (!cfg || !imgs) return null;
   let file = it.art || cfg.boards?.[name]; // it.art：地図で家の絵を決めているとき
@@ -872,7 +873,7 @@ function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あ�
   const showH = it.showH ?? SHOW_H[name];
   if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)); return { w, h, ...boardArt(im.src, () => canvas(im.naturalWidth * k, im.naturalHeight * k, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb)))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
   if (/^(town-wall|third-wall)$/.test(name)) { // 壁（2026-11-26 美術・演出室の骨格の絵）：横につながる絵を、板の高さに合わせて横にくり返して張る（引き伸ばさない）
-    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.ivy) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w)); /* 年月のあととつた（779-594） */ }) };
+    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.ivy) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), ivySize(name)); /* 年月のあととつた（779-594） */ }) };
   }
   const hang = /^(sign-|awning-|herbs$|laundry|bunting|lantern-string|flag-string|lantern-iron|festival-banner|flower-garland|nw_herbs_rack|se_laundry|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/.test(name); // laundry：路地に渡した洗濯ひも（2026-11-25）。祭りの飾り（小旗・提灯・垂れ幕・花輪）も板の上のはしから吊るす
   const artH = hang ? b.h : Math.min(b.h, b.w * ar); // 絵が見えている高さ（マス）。板が高くても、絵は下に低く描かれることがある（花壇など）
@@ -3362,12 +3363,12 @@ export function createThreeStage(canvasEl, assets) {
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
-      const tower = name === 'gate-tower', artH = townC?.artH ?? b.h, ivyIm = townC && !interior && (tower || (name === 'town-wall' && it.ivy?.length)) && TOWN_IMG?.[TOWN_CFG?.boards?.['wall-ivy']];
+      const tower = name === 'gate-tower', artH = townC?.artH ?? b.h, ivyIm = townC && !interior && (tower || (/^(town|third)-wall$/.test(name) && it.ivy?.length)) && TOWN_IMG?.[TOWN_CFG?.boards?.['wall-ivy']];
       if (ivyIm) { // 壁のつたの葉（779-596）：風のひと吹きが通ると、房がざわめく。房ごとに1枚の板で、細かい網の点を動かす。ときどき葉が1枚落ちる
         if (!ivyTex || ivyTex.image !== ivyIm) { ivyTex = new THREE.Texture(ivyIm); ivyTex.colorSpace = THREE.SRGBColorSpace; ivyTex.anisotropy = 4; ivyTex.needsUpdate = true; }
         const mat = new THREE.MeshStandardMaterial({ map: ivyTex, color: mesh.material.color, transparent: true, depthWrite: false, alphaTest: 0.04, roughness: 1, side: THREE.DoubleSide, fog: mesh.material.fog });
         /* 塔は、絵の左はしと上はしからの場所（絵は板の下にそろえてある） */ const aH = tower ? artH : b.h, left = tower ? -aH * 214 / 640 / 2 : -b.w / 2, topY = tower ? aH - b.h / 2 : b.h / 2;
-        (tower ? towerIvyPlaces() : ivyPlaces(ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), b.w / b.h)).forEach((p, n) => { const w = p.w * aH, h = p.h * aH, geo = new THREE.PlaneGeometry(w, h, Math.max(2, Math.round(w / 0.2)), Math.max(2, Math.round(h / 0.2))), uv = geo.attributes.uv;
+        (tower ? towerIvyPlaces() : ivyPlaces(ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), b.w / b.h, ivySize(name))).forEach((p, n) => { const w = p.w * aH, h = p.h * aH, geo = new THREE.PlaneGeometry(w, h, Math.max(2, Math.round(w / 0.2)), Math.max(2, Math.round(h / 0.2))), uv = geo.attributes.uv;
           for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.u0 + (p.u1 - p.u0) * uv.getX(i)) / ivyIm.naturalWidth, 1 - (p.v1 + (p.v0 - p.v1) * uv.getY(i)) / ivyIm.naturalHeight);
           const m = new THREE.Mesh(geo, mat), x = (p.x + p.w / 2) * aH + left, y = topY - (p.y + p.h / 2) * aH; m.position.set(x, y, 0.03); m.renderOrder = 1; m.receiveShadow = true; mesh.add(m); ivies.push({ m, root, wall: mesh, p0: Float32Array.from(geo.attributes.position.array), ph: n * 2.3 + b.x, still: false });
           if (n % 2 === 0 && !tower) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(n % 4 ? 'leaf_green2' : 'leaf_green1'), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.34); sp.visible = false; hinge.add(sp); rosePetals.push({ sp, root, w, h: b.h, ph: n * 5.3 + (b.x * 1.3) % 9, at: [x, y + b.h / 2] }); }
