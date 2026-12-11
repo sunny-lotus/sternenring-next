@@ -1323,6 +1323,16 @@ function mergeGeos(list) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(arr.position, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(arr.normal, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(arr.uv, 2)); out.setIndex(idx);
   out.computeBoundingSphere(); return out;
 }
+/** 夜、窓や入口の光の中に立つ人を、足もとほどあたたかい色に（2026-12-11 779-579）：地面だけ明るく、人は灰色のままで、光の上に切り絵を置いたように見えた。絵の色にかけるので、黒い髪や服は黒いまま。lo・hi：この板が体の高さのどこか（0＝足、1＝頭）。強さは m.userData.warm.value @param {any} m @param {number} lo @param {number} hi */
+function warmMaterial(m, lo = 0, hi = 1) {
+  const u = { value: 0 }; m.userData.warm = u;
+  m.onBeforeCompile = (/** @type {any} */ sh) => {
+    sh.uniforms.uWarm = u; sh.uniforms.uWarmR = { value: new THREE.Vector2(lo, hi) };
+    sh.vertexShader = 'uniform vec2 uWarmR; varying float vWarmV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWarmV = mix(uWarmR.x, uWarmR.y, uv.y);');
+    sh.fragmentShader = 'uniform float uWarm; varying float vWarmV;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.54, 0.16) * uWarm * mix(1.0, 0.16, smoothstep(0.0, 0.7, vWarmV));');
+  };
+  m.customProgramCacheKey = () => 'warm'; return m;
+}
 function fillMaterial(m, tex) { m.emissive = new THREE.Color(0xfff4e6); m.emissiveMap = tex; m.emissiveIntensity = CHAR_FILL; return m; }
 /** のぞき穴（2026-11-22 作者「スポットライトが当たるところだけすけるとかできる？」）：主人公より手前の板は、画面で主人公のまわりの丸だけを透かす。
  * uHole＝画面の位置（描画バッファのピクセル）と半径。板ごとの uHoleOn が 1 のときだけ穴をあける */
@@ -3280,12 +3290,12 @@ export function createThreeStage(canvasEl, assets) {
           if (!townC.file.startsWith('village_')) for (const q of [...lit.filter((r) => r[1] > im.naturalHeight * 0.6), ...(OPEN_FRONTS[townC.file] ?? [])]) { // 町の家も（2026-12-11 779-577）：石だたみに、桟の影のある窓の形の光が、手前へ広がってのびる。宿と食堂の、夜もあいている1階も（779-578）
             const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: winPoolTex[q[4] ? 1 : 0], color: 0xf09a48, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
             pool.rotation.x = -Math.PI / 2; pool.scale.set(qw * (q[4] === 2 ? 2 : 2.5), 3.6, 1); pool.renderOrder = 1; pool.position.copy(hinge.position).add(new THREE.Vector3(((q[0] + q[2]) / 2 / im.naturalWidth - 0.5) * b.w, 0.05, 1.85)); parent.add(pool);
-            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
+            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, win: true, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
           }
           if (townC.file.startsWith('village_')) for (const q of lit) if (q[1] > im.naturalHeight / 2) { // 村の家：1階の窓の明かりが、家の前の草にこぼれる（2026-12-08 自動改善。魔女の家と同じ）。窓が消えると、いっしょに消える
             const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
             pool.rotation.x = -Math.PI / 2; pool.scale.set(1.6 + qw * 1.6, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(((q[0] + q[2]) / 2 / im.naturalWidth - 0.5) * b.w, 0.03, 1.2)); parent.add(pool);
-            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
+            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, win: true, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
           }
         }
       }
@@ -3519,7 +3529,7 @@ export function createThreeStage(canvasEl, assets) {
       const mk = (img, smooth = false) => shareCast(holdCast(img, smooth), smooth);
       const walkT = mk(toneSheet(id, assets.images[we.id], we.frame[1], art ? we.frame[0] : 0), !!art), idleT = mk(toneSheet(id, assets.images[ie.id], (ie.frame || we.frame)[1], art ? (ie.frame || we.frame)[0] : 0), !!art);
       const [fw, fh] = we.frame, h = fh * DOT / (art || 1), w = h * fw / fh; // ドットの大きさはみんな同じ（DOT）。絵の高さで背の高さが決まる（フレアは小柄）
-      const mesh = boardMesh(walkT, w, h); fillMaterial(mesh.material, walkT); mesh.position.y = h / 2 - (fh - we.anchor[1]) / fh * h; // 足の裏（anchor）を地面に
+      const mesh = boardMesh(walkT, w, h); fillMaterial(mesh.material, walkT); if (!DAY && !interior) warmMaterial(mesh.material); mesh.position.y = h / 2 - (fh - we.anchor[1]) / fh * h; // 足の裏（anchor）を地面に
       const hinge = new THREE.Group(); hinge.add(mesh); root.add(hinge);
       // 顔の層（2026-11-22 作者の案「顔の部分だけ別のレイヤに。表情も変えられる」）：体の上に、顔のマスを重ねて描く。背中では出さない
       const fe = pe.faces && byId(pe.faces);
@@ -3527,7 +3537,7 @@ export function createThreeStage(canvasEl, assets) {
       if (fe && assets.images[fe.id] && !art) { // 元の絵には顔が描いてあるので、顔の層は重ねない
         const ft = mk(toneSheet(id, assets.images[fe.id], 1)), [cw, ch] = fe.cell; // 顔のレイヤーの前髪も髪と同じ色に（fh=1：ぜんぶ髪あつかい。肌はもともと変えない）（2026-11-23 作者「顔のレイヤーも黒にしないと」）
         const fm = new THREE.Mesh(new THREE.PlaneGeometry(w * cw / fw, h * ch / fh), fillMaterial(new THREE.MeshStandardMaterial({ map: ft, transparent: true, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide }), ft));
-        hinge.add(fm); face = { e: fe, t: ft, mesh: fm, w, h, fw, fh };
+        if (!DAY && !interior) warmMaterial(fm.material, 0.5, 0.7); hinge.add(fm); face = { e: fe, t: ft, mesh: fm, w, h, fw, fh };
       }
       // 座り姿（2026-11-24 美術・演出室の座り姿をドット絵化）：あれば sheet.sit
       const se = pe.sit && byId(pe.sit), sit = se && assets.images[se.id] ? { e: se, t: mk(toneSheet(id, assets.images[se.id], se.frame[1], se.artScale ? se.frame[0] : 0), !!se.artScale) } : null; // ?chara=art の座り姿はなめらかに
@@ -4735,8 +4745,12 @@ export function createThreeStage(canvasEl, assets) {
   const slitTex = texOf(canvas(16, 64, (g) => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#a86a30'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(1, 1, 14, 62); }));
   /** 森の奥の家の絵（witch_house_fairytale）の窓とランプ：[横, 上から, 大きさ（板の幅の割合）, ランプか] */
   const WITCH_LIGHTS = [[0.30, 0.34, 0.16, false], [0.70, 0.39, 0.14, false], [0.64, 0.23, 0.08, false], [0.26, 0.72, 0.13, false], [0.75, 0.72, 0.14, false], [0.166, 0.63, 0.09, true]];
-  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, on?:{value:number}, wx?:number}[]} */ let winGlows = [];
+  /** @type {{sp:any, root:any, p0:any|null, sz:number, lamp:boolean, ph:number, win?:boolean, at?:any, fadeM?:any, asp?:number, pull?:number, moths?:any[], up?:any, on?:{value:number}, wx?:number}[]} */ let winGlows = [];
   /** @type {{f:any, root:any, fadeM:any}[]} */ let townStars = []; const TOWN_STAR_N = 30; /** @type {{hinge:any, w:number, h:number, root:any}|null} */ let skyBoard = null; /* 町の夜空の板（コウモリをのせる） */ /** @type {{sp:any, root:any, p0:any, per:number, ph:number, fadeM:any, wx?:number}[]} */ let embers = []; const EMBER_N = 3, EMBER_PER = 4, EMBER_LIFE = 1.8, EMBER_SIZE = 0.9, EMBER_GAIN = 3; // 町の夜空のまたたく星
+  /** 足もとが、こぼれた窓の光のどれだけ中にあるか（0〜1）。窓が消えたり家が透けたりすると、光の板の濃さといっしょに下がる @param {number} x @param {number} z */
+  const winWarmAt = (x, z) => { let w = 0; for (const q of winGlows) { if (!q.win || !q.sp.visible) continue; if (!q.at) { if (standOf(q.up) < 0.999) continue; q.at = root.worldToLocal(q.sp.getWorldPosition(new THREE.Vector3())); } /* 光の板はページの板の子なので、人と同じ舞台の座標に直す（立ち上がったら1回だけ） */ const P = q.at, S = q.sp.scale, v = (z - P.z) / S.y + 0.5; if (v < -0.1 || v > 1) continue; const u = Math.abs(x - P.x) / (S.x * (0.2 + 0.24 * v)); if (u > 1.3) continue; w = Math.max(w, Math.min(1, (1.3 - u) / 0.6) * Math.min(1, (1 - v) / 0.5) * q.sp.material.opacity * 2); } return w; };
+  /** @param {any} am */ const warmActor = (am) => { const u = am.mesh.material.userData.warm; if (!u) return; const P = am.hinge.position; u.value += (WIN_WARM * winWarmAt(P.x, P.z) - u.value) * 0.2; const f = am.face?.mesh.material.userData.warm; if (f) f.value = u.value; };
+  const WIN_WARM = 1.1;
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
@@ -6292,7 +6306,7 @@ export function createThreeStage(canvasEl, assets) {
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
         // 2階の回廊では、吊りランプがすぐ前にあって人が白く飛び、ナハトの黒髪まで茶色に見えた。近いランプの光が強すぎる分だけ、人の受ける光をおさえる（2026-12-08 自動改善）
         const hot = lampHeat(a);
-        { const r = carry?.ratio, t = tintK, ck = interior ? 1 : cloudLightAt(am.hinge.position.x, am.hinge.position.z), hc = hot * ck; /* ck：雲の影の下では人も少しかげる（779-431。前のコマの足もとで見る） */ for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== hc || mt.color.g !== hc || mt.color.b !== hc) { mt.color.setRGB(hc, hc, hc); mt.emissive.setHex(0xfff4e6).multiplyScalar(ck); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
+        warmActor(am); { const r = carry?.ratio, t = tintK, ck = interior ? 1 : cloudLightAt(am.hinge.position.x, am.hinge.position.z), hc = hot * ck; /* ck：雲の影の下では人も少しかげる（779-431。前のコマの足もとで見る） */ for (const mt of [am.mesh.material, am.face?.mesh.material]) { if (!mt) continue; if (t > 0 && r) { mt.color.setRGB(1 + (r[0] - 1) * t, 1 + (r[1] - 1) * t, 1 + (r[2] - 1) * t); mt.emissive.setHex(0xfff4e6).multiply(mt.color); } else if (mt.color.r !== hc || mt.color.g !== hc || mt.color.b !== hc) { mt.color.setRGB(hc, hc, hc); mt.emissive.setHex(0xfff4e6).multiplyScalar(ck); } } } // 建物の出入りのあいだ（読みこみ中も）キャラは立ったまま（2026-11-23 作者「キャラはロード中も存在」）
         am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         // 入るとき：キャラは入口の奥へ歩いて、入口の板の向こうに消える（カメラがキャラの絵に寄りすぎない）
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
@@ -6350,7 +6364,7 @@ export function createThreeStage(canvasEl, assets) {
         const am = actors[key], k = efk.startsWith('nook') ? 1 : kOf(n.y + 0.5, true);
         am.hinge.visible = true; am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         am.hinge.position.set(snapDot(n.x + 0.5), 0.02 + heightLerp(map, n.x, n.y) * HU, snapDot(n.y + 0.62));
-        flatLay(am.hinge, k, n.y + 0.5, CHIBI_H, true, n.x);
+        flatLay(am.hinge, k, n.y + 0.5, CHIBI_H, true, n.x); warmActor(am);
         am.hinge.scale.y = breathe(am, !n.moving && !n.img, now, n.id);
         if (efk.startsWith('nook')) am.hinge.visible = false; // 建物に出入りするあいだ（ぼける・中に着く）は、町の人を消す。flatLay のあとで（前は flatLay が見えるに戻していた。2026-11-25 サニー「はいるとき町の人たちが見えちゃう」）
         if (am.sheet) {
