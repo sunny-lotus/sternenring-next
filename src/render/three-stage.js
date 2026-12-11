@@ -3282,6 +3282,11 @@ export function createThreeStage(canvasEl, assets) {
       if (name === 'carrot-basket' && DAY && !interior && /^erde-village/.test(map?.id || '')) { // にんじんのかごのうさぎ（2026-12-10 自動改善）：昼、村のにんじんのかごの右に、うさぎが1匹。ときどき耳をぴくっと動かし、たまに小さくはねる（かえると同じ動き。野原のうさぎの絵を使う）
         const rm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.6), new THREE.MeshBasicMaterial({ map: rabbitTex[0], transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); rm.position.set(b.w * 0.5 + 0.3, 0.3, 0.4); hinge.add(rm); frogs.push({ m: rm, root, x0: rm.position.x, y0: 0.3, z: 0.4, ph: (b.x * 1.3) % 9, tex: [rabbitTex[0], rabbitTex[3]] });
       }
+      if (name === 'planter' && townC && !interior) PINWHEELS.forEach(([px, up, sz, art], k) => { // 花壇のかざぐるま（2026-12-11 779-543 自動改善）：祭りの町の花壇に2本。ふだんはゆっくり、風のひと吹きが来ると勢いよく回り、過ぎるとだんだん止まる。人がそばを通っても少し回る（コードの絵のつなぎ）
+        const h = townC.artH ?? b.h, mat = (/** @type {any} */ map) => new THREE.MeshBasicMaterial({ map, color: DAY ? 0xffffff : 0xb0a8a8, transparent: true, depthWrite: false, alphaTest: 0.05, fog: false }), g = new THREE.Group();
+        const pole = new THREE.Mesh(new THREE.PlaneGeometry(0.05, up + 0.1), mat(poleTex)), wheel = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), mat(pinwheelTex[art])); pole.position.y = (up - 0.1) / 2; wheel.position.set(0, up, 0.01); pole.renderOrder = wheel.renderOrder = 1;
+        g.add(pole, wheel); g.position.set(px * b.w, h * 0.62, 0.04); g.rotation.z = k ? -0.1 : 0.08; hinge.add(g); pinwheels.push({ wheel, pole, root, fadeM: mesh.material, v: 0.5, t: 0, dir: k ? -1 : 1 });
+      });
       if (name === 'planter' && townC && DAY && !interior) { // 花壇のキチョウ（2026-12-10 自動改善）：昼、町の花壇のまわりを黄色いちょうが1匹ひらひら飛び、ときどき花にとまって羽を開け閉めする（キャベツのモンシロチョウと同じ動き）
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf4d850, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 1; hinge.add(sp);
         cabbageWhites.push({ sp, root, h: townC.artH ?? b.h, ph: (b.x * 3.1 + 5) % 12 });
@@ -4700,6 +4705,17 @@ export function createThreeStage(canvasEl, assets) {
   const webTex = texOf(canvas(96, 96, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 1.3; const cx = 60, cy = 30, sp = 8; // くもの巣：右上の点から放射状の糸8本と、たるんだ横糸の輪5つ（すみに張った形）
     const ang = Array.from({ length: sp }, (_, i) => -0.3 + i * (Math.PI * 1.25) / (sp - 1)); for (const a of ang) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a + 1.2) * 46, cy + Math.sin(a + 1.2) * 46); g.stroke(); }
     for (let r = 9; r <= 42; r += 8) { g.beginPath(); ang.forEach((a, i) => { const x = cx + Math.cos(a + 1.2) * r, y = cy + Math.sin(a + 1.2) * r; if (i) { const pa = ang[i - 1] + 1.2, mx = cx + Math.cos((a + pa) / 2 + 1.2 - 1.2) * r * 0.86, my = cy + Math.sin((a + pa) / 2) * r * 0.86; g.quadraticCurveTo(mx, my, x, y); } else g.moveTo(x, y); }); g.stroke(); } }));
+  /** 花壇のかざぐるま：[横（花壇の幅の割合）, 棒の高さ（マス）, 羽根の大きさ, 絵] @type {[number, number, number, number][]} */ const PINWHEELS = [[-0.33, 0.78, 0.56, 0], [0.31, 0.62, 0.48, 1]];
+  const pinwheelTex = [['#b4766a', '#ebe2cc'], ['#7f98a4', '#dccb98']].map(([a, c]) => texOf(canvas(128, 128, (g) => { // 紙を折った羽根4枚。旗と同じ、くすんだ祭りの色
+    g.translate(64, 64); g.lineJoin = 'round'; g.lineWidth = 2.5; g.strokeStyle = 'rgba(74,54,44,0.85)';
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -58); g.quadraticCurveTo(36, -52, 42, -40); g.closePath(); g.fillStyle = i % 2 ? c : a; g.fill(); g.stroke(); // 羽根のおもて
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(30, -14, 42, -40); g.quadraticCurveTo(16, -34, 0, 0); g.fillStyle = 'rgba(70,46,40,0.28)'; g.fill(); // 折り返しのかげ
+      g.restore(); }
+    g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fillStyle = '#d8b45c'; g.fill(); g.stroke(); // まん中のとめ玉
+  })));
+  const poleTex = texOf(canvas(8, 64, (g) => { g.fillStyle = '#8a6a4c'; g.fillRect(1, 0, 6, 64); g.fillStyle = 'rgba(60,40,30,0.5)'; g.fillRect(5, 0, 2, 64); }));
+  /** @type {{wheel:any, pole:any, root:any, fadeM:any, v:number, t:number, dir:number, wx?:number}[]} */ let pinwheels = []; const pinV = new THREE.Vector3();
   /** @type {{cock:any, root:any, ph:number, fadeM:any, wx:number|undefined}[]} */ let vanes = [];
   /** @type {{m:any, ey:any, tl?:any, root:any, ph:number, bench?:any}[]} */ let roofCats = []; const benchV = new THREE.Vector3(), BENCH_SCARE = 1.4, BENCH_BACK = 3, BENCH_WAIT = 6, BENCH_JUMP = 0.6; // ベンチのねこ（779-402）：人が近づくと飛びおりて消え、はなれて6秒たつともどる
   /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
@@ -4986,6 +5002,14 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(q.pull ?? 0.6, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k); q.sp.scale.set(q.sz * 1.6 * (1 - k) * (q.asp ?? 1), q.sz * 1.6 * (1 - k), 1); q.sp.visible = show; q.sp.material.opacity = (q.lamp ? 0.9 : 0.55) * fl * (q.fadeM ? fadeOf(q.fadeM, q.sp) : 1) * airIn; /* 壁灯：カメラに近くて透けた板の灯りは、いっしょに薄く（灯りだけ宙に浮いて見えた） */
     }
+    if (pinwheels.length && pinwheels[0].root !== root) pinwheels = pinwheels.filter((q) => q.root === root);
+    if (pinwheels.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      for (const q of pinwheels) { // 回る速さ（ラジアン/秒）：風で速くなるのは早く、止まるのはゆっくり。動きを減らす設定では、ずっとゆっくり
+        const dt = Math.min(0.1, Math.max(0, now - q.t)); q.t = now; q.wheel.getWorldPosition(pinV); const wx = pinV.x; root.worldToLocal(pinV);
+        const near = Math.hypot(pinV.x - leadAt.x, pinV.z - leadAt.z) < 1.8, want = quiet ? 0.3 : 0.5 + 13 * gustAt(wx) + (near ? 2.5 : 0);
+        q.v += (want - q.v) * (1 - Math.exp(-dt * (want > q.v ? 3 : 0.7))); q.wheel.rotation.z -= q.dir * q.v * dt;
+        q.wheel.visible = q.pole.visible = show; q.wheel.material.opacity = q.pole.material.opacity = q.fadeM?.opacity ?? 1; // 花壇が透けたら、いっしょに
+      } }
     if (vanes.length && vanes[0].root !== root) vanes = vanes.filter((q) => q.root === root);
     if (roofBirds.length && roofBirds[0].root !== root) roofBirds = roofBirds.filter((q) => q.root === root);
     if (lizards.length && lizards[0].root !== root) lizards = lizards.filter((q) => q.root === root);
