@@ -5815,6 +5815,8 @@ export function createThreeStage(canvasEl, assets) {
           if (!efk && view.message && L0 && ty < L0.y - 0.3 && ty > L0.y - 3 && Math.abs(tx - sx) < 0.9) { const s0 = Math.abs(tx - sx) < 0.01 ? side : Math.sign(tx - sx); for (const s2 of [s0, -s0]) if (okAt(a.x, a.y, sx + s2 * 0.95, ty)) { want = sx + s2 * 0.95 - tx; break; } }
           // 家に入った所など、うしろがすぐ壁で左右へよけられないときは、主人公の横に並んで立つ（2026-12-08 自動改善：着いたあと、仲間が真うしろに立ったままで、主人公が見えなかった）
           if (!want && front && L0.motion !== 'walk' && (!efk || efk === 'nook-in:arrive')) for (const s2 of [side, -side]) if (!okAt(L0.x, L0.y, L0.x + s2, ty) && okAt(L0.x, L0.y, L0.x + s2, L0.y)) { want = L0.x + s2 * 0.9 - tx; wantY = L0.y + 0.05 - ty; break; }
+          // 部屋や家から出た所など、仲間がまだ戸口のマスにいて主人公の真うしろにかくれているときは、戸口から出て主人公の横に並ぶ（2026-12-11 自動改善 779-539）。歩きだすと一列にもどる
+          if (!want && !efk && L0 && i <= 2 && L0.motion !== 'walk' && ty < L0.y - 0.3 && ty > L0.y - 1.5 && Math.abs(tx - sx) < 0.6) for (const s2 of [side, -side]) if (!okAt(L0.x, L0.y, L0.x + s2, ty) && okAt(L0.x, L0.y, L0.x + s2, L0.y) && !(view.npcs || []).some((/** @type {any} */ n) => Math.abs(n.x - L0.x - s2) < 0.6 && Math.abs(n.y - L0.y) < 0.6)) { want = L0.x + s2 * 0.9 - tx; wantY = L0.y - 0.05 - ty; break; }
           st.dy = ease(st.dy ?? 0, wantY, 6); ty += st.dy; if (Math.abs(st.dy - wantY) > 0.02) moving = true;
           st.dx = ease(st.dx, want, 6); tx += st.dx;
           // 止まると集まる：集まる所へ、度合い g（0→1）でなめらかに寄る
