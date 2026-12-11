@@ -3008,6 +3008,10 @@ export function createThreeStage(canvasEl, assets) {
       }
       const mesh = boardMesh(art, b.w, b.h);
       if (townC?.file && !DAY && !interior) { const gl = cache && cache.glow !== undefined ? cache.glow : windowGlow(townC.c, townC.file, Math.abs(it.x * 31 + it.y * 17) | 0); if (cache) cache.glow = gl; if (gl) { mesh.material.emissiveMap = PIXROOM ? pixTex(gl, b.w, b.h) : texOf(gl); mesh.material.emissive = new THREE.Color(0xffffff); mesh.material.emissiveIntensity = 1.5; } } // 夜は家の窓に明かり
+      if (layer.band === 'backdrop' && !interior && (img === 'assets/backdrops/kingsroad_day_v01.jpg' || img === 'assets/backdrops/kingsroad_night_v01.jpg')) for (const ph of [22, 22 + 94 + 45]) { // 川の舟（779-550）
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ map: boatTex[0], color: DAY ? 0xe8e6e6 : 0x5c6078, depthWrite: false, transparent: true, fog: false })); /* 景色の板と平行に。Sprite はカメラのほうへ傾き、帆が景色の板のうしろに入って消えた */ m.renderOrder = 3; mesh.add(m);
+        const l = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa23c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); l.scale.setScalar(0.62); l.renderOrder = 3; l.visible = false; mesh.add(l); riverBoats.push({ m, l, mesh, root, w: b.w, h: b.h, ph });
+      }
       if (layer.band === 'backdrop' && !interior && (img === 'assets/backdrops/kingsroad_day_v01.jpg' || img === 'assets/backdrops/kingsroad_night_v01.jpg')) for (const [u, v, sz] of RIVER_GLINTS) { /* 夜の絵も川の場所は同じ。夜は、川に映った窓の灯りが、あたたかい色でゆれる */ /* 王道の奥の川のきらめき（2026-12-11 自動改善）：昼、遠景の絵の右の川の上で、小さな光がちらちらまたたく（水おけ・井戸のきらめきと同じ考え。絵の中の水だけが止まっていた） */ const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: DAY ? 0xfffbea : 0xffc878, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); gs.scale.set(sz * (DAY ? 2.4 : 1.8), sz * (DAY ? 2.4 : 1.8), 1); gs.renderOrder = 2; /* 奥へ続く道の板（renderOrder 1）より後に塗る。先だと道の板にかくれて見えなかった */ mesh.add(gs); riverGlints.push({ m: gs, mesh, root, u, v, w: b.w, h: b.h, ph: (u * 37 + v * 11) % 6.28, k: DAY ? 1 : 0.8 }); } 
       if (layer.band === 'backdrop') { mesh.castShadow = false; mesh.material.fog = false; if (name === 'town-wall' && !DAY && !interior) mesh.material.color?.setHex(WALL_NIGHT); /* 夜の草原の奥の城壁（2026-12-11 自動改善）：夜空の下で、昼のような白っぽい灰色に浮いていた。月明かりの青みにしずめる */ if (name === 'night-sky-ring' && !interior) { mesh.receiveShadow = false; if (!DAY) farLightsMaterial(mesh.material); } /* 遠い空の絵に、塔や家の影を落とさない（2026-12-07 自動改善） */ if (it.sink) mesh.position.y -= it.sink; } // sink：背景の下を本のページより下に沈める（絵の下のはしで切れた家の壁を見せない。2026-11-22 作者「屋根はあるけど家のドアや窓の部分がなくて変」）
       else if (interior && it.maze && SWAY_AMP[it.asset]) swayMaterial(mesh.material, SWAY_AMP[it.asset], (it.x * 1.7 + it.y * 0.9) % 6.28, b.h); // 1章ブックヌックの森の木も、外の森と同じようにそよぐ（2026-12-08 自動改善：中の木だけ止まっていた）
@@ -4683,6 +4687,28 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#2e5a8a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-24, 1); g.stroke(); // 体（青）
     g.fillStyle = '#3a6ea0'; g.beginPath(); g.ellipse(6, 0, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e3248'; g.beginPath(); g.arc(12, -2, 2.6, 0, Math.PI * 2); g.arc(12, 2, 2.6, 0, Math.PI * 2); g.fill(); })); // 胸・目
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = [];
+  // 王道の奥の川の舟（2026-12-11 779-550・コードの絵のつなぎ）：遠景の絵の川の上を、帆の小舟が2そう、ゆっくり行き来する。遠い所ほど小さい。夜は舟のへさきに小さな灯り
+  const RIVER_PATH = [[0.782, 0.752], [0.82, 0.767], [0.86, 0.783], [0.9, 0.802], [0.953, 0.806]]; // 絵の中の川の流れ（左から・上からの割合。水面の線）
+  const boatTex = [1, -1].map((dir) => texOf(canvas(96, 104, (g) => { g.translate(48, 0); g.scale(dir, 1); g.lineJoin = 'round'; // dir：1＝右へ進む、-1＝左へ進む
+    g.fillStyle = 'rgba(70,90,110,.35)'; g.beginPath(); g.ellipse(0, 97, 34, 4, 0, 0, Math.PI * 2); g.fill(); // 水にうつる影
+    g.strokeStyle = '#5a4636'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 84); g.lineTo(0, 8); g.stroke(); // 帆柱
+    g.fillStyle = '#a8705c' /* 生成りの帆は、うすい町なみの絵にとけて見えなかった */; g.strokeStyle = '#6b463a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-2, 10); g.quadraticCurveTo(-34, 44, -33, 72); g.lineTo(-2, 74); g.closePath(); g.fill(); g.stroke(); // うしろの大きな帆
+    g.fillStyle = '#f4ead4'; g.beginPath(); g.moveTo(3, 18); g.quadraticCurveTo(22, 48, 29, 72); g.lineTo(3, 74); g.closePath(); g.fill(); g.stroke(); // 前の帆
+    g.fillStyle = '#8a5f42'; g.strokeStyle = '#4e382a'; g.beginPath(); g.moveTo(-37, 80); g.lineTo(40, 78); g.quadraticCurveTo(32, 97, 20, 97); g.lineTo(-24, 97); g.quadraticCurveTo(-34, 94, -37, 80); g.closePath(); g.fill(); g.stroke(); // 船体
+  })));
+  const BOAT_RUN = 80, BOAT_GAP = 14; // 片道の秒数と、つぎに出るまでの間
+  /** @type {{m:any, l:any, mesh:any, root:any, w:number, h:number, ph:number}[]} */ let riverBoats = [];
+  function updateRiverBoats(/** @type {number} */ now) {
+    if (riverBoats.length && riverBoats[0].root !== root) riverBoats = riverBoats.filter((q) => q.root === root);
+    for (const q of riverBoats) {
+      const T = BOAT_RUN + BOAT_GAP, c = quietMotion() ? 0.3 * BOAT_RUN + q.ph * 0.4 : now + q.ph, n = Math.floor(c / T), k = (c % T) / BOAT_RUN; // 動きを減らす設定では、とまったまま
+      q.m.visible = k < 1; q.l.visible = k < 1 && !DAY; if (k >= 1) continue;
+      const left = n % 2 === 1, s = (left ? 1 - k : k) * (RIVER_PATH.length - 1), i = Math.min(RIVER_PATH.length - 2, Math.floor(s)), f = s - i, u = RIVER_PATH[i][0] + (RIVER_PATH[i + 1][0] - RIVER_PATH[i][0]) * f, v = RIVER_PATH[i][1] + (RIVER_PATH[i + 1][1] - RIVER_PATH[i][1]) * f;
+      const rep = q.mesh.material.map?.repeat?.y || 1, yb = (1 - v) / rep, hh = 0.7 + 0.6 * (s / (RIVER_PATH.length - 1)); // きらめきと同じ：絵は下をそろえて上を切る
+      q.m.material.map = boatTex[left ? 1 : 0]; q.m.scale.set(hh * 96 / 104, hh, 1); q.m.rotation.z = 0.03 * Math.sin(now * 1.1 + q.ph); q.m.material.opacity = Math.min(1, k * 14, (1 - k) * 14);
+      q.m.position.set((u - 0.5) * q.w, (yb - 0.5) * q.h - hh * 0.06, 0.06); q.l.position.set(q.m.position.x + (left ? -1 : 1) * hh * 0.36, q.m.position.y + hh * 0.3, 0.07); q.l.material.opacity = q.m.material.opacity * (0.9 + 0.1 * Math.sin(now * 5 + q.ph));
+    }
+  }
   /** @type {{m:any, mesh:any, root:any, u:number, v:number, w:number, h:number, ph:number, k:number}[]} */ let riverGlints = []; /* k：明るさ（夜はひかえめ） */
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.27; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(48, 48, (g) => { g.translate(24, 24); // てんとう虫（上から見た形・右向き）：赤い丸い背に黒い点6つと背のすじ、黒い頭
@@ -4990,6 +5016,7 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.position.set(x0 + 0.25 * Math.sin(u * 2.2 + f * 6) + 0.3 * k, y0 + (0.06 - y0) * k, 0.7); /* 0.2 ではバラの絵（深さを書く）のうしろにかくれた */ q.sp.material.rotation = u * 2.6 + f * 6;
       q.sp.material.opacity = Math.min(1, u / 0.3) * (u > 4.5 ? 1 - (u - 4.5) / 0.8 : 1); q.sp.visible = show;
     }
+    updateRiverBoats(now);
     if (riverGlints.length && riverGlints[0].root !== root) riverGlints = riverGlints.filter((q) => q.root === root);
     if (riverGlints.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; for (const q of riverGlints) { const f = q.mesh.material.map?.repeat?.y || 1, yb = (1 - q.v) / f; q.m.visible = yb < 1; q.m.position.set((q.u - 0.5) * q.w, (yb - 0.5) * q.h, 0.05); /* 絵は下をそろえて上を切るので、切った分だけ上へずらす */ const tw = Math.max(0, Math.sin(now * 2.3 + q.ph * 3) * Math.sin(now * 0.9 + q.ph)); q.m.material.opacity = q.k * (quiet ? 0.5 : Math.min(1, 1.4 * tw)); /* 動きを減らす設定では、またたかずに、うすく光るだけ */ } }
     if (ladybugs.length && ladybugs[0].root !== root) ladybugs = ladybugs.filter((q) => q.root === root);
@@ -6144,7 +6171,8 @@ export function createThreeStage(canvasEl, assets) {
           const ig = t < 0 ? 0 : t < 0.07 ? 0.7 : t < 0.14 ? 0.15 : t < 0.5 ? 0.15 + 0.85 * ez((t - 0.14) / 0.36) : 1;
           const g = interior ? 0 : gustAt(lp.wx ??= l.hinge.getWorldPosition(gustW).x), gf = gustFlame(g, now, l.ph);
           on *= ig * gf;
-          const day = DAY && !interior ? 0.25 : 1;
+          const dayOut = DAY && !interior ? 1 - ez(cl((t - 2.4) / 1.6)) : 1; on *= dayOut; // 昼：本が開くときは順に灯り、少しして消える（2026-12-11 779-550。前は昼もずっと灯り、光源の近い数本だけ頭がオレンジに見えた）
+          const day = DAY && !interior ? 0.25 * dayOut : 1;
           const fd = fadeOf(lp.fadeM, lp.glow) ** 2; // 街灯がどれだけ透けているか（光は目立つので、板より早く薄く）
           lp.glow.material.opacity = 0.85 * ig * gf * day * fd; // 透けた街灯は、灯りもいっしょに薄く（灯りだけ宙に浮いて見えた。2026-12-07）
           if (!DAY) lp.fadeM.color.copy(lp.col).multiplyScalar(fd); // 街灯の頭は自分の灯りで白く飛ぶので、透けても光って残っていた。色もいっしょに落とす
