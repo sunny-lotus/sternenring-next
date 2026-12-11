@@ -139,7 +139,7 @@
         "map": "norn-house-plaza-03",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 7,
           "y": 5,
           "dir": "up"
         }
@@ -171,7 +171,7 @@
         "map": "norn-house-plaza-05",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 5,
           "dir": "up"
         }
@@ -187,7 +187,7 @@
         "map": "norn-house-plaza-06",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -219,7 +219,7 @@
         "map": "norn-house-plaza-08",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -235,7 +235,7 @@
         "map": "norn-house-plaza-09",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 8,
           "y": 5,
           "dir": "up"
         }
@@ -267,7 +267,7 @@
         "map": "norn-house-plaza-11",
         "exit": "door",
         "arrive": {
-          "x": 3,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -283,7 +283,7 @@
         "map": "norn-house-plaza-12",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -315,7 +315,7 @@
         "map": "norn-house-plaza-14",
         "exit": "door",
         "arrive": {
-          "x": 3,
+          "x": 5,
           "y": 5,
           "dir": "up"
         }
@@ -331,7 +331,7 @@
         "map": "norn-house-plaza-15",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -347,7 +347,7 @@
         "map": "norn-house-plaza-16",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 8,
           "y": 5,
           "dir": "up"
         }
@@ -363,7 +363,7 @@
         "map": "norn-house-plaza-17",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -379,7 +379,7 @@
         "map": "norn-house-plaza-18",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -411,7 +411,7 @@
         "map": "norn-house-plaza-20",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
@@ -427,7 +427,7 @@
         "map": "norn-house-plaza-21",
         "exit": "door",
         "arrive": {
-          "x": 5,
+          "x": 2,
           "y": 5,
           "dir": "up"
         }
