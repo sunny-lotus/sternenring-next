@@ -3486,7 +3486,7 @@ export function createThreeStage(canvasEl, assets) {
         bm.position.set(-b.w * 0.3, b.h * TROUGH_RIM + bh * 0.42, 0.12); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9) % 17, dir: 1 });
       }
       if (name === 'trough' || name === 'well' || name === 'garden_well') { // 水面のきらめき（2026-12-06 自動改善）：水おけ・井戸の水の上で、小さな光がちらちら光っては消える
-        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.52 : 0.2), gw = name === 'trough' ? b.w * 0.26 : b.w * 0.22, gh = name === 'trough' ? b.h * 0.15 : b.h * 0.045; /* 水面の見える広さに合わせた、ひらたい光（十字の星は記号のように見えた。779-589） */
+        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.52 : 0.2), gw = name === 'trough' ? b.w * 0.26 : b.w * 0.24, gh = name === 'trough' ? b.h * 0.15 : b.h * 0.085; /* 水面の見える広さに合わせた、ひらたい光（十字の星は記号のように見えた。779-589） */
         for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rippleGlowTex[i % 2], color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, w: gw, h: gh, root, up: hinge, ph: i * 1.7 + b.x, p0: sp.position.clone(), fadeM: mesh.material }); }
       }
     }
@@ -5337,7 +5337,11 @@ export function createThreeStage(canvasEl, assets) {
   // 森の「時間が流れている」感じ（RPG の森でよくある環境演出）。夜は暗い色で少なめ。カメラの近くでは消す。
   let leaves = null, leavesRoot = null;
   /* 美術室の葉5・花びら3（2026-12-10 ART-CRITTERS。前は白い仮の絵に色をかけていた）。色は絵のまま、夜だけ暗くする */
-  /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
+  /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { if (f.startsWith('leaf_')) return mutedLeaf(f); const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
+  /** 葉の絵を、景色の水彩に合う色までくすませる（779-590：だいだいの葉が、緑の草原で花火のように目立った） @param {string} f */
+  function mutedLeaf(f) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const t = new THREE.CanvasTexture(cv), im = new Image(); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true };
+    im.onload = () => { const g = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')); g.drawImage(im, 0, 0, 64, 64); g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.45; g.fillStyle = '#808080'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.5; g.fillStyle = '#b8a890'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0, 64, 64); t.needsUpdate = true; };
+    im.src = 'assets/critters/' + f + '.png'; return t; }
   // 昼の葉は、画面全体の色の補正（映画風）を外して、もとの絵の色のまま出す（779-584：補正で黄緑や黄色がまぶしくなっていた）
   const LEAF_NIGHT = 0x7c8290, PETAL_NIGHT = 0xa8a8b8;
   // 根もとのきのこ（2026-12-11 779-549・コードの絵のつなぎ）：エルデの森の木の根もとに、3本ひとかたまり。夜は青緑にほのかに光り、人が近づくと1本ずつ順に明るくなって、はなれるとゆっくりもどる
