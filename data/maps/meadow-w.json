@@ -132,8 +132,8 @@
     "#..............................#.......#",
     "##.....................................#",
     "#.....................................##",
-    "#......................#...............#",
-    "#..............#......................##",
+    "#..####....##..........#...............#",
+    "#.......##.....#......................##",
     "#.............#.###.#..................#",
     "D......................................D",
     "D......................................D",
@@ -208,7 +208,10 @@
         "tree-broad": "tree_broad.webp",
         "wildflowers": "garden_wildflowers_patch.webp",
         "town-wall": "../town/norn/town_wall.webp",
-        "gate-tower": "../town/norn/gate_tower.webp"
+        "gate-tower": "../town/norn/gate_tower.webp",
+        "ne_covered_cart": "../town/norn/ne_covered_cart.webp",
+        "campfire-logs": "../interiors/silver-deer/hearth_logs.webp",
+        "campfire-flame": "../interiors/silver-deer/hearth_flame.webp"
       }
     },
     "paths": [
@@ -811,17 +814,6 @@
             "solid": false
           },
           {
-            "asset": "placeholder:wildflowers",
-            "x": 7,
-            "y": 7,
-            "w": 1,
-            "h": 1,
-            "standH": 0.5,
-            "zOffset": 0.01,
-            "showH": 0.5,
-            "solid": false
-          },
-          {
             "asset": "placeholder:bush",
             "x": 23,
             "y": 7,
@@ -1373,6 +1365,38 @@
             "showH": 0.62,
             "solid": false,
             "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:ne_covered_cart",
+            "x": 3,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "standH": 2.8,
+            "zOffset": 0.05,
+            "showH": 2.8,
+            "note": "旅人の休み場（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:firewood",
+            "x": 11,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 0.75,
+            "zOffset": 0.03,
+            "showH": 0.75,
+            "note": "旅人の休み場（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:campfire",
+            "x": 8,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 0.8,
+            "zOffset": 0.03,
+            "note": "旅人の休み場（2026-12-11 自動改善）"
           }
         ]
       },

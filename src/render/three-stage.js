@@ -116,6 +116,14 @@ function roundBox(w, h, d, r = ROUND_R) {
   roundCache.set(key, g); return g;
 }
 function texOf(c, nearest = false) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (nearest) { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; } else t.anisotropy = 8; return t; }
+/** たき火の石の輪：森の岩の絵を小さくならべる。front＝手前の列だけ、そうでなければ奥の列と灰 @param {any} g @param {number} W @param {number} H @param {boolean} front */
+function campStones(g, W, H, front) {
+  const im = TOWN_IMG?.['rock.webp'], r = W * 0.5, cy = H * 0.68, ry = H * 0.24, n = 13;
+  if (!front) { const a = g.createRadialGradient(0, 0, 0, 0, 0, 1); a.addColorStop(0, 'rgba(38,30,30,.95)'); a.addColorStop(0.7, 'rgba(62,52,48,.8)'); a.addColorStop(1, 'rgba(70,60,50,0)'); g.save(); g.translate(r, cy); g.scale(r * 0.92, ry * 1.1); g.fillStyle = a; g.fillRect(-1, -1, 2, 2); g.restore(); }
+  for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2 + 0.2; if (Math.sin(t) > 0 !== front) continue;
+    const sw = W * (0.17 + 0.045 * Math.sin(i * 5.1)), sh = sw * 0.62, x = r + Math.cos(t) * r * 0.86 - sw / 2, y = cy + Math.sin(t) * ry + (front ? sh * 0.25 : 0) - sh / 2;
+    if (im) g.drawImage(im, x, Math.min(y, H - sh), sw, sh); else { g.fillStyle = '#7a7c80'; g.beginPath(); g.ellipse(x + sw / 2, y + sh / 2, sw / 2, sh / 2, 0, 0, 7); g.fill(); } }
+}
 const PX = 48; // 板の絵の細かさ（1マスあたりのピクセル）
 // 内装をドット絵の手ざわりにする（2026-11-22 作者「試しに、銀鹿亭の内装を全部ドットにしてからテクスチャを張れる？」）。?pixelroom=1 のときだけ（見比べ用）
 // キャラ（96ドットで2.4マス）と同じ細かさ＝1マスに約40ドットへ縮め、色の段を減らしてから、補間なしで張る
@@ -442,6 +450,7 @@ const ART = {
   // 試験区画（森・ダンジョン）の仮の板。試作の描き方と同じ
   pine: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#4a3020'; g.fillRect(W / 2 - W * 0.05, H * 0.78, W * 0.1, H * 0.22); g.fillStyle = '#244a34';
     for (let k = 0; k < 4; k++) { const y = H * (0.12 + k * 0.17), r = W * (0.2 + k * 0.09); g.beginPath(); g.moveTo(W / 2, y - H * 0.09); g.lineTo(W / 2 + r, y + H * 0.15); g.lineTo(W / 2 - r, y + H * 0.15); g.fill(); } noise(g, W, H, rnd(12), 16); }),
+  campfire: (w, h) => canvas(w * PX * 2, h * PX * 2, (g, W, H) => campStones(g, W, H, false)), // たき火（2026-12-11 779-553）：奥の石と灰。まき・炎・手前の石は buildBoards で重ねる
   rock: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#6a6c70'; g.beginPath(); g.moveTo(W * 0.05, H); g.quadraticCurveTo(W * 0.1, H * 0.2, W * 0.45, H * 0.14); g.quadraticCurveTo(W * 0.92, H * 0.14, W * 0.96, H); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(W * 0.4, H * 0.36, W * 0.2, H * 0.1, -0.3, 0, 7); g.fill(); noise(g, W, H, rnd(7), 24); }),
   bush: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { for (const [x, y, r, c] of [[0.27, 0.64, 0.36, '#2f5a3a'], [0.55, 0.54, 0.43, '#3a6a44'], [0.77, 0.68, 0.32, '#2a4f34']]) { g.fillStyle = c; g.beginPath(); g.arc(W * x, H * y, H * r, 0, 7); g.fill(); } noise(g, W, H, rnd(8), 16); }),
   'dungeon-gate': (w, h) => canvas(w * PX, h * PX, (g, W, H) => { // 岩肌に開いた石のアーチ・奥の暗がり・小さな灯り（試作の入口と同じ形）
@@ -3317,6 +3326,21 @@ export function createThreeStage(canvasEl, assets) {
         const wm = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ map: webTex, color: 0xf4f0f8, transparent: true, depthWrite: false, opacity: DAY ? 0.85 : 0.35 /* 0.5 ではすきまの向こうの明るい地面にとけた */, fog: false })); wm.position.set(hx - 0.125 * S, hy - 0.1875 * S, 0.03); hinge.add(wm); // 巣の中心（絵の右上の点）をすみに合わせる
         if (DAY) { const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xfff8ec, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); gs.visible = false; hinge.add(gs); glasses.push({ sp: gs, root, at: [[-0.08, -0.1], [-0.15, -0.04], [-0.05, -0.17], [-0.12, -0.13]].map(([dx, dy]) => [hx + dx * S / 0.5, hy + dy * S / 0.5, 0.04]), ph: (b.x * 1.3) % 7 }); } // 露：ビンの光りと同じしくみ
       }
+      if (name === 'campfire' && !interior) { // 旅人のたき火（2026-12-11 779-553）：夜は炎がゆれてあたりを照らし、そばを歩くとぱちっとはぜる（暖炉と同じ）。昼は燃えのこりから細いけむり
+        const tex = (/** @type {string} */ f) => { const im = TOWN_IMG?.[f]; if (!im) return null; const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }, lt = tex('../interiors/silver-deer/hearth_logs.webp'), ft = DAY ? null : tex('../interiors/silver-deer/hearth_flame.webp');
+        if (lt) { const lw = b.w * 0.62, m = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 192 / 512), new THREE.MeshStandardMaterial({ map: lt, transparent: true, alphaTest: 0.3, roughness: 0.9, emissive: 0xff7a30, emissiveMap: lt, emissiveIntensity: DAY ? 0.08 : 0.5 })); m.position.set(0, b.h * 0.34 + lw * 192 / 1024, 0.04); hinge.add(m); }
+        const fr = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), new THREE.MeshStandardMaterial({ map: texOf(canvas(b.w * PX * 2, b.h * PX * 2, (g, W, Hh) => campStones(g, W, Hh, true))), transparent: true, alphaTest: 0.3, roughness: 0.95 })); fr.position.set(0, b.h / 2, 0.1); hinge.add(fr);
+        if (ft) { ft.wrapS = ft.wrapT = THREE.ClampToEdgeWrapping; ft.repeat.set(1 / 8, 1); const fh = CAMP_FLAME;
+          const flame = new THREE.Mesh(new THREE.PlaneGeometry(fh * 256 / 320, fh), new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, fog: false })); flame.position.set(0, b.h * 0.42 + fh / 2, 0.06); hinge.add(flame);
+          const ball = (/** @type {any} */ map, /** @type {number} */ color, /** @type {number} */ size) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); e.scale.setScalar(size); hinge.add(e); return e; };
+          const glow = ball(glowTex, 0xffa040, 1.4); glow.position.set(0, b.h * 0.42 + fh * 0.35, 0.15);
+          const embers = Array.from({ length: 8 }, (_, k) => ({ s: ball(glowTex, 0xffa040, 0.09), ph: k / 8, dx: (k % 5 - 2) * 0.1 })), pops = Array.from({ length: 8 }, () => { const e = ball(sparkTex, 0xffffff, 0.1); e.visible = false; return { s: e, vx: 0, vy: 0, vz: 0 }; });
+          fires.push({ tex: ft, frames: 8, embers, y0: b.h * 0.5, y1: fh * 1.7, w: b.w * 0.4, pops, fire: glow, cx: it.x + it.w / 2, cy: it.y + it.h, popT: -99, near: false });
+          Object.assign(lightAt(0xff9a4a, 16, 7, 0.9, 0.7), { fire: true, glow });
+        }
+        const top = new THREE.Vector3(0, b.h * 0.42 + (DAY ? 0.15 : CAMP_FLAME * 0.95), 0.02).add(hinge.position);
+        for (let i = 0; i < SMOKE_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: DAY ? 0xd8d4d0 : 0x8e94a6, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); parent.add(sp); smokes.push({ sp, root, up: hinge, p0: top.clone(), ph: i / SMOKE_N, sz: 0.45 }); }
+      }
       if (name === 'firewood' && townC && !interior) { // まきの山のねずみ（2026-12-10 自動改善）：ときどき、まきの山の右はしのすきまから、ねずみが顔を出してにおいをかぎ、また引っこむ。人が近いと出てこない
         const mh = 0.42 /* 0.3 では町のカメラで灰色の点だった */, mm = new THREE.Mesh(new THREE.PlaneGeometry(mh * 64 / 36, mh), new THREE.MeshBasicMaterial({ map: mouseTexR, color: DAY ? 0xffffff : 0x8a8498, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); mm.visible = false; hinge.add(mm);
         pileMice.push({ m: mm, root, x0: b.w * 0.5 - mh * 0.3, x1: b.w * 0.5 + mh * 0.25, y: (townC.artH ?? b.h) * 0.08 + mh * 0.5, ph: (b.x * 2.3) % 18 }); // x0：右はしの丸太のかげ、x1：頭が出た所
@@ -4624,7 +4648,7 @@ export function createThreeStage(canvasEl, assets) {
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
-  /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
+  /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
   /** 板 m がどれだけ透けているか（カメラに近いぶんと、主人公のまわりの「のぞき穴」のぶん。穴の式は板のシェーダーと同じ）。o＝見る場所の物 @param {any} m @param {any} o */
   const fadeOf = (m, o) => {
@@ -4822,6 +4846,7 @@ export function createThreeStage(canvasEl, assets) {
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
   /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
    * h＝炎の大きさのもと・x,y＝絵のまん中から炎の根もとまで・both＝通った人と反対の側へなびく（なければいつも右＝部屋の内側） @param {any} pic @param {number} h @param {number} x @param {number} y @param {any} rt @param {boolean} [both] */
+  const CAMP_FLAME = 1.05; // たき火の炎の高さ（マス。人の背は約2.5）
   const addFlame = (pic, h, x, y, rt, both = false) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flameTex, fog: false, depthWrite: false, transparent: true }));
     m.material.color.setRGB(2.2, 1.8, 1.3); m.renderOrder = 2; // にじみの光のあとに、光より明るく描く（暗いと炎が沈んで見える）
@@ -5143,7 +5168,7 @@ export function createThreeStage(canvasEl, assets) {
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(smokeAt), k = Math.min(0.8, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(smokeAt).lerp(glintCam, k);
       q.sp.visible = show; q.sp.material.opacity = (DAY ? 1 : 0.5) * (q.town ? (DAY ? 0.7 : SMOKE_NIGHT_TOWN) : 1) * Math.min(1, u / 0.12) * (1 - u) * (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up); /* 町の家は森の家より小さく見えるので、昼のけむりは少しうすく。夜の町は暗い空にとけて見えなかったので、少し濃く（2026-12-07） */
-      q.sp.scale.setScalar((0.8 + 1.6 * u) * (1 - k)); q.sp.material.rotation = q.ph * 6 + u * 0.8;
+      q.sp.scale.setScalar((0.8 + 1.6 * u) * (q.sz ?? 1) * (1 - k)); q.sp.material.rotation = q.ph * 6 + u * 0.8;
     }
   }
   /** @type {{sp:any, root:any, at:number[][], ph:number, big?:number}[]} */ let glasses = [];
