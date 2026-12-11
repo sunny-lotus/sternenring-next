@@ -688,10 +688,10 @@ async function boot() {
   let sceneOn = false;
   let msgSerial = 0; // 会話を開くたびに一つ進める（会話の記録で、同じ行の描き直しを見分ける）
   // 立ち絵は起動のあと少し待ってから先に読んでおく（会話を開いた瞬間に白く抜けないように）
-  /* 立ち絵の先読み（全部で約8MB）：前は起動4秒後に全部を一度にたのみ、町の絵やメニューの読み込みと取り合っていた（2026-11-30 サニー「読み込みがいろいろ遅い」）。
+  /* 立ち絵の先読み（画素そのままの WebP で約6MB。2026-12-11。tools/portraits-webp.py）：前は起動4秒後に全部を一度にたのみ、町の絵やメニューの読み込みと取り合っていた（2026-11-30 サニー「読み込みがいろいろ遅い」）。
      いまは8秒後から1枚ずつ（前の1枚が届いてから次）。会話で使う絵は、その時に先に読まれる */
   setTimeout(() => {
-    const urls = []; for (const a of d.ledger.assets) if (a.kind === 'portrait') for (const q of [a, a.poseB].filter(Boolean)) { urls.push(q.body); for (const f of Object.values(q.faces || {})) urls.push(/** @type {any} */ (f).file); }
+    const urls = []; for (const a of d.ledger.assets) if (a.kind === 'portrait' && !later.includes(a.id.replace('portrait.', ''))) /* まだ仲間でない人は、会話に出る時だけ読む */ for (const q of [a, a.poseB].filter(Boolean)) { urls.push(q.body); for (const f of Object.values(q.faces || {})) urls.push(/** @type {any} */ (f).file); }
     const next = () => { const u = urls.shift(); if (!u) return; loadImg(u).then(() => setTimeout(next, 30)); }; /* 読めた絵は imgOk に入り、会話ですぐ使える */
     next(); next(); /* 2本ずつ */
   }, 8000);

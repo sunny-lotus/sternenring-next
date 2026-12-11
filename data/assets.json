@@ -1511,14 +1511,14 @@
       "id": "portrait.nacht",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/nacht/body.png",
+      "body": "assets/portraits/nacht/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/nacht/face_smile.png",
+          "file": "assets/portraits/nacht/face_smile.webp",
           "rect": [
             324,
             106,
@@ -1528,7 +1528,7 @@
           "sha256": "2b91cf2c3b0ea45334081ca9eb08d8f1da2e15e005c766e988221722865c43d5"
         },
         "surprise": {
-          "file": "assets/portraits/nacht/face_surprise.png",
+          "file": "assets/portraits/nacht/face_surprise.webp",
           "rect": [
             324,
             106,
@@ -1538,7 +1538,7 @@
           "sha256": "c45bfd2d04f8613b97f6cc830f9722aa1f05614d5fbaa2726f82225c1147b7e4"
         },
         "angry": {
-          "file": "assets/portraits/nacht/face_angry.png",
+          "file": "assets/portraits/nacht/face_angry.webp",
           "rect": [
             324,
             106,
@@ -1548,7 +1548,7 @@
           "sha256": "6fc4f812a2f2c5c38b660bab6e71268d7c6a4eed60f6cae8b3aa42adf4965d62"
         },
         "troubled": {
-          "file": "assets/portraits/nacht/face_troubled.png",
+          "file": "assets/portraits/nacht/face_troubled.webp",
           "rect": [
             324,
             106,
@@ -1558,7 +1558,7 @@
           "sha256": "7f32a3f6ed494a410d66e325203401ae68c8600e1fbcd9fae81a824eda479e80"
         },
         "sad": {
-          "file": "assets/portraits/nacht/face_sad.png",
+          "file": "assets/portraits/nacht/face_sad.webp",
           "rect": [
             324,
             106,
@@ -1568,7 +1568,7 @@
           "sha256": "cad13edfffe5162dbff6a4dfd400476d1e01be3e032c99b97f6610d6c07aa803"
         },
         "shy": {
-          "file": "assets/portraits/nacht/face_shy.png",
+          "file": "assets/portraits/nacht/face_shy.webp",
           "rect": [
             324,
             106,
@@ -1578,7 +1578,7 @@
           "sha256": "fe4e54db762a7513a363a214e72d811bbe54dfde290eb86fbd17f3fac9643395"
         },
         "serious": {
-          "file": "assets/portraits/nacht/face_serious.png",
+          "file": "assets/portraits/nacht/face_serious.webp",
           "rect": [
             324,
             106,
@@ -1597,14 +1597,14 @@
       "equipmentSide": "刀は左の腰",
       "sha256": "114bbfcebae31afe32c287f4791f9e6339dd754d1f9aa1fcff9109032c1bf166",
       "poseB": {
-        "body": "assets/portraits/nacht/b_body_clean.png",
+        "body": "assets/portraits/nacht/b_body_clean.webp",
         "size": [
           768,
           1152
         ],
         "faces": {
           "serious": {
-            "file": "assets/portraits/nacht/b_face_serious.png",
+            "file": "assets/portraits/nacht/b_face_serious.webp",
             "rect": [
               323,
               104,
@@ -1614,7 +1614,7 @@
             "sha256": "057f62723079b78b04bed5ae899f61b1f37ae15335f43f3d243ed03c244eadf7"
           },
           "surprise": {
-            "file": "assets/portraits/nacht/b_face_surprise.png",
+            "file": "assets/portraits/nacht/b_face_surprise.webp",
             "rect": [
               323,
               104,
@@ -1633,14 +1633,14 @@
       "id": "portrait.volt",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/volt/body.png",
+      "body": "assets/portraits/volt/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/volt/face_smile.png",
+          "file": "assets/portraits/volt/face_smile.webp",
           "rect": [
             325,
             99,
@@ -1650,7 +1650,7 @@
           "sha256": "bfec112e09c4ada031bef6b68d0d74f6ee746074a91d684ba2baa8d74b76595b"
         },
         "surprise": {
-          "file": "assets/portraits/volt/face_surprise.png",
+          "file": "assets/portraits/volt/face_surprise.webp",
           "rect": [
             325,
             99,
@@ -1660,7 +1660,7 @@
           "sha256": "b136d9a887d16a1019c7011b60dcb8f8ef03b416b4e300bf7b03a598cb89d900"
         },
         "angry": {
-          "file": "assets/portraits/volt/face_angry.png",
+          "file": "assets/portraits/volt/face_angry.webp",
           "rect": [
             325,
             99,
@@ -1670,7 +1670,7 @@
           "sha256": "b1e2cd646fca421d008a80a2413d70bb419f99f992ca13b9c575de74241c9472"
         },
         "troubled": {
-          "file": "assets/portraits/volt/face_troubled.png",
+          "file": "assets/portraits/volt/face_troubled.webp",
           "rect": [
             325,
             99,
@@ -1680,7 +1680,7 @@
           "sha256": "ef0a636ad6e59a163cb7637a56797cc0cc2acf6b8447ac20a9642ce9dff998dc"
         },
         "sad": {
-          "file": "assets/portraits/volt/face_sad.png",
+          "file": "assets/portraits/volt/face_sad.webp",
           "rect": [
             325,
             99,
@@ -1690,7 +1690,7 @@
           "sha256": "76e309054c905a7abcbbaa6176701a5ee4477e2ae31c96860802bd4a8795388e"
         },
         "shy": {
-          "file": "assets/portraits/volt/face_shy.png",
+          "file": "assets/portraits/volt/face_shy.webp",
           "rect": [
             325,
             99,
@@ -1700,7 +1700,7 @@
           "sha256": "9e3deb43d01ec3e06ddaccc74a449efa79fbe07fda1dbe0b703cea8ca7d672bc"
         },
         "serious": {
-          "file": "assets/portraits/volt/face_serious.png",
+          "file": "assets/portraits/volt/face_serious.webp",
           "rect": [
             325,
             99,
@@ -1719,14 +1719,14 @@
       "equipmentSide": "右手に杖・右の義足（服で隠れる）",
       "sha256": "fe8cf29504ea85dc08c060a8ba9ed3dde38abc42b7c7f0819b5c96529bb74b3b",
       "poseB": {
-        "body": "assets/portraits/volt/b_body_clean.png",
+        "body": "assets/portraits/volt/b_body_clean.webp",
         "size": [
           768,
           1152
         ],
         "faces": {
           "serious": {
-            "file": "assets/portraits/volt/b_face_serious.png",
+            "file": "assets/portraits/volt/b_face_serious.webp",
             "rect": [
               289,
               101,
@@ -1736,7 +1736,7 @@
             "sha256": "6733e99dfdb60dbbddef8250b9683538d6afba90ab843d0c94105b5866419a43"
           },
           "surprise": {
-            "file": "assets/portraits/volt/b_face_surprise.png",
+            "file": "assets/portraits/volt/b_face_surprise.webp",
             "rect": [
               289,
               101,
@@ -1755,14 +1755,14 @@
       "id": "portrait.flare",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/flare/body.png",
+      "body": "assets/portraits/flare/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/flare/face_smile.png",
+          "file": "assets/portraits/flare/face_smile.webp",
           "rect": [
             353,
             122,
@@ -1772,7 +1772,7 @@
           "sha256": "ed96f1a57bef2fa338a1e1c36f7f3bc72c9f42dbb02a7bd3befa4ae9a606943c"
         },
         "surprise": {
-          "file": "assets/portraits/flare/face_surprise.png",
+          "file": "assets/portraits/flare/face_surprise.webp",
           "rect": [
             353,
             122,
@@ -1782,7 +1782,7 @@
           "sha256": "d1dd1699f22fcc942f2e3e05c677452f1bc92962b0c1310feb3bf46463934b0b"
         },
         "angry": {
-          "file": "assets/portraits/flare/face_angry.png",
+          "file": "assets/portraits/flare/face_angry.webp",
           "rect": [
             353,
             122,
@@ -1792,7 +1792,7 @@
           "sha256": "ae1a6d33e98de8aeedfc968372244b05617c2de45a7078dbbb84960f1842dc88"
         },
         "troubled": {
-          "file": "assets/portraits/flare/face_troubled.png",
+          "file": "assets/portraits/flare/face_troubled.webp",
           "rect": [
             353,
             122,
@@ -1802,7 +1802,7 @@
           "sha256": "c3fe6c1526e48cd79ced3c7763a282ccf7971e9ade311400cc5618dd9d99c2b0"
         },
         "sad": {
-          "file": "assets/portraits/flare/face_sad.png",
+          "file": "assets/portraits/flare/face_sad.webp",
           "rect": [
             353,
             122,
@@ -1812,7 +1812,7 @@
           "sha256": "f1161a01e5185c7ff387fced61d8dde83cac5ec7165d960bf76d54b328ecb03d"
         },
         "shy": {
-          "file": "assets/portraits/flare/face_shy.png",
+          "file": "assets/portraits/flare/face_shy.webp",
           "rect": [
             353,
             122,
@@ -1822,7 +1822,7 @@
           "sha256": "df426207f453bc7cbdcd52eea913c9f54ed703995ea74ef58e239e9e859e85a6"
         },
         "serious": {
-          "file": "assets/portraits/flare/face_serious.png",
+          "file": "assets/portraits/flare/face_serious.webp",
           "rect": [
             353,
             122,
@@ -1845,14 +1845,14 @@
       "id": "portrait.serena",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/serena/body.png",
+      "body": "assets/portraits/serena/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/serena/face_smile.png",
+          "file": "assets/portraits/serena/face_smile.webp",
           "rect": [
             331,
             81,
@@ -1862,7 +1862,7 @@
           "sha256": "664dcae63145880c3d62fb38476eb84db568a0f05ec39278e74c218155ddec77"
         },
         "surprise": {
-          "file": "assets/portraits/serena/face_surprise.png",
+          "file": "assets/portraits/serena/face_surprise.webp",
           "rect": [
             331,
             81,
@@ -1872,7 +1872,7 @@
           "sha256": "22839c72ef7f2b9eaa9c191871df0f245045c39984e78cc5e6b263e8d784144f"
         },
         "angry": {
-          "file": "assets/portraits/serena/face_angry.png",
+          "file": "assets/portraits/serena/face_angry.webp",
           "rect": [
             331,
             81,
@@ -1882,7 +1882,7 @@
           "sha256": "78d3cc4550e8cc20f771016278b354bbe7bd249866aaee104bd8f1bcc6637185"
         },
         "troubled": {
-          "file": "assets/portraits/serena/face_troubled.png",
+          "file": "assets/portraits/serena/face_troubled.webp",
           "rect": [
             331,
             81,
@@ -1892,7 +1892,7 @@
           "sha256": "37a4888b8e5dd8605b31e76bf9b9f064b4414935a79c10bc3ec89a8ef3355486"
         },
         "sad": {
-          "file": "assets/portraits/serena/face_sad.png",
+          "file": "assets/portraits/serena/face_sad.webp",
           "rect": [
             331,
             81,
@@ -1902,7 +1902,7 @@
           "sha256": "09fa4a7fea90c5dc30a6f7c368375d7226c51385fa93a125caebfa8acfb6a0cb"
         },
         "shy": {
-          "file": "assets/portraits/serena/face_shy.png",
+          "file": "assets/portraits/serena/face_shy.webp",
           "rect": [
             331,
             81,
@@ -1912,7 +1912,7 @@
           "sha256": "d87048521afc1c6863de3987074e6fb7cdb7fd0b926c80d2445a6c0b0c9ede4c"
         },
         "serious": {
-          "file": "assets/portraits/serena/face_serious.png",
+          "file": "assets/portraits/serena/face_serious.webp",
           "rect": [
             331,
             81,
@@ -1935,14 +1935,14 @@
       "id": "portrait.licht",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/licht/body.png",
+      "body": "assets/portraits/licht/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/licht/face_smile.png",
+          "file": "assets/portraits/licht/face_smile.webp",
           "rect": [
             335,
             80,
@@ -1952,7 +1952,7 @@
           "sha256": "a039c21a17d5ab044d77bfc4699c0f4e010d8483d0610dd1d02ec55ce1d1691b"
         },
         "surprise": {
-          "file": "assets/portraits/licht/face_surprise.png",
+          "file": "assets/portraits/licht/face_surprise.webp",
           "rect": [
             335,
             80,
@@ -1962,7 +1962,7 @@
           "sha256": "632824ddcb8cf849c2a44db39ee59ba8d616f838eb6eef71fcc2ca4c4d0e3c9a"
         },
         "angry": {
-          "file": "assets/portraits/licht/face_angry.png",
+          "file": "assets/portraits/licht/face_angry.webp",
           "rect": [
             335,
             80,
@@ -1972,7 +1972,7 @@
           "sha256": "04b62efbc1e0cb45b153a534e2c54dfc4750597fe0bb8a20aed14081a626589f"
         },
         "troubled": {
-          "file": "assets/portraits/licht/face_troubled.png",
+          "file": "assets/portraits/licht/face_troubled.webp",
           "rect": [
             335,
             80,
@@ -1982,7 +1982,7 @@
           "sha256": "3c13fc67891e7e92e5d199a3f6cdab2e1e23557989bd4b044da11a5e1e18de66"
         },
         "sad": {
-          "file": "assets/portraits/licht/face_sad.png",
+          "file": "assets/portraits/licht/face_sad.webp",
           "rect": [
             335,
             80,
@@ -1992,7 +1992,7 @@
           "sha256": "8761fe4dcf1e1661bd0b1582608ff013c4ac8ded4dc73376f33d2ea57c0ebab9"
         },
         "shy": {
-          "file": "assets/portraits/licht/face_shy.png",
+          "file": "assets/portraits/licht/face_shy.webp",
           "rect": [
             335,
             80,
@@ -2002,7 +2002,7 @@
           "sha256": "76c431eb0bf43ef8ef4e5a2893bff49eeb241a5550610fb278ed4a3593905a2c"
         },
         "serious": {
-          "file": "assets/portraits/licht/face_serious.png",
+          "file": "assets/portraits/licht/face_serious.webp",
           "rect": [
             335,
             80,
@@ -7055,14 +7055,14 @@
       "id": "portrait.elze",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/elze/body.png",
+      "body": "assets/portraits/elze/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/elze/face_smile.png",
+          "file": "assets/portraits/elze/face_smile.webp",
           "rect": [
             348,
             176,
@@ -7073,7 +7073,7 @@
           "from": "elze_poseA_smile.png"
         },
         "surprise": {
-          "file": "assets/portraits/elze/face_surprise.png",
+          "file": "assets/portraits/elze/face_surprise.webp",
           "rect": [
             348,
             176,
@@ -7084,7 +7084,7 @@
           "from": "elze_poseA_surprise.png"
         },
         "troubled": {
-          "file": "assets/portraits/elze/face_troubled.png",
+          "file": "assets/portraits/elze/face_troubled.webp",
           "rect": [
             348,
             176,
@@ -7108,14 +7108,14 @@
       "id": "portrait.helga",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/helga/body.png",
+      "body": "assets/portraits/helga/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "troubled": {
-          "file": "assets/portraits/helga/face_troubled.png",
+          "file": "assets/portraits/helga/face_troubled.webp",
           "rect": [
             333,
             197,
@@ -7139,14 +7139,14 @@
       "id": "portrait.otto",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/otto/body.png",
+      "body": "assets/portraits/otto/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "smile": {
-          "file": "assets/portraits/otto/face_smile.png",
+          "file": "assets/portraits/otto/face_smile.webp",
           "rect": [
             331,
             92,
@@ -7157,7 +7157,7 @@
           "from": "otto_poseA_smile.png"
         },
         "troubled": {
-          "file": "assets/portraits/otto/face_troubled.png",
+          "file": "assets/portraits/otto/face_troubled.webp",
           "rect": [
             331,
             92,
@@ -7168,7 +7168,7 @@
           "from": "otto_poseA_worried.png"
         },
         "serious": {
-          "file": "assets/portraits/otto/face_serious.png",
+          "file": "assets/portraits/otto/face_serious.webp",
           "rect": [
             331,
             92,
@@ -7192,14 +7192,14 @@
       "id": "portrait.lutz",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/lutz/body.png",
+      "body": "assets/portraits/lutz/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "troubled": {
-          "file": "assets/portraits/lutz/face_troubled.png",
+          "file": "assets/portraits/lutz/face_troubled.webp",
           "rect": [
             326,
             110,
@@ -7223,14 +7223,14 @@
       "id": "portrait.thief",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/thief/body.png",
+      "body": "assets/portraits/thief/body.webp",
       "size": [
         768,
         1152
       ],
       "faces": {
         "angry": {
-          "file": "assets/portraits/thief/face_angry.png",
+          "file": "assets/portraits/thief/face_angry.webp",
           "rect": [
             344,
             83,
@@ -7253,7 +7253,7 @@
       "id": "portrait.knight",
       "kind": "portrait",
       "path": null,
-      "body": "assets/portraits/knight/body.png",
+      "body": "assets/portraits/knight/body.webp",
       "size": [
         768,
         1152

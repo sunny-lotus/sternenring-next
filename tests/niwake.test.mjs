@@ -50,7 +50,7 @@ test('荷分けも屋台と同じ作り（2026-12-02）：はじめ！・ここ�
 test('荷分けの結果の頁も絵で：格のはしご（3段）・オットーの顔つきの吹き出し（2026-12-02）', () => {
   const src = readFileSync(new URL('../src/ui/niwake.js', import.meta.url), 'utf8'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(src.includes('<ol class="nw-ladder"') && src.includes('<div class="nw-says"><span class="face"') && !src.includes('<p><b>オットー</b>「'));
-  for (const k of ['#niwake .nw-ladder {', '#niwake .nw-says {', 'assets/portraits/otto/body.png) -98px -17px']) assert.ok(html.includes(k), k);
+  for (const k of ['#niwake .nw-ladder {', '#niwake .nw-says {', 'assets/portraits/otto/body.webp) -98px -17px']) assert.ok(html.includes(k), k);
 });
 
 test('荷分けのむずかしさ（2026-12-02）：やさしいは前半ふつうの箱だけ、むずかしいは早くから特別な箱が多い。ふつうは前と同じ', async () => {
