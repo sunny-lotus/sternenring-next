@@ -26,6 +26,7 @@ import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
 import { ENTRY_SIZE, entryArt } from './entry-art.js';
+import { homeCatArt } from './cat-art.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
 import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
 import * as THREE from '../vendor/three/three.module.js';
@@ -2418,8 +2419,14 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of map.stage.wallArt || []) { // 寝室の奥の壁（2026-12-11 自動改善）：大人の部屋は織りの壁かけ（すそが小さくゆれる）、子どもの部屋は子どもが描いた絵
       const own = HOME_ART_SIZE[q.kind], [w, h] = own ?? WALL_ART_SIZE[q.kind]; /* own：広場の家の壁の飾り（2026-12-11 779-573）。額の絵は textures の wallView */
       const m = new THREE.MeshStandardMaterial({ map: texOf(own ? canvas(w * 256, h * 256, (g, W, H) => homeWallArt(g, W, H, q.kind, q.n, ART2?.wallView?.image)) : wallArtCanvas(q.kind, q.n)), transparent: true, alphaTest: own ? 0.02 : 0.2, roughness: 1 });
-      const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), q.kind === 'cloth' || q.kind === 'quilt' ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 8), (q.kind === 'cloth' || q.kind === 'quilt') && !quietMotion() ? hangSwayMaterial(m, 0.02, q.n * 1.7, w, h, 0.8, 0) : m); art.position.set(q.x, q.y, 0.07); art.receiveShadow = true; root.add(art);
       if ((q.kind === 'wreath' || q.kind === 'braid') && !quietMotion()) { const uA = { value: 0 }; passSwayMaterial(m, h, 'hang', uA); clothes.push({ uA, root, cx: q.x, cy: 1.6, t0: -99, near: false, amp: 0.18, idle: 0.01, r: 2.4 }); } // リースとつり飾り：奥のほうへ人が来ると、釘からゆれて止まる
+    }
+    if (map.stage.homeCat) { // 暖炉のそばで丸くなって眠る家のねこ（2026-12-11 779-576）：寝息と z。近づくと目をあける（宿のねこと同じしくみ）。そのマスは通れない
+      const q = map.stage.homeCat, hg = new THREE.Group(); hg.position.set(q.x, 0, q.z); root.add(hg); const tex = [false, true].map((up) => texOf(canvas(480, 280, (g, W, H) => homeCatArt(g, W, H, q.n, up))));
+      const body = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[0], color: DAY ? 0xf4ece4 : 0xe0c2a4, depthWrite: false, transparent: true, alphaTest: 0.02 })); body.center.set(0.5, 0.06); body.position.y = 0.03; body.renderOrder = 1; /* 敷物のあとに描く（敷物がねこの上に重なって、背中しか見えなかった） */ hg.add(body);
+      const zs = [0, 1, 2].map(() => { const z = new THREE.Sprite(new THREE.SpriteMaterial({ map: napZTex, fog: false, depthWrite: false, transparent: true, opacity: 0 })); z.renderOrder = 1; hg.add(z); return z; });
+      napCats.push({ g: hg, body, zs, root, lx: 0, ly: 0, lz: 0, awake: 0, tex, w: 1.08, wake: 1.4 }); // wake：入ってすぐは眠っていて、そばへ行くと起きる
     }
     if (map.stage.entry) { // 扉の内がわ（2026-12-11 779-574）：靴ふきマットと、そばの長靴・つぼ。歩くマスより手前（扉の列）に置くので、通り道はふさがない
       const q = map.stage.entry, tex = (/** @type {string} */ k) => texOf(canvas(ENTRY_SIZE[k][0] * 256, ENTRY_SIZE[k][1] * 256, (g, W, H) => entryArt(g, W, H, k, q.n)));
@@ -4435,13 +4442,13 @@ export function createThreeStage(canvasEl, assets) {
     for (const c of napCats) {
       c.g.updateMatrixWorld(); const wp = c.g.localToWorld(napW.set(c.lx, 0, 0.6)); /* 近さは、台の前の床で測る */ root.worldToLocal(wp);
       let near = 99; for (const q of Object.values(place)) near = Math.min(near, Math.hypot(q.x + 0.5 - wp.x, q.y + 0.5 - wp.z));
-      c.awake = Math.max(0, Math.min(1, c.awake + (near < NAP_WAKE ? 1 : -0.35) * dt * 2)); // 近づくとすぐ起き、はなれるとゆっくり眠る
-      const up = c.awake > 0.5; c.body.material.map = napCatTex[up ? 1 : 0];
+      c.awake = Math.max(0, Math.min(1, c.awake + (near < (c.wake ?? NAP_WAKE) ? 1 : -0.35) * dt * 2)); // 近づくとすぐ起き、はなれるとゆっくり眠る
+      const up = c.awake > 0.5; c.body.material.map = (c.tex ?? napCatTex)[up ? 1 : 0]; const cw = c.w ?? NAP_W;
       const br = up ? 0 : Math.sin(now * 1.7); // 寝息で体がふくらむ
-      c.body.scale.set(NAP_W * (1 + 0.015 * br), NAP_W * 28 / 48 * (1 + 0.04 * br), 1); c.body.visible = show;
+      c.body.scale.set(cw * (1 + 0.015 * br), cw * 28 / 48 * (1 + 0.04 * br), 1); c.body.visible = show;
       c.zs.forEach((z, i) => { // z が頭の上から、ゆれながら斜めに上がって消える（3つを順に）
         const u = (now / 3.6 + i / 3) % 1; z.visible = show;
-        z.position.set(c.lx - NAP_W * 0.32 + u * 0.35 + Math.sin(now * 2 + i) * 0.03, c.ly + 0.28 + u * 0.5, c.lz + 0.02);
+        z.position.set(c.lx - cw * 0.32 + u * 0.35 + Math.sin(now * 2 + i) * 0.03, c.ly + cw * 0.37 + u * 0.5, c.lz + 0.02);
         const sz = 0.26 + u * 0.12; z.scale.set(sz, sz, 1); z.material.opacity = (1 - c.awake) * 0.85 * Math.min(1, u / 0.15) * (1 - u);
       });
     }
@@ -4722,7 +4729,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
-  /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
+  /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number, tex?:any[], w?:number, wake?:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
   /** @type {{sps:any[], root:any, p0:any, ph:number}[]} */ let flours = []; /** @type {{sp:any, th:any, wb:any, root:any, p0:any, ph:number}[]} */ let spiders = [];
   const spiderTex = texOf(canvas(48, 48, (g) => { g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 2.2; g.lineCap = 'round'; // くも：丸い腹と小さな頭、左右に4本ずつの足（ひざで折れる）。左右対称
     for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const a0 = -0.9 + i * 0.55; g.beginPath(); g.moveTo(24, 24); const kx = 24 + sx * 10 * Math.cos(a0 * 0.6), ky = 24 + 11 * Math.sin(a0) - 4; g.lineTo(kx, ky); g.lineTo(kx + sx * 7, ky + 9); g.stroke(); }
