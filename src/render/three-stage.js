@@ -29,7 +29,7 @@ import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
-import { rampartAge } from './rampart-art.js';
+import { ivyPlaces, rampartAge } from './rampart-art.js';
 import { ENTRY_SIZE, entryArt } from './entry-art.js';
 import { homeCatArt } from './cat-art.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
@@ -848,6 +848,7 @@ function bottomPad(im) {
 }
 /* 家の絵は、夜の窓あかりを作るときに窓のまわりを読み出す（windowGlowMake）。ふつうのキャンバスは絵がGPUにあり、読み出すたびに待たされる（ノルン広場の夜で17回・約35ms）。読み出す前提のキャンバスにしておくと、すぐ読める（2026-12-10 779-428 重さの点検16回め。扉の切り抜きは約7ms重くなるが、合わせて約30ms軽い） */
 const GLOW_READ = { willReadFrequently: true };
+const ivySeed = (/** @type {any} */ it) => 41 + Math.round(it.x * 7);
 function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あかりのために絵を読み出すか（夜だけ。昼はGPUのふつうのキャンバスの方が、扉の切り抜きが軽い。779-438）
   const cfg = TOWN_CFG, imgs = TOWN_IMG; if (!cfg || !imgs) return null;
   let file = it.art || cfg.boards?.[name]; // it.art：地図で家の絵を決めているとき
@@ -869,7 +870,7 @@ function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あ�
   const showH = it.showH ?? SHOW_H[name];
   if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)); return { w, h, ...boardArt(im.src, () => canvas(im.naturalWidth * k, im.naturalHeight * k, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb)))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
   if (/^(town-wall|third-wall)$/.test(name)) { // 壁（2026-11-26 美術・演出室の骨格の絵）：横につながる絵を、板の高さに合わせて横にくり返して張る（引き伸ばさない）
-    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.ivy) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], 41 + Math.round(it.x * 7), it.ivy.map((/** @type {number} */ c) => c / b.w)); /* 年月のあととつた（779-594） */ }) };
+    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.ivy) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w)); /* 年月のあととつた（779-594） */ }) };
   }
   const hang = /^(sign-|awning-|herbs$|laundry|bunting|lantern-string|flag-string|lantern-iron|festival-banner|flower-garland|nw_herbs_rack|se_laundry|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/.test(name); // laundry：路地に渡した洗濯ひも（2026-11-25）。祭りの飾り（小旗・提灯・垂れ幕・花輪）も板の上のはしから吊るす
   const artH = hang ? b.h : Math.min(b.h, b.w * ar); // 絵が見えている高さ（マス）。板が高くても、絵は下に低く描かれることがある（花壇など）
@@ -3359,6 +3360,16 @@ export function createThreeStage(canvasEl, assets) {
         const sp = sm({ map: spiderTex, color: DAY ? 0x3a3036 : 0x241e26 }), th = sm({ map: threadTex, color: 0xf0ecf6, opacity: DAY ? 0.7 : 0.35 }), wb = sm({ map: webTex, color: 0xf4f0f8, opacity: DAY ? 0.45 : 0.2 }); sp.scale.set(0.42, 0.42, 1);
         const p0 = new THREE.Vector3(b.w * 0.3, aH * 0.93, 0.2); wb.position.set(p0.x + 0.05, p0.y + 0.08, p0.z - 0.02); wb.scale.set(0.55, 0.55, 1); spiders.push({ sp, th, wb, root, p0, ph: (b.x * 1.7) % 16 });
       }
+      const ivyIm = name === 'town-wall' && townC && it.ivy?.length && TOWN_IMG?.[TOWN_CFG?.boards?.['wall-ivy']];
+      if (ivyIm) { // 壁のつたの葉（779-596）：風のひと吹きが通ると、房がざわめく。房ごとに1枚の板で、細かい網の点を動かす。ときどき葉が1枚落ちる
+        if (!ivyTex || ivyTex.image !== ivyIm) { ivyTex = new THREE.Texture(ivyIm); ivyTex.colorSpace = THREE.SRGBColorSpace; ivyTex.anisotropy = 4; ivyTex.needsUpdate = true; }
+        const mat = new THREE.MeshStandardMaterial({ map: ivyTex, color: mesh.material.color, transparent: true, depthWrite: false, alphaTest: 0.04, roughness: 1, side: THREE.DoubleSide, fog: mesh.material.fog });
+        ivyPlaces(ivySeed(it), it.ivy.map((/** @type {number} */ c) => c / b.w), b.w / b.h).forEach((p, n) => { const w = p.w * b.h, h = p.h * b.h, geo = new THREE.PlaneGeometry(w, h, Math.max(2, Math.round(w / 0.2)), Math.max(2, Math.round(h / 0.2))), uv = geo.attributes.uv;
+          for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.u0 + (p.u1 - p.u0) * uv.getX(i)) / ivyIm.naturalWidth, 1 - (p.v1 + (p.v0 - p.v1) * uv.getY(i)) / ivyIm.naturalHeight);
+          const m = new THREE.Mesh(geo, mat), x = (p.x + p.w / 2) * b.h - b.w / 2, y = b.h / 2 - (p.y + p.h / 2) * b.h; m.position.set(x, y, 0.03); m.renderOrder = 1; m.receiveShadow = true; mesh.add(m); ivies.push({ m, root, wall: mesh, p0: Float32Array.from(geo.attributes.position.array), ph: n * 2.3 + b.x, still: false });
+          if (n % 2 === 0) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(n % 4 ? 'leaf_green2' : 'leaf_green1'), color: DAY ? 0xffffff : PETAL_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.setScalar(0.34); sp.visible = false; hinge.add(sp); rosePetals.push({ sp, root, w, h: b.h, ph: n * 5.3 + (b.x * 1.3) % 9, at: [x, y + b.h / 2] }); }
+        });
+      }
       if (name === 'town-wall' && townC && DAY && !interior && b.w >= 5 && !lizards.some((q) => q.root === root)) { // 壁のトカゲ（2026-12-10 779-436）：昼、町の広い石の壁に、トカゲが1匹はりついて日なたぼっこ。ときどき首をくいくい上下し、すっと走って場所を変える
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0xd8dccc /* 色がこくて目立ちすぎた（2026-12-10 見回り）。少しだけ石になじませる */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
         lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
@@ -4806,7 +4817,8 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x, a] of [[4, -1.25], [4, 1.25], [-2, -1.6], [-2, 1.6]]) { g.save(); g.translate(x, 0); g.rotate(a); g.beginPath(); g.ellipse(0, -11, 3.6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); } // 羽
     g.strokeStyle = '#2e5a8a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-24, 1); g.stroke(); // 体（青）
     g.fillStyle = '#3a6ea0'; g.beginPath(); g.ellipse(6, 0, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e3248'; g.beginPath(); g.arc(12, -2, 2.6, 0, Math.PI * 2); g.arc(12, 2, 2.6, 0, Math.PI * 2); g.fill(); })); // 胸・目
-  /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = [];
+  /** @type {{sp:any, root:any, w:number, h:number, ph:number, at?:number[]}[]} */ let rosePetals = [];
+  /** @type {{m:any, root:any, wall:any, p0:Float32Array, ph:number, still:boolean}[]} */ let ivies = []; /** @type {any} */ let ivyTex = null;
   // 王道の奥の川の舟（2026-12-11 779-550・コードの絵のつなぎ）：遠景の絵の川の上を、帆の小舟が2そう、ゆっくり行き来する。遠い所ほど小さい。夜は舟のへさきに小さな灯り
   const RIVER_PATH = [[0.782, 0.752], [0.82, 0.767], [0.86, 0.783], [0.9, 0.802], [0.953, 0.806]]; // 絵の中の川の流れ（左から・上からの割合。水面の線）
   const boatTex = [1, -1].map((dir) => texOf(canvas(BOAT_W, BOAT_H, (g) => boatArt(g, dir)))), glitterTex = [5, 23].map((sd) => texOf(canvas(128, 48, (g) => glitterArt(g, sd)))), rippleGlowTex = [4, 9].map((sd) => texOf(canvas(128, 48, (g) => ripplesArt(g, sd)))); // 絵は river-art.js（779-588）
@@ -5113,10 +5125,16 @@ export function createThreeStage(canvasEl, assets) {
     if (rosePetals.length && rosePetals[0].root !== root) rosePetals = rosePetals.filter((q) => q.root === root);
     for (const q of rosePetals) { // 9.3 秒に1回：花の所（上半分のどこか）からはなれ、4.5 秒でひらひら（左右にゆれ、くるくる回り）足もとへ落ち、0.8 秒で消える
       const t = (now + q.ph) / 9.3, c = Math.floor(t), u = (t - c) * 9.3, r = Math.sin(c * 78.233 + q.ph * 12.9) * 43758.5453, f = r - Math.floor(r);
-      if (u > 5.3) { q.sp.visible = false; continue; } const k = Math.min(1, u / 4.5), x0 = (f - 0.5) * 0.8 * q.w, y0 = q.h * (0.5 + 0.4 * ((f * 7.3) % 1));
+      if (u > 5.3 || (q.at && f > 0.25) /* つたの葉は、たまに */) { q.sp.visible = false; continue; } const k = Math.min(1, u / 4.5), x0 = (q.at ? q.at[0] : 0) + (f - (q.at ? 0.125 : 0.5)) * (q.at ? 2 : 0.8) * q.w, y0 = q.at ? q.at[1] : q.h * (0.5 + 0.4 * ((f * 7.3) % 1));
       q.sp.position.set(x0 + 0.25 * Math.sin(u * 2.2 + f * 6) + 0.3 * k, y0 + (0.06 - y0) * k, 0.7); /* 0.2 ではバラの絵（深さを書く）のうしろにかくれた */ q.sp.material.rotation = u * 2.6 + f * 6;
       q.sp.material.opacity = Math.min(1, u / 0.3) * (u > 4.5 ? 1 - (u - 4.5) / 0.8 : 1); q.sp.visible = show;
     }
+    if (ivies.length && ivies[0].root !== root) ivies = ivies.filter((q) => q.root === root);
+    if (ivies.length) { const quiet = quietMotion(); for (const q of ivies) { // つたのざわめき：ふだんは、ほんの少し。風が通る間は大きく
+      q.m.material.opacity = q.wall.material.opacity; if (quiet && q.still) continue; q.still = quiet;
+      const g = quiet ? 0 : gustAt(q.m.getWorldPosition(gustW).x), a = quiet ? 0 : 0.01 + 0.06 * g, P = q.m.geometry.attributes.position, s = 2.2 + q.ph % 1; /* 速さは変えない（変えると、風が来たとき葉がとぶ） */
+      for (let i = 0; i < P.count; i++) { const x = q.p0[i * 3], y = q.p0[i * 3 + 1], w = now * s + q.ph + x * 5.1 + y * 3.7; P.setXY(i, x + a * (Math.sin(w) + 0.6 * Math.sin(now * 7.3 + x * 9 - y * 6)), y + a * 0.6 * Math.sin(w * 1.3 + y * 7)); } P.needsUpdate = true;
+    } }
     updateRiverBoats(now);
     if (riverGlints.length && riverGlints[0].root !== root) riverGlints = riverGlints.filter((q) => q.root === root);
     if (riverGlints.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; for (const q of riverGlints) { const f = q.mesh.material.map?.repeat?.y || 1, yb = (1 - q.v) / f; q.m.visible = yb < 1; q.m.position.set((q.u - 0.5) * q.w, (yb - 0.5) * q.h, 0.05); /* 絵は下をそろえて上を切るので、切った分だけ上へずらす */ const tw = Math.max(0, Math.sin(now * 2.3 + q.ph * 3) * Math.sin(now * 0.9 + q.ph)); q.m.material.opacity = q.k * (quiet ? 0.5 : Math.min(1, 1.4 * tw)); /* 動きを減らす設定では、またたかずに、うすく光るだけ */ } }
