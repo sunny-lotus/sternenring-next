@@ -17,11 +17,11 @@
   },
   "collision": [
     "########",
-    "#.######",
+    "########",
     "#......#",
     "#.....##",
     "#......#",
-    "####D###"
+    "######D#"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
@@ -32,7 +32,7 @@
   "exits": [
     {
       "id": "door",
-      "x": 4,
+      "x": 6,
       "y": 5,
       "dir": "down",
       "effect": "nook-out",
@@ -49,7 +49,7 @@
   ],
   "spawns": {
     "default": {
-      "x": 4,
+      "x": 6,
       "y": 4,
       "dir": "up"
     }
@@ -244,6 +244,16 @@
           ],
           70,
           82
+        ],
+        "closed_bookcase": [
+          [
+            0,
+            0,
+            293,
+            511
+          ],
+          294,
+          512
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -255,7 +265,8 @@
       "winNight": "district/window_town_upper_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "closed_bookcase": "district/closed_bookcase.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -332,6 +343,14 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-closed_bookcase",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4
           }
         ]
       },

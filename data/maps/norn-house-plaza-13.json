@@ -90,7 +90,7 @@
         "map": "norn-house-plaza-13-fam3",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 4,
           "dir": "up"
         }
