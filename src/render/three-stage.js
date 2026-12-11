@@ -14,6 +14,7 @@ import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
 import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
+import { mergeStill } from './merge-still.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
 import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
 import * as THREE from '../vendor/three/three.module.js';
@@ -2724,7 +2725,7 @@ export function createThreeStage(canvasEl, assets) {
       const back = new THREE.ExtrudeGeometry(backS, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 10 });
       add(back, woodM, 0, 0.86, bz - 0.0175);
     };
-    if (name === 'chair') { chairParts(g, 1); return g; } // 1つだけの椅子（横向きに座る客の椅子。2026-11-24 作者「横向きいすをおいてやってみて」）
+    if (name === 'chair') { chairParts(g, 1); mergeStill(g); return g; } // 1つだけの椅子（横向きに座る客の椅子。2026-11-24 作者「横向きいすをおいてやってみて」）
     if (it.region === 'table') { // 天板＋4本の脚＋まわりの丸椅子
       const th = 1.05, inset = 0.22;
       const topArt = artT('tabletop'); box([woodD, woodD, topArt ? M(topArt) : woodTop, woodTop, woodM, woodM], w, 0.14, d * 0.9, th);
@@ -2733,6 +2734,7 @@ export function createThreeStage(canvasEl, assets) {
         const ch = new THREE.Group(); ch.position.set(sx * w / 2, 0, -d / 2 + sz * (d * 0.45 + 0.38)); g.add(ch);
         chairParts(ch, sz);
       }
+      mergeStill(g); // いすと卓の脚を、木の種類ごとに1回で描く（重さ 779-562）
       { // 卓の上：ろうそく（小さな灯り）と、ジョッキ・木の皿（2026-11-23 作者「銀鹿亭なんだかまだチープ」）
         const R = rnd(it.x * 7 + it.y * 13 + 1), y0 = th + 0.07;
         const cd = cutPlane('candle', 0.55); // v02 candle（真鍮の燭台とろうそく。火も描いてある）
