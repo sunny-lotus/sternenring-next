@@ -10,6 +10,8 @@
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
+import { beeAt } from '../core/beeline.js';
+import { HIVE_MOUTH, hiveArt } from './hive-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
 import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
@@ -456,6 +458,7 @@ const ART = {
   // 試験区画（森・ダンジョン）の仮の板。試作の描き方と同じ
   pine: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#4a3020'; g.fillRect(W / 2 - W * 0.05, H * 0.78, W * 0.1, H * 0.22); g.fillStyle = '#244a34';
     for (let k = 0; k < 4; k++) { const y = H * (0.12 + k * 0.17), r = W * (0.2 + k * 0.09); g.beginPath(); g.moveTo(W / 2, y - H * 0.09); g.lineTo(W / 2 + r, y + H * 0.15); g.lineTo(W / 2 - r, y + H * 0.15); g.fill(); } noise(g, W, H, rnd(12), 16); }),
+  'straw-hives': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => hiveArt(g, W, H)), // わらのみつばちの巣（2026-12-11 779-564）
   scarecrow: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => scarecrowArt(g, W, H)), // 畑のかかし（2026-12-11 779-563）
   'ruin-pillar': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinPillar(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])), // 古い石の柱のあと（2026-12-11 779-560）
   'ruin-fallen': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinFallen(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])),
@@ -5496,6 +5499,20 @@ export function createThreeStage(canvasEl, assets) {
       else { sp.scale.setScalar(p.fly ? 0.36 : 0.26); sp.material.opacity = vis * (p.fly ? 0.95 : 0.4 + 0.25 * Math.sin(now * (calm ? 0 : 1.1) + l.ph)); }
     });
   }
+  /** @type {any} */ let hives = null;
+  function updateHives(/** @type {number} */ now, show = true) { // みつばちの巣（779-564）：昼、9匹が巣の口と、まわりの花の間を行き来する（決まりは src/core/beeline.js）
+    if (hives?.root !== root) {
+      hives = { root, g: null }; const hs = root && map && DAY && !interior ? boards.filter((/** @type {any} */ b) => b.name === 'placeholder:straw-hives') : []; if (!hs.length) return;
+      const at = (/** @type {any} */ b, /** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ z) => ({ x: b.x0 + (b.x1 - b.x0) * u, y: b.z + z, h: (b.artH ?? b.h) * (1 - v) + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU });
+      const mouths = hs.flatMap((/** @type {any} */ b) => HIVE_MOUTH.map(([u, v]) => at(b, u, v, 0.08))), c = mouths[0], blooms = boards.filter((/** @type {any} */ b) => /^placeholder:(wildflowers|garden_wildflowers_patch|garden_flower_tall|garden_flower_lavender)$/.test(b.name) && Math.hypot((b.x0 + b.x1) / 2 - c.x, b.z - c.y) < 6).flatMap((/** @type {any} */ b) => [at(b, 0.3, 0.22, 0.1), at(b, 0.7, 0.3, 0.1)]); if (!blooms.length) return;
+      const g = new THREE.Group(); root.add(g); hives = { root, g, mouths, blooms, sps: Array.from({ length: 9 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.renderOrder = 1; g.add(sp); return sp; }) };
+    }
+    const V = hives; if (!V.g) return; V.g.visible = show; if (!show) return; const calm = quietMotion(); root.worldToLocal(camera.getWorldPosition(hiveCam));
+    V.sps.forEach((/** @type {any} */ sp, /** @type {number} */ i) => { const p = beeAt(i, now, V.mouths, V.blooms, calm); sp.visible = !!p; if (!p) return;
+      const t = facing(beeTex[calm ? 0 : Math.floor(now * (p.rest ? 6 : 24) + i) % 2], p.dir); if (sp.material.map !== t) { sp.material.map = t; sp.material.needsUpdate = true; }
+      sp.position.set(p.x, p.h, p.y); const z = Math.min(1, sp.position.distanceTo(hiveCam) * BEE_NEAR_K); sp.scale.set(0.32 * z, 0.24 * z, 1); });
+  }
+  const hiveCam = new THREE.Vector3();
   /** @type {any} */ let ruins = null;
   function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
     if (ruins?.root !== root) {
@@ -6145,7 +6162,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
@@ -6246,7 +6263,7 @@ export function createThreeStage(canvasEl, assets) {
           greet(am, n, dir, now, k >= 1 && !efk && !view.message && !view.battle && (fx.festive ?? true) && !quietMotion());
           const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
-          if (am.npcDir !== dir || am.npcCol !== f.sx) { am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
+          if (am.npcMap !== s.t || am.npcDir !== dir || am.npcCol !== f.sx) { am.npcMap = s.t; /* 立つ絵と歩く絵が替わった時も切り分ける（2026-12-11：向きと列が同じだと、動きの一覧が丸ごと一瞬映った） */ am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
           if (am.face) {
             const F = am.face, e = F.e, list = e.anchors.idle[dir], an = list && list[Math.round(f.sx / f.sw)], row = e.dirs.indexOf(dir), col = Math.max(0, e.expressions.indexOf('normal'));
             F.mesh.visible = !!an && row >= 0;
