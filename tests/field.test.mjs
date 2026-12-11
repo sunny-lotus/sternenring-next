@@ -734,3 +734,9 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   assert.ok(field.questMarks().some((k) => k.id === 'story-inn-door' && k.main), '章のあと、銀鹿亭の入口に金の羽根ペン（v07 CH1-06A）');
   record.flags['scene.day01'] = true; assert.ok(!field.questMarks().some((k) => k.id === 'story-inn-door'), '宿で夕飯の場面を見たら消える');
 });
+
+test('歩く人の faces（2026-12-11）：端で止まったときは、決めた向き（井戸など）を向く。水おけは置くので still も分かる', () => {
+  const { field, input } = makeField({ map: 'erde-village', spawn: 'default' }); const seen = new Set();
+  for (let i = 0; i < 1200; i++) { field.update(50, input); const w = field.view().npcs.find((n) => n.id === 'walk:erde-village-w1'); if (w.still) seen.add(`${w.x},${w.y},${w.dir}`); }
+  assert.deepEqual([...seen].sort(), ['11,8,up', '16,6,right']);
+});

@@ -432,7 +432,7 @@ export function createField(data) {
    */
   /**
    * 歩き回る町の人（マップの walkers。2026-11-25 サニー「祭り感あるうごき」）：path の点をたどって行き来する（端で折り返す）。飾り（ぶつからない・話しかけられない）。
-   * 位置は時計だけで決まる（何度開いても同じ動き）。{ id, sprite, tone, path: [[x,y],...], speed（マス/秒）, wait（端で立ち止まるミリ秒） }
+   * 位置は時計だけで決まる（何度開いても同じ動き）。{ id, sprite, tone, path: [[x,y],...], speed（マス/秒）, wait（端で立ち止まるミリ秒）, faces（はじめの端・おわりの端で止まったときの向き）, carry: 'bucket'（水おけを持つ。止まると足もとに置く） }
    */
   /** 歩き回る町の人の前に主人公か仲間がいたら、手前で立ち止まる。2秒たってもどかなければ引き返す（2026-12-08。前は、立っている主人公を通りぬけて、顔が混ざって見えた） */
   function holdWalkers(/** @type {number} */ dt) {
@@ -457,7 +457,7 @@ export function createField(data) {
       const face = talking ? (Math.abs(p0.x - wx) >= Math.abs(p0.y - wy) ? (p0.x > wx ? 'right' : 'left') : (p0.y > wy ? 'down' : 'up')) : null; // 話しているあいだは、こちらを向いて立ち止まる
       const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
       const ahead = !still && state.actors.some((p) => { const rx = p.x - wx, ry = p.y - wy, along = rx * ux + ry * uy; return along > 0.05 && along < 1.1 && Math.abs(rx * uy - ry * ux) < 0.7; }); // 進む先のすぐ前に、主人公か仲間がいる
-      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? 'down' : dir), moving: !still && !talking && !ahead, going: !still, ahead, ux, uy, turn: cyc + wait - 2 * t0, pages: w.pages }; // turn：同じ所で向きだけ逆になる時刻までの差
+      return { id, sprite: w.sprite, tone: w.tone, x: wx, y: wy, dir: face || (still ? w.faces?.[back ? 1 : 0] || 'down' : dir), carry: w.carry, still, moving: !still && !talking && !ahead, going: !still, ahead, ux, uy, turn: cyc + wait - 2 * t0, pages: w.pages }; // turn：同じ所で向きだけ逆になる時刻までの差
     });
     // 町の人どうし（2026-12-08）：向かいあったら二人とも止まり、少しして引き返す（出会ってあいさつしたように見える）。追いついた・立っている人がいるときは後ろの人が、道が交わるときは一覧で後の人が待つ
     all.forEach((/** @type {any} */ w, /** @type {number} */ i) => {

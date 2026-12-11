@@ -3757,6 +3757,20 @@ export function createThreeStage(canvasEl, assets) {
   const bowed = { t: -99, x: 0, y: 0 }; // さいごにおじぎをした町の人（仲間が、少しおくれて会釈を返す。2026-12-11 779-545）
   /** 仲間の返事の会釈が、いまどこか（始まってからの秒。マイナス＝その人のほうを向いて待つ。undefined＝しない） @param {number} i 隊列の番号（1〜） @param {{x:number,y:number,walk?:boolean}} pl @param {number} now */
   const replyAt = (i, pl, now) => { const u = now - bowed.t - 0.55 - 0.22 * (i - 1); return i > 0 && !pl.walk && u > -0.25 && u < NOD_SEC + 0.3 && Math.hypot(bowed.x - pl.x, bowed.y - pl.y) < 4 ? u : undefined; };
+  const bucketTex = texOf(canvas(72, 88, (g) => { // 水おけ（コードの絵のつなぎ。2026-12-11 779-548）：木の板と鉄の輪、細い持ち手。上のふちに水
+    g.lineJoin = 'round'; g.strokeStyle = '#5a5048'; g.lineWidth = 3; g.beginPath(); g.arc(36, 36, 25, Math.PI, 0); g.stroke(); // 持ち手
+    g.beginPath(); g.moveTo(9, 38); g.lineTo(63, 38); g.lineTo(55, 83); g.lineTo(17, 83); g.closePath(); g.fillStyle = '#a98560'; g.fill(); g.strokeStyle = '#5c4230'; g.lineWidth = 2.5; g.stroke();
+    g.strokeStyle = 'rgba(92,66,48,.55)'; g.lineWidth = 1.6; for (const [a, b] of [[20, 25], [31, 32.5], [42, 40.5], [53, 48]]) { g.beginPath(); g.moveTo(a, 40); g.lineTo(b, 82); g.stroke(); }
+    g.strokeStyle = '#6a6460'; g.lineWidth = 4; g.beginPath(); g.moveTo(11.5, 52); g.lineTo(60.5, 52); g.moveTo(15, 72); g.lineTo(57, 72); g.stroke();
+    g.fillStyle = '#8fb2c4'; g.beginPath(); g.ellipse(36, 38, 26, 5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#5c4230'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(28, 37, 8, 1.6, 0, 0, Math.PI * 2); g.fill();
+  }));
+  /** 水おけを持って歩く人：歩く間は手にさげて小さくゆれ、止まると足もとに置く @param {any} am @param {any} n @param {string} dir @param {number} now */
+  const carryBucket = (am, n, dir, now) => {
+    if (!am.bucket) { am.bucket = new THREE.Mesh(new THREE.PlaneGeometry(BUCKET_H * 72 / 88, BUCKET_H), new THREE.MeshBasicMaterial({ map: bucketTex, color: DAY ? 0xf4ece0 : 0x8a8088, transparent: true, alphaTest: 0.1 })); am.bucket.geometry.translate(0, -BUCKET_H / 2, 0); am.hinge.add(am.bucket); }
+    const side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0, down = n.still || !n.moving, k = am.bucketK = (am.bucketK ?? (down ? 1 : 0)) + ((down ? 1 : 0) - (am.bucketK ?? (down ? 1 : 0))) * 0.2; // k：0＝手、1＝地面
+    am.bucket.position.set(side ? side * (0.1 + 0.4 * k) : 0.42 + 0.1 * k, BUCKET_H + (CHIBI_H * 0.13) * (1 - k), dir === 'up' && !k ? -0.02 : 0.03); am.bucket.rotation.z = (1 - k) * 0.1 * Math.sin(now * 5.5); am.bucket.material.opacity = am.fadeK ?? 1;
+  };
+  const BUCKET_H = 0.62; // 水おけの高さ（マス。持ち手もふくむ）
   const KIDS = new Set(['life-st-child', 'life-house10-resident', 'life-pl-child1', 'night-town-village-02', 'life-pl-child2']); // 子ども（data/npc-roster.json の age が「子ども」の人）
   /** 町の人のあいさつ（2026-12-11 779-544 自動改善）：気づいてふり向いたあと、大人は紙の人形のように一度ぺこりと前へ傾き、子どもはうれしくて二度はねる。子どもは、ふだんも時々はねる。同じ人は、はなれて20秒たつまでくり返さない
    * @param {any} am @param {any} n @param {string} dir @param {number} now @param {boolean} on */
@@ -6025,6 +6039,7 @@ export function createThreeStage(canvasEl, assets) {
           const ld = leadP && !n.moving && !String(n.id).startsWith('cast:') ? Math.hypot(leadP.x - n.x, leadP.y - n.y) : 99;
           if (ld < NPC_LOOK) { if (am.lookAt === undefined) am.lookAt = now + NPC_LOOK_IN; am.lookEnd = now + NPC_LOOK_OUT; } else if (am.lookAt !== undefined && now > (am.lookEnd ?? 0)) am.lookAt = undefined;
           const dir = n.glance && !n.moving ? glanceDir(now) : am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
+          if (n.carry === 'bucket') carryBucket(am, n, dir, now);
           greet(am, n, dir, now, k >= 1 && !efk && !view.message && !view.battle && (fx.festive ?? true) && !quietMotion());
           const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
