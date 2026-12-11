@@ -2351,9 +2351,9 @@ export function createThreeStage(canvasEl, assets) {
     // 手前の木の額縁は外した（2026-11-23 作者「ブックヌックの手前の木の棚みたいなやつもなくしていいよ」）
     // 手前の本棚（額縁のまわりの奥の板・左右の本・上下の棚板）は外した（2026-11-23 作者「ブックヌックスタイルやつの手前の本棚消していいよ」：カメラを近づけたので、画面の左右に大きく出ていた）
     // 本棚の前を照らす部屋のやわらかい灯り（入る・出るとき、遠くから本棚が見える）と、箱の中のうすい月明かり
-    const NIGHT_HOME = home && !DAY ? 0.6 : 1; // 民家の夜は前からの光を6割に（2026-12-03：窓の外は夜なのに昼と同じ明るさだった。消さずに弱める）
+    const NIGHT_HOME = home && !DAY ? 0.4 : 1; // 民家の夜は前からの光を4割に（2026-12-03：窓の外は夜なのに昼と同じ明るさだった。消さずに弱める）
     const room = new THREE.SpotLight(0xffd9a8, 60 * S * S * NIGHT_HOME, 40 * S, 0.55, 0.7, 1.6); room.position.set(W / 2 - 2 * S, 9 * S, H + 10 * S); room.target.position.set(W / 2, HT / 2, H); root.add(room, room.target);
-    root.add(dungeon ? new THREE.AmbientLight(0x4a5478, 0.5) : forest ? new THREE.AmbientLight(0x7aa894, 0.8) /* 森の箱：青緑の明るさ（暖かい色だと木がセピアに見えた。2026-12-06） */ : home ? new THREE.AmbientLight(0xfff2e2, DAY ? 0.7 : 0.42) : new THREE.AmbientLight(0x5a4030, 0.3)); // 建物の中は暖かく暗めに
+    root.add(dungeon ? new THREE.AmbientLight(0x4a5478, 0.5) : forest ? new THREE.AmbientLight(0x7aa894, 0.8) /* 森の箱：青緑の明るさ（暖かい色だと木がセピアに見えた。2026-12-06） */ : home ? new THREE.AmbientLight(0xfff2e2, DAY ? 0.7 : 0.3) : new THREE.AmbientLight(0x5a4030, 0.3)); // 建物の中は暖かく暗めに
     { const shelfL = new THREE.PointLight(0xffc890, 30 * S * NIGHT_HOME, 14 * S, 1.4); shelfL.position.set(W / 2, HT * 0.55, H + 3 * S); root.add(shelfL); } // 額縁と本棚を前から照らす（2026-11-22 作者「客室もブックヌックぽく」：本棚が暗くて見えなかった）
     if (map.heights || map.stage?.look === 'home') buildLevels(W, H); // 2026-11-29 家・店の部屋も（高さが無くても、左・右・奥の壁の扉を描く）
     // 仮の客（地図の stage.npcs）：sit＝卓の奥の椅子に座る（下半身は卓の天板にかくれるよう、座面の高さまで沈める）、stand＝立つ。
@@ -5499,7 +5499,7 @@ export function createThreeStage(canvasEl, assets) {
       key.intensity = tavern ? 0.2 : interior && map.stage?.look === 'forest' ? 0.25 : interior ? 0.5 : DAY ? 2.6 : 1.6;
       key.castShadow = !(TOUCH && interior); // スマホの建物の中は、上からの弱い光の影を描かない（影のために絵をもう一度描くぶんが重かった。2026-11-26 夜 サニー「スマホで」重い）
       key.color.set(DAY && !interior ? 0xfff8ec : interior && map.stage?.look === 'forest' ? 0xbfe0d0 : 0xfff0d8); /* 森の箱は青緑の月明かり（2026-12-06） */
-      hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook && !DAY ? 0.55 : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
+      hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook && !DAY ? 0.36 : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
       // 透ける両面の材料は、three.js が裏・表の2回に分けて描く。平らな板はどちらか片面しか見えないので、1回で同じ絵になる（2026-12-08 重さの点検）
       scene.traverse((/** @type {any} */ o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.side === THREE.DoubleSide && o.geometry?.type === 'PlaneGeometry') m.forceSinglePass = true; });
       lastWarm = await warmUp(); if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
