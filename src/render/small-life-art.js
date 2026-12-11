@@ -28,16 +28,28 @@ export function ladyArt(g) {
 }
 /** 幹にとまるキツツキ（横向き、左がくちばし、120×168） @param {any} g */
 export function peckerArt(g) {
-  const r = rnd(19), D = ['#3f3a39', '#4d4744', '#5d5651', '#6d655e'], P = ['#c3b7a6', '#d4c9b8', '#ded5c6']; g.lineCap = g.lineJoin = 'round';
+  const r = rnd(19), D = ['#1b1818', '#262120', '#332d2b', '#4a423e'] /* 中くらいの灰色では幹にとけた */, P = ['#c3b7a6', '#d4c9b8', '#ded5c6']; g.lineCap = g.lineJoin = 'round';
   const hair = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ l, /** @type {string[]} */ C, w = 1.5) => { g.strokeStyle = C[(r() * C.length) | 0]; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); };
   const blob = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ rot, /** @type {string} */ base, /** @type {string[]} */ C, /** @type {number} */ n, /** @type {number} */ dir) => { g.save(); g.beginPath(); g.ellipse(cx, cy, a, b, rot, 0, 7); g.fillStyle = base; g.fill(); g.clip(); for (let i = 0; i < n; i++) { const t = r() * 7, k = Math.sqrt(r()); hair(cx + Math.cos(t) * a * k, cy + Math.sin(t) * b * k - 4, dir + (r() - 0.5) * 0.5, 5 + r() * 5, C); } g.restore(); };
   for (const [x, y] of [[58, 112], [80, 112]]) { g.strokeStyle = '#5c5148'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x - 22, y + 4); g.stroke(); } // 幹をつかむ足
-  g.fillStyle = '#423c3a'; g.beginPath(); g.moveTo(60, 118); g.lineTo(88, 164); g.lineTo(72, 160); g.lineTo(50, 124); g.fill(); for (let i = 0; i < 16; i++) hair(58 + r() * 14, 122 + r() * 20, 1.05, 14, D); // ささえの尾
-  blob(64, 84, 25, 42, -0.14, '#4d4744', D, 210, 1.35); blob(50, 88, 13, 33, -0.1, '#cbbfae', P, 110, 1.5); // 黒っぽい背、白い胸
+  g.fillStyle = '#262120'; g.beginPath(); g.moveTo(60, 118); g.lineTo(88, 164); g.lineTo(72, 160); g.lineTo(50, 124); g.fill(); for (let i = 0; i < 16; i++) hair(58 + r() * 14, 122 + r() * 20, 1.05, 14, D); // ささえの尾
+  blob(64, 84, 25, 42, -0.14, '#262120', D, 210, 1.35); blob(50, 88, 13, 33, -0.1, '#cbbfae', P, 110, 1.5); // 黒っぽい背、白い胸
   for (let k = 0; k < 5; k++) for (let i = 0; i < 4; i++) hair(66 + i * 4 + (r() - 0.5) * 2, 66 + k * 10 + i, 0.2, 3.4, P, 2.6); // 羽の白いまだら
   blob(54, 106, 10, 9, 0, '#a7776a', ['#9a6a5e', '#b5877a'], 34, 1.5); // おなかの赤み
-  blob(57, 37, 20, 20, 0, '#4d4744', D, 90, 0.9); blob(52, 43, 13, 8, 0.1, '#cfc4b3', P, 40, 0.3); // 頭とほほ
+  blob(57, 37, 20, 20, 0, '#262120', D, 90, 0.9); blob(52, 43, 13, 8, 0.1, '#cfc4b3', P, 40, 0.3); // 頭とほほ
   g.save(); g.beginPath(); g.ellipse(64, 24, 15, 9, 0.35, 0, 7); g.fillStyle = '#9a5248'; g.fill(); g.clip(); for (let i = 0; i < 44; i++) hair(48 + r() * 30, 14 + r() * 18, 0.5, 7, ['#8a463f', '#a96053', '#b5705f']); g.restore(); // くすんだ赤い帽子
   g.fillStyle = '#6b6158'; g.beginPath(); g.moveTo(40, 33); g.lineTo(9, 40); g.lineTo(40, 43); g.closePath(); g.fill(); g.strokeStyle = '#403a37'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(40, 38.5); g.lineTo(11, 40); g.stroke(); // くちばし
   g.fillStyle = '#231e1d'; g.beginPath(); g.arc(47, 34, 3.4, 0, 7); g.fill(); g.fillStyle = '#e8e0d4'; g.beginPath(); g.arc(46, 33, 1.1, 0, 7); g.fill();
+}
+/** べた塗りの小さな生きものを、4倍の細かさで描き、水彩の景色になじむように仕上げる（779-584）：色をくすませる → 毛のような短い筆の線 → 上は明るく下は暗く → もとの形で切りぬく → うしろに、こげ茶の細いふち @param {number} w @param {number} h @param {(g:any)=>void} draw */
+export function softCritter(w, h, draw) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; return c; }, W = w * 4, H = h * 4, r = rnd(w * 31 + h), c = mk(), g = /** @type {any} */ (c.getContext('2d'));
+  g.save(); g.scale(4, 4); draw(g); g.restore(); const mask = mk(); /** @type {any} */ (mask.getContext('2d')).drawImage(c, 0, 0);
+  g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.42; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1; g.lineCap = 'round';
+  for (let i = 0; i < W * H / 60; i++) { const x = r() * W, y = r() * H, a = 0.35 + (r() - 0.5) * 1.1, l = 5 + r() * 7; g.strokeStyle = r() < 0.5 ? 'rgba(255,240,214,.2)' : 'rgba(58,40,38,.2)'; g.lineWidth = 1 + r() * 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  const sh = g.createLinearGradient(0, H * 0.1, 0, H); sh.addColorStop(0, 'rgba(255,246,226,.16)'); sh.addColorStop(0.45, 'rgba(90,70,70,0)'); sh.addColorStop(1, 'rgba(58,42,50,.42)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
+  const m = /** @type {any} */ (mask.getContext('2d')); m.globalCompositeOperation = 'source-in'; m.fillStyle = '#4a3934'; m.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'destination-over'; for (let k = 0; k < 8; k++) g.drawImage(mask, Math.cos(k * Math.PI / 4) * 2, Math.sin(k * Math.PI / 4) * 2);
+  return c;
 }

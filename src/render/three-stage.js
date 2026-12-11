@@ -17,7 +17,7 @@ import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
 import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
-import { dragonArt, ladyArt, peckerArt } from './small-life-art.js';
+import { dragonArt, ladyArt, peckerArt, softCritter } from './small-life-art.js';
 import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
 import { swingArt } from './swing-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
@@ -4760,7 +4760,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, drops:any[], root:any, x:number, y:number, z:number, ph:number}[]} */ let bubbles = [];
   /** @type {{sp:any, root:any, cx:number, cy:number, rx:number, ph:number}[]} */ let bees = [];
   /** @type {{m:any, root:any, x0:number, ph:number, y0?:number, z?:number, tex?:any[]}[]} */ let frogs = [];
-  const frogTex = [0, 1].map((puff) => texOf(canvas(64, 52, (g) => { g.translate(32, 30); // かえる（右向き・すわった横の形。puff：のどの袋がふくらむ）
+  const frogTex = [0, 1].map((puff) => texOf(softCritter(64, 52, (g) => { g.translate(32, 30); // かえる（右向き・すわった横の形。puff：のどの袋がふくらむ）
     g.fillStyle = '#4e8a3a'; g.beginPath(); g.ellipse(-4, 4, 17, 12, -0.25, 0, Math.PI * 2); g.fill(); // 体
     g.beginPath(); g.ellipse(-14, 12, 10, 5, 0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(6, 10); g.lineTo(10, 18); g.lineTo(15, 18); g.lineTo(9, 9); g.fill(); // 後ろ足・前足
     g.beginPath(); g.ellipse(10, -5, 11, 8, 0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = '#6aa84a'; g.beginPath(); g.arc(9, -12, 5, 0, Math.PI * 2); g.fill(); // 頭・目のでっぱり
@@ -4768,11 +4768,11 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = 'rgba(30,50,20,.5)'; for (const [x, y] of [[-10, -2], [-3, 6], [-14, 6]]) { g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill(); } // せなかのもよう
     if (puff) { g.fillStyle = '#e8e0b0'; g.beginPath(); g.arc(15, 4, 6.5, 0, Math.PI * 2); g.fill(); } })));
   /** @type {{m:any, root:any, y:number, w:number, ph:number, chick?:number}[]} */ let hens = [];
-  const chickTex = [1, -1].map((dir) => texOf(canvas(48, 44, (g) => { g.translate(24, 24); g.scale(dir, 1); // ひよこ（横向き。黄色い丸い体と頭、だいだいのくちばし）
+  const chickTex = [1, -1].map((dir) => texOf(softCritter(48, 44, (g) => { g.translate(24, 24); g.scale(dir, 1); // ひよこ（横向き。黄色い丸い体と頭、だいだいのくちばし）
     g.strokeStyle = '#d0902a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, 9); g.lineTo(-3, 17); g.moveTo(3, 9); g.lineTo(4, 17); g.stroke();
     g.fillStyle = '#f6d64a'; g.beginPath(); g.ellipse(-2, 3, 11, 9, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(8, -6, 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(170,120,30,.6)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(-2, 3, 11, 9, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(8, -6, 7, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#e8862a'; g.beginPath(); g.moveTo(14, -7); g.lineTo(19, -5); g.lineTo(14, -3); g.closePath(); g.fill(); g.fillStyle = '#1c1618'; g.beginPath(); g.arc(10, -7, 1.2, 0, Math.PI * 2); g.fill(); })));
-  const henTex = [false, true].map((peck) => [1, -1].map((dir) => texOf(canvas(80, 64, (g) => { g.translate(40, 34); g.scale(dir, 1); // めんどり（茶色。白では草と土の上でとけた。横向き。dir：1＝右向き、-1＝左向き。peck：首を下げてつつく）
+  const henTex = [false, true].map((peck) => [1, -1].map((dir) => texOf(softCritter(80, 64, (g) => { g.translate(40, 34); g.scale(dir, 1); // めんどり（茶色。白では草と土の上でとけた。横向き。dir：1＝右向き、-1＝左向き。peck：首を下げてつつく）
     g.strokeStyle = '#c89a3a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-3, 12); g.lineTo(-4, 26); g.moveTo(5, 12); g.lineTo(6, 26); g.stroke(); // 足
     g.fillStyle = '#4a2a1a'; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(-30, -2, -18, 4); g.closePath(); g.fill(); // しっぽ
     g.fillStyle = '#a8603a'; g.beginPath(); g.ellipse(-2, 2, 19, 13, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(120,100,80,.55)'; g.lineWidth = 1.5; g.stroke(); // 体
@@ -4788,7 +4788,7 @@ export function createThreeStage(canvasEl, assets) {
   const paperTex = texOf(canvas(68, 84, (g, w, h) => { g.fillStyle = '#efe4c8'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = 'rgba(120,90,50,.5)'; g.lineWidth = 1.5; g.strokeRect(2, 2, w - 4, h - 4); // はり紙（字の線と、上の赤いピン）
     g.fillStyle = 'rgba(70,50,30,.55)'; for (let i = 0; i < 6; i++) g.fillRect(10, 18 + i * 10, (i === 0 ? 30 : 48) - (i * 7) % 13, 2.4); g.fillStyle = '#b03a2a'; g.beginPath(); g.arc(w / 2, 7, 3.4, 0, Math.PI * 2); g.fill(); }));
   /** @type {{sp:any, root:any, w:number, y:number, ph:number}[]} */ let dragonflies = [];
-  const dragonflyTex = texOf(canvas(64, 64, (g) => { g.translate(32, 32); // トンボ（上から少しななめに見た形・右向き。細い体、すきとおった4枚の羽、大きな目）
+  const dragonflyTex = texOf(softCritter(64, 64, (g) => { g.translate(32, 32); // トンボ（上から少しななめに見た形・右向き。細い体、すきとおった4枚の羽、大きな目）
     g.fillStyle = 'rgba(220,235,245,.55)'; g.strokeStyle = 'rgba(120,140,160,.6)'; g.lineWidth = 0.8;
     for (const [x, a] of [[4, -1.25], [4, 1.25], [-2, -1.6], [-2, 1.6]]) { g.save(); g.translate(x, 0); g.rotate(a); g.beginPath(); g.ellipse(0, -11, 3.6, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); } // 羽
     g.strokeStyle = '#2e5a8a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-24, 1); g.stroke(); // 体（青）
@@ -4820,7 +4820,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.21; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(96, 96, ladyArt)); // てんとう虫（上から見た形・右向き）。絵は small-life-art.js
   /** @type {{m:any, root:any, x:number, y0:number, y1:number, ph:number}[]} */ let snails = []; const SNAIL_L = 0.4; /* 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4。779-410 の書きかえで消えて、昼の道しるべのある町（ノルン広場）の組み立てがとちゅうで止まっていた（2026-12-10 779-425 で直した） */ /** @type {{m:any, root:any, x0:number, x1:number, y:number, ph:number, near?:boolean}[]} */ let pileMice = []; const mouseV = new THREE.Vector3(); // まきの山のねずみ（779-404）。絵は家のねずみの右向き const SNAIL_L = 0.4; // 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4
-  const snailTex = texOf(canvas(64, 40, (g) => { // かたつむり（右が頭）：うすい灰茶の体、茶色のうずまきのから、2本の目のつの
+  const snailTex = texOf(softCritter(64, 40, (g) => { // かたつむり（右が頭）：うすい灰茶の体、茶色のうずまきのから、2本の目のつの
     g.fillStyle = '#b8a890'; g.beginPath(); g.moveTo(4, 34); g.quadraticCurveTo(30, 30, 50, 30); g.quadraticCurveTo(60, 30, 60, 24); g.quadraticCurveTo(58, 34, 50, 36); g.lineTo(6, 37); g.closePath(); g.fill(); // 体
     g.strokeStyle = '#8a7a64'; g.lineWidth = 2; g.lineCap = 'round'; for (const [x, y] of [[57, 8], [61, 11]]) { g.beginPath(); g.moveTo(56, 25); g.lineTo(x, y); g.stroke(); g.fillStyle = '#5a4a38'; g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); } // つの
     g.fillStyle = '#a0683a'; g.beginPath(); g.arc(28, 20, 15, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#6a3e1e'; g.lineWidth = 2.4; g.beginPath(); for (let k = 0; k < 40; k++) { const a = k * 0.42, r = 13 - k * 0.31; const x = 28 + Math.cos(a) * r, y = 20 + Math.sin(a) * r; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); // から（うずまき）
@@ -4830,7 +4830,7 @@ export function createThreeStage(canvasEl, assets) {
   const puddleTex = texOf(canvas(128, 64, (g) => { // 水たまり：ふちがやわらかい横長の形（いくつかの楕円をかさねる）。上のほうが明るい（空のうつりこみ）
     for (const [x, y, rx, ry] of [[60, 34, 46, 20], [86, 30, 30, 15], [40, 38, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-atop'; const sh = g.createLinearGradient(0, 10, 0, 54); sh.addColorStop(0, 'rgba(255,255,255,0.6)'); sh.addColorStop(1, 'rgba(90,100,120,0.5)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 64); }));
-  const squirrelTex = texOf(canvas(48, 64, (g) => { // リス（779-440）：幹に頭を上にしてはりついた横向き。上が頭（右向き）、左に大きくまいたふさふさのしっぽ
+  const squirrelTex = texOf(softCritter(48, 64, (g) => { // リス（779-440）：幹に頭を上にしてはりついた横向き。上が頭（右向き）、左に大きくまいたふさふさのしっぽ
     g.fillStyle = '#a0562a'; g.beginPath(); g.moveTo(22, 46); g.bezierCurveTo(2, 50, 0, 20, 12, 12); g.bezierCurveTo(18, 8, 22, 18, 16, 22); g.bezierCurveTo(10, 28, 12, 40, 24, 40); g.fill(); // しっぽ
     g.fillStyle = '#c87038'; g.beginPath(); g.moveTo(20, 44); g.bezierCurveTo(6, 46, 5, 24, 13, 16); g.bezierCurveTo(9, 28, 12, 38, 22, 38); g.fill(); // しっぽの明るいふち
     g.fillStyle = '#b05e2c'; g.beginPath(); g.ellipse(28, 36, 7, 12, 0.1, 0, Math.PI * 2); g.fill(); // 体
@@ -4840,16 +4840,16 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#7a4020'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(33, 30); g.lineTo(37, 32); g.moveTo(31, 46); g.lineTo(36, 50); g.stroke(); // 前足・うしろ足
   }));
   const peckerTex = texOf(canvas(120, 168, peckerArt)); // キツツキ（779-439）：幹に縦にとまった横向き。左がくちばし（幹の側）。絵は small-life-art.js
-  const dogTex = [0, 1].map((up) => texOf(canvas(72, 44, (g) => { // 村の犬（779-441）：横向きにふせた小さな茶色い犬。up：0＝あごを前足にのせて眠る、1＝頭を上げる（しっぽは別の絵）
+  const dogTex = [0, 1].map((up) => texOf(softCritter(72, 44, (g) => { // 村の犬（779-441）：横向きにふせた小さな茶色い犬。up：0＝あごを前足にのせて眠る、1＝頭を上げる（しっぽは別の絵）
     g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(40, 32, 22, 9, 0, 0, Math.PI * 2); g.fill(); // 体
     g.fillStyle = '#e8d6b4'; g.beginPath(); g.ellipse(36, 38, 14, 4, 0, 0, Math.PI * 2); g.fill(); // おなかと胸の白
     g.fillStyle = '#8a5c32'; g.beginPath(); g.ellipse(14, 40, 10, 3.2, 0, 0, Math.PI * 2); g.fill(); // 前足
-    const hy = up ? 16 : 30, hx = up ? 16 : 12; g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(hx, hy, 9, 8, 0, 0, Math.PI * 2); g.fill(); // 頭
+    const hy = up ? 16 : 30, hx = up ? 16 : 12; if (up) { g.fillStyle = '#9a6a3c'; g.beginPath(); g.moveTo(12, 20); g.quadraticCurveTo(14, 30, 18, 38); g.lineTo(38, 32); g.quadraticCurveTo(27, 25, 24, 16); g.fill(); } /* 首（779-584：頭だけ浮いていた） */ g.fillStyle = '#9a6a3c'; g.beginPath(); g.ellipse(hx, hy, 9, 8, 0, 0, Math.PI * 2); g.fill(); // 頭
     g.beginPath(); g.ellipse(hx - 8, hy + 2.5, 5, 3.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1e1610'; g.beginPath(); g.arc(hx - 12.5, hy + 1.5, 1.8, 0, Math.PI * 2); g.fill(); // 鼻先・鼻
     g.fillStyle = '#6a4424'; g.beginPath(); g.ellipse(hx + 4, hy - 1, 3.4, 7, 0.5, 0, Math.PI * 2); g.fill(); // たれ耳
     g.strokeStyle = '#1e1610'; g.lineWidth = 1.6; g.beginPath(); if (up) { g.arc(hx - 3, hy - 2, 1.5, 0, Math.PI * 2); g.fillStyle = '#1e1610'; g.fill(); } else { g.moveTo(hx - 5, hy - 2); g.quadraticCurveTo(hx - 3, hy, hx - 1, hy - 2); g.stroke(); } // 目（眠っているときは線）
   })));
-  const dogTailTex = texOf(canvas(24, 12, (g) => { g.strokeStyle = '#8a5c32'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 8); g.quadraticCurveTo(12, 9, 21, 3); g.stroke(); })); // しっぽ：左はしがつけね
+  const dogTailTex = texOf(softCritter(24, 12, (g) => { g.strokeStyle = '#8a5c32'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 8); g.quadraticCurveTo(12, 9, 21, 3); g.stroke(); })); // しっぽ：左はしがつけね
   const lizardTex = critterArt(texOf(canvas(40, 64, (g) => { // 壁のトカゲ（779-436）：壁にはりついた、上向きのトカゲ。頭・胴・4本の足・長いしっぽ
     g.strokeStyle = '#3e6a1e'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.bezierCurveTo(20, 50, 12, 54, 16, 62); g.stroke();
     g.lineWidth = 2.4; for (const [x0, y0, x1, y1, x2, y2] of [[17, 22, 9, 20, 7, 14], [23, 22, 31, 20, 33, 14], [17, 36, 9, 38, 8, 44], [23, 36, 31, 38, 32, 44]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x1, y1, x2, y2); g.stroke(); }
@@ -4858,7 +4858,7 @@ export function createThreeStage(canvasEl, assets) {
   })), 'gecko_wall', [0, 0, 40, 64]);
   const dropTex = texOf(canvas(22, 32, (g) => { g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.moveTo(11, 2); g.bezierCurveTo(13, 10, 20, 16, 20, 22); g.arc(11, 22, 9, 0, Math.PI); g.bezierCurveTo(2, 16, 9, 10, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.ellipse(8, 21, 2, 3.4, 0, 0, Math.PI * 2); g.fill(); })); // 井戸の石のふちのしずく（779-427）。下が丸く上がとがった形、左に光
   const rippleTex = texOf(canvas(128, 64, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(64, 32, 56, 26, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.ellipse(64, 32, 38, 17, 0, 0, Math.PI * 2); g.stroke(); })); // 波の輪（ふたえ）
-  const beeTex = [0, 1].map((f) => texOf(canvas(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
+  const beeTex = [0, 1].map((f) => texOf(softCritter(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
     g.fillStyle = 'rgba(235,245,255,0.85)'; g.beginPath(); g.ellipse(17, f ? 7 : 10, 6, 4, f ? -0.5 : -0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(23, f ? 8 : 11, 5, 3.5, f ? 0.4 : 0.2, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#f2b81c'; g.beginPath(); g.ellipse(20, 18, 10, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#2a2018'; g.fillRect(15, 11.5, 3, 13); g.fillRect(21, 11.5, 3, 13); g.beginPath(); g.arc(30, 17, 4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(10, 18); g.lineTo(6, 19.5); g.lineTo(10, 21); g.fill(); })));
   const bubbleTex = texOf(canvas(32, 32, (g) => { g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(16, 18, 11, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(11, 12, 3, 2, -0.6, 0, Math.PI * 2); g.fill(); })); // あわ：白いふちと、左上の小さな光
@@ -5282,7 +5282,7 @@ export function createThreeStage(canvasEl, assets) {
       gustRoot = root; gust = null;
       if (root && map && (!interior || map.stage?.layers?.some((/** @type {any} */ l) => l.items?.some((/** @type {any} */ i) => i.maze)))) { // 1章ブックヌックの森の中にも風がわたる（2026-12-08）
         const g = new THREE.Group(), list = [];
-        for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
+        for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
         g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list };
       }
     }
@@ -5334,6 +5334,7 @@ export function createThreeStage(canvasEl, assets) {
   let leaves = null, leavesRoot = null;
   /* 美術室の葉5・花びら3（2026-12-10 ART-CRITTERS。前は白い仮の絵に色をかけていた）。色は絵のまま、夜だけ暗くする */
   /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
+  // 昼の葉は、画面全体の色の補正（映画風）を外して、もとの絵の色のまま出す（779-584：補正で黄緑や黄色がまぶしくなっていた）
   const LEAF_NIGHT = 0x7c8290, PETAL_NIGHT = 0xa8a8b8;
   // 根もとのきのこ（2026-12-11 779-549・コードの絵のつなぎ）：エルデの森の木の根もとに、3本ひとかたまり。夜は青緑にほのかに光り、人が近づくと1本ずつ順に明るくなって、はなれるとゆっくりもどる
   const shroomDraw = (/** @type {boolean} */ lit) => texOf(canvas(112, 88, (g) => {
@@ -5406,7 +5407,7 @@ export function createThreeStage(canvasEl, assets) {
         let sd = [...map.id].reduce((a, c) => (a * 43 + c.charCodeAt(0)) >>> 0, 3); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const n = DAY ? 22 : 12;
         for (let i = 0; i < n; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 }));
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1 }));
           sp.scale.setScalar(0.32 + rnd() * 0.1); g.add(sp);
           list.push({ sp, x: 1 + rnd() * (map.width - 2), y: 1 + rnd() * (map.height - 2), ph: rnd() * 100, fall: 0.35 + rnd() * 0.25, top: 4 + rnd() * 2 });
         }
@@ -5434,7 +5435,7 @@ export function createThreeStage(canvasEl, assets) {
       kickRoot = root; kick = null;
       if (root && map && map.id !== 'erde-village' && (interior ? map.stage?.look === 'forest' : /^erde-|forest/.test(map.id || ''))) {
         const g = new THREE.Group();
-        const list = Array.from({ length: 40 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_brown1', 'leaf_brown2', 'leaf_brown2'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
+        const list = Array.from({ length: 40 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_brown1', 'leaf_brown2', 'leaf_brown2'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
         root.add(g); kick = { g, list, last: {}, i: 0 };
       }
     }
@@ -5664,7 +5665,7 @@ export function createThreeStage(canvasEl, assets) {
       const trees = root && map && !interior ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => /^placeholder:tree(-broad)?$/.test(i.asset)).map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h, h: i.showH ?? Math.min(i.standH, 6), t0: -99, near: false })) : [];
       if (trees.length) {
         const g = new THREE.Group();
-        const list = Array.from({ length: 16 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green2', 'leaf_herb', 'leaf_green1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, top: 0, base: 0, ph: i * 1.9, fall: 0.8 }; });
+        const list = Array.from({ length: 16 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green2', 'leaf_herb', 'leaf_green1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.05, opacity: 0 })); sp.visible = false; g.add(sp); return { sp, t0: -99, x: 0, y: 0, top: 0, base: 0, ph: i * 1.9, fall: 0.8 }; });
         root.add(g); shed = { g, trees, list, i: 0 };
       }
     }
@@ -5874,7 +5875,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const [x, y, r] of [[32, 36, 22], [20, 40, 14], [44, 40, 14], [32, 26, 13]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
   }));
   /* 草むらのバッタ（2026-12-11 自動改善）：昼の草原・王道で、道ではない草の上を主人公が歩くと、ときどき足もとからバッタが1匹、弧をえがいて跳んで逃げ、少しとまってから消える。絵は美術室の絵が届くまでのコードの仮の絵（右向き・左向きを別に描く。反転はしない） */
-  const hopTex = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([dir, jump]) => texOf(canvas(64, 40, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 64 - x; g.lineCap = 'round';
+  const hopTex = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([dir, jump]) => texOf(softCritter(64, 40, (g) => { const X = (/** @type {number} */ x) => dir > 0 ? x : 64 - x; g.lineCap = 'round';
     g.strokeStyle = '#4e6a22'; g.lineWidth = 3; g.beginPath(); if (jump) { g.moveTo(X(26), 24); g.lineTo(X(12), 20); g.lineTo(X(1), 30); } else { g.moveTo(X(30), 22); g.lineTo(X(20), 8); g.lineTo(X(12), 32); } g.stroke(); /* 大きな後ろ足（とまる：くの字／跳ぶ：うしろへのばす） */
     g.fillStyle = '#7da036'; g.strokeStyle = '#3e5a1a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(X(32), 24, 19, 6.5, dir > 0 ? -0.12 : 0.12, 0, Math.PI * 2); g.fill(); g.stroke(); /* 体 */
     g.fillStyle = '#8fb442'; g.beginPath(); g.ellipse(X(50), 21, 6.5, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke(); /* 頭 */
