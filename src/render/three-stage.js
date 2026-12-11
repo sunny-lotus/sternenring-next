@@ -3271,6 +3271,11 @@ export function createThreeStage(canvasEl, assets) {
             winLamps.push({ on, root, per: 40 + (seed % 5) * 7, ph: (seed * 7.3) % 60 });
           }
           winShades.push({ m, root, xl: (u0 - 0.5) * b.w + sw * 0.5 + ww * 0.08, xr: (u1 - 0.5) * b.w - sw * 0.5 - ww * 0.08, y: (1 - v1) * b.h + wh * 0.1 + sh * 0.5, per: 14 + (seed % 7) * 3, ph: (seed * 0.37) % 10, fadeM: mesh.material });
+          if (!townC.file.startsWith('village_')) for (const q of lit) if (q[1] > im.naturalHeight * 0.6) { // 町の家も（2026-12-11 779-577）：石だたみに、桟の影のある窓の形の光が、手前へ広がってのびる。人が窓ぎわを通る家で、町の夜の暗い足もとがあたたかくなる
+            const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: winPoolTex, color: 0xf09a48, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
+            pool.rotation.x = -Math.PI / 2; pool.scale.set(qw * 2.5, 3.6, 1); pool.renderOrder = 1; pool.position.copy(hinge.position).add(new THREE.Vector3(((q[0] + q[2]) / 2 / im.naturalWidth - 0.5) * b.w, 0.05, 1.85)); parent.add(pool);
+            winGlows.push({ sp: pool, root, up: hinge, p0: null, sz: 0, lamp: false, ph: q[0], fadeM: mesh.material, on: winOn.get(q) });
+          }
           if (townC.file.startsWith('village_')) for (const q of lit) if (q[1] > im.naturalHeight / 2) { // 村の家：1階の窓の明かりが、家の前の草にこぼれる（2026-12-08 自動改善。魔女の家と同じ）。窓が消えると、いっしょに消える
             const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: 0xffa850, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
             pool.rotation.x = -Math.PI / 2; pool.scale.set(1.6 + qw * 1.6, 2.6, 1); pool.position.copy(hinge.position).add(new THREE.Vector3(((q[0] + q[2]) / 2 / im.naturalWidth - 0.5) * b.w, 0.03, 1.2)); parent.add(pool);
@@ -5773,6 +5778,12 @@ export function createThreeStage(canvasEl, assets) {
   // 舞台のような部屋の空気を足す（光の中のほこりは、古い本の部屋らしさの定番の演出）。外には出さない。
   // 人がそばを歩くと、歩いた風でふわっと舞い上がって少し明るくなり、ゆっくりもとの所へもどる（2026-12-07 自動改善）
   let motes = null, motesRoot = null; const MOTE_SIZE = 0.18;
+  const winPoolTex = texOf(canvas(128, 128, (g, W, H) => { // 地面にこぼれる窓の光（779-577）：上（家の側）がせまく、手前へ広がる。たて1本・横2本の桟の影。ふちと手前はぼかす
+    const d = g.createImageData(W, H), st = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = y / (H - 1), half = 0.2 + 0.24 * v, u = (x / (W - 1) - 0.5) / half, soft = 0.12 + 0.35 * v;
+      const bar = (/** @type {number} */ q, /** @type {number} */ w) => 1 - (0.5 - 0.3 * v) * (1 - st(w, w * 2.2, Math.abs(q)));
+      const a = (1 - st(1 - soft, 1 + soft * 0.4, Math.abs(u))) * st(0, 0.08, v) * (1 - st(0.45, 1, v)) * bar(u, 0.05) * bar(v - 0.27, 0.018) * bar(v - 0.52, 0.026); const k = (y * W + x) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = 255; d.data[k + 3] = 255 * Math.max(0, a); }
+    g.putImageData(d, 0, 0); })); winPoolTex.userData = { keep: true };
   const moteTex = texOf(canvas(32, 32, (g, w, h) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 小さな丸い光の粒（六角のオーブとは別）
   function updateMotes(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (motesRoot !== root) {
