@@ -29,10 +29,10 @@ export function startLoop(update, draw) {
   let running = true;
   const frame = (/** @type {number} */ now) => {
     if (!running) return;
-    stepFixed(clock, now - last, update);
-    last = now;
+    requestAnimationFrame(frame); // 先に次のコマを頼む。このコマでまちがいが起きても、ゲームが止まったままにならない（779-556）
+    const past = now - last; last = now;
+    stepFixed(clock, past, update);
     draw();
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   return { stop: () => { running = false; } };

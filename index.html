@@ -618,7 +618,7 @@
   #sound-toggle, #bgm-toggle, #room-toggle, #render-toggle { display: none !important; }
   #cam-toggle:not([aria-pressed="true"]) { display: none !important; }
   #dev-pos { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 45; background: rgba(10,12,30,.75); color: #f6e2a8; padding: 3px 10px; border-radius: 4px; font: 12px monospace; pointer-events: none; }
-  #dev-toggle { opacity: .7; font-size: 12px !important; }
+  #dev-toggle { opacity: .7; font-size: 12px !important; } #dev-toggle[data-bad]:not([data-bad=""]) { opacity: 1; border-color: #e07a5a; color: #ffc9b4; }
   /* 開発者の半透明の窓（2026-11-22）：右に置き、うしろのフィールドが見える */
   #battle-overlay.status.devwin { inset: auto; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 44px); width: min(460px, calc(100vw - 20px)); height: min(76vh, 720px); background: transparent; perspective: none; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
   #battle-overlay.status.devwin iframe { background: transparent; animation: none; box-shadow: none; }

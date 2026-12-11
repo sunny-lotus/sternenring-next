@@ -9,6 +9,7 @@
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
+import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
 import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
@@ -4849,6 +4850,7 @@ export function createThreeStage(canvasEl, assets) {
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
   /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
    * h＝炎の大きさのもと・x,y＝絵のまん中から炎の根もとまで・both＝通った人と反対の側へなびく（なければいつも右＝部屋の内側） @param {any} pic @param {number} h @param {number} x @param {number} y @param {any} rt @param {boolean} [both] */
+  /** 飾りの動きの見はり（779-556）。1つでまちがいが起きても、ほかの絵は描きつづける */ const fxGuard = createGuard({ warn: (name, e) => console.error('[飾りのまちがい]', name, e) });
   const CAMP_FLAME = 1.05; // たき火の炎の高さ（マス。人の背は約2.5）
   const addFlame = (pic, h, x, y, rt, both = false) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flameTex, fog: false, depthWrite: false, transparent: true }));
@@ -5739,7 +5741,7 @@ export function createThreeStage(canvasEl, assets) {
         for (const [im, h] of castHold) if (want.has(im)) renderer.initTexture(h); else { h.dispose(); castHold.delete(im); }
         holdArt(mapData); scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
       }
-      map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; cam.init = false;
+      map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; fxGuard.retry(); cam.init = false;
       interior = map.kind === 'interior'; nook = null;
       // ?perf=1：マップを開くときの各段の時間をコンソールに出す（2026-11-22 作者「町が出るまで時間がかかる理由」を調べるため）
       const PF = /[?&]perf=1/.test(location.search), pt = [performance.now()], mark = () => pt.push(performance.now());
@@ -6065,16 +6067,16 @@ export function createThreeStage(canvasEl, assets) {
         place[a.id] = { x: tx, y: ty, dir, walk: a.motion === 'walk' || moving };
       });
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
-      updateSparkles(view.sparkles || [], now, !intro);
-      updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id);
-      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateShrooms(place, now, gdt, !intro); updateDeer(place, gdt, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
-      updateRays(now, !intro);
-      updateClouds(now, !intro);
+      fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
+      fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Rays', () => updateRays(now, !intro));
+      fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
-      updateLeaves(now, !intro); updatePetals(now, !intro, fx.festive ?? true);
-      updateStars(now, !intro); updateMoon(now, !intro); updateNightClouds(now, !intro); updateCloudShades(now, !intro); updateMist(now, !intro); updateBeams(now, !intro); updateShooting(now, !intro); updateGust(now, !intro); updateBirds(now, !intro); updateKite(now, !intro); updateLark(now, !intro); updateBats(now, !intro); updateGlints(now, !intro); updateSmoke(now, !intro);
-      updateEmotes(view.emotes || [], !intro);
-      updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
+      fxGuard.run('Leaves', () => updateLeaves(now, !intro)); fxGuard.run('Petals', () => updatePetals(now, !intro, fx.festive ?? true));
+      fxGuard.run('Stars', () => updateStars(now, !intro)); fxGuard.run('Moon', () => updateMoon(now, !intro)); fxGuard.run('NightClouds', () => updateNightClouds(now, !intro)); fxGuard.run('CloudShades', () => updateCloudShades(now, !intro)); fxGuard.run('Mist', () => updateMist(now, !intro)); fxGuard.run('Beams', () => updateBeams(now, !intro)); fxGuard.run('Shooting', () => updateShooting(now, !intro)); fxGuard.run('Gust', () => updateGust(now, !intro)); fxGuard.run('Birds', () => updateBirds(now, !intro)); fxGuard.run('Kite', () => updateKite(now, !intro)); fxGuard.run('Lark', () => updateLark(now, !intro)); fxGuard.run('Bats', () => updateBats(now, !intro)); fxGuard.run('Glints', () => updateGlints(now, !intro)); fxGuard.run('Smoke', () => updateSmoke(now, !intro));
+      fxGuard.run('Emotes', () => updateEmotes(view.emotes || [], !intro));
+      fxGuard.run('Marks', () => updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message)); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
       // キャラ（左右反転しない。いまは1方向の絵のまま）
       const seen = new Set();
@@ -6240,7 +6242,7 @@ export function createThreeStage(canvasEl, assets) {
         l.L.intensity = l.base * on * flick * (l.fl?.v ?? 1) * (DAY && !interior ? 0.12 : 1); // 昼は灯りをほのかに
         if (l.glow) l.glow.material.opacity = 0.9 * on * (l.fl ? l.fl.v * 0.8 : 1) * (1 + Math.sin(now * 7 + l.ph) * 0.05);
       }
-      updateLampPool(now);
+      fxGuard.run('LampPool', () => updateLampPool(now));
       for (const f of fires) {
         f.tex.offset.x = (Math.floor(now * 9) % f.frames) / f.frames;
         for (const e of f.embers) { const t = (now * 0.45 + e.ph) % 1; e.s.position.set(e.dx + Math.sin(now * 3 + e.ph * 9) * 0.08, f.y0 + (f.y1 - f.y0) * t, 0.08); e.s.material.opacity = (1 - t) * 0.9; }
@@ -6528,6 +6530,7 @@ export function createThreeStage(canvasEl, assets) {
     time: () => (DAY ? 'day' : 'night'),
     pixelRoom: () => PIXROOM,
     dispose() { if (root) { scene.remove(root); disposeTree(root); } renderer.dispose(); map = null; },
+    faults: () => fxGuard.list(),
     debug: () => ({ name: 'paper', engine: 'three', drawCalls: renderer.info.render.calls, programs: renderer.info.programs?.length ?? 0, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, boards: boards.length, inner: [Math.round(cssW * renderer.getPixelRatio()), Math.round(cssH * renderer.getPixelRatio())], eye: [...lastEye], pitch: +(Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI).toFixed(1), intro: lastIntro ? { ...lastIntro } : null, orbs: orbsShown, interior, hinges: Object.fromEntries(Object.entries(actors).map(([k, am]) => [k, [+am.hinge.position.x.toFixed(3), +am.hinge.position.z.toFixed(3)]])), actors: Object.keys(actors), effect: lastEffect, map: map?.id ?? null, warm: { ...lastWarm }, loadText: lastLoad?.text ?? '' }),
   };
 }

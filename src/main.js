@@ -872,6 +872,8 @@ async function boot() {
     perf.drawMs = now - t0; perf.frames++; perf.worstMs = Math.max(perf.worstMs, now - perf.last); perf.last = now;
     if (now - perf.since >= 1000) {
       perf.fps = Math.round(perf.frames * 1000 / (now - perf.since));
+      { const bad = /** @type {{name:string,text:string,total:number}[]} */ (/** @type {any} */ (r).faults?.() ?? []), el = /** @type {HTMLElement} */ ($('dev-toggle')), k = String(bad.length || ''); /* 飾りの動きでまちがいが起きたら、開発ボタンに数を出す（何が起きたかは、ボタンの上に指すと読める。779-556） */
+        if ((el.dataset.bad ?? '') !== k) { el.dataset.bad = k; el.textContent = k ? `開発・まちがい${k}` : '開発'; el.title = k ? bad.map((b) => `${b.name}：${b.text}`).join(' ／ ') : '開発者メニュー（F2）'; } }
       if (!perfEl.hidden) {
         const dbg = r.debug();
         perfEl.textContent = `${boot.draw ? `起動${(boot.draw / 1000).toFixed(1)}秒（データ${(boot.data / 1000).toFixed(1)} 舞台${((boot.stage - boot.data) / 1000).toFixed(1)} 町${((boot.map - boot.stage) / 1000).toFixed(1)} 描画${((boot.draw - boot.map) / 1000).toFixed(1)}）
