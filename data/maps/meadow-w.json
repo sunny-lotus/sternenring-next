@@ -1467,6 +1467,24 @@
             "h": 1,
             "standH": 0.36,
             "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 19.7,
+            "y": 9.1,
+            "w": 0.95,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.06
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 20.6,
+            "y": 9.15,
+            "w": 0.7,
+            "h": 1,
+            "standH": 0.38,
+            "zOffset": 0.06
           }
         ]
       },

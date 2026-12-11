@@ -1364,6 +1364,24 @@
             "showH": 0.62,
             "solid": false,
             "note": "道の手前の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 21.7,
+            "y": 9.1,
+            "w": 0.95,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.06
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22.6,
+            "y": 9.15,
+            "w": 0.7,
+            "h": 1,
+            "standH": 0.38,
+            "zOffset": 0.06
           }
         ]
       },

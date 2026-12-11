@@ -3499,7 +3499,7 @@ export function createThreeStage(canvasEl, assets) {
         puddles.push({ pm, rg, gl, dr, y0: (townC?.artH ?? b.h) * 0.27, root, ph: (b.x * 1.3) % 5 });
         if (!DAY) { const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61) /* 0.42 では村のカメラで5ピクセルほどしかなかった */, new THREE.MeshBasicMaterial({ map: frogTex[0], color: 0x9aa49a /* 0xc4ccc4 では夜の広場で明るい緑がうき上がった（2026-12-10） */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); fm.position.set(b.w * 0.3 - 0.35, 0.27, 0.36); hinge.add(fm); frogs.push({ m: fm, root, x0: fm.position.x, ph: (b.x * 1.7) % 9 }); } // 夜の水たまりのかえる（2026-12-10 自動改善）：水たまりの左のふちに、かえるが1匹。のどをふくらませて鳴き、ときどきその場で小さくはねる（コードの絵のつなぎ）
       }
-      if (name === 'garden_flower_lavender' && DAY && !interior) { // ラベンダーのみつばち（779-616）：昼、ラベンダーのまわりを、みつばちが1匹ぶんぶん飛び、ときどき花穂にとまる（花屋のみつばちと同じ動き）
+      if (name === 'garden_flower_lavender' && DAY && !interior && Math.round(it.x + it.y) % 2 === 0 /* 2本に1匹（779-620：東の草原のアーチの前の列で、8匹もいてにぎやかすぎた） */) { // ラベンダーのみつばち（779-616）：昼、ラベンダーのまわりを、みつばちが1匹ぶんぶん飛び、ときどき花穂にとまる（花屋のみつばちと同じ動き）
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: beeTex[0], fog: false, depthWrite: false, transparent: true })); sp.scale.set(0.44, 0.33, 1); sp.renderOrder = 1; hinge.add(sp);
         bees.push({ sp, root, cx: 0, cy: b.h * 0.6, rx: Math.max(0.3, b.w * 0.4), ph: (it.x * 2.3 + it.y * 1.1) % 9 });
       }
