@@ -1679,7 +1679,7 @@ export function createThreeStage(canvasEl, assets) {
   // 灯り（試作と同じ組み合わせ）
   const hemi = new THREE.HemisphereLight(0x8090c8, 0x2a1a10, 0.9); scene.add(hemi);
   // 昼と夜（2026-11-22 作者「昼背景を作ってみたら、いいのでそれも入れてみて」）：外のマップだけ。昼は空・もやを明るく、日の光を強く、灯りはほのかに。奥の背景は昼の絵（stage の背景の板の imageDay）
-  let DAY = false; const WALL_NIGHT = 0x7a7f94; // 夜、奥に立つ町の城壁の色（白＝絵のまま）
+  let DAY = false; const WIN_FRONT = 3.3; const WALL_NIGHT = 0x7a7f94; // 夜、奥に立つ町の城壁の色（白＝絵のまま）
   const ROOM_NIGHT = 0x150e09, ROOM_DAY = 0x6e5c48; // 書斎の部屋の色（本のまわり。夜は暗く、昼は窓の光が入ったような明るい茶）
   // カメラから主人公へのスポットライト（やわらかいふち。主人公とまわりの床を少し明るく）
   const charSpot = new THREE.SpotLight(0xfff1dc, 2.2, 0, 0.2, 0.75, 0); scene.add(charSpot, charSpot.target);
@@ -2214,7 +2214,7 @@ export function createThreeStage(canvasEl, assets) {
       shaftMotes.push({ root, ms, ax, dir, k, z, day: DAY });
     };
     let side = 1;
-    for (let z = H - 2.5; z > 1.5 && !forest; z -= 4.5, side = -side) {
+    for (let z = H - WIN_FRONT; z > 1.5 && !forest; z -= 4.5, side = -side) { // WIN_FRONT：いちばん手前の窓の、手前の壁からの距離（2026-12-11 部屋の見回り#11：2.5 では右の窓がカメラに近すぎ、画面の上のはしで右上のボタンにかかった）
       const x = side < 0 ? 0.03 : W - 0.03, ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       if (!dungeon && (map.exits || []).some((e) => e.x === (side < 0 ? 0 : W - 1) && Math.abs(e.y + 0.5 - z) < 1.7)) continue; // その壁の近くに扉がある所には窓を付けない（2026-11-29 家族の部屋・台所の扉に窓が重なった）
       // 壁の飾りも立体：くぼみ・窓のまわりに、張り出した石や木の枠（横から見ても厚みがある）
