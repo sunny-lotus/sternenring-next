@@ -19,8 +19,8 @@
     "##########",
     "###.###.##",
     "D........#",
-    "#........#",
-    "#...##..##",
+    "#...##...#",
+    "#.......##",
     "##....#.##",
     "###......#",
     "##########"
@@ -73,7 +73,7 @@
     {
       "id": "wr-wr10",
       "x": 4,
-      "y": 4,
+      "y": 3,
       "trigger": "examine",
       "workroom": true,
       "pages": [
@@ -89,7 +89,7 @@
     "camera": {
       "pitchDeg": 10,
       "fovDeg": 90,
-      "distance": 3.8,
+      "distance": 3,
       "follow": "center-if-fits"
     },
     "textures": {
@@ -384,7 +384,7 @@
           {
             "asset": "placeholder:furn-anvil",
             "x": 4,
-            "y": 4,
+            "y": 3,
             "w": 2,
             "h": 1,
             "standH": 1.08
