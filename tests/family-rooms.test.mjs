@@ -57,3 +57,16 @@ test('別室の出入り：着いた所は通った扉のとなりで、扉に�
   }
   assert.ok(n >= 52, `別室の扉 ${n}`);
 });
+
+// 店・客室・塔も同じ（2026-12-11 779-536）：立つ場所だけずらして扉が元のまま、という食いちがいを防ぐ
+test('室内へ入ったとき：戻る扉とまっすぐ同じ列に立つ（店・客室・塔もふくむ）', () => {
+  let n = 0; const bad = [];
+  for (const m of Object.values(d.maps)) for (const e of m.exits || []) {
+    const to = d.maps[e.to?.map], a = e.to?.arrive; if (!a || to?.kind !== 'interior') continue;
+    const back = to.exits.filter((x) => x.to?.map === m.id); if (!back.length) continue;
+    n++; // 扉とまっすぐ同じ列（幅のある扉はその中）で、2歩以内。横にずれていると、下へ歩いても壁に当たる
+    const ok = back.some((x) => { const w = (x.span || 1) - 1, up = x.dir === 'up' || x.dir === 'down', side = up ? a.x - x.x : a.y - x.y, far = up ? a.y - x.y : a.x - x.x; return side >= 0 && side <= w && Math.abs(far) <= 2; });
+    if (!ok) bad.push(`${m.id}→${to.id}`);
+  }
+  assert.ok(n > 100, `室内への扉 ${n}`); assert.deepEqual(bad, []);
+});
