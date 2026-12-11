@@ -8,6 +8,7 @@
 // 板の絵はコードで描いた仮のもの（placeholder）。正式な絵（美術・演出室の元絵 → ドット絵）が届いたら差しかえる。
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
 import { glanceDir } from '../core/glance.js';
+import { tablePairs, tableTalk } from '../core/table-talk.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { DEFAULT_STYLE, placeBoard } from './paper-math.js';
 import { riseDelayFn, riseK, orbPositions, INTRO_TIMING } from './book-intro.js';
@@ -2445,7 +2446,7 @@ export function createThreeStage(canvasEl, assets) {
           const sm = boardMesh(S.t, sw2, sh2); fillMaterial(sm.material, S.t); sm.castShadow = true;
           S.t.repeat.set(sf.sw / simg.width, sf.sh / simg.height); S.t.offset.set(sf.sx / simg.width, 1 - (sf.sy + sf.sh) / simg.height);
           sm.position.set(0, SEAT - seat * SD + sh2 / 2 - (sfh - e.anchor[1]) * SD, 0); am.hinge.add(sm);
-          am.hinge.userData.sit = { am, sm, y0: sm.position.y, seat: SEAT, id: `${map.id}:${n.x},${n.z}` }; // 座っている人の息（updateSitters）
+          am.hinge.userData.sit = { am, sm, y0: sm.position.y, seat: SEAT, id: `${map.id}:${n.x},${n.z}`, x: n.x, z: n.z, dir }; // 座っている人の息（updateSitters）
           npcHinges.push(am.hinge); continue;
         }
         if (n.pose === 'sit') {
@@ -4791,8 +4792,15 @@ export function createThreeStage(canvasEl, assets) {
       q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
     }
   }
+  const SIT_LEAN = 0.2; // 食卓のしぐさの、いちばん深い傾き（ラジアン）
   function updateSitters(/** @type {number} */ now) { // 座っている客・住人の息（2026-12-07 自動改善）：立っている人と同じ小さな息。座面の高さを動かさず、上の体だけがのびて見える
-    for (const h of npcHinges) { const q = h.userData.sit; if (!q) continue; const b = breathe(q.am, true, now, q.id); q.sm.scale.y = b; q.sm.position.y = q.seat + (q.y0 - q.seat) * b; }
+    const L = npcHinges.map((h) => h.userData.sit).filter(Boolean); if (!L.length) return;
+    if (L[0].mate === undefined) tablePairs(L).forEach((m, i) => { L[i].mate = m; L[i].side = m < 0 ? -1 : L[i].dir === 'right' ? 0 : 1; L[i].ph = m < 0 ? L[i].x * 3.7 + L[i].z : Math.min(L[i].x, L[m].x) * 2.9 + L[i].z; }); // 同じ卓の二人は、同じ時間割で
+    const quiet = quietMotion();
+    for (const q of L) { // 息と、食卓のしぐさ（向かい合う二人は話す・うなずく・笑う。ひとりの客は皿のほうへかがむ。2026-12-11 779-546）。腰（座面）を軸に、向いているほうへ傾ける
+      const g = quiet ? null : tableTalk(now + q.ph, q.side), b = breathe(q.am, true, now, q.id) + (g ? g.shake * 0.02 * Math.sin(now * 21 + q.side) : 0), r = (q.y0 - q.seat) * b, k = g ? g.lean * SIT_LEAN : 0, side = q.dir === 'right' ? -1 : q.dir === 'left' ? 1 : 0, rz = side * k, rx = side ? 0 : (q.dir === 'up' ? -1 : 1) * k;
+      q.sm.scale.y = b; q.sm.rotation.set(rx, 0, rz); q.sm.position.set(-Math.sin(rz) * r, q.seat + Math.cos(rz) * Math.cos(rx) * r, Math.sin(rx) * r);
+    }
   }
   function updateHearths(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now) { // 暖炉（2026-12-07 自動改善）：だれかが前を歩くと、薪がぱちっとはぜて、火の粉が8つ飛びちり、火あかりがふっとふくらむ。6秒に1回まで
     for (const f of fires) {
