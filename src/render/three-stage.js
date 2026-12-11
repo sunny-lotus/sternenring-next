@@ -5207,6 +5207,50 @@ export function createThreeStage(canvasEl, assets) {
   /* 美術室の葉5・花びら3（2026-12-10 ART-CRITTERS。前は白い仮の絵に色をかけていた）。色は絵のまま、夜だけ暗くする */
   /** @type {Record<string, any>} */ const CRITTER_TEX = {}; const critterTex = (/** @type {string} */ f) => CRITTER_TEX[f] || (CRITTER_TEX[f] = (() => { const t = new THREE.TextureLoader().load('assets/critters/' + f + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.userData = { keep: true }; return t; })());
   const LEAF_NIGHT = 0x7c8290, PETAL_NIGHT = 0xa8a8b8;
+  // 根もとのきのこ（2026-12-11 779-549・コードの絵のつなぎ）：エルデの森の木の根もとに、3本ひとかたまり。夜は青緑にほのかに光り、人が近づくと1本ずつ順に明るくなって、はなれるとゆっくりもどる
+  const shroomDraw = (/** @type {boolean} */ lit) => texOf(canvas(112, 88, (g) => {
+    for (const [x, top, r, lean] of [[29, 54, 17, -3], [85, 60, 14, 4], [57, 38, 24, 1]]) { // 左・右・まんなか（まんなかが手前）
+      const st = g.createLinearGradient(x - 6, 0, x + 6, 0); st.addColorStop(0, lit ? '#a9c8bf' : '#ded2be'); st.addColorStop(1, lit ? '#5c8082' : '#a39277');
+      g.fillStyle = st; g.strokeStyle = lit ? 'rgba(30,70,80,.6)' : 'rgba(92,70,52,.7)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(x + lean - r * 0.24, top + 4); g.quadraticCurveTo(x - r * 0.2, 70, x - r * 0.36, 85); g.lineTo(x + r * 0.36, 85); g.quadraticCurveTo(x + r * 0.22, 70, x + lean + r * 0.24, top + 4); g.closePath(); g.fill(); g.stroke(); // 柄
+      const cx = x + lean, cap = g.createRadialGradient(cx - r * 0.3, top - r * 0.5, 1, cx, top, r * 1.2); cap.addColorStop(0, lit ? '#e6f4ea' : '#cfa686'); cap.addColorStop(0.5, lit ? '#a2d2c8' : '#a27a5e'); cap.addColorStop(1, lit ? '#5f97a0' : '#75523f');
+      g.fillStyle = cap; g.beginPath(); g.moveTo(cx - r, top + 4); g.bezierCurveTo(cx - r * 0.95, top - r * 1.05, cx + r * 0.95, top - r * 1.05, cx + r, top + 4); g.quadraticCurveTo(cx, top + r * 0.42, cx - r, top + 4); g.closePath(); g.fill(); g.stroke(); // かさ
+      g.fillStyle = lit ? 'rgba(255,255,255,.85)' : 'rgba(250,238,216,.8)'; for (const [a, b, q] of [[-0.45, -0.25, 0.11], [0.05, -0.48, 0.13], [0.45, -0.16, 0.1]]) { g.beginPath(); g.ellipse(cx + a * r, top + b * r, q * r, q * r * 0.75, 0, 0, Math.PI * 2); g.fill(); } // かさの点
+    }
+    for (let i = 0; i < 26; i++) { const x = 12 + i * 3.5, y = 84 - Math.sin(i / 25 * Math.PI) * 4 + (i * 7) % 3; g.fillStyle = (lit ? ['#33443e', '#3f5448', '#2c3a38'] : ['#4a4c38', '#5a5a42', '#3e402f'])[i % 3]; g.beginPath(); g.ellipse(x, y, 4.2, 2.6 + (i * 5) % 3 * 0.6, 0, 0, Math.PI * 2); g.fill(); } // 根もとのこけ（地面から生えて見えるように）
+  }));
+  const SHROOM_N = 16, SHROOM_W = 0.95, SHROOM_NEAR = 3.4; /** @type {any[]|null} */ let shroomTex = null;
+  /** @type {{g:any, list:any[]}|null} */ let shrooms = null; /** @type {any} */ let shroomsRoot = null;
+  function updateShrooms(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
+    if (shroomsRoot !== root) {
+      shroomsRoot = root; shrooms = null;
+      if (root && map && !interior && /^erde-/.test(map.id || '') && map.id !== 'erde-village' && map.collision) {
+        shroomTex ||= [shroomDraw(false), shroomDraw(true)];
+        const k = (/** @type {any} */ t) => (t.x * 37 + t.y * 91) % 101, fl = (/** @type {number} */ x, /** @type {number} */ y) => map.legend?.[map.collision[y]?.[x]] === 'floor', list = /** @type {any[]} */ ([]), g = new THREE.Group();
+        const pines = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => Array.isArray(l.items) ? l.items.filter((/** @type {any} */ i) => i.asset === 'placeholder:pine' && fl(i.x, i.y + 1)) : []).sort((/** @type {any} */ a, /** @type {any} */ b) => k(a) - k(b)); // すぐ手前があいている木だけ（やぶや岩にかくれない）
+        for (const t of pines) {
+          if (list.length >= SHROOM_N) break; if (list.some((q) => Math.hypot(q.x - t.x - 0.5, q.y - t.y - 1) < 3)) continue; // かたまらないように
+          const side = fl(t.x + 1, t.y + 1) && (k(t) % 2 || !fl(t.x - 1, t.y + 1)) ? 1 : -1, x = t.x + 0.5 + side * 0.42, y = t.y + 1.12, h = heightOf(map, t.x, t.y + 1) * HU, w = SHROOM_W * (0.85 + (k(t) % 5) * 0.07);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: shroomTex[DAY ? 0 : 1], color: DAY ? 0xf0e8dc : 0x6a8a90, depthWrite: false, transparent: true, alphaTest: 0.1, fog: DAY })); sp.center.set(0.5, 0); sp.scale.set(w, w * 88 / 112, 1); sp.position.set(x, h, y); g.add(sp);
+          const gl = DAY ? null : new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0x58d8cc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); if (gl) { gl.scale.set(w * 2.5, w * 1.5, 1); gl.position.set(x, h + w * 0.66, y + 0.02); g.add(gl); } /* 下のふちが地面で切れない高さ */
+          const pool = DAY ? null : new THREE.Mesh(new THREE.PlaneGeometry(w * 2.8, w * 2), new THREE.MeshBasicMaterial({ map: moteTex, color: 0x58d8cc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); if (pool) { pool.rotation.x = -Math.PI / 2; pool.position.set(x, h + 0.03, y + 0.1); g.add(pool); } // 地面にうつる光
+          list.push({ sp, gl, pool, x, y, w, ph: k(t) * 0.7, lit: 0 });
+        }
+        root.add(g); shrooms = { g, list };
+      }
+    }
+    if (!shrooms) return;
+    shrooms.g.visible = show; if (!show) return;
+    const calm = quietMotion();
+    for (const q of shrooms.list) {
+      const up = critterUp(q.y); q.sp.scale.y = q.w * 88 / 112 * up; if (!q.gl) continue;
+      let near = 99; for (const p of Object.values(place)) near = Math.min(near, Math.hypot(p.x + 0.5 - q.x, p.y + 0.5 - q.y));
+      const want = near < SHROOM_NEAR ? 1 : 0; q.lit += (want - q.lit) * Math.min(1, dt * (want ? 2.6 : 0.7)); // 明るくなるのは早く、もどるのはゆっくり
+      const br = calm ? 0.5 : 0.5 + 0.5 * Math.sin(now * 0.9 + q.ph), L = 0.06 + 0.08 * br + 0.86 * q.lit;
+      q.sp.material.color.setRGB(0.1 + 0.9 * L, 0.15 + 0.85 * L, 0.17 + 0.83 * L); q.gl.material.opacity = (0.04 + L * 0.4) * up; q.pool.material.opacity = (0.03 + L * 0.4) * up;
+    }
+  }
+
   function updateLeaves(/** @type {number} */ now, show = true) {
     if (leavesRoot !== root) {
       leavesRoot = root; leaves = null;
@@ -5942,7 +5986,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id);
-      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
+      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateShrooms(place, now, gdt, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -6363,7 +6407,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
