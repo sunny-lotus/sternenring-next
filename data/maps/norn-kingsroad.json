@@ -767,14 +767,16 @@
             "krRow": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 6,
             "y": 2,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree-small",
@@ -787,14 +789,16 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 5,
             "y": 3,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree-small",
@@ -817,24 +821,28 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 16,
             "y": 3,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 19,
             "y": 3,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree-small",
@@ -877,24 +885,28 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 20,
             "y": 10,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 17,
             "y": 11,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree-small",
@@ -987,14 +999,16 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 9,
             "y": 26,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree-small",
@@ -1027,24 +1041,28 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 3,
             "y": 28,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 19,
             "y": 28,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree",
@@ -1057,24 +1075,28 @@
             "krLawn": true
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 25,
             "y": 28,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
-            "asset": "placeholder:flowerbed",
+            "asset": "placeholder:wildflowers",
             "x": 17,
             "y": 29,
             "w": 1,
             "h": 1,
-            "standH": 1.1,
+            "standH": 0.6,
             "zOffset": 0.05,
-            "krLawn": true
+            "krLawn": true,
+            "showH": 0.6,
+            "note": "幅1の花壇は絵がつぶれて黒い板に見えたので、野の花に（2026-12-11 779-568）"
           },
           {
             "asset": "placeholder:tree",

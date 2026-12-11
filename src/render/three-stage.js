@@ -5575,10 +5575,11 @@ export function createThreeStage(canvasEl, assets) {
     } else for (const sp of R.sps) { const t = sp.userData.t, k = calm ? sp.userData.u : (now * 0.055 + sp.userData.u) % 1, a = k * 13 + sp.userData.u * 20; // 1周のぼるのに約18秒。うしろへ回ると柱にかくれる
       sp.position.set(t.x + Math.cos(a) * 0.72, 0.25 + k * (t.up + 0.5), t.y + Math.sin(a) * 0.5); sp.scale.setScalar(0.3 + 0.08 * Math.sin(a * 1.7)); sp.material.opacity = 0.95 * Math.min(1, k * 6, (1 - k) * 5); }
   }
+  const lavTex = texOf(canvas(32, 32, (g) => { for (const [x, y, a, c] of /** @type {[number, number, number, string][]} */ ([[11, 15, -0.5, '#8d74b8'], [20, 14, 0.6, '#a68fce'], [16, 21, 0, '#7a62a6']])) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 4.2, 7.5, a, 0, 7); g.fill(); g.strokeStyle = 'rgba(70,54,104,.6)'; g.lineWidth = 1; g.stroke(); } })); // ラベンダーの小さな花びら（779-568）
   function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (fluffRoot !== root) {
       fluffRoot = root; fluff = null;
-      const beds = root && map && !interior && /^meadow-|^norn-kingsroad-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false })) : [];
+      const beds = root && map && !interior && /^meadow-|^norn-kingsroad-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers' || i.asset === 'placeholder:garden_flower_lavender').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false, lav: i.asset.endsWith('lavender') /* ラベンダーからは、小さな紫の花びら（779-568） */ })) : [];
       if (beds.length) {
         const g = new THREE.Group();
         const list = Array.from({ length: 30 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fluffTex, color: DAY ? 0xffffff : 0xa8b4cc, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; g.add(sp); return { sp, t0: -99, x: 0, y: 0, base: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
@@ -5592,7 +5593,7 @@ export function createThreeStage(canvasEl, assets) {
       const near = walkers.some((p) => Math.hypot(p.x + 0.5 - b.x, p.y + 0.5 - b.y) < 1.3);
       if (near && !b.near && now - b.t0 > 15) {
         b.t0 = now; const base = heightLerp(map, b.x - 0.5, b.y - 0.5) * HU;
-        for (let k = 0; k < 5; k++) { const l = fluff.list[fluff.i++ % fluff.list.length]; l.t0 = now + k * 0.12 + Math.random() * 0.15; l.x = b.x + (Math.random() - 0.5) * 1.1; l.y = b.y + 0.15 + Math.random() * 0.2; l.base = base + 0.35; l.vx = 0.35 + Math.random() * 0.45; l.vy = (Math.random() - 0.5) * 0.3; l.up = 1.1 + Math.random() * 1.1; l.ph = Math.random() * 6.28; l.sp.scale.setScalar(0.3 + Math.random() * 0.1); }
+        for (let k = 0; k < (b.lav ? 2 : 5); k++) { const l = fluff.list[fluff.i++ % fluff.list.length]; l.t0 = now + k * 0.12 + Math.random() * 0.15; l.x = b.x + (Math.random() - 0.5) * 1.1; l.y = b.y + 0.15 + Math.random() * 0.2; l.base = base + 0.35; l.vx = 0.35 + Math.random() * 0.45; l.vy = (Math.random() - 0.5) * 0.3; l.up = 1.1 + Math.random() * 1.1; l.ph = Math.random() * 6.28; l.sp.scale.setScalar(b.lav ? 0.15 + Math.random() * 0.06 : 0.3 + Math.random() * 0.1); const tx = b.lav ? lavTex : fluffTex; if (l.sp.material.map !== tx) { l.sp.material.map = tx; l.sp.material.needsUpdate = true; } }
       }
       b.near = near;
     }
