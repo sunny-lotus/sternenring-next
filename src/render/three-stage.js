@@ -687,6 +687,17 @@ const clockWeightCanvas = (bob) => canvas(128, 640, (g, W, H) => {
     g.lineWidth = 5; g.beginPath(); g.arc(cx, H - 130, 9, 0, 7); g.stroke();
   }
 });
+/** 時計塔の歯車。歯の大きさ（GEAR_M）がそろっているので、大きさのちがう歯車どうしがかみ合う @param {number} n 歯の数 */
+const GEAR_M = 0.06, gearSize = (/** @type {number} */ n) => (n / 2 + 1) * GEAR_M * 2 * 1.04; // 絵の一辺（歯の先まで＋少しのふち）
+const clockGearCanvas = (/** @type {number} */ n) => canvas(384, 384, (g, W) => {
+  const u = W / gearSize(n) * GEAR_M, R = n / 2 * u, c = W / 2; g.translate(c, c); g.lineJoin = 'round';
+  g.beginPath(); for (let i = 0; i < n; i++) for (const [a, d] of [[-0.3, -1], [-0.17, 0.9], [0.17, 0.9], [0.3, -1]]) { const t = (i + a) / n * Math.PI * 2; g.lineTo(Math.cos(t) * (R + d * u), Math.sin(t) * (R + d * u)); } g.closePath();
+  const hub = Math.max(u * 1.5, R * 0.2), rim = R - u * 2.4, sp = n > 14 ? 6 : 4; // 輪のあいだを、うでを残してくりぬく
+  for (let i = 0; i < sp; i++) { const a0 = (i + 0.14) / sp * Math.PI * 2, a1 = (i + 0.86) / sp * Math.PI * 2; g.moveTo(Math.cos(a0) * rim, Math.sin(a0) * rim); g.arc(0, 0, rim, a0, a1); g.arc(0, 0, hub * 1.35, a1 - 0.1, a0 + 0.1, true); g.closePath(); }
+  const b = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R * 1.15); b.addColorStop(0, '#dcc594'); b.addColorStop(0.55, '#b3905c'); b.addColorStop(1, '#8a6844'); g.fillStyle = b; g.fill('evenodd'); g.lineWidth = 3; g.strokeStyle = '#4a3020'; g.stroke();
+  g.globalAlpha = 0.45; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R - u * 1.5, 0, 7); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = '#6a4628'; g.beginPath(); g.arc(0, 0, hub * 0.5, 0, 7); g.fill(); g.stroke();
+});
 /** 針（下が軸、上が先） @param {number} w @param {number} h */
 const clockHandCanvas = (w, h) => canvas(w, h, (g) => { g.fillStyle = '#4a3328'; g.beginPath(); g.moveTo(w * 0.36, h); g.lineTo(w * 0.36, h * 0.35); g.lineTo(w * 0.14, h * 0.26); g.lineTo(w * 0.5, 0); g.lineTo(w * 0.86, h * 0.26); g.lineTo(w * 0.64, h * 0.35); g.lineTo(w * 0.64, h); g.closePath(); g.fill(); });
 /** 夜、この窓は灯っているか。町の家は5つに1つくらい消えている。窓の少ない村の家は、消えると空き家に見えたので全部灯す（2026-12-08） @param {string} file @param {number} seed @param {number} i */
@@ -2330,7 +2341,13 @@ export function createThreeStage(canvasEl, assets) {
       const [px, pz] = map.stage.pendulum;
       for (const [dx, len, bob] of /** @type {[number, number, boolean][]} */ ([[-0.62, 2.5, false], [0.62, 2.95, false], [0, 3.3, true]])) {
         const piv = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(len * 0.2, len), new THREE.MeshStandardMaterial({ map: texOf(clockWeightCanvas(bob)), transparent: true, alphaTest: 0.3, roughness: 0.9 }));
-        m.position.y = -len / 2; m.castShadow = true; piv.add(m); piv.position.set(px + dx, HT, pz + (bob ? 0.08 : 0)); root.add(piv); if (bob) pendulum = { piv, root };
+        m.position.y = -len / 2; m.castShadow = true; piv.add(m); piv.position.set(px + dx, HT, pz + (bob ? 0.08 : 0)); root.add(piv); if (bob) pendulum = { piv, root, gears: [] };
+      }
+      // 振り子の上の歯車3つ（仮の絵。2026-12-11 自動改善）：まんなかの大きい歯車に、左右の歯車がかみ合う。振り子が1回ふれるごとに、半歯ずつ進む
+      const gy = HT - 1.05, gz = pz - 0.14, beam = new THREE.Mesh(roundBox(3.5, 0.15, 0.06), new THREE.MeshStandardMaterial({ color: 0xa8886a, roughness: WOOD_ROUGH })); beam.position.set(px, gy, gz - 0.07); root.add(beam);
+      for (const [n, phi] of [[24, NaN], [12, Math.PI + 0.12], [16, -0.1]]) {
+        const d = Number.isNaN(phi) ? 0 : (24 + n) / 2 * GEAR_M, sz = gearSize(n), m = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), new THREE.MeshStandardMaterial({ map: texOf(clockGearCanvas(n)), transparent: true, alphaTest: 0.4, roughness: 0.6 }));
+        m.position.set(px + (d && Math.cos(phi) * d), gy + (d && Math.sin(phi) * d), gz + (d ? 0.012 : 0)); m.castShadow = true; root.add(m); /** @type {any} */ (pendulum).gears.push({ m, n, phi });
       }
     }
     const backI = dungeon ? 24 : 14 * (home && !DAY ? 0.6 : 1); // 建物の中は奥の壁を照らしすぎない（梁の下や隅に影を残す。2026-11-23 作者の内装の方針）
@@ -4670,7 +4687,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number, tip?:boolean, flame?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
-  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; /** @type {{piv:any, root:any}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
+  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; /** @type {{piv:any, root:any, gears:{m:any, n:number, phi:number}[]}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
   /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
@@ -4706,7 +4723,9 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   function updateLampSwing(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) { // ふだんは小さく。人が真下を通ると、風でふわっと少し大きくゆれて、ゆっくりもとにもどる
-    if (pendulum) { if (pendulum.root !== root) pendulum = null; else pendulum.piv.rotation.z = Math.sin(now * Math.PI / 1.5) * 0.12; } // 振り子：片道1.5秒
+    if (pendulum) { if (pendulum.root !== root) pendulum = null; else { pendulum.piv.rotation.z = Math.sin(now * Math.PI / 1.5) * 0.12;
+      const t = now / 1.5 + 0.5, a = -(Math.floor(t) % 96 + Math.min(1, t % 1 * 1.5 / 0.18)) * Math.PI / 24; // 振れきったときに、こつんと半歯。となりは歯がかみ合うように逆へ回る
+      for (const g of pendulum.gears) g.m.rotation.z = Number.isNaN(g.phi) ? a : g.phi + Math.PI + Math.PI / g.n - (a - g.phi) * 24 / g.n; } } // 振り子：片道1.5秒
     if (lampSwings.length && lampSwings[0].root !== root) lampSwings = lampSwings.filter((q) => q.root === root);
     for (const q of lampSwings) {
       let near = false; for (const p of Object.values(place)) if (Math.hypot(p.x + 0.5 - q.cx, p.y + 0.5 - q.cz) < 1.1) near = true;
