@@ -375,6 +375,14 @@
         ]
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "quilt",
+        "x": 3.5,
+        "y": 3.95,
+        "n": 0
+      }
+    ]
   }
 }

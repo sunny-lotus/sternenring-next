@@ -387,6 +387,14 @@
         "items": []
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "braid",
+        "x": 3.5,
+        "y": 3.95,
+        "n": 1
+      }
+    ]
   }
 }

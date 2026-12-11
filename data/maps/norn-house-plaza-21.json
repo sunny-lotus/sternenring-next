@@ -257,7 +257,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "closed_bookcase": "district/closed_bookcase.webp",
       "ledger_desk": "district/ledger_desk.webp",
-      "rocking_chair": "district/rocking_chair.webp"
+      "rocking_chair": "district/rocking_chair.webp",
+      "wallView": "district/window_village_day.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -387,6 +388,14 @@
         "items": []
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "paint",
+        "x": 3.5,
+        "y": 3.95,
+        "n": 0
+      }
+    ]
   }
 }

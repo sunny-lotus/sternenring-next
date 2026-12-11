@@ -355,6 +355,14 @@
         ]
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "wreath",
+        "x": 3.7,
+        "y": 3.95,
+        "n": 1
+      }
+    ]
   }
 }

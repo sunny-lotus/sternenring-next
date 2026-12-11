@@ -235,7 +235,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "shared_workbench": "district/shared_workbench.webp"
+      "shared_workbench": "district/shared_workbench.webp",
+      "wallView": "district/window_forest_day.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -346,6 +347,14 @@
         "items": []
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "paint",
+        "x": 3.5,
+        "y": 3.95,
+        "n": 0
+      }
+    ]
   }
 }

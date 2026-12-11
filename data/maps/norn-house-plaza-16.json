@@ -257,7 +257,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "closed_bookcase": "district/closed_bookcase.webp",
       "farm_tool_rack": "district/farm_tool_rack.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "wallView": "district/window_village_day.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -379,7 +380,15 @@
         "items": []
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "paint",
+        "x": 7.2,
+        "y": 3.95,
+        "n": 0
+      }
+    ]
   },
   "npcs": [
     {

@@ -224,7 +224,8 @@
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "closed_bookcase": "district/closed_bookcase.webp"
+      "closed_bookcase": "district/closed_bookcase.webp",
+      "wallView": "district/window_forest_day.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -336,6 +337,14 @@
         ]
       }
     ],
-    "windowView": {}
+    "windowView": {},
+    "wallArt": [
+      {
+        "kind": "paint",
+        "x": 3.2,
+        "y": 3.95,
+        "n": 0
+      }
+    ]
   }
 }
