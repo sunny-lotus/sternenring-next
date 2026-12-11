@@ -148,7 +148,7 @@
     "#......................#######.........#",
     "##..#............#.#...................D",
     "##.......#........#....................D",
-    "#......................................D",
+    "#......................##..............D",
     "#####........................#.........#",
     "#......................................#",
     "#........#.............................#",
@@ -403,7 +403,8 @@
         "garden_lantern": "../../forest/garden_lantern.webp",
         "apple-basket": "apple_basket.webp",
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
-        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp"
+        "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
+        "easel-view": "../../forest/easel_view.webp"
       }
     },
     "paved": [
@@ -1376,6 +1377,66 @@
             "showH": 0.9,
             "solid": false,
             "note": "王道の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:easel",
+            "x": 23,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 2.12,
+            "zOffset": 0.03,
+            "showH": 2.12,
+            "solid": true,
+            "note": "丘の画架（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_wildflowers_patch",
+            "x": 20,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 0.6,
+            "zOffset": 0.02,
+            "showH": 0.6,
+            "solid": false,
+            "note": "丘の画架（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:garden_flower_lavender",
+            "x": 26,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.85,
+            "zOffset": 0.02,
+            "showH": 0.85,
+            "solid": false,
+            "note": "丘の画架（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02,
+            "showH": 0.45,
+            "solid": false,
+            "note": "丘の画架（2026-12-11 自動改善）"
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 27,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02,
+            "showH": 0.5,
+            "solid": false,
+            "note": "丘の画架（2026-12-11 自動改善）"
           }
         ]
       },

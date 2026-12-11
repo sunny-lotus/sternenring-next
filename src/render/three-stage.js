@@ -12,6 +12,7 @@ import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
 import { beeAt } from '../core/beeline.js';
 import { HIVE_MOUTH, hiveArt } from './hive-art.js';
+import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
 import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
@@ -459,6 +460,8 @@ const ART = {
   pine: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#4a3020'; g.fillRect(W / 2 - W * 0.05, H * 0.78, W * 0.1, H * 0.22); g.fillStyle = '#244a34';
     for (let k = 0; k < 4; k++) { const y = H * (0.12 + k * 0.17), r = W * (0.2 + k * 0.09); g.beginPath(); g.moveTo(W / 2, y - H * 0.09); g.lineTo(W / 2 + r, y + H * 0.15); g.lineTo(W / 2 - r, y + H * 0.15); g.fill(); } noise(g, W, H, rnd(12), 16); }),
   'straw-hives': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => hiveArt(g, W, H)), // わらのみつばちの巣（2026-12-11 779-564）
+  easel: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => easelArt(g, W, H, TOWN_IMG?.['../../forest/easel_view.webp'], true)), // 丘の画架（2026-12-11 779-565）。夜は布をかけた絵
+  'easel-night': (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => easelArt(g, W, H, null, false)),
   scarecrow: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => scarecrowArt(g, W, H)), // 畑のかかし（2026-12-11 779-563）
   'ruin-pillar': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinPillar(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])), // 古い石の柱のあと（2026-12-11 779-560）
   'ruin-fallen': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinFallen(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])),
@@ -3010,7 +3013,7 @@ export function createThreeStage(canvasEl, assets) {
       // 町の絵の板は、扉を切り抜いたあとの絵・扉・窓の明かりまで取りおいて使い回す（BOARD_CACHE）
       const bk = `${map.id}|${it.x},${it.y},${it.w},${it.h}|${it.asset}|${it.art || ''}${name === 'table-candle' && DAY ? '|day' : ''}`, hit = rc ? null : BOARD_CACHE.get(bk);
       const townC = hit ? hit.townC : rc ? null : townBoardCanvas(name === 'table-candle' && !DAY ? 'table-candle-lit' : name, b, it, !DAY && !interior);
-      const artC = rc || townC ? null : (ART[name] || ((w, h) => genericArt(w, h, boards.length + 5)))(b.w, b.h, it.x * 131 + it.y * 37 + 1); // 3つめ＝板ごとの seed（位置から決まるので、開き直しても同じ家）。町の絵があれば描かない
+      const artC = rc || townC ? null : ((!DAY && ART[name + '-night']) || ART[name] || ((w, h) => genericArt(w, h, boards.length + 5)))(b.w, b.h, it.x * 131 + it.y * 37 + 1); // 3つめ＝板ごとの seed（位置から決まるので、開き直しても同じ家）。町の絵があれば描かない
       let art = rc ? texOf(rc, true) : townC ? null : PIXROOM && interior ? pixTex(artC, b.w, b.h) : texOf(artC);
       const doorCut = hit ? hit.doorCut : townC && it.doorExit ? cutDoor(townC, TOWN_IMG?.[townC.file] || it.cut, TOWN_CFG?.doors?.[townC.file]?.cut || it.cut /* 森の奥の家のように、高さで置いた家は地図の it.cut（2026-12-08 サニー「全ての建物の扉を開くように」） */) : it.doorExit && it.cut && artC && !townC ? cutDoor({ c: artC }, true, it.cut) : null; // 入れる家の扉は切り抜く（絵を張る前に）。町の絵でない板（ダンジョンの門など）は、地図の it.cut で（2026-11-23 作者「ダンジョンに入るときも同様にしたい」）
       const cache = townC ? (hit || (BOARD_CACHE.set(bk, { townC, doorCut, glow: undefined }), BOARD_CACHE.get(bk))) : null;
@@ -5499,6 +5502,17 @@ export function createThreeStage(canvasEl, assets) {
       else { sp.scale.setScalar(p.fly ? 0.36 : 0.26); sp.material.opacity = vis * (p.fly ? 0.95 : 0.4 + 0.25 * Math.sin(now * (calm ? 0 : 1.1) + l.ph)); }
     });
   }
+  /** @type {any} */ let sketch = null;
+  function updateSketch(/** @type {number} */ now, show = true) { // 画架にとめた小さな下絵（779-565）：いつもはかすかに、風のひと吹きが来ると大きくめくれて、ゆれもどる
+    if (sketch?.root !== root) {
+      sketch = { root, m: null }; const b = root && map && DAY && !interior ? boards.find((/** @type {any} */ q) => q.name === 'placeholder:easel') : null; if (!b) return;
+      const w = b.x1 - b.x0, sw = w * 0.15, sh = sw * 1.25, geo = new THREE.PlaneGeometry(sw, sh).translate(0, -sh / 2, 0), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texOf(canvas(96, 120, (g, W, H) => sketchArt(g, W, H))), side: THREE.DoubleSide, color: 0xe4e0d6 }));
+      m.position.set(b.x0 + w * EASEL_PIN[0], b.h * (1 - EASEL_PIN[1]) + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, b.z + 0.07); root.add(m); sketch = { root, m, v: 0 };
+    }
+    const S = sketch; if (!S.m) return; S.m.visible = show; if (!show) return; if (quietMotion()) { S.m.rotation.set(-0.05, 0, 0); return; }
+    const gw = gustAt(root.localToWorld(gustW.copy(S.m.position)).x); S.v += (gw - S.v) * 0.12;
+    S.m.rotation.set(-0.08 - 0.05 * Math.sin(now * 1.7) - S.v * (0.7 + 0.25 * Math.sin(now * 13)), 0, 0.05 * Math.sin(now * 1.3) + S.v * (0.4 + 0.16 * Math.sin(now * 10)));
+  }
   /** @type {any} */ let hives = null;
   function updateHives(/** @type {number} */ now, show = true) { // みつばちの巣（779-564）：昼、9匹が巣の口と、まわりの花の間を行き来する（決まりは src/core/beeline.js）
     if (hives?.root !== root) {
@@ -5516,10 +5530,10 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {any} */ let ruins = null;
   function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
     if (ruins?.root !== root) {
-      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
+      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$|easel$)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('easel'))) bs.push(...boards.filter((/** @type {any} */ b) => /^placeholder:(apple-basket|garden_lantern)$/.test(b.name) && Math.abs(b.x0 - bs[0].x0) < 9)); /* 丘の画架（779-565）：画架のてっぺんと、近くのりんごのかご・庭の灯りにとまる（ベンチには猫がいる） */ if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
       const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
       if (DAY) {
-        const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
+        const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('easel')) return [{ ...p, x: b.x0 + w * EASEL_TOP[0], up: p.up - b.h * EASEL_TOP[1] }]; if (/basket|lantern/.test(b.name)) return [{ ...p, up: p.up - b.h + (b.artH ?? b.h) * (b.name.endsWith('basket') ? 0.8 : 0.97) }]; if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
         ruins = { root, g, beds, list, sps: list.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.48), new THREE.MeshBasicMaterial({ map: pigeonTex, color: new THREE.Color(0xd8a878).multiplyScalar(1.9) /* 暗い茶色では森の背景にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 1; g.add(m); return m; }) };
       } else {
         const tall = bs.filter((/** @type {any} */ b) => b.h > 1.8 && b.name.includes('ruin-')).map(spot);
@@ -6162,7 +6176,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
