@@ -9,6 +9,8 @@
 // キャラは左右反転しない（負の拡大・UV の反転を使わない）。「本の世界」は見た目だけで、物語・設定には関係させない。
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
+import { DEER_AT, deerStart, deerStep } from '../core/deer.js';
+import { DEER_W, DEER_H, GROUND as DEER_GROUND, drawDeer } from './deer-art.js';
 import * as THREE from '../vendor/three/three.module.js';
 import { DEFAULT_STYLE, placeBoard } from './paper-math.js';
 import { riseDelayFn, riseK, orbPositions, INTRO_TIMING } from './book-intro.js';
@@ -5278,6 +5280,25 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
+  // 森のはしの鹿（2026-12-11 779-551）：昼の南の草原で、森の前の草を食べている。ふるまいは core/deer.js、絵は deer-art.js（コードの絵のつなぎ）
+  /** @type {Record<string, any>|null} */ let deerTex = null; /** @type {{g:any, m:any, sh:any, s:any}|null} */ let deer = null; /** @type {any} */ let deerRoot = null; const DEER_TALL = 2.2; // 絵の高さ（マス。つのまで）
+  function updateDeer(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ dt, show = true) {
+    if (deerRoot !== root) {
+      deerRoot = root; deer = null; const at = root && map && !interior && DAY ? DEER_AT[map.id] : null;
+      if (at) {
+        deerTex ||= Object.fromEntries([1, -1].flatMap((dir) => /** @type {const} */ (['stand', 'graze', 'walk1', 'walk2', 'leap']).map((q) => [q + dir, texOf(canvas(DEER_W * 2, DEER_H * 2, (c) => { c.scale(2, 2); drawDeer(c, q, dir); }))])));
+        const g = new THREE.Group(), w = DEER_TALL * DEER_W / DEER_H, m = new THREE.Mesh(new THREE.PlaneGeometry(w, DEER_TALL).translate(0, DEER_TALL * (DEER_GROUND / DEER_H - 0.5), 0), new THREE.MeshBasicMaterial({ map: deerTex['graze-1'], color: 0xdcdcdc, transparent: true, depthWrite: false, alphaTest: 0.05 }));
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.75, 0.7), new THREE.MeshBasicMaterial({ map: moteTex, color: 0x2a3018, transparent: true, depthWrite: false, opacity: 0.4 })); sh.rotation.x = -Math.PI / 2;
+        g.add(sh, m); root.add(g); deer = { g, m, sh, s: deerStart(at) };
+      }
+    }
+    if (!deer) return;
+    deer.g.visible = show; if (!show) return;
+    const d = deerStep(deer.s, dt, Object.values(place).map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 })), quietMotion()), up = critterUp(d.y), h = heightOf(map, Math.floor(d.x), Math.floor(d.y)) * HU;
+    deer.m.material.map = /** @type {any} */ (deerTex)[d.pose + d.dir]; deer.m.material.opacity = d.alpha; deer.m.position.set(d.x, h + d.hop, d.y); deer.m.scale.y = up;
+    deer.sh.position.set(d.x, h + 0.02, d.y + 0.02); deer.sh.material.opacity = 0.4 * d.alpha * up * (1 - d.hop * 0.6);
+  }
+
   function updateLeaves(/** @type {number} */ now, show = true) {
     if (leavesRoot !== root) {
       leavesRoot = root; leaves = null;
@@ -6013,7 +6034,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       updateSparkles(view.sparkles || [], now, !intro);
       updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id);
-      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateShrooms(place, now, gdt, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
+      updateDust(place, now, !intro); updateHoppers(place, view.actors[0]?.id, now, !intro); updateSteps(place, now, !intro); updateMotes(place, now, gdt, !intro); updateRockers(place, now); updateApples(place, now); updateShed(place, now, !intro); updateNestBirds(place, now, !intro); updateKick(place, now, !intro); updateShrooms(place, now, gdt, !intro); updateDeer(place, gdt, !intro); updateFluff(place, now, !intro); updateFlames(place, now, gdt); updateHearths(place, now); updateSitters(now); updateLampSwing(place, now, gdt); updateNapCats(place, now, gdt, !intro); updatePigeons(place, now, !intro); updateCat(place, now, !intro); updateRabbit(place, now, !intro); updateOwl(place, now, !intro); updateBeasts(place, now, gdt, !intro);
       updateRays(now, !intro);
       updateClouds(now, !intro);
       SWAY_T.value = now;
@@ -6435,7 +6456,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updateDeer({}, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateBats(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
