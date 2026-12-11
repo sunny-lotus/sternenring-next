@@ -3378,8 +3378,8 @@ export function createThreeStage(canvasEl, assets) {
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.96) /* 0.26×0.42・0.4×0.64 は遠くの壁で数ドットになり、石の灰色にとけた */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0xd8dccc /* 色がこくて目立ちすぎた（2026-12-10 見回り）。少しだけ石になじませる */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.position.z = 0.08; hinge.add(lm);
         lizards.push({ m: lm, root, pts: [[0.2, 0.52], [0.33, 0.68], [0.4, 0.46], [0.27, 0.58]] /* 壁の右よりの上半分だけ。左半分は前の門の塔の絵に、下は人の頭にかくれた */.map(([u, v]) => [u * b.w, v * b.h]), ph: (b.x * 2.3) % 9 });
       }
-      if (!DAY && !interior && /^placeholder:(bush|wildflowers|garden_wildflowers_patch)$/.test(it.asset) && Math.abs(Math.floor(it.x * 3 + it.y * 7)) % 2 === 0 && fireflies.filter((q) => q.root === root).length < 28) { // 夜の草むらのホタル（779-606）：草むら・野の花の2つに1つから（1つの地図に 28 ひきまで）、2ひきずつ。ふわふわ飛びながら、ゆっくり光ったり消えたりする
-        for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.setScalar(0.3); sp.renderOrder = 3; hinge.add(sp); fireflies.push({ sp, root, ph: (it.x * 1.7 + it.y * 2.3 + i * 7.1) % 20, r: 0.5 + i * 0.35 }); }
+      if (!DAY && !interior && /^placeholder:(bush|wildflowers|garden_wildflowers_patch)$/.test(it.asset) && !fireflies.some((q) => q.root === root && q.cell === `${Math.floor(it.x / 4)},${Math.floor(it.y / 4)}`)) { // 夜の草むらのホタル（779-606）：4マス四方のます目ごとに、いちばんはじめの草むら・野の花から2ひき（草原で 66 ひき、1こま 3.6 ミリ秒で軽い。779-607：数の上限だと、作る順で奥の列だけに使い切り、手前の草原にいなかった）。ふわふわ飛びながら、ゆっくり光ったり消えたりする
+        for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xd8f070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.setScalar(0.3); sp.renderOrder = 3; hinge.add(sp); fireflies.push({ sp, root, cell: `${Math.floor(it.x / 4)},${Math.floor(it.y / 4)}`, ph: (it.x * 1.7 + it.y * 2.3 + i * 7.1) % 20, r: 0.5 + i * 0.35 }); }
       }
       if (name === 'third-wall' && DAY && !interior) { // 城壁の上の鳩（2026-12-10 779-435）：昼、北門前の高い城壁のてっぺんを、鳩が1羽、ちょこちょこ歩いては止まってつつき、はしまで行くと折り返す
         const bh = 0.62, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: PIGEON_DAY, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
@@ -4900,7 +4900,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
-  /** @type {{sp:any, root:any, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
+  /** @type {{sp:any, root:any, cell:string, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
   /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
