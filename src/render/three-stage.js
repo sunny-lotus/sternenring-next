@@ -3270,6 +3270,13 @@ export function createThreeStage(canvasEl, assets) {
         clock = { root, h: hand(0.62, 0.2, 0.006), m: hand(0.92, 0.16, 0.012) };
         if (!DAY) { const p0 = grp.position.clone(); p0.z = 0.04; for (const [c, sz] of /** @type {[number, number][]} */ ([[0x8a5a26, rr * 1.3], [0x3a2410, rr * 2.6]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); sp.renderOrder = 1; hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: false, ph: 1.3, fadeM: mesh.material }); } }
       }
+      if (name === 'gate-tower' && !interior) { // 塔のてっぺんの小旗（779-617）：とがった屋根の先に細い竿を立て、三角の小旗が風になびく（コードで描いた仮の旗）。絵 gate_tower.webp の先は 横 106.5・上から 1
+        const px = Math.min(b.h, b.w * 640 / 214) / 640, top = new THREE.Vector3(-0.5 * px, 639 * px, 0.01), pole = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.5), new THREE.MeshBasicMaterial({ color: DAY ? 0x4a3a2c : 0x1e1a22, fog: false }));
+        pole.position.copy(top).add(new THREE.Vector3(0, 0.25, 0)); hinge.add(pole);
+        const geo = new THREE.PlaneGeometry(0.5, 0.2, 6, 1); geo.translate(0.25, 0, 0); { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) pa.setY(i, pa.getY(i) * (1 - pa.getX(i) / 0.55)); } /* 竿の側が広く、先がとがった三角 */
+        const flag = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: DAY ? 0x9c3a30 : 0x3a1e26, side: THREE.DoubleSide, fog: false })); flag.position.copy(top).add(new THREE.Vector3(0.017, 0.4, 0)); hinge.add(flag);
+        pennants.push({ m: flag, root, base: geo.attributes.position.array.slice(), ph: b.x * 1.7 });
+      }
       if (name === 'gate-tower' && !DAY && !interior) { // 門の塔の細い窓（2026-12-07 自動改善）：夜は、見張りの明かりが灯る（絵 gate_tower.webp 214×640 の窓2つの中心）
         const px = Math.min(b.h, b.w * 640 / 214) / 640;
         for (const [wx, wy] of [[78.5, 267.5], [134.5, 370.5]]) {
@@ -4907,6 +4914,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{body:any, tail:any, root:any, ph:number}[]} */ let dogs = [];
   /** @type {{m:any, root:any, x0:number, y0:number, ph:number}[]} */ let sackBirds = [];
   /** @type {{m:any, root:any, x0:number, x1:number, ph:number}[]} */ let wallBirds = [];
+  /** @type {{m:any, root:any, base:Float32Array, ph:number, still?:boolean}[]} */ let pennants = []; // 塔の小旗（779-617）
   /** @type {{sp:any, root:any, ph:number}[]} */ let cartGlows = []; // 夜の幌馬車の中の灯り（779-612）
   /** @type {{sp:any, root:any, cell:string, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
@@ -5239,6 +5247,12 @@ export function createThreeStage(canvasEl, assets) {
       const t = quietMotion() ? q.ph : now + q.ph, k = Math.max(0, Math.sin(t * 1.25 + q.ph)); q.sp.position.set(Math.sin(t * 0.37) * q.r + Math.sin(t * 0.91) * 0.2, 0.5 + 0.32 * Math.sin(t * 0.53) + 0.1 * Math.sin(t * 1.7), Math.cos(t * 0.29) * 0.35 + 0.1);
       q.sp.material.opacity = quietMotion() ? 0.5 : 0.2 + 0.8 * k * k; q.sp.visible = show;
       q.sp.scale.setScalar(Math.min(0.3, q.sp.getWorldPosition(glintCam).distanceTo(camera.position) * 0.022)); /* カメラのすぐ前では、大きな光の玉に見えた（779-610）。遠くは今の大きさ */
+    }
+    if (pennants.length && pennants[0].root !== root) pennants = pennants.filter((q) => q.root === root);
+    for (const q of pennants) { // 旗：竿から先へいくほど大きく波うつ。動きをへらす設定では、まっすぐ止める
+      const pa = q.m.geometry.attributes.position, t = now + q.ph; q.m.visible = show; if (quietMotion() && q.still) continue;
+      for (let i = 0; i < pa.count; i++) { const x = q.base[i * 3], k = x / 0.5; pa.setY(i, q.base[i * 3 + 1] + (quietMotion() ? 0 : k * 0.07 * Math.sin(t * 5 - x * 9))); pa.setZ(i, quietMotion() ? 0 : k * 0.05 * Math.cos(t * 4.2 - x * 8)); }
+      pa.needsUpdate = true; q.still = quietMotion();
     }
     if (cartGlows.length && cartGlows[0].root !== root) cartGlows = cartGlows.filter((q) => q.root === root);
     for (const q of cartGlows) { q.sp.visible = show; q.sp.material.opacity = quietMotion() ? 0.8 : 0.72 + 0.12 * Math.sin(now * 6.1 + q.ph) + 0.08 * Math.sin(now * 13.7 + q.ph * 2); }
