@@ -10,6 +10,7 @@
 import { glanceDir } from '../core/glance.js';
 import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
+import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
 import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
 import { createGuard } from '../core/guard.js';
@@ -455,6 +456,7 @@ const ART = {
   // 試験区画（森・ダンジョン）の仮の板。試作の描き方と同じ
   pine: (w, h) => canvas(w * PX, h * PX, (g, W, H) => { g.fillStyle = '#4a3020'; g.fillRect(W / 2 - W * 0.05, H * 0.78, W * 0.1, H * 0.22); g.fillStyle = '#244a34';
     for (let k = 0; k < 4; k++) { const y = H * (0.12 + k * 0.17), r = W * (0.2 + k * 0.09); g.beginPath(); g.moveTo(W / 2, y - H * 0.09); g.lineTo(W / 2 + r, y + H * 0.15); g.lineTo(W / 2 - r, y + H * 0.15); g.fill(); } noise(g, W, H, rnd(12), 16); }),
+  scarecrow: (w, h) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => scarecrowArt(g, W, H)), // 畑のかかし（2026-12-11 779-563）
   'ruin-pillar': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinPillar(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])), // 古い石の柱のあと（2026-12-11 779-560）
   'ruin-fallen': (w, h, seed) => canvas(w * PX * 4, h * PX * 4, (g, W, H) => ruinFallen(g, W, H, seed, TOWN_IMG?.['stone_pillar.webp'])),
   campfire: (w, h) => canvas(w * PX * 2, h * PX * 2, (g, W, H) => campStones(g, W, H, false)), // たき火（2026-12-11 779-553）：奥の石と灰。まき・炎・手前の石は buildBoards で重ねる
@@ -1320,7 +1322,7 @@ const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 };
 const SWAY_T = { value: 0 };
 const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_lavender': 0.07, 'placeholder:flowerbed': 0.04, 'placeholder:bush': 0.05, 'placeholder:tree': 0.09, 'placeholder:tree-broad': 0.09, 'placeholder:tree-small': 0.07, 'placeholder:pine': 0.07,
   // 森の奥の庭の草花（2026-12-07 自動改善）：止まっていた背の高い花・野の花・バラのしげみ・花のふちどり・花壇・畑の葉も、風でそよぐ（根もとは止める）
-  'placeholder:garden_flower_tall': 0.08, 'placeholder:garden_wildflowers_patch': 0.07, 'placeholder:garden_flower_bush_rose': 0.04, 'placeholder:garden_flower_border': 0.04, 'placeholder:garden_flowerbed': 0.035, 'placeholder:garden_vegetable_patch': 0.03 };
+  'placeholder:scarecrow': 0.02, 'placeholder:garden_flower_tall': 0.08, 'placeholder:garden_wildflowers_patch': 0.07, 'placeholder:garden_flower_bush_rose': 0.04, 'placeholder:garden_flower_border': 0.04, 'placeholder:garden_flowerbed': 0.035, 'placeholder:garden_vegetable_patch': 0.03 };
 // 人が通ると草花・しげみがよける（2026-12-07 自動改善）：push はゆらしの上に足す横のかたむき（マス。updateRockers が、そばの人と反対へ動かす）。押されない物は 0 のまま
 // 風のひと吹き（2026-12-07 自動改善）：ときどき、風の波が西から東へ地図をわたり、通る所の草花・木がそろって東へなびく（2D-HD の野外でよくある、草原をわたる風）。
 // uGust.x＝いま風の波がある所（世界の x）、uGust.y＝強さ（0〜1）。updateGust が動かす
@@ -5497,13 +5499,13 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {any} */ let ruins = null;
   function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
     if (ruins?.root !== root) {
-      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:ruin-/.test(b.name)) : []; ruins = { root, g: null }; if (!bs.length) return;
+      const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
       const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
       if (DAY) {
-        const beds = bs.map((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
+        const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
         ruins = { root, g, beds, list, sps: list.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.48), new THREE.MeshBasicMaterial({ map: pigeonTex, color: new THREE.Color(0xd8a878).multiplyScalar(1.9) /* 暗い茶色では森の背景にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 1; g.add(m); return m; }) };
       } else {
-        const tall = bs.filter((/** @type {any} */ b) => b.h > 1.8).map(spot);
+        const tall = bs.filter((/** @type {any} */ b) => b.h > 1.8 && b.name.includes('ruin-')).map(spot);
         ruins = { root, g, tall, sps: tall.flatMap((/** @type {any} */ t, /** @type {number} */ k) => [0, 1, 2, 3].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd6ff8c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.renderOrder = 1; sp.userData = { t, u: (i + k * 0.4) / 4 }; g.add(sp); return sp; })) };
       }
     }
