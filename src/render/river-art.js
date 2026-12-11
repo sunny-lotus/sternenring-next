@@ -27,3 +27,9 @@ export function glitterArt(g, seed) {
   for (let i = 0; i < 15; i++) { const a = r() * 6.28, d = r() ** 0.8, x = 64 + Math.cos(a) * d * 56, y = 24 + Math.sin(a) * d * 19, w = (2.5 + r() * 5) * (1.1 - d * 0.6); g.globalAlpha = (0.5 + r() * 0.5) * (1 - d * 0.5); g.beginPath(); g.ellipse(x, y, w, 1 + r() * 0.9, 0, 0, 7); g.fill(); }
   g.globalAlpha = 1;
 }
+/** 小さな水面（水おけ・井戸）のきらめき（128×48）：画面で30点ほどの幅にしか映らないので、粒を大きく、少なく @param {any} g @param {number} seed */
+export function ripplesArt(g, seed) {
+  const r = rnd(seed); g.fillStyle = '#fff'; g.filter = 'blur(1px)';
+  for (let i = 0; i < 4; i++) { const x = 24 + i * 27 + (r() - 0.5) * 12, y = 12 + ((i * 2 + seed) % 3) * 12, w = 9 + r() * 8; g.globalAlpha = 0.75 + r() * 0.25; g.beginPath(); g.ellipse(x, y, w, 2.8 + r() * 1.2, 0, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.filter = 'none';
+}

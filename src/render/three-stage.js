@@ -18,7 +18,7 @@ import { sheepAt } from '../core/sheep.js';
 import { SHEEP_GROUND, SHEEP_H, SHEEP_W, drawSheep } from './sheep-art.js';
 import { HAY_TOP, hayArt } from './hay-art.js';
 import { dragonArt, ladyArt, peckerArt, softCritter } from './small-life-art.js';
-import { BOAT_H, BOAT_LINE, BOAT_W, boatArt, glitterArt } from './river-art.js';
+import { BOAT_H, BOAT_LINE, BOAT_W, boatArt, glitterArt, ripplesArt } from './river-art.js';
 import { LOG_PERCH, STUMP_PERCH, logArt } from './log-art.js';
 import { swingArt } from './swing-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
@@ -3486,8 +3486,8 @@ export function createThreeStage(canvasEl, assets) {
         bm.position.set(-b.w * 0.3, b.h * TROUGH_RIM + bh * 0.42, 0.12); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 2.9) % 17, dir: 1 });
       }
       if (name === 'trough' || name === 'well' || name === 'garden_well') { // 水面のきらめき（2026-12-06 自動改善）：水おけ・井戸の水の上で、小さな光がちらちら光っては消える
-        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.55 : 0.25);
-        for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, root, up: hinge, ph: i * 1.7 + b.x, p0: sp.position.clone(), fadeM: mesh.material }); }
+        const n = name === 'trough' ? 4 : 3, wy = b.h * (name === 'trough' ? GLINT_TROUGH : GLINT_WELL), ww = b.w * (name === 'trough' ? 0.52 : 0.2), gw = name === 'trough' ? b.w * 0.26 : b.w * 0.22, gh = name === 'trough' ? b.h * 0.15 : b.h * 0.045; /* 水面の見える広さに合わせた、ひらたい光（十字の星は記号のように見えた。779-589） */
+        for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rippleGlowTex[i % 2], color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(hinge.position).add(new THREE.Vector3((i / Math.max(1, n - 1) - 0.5) * ww, wy, 0.12)); parent.add(sp); glints.push({ sp, w: gw, h: gh, root, up: hinge, ph: i * 1.7 + b.x, p0: sp.position.clone(), fadeM: mesh.material }); }
       }
     }
     delayOf = riseDelayFn(boards.map((b) => b.z));
@@ -4730,7 +4730,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const o of markObjs.values()) dim(o.sp, low); // 羽根ペン
   }
   let critterUp = (/** @type {number} */ _z) => 1;
-  /** @type {{sp:any, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.62, GLINT_WELL = 0.3, TROUGH_RIM = 0.68; // TROUGH_RIM：水おけのふちの高さ（鳩がとまる） // 水おけ・井戸の板の高さのうち、水面の高さ
+  /** @type {{sp:any, w:number, h:number, root:any, up:any, ph:number, p0:any}[]} */ let glints = []; const GLINT_TROUGH = 0.735 /* 0.62 は手前の石のふちだった（779-589） */, GLINT_WELL = 0.3, TROUGH_RIM = 0.68; // TROUGH_RIM：水おけのふちの高さ（鳩がとまる） // 水おけ・井戸の板の高さのうち、水面の高さ
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
@@ -4806,7 +4806,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, w:number, h:number, ph:number}[]} */ let rosePetals = [];
   // 王道の奥の川の舟（2026-12-11 779-550・コードの絵のつなぎ）：遠景の絵の川の上を、帆の小舟が2そう、ゆっくり行き来する。遠い所ほど小さい。夜は舟のへさきに小さな灯り
   const RIVER_PATH = [[0.782, 0.752], [0.82, 0.767], [0.86, 0.783], [0.9, 0.802], [0.953, 0.806]]; // 絵の中の川の流れ（左から・上からの割合。水面の線）
-  const boatTex = [1, -1].map((dir) => texOf(canvas(BOAT_W, BOAT_H, (g) => boatArt(g, dir)))), glitterTex = [5, 23].map((sd) => texOf(canvas(128, 48, (g) => glitterArt(g, sd)))); // 絵は river-art.js（779-588）
+  const boatTex = [1, -1].map((dir) => texOf(canvas(BOAT_W, BOAT_H, (g) => boatArt(g, dir)))), glitterTex = [5, 23].map((sd) => texOf(canvas(128, 48, (g) => glitterArt(g, sd)))), rippleGlowTex = [4, 9].map((sd) => texOf(canvas(128, 48, (g) => ripplesArt(g, sd)))); // 絵は river-art.js（779-588）
   const BOAT_RUN = 80, BOAT_GAP = 14; // 片道の秒数と、つぎに出るまでの間
   /** @type {{m:any, l:any, mesh:any, root:any, w:number, h:number, ph:number}[]} */ let riverBoats = [];
   function updateRiverBoats(/** @type {number} */ now) {
@@ -5265,12 +5265,12 @@ export function createThreeStage(canvasEl, assets) {
     if (glints.length && glints[0].root !== root) glints = glints.filter((q) => q.root === root);
     for (const q of glints) { // ひとつずつ、ちがう時に「きらっ」（光るたびに少し横へずれる）
       const T = 2.2, u = (now / T + q.ph * 0.31) % 1, c = Math.floor(now / T + q.ph * 0.31), r = Math.sin(c * 12.9898 + q.ph) * 43758.5453, rr = r - Math.floor(r);
-      const f = u < 0.5 ? Math.sin(u / 0.5 * Math.PI) : 0;
+      const f = u < 0.75 ? Math.sin(u / 0.75 * Math.PI) : 0;
       // 透ける物どうしは「物の位置」で奥から順に塗る。背の高い井戸では板のほうが手前あつかいになり、光が上から塗りつぶされた。
       // カメラへ向かって少し手前に出し（見える場所は同じ。近づくぶん小さく）、板より手前・前を通る人より奥として塗らせる
       q.sp.parent.worldToLocal(camera.getWorldPosition(glintCam)); const d = glintCam.distanceTo(q.p0), k = Math.min(0.7, d * 0.5) / Math.max(d, 1e-3);
       q.sp.position.copy(q.p0).lerp(glintCam, k);
-      q.sp.visible = show; q.sp.material.opacity = (DAY ? 1 : 0.85) * f * (f > 0 ? fadeOf(q.fadeM, q.sp) ** 2 * standOf(q.up) : 1); /* 透けた井戸の上で、きらめきだけ強く残っていた。足し算の光は目立つので、板より早く薄く（2026-12-07） */ q.sp.scale.setScalar((0.25 + 0.45 * f) * (1 - k)); q.sp.center.set(0.5 + (rr - 0.5) * 1.6, 0.5);
+      q.sp.visible = show; q.sp.material.opacity = (DAY ? 1 : 0.85) * f * (f > 0 ? fadeOf(q.fadeM, q.sp) ** 2 * standOf(q.up) : 1); /* 透けた井戸の上で、きらめきだけ強く残っていた。足し算の光は目立つので、板より早く薄く（2026-12-07） */ q.sp.scale.set(q.w * (1 - k), q.h * (1 - k), 1); q.sp.center.set(0.5 + (rr - 0.5) * 0.4, 0.5);
     }
   }
   const STAR_Y0 = 4.6, STAR_H = 2.4, STAR_Z = 1.4; // 奥の夜空の絵（手前の面は z≒1）のうち、画面に見える空の帯（城壁の上 4.2 から、画面の上のはしの高さ 6〜7 まで）
@@ -5518,7 +5518,7 @@ export function createThreeStage(canvasEl, assets) {
     const water = flat(texOf(canvas(1024, 512, (c, W, H) => pondArt(c, W, H, DAY))), g.w, g.d, { color: DAY ? 0xf2f2ee : 0xd8dcf0 }); water.position.set(g.x, 0.022, g.z); water.renderOrder = -2;
     const rings = [0, 1, 2].map(() => { const m = flat(rippleTex, 1, 0.5, { opacity: 0, color: DAY ? 0xffffff : 0xa8bce8 }); m.renderOrder = -1; return { m, t0: -99, x: 0, z: 0, s: 1 }; });
     const moon = DAY ? null : flat(moteTex, 0.9, 1.5, { color: 0xdfe8ff, blending: THREE.AdditiveBlending, opacity: 0.7 }); if (moon) { moon.position.set(g.x + g.w * 0.08, 0.03, g.z + g.d * 0.12); moon.renderOrder = -1; }
-    const glints = Array.from({ length: 5 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.position.set(g.x + g.w * (-0.32 + i * 0.16), 0.08, g.z + g.d * 0.28 * Math.sin(i * 2.3)); root.add(sp); return sp; });
+    const glints = Array.from({ length: 5 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glitterTex[i % 2], color: DAY ? 0xffffff : 0xcfe0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.position.set(g.x + g.w * (-0.22 + i * 0.11), 0.08, g.z + g.d * 0.2 * Math.sin(i * 2.3)); root.add(sp); return sp; });
     const frog = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.61), new THREE.MeshBasicMaterial({ map: frogTex[0], color: DAY ? 0xd2b4b0 : 0x86706c, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); root.add(frog);
     return { root, g, water, rings, moon, glints, frog, fx: g.x - g.w * 0.3, fz: g.z + g.d * 0.5, jump: -99, next: 2 };
   }
@@ -5529,7 +5529,7 @@ export function createThreeStage(canvasEl, assets) {
       if (now > q.next || q.next > now + 9) { ring(g.x + (Math.random() - 0.5) * g.w * 0.55, g.z + (Math.random() - 0.5) * g.d * 0.45, 0.8 + Math.random() * 0.5); q.next = now + 2.6 + Math.random() * 3; }
       for (const r of q.rings) { const u = (now - r.t0) / 2.2; r.m.visible = show && u >= 0 && u < 1; if (r.m.visible) { const s = r.s * (0.15 + 1.15 * Math.sqrt(u)); r.m.position.set(r.x, 0.032, r.z); r.m.scale.set(s, s, 1); r.m.material.opacity = 0.8 * (1 - u); } }
       if (q.moon) { q.moon.visible = show; q.moon.scale.x = 1 + (calm ? 0 : 0.12 * Math.sin(now * 2.1) + 0.06 * Math.sin(now * 5.3)); }
-      q.glints.forEach((/** @type {any} */ sp, /** @type {number} */ i) => { const u = (now * 0.35 + i * 0.37) % 1, k = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) : 0; sp.visible = show && k > 0; sp.material.opacity = k * (DAY ? 0.9 : 0.6); sp.scale.setScalar(0.18 + 0.26 * k); });
+      q.glints.forEach((/** @type {any} */ sp, /** @type {number} */ i) => { const u = (now * 0.35 + i * 0.37) % 1, k = u < 0.6 ? Math.sin(u / 0.6 * Math.PI) : 0; sp.visible = show && k > 0; sp.material.opacity = k * (DAY ? 0.9 : 0.6); sp.scale.set(g.w * 0.3, g.d * 0.14, 1); }); /* ひらたくちらばる光（779-589） */
       const near = Object.values(place).some((p) => Math.hypot(p.x + 0.5 - q.fx, p.y + 0.5 - q.fz) < 2.6), t = now - q.jump;
       if (near && t > 8 && !q.in) { q.jump = now; q.in = true; q.splash = false; } else if (!near && q.in && t > 8) { q.in = false; q.jump = now - 99; }
       const k = Math.min(1, t / 0.55), air = q.in && k < 1, f = q.frog; f.visible = show && (!q.in || air); // 飛びこむ 0.55 秒
