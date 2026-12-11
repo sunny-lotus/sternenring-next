@@ -3746,19 +3746,24 @@ export function createThreeStage(canvasEl, assets) {
   };
   const PARTY_GLANCE = 4; // 立ち止まってから、仲間がよそ見を始めるまで（秒）
   const quietMotion = () => document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // 動きを減らす設定
+  /** 紙の人形のおじぎ：足もとを軸に、向いているほうへ傾ける @param {any} am @param {string} dir @param {number} k 0〜1 */
+  const bow = (am, dir, k) => { if (dir === 'left' || dir === 'right') am.hinge.rotation.z = (dir === 'left' ? 1 : -1) * NOD_SIDE * k; else am.hinge.rotation.x += (dir === 'up' ? -1 : 1) * NOD_FRONT * k; };
+  const bowed = { t: -99, x: 0, y: 0 }; // さいごにおじぎをした町の人（仲間が、少しおくれて会釈を返す。2026-12-11 779-545）
+  /** 仲間の返事の会釈が、いまどこか（始まってからの秒。マイナス＝その人のほうを向いて待つ。undefined＝しない） @param {number} i 隊列の番号（1〜） @param {{x:number,y:number,walk?:boolean}} pl @param {number} now */
+  const replyAt = (i, pl, now) => { const u = now - bowed.t - 0.55 - 0.22 * (i - 1); return i > 0 && !pl.walk && u > -0.25 && u < NOD_SEC + 0.3 && Math.hypot(bowed.x - pl.x, bowed.y - pl.y) < 4 ? u : undefined; };
   const KIDS = new Set(['life-st-child', 'life-house10-resident', 'life-pl-child1', 'night-town-village-02', 'life-pl-child2']); // 子ども（data/npc-roster.json の age が「子ども」の人）
   /** 町の人のあいさつ（2026-12-11 779-544 自動改善）：気づいてふり向いたあと、大人は紙の人形のように一度ぺこりと前へ傾き、子どもはうれしくて二度はねる。子どもは、ふだんも時々はねる。同じ人は、はなれて20秒たつまでくり返さない
    * @param {any} am @param {any} n @param {string} dir @param {number} now @param {boolean} on */
   const greet = (am, n, dir, now, on) => {
     am.hinge.rotation.z = 0; if (!on || n.moving || n.glance || n.img || String(n.id).startsWith('cast:')) { am.greetT = undefined; return; }
     const kid = KIDS.has(n.id);
-    if (am.lookAt !== undefined) { if (now >= am.lookAt + 0.25 && !am.near && now - (am.greetSeen ?? -99) > 20) am.greetT = now; if (now >= am.lookAt + 0.25) { am.near = true; am.greetSeen = now; } } else am.near = false;
+    if (am.lookAt !== undefined) { if (now >= am.lookAt + 0.25 && !am.near && now - (am.greetSeen ?? -99) > 20) { am.greetT = now; if (!kid) Object.assign(bowed, { t: now, x: n.x, y: n.y }); } if (now >= am.lookAt + 0.25) { am.near = true; am.greetSeen = now; } } else am.near = false;
     const u = am.greetT === undefined ? 9 : now - am.greetT;
-    if (!kid) { if (u < NOD_SEC) { const k = Math.sin(Math.PI * u / NOD_SEC) ** 1.5; if (dir === 'left' || dir === 'right') am.hinge.rotation.z = (dir === 'left' ? 1 : -1) * NOD_SIDE * k; else am.hinge.rotation.x += (dir === 'up' ? -1 : 1) * NOD_FRONT * k; } return; }
+    if (!kid) { if (u < NOD_SEC) { const k = Math.sin(Math.PI * u / NOD_SEC) ** 1.5; bow(am, dir, k); } return; }
     const ph = am.breathPh ?? 0, w = u < 0.8 ? u : (now + ph * 9) % 9; // ふだんは9秒に1回、二度はねる
     if (w < 0.8) am.hinge.position.y += HOP_H * Math.abs(Math.sin(Math.PI * w / 0.4)) * (w < 0.4 ? 1 : 0.7);
   };
-  const NOD_SEC = 0.9, NOD_FRONT = 0.34, NOD_SIDE = 0.14, HOP_H = 0.2; // おじぎの長さ（秒）・前への傾き・横への傾き（ラジアン）・はねる高さ（マス）
+  const NOD_SEC = 0.9, NOD_FRONT = 0.34, NOD_SIDE = 0.2, HOP_H = 0.2; // おじぎの長さ（秒）・前への傾き・横への傾き（ラジアン）・はねる高さ（マス）
   const NPC_LOOK = 1.8, NPC_LOOK_IN = 0.3, NPC_LOOK_OUT = 1.5; // 町の人がふり向く近さ（マス）・ふり向くまで・もどるまで（秒）
   const CRIT_KICK = 1.1, GUST_DRIFT = 0.9; // ほたる・ちょうちょが人から逃げる近さ（マス）
   // 夜の草原・森・王道では、ほたるも花にとまり、その間は消えずに、ゆっくり息をするように光る。
@@ -5934,7 +5939,7 @@ export function createThreeStage(canvasEl, assets) {
         return pl.dir;
       };
       for (const [ai, a0] of view.actors.entries()) {
-        const pl0 = place[a0.id], pl = pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
+        const pl0 = place[a0.id], ru = pl0 && !efk && !view.message && !view.battle ? replyAt(ai, pl0, now) : undefined, pl = ru !== undefined ? { ...pl0, dir: dirTo(bowed.x - pl0.x, bowed.y - pl0.y) } : pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
         seen.add(a.id);
         if (!actors[a.id]) { const am = actorMesh(a.id); if (!am) continue; am.hinge.traverse((/** @type {any} */ o) => o.layers.set(1)); actors[a.id] = am; }
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
@@ -5962,6 +5967,7 @@ export function createThreeStage(canvasEl, assets) {
         if (emerge < 0 && outDoor && !interior && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((outDoor.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口の中（敷居の高さ）から通りへ下りる
         flatLay(am.hinge, k, a.y + 0.5, CHIBI_H, true, a.x);
         am.hinge.scale.y = breathe(am, a.motion !== 'walk' && !efk, now, a.id);
+        am.hinge.rotation.z = 0; if (ru !== undefined && ru > 0 && ru < NOD_SEC) bow(am, a.dir, 0.75 * Math.sin(Math.PI * ru / NOD_SEC) ** 1.5); // 町の人のおじぎに、小さく返す
         if (inward > 0 && NOOKIN === 'blur' && ef?.at && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((ef.at.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口をくぐったら敷居の高さへ // ドット1つ分の刻みにそろえる。高さのあるマス（階段・2階の通路）では持ち上げる
         if (am.sheet) { // 4方向のシート：向きの行・歩きのコマを選ぶ（左右は別の行。反転しない）
           const walkIn = (inward > 0 && inward < WALK_IN && NOOKIN === 'blur') || (outward > 0 && outward < WALK_OUT) || emerge < 0, fdir = inward > 0 ? (sideDoor ? 'left' : 'up') : outward > 0 ? 'down' : emerge < 0 ? (emDir.x > 0 ? 'right' : emDir.x < 0 ? 'left' : emDir.z < 0 ? 'up' : 'down') : a.dir /* 出入りで歩くあいだは、みんな歩く向きを向く */, s = a.motion === 'walk' || walkIn ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, fdir, walkIn ? now * 1000 : a.animMs), img = s.t.image;
