@@ -12,7 +12,9 @@ import { tablePairs, tableTalk } from '../core/table-talk.js';
 import { FLOCK_MIN, flockAt, flockStart, flockStep } from '../core/flock.js';
 import { beeAt } from '../core/beeline.js';
 import { HIVE_MOUTH, hiveArt } from './hive-art.js';
+import { swingStep } from '../core/pendulum.js';
 import { EASEL_PIN, EASEL_TOP, easelArt, sketchArt } from './easel-art.js';
+import { swingArt } from './swing-art.js';
 import { SCARECROW_PERCH, scarecrowArt } from './scarecrow-art.js';
 import { ruinFallen, ruinPillar } from './ruin-art.js';
 import { pondArt } from './pond-art.js';
@@ -3187,6 +3189,11 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (512 / 193)), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nestBirdTex[0], color: 0xd2c8be, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; hinge.add(sp);
         nestBirds.push({ sp, root, hole: b.h - 0.203 * hi, perch: b.h - 0.252 * hi, x: it.x + it.w / 2, y: it.y + 0.5, ph: (it.x * 0.37 + it.y * 0.21) % 1, out: 0, scare: -99, t: 0, fadeM: mesh.material });
       }
+      if (name === 'tree-broad' && it.swing && !interior) { // 木のブランコ（779-566）：右の枝（絵の左から 0.74・上から 0.56）に、ひも2本と木の板をつるす。ゆれは src/core/pendulum.js
+        const ah = townC?.artH ?? b.h, aw = Math.min(b.w, ah * 0.75), top = ah * 0.44, len = top - 0.62, sw = 0.95, pw = sw + 0.3, ph = len + 0.2, piv = new THREE.Group(); piv.position.set(aw * (0.74 - 0.5), top, 0.16); hinge.add(piv);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph).translate(0, -ph / 2 + 0.05, 0), new THREE.MeshStandardMaterial({ map: texOf(canvas(pw * 160, ph * 160, (g, W, H) => swingArt(g, W, H))), transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide })); m.castShadow = true; piv.add(m);
+        swings.push({ piv, root, x: b.x + b.w / 2 + aw * 0.24, y: it.y + 0.8, len, s: { a: 0.05, v: 0 }, was: {} });
+      }
       if (name === 'tree-broad' && DAY && !interior && /^meadow-/.test(map?.id || '')) squirrelTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // リスの木の候補（779-440）
       if (name === 'pine' && DAY && !interior && /^erde-/.test(map?.id || '')) peckTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // キツツキの木の候補（779-439）
       if (name === 'pine' && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
@@ -5502,6 +5509,13 @@ export function createThreeStage(canvasEl, assets) {
       else { sp.scale.setScalar(p.fly ? 0.36 : 0.26); sp.material.opacity = vis * (p.fly ? 0.95 : 0.4 + 0.25 * Math.sin(now * (calm ? 0 : 1.1) + l.ph)); }
     });
   }
+  /** @type {any[]} */ let swings = [];
+  function updateSwings(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt) {
+    if (swings.length && swings[0].root !== root) swings = swings.filter((q) => q.root === root);
+    for (const q of swings) { let push = 0; if (quietMotion()) { q.piv.rotation.z = 0; continue; }
+      for (const [id, p] of Object.entries(place)) { const was = q.was[id], x = p.x + 0.5; q.was[id] = x; if (was == null || !dt || Math.abs(x - was) > 1.5) continue; const near = 1 - Math.hypot(x - q.x, p.y + 0.5 - q.y) / 1.9; if (near > 0) push += Math.max(-4, Math.min(4, (x - was) / dt)) * near * 0.5 + (p.walk && x === was ? near * 0.8 * Math.sin(now * 1.9) : 0); }
+      push += gustAt(root.localToWorld(gustW.set(q.x, 0, q.y)).x) * 0.5 + 0.05 * Math.sin(now * 0.7); q.s = swingStep(q.s, Math.min(0.1, dt), push, q.len); q.piv.rotation.z = q.s.a; }
+  }
   /** @type {any} */ let sketch = null;
   function updateSketch(/** @type {number} */ now, show = true) { // 画架にとめた小さな下絵（779-565）：いつもはかすかに、風のひと吹きが来ると大きくめくれて、ゆれもどる
     if (sketch?.root !== root) {
@@ -6176,7 +6190,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Swings', () => updateSwings(place, now, gdt)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
