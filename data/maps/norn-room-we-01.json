@@ -22,9 +22,9 @@
     "#..............#",
     "####.....##....#",
     "#..............#",
-    "##..........##.#",
+    "#####......###.#",
     "#..............#",
-    "#..............#",
+    "###.........##.#",
     "#..............#",
     "########D#######"
   ],
@@ -497,6 +497,46 @@
             "liftY": 1.1,
             "nudgeZ": 0.07,
             "nudgeX": -0.33
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 2,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 1.1
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 1,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 4,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45
+          },
+          {
+            "asset": "placeholder:furn-clothes_rail",
+            "x": 12,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 2.64
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 11,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.0
           }
         ]
       },

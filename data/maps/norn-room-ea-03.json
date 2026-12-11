@@ -22,9 +22,9 @@
     "#..............#",
     "###......##....#",
     "#.............##",
-    "###.........##.#",
+    "#####......###.#",
     "#..............#",
-    "#..............#",
+    "###........###.#",
     "#..............#",
     "########D#######"
   ],
@@ -534,6 +534,54 @@
             "liftY": 1.1,
             "nudgeZ": 0.07,
             "nudgeX": -0.2
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 1,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-shared_logbasket",
+            "x": 2,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 3,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "standH": 1.08
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 11,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 1.1
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 12,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 11,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.43
           }
         ]
       },
