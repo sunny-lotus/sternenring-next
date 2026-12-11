@@ -454,7 +454,9 @@
         "garden_flower_lavender": "../../forest/garden_flower_lavender.webp",
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
         "wall-roses": "wall_roses.webp",
-        "wall-ivy": "wall_ivy_cut.webp"
+        "wall-ivy": "wall_ivy_cut.webp",
+        "bush": "../../forest/bush_soft.webp",
+        "rock": "../../forest/rock.webp"
       }
     },
     "paved": [
@@ -1463,6 +1465,105 @@
             "h": 1,
             "standH": 3,
             "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 11.6,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "standH": 1.71,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 14.3,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 16.8,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 21.2,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "standH": 1.44,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 24.7,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 29.4,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "standH": 1.8,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 31.8,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 35.1,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "standH": 1.53,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 33.2,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "standH": 0.55,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 19.0,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "standH": 1.4,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 26.9,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02
           }
         ]
       },
