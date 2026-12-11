@@ -2220,12 +2220,14 @@ export function createThreeStage(canvasEl, assets) {
       const gT = bookArt.lamp_glass ? bookTex('lamp_glass') : texOf(glassCanvas()); gT.wrapS = THREE.RepeatWrapping; gT.wrapT = THREE.ClampToEdgeWrapping; gT.repeat.set(bookArt.lamp_glass ? 1 : 2, 1); /* 届いた色ガラスの絵（2026-11-24 美術・演出室 lamp_glass） */ gT.anisotropy = 8; /* 笠に色ガラスの質感（作者「おねがい」） */
       const glassM = new THREE.MeshPhysicalMaterial({ map: gT, emissiveMap: gT, color: bookArt.lamp_glass ? 0xffc890 : 0xe08038, emissive: bookArt.lamp_glass ? 0xffb070 : 0xf08a38, emissiveIntensity: 0.5, roughness: 0.45, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: getStudyEnv(), envMapIntensity: 0.5, transparent: true, opacity: 0.95, side: THREE.DoubleSide }); // ガラスの表のつや // 光りすぎると白っぽくなるので、だいだい色を濃く、自分の光はひかえめに
       softEdge(glassM, 0.3); const shade = new THREE.Mesh(shadeG, glassM); shade.castShadow = true; g.add(shade);
-      // 笠の骨（真鍮の細い線）とふち
-      for (let k = 0; k < 12; k++) { const ang = k / 12 * Math.PI * 2, path = new THREE.CatmullRomCurve3(shadePts.map((v) => new THREE.Vector3(Math.cos(ang) * (v.x + 0.02), v.y, Math.sin(ang) * (v.x + 0.02)))); const rib = new THREE.Mesh(new THREE.TubeGeometry(path, 16, 0.05, 5, false), brassM); g.add(rib); }
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(3.12, 0.07, 6, 64), brassM); rim.rotation.x = Math.PI / 2; rim.position.y = 9.36; g.add(rim);
+      // 笠の骨（真鍮の細い線）とふち。骨・ふち・鋲は影を落とさない同じ真鍮なので、1つの形にまとめて描く（重さ 2026-12-11 779-572：すける両面の材料は1個を毎コマ2回描くため、ランプだけで40回をこえていた）
+      const trim = /** @type {THREE.BufferGeometry[]} */ ([]);
+      for (let k = 0; k < 12; k++) { const ang = k / 12 * Math.PI * 2, path = new THREE.CatmullRomCurve3(shadePts.map((v) => new THREE.Vector3(Math.cos(ang) * (v.x + 0.02), v.y, Math.sin(ang) * (v.x + 0.02)))); trim.push(new THREE.TubeGeometry(path, 16, 0.05, 5, false)); }
+      trim.push(new THREE.TorusGeometry(3.12, 0.07, 6, 64).rotateX(Math.PI / 2).translate(0, 9.36, 0));
       // 笠の頭（鋲つき）とてっぺんの飾り
       lathe([[1.08, 11.98], [1.16, 12.1], [1.16, 12.42], [0.95, 12.6], [0.55, 12.78], [0.3, 12.9], [0.3, 13.0], [0.16, 13.05], [0.27, 13.3], [0.3, 13.5], [0.18, 13.75], [0.06, 13.95], [0, 14.0]], brassM);
-      for (let k = 0; k < 9; k++) { const ang = k / 9 * Math.PI * 2, r = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), brassM); r.position.set(Math.cos(ang) * 1.18, 12.27, Math.sin(ang) * 1.18); g.add(r); }
+      for (let k = 0; k < 9; k++) { const ang = k / 9 * Math.PI * 2; trim.push(new THREE.SphereGeometry(0.08, 8, 6).translate(Math.cos(ang) * 1.18, 12.27, Math.sin(ang) * 1.18)); }
+      g.add(new THREE.Mesh(mergeGeos(trim), brassM));
       // 笠の中の灯り（電球のかわりの、明るい玉）
       lathe([[0.3, 9.2], [0.34, 9.35], [0.3, 9.55], [0.3, 9.95], [0.26, 10.05], [0, 10.07]], brassM, 24); // 電球をはめる口金（柱のてっぺんから電球まで。2026-11-23 作者「電球浮いている」）
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); bulb.position.y = 10.38; g.add(bulb);
