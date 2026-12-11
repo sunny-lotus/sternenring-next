@@ -3222,6 +3222,10 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (384 / 371)), p0 = new THREE.Vector3((0.765 - 0.5) * b.w, b.h - 0.63 * hi, 0.03), ph = b.x * 3.7 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xc8803a, hi * 0.16], [0x6a3812, hi * 0.5]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); } // 芯の明るさと、まわりにひろがるうすい光。板（hinge）の子にする：手前の列の家は倒して隠すので、灯りもいっしょに隠れる（はじめは宙に灯りだけ浮いた）
       }
+      if (name === 'garden_lantern' && DAY && !interior && /^meadow-/.test(map?.id || '') && (it.x + it.y) % 3 === 2 /* 木のかげにならない街灯をえらぶ（南の草原：手前左の街灯は木にかくれた） */) { // 街灯のすずめ（779-618）：昼、草原の街灯のてっぺんに、茶色の小鳥が1羽。村の柱のすずめと同じ動き
+        const hi = Math.min(b.h, b.w * (512 / 96)), bh = 0.5, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        bm.position.set(0, hi - 0.4 + bh * 0.38 /* 絵の上に余白があり、hi では浮いて見えた */, 0.1); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 3.1) % 17, dir: 1, lamp: true });
+      }
       if (name === 'garden_lantern' && !DAY) { // 森の奥の庭の街灯（2026-12-07 自動改善）：夜はガラスの中の玉に灯りがともり、ゆらゆらゆれる（壁のランタンと同じしくみ）。絵（96×512）の玉は、上から 0.232・まん中
         const hi = Math.min(b.h, b.w * (512 / 96)), p0 = new THREE.Vector3(0, b.h - 0.232 * hi, 0.03), ph = b.x * 2.9 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, hi * 0.07], [0x6a3812, hi * 0.26]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
@@ -4918,7 +4922,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, ph:number}[]} */ let cartGlows = []; // 夜の幌馬車の中の灯り（779-612）
   /** @type {{sp:any, root:any, cell:string, ph:number, r:number}[]} */ let fireflies = []; // 夜の草むらのホタル（779-606）
   /** @type {{m:any, root:any, pts:number[][], ph:number}[]} */ let lizards = [];
-  /** @type {{m:any, root:any, ph:number, dir:number}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
+  /** @type {{m:any, root:any, ph:number, dir:number, lamp?:boolean}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any, bar?:any}[]} */ let ovens = [];
   /** @type {{sp:any, root:any, x0:number, y0:number, z0:number, ph:number}[]} */ let herbLeaves = []; // 干した薬草の落ち葉（779-445）
