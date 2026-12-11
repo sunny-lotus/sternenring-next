@@ -4089,6 +4089,13 @@ export function createThreeStage(canvasEl, assets) {
     }
     g.putImageData(img, 0, 0);
   }));
+  /** 光の板（足もと x, z・たおれ方 tilt・はば w）の後ろに人がいるか（779-586）。光を足す絵なので、人の手前にあると、ナハトの黒い髪や服まで青白くなった。k＝かかりぐあい 0〜1、z＝いちばん奥の人 */
+  const lightCover = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ w, /** @type {number} */ tilt) => {
+    let k = 0, zMin = z;
+    for (const id of Object.keys(actors)) { const h = actors[id]?.hinge; if (!h || !h.visible || h.parent !== root) continue; const P = h.position, gap = z - P.z; if (gap < -0.2 || gap > 4) continue;
+      const q = Math.max(0, Math.min(1, (w / 2 + 0.75 - Math.abs(P.x - (x + Math.sin(tilt) * 0.9))) / 0.5)); if (q > 0) { k = Math.max(k, q); zMin = Math.min(zMin, P.z); } }
+    return { k, z: zMin };
+  };
   function updateBeams(/** @type {number} */ now, show = true) {
     if (beamsRoot !== root) {
       beamsRoot = root; beams = null;
@@ -4103,12 +4110,13 @@ export function createThreeStage(canvasEl, assets) {
           const add = { color: BEAM_COLOR, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 };
           const beam = new THREE.Mesh(new THREE.PlaneGeometry(BEAM_W, BEAM_H), new THREE.MeshBasicMaterial({ map: beamTex, ...add }));
           beam.position.set(bx + Math.sin(BEAM_TILT) * BEAM_H / 2, ground + Math.cos(BEAM_TILT) * BEAM_H / 2, bz); beam.rotation.z = -BEAM_TILT; g.add(beam); // 上が右（月の方）へかたむく。根もとは地面のマスに
+          const back = new THREE.Mesh(beam.geometry, beam.material.clone()); back.position.copy(beam.position); back.rotation.copy(beam.rotation); back.visible = false; g.add(back); // 人が帯に入ったとき、人の後ろに回す帯（逆光。779-586）
           const pool = new THREE.Mesh(new THREE.PlaneGeometry(BEAM_W * 1.5, BEAM_W * 1.5), new THREE.MeshBasicMaterial({ map: glowTex, ...add }));
           pool.rotation.x = -Math.PI / 2; pool.position.set(bx, ground + 0.03, bz + 0.2); pool.scale.y = 0.7; g.add(pool);
           const motes = Array.from({ length: BEAM_MOTES }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, ...add, color: 0xdfe8ff })); sp.scale.set(0.07, 0.07, 1); g.add(sp); return { sp, ph: i / BEAM_MOTES + n * 0.37 }; });
           /* 光に寄ってくる蛾（2026-12-11 自動改善）：夜の森の月の光の帯のまわりを、白っぽい小さな蛾が2匹、ひらひら不規則に回る（ちょうの絵を小さく、白っぽく。美術室の蛾の絵が届くまでのつなぎ）。地図が決めた帯（本の中の部屋）には出さない */
           const moths = spots ? [] : [0, 1].map((i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xd8dae4, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); g.add(sp); return { sp, ph: i * 2.9 + n * 1.3, h: 1.4 + i * 0.9 }; });
-          list.push({ beam, pool, motes, moths, bx, bz, ground, ph: n * 2.3 });
+          list.push({ beam, back, cover: 0, pool, motes, moths, bx, bz, ground, ph: n * 2.3 });
         }
         root.add(g); beams = { g, list };
       }
@@ -4117,7 +4125,8 @@ export function createThreeStage(canvasEl, assets) {
     beams.g.visible = show;
     for (const b of beams.list) {
       const br = 0.75 + 0.25 * Math.sin(now * 0.35 + b.ph) * Math.sin(now * 0.13 + b.ph * 1.7); // ゆっくり息をする（雲が月を横切るように）
-      b.beam.material.opacity = BEAM_OP * br; b.pool.material.opacity = BEAM_POOL_OP * br;
+      const c = lightCover(b.bx, b.bz, BEAM_W, BEAM_TILT); b.cover += (c.k - b.cover) * 0.08; if (c.k > 0) b.back.position.z = c.z - 0.35; b.back.visible = b.cover > 0.01; b.back.material.opacity = BEAM_OP * br * b.cover;
+      b.beam.material.opacity = BEAM_OP * br * (1 - 0.92 * b.cover); b.pool.material.opacity = BEAM_POOL_OP * br;
       for (const m of b.motes) { // 帯の中を、ゆっくり下りながら左右にゆれる粒（帯のかたむきにそって）
         const u = (now / 11 + m.ph) % 1, hgt = (1 - u) * BEAM_H * 0.7, along = Math.sin(BEAM_TILT) * hgt;
         m.sp.position.set(b.bx + along + Math.sin(now * 0.7 + m.ph * 9) * 0.25, b.ground + hgt + 0.2, b.bz + 0.05);
@@ -5766,7 +5775,7 @@ export function createThreeStage(canvasEl, assets) {
           const x = 1 + rnd() * (map.width - 2), y = 1 + rnd() * (map.height - 2), wdt = 0.8 + rnd() * 1.1, hgt = 7;
           const m = new THREE.Mesh(new THREE.PlaneGeometry(wdt, hgt), new THREE.MeshBasicMaterial({ map: rayTex, color: DAY ? 0xffe2a0 : 0xa8c4ff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
           m.rotation.z = -0.38; m.position.set(x + Math.sin(0.38) * hgt / 2, heightOf(map, Math.floor(x), Math.floor(y)) * HU + Math.cos(0.38) * hgt / 2 - 0.1, y); // 足もとが地面にとどく（上が右へかたむく）
-          g.add(m); list.push({ m, x, y, ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.2 });
+          g.add(m); list.push({ m, x, y, w: wdt, cover: 0, ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.2 });
         }
         root.add(g); rays = { g, list, peak: DAY ? 0.5 : 0.35 };
       }
@@ -5776,7 +5785,8 @@ export function createThreeStage(canvasEl, assets) {
     const dx = critLook.x - camera.position.x, dz = critLook.z - camera.position.z, dl = Math.hypot(dx, dz) || 1;
     for (const r of rays.list) {
       const near = Math.max(0, Math.min(1, ((r.x - camera.position.x) * dx / dl + (r.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.25)));
-      r.m.material.opacity = rays.peak * near * (0.55 + 0.45 * Math.sin(now * r.sp + r.ph));
+      r.cover += ((DAY ? 0 : lightCover(r.x, r.y, r.w, 0.38).k) - r.cover) * 0.08; /* 夜、人の手前にかかる筋はうすく（779-586） */
+      r.m.material.opacity = rays.peak * near * (1 - 0.8 * r.cover) * (0.55 + 0.45 * Math.sin(now * r.sp + r.ph));
     }
   }
 
