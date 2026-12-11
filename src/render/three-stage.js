@@ -2447,6 +2447,11 @@ export function createThreeStage(canvasEl, assets) {
           S.t.repeat.set(sf.sw / simg.width, sf.sh / simg.height); S.t.offset.set(sf.sx / simg.width, 1 - (sf.sy + sf.sh) / simg.height);
           sm.position.set(0, SEAT - seat * SD + sh2 / 2 - (sfh - e.anchor[1]) * SD, 0); am.hinge.add(sm);
           am.hinge.userData.sit = { am, sm, y0: sm.position.y, seat: SEAT, id: `${map.id}:${n.x},${n.z}`, x: n.x, z: n.z, dir }; // 座っている人の息（updateSitters）
+          if (n.noChair && fwd) { // 家の食卓のひとりの人の前に、湯気の立つ杯（2026-12-11 779-547）：何もない机へかがんで見えていた
+            const cup = cutPlane('pottery', HOME_CUP[2], { b: POT_CUPS[n.sprite === 'mob02' ? 1 : 0], W: 1024, H: 256 }) ?? cutPlane('mugs', HOME_CUP[2] * 1.15, { b: MUGS[n.sprite === 'mob02' ? 1 : 0], W: 1024, H: 256 }); /* 民家では陶器の絵を読まないので、炉棚と同じ木のジョッキ */
+            if (cup) { paleGoods(cup); const cx = n.x + fwd * HOME_CUP[0], cz = n.z + 0.06; cup.position.set(cx, HOME_CUP[1] + cup.geometry.parameters.height / 2, cz); root.add(cup);
+              for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 1; root.add(sp); steams.push({ sp, root, p0: new THREE.Vector3(cx, HOME_CUP[1] + cup.geometry.parameters.height, cz + 0.02), ph: i / 3 + n.x * 0.13, s: CUP_STEAM }); } }
+          }
           npcHinges.push(am.hinge); continue;
         }
         if (n.pose === 'sit') {
@@ -4792,6 +4797,7 @@ export function createThreeStage(canvasEl, assets) {
       q.v = 1 - k * (0.3 + 0.15 * Math.sin(now * 17)) + n * 0.03;
     }
   }
+  const HOME_CUP = [0.85, 1.0, 0.26]; // 家の食卓の杯：座る人からの横の遠さ・天板の高さ・杯の大きさ（マス）
   const SIT_LEAN = 0.2; // 食卓のしぐさの、いちばん深い傾き（ラジアン）
   function updateSitters(/** @type {number} */ now) { // 座っている客・住人の息（2026-12-07 自動改善）：立っている人と同じ小さな息。座面の高さを動かさず、上の体だけがのびて見える
     const L = npcHinges.map((h) => h.userData.sit).filter(Boolean); if (!L.length) return;
