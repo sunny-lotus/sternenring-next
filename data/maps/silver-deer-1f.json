@@ -67,7 +67,7 @@
         "map": "silver-deer-room-a",
         "exit": "door",
         "arrive": {
-          "x": 4,
+          "x": 6,
           "y": 5,
           "dir": "up"
         }
