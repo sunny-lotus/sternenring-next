@@ -1485,6 +1485,24 @@
             "h": 1,
             "standH": 0.38,
             "zOffset": 0.06
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 3.6,
+            "y": 15.7,
+            "w": 2,
+            "h": 1,
+            "standH": 1.3,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 10.1,
+            "y": 13.9,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
           }
         ]
       },
