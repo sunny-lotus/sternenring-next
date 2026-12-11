@@ -2752,7 +2752,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (it.region === 'hearth') { // 暖炉：石の囲いと、暗い口の中の火
       // 石の大きさは、どの面でも同じに（面ごとに、面の大きさに合わせてくり返す。2026-11-23 作者「レンガ引き延ばされてる縮んでるのもある？」：1つの絵を大きさのちがう面に同じくり返しで貼っていた）。石は壁と同じ 4マスで絵1枚
-      const sf = (rx, ry) => M(artT('brick', rx / 1.5, ry / 1.9) ?? tile(brickCanvas(80, [140, 120, 104]), rx / 2, ry / 2)); /* レンガの絵1枚＝横1.5・縦1.9マス（2026-11-23 作者「暖炉の壁は赤でよかった」） */
+      const sf = (rx, ry) => { const m = M(artT('brick', rx / 1.5, ry / 1.9) ?? tile(brickCanvas(80, [140, 120, 104]), rx / 2, ry / 2)); if (map.stage?.look === 'home') m.color.set(DAY ? 0x8cc8ee : 0xa8e6ff); return m; }; /* 家は部屋全体の光が宿より強く、赤いレンガだけ蛍光のように浮いたので、赤みをおさえて町の屋根のような落ち着いた赤に（2026-12-11 自動改善。ただ暗くすると、かえって赤がきつくなる） */ /* レンガの絵1枚＝横1.5・縦1.9マス（2026-11-23 作者「暖炉の壁は赤でよかった」） */
       const sms = (bw, bh, bd) => [sf(bd, bh), sf(bd, bh), sf(bw, bd), sf(bw, bd), sf(bw, bh), sf(bw, bh)], hh = 2.6;
       box(sms(w, hh, d * 0.7), w, hh, d * 0.7, hh / 2);
       box(sms(w + 0.3, 0.2, d * 0.7 + 0.25), w + 0.3, 0.2, d * 0.7 + 0.25, hh * 0.62);                 // 炉棚
