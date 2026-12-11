@@ -494,7 +494,8 @@
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
         "stall-produce": "stall_produce.webp",
         "stall-ware": "stall_ware.webp",
-        "stall-bread": "stall_bread.webp"
+        "stall-bread": "stall_bread.webp",
+        "wall-ivy": "wall_ivy_cut.webp"
       }
     },
     "paved": [
@@ -620,7 +621,11 @@
             "w": 6,
             "h": 4,
             "standH": 4.6,
-            "zOffset": 0.05
+            "zOffset": 0.05,
+            "ivy": [
+              0.9,
+              5.6
+            ]
           },
           {
             "asset": "placeholder:gate-tower",
@@ -850,7 +855,10 @@
             "w": 2,
             "h": 2,
             "standH": 3.4,
-            "zOffset": 0.03
+            "zOffset": 0.03,
+            "ivy": [
+              0.9
+            ]
           },
           {
             "asset": "placeholder:town-wall",
@@ -859,7 +867,8 @@
             "w": 1,
             "h": 2,
             "standH": 3.4,
-            "zOffset": 0.03
+            "zOffset": 0.03,
+            "ivy": []
           },
           {
             "asset": "placeholder:lamp",

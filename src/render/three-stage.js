@@ -869,7 +869,7 @@ function townBoardCanvas(name, b, it, read = true) { // read：あとで窓あ�
   const showH = it.showH ?? SHOW_H[name];
   if (showH) { const h = showH, w = h / ar, pb = bottomPad(im), k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)); return { w, h, ...boardArt(im.src, () => canvas(im.naturalWidth * k, im.naturalHeight * k, (g, W, H) => g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * (1 - pb), 0, H * pb, W, H * (1 - pb)))) }; } // 絵の下の透明な余白を詰めて、足もとを地面につける（2026-11-25 サニー「ちょっと浮いている」）
   if (/^(town-wall|third-wall)$/.test(name)) { // 壁（2026-11-26 美術・演出室の骨格の絵）：横につながる絵を、板の高さに合わせて横にくり返して張る（引き伸ばさない）
-    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.nornWall) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], 41 + Math.round(it.x * 7), (it.ivy || []).map((/** @type {number} */ c) => c / b.w)); /* 年月のあととつた（779-594） */ }) };
+    return { h: b.h, artH: b.h, c: canvas(b.w * PX, b.h * PX, (g, W, H) => { const tw = H / ar; for (let x = 0; x < W; x += tw) g.drawImage(im, Math.round(x), 0, Math.ceil(tw), H); if (it.ivy) rampartAge(g, W, H, imgs[cfg.boards?.['wall-ivy']], 41 + Math.round(it.x * 7), it.ivy.map((/** @type {number} */ c) => c / b.w)); /* 年月のあととつた（779-594） */ }) };
   }
   const hang = /^(sign-|awning-|herbs$|laundry|bunting|lantern-string|flag-string|lantern-iron|festival-banner|flower-garland|nw_herbs_rack|se_laundry|nw_tool_sign_landmark|se_bread_sign_landmark|sw_boot_sign_landmark|sw_inn_cup_sign)/.test(name); // laundry：路地に渡した洗濯ひも（2026-11-25）。祭りの飾り（小旗・提灯・垂れ幕・花輪）も板の上のはしから吊るす
   const artH = hang ? b.h : Math.min(b.h, b.w * ar); // 絵が見えている高さ（マス）。板が高くても、絵は下に低く描かれることがある（花壇など）

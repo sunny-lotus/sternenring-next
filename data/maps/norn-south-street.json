@@ -606,7 +606,8 @@
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
         "lantern-iron-wall": "lantern_iron_wall.webp",
         "table-candle": "table_candle.webp",
-        "table-candle-lit": "table_candle_lit.webp"
+        "table-candle-lit": "table_candle_lit.webp",
+        "wall-ivy": "wall_ivy_cut.webp"
       }
     },
     "paved": [
@@ -1182,7 +1183,11 @@
             "w": 7.2,
             "h": 1,
             "standH": 2.6,
-            "zOffset": 0.02
+            "zOffset": 0.02,
+            "ivy": [
+              1.8,
+              5.4
+            ]
           },
           {
             "asset": "placeholder:town-wall",
@@ -1191,7 +1196,11 @@
             "w": 8,
             "h": 1,
             "standH": 2.6,
-            "zOffset": 0.02
+            "zOffset": 0.02,
+            "ivy": [
+              2.4,
+              6.4
+            ]
           },
           {
             "asset": "placeholder:gate-tower",
