@@ -4577,7 +4577,6 @@ export function createThreeStage(canvasEl, assets) {
         watchLamp = { core, halo, x0: wall.x + 0.6, x1: wall.x + wall.w - 0.9, y: (wall.standH ?? 4) + 0.15, z: wall.y + wall.h - 1.2 /* 門の塔（手前）のうしろを通り、塔にかくれてまた出てくる */ };
       }
     }
-    /*DBG*/ window.__L = watchLamp; window.__C = camera;
     if (!watchLamp) return;
     const W = watchLamp, len = W.x1 - W.x0, walk = len / 0.45, T = 2 * (walk + 3), t = now % T; // 1秒に0.45マス。はしで3秒止まる
     const u = t < walk ? t / walk : t < walk + 3 ? 1 : t < 2 * walk + 3 ? 1 - (t - walk - 3) / walk : 0, moving = t < walk || (t > walk + 3 && t < 2 * walk + 3);
