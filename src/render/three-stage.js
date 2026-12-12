@@ -1984,6 +1984,11 @@ export function createThreeStage(canvasEl, assets) {
   let map = null, root = null, pages = null, actors = {}, boards = [], lights = [], fires = [], delayOf = riseDelayFn([]);
   const glowTex = texOf(glowCanvas());
   const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); for (const [o, k] of /** @type {[number,string][]} */ ([[0, '#fff6d0'], [0.22, '#ffd870'], [0.42, 'rgba(255,130,30,0.95)'], [0.6, 'rgba(255,100,20,0.3)'], [1, 'rgba(255,100,20,0)']])) g.addColorStop(o, k); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return texOf(c); })(); // 芯のある火の粉（明るい床や壁の前でも見える）
+  const leafShadeTex = texOf(canvas(128, 128, (g) => { // 木もれ日：ふちのぼけた、葉のすきまの光のかたまりを、つぎ目なくならべる（くり返してもつながるよう、はしをまたぐ葉は反対がわにも描く）
+    g.filter = 'blur(3px)'; let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 16; i++) { const x = R() * 128, y = R() * 128, rx = 7 + R() * 9, ry = rx * (0.45 + R() * 0.25), a = R() * Math.PI; g.fillStyle = `rgba(255,255,255,${0.55 + R() * 0.35})`; /* 足し算の光なので白で描く（黒では何も足されなかった） */
+      for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, Math.PI * 2); g.fill(); } }
+  }));
   const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
     const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
   const poolTex = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 床の光だまり
@@ -2327,6 +2332,10 @@ export function createThreeStage(canvasEl, assets) {
       const x0 = ax + dir * k * bot, x1 = ax + dir * k * top, pw = Math.abs(x1 - x0) + 0.6;
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(pw, ww * 1.3), new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, opacity: DAY ? 0.5 : 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       pool.rotation.x = -Math.PI / 2; pool.position.set((x0 + x1) / 2, 0.025, z); root.add(pool); for (const m of [sh.material, pool.material]) sunbeams.push({ root, m, base: m.opacity, dim: 0.8 });
+      if (DAY && /^erde-/.test(map.id || '')) { // 光だまりの木もれ日（779-697）：森の中の家では、窓の外の木の葉のすきまからもれた光の粒が、床の光だまりの中で風にゆれる
+        const lm = new THREE.MeshBasicMaterial({ map: leafShadeTex, color: new THREE.Color(0xffd99a).multiplyScalar(LEAF_LIGHT_GAIN), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }); /* 暗い板の床では、暗いかげは見えなかった。葉のすきまからもれる光の粒にした */ lm.map = lm.map.clone(); lm.map.wrapS = lm.map.wrapT = THREE.RepeatWrapping; lm.map.needsUpdate = true;
+        const lf = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.9, ww * 1.15), lm); lf.rotation.x = -Math.PI / 2; lf.position.set((x0 + x1) / 2, 0.028, z); lf.renderOrder = 1; root.add(lf); leafShades.push({ root, m: lm, ph: z * 1.7 });
+      }
       // 帯の中を舞うほこり（2026-12-11 自動改善：外の光の帯の粒を家の中にも）。窓のある高さから、光の向きにそって床へゆっくり下りる
       const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.09, 0.09, 1); /* 0.05 は明るい部屋の壁の前でほとんど見えなかった */ root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
       shaftMotes.push({ root, ms, ax, dir, k, z, day: DAY });
@@ -5947,6 +5956,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
   /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
+  /** @type {{root:any, m:any, ph:number}[]} */ let leafShades = []; // 光だまりの葉のかげ（779-697）
   /** @type {{root:any, m:any, x:number, y:number, z:number, ww:number, wh:number, ry:number, ph:number}[]} */ let winShoots = []; // 窓の流れ星（779-652）
   /** @type {{root:any, ms:{sp:any, ph:number, h:number}[], ax:number, dir:number, k:number, z:number, day:boolean}[]} */ let shaftMotes = []; // 窓の光の帯のほこり（779-490） // 窓の外を通る小鳥（779-443）
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
@@ -5973,6 +5983,11 @@ export function createThreeStage(canvasEl, assets) {
         m.sp.position.set(q.ax + q.dir * q.k * (m.h - y) + Math.sin(now * 0.6 + m.ph * 9) * 0.06, y, q.z + Math.sin(now * 0.45 + m.ph * 7) * 0.12);
         const tw = 0.55 + 0.45 * Math.sin(now * 2.1 + m.ph * 13), sz = 0.07 + 0.04 * tw; m.sp.scale.set(sz, sz, 1); // 光を受けた時だけ、少し大きく光る
         m.sp.material.opacity = c * (q.day ? 0.95 : 0.7) * Math.min(1, u / 0.12, (1 - u) / 0.25) * tw; }
+    }
+    if (leafShades.length && leafShades[0].root !== root) leafShades = leafShades.filter((q) => q.root === root);
+    if (leafShades.length) { const quiet = quietMotion(), c = 1 - 0.8 * cloudPass(now); // 雲がかかると、光といっしょに葉のかげもうすれる
+      for (const q of leafShades) { const t = quiet ? 0 : now, sw = Math.sin(t * 0.9 + q.ph) + 0.5 * Math.sin(t * 2.3 + q.ph * 2); // 風で枝がゆれる（ゆっくりの大きなゆれと、小きざみなゆれ）
+        q.m.map.offset.set(0.04 * sw, 0.025 * Math.sin(t * 0.7 + q.ph)); q.m.opacity = show ? LEAF_SHADE_OP * c : 0; }
     }
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
@@ -6277,6 +6292,7 @@ export function createThreeStage(canvasEl, assets) {
     g.globalCompositeOperation = 'destination-in'; v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.5, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(0, 0, w, h); // 頭（右はし）が明るく、尾は細く消える
   }));
   const SHAFT_W = 2.2, SHAFT_H = 10.4, SHAFT_TILT = 0.38, SHAFT_Z = 9, SHAFT_Y = 4.2, SHAFT_OP = 0.8; // 光の筋：はば・長さ・かたむき・奥ゆき（家の前）・まん中の高さ・いちばん明るいときのこさ（昼の明るい町に足す光なので、0.35 ではほとんど見えなかった）
+  const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
   const SHOOT_GAP = [20, 20], SHOOT_DUR = 0.9; // 次の流れ星までの秒（最小, はば）と、1本が流れる秒
   function updateShooting(/** @type {number} */ now, show = true) {
     if (shootRoot !== root) {
