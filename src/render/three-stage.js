@@ -4722,7 +4722,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateBirdShade(/** @type {number} */ now, show = true) {
     if (birdShadeRoot !== root) {
       birdShadeRoot = root; birdShade = null;
-      if (root && map && !interior && DAY && /^norn-/.test(map.id || '') && !/^norn-(room|house)/.test(map.id || '') && !quietMotion()) {
+      if (root && map && !interior && DAY && (/^norn-/.test(map.id || '') && !/^norn-(room|house)/.test(map.id || '') || map.id === 'erde-village' || /^meadow-/.test(map.id || '')) /* 村と草原にも（779-679） */ && !quietMotion()) {
         const tex = texOf(canvas(64, 64, (g) => { g.fillStyle = '#000'; g.beginPath(); g.ellipse(32, 34, 4, 13, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(32, 28); g.quadraticCurveTo(14, 18, 2, 30); g.quadraticCurveTo(16, 28, 32, 38); g.quadraticCurveTo(48, 28, 62, 30); g.quadraticCurveTo(50, 18, 32, 28); g.fill(); g.beginPath(); g.moveTo(29, 46); g.lineTo(32, 54); g.lineTo(35, 46); g.fill(); })); // 上から見た鳥（頭が上）
         const list = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6) /* 0.9・こさ0.22 では石だたみにとけて見えなかった */, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.rotation.order = 'YXZ'; m.visible = false; m.renderOrder = 1; root.add(m); return m; });
         birdShade = { list, x0: 0, z0: 0 };
