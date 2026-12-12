@@ -6439,9 +6439,10 @@ export function createThreeStage(canvasEl, assets) {
         const L = view.actors[0] && actors[view.actors[0].id]?.hinge.position;
         if (L) {
           const cx = camera.position.x, cz = camera.position.z, vx = L.x - cx, vz = L.z - cz, vl = Math.hypot(vx, vz) || 1;
+          const talkEv = String(view.message?.event || ''), talkId = talkEv.startsWith('npc:') ? talkEv.slice(4) : talkEv; // 話している相手（779-628：主人公のすぐ手前の人に話しかけると、その人が透けて、吹き出しが主人公から出ているように見えた）
           for (const n of view.npcs || []) {
             const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
-            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = npcFadeWant(px, pz, vx, vz, vl); // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
+            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = talkId && n.id === talkId ? 1 : npcFadeWant(px, pz, vx, vz, vl); /* 話しているあいだは、相手を透かさない */ // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
             for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
             am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
