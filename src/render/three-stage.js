@@ -2395,7 +2395,9 @@ export function createThreeStage(canvasEl, assets) {
           const vp = new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), new THREE.MeshBasicMaterial({ map: viewT, fog: false })); vp.position.set(W + far, wy + 0.2, z - ww * 0.5 /* カメラはいつも奥を向くので、奥へ寄せる（小さい部屋で、板の奥のはしの外の黒が見えていた。2026-12-07） */); vp.rotation.y = ry; root.add(vp);
           if (DAY) { // 窓の外を通る小鳥（2026-12-10 779-443）：昼、窓の外の景色の前を、ときどき小鳥が2羽、羽ばたきながら横切る（15 秒に 1 回、2.5 秒で通りぬける）。景色の板のすぐ前を飛ぶので、壁の穴（窓）からだけ見える
             const sp = [0, 1].map(() => { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x3a3430, transparent: true, depthWrite: false, fog: false })); b.visible = false; root.add(b); return b; });
-            winBirds.push({ root, sp, x: W + far - 0.25, z0: z + ww * 0.9, z1: z - ww * 1.9, y: wy + wh * 0.18, ph: (z * 3.7) % 15 });
+            // 床の光だまりをよぎる鳥のかげ（779-704）：鳥が窓の前を通るとき、そのかげが床の光の上を同じ向きにすっと横切る（光は窓から 1 下がるごとに 0.75 内へ進むので、光だまりのまん中の床へ）
+            const shade = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(WIN_BIRD_SHADE, WIN_BIRD_SHADE * 0.5), new THREE.MeshBasicMaterial({ map: birdTex, color: 0x3a2e24, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; root.add(m); return m; });
+            winBirds.push({ root, sp, shade, sx: W - 0.04 - 0.75 * (wy - wh * 0.02), x: W + far - 0.25, z0: z + ww * 0.9, z1: z - ww * 1.9, y: wy + wh * 0.18, ph: (z * 3.7) % 15 });
           }
           const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
@@ -6027,7 +6029,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
-  /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
+  /** @type {{root:any, sp:any[], shade:any[], sx:number, x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
   /** @type {{root:any, m:any, ph:number}[]} */ let leafShades = []; // 光だまりの葉のかげ（779-697）
   /** @type {{root:any, g:any, sd:number, ph:number}[]} */ let curtains = []; // 窓のわきのカーテン（779-699）
   /** @type {{root:any, m:any, x:number, y:number, z:number, ww:number, wh:number, ry:number, ph:number}[]} */ let winShoots = []; // 窓の流れ星（779-652）
@@ -6039,6 +6041,8 @@ export function createThreeStage(canvasEl, assets) {
     if (sunbeams.length && sunbeams[0].root !== root) sunbeams = sunbeams.filter((q) => q.root === root);
     if (winBirds.length && winBirds[0].root !== root) winBirds = winBirds.filter((q) => q.root === root);
     for (const q of winBirds) { const u = ((now + q.ph) % 15) / 2.5; // 0〜1 のあいだ飛んでいる。2 羽めは少しおくれて、少し下を
+      q.shade.forEach((m, i) => { const v = u - i * 0.14, on = show && v > 0 && v < 1; m.visible = on; if (!on) return; // かげは窓の外の鳥より大きく、ぼんやり（光の近くの床に落ちる）。はばたきで少しゆれる
+        m.position.set(q.sx - i * 0.25 + 0.06 * Math.sin(v * 9 + i), 0.032, q.z0 + (q.z1 - q.z0) * v); m.rotation.z = -Math.PI / 2 + 0.2 * Math.sin(now * 14 + i); m.material.opacity = WIN_BIRD_SHADE_OP * Math.sin(Math.PI * v); });
       q.sp.forEach((b, i) => { const v = u - i * 0.14, on = show && v > 0 && v < 1; b.visible = on; if (!on) return; const f = Math.sin(now * 22 + i * 2) > 0;
         b.position.set(q.x, q.y - i * 0.3 + 0.06 * Math.sin(v * 9 + i), q.z0 + (q.z1 - q.z0) * v); b.scale.set(0.6, f ? 0.3 : 0.16, 1); /* 0.3 は窓の中で点のようだった */ });
     }
@@ -6368,6 +6372,7 @@ export function createThreeStage(canvasEl, assets) {
     g.globalCompositeOperation = 'destination-in'; v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.5, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(0, 0, w, h); // 頭（右はし）が明るく、尾は細く消える
   }));
   const SHAFT_W = 2.2, SHAFT_H = 10.4, SHAFT_TILT = 0.38, SHAFT_Z = 9, SHAFT_Y = 4.2, SHAFT_OP = 0.8; // 光の筋：はば・長さ・かたむき・奥ゆき（家の前）・まん中の高さ・いちばん明るいときのこさ（昼の明るい町に足す光なので、0.35 ではほとんど見えなかった）
+  const WIN_BIRD_SHADE = 0.85, WIN_BIRD_SHADE_OP = 0.55; // 床の光だまりをよぎる鳥のかげ：はば（マス）・こさ（0.5・0.45 では床の木目にまぎれる細い線だった）
   const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
   const CURTAIN_W = 0.34, CURTAIN_SWAY = 0.16; // カーテン1枚のはば（窓のはばに対して）・風でふくらむ大きさ（すその角度）
   const DOOR_SPILL_GAP = 16, DOOR_SPILL_OPEN = 5, DOOR_SPILL_LEN = 2.6, DOOR_SPILL_OP = 0.9, DOOR_SPILL_COLOR = 0xffb868, DOOR_SPILL_DX = 0.12; // 戸口の灯り：何秒ごとに・あいている秒数・床の光の長さ（マス）・こさ・色・戸のまん中（家の絵から切りぬいた戸が無いときだけ使う。出口のマスの左はしから）
