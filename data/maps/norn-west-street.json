@@ -484,7 +484,9 @@
         "garden_wildflowers_patch": "../../forest/garden_wildflowers_patch.webp",
         "wildflowers": "../../forest/garden_wildflowers_patch.webp",
         "lantern-iron-wall": "lantern_iron_wall.webp",
-        "wall-ivy": "wall_ivy_cut.webp"
+        "wall-ivy": "wall_ivy_cut.webp",
+        "bush": "../../forest/bush_soft.webp",
+        "rock": "../../forest/rock.webp"
       }
     },
     "paved": [
@@ -1081,6 +1083,60 @@
             "showH": 0.62,
             "solid": false,
             "note": "町の手前の草地の草花（2026-12-08 自動改善）"
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 9.6,
+            "y": 12.15,
+            "w": 2,
+            "h": 1,
+            "standH": 1.25,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 12.9,
+            "y": 12.3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 23.1,
+            "y": 12.2,
+            "w": 2,
+            "h": 1,
+            "standH": 1.15,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 29.0,
+            "y": 12.35,
+            "w": 1,
+            "h": 1,
+            "standH": 0.45,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 5.4,
+            "y": 12.25,
+            "w": 2,
+            "h": 1,
+            "standH": 1.1,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 19.9,
+            "y": 12.4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.4,
+            "zOffset": 0.02
           }
         ]
       },
