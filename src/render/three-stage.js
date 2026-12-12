@@ -4671,7 +4671,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     for (const q of A.list) {
       const on = show && !!A.at; q.sp.visible = on; if (q.lf) q.lf.visible = on; if (!on) continue;
-      const u = ((now * 0.09 + q.i / A.list.length) % 1), x = A.at.x - 3.5 + u * 7, z = A.at.z + 0.35 * Math.sin(u * Math.PI * 2 + 0.6) + 0.04 * Math.sin(now * 6 + q.i); // 左から右へ、ゆるく波うって
+      const u = ((now * 0.09 + (q.i + 0.42 * Math.sin(q.i * 2.7)) / A.list.length) % 1), x = A.at.x - 3.5 + u * 7, z = A.at.z + 0.35 * Math.sin(u * Math.PI * 2 + 0.6) + 0.06 * Math.sin(q.i * 1.9) + 0.04 * Math.sin(now * 6 + q.i); /* 間と列の横ずれをばらつかせる（同じ間では整いすぎて見えた 779-670） */ // 左から右へ、ゆるく波うって
       const gy = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x))), Math.max(0, Math.min(map.height - 1, Math.floor(z)))) * HU;
       const fade = Math.min(1, u * 8, (1 - u) * 8); q.sp.material.opacity = fade; q.sp.position.set(x, gy + 0.04, z); q.sp.material.rotation = -0.5 * Math.cos(u * Math.PI * 2 + 0.6) * 0.35;
       if (q.lf) { q.lf.material.opacity = fade; q.lf.position.set(x + 0.02, gy + 0.13 + 0.01 * Math.sin(now * 9 + q.i), z); q.lf.material.rotation = 0.4 * Math.sin(now * 3 + q.i); }
