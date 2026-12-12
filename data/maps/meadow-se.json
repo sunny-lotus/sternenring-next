@@ -1629,6 +1629,51 @@
             "h": 1,
             "standH": 0.38,
             "zOffset": 0.06
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 14.7,
+            "y": 4.3,
+            "w": 2,
+            "h": 1,
+            "standH": 1.24,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 33.0,
+            "y": 8.8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 8.0,
+            "y": 8.8,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 2.4,
+            "y": 8.0,
+            "w": 2,
+            "h": 1,
+            "standH": 1.34,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 20.8,
+            "y": 4.2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
           }
         ]
       },

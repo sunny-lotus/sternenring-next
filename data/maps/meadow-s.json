@@ -1382,6 +1382,60 @@
             "h": 1,
             "standH": 0.38,
             "zOffset": 0.06
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 4.8,
+            "y": 5.8,
+            "w": 2,
+            "h": 1,
+            "standH": 1.43,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 21.9,
+            "y": 5.7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 7.0,
+            "y": 4.1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 36.4,
+            "y": 17.9,
+            "w": 2,
+            "h": 1,
+            "standH": 1.44,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:wildflowers",
+            "x": 22.8,
+            "y": 3.0,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 16.5,
+            "y": 3.1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.24,
+            "zOffset": 0.02
           }
         ]
       },
