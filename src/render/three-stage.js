@@ -4237,7 +4237,7 @@ export function createThreeStage(canvasEl, assets) {
       const on = k < 1 ? Math.min(1, k * 10, (1 - k) * 10) : 0;
       b.sp.position.set(x0 + b.dx, y0 + b.dy + Math.sin(now * 1.3 + b.ph) * 0.06, STAR_Z);
       b.sp.scale.y = 0.21 * (0.45 + 0.55 * Math.abs(Math.sin(now * 7 + b.ph))); // 羽ばたき
-      b.sp.material.opacity = 0.85 * on;
+      b.sp.material.opacity = 0.85 * on; b.sp.visible = on > 0; /* 横切っていない間は描かない（779-631。こうもりと同じ） */
     }
   }
   // 広場のたこ（2026-12-10 779-432）：昼のノルン広場の空に、たこが1つ。屋根の向こうから糸がのび、風でゆっくりゆれて、しっぽのリボンが波うつ（向こうの通りで子どもがあげている）。
