@@ -6621,7 +6621,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateFluff(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) {
     if (fluffRoot !== root) {
       fluffRoot = root; fluff = null;
-      const beds = root && map && !interior && /^meadow-|^norn-kingsroad-/.test(map.id || '') ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers' || i.asset === 'placeholder:garden_flower_lavender').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false, lav: i.asset.endsWith('lavender') /* ラベンダーからは、小さな紫の花びら（779-568） */ })) : [];
+      const beds = root && map && !interior && /^meadow-|^norn-kingsroad-|^erde-village$/.test(map.id || '') /* エルデ村の花畑にも（779-698） */ ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:wildflowers' || i.asset === 'placeholder:garden_wildflowers_patch' || i.asset === 'placeholder:garden_flower_lavender').map((/** @type {any} */ i) => ({ x: i.x + i.w / 2, y: i.y + i.h / 2, t0: -99, near: false, lav: i.asset.endsWith('lavender') /* ラベンダーからは、小さな紫の花びら（779-568） */ })) : [];
       if (beds.length) {
         const g = new THREE.Group();
         const list = Array.from({ length: 30 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fluffTex, color: DAY ? 0xffffff : 0xa8b4cc, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; sp.renderOrder = 1; g.add(sp); return { sp, t0: -99, x: 0, y: 0, base: 0, vx: 0, vy: 0, up: 0, ph: 0 }; });
