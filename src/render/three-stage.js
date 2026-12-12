@@ -4790,6 +4790,38 @@ export function createThreeStage(canvasEl, assets) {
       const r = 0.1 + 0.04 * ((k * 0.61) % 1); F.bub.scale.setScalar(pop ? r * 1.4 : r); F.bub.material.opacity = pop ? (1 - u) / 0.08 * 0.6 : Math.min(1, t / 0.3); // 最後に少し広がって、ぷちんと消える
     }
   }
+  // 木もれ日（779-676）：昼のエルデの森の地面に、木の葉のすきまからもれる日の光のまだらが、あちこちに落ちていて、
+  // 葉がゆれるのに合わせて、ゆっくり明るさと形がゆらぐ。歩ける土の上だけ。動きをへらす設定では、ゆらがずに落ちているだけ
+  let dapple = null, dappleRoot = null, /** @type {any} */ dappleIM = null; const dapM = new THREE.Matrix4(), dapQ = new THREE.Quaternion(), dapE = new THREE.Euler(), dapP = new THREE.Vector3(), dapS = new THREE.Vector3(), dapC = new THREE.Color();
+  function updateDapple(/** @type {number} */ now) {
+    if (dappleRoot !== root) {
+      dappleRoot = root; dapple = null; dappleIM = null;
+      if (root && map && !interior && DAY && /^erde-forest/.test(map.id || '') && map.collision) {
+        const tex = texOf(canvas(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,240,190,0.9)'); gr.addColorStop(0.5, 'rgba(255,230,170,0.45)'); gr.addColorStop(1, 'rgba(255,225,160,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }));
+        let sd = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const fl = (/** @type {number} */ x, /** @type {number} */ y) => map.legend?.[map.collision[y]?.[x]] === 'floor';
+        const list = [];
+        for (let n = 0; n < 2000 && list.length < 110; n++) {
+          const x = rnd() * map.width, z = rnd() * map.height; if (!fl(Math.floor(x), Math.floor(z))) continue;
+          list.push({ w: 0.9 + rnd() * 1.0, x, z, y: heightOf(map, Math.floor(x), Math.floor(z)) * HU + 0.03, r: rnd() * Math.PI, ph: rnd() * 10, sp: 0.5 + rnd() * 0.6 });
+        }
+        if (list.length) { // まとめて1回で描く（1つずつでは描く回数が160ふえる）。明るさは色で変える（足し算の光なので、色が暗いほどうすい）
+          const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), list.length);
+          im.renderOrder = 1; im.frustumCulled = false; root.add(im); dappleIM = im;
+          list.forEach((d, k) => { im.setColorAt(k, new THREE.Color(0.2, 0.2, 0.2)); });
+        }
+        dapple = list.length ? Object.assign(list, { done: false }) : null;
+      }
+    }
+    if (!dapple || !dappleIM || (quietMotion() && dapple.done)) return;
+    const q = quietMotion(); dapple.done = true;
+    dapple.forEach((d, k) => { // 葉のゆれ：明るさがゆっくり強まったり弱まったり、形が少しのびちぢみ、少し横にずれる
+      const a = q ? 0 : Math.sin(now * d.sp + d.ph), b = q ? 0 : Math.sin(now * d.sp * 1.7 + d.ph * 2);
+      dapP.set(d.x + (q ? 0 : 0.08 * Math.sin(now * 0.4 + d.ph)), d.y, d.z); dapE.set(-Math.PI / 2, 0, d.r); dapQ.setFromEuler(dapE); dapS.set(d.w * (1.5 + 0.15 * b), d.w * (1 - 0.1 * b), 1);
+      dappleIM.setMatrixAt(k, dapM.compose(dapP, dapQ, dapS)); const c = 0.2 + 0.09 * a; /* 0.42 では地面が白くとんだ（光は弱めに） */ dappleIM.setColorAt(k, dapC.setRGB(c, c, c));
+    });
+    dappleIM.instanceMatrix.needsUpdate = true; if (dappleIM.instanceColor) dappleIM.instanceColor.needsUpdate = true;
+  }
   // 風にころがる紙きれ（779-671）：昼のノルンの通りで、35 秒に1回、だれかが落とした紙きれが、風に吹かれて石だたみをころがり、ときどきふわっと浮いて横切る。
   // コードで描いた紙（つなぎ）。動きをへらす設定では出さない
   let paper = null, paperRoot = null;
@@ -7056,7 +7088,7 @@ export function createThreeStage(canvasEl, assets) {
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
       fxGuard.run('Leaves', () => updateLeaves(now, !intro)); fxGuard.run('Petals', () => updatePetals(now, !intro, fx.festive ?? true));
-      fxGuard.run('Stars', () => updateStars(now, !intro)); fxGuard.run('Moon', () => updateMoon(now, !intro)); fxGuard.run('NightClouds', () => updateNightClouds(now, !intro)); fxGuard.run('CloudShades', () => updateCloudShades(now, !intro)); fxGuard.run('Mist', () => updateMist(now, !intro)); fxGuard.run('Beams', () => updateBeams(now, !intro)); fxGuard.run('Shooting', () => updateShooting(now, !intro)); fxGuard.run('Gust', () => updateGust(now, !intro)); fxGuard.run('Birds', () => updateBirds(now, !intro)); fxGuard.run('Swallow', () => updateSwallow(now, !intro)); fxGuard.run('WindPaper', () => updateWindPaper(now, !intro)); fxGuard.run('HawkShade', () => updateHawkShade(now, !intro)); fxGuard.run('PineCone', () => updatePineCone(now, !intro)); fxGuard.run('NightFox', () => updateNightFox(now, !intro)); fxGuard.run('IvyLeaf', () => updateIvyLeaf(now, !intro)); fxGuard.run('Mole', () => updateMole(now, !intro)); fxGuard.run('Shaving', () => updateShaving(now, !intro)); fxGuard.run('Soap', () => updateSoap(now, !intro)); fxGuard.run('Whirl', () => updateWhirl(now, !intro)); fxGuard.run('LampPuddle', () => updateLampPuddle(now, !intro)); fxGuard.run('Spores', () => updateSpores(now, !intro)); fxGuard.run('Dice', () => updateDice(now, !intro)); fxGuard.run('TowerFlock', () => updateTowerFlock(now, !intro)); fxGuard.run('Hog', () => updateHog(now, !intro)); fxGuard.run('Sparrows', () => updateSparrows(now, gdt, !intro)); fxGuard.run('MoonFlowers', () => updateMoonFlowers(gdt, !intro)); fxGuard.run('StallApples', () => updateStallApples(now, !intro)); fxGuard.run('Ants', () => updateAnts(now, !intro)); fxGuard.run('FarLamp', () => updateFarLamp(now, !intro)); fxGuard.run('Paper', () => updatePaper(now, !intro)); fxGuard.run('Ducks', () => updateDucks(now, !intro)); fxGuard.run('BirdShade', () => updateBirdShade(now, !intro)); fxGuard.run('Cone', () => updateCone(now, !intro)); fxGuard.run('TubFoam', () => updateTubFoam(now, !intro)); fxGuard.run('Kite', () => updateKite(now, !intro)); fxGuard.run('Lark', () => updateLark(now, !intro)); fxGuard.run('Bats', () => updateBats(now, !intro)); fxGuard.run('WoodEyes', () => updateWoodEyes(now, !intro)); fxGuard.run('WatchLamp', () => updateWatchLamp(now, !intro)); fxGuard.run('Glints', () => updateGlints(now, !intro)); fxGuard.run('Smoke', () => updateSmoke(now, !intro));
+      fxGuard.run('Stars', () => updateStars(now, !intro)); fxGuard.run('Moon', () => updateMoon(now, !intro)); fxGuard.run('NightClouds', () => updateNightClouds(now, !intro)); fxGuard.run('CloudShades', () => updateCloudShades(now, !intro)); fxGuard.run('Mist', () => updateMist(now, !intro)); fxGuard.run('Beams', () => updateBeams(now, !intro)); fxGuard.run('Shooting', () => updateShooting(now, !intro)); fxGuard.run('Gust', () => updateGust(now, !intro)); fxGuard.run('Birds', () => updateBirds(now, !intro)); fxGuard.run('Swallow', () => updateSwallow(now, !intro)); fxGuard.run('WindPaper', () => updateWindPaper(now, !intro)); fxGuard.run('HawkShade', () => updateHawkShade(now, !intro)); fxGuard.run('PineCone', () => updatePineCone(now, !intro)); fxGuard.run('NightFox', () => updateNightFox(now, !intro)); fxGuard.run('IvyLeaf', () => updateIvyLeaf(now, !intro)); fxGuard.run('Mole', () => updateMole(now, !intro)); fxGuard.run('Shaving', () => updateShaving(now, !intro)); fxGuard.run('Soap', () => updateSoap(now, !intro)); fxGuard.run('Whirl', () => updateWhirl(now, !intro)); fxGuard.run('LampPuddle', () => updateLampPuddle(now, !intro)); fxGuard.run('Spores', () => updateSpores(now, !intro)); fxGuard.run('Dice', () => updateDice(now, !intro)); fxGuard.run('TowerFlock', () => updateTowerFlock(now, !intro)); fxGuard.run('Hog', () => updateHog(now, !intro)); fxGuard.run('Sparrows', () => updateSparrows(now, gdt, !intro)); fxGuard.run('MoonFlowers', () => updateMoonFlowers(gdt, !intro)); fxGuard.run('StallApples', () => updateStallApples(now, !intro)); fxGuard.run('Ants', () => updateAnts(now, !intro)); fxGuard.run('FarLamp', () => updateFarLamp(now, !intro)); fxGuard.run('Paper', () => updatePaper(now, !intro)); fxGuard.run('Ducks', () => updateDucks(now, !intro)); fxGuard.run('BirdShade', () => updateBirdShade(now, !intro)); fxGuard.run('Cone', () => updateCone(now, !intro)); fxGuard.run('TubFoam', () => updateTubFoam(now, !intro)); fxGuard.run('Dapple', () => updateDapple(now)); fxGuard.run('Kite', () => updateKite(now, !intro)); fxGuard.run('Lark', () => updateLark(now, !intro)); fxGuard.run('Bats', () => updateBats(now, !intro)); fxGuard.run('WoodEyes', () => updateWoodEyes(now, !intro)); fxGuard.run('WatchLamp', () => updateWatchLamp(now, !intro)); fxGuard.run('Glints', () => updateGlints(now, !intro)); fxGuard.run('Smoke', () => updateSmoke(now, !intro));
       fxGuard.run('Emotes', () => updateEmotes(view.emotes || [], !intro));
       fxGuard.run('Marks', () => updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message)); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
