@@ -2374,7 +2374,11 @@ export function createThreeStage(canvasEl, assets) {
           }
           const jam = new THREE.MeshStandardMaterial({ map: artT('wall', 0.2, 0.2) ?? null, roughness: 0.95 }); // 穴のまわりの壁の厚み（外へ 0.35）
           for (const [bw, bh, dy, dz] of [[0.02, wh, 0, -ww / 2], [0.02, wh, 0, ww / 2], [ww, 0.02, wh / 2, 0], [ww, 0.02, -wh / 2, 0]]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.35, bh || 0.02, bw || 0.02), jam); j.position.set(W + 0.175, wy + dy, z + dz); if (bw === ww) { j.scale.set(1, 1, 1); j.geometry = new THREE.BoxGeometry(0.35, 0.02, ww); } root.add(j); }
-        } else plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
+        } else { plane(ww, wh, winM, [out(0.18), wy, z], [0, ry, 0]);
+          if (!DAY && !dungeon && !quietMotion()) { // 窓の流れ星（779-652）：夜、部屋の窓のガラスの夜空に、ときどき（23 秒に 1 回）細い光の筋がすっと流れて消える。ガラスの面にそって流す（外の草原の流れ星と同じ絵）
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shootTex, color: 0xf4f0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
+            m.visible = false; root.add(m); winShoots.push({ root, m, x: out(0.19), y: wy, z, ww, wh, ry, ph: (z * 5.3) % 23 });
+          } }
         const winWood = viewT ? artT('winWood', 0.25, 0.6) : null; // 民家の窓枠の木の絵（美術・演出室 内装_追加_v02。灰みのある明るい茶、木目は縦）
         const frM = new THREE.MeshStandardMaterial({ map: winWood ?? artT('wood', 0.4, 0.4) ?? rep(woodCanvas(), 1, 1, 1), roughness: WOOD_ROUGH, color: winWood ? 0xa89480 : WOOD_TINT }); /* 部屋の明かりで白く飛ぶので少し沈める */
         // 外の景色の窓（民家）は、枠を細く・薄く・くすんだ色に（2026-11-26 夜 サニー「右の窓枠がくっきり見えすぎる感じ」：太く張り出した明るい赤茶の枠が目立った）
@@ -5253,6 +5257,7 @@ export function createThreeStage(canvasEl, assets) {
   /** 窓の光と雲（2026-12-07 自動改善）：外を雲が通るあいだ、窓から差す光の帯・床の光だまりがゆっくり弱まって、またもどる。民家は窓ぎわの明るさも少し。夜は月に雲がかかる
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
   /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
+  /** @type {{root:any, m:any, x:number, y:number, z:number, ww:number, wh:number, ry:number, ph:number}[]} */ let winShoots = []; // 窓の流れ星（779-652）
   /** @type {{root:any, ms:{sp:any, ph:number, h:number}[], ax:number, dir:number, k:number, z:number, day:boolean}[]} */ let shaftMotes = []; // 窓の光の帯のほこり（779-490） // 窓の外を通る小鳥（779-443）
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
   /** @type {{root:any, h:any, m:any}|null} */ let clock = null;
@@ -5263,6 +5268,13 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of winBirds) { const u = ((now + q.ph) % 15) / 2.5; // 0〜1 のあいだ飛んでいる。2 羽めは少しおくれて、少し下を
       q.sp.forEach((b, i) => { const v = u - i * 0.14, on = show && v > 0 && v < 1; b.visible = on; if (!on) return; const f = Math.sin(now * 22 + i * 2) > 0;
         b.position.set(q.x, q.y - i * 0.3 + 0.06 * Math.sin(v * 9 + i), q.z0 + (q.z1 - q.z0) * v); b.scale.set(0.6, f ? 0.3 : 0.16, 1); /* 0.3 は窓の中で点のようだった */ });
+    }
+    if (winShoots.length && winShoots[0].root !== root) winShoots = winShoots.filter((q) => q.root === root);
+    for (const q of winShoots) { const T = 23, u = ((now + q.ph) % T) / 1.1, on = show && u < 1; q.m.visible = on; if (!on) continue; // 1.1 秒で流れる
+      const dir = Math.floor((now + q.ph) / T) % 2 ? -1 : 1, e = 1 - (1 - u) * (1 - u), dx = dir * 0.45 * q.ww, dy = -0.25 * q.wh; // ガラスの上のほうから、ななめ下へ（左右は 1 回ごとに交代）
+      const lx = -dir * 0.25 * q.ww + dx * e, ly = 0.3 * q.wh + dy * e; // 窓の面の中の位置（横・たて）
+      q.m.position.set(q.x, q.y + ly, q.z - lx * Math.sin(q.ry)); q.m.rotation.set(0, q.ry, Math.atan2(dy, dx));
+      q.m.scale.set(q.ww * 0.4 * (0.6 + 0.4 * Math.sin(Math.PI * u)), 0.07 /* 0.05 は細すぎた */, 1); q.m.material.opacity = Math.pow(Math.sin(Math.PI * u), 0.7);
     }
     if (shaftMotes.length && shaftMotes[0].root !== root) shaftMotes = shaftMotes.filter((q) => q.root === root);
     if (shaftMotes.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, c = 1 - 0.8 * cloudPass(now);
