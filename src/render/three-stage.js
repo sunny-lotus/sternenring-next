@@ -4266,6 +4266,32 @@ export function createThreeStage(canvasEl, assets) {
     m.position.set(x, gy + 0.04, z); m.rotation.z = (dir > 0 ? 0 : Math.PI) + Math.cos(k * Math.PI) * 0.25 * (pass % 3 - 1 || 0.6) * dir; m.scale.set(1, flap, 1);
     m.material.opacity = 0.3 * Math.min(1, k * 6, (1 - k) * 6); m.visible = true;
   }
+  // 落ちるまつぼっくり（779-647）：昼のエルデの森で、ときどき上の枝からまつぼっくりが1つ落ち、地面で2回はねて、少しころがって止まる。
+  // しばらくそこにあって、すっと消える（主人公たちの横、少しはなれた所）。動きをへらす設定では出さない
+  let pineCone = null, pineConeRoot = null;
+  const pineConeTex = texOf(canvas(40, 48, (g) => { g.translate(20, 25); // 茶色のたまご形に、うろこを重ねる
+    g.fillStyle = '#6a4424'; g.beginPath(); g.ellipse(0, 0, 13, 19, 0, 0, Math.PI * 2); g.fill();
+    for (let r = -14; r <= 14; r += 5) for (let c = -10; c <= 10; c += 6) { const w = Math.sqrt(Math.max(0, 1 - (r / 19) ** 2)) * 13; if (Math.abs(c + (r % 2 ? 3 : 0)) > w - 2) continue; g.fillStyle = (r + c) % 3 ? '#9a6a3c' : '#b07c48'; g.beginPath(); g.ellipse(c + (r % 2 ? 3 : 0), r, 3.6, 2.4, 0, 0, Math.PI); g.fill(); }
+    g.strokeStyle = '#4a3018'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -19); g.lineTo(1, -23); g.stroke(); })); // じく
+  function updatePineCone(/** @type {number} */ now, show = true) {
+    if (pineConeRoot !== root) {
+      pineConeRoot = root; pineCone = null;
+      if (root && map && !interior && DAY && /^erde-(?!village)/.test(map.id || '') && !quietMotion()) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pineConeTex, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.32, 0.38, 1) /* 0.2 では地面の小石ほどで目に入らなかった */; sp.visible = false; root.add(sp); pineCone = { sp, pass: -1, x: 0, z: 0 };
+      }
+    }
+    if (!pineCone) return;
+    const P = pineCone, T = 19, t = (now + 5) % T, pass = Math.floor((now + 5) / T), sp = P.sp;
+    if (pass !== P.pass) { P.pass = pass; const side = pass % 2 ? -1 : 1; P.x = critLook.x + side * (2.2 + (pass * 0.37) % 1.4); P.z = critLook.z + 0.4 + (pass * 0.61) % 1.2; P.dir = -side; } // 落ちる所は毎回少しちがう
+    if (t > 10 || !show) { sp.visible = false; return; }
+    const gy = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(P.x))), Math.max(0, Math.min(map.height - 1, Math.floor(P.z)))) * HU + 0.18;
+    let y = gy, dx = 0, rot = 0;
+    if (t < 0.9) { const k = t / 0.9; y = gy + 4.5 * (1 - k * k); rot = t * 6; } // 0.9 秒で落ちる（だんだん速く）
+    else if (t < 1.45) { const k = (t - 0.9) / 0.55; y = gy + 0.45 * Math.sin(k * Math.PI); dx = k * 0.25; rot = 5.4 + k * 3; } // 1回め：大きくはねる
+    else if (t < 1.75) { const k = (t - 1.45) / 0.3; y = gy + 0.12 * Math.sin(k * Math.PI); dx = 0.25 + k * 0.12; rot = 8.4 + k * 1.5; } // 2回め：小さく
+    else { const k = Math.min(1, (t - 1.75) / 0.8), e = 1 - (1 - k) * (1 - k); dx = 0.37 + e * 0.18; rot = 9.9 + e * 1.4; } // ころがって止まる
+    sp.position.set(P.x + dx * P.dir, y, P.z); sp.material.rotation = -rot * P.dir; sp.material.opacity = Math.min(1, t * 8, (10 - t) / 1.2); sp.visible = true; // 9〜10 秒でうすれて消える
+  }
   // 風にころがる紙（779-643）：昼の町（王道の外）で、ときどき1枚の紙きれが、風に吹かれて主人公たちの手前の石だたみを、
   // ぱたぱたとはねながら横へころがっていく（はり紙がはがれて飛んだ、という町の昼の小さなできごと）。動きをへらす設定では出さない
   let windPaper = null, windPaperRoot = null;
@@ -6457,7 +6483,7 @@ export function createThreeStage(canvasEl, assets) {
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
       fxGuard.run('Leaves', () => updateLeaves(now, !intro)); fxGuard.run('Petals', () => updatePetals(now, !intro, fx.festive ?? true));
-      fxGuard.run('Stars', () => updateStars(now, !intro)); fxGuard.run('Moon', () => updateMoon(now, !intro)); fxGuard.run('NightClouds', () => updateNightClouds(now, !intro)); fxGuard.run('CloudShades', () => updateCloudShades(now, !intro)); fxGuard.run('Mist', () => updateMist(now, !intro)); fxGuard.run('Beams', () => updateBeams(now, !intro)); fxGuard.run('Shooting', () => updateShooting(now, !intro)); fxGuard.run('Gust', () => updateGust(now, !intro)); fxGuard.run('Birds', () => updateBirds(now, !intro)); fxGuard.run('Swallow', () => updateSwallow(now, !intro)); fxGuard.run('WindPaper', () => updateWindPaper(now, !intro)); fxGuard.run('HawkShade', () => updateHawkShade(now, !intro)); fxGuard.run('Kite', () => updateKite(now, !intro)); fxGuard.run('Lark', () => updateLark(now, !intro)); fxGuard.run('Bats', () => updateBats(now, !intro)); fxGuard.run('WoodEyes', () => updateWoodEyes(now, !intro)); fxGuard.run('WatchLamp', () => updateWatchLamp(now, !intro)); fxGuard.run('Glints', () => updateGlints(now, !intro)); fxGuard.run('Smoke', () => updateSmoke(now, !intro));
+      fxGuard.run('Stars', () => updateStars(now, !intro)); fxGuard.run('Moon', () => updateMoon(now, !intro)); fxGuard.run('NightClouds', () => updateNightClouds(now, !intro)); fxGuard.run('CloudShades', () => updateCloudShades(now, !intro)); fxGuard.run('Mist', () => updateMist(now, !intro)); fxGuard.run('Beams', () => updateBeams(now, !intro)); fxGuard.run('Shooting', () => updateShooting(now, !intro)); fxGuard.run('Gust', () => updateGust(now, !intro)); fxGuard.run('Birds', () => updateBirds(now, !intro)); fxGuard.run('Swallow', () => updateSwallow(now, !intro)); fxGuard.run('WindPaper', () => updateWindPaper(now, !intro)); fxGuard.run('HawkShade', () => updateHawkShade(now, !intro)); fxGuard.run('PineCone', () => updatePineCone(now, !intro)); fxGuard.run('Kite', () => updateKite(now, !intro)); fxGuard.run('Lark', () => updateLark(now, !intro)); fxGuard.run('Bats', () => updateBats(now, !intro)); fxGuard.run('WoodEyes', () => updateWoodEyes(now, !intro)); fxGuard.run('WatchLamp', () => updateWatchLamp(now, !intro)); fxGuard.run('Glints', () => updateGlints(now, !intro)); fxGuard.run('Smoke', () => updateSmoke(now, !intro));
       fxGuard.run('Emotes', () => updateEmotes(view.emotes || [], !intro));
       fxGuard.run('Marks', () => updateMarks(view.marks || [], now, !intro && !(view.effect?.kind || '').startsWith('nook'), view.actors || [], !!view.message)); // イベントのしるし（本がひらく前と、建物に出入りするあいだは出さない） // 本がひらく前（タイトルの机）は出さない（2026-11-25 サニー：机の上にきらきらが見えていた）
       fadeAir(now, !!intro, interior ? 1 : cl(kOf(H / 2, false)));
@@ -6875,7 +6901,7 @@ export function createThreeStage(canvasEl, assets) {
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
-        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updateDeer({}, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateSwallow(now, false); updateWindPaper(now, false); updateHawkShade(now, false); updateBats(now, false); updateWoodEyes(now, false); updateWatchLamp(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
+        if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updateDeer({}, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateSwallow(now, false); updateWindPaper(now, false); updateHawkShade(now, false); updatePineCone(now, false); updateBats(now, false); updateWoodEyes(now, false); updateWatchLamp(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
