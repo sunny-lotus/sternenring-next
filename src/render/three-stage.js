@@ -4584,18 +4584,18 @@ export function createThreeStage(canvasEl, assets) {
   function updateMole(/** @type {number} */ now, show = true) {
     if (moleRoot !== root) {
       moleRoot = root; mole = null;
-      const beds = root && map && !interior && DAY && map.id === 'erde-village' && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:garden_vegetable_patch') : [];
+      const beds = root && map && !interior && DAY && (map.id === 'erde-village' || /^meadow-/.test(map.id || '')) && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === (map.id === 'erde-village' ? 'placeholder:garden_vegetable_patch' : 'placeholder:wildflowers' /* 草原では野の花のそばの草に（779-715） */)) : [];
       if (beds.length) {
         const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: moleTex, depthWrite: false, transparent: true, alphaTest: 0.1 })), hill = new THREE.Sprite(new THREE.SpriteMaterial({ map: moundTex, depthWrite: false, transparent: true, opacity: 0 }));
         head.visible = hill.visible = false; head.renderOrder = 1; hill.renderOrder = 2; /* 土の山を前に描いて、頭の下をかくす */ root.add(head, hill);
-        const things = (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => /basket|well|trough|bench|firewood|fence|lantern|pots/.test(i.asset)); // かご・井戸などのそばはよける（はじめ、かごのうしろに出てかくれた）
+        const things = (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => /basket|well|trough|bench|firewood|fence|lantern|pots|rock|bush|tree|signpost/.test(i.asset)); // かご・井戸などのそばはよける（はじめ、かごのうしろに出てかくれた）
         const free = ([x, z]) => !things.some((o) => x > o.x - 0.6 && x < o.x + (o.w ?? 1) + 0.6 && z > o.y - 1 && z < o.y + (o.h ?? 1) + 0.9);
         mole = { head, hill, spots: beds.flatMap((b) => [[b.x - 0.45, b.y + 0.55], [b.x + b.w + 0.45, b.y + 0.55]]).filter(free), pass: -1, at: [0, 0] };
       }
     }
     if (!mole) return;
     const M = mole, T = 17, t = (now + 4) % T, pass = Math.floor((now + 4) / T);
-    if (pass !== M.pass) { M.pass = pass; const far = M.spots.filter(([x, z]) => Math.hypot(x - leadAt.x, z - leadAt.z) > 2.2 && Math.abs(x - critLook.x) < 5.5 && Math.abs(z - critLook.z) < 5 /* 画面の外や、ずっと奥（主人公のうしろ）はよける */).sort((p, q) => Math.hypot(p[0] - critLook.x, p[1] - critLook.z) - Math.hypot(q[0] - critLook.x, q[1] - critLook.z)); M.at = far[pass % Math.min(2, far.length)] ?? null; } // いちばん近い 2 か所を交代で
+    if (pass !== M.pass) { M.pass = pass; const far = M.spots.filter(([x, z]) => Math.hypot(x - leadAt.x, z - leadAt.z) > 2.2 && (map.id === 'erde-village' || (z < leadAt.z + 1 && Math.abs(x - leadAt.x) > 1.8)) /* 草原：主人公たちの真うしろ（奥）はかくれ、手前はカメラに近すぎて画面のはしで切れる（779-715） */ && Math.abs(x - critLook.x) < 5.5 && Math.abs(z - critLook.z) < 5 /* 画面の外や、ずっと奥（主人公のうしろ）はよける */).sort((p, q) => Math.hypot(p[0] - critLook.x, p[1] - critLook.z) - Math.hypot(q[0] - critLook.x, q[1] - critLook.z)); M.at = far[pass % Math.min(2, far.length)] ?? null; } // いちばん近い 2 か所を交代で
     if (!show || !M.at || t > 11) { M.head.visible = M.hill.visible = false; return; }
     const [x, z] = M.at, gy = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x))), Math.max(0, Math.min(map.height - 1, Math.floor(z)))) * HU;
     const grow = Math.min(1, t / 0.6); M.hill.visible = true; M.hill.position.set(x, gy + 0.16 * grow, z + 0.02); M.hill.scale.set(0.85, 0.36 * grow, 1); M.hill.material.opacity = Math.min(1, t * 3, (11 - t) / 1.5); // 0.6 秒でもこっと盛りあがる
