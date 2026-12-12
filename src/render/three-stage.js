@@ -4307,11 +4307,11 @@ export function createThreeStage(canvasEl, assets) {
   function updateBats(/** @type {number} */ now, show = true) {
     if (batsRoot !== root) {
       batsRoot = root; bats = null;
-      if (root && map && !interior && !DAY && (/^meadow-/.test(map.id || '') || (/^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '')))) {
+      if (root && map && !interior && !DAY && (/^meadow-/.test(map.id || '') || /^norn-/.test(map.id || ''))) { /* 王道も（779-635：昼の鳥と同じく、奥の町の絵の上の空を、木より高く飛ぶ） */
         const g = new THREE.Group(), list = [];
         for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: batTex, color: BAT_COLOR, depthWrite: false, transparent: true, fog: false, opacity: 0 })); sp.scale.set(BAT_W, BAT_W / 2, 1); g.add(sp); list.push({ sp, ph: i * 2.3, lag: i * 0.9 }); }
-        const sky = skyBoard && skyBoard.root === root ? skyBoard : null; // 町は奥に夜空の絵の板があり、星の奥（STAR_Z）を飛ぶと板のうしろにかくれた。町では板にのせて、板の見える空の帯（高さの 45〜58%）を飛ぶ
-        (sky ? sky.hinge : root).add(g); bats = sky ? { g, list, x0: -sky.w / 2 - 1, W: sky.w + 2, y0: sky.h * 0.47, z: 0.05 } : { g, list, x0: -2, W: map.width + 4, y0: STAR_Y0 + 0.4, z: STAR_Z };
+        const sky = skyBoard && skyBoard.root === root && !/^norn-kingsroad/.test(map.id || '') /* 王道の夜空の板は、奥の町の絵のうしろ */ ? skyBoard : null; // 町は奥に夜空の絵の板があり、星の奥（STAR_Z）を飛ぶと板のうしろにかくれた。町では板にのせて、板の見える空の帯（高さの 45〜58%）を飛ぶ
+        (sky ? sky.hinge : root).add(g); bats = sky ? { g, list, x0: -sky.w / 2 - 1, W: sky.w + 2, y0: sky.h * 0.47, z: 0.05 } : { g, list, x0: -2, W: map.width + 4, y0: STAR_Y0 + 0.4 + (/^norn-kingsroad/.test(map.id || '') ? 3.4 /* 鳥より上下に大きくゆれるので、少し低め。4.4 では画面の上のはしに出た */ : 0), z: STAR_Z };
       }
     }
     if (!bats) return;
