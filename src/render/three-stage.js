@@ -5948,6 +5948,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, x0:number, cx:number, cy:number, t0:number, near:boolean}[]} */ let rollers = [];
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number, tip?:boolean, flame?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
+  /** @type {{root:any, n:number, motes:{sp:any, dx:number, dz:number, dl:number, s:number}[]}|null} */ let creak = null; const CREAK_MAPS = /^silver-deer-1f$/, CREAK_GAP = 17, CREAK_N = 12, CREAK_FALL = 2.6; // 2階の足音で天井から落ちるほこり：出す地図・間かく（秒）・粒の数・落ちる秒数
   /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; /** @type {{piv:any, root:any, gears:{m:any, n:number, phi:number}[]}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
@@ -6008,6 +6009,14 @@ export function createThreeStage(canvasEl, assets) {
       const a = (LAMP_SWING + LAMP_KICK * q.kick) * Math.sin(now * q.sp2 * 2 + q.ph);
       q.piv.rotation.z = a * q.ax; q.piv.rotation.x = a * (1 - q.ax) * 0.8;
     }
+    // 2階の足音（779-709）：銀鹿亭の1階で、CREAK_GAP 秒に1回、2階をだれかが歩いて、天井の板のすきまから細かいほこりがランプの灯りの中をぱらぱら落ち、そのランプが少しゆれる
+    if (CREAK_MAPS.test(map?.id || '') && lampSwings.length && !quietMotion()) {
+      if (!creak || creak.root !== root) { creak = { root, n: -1, motes: Array.from({ length: CREAK_N }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffe2b0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; root.add(sp); return { sp, dx: ((i * 0.618) % 1 - 0.5) * 1.4, dz: ((i * 0.382) % 1 - 0.5) * 0.8, dl: (i % 4) * 0.25, s: 0.11 + (i % 3) * 0.03 /* 0.07 は奥のランプのそばで小さすぎた */ }; }) }; }
+      const k = Math.floor(now / CREAK_GAP), u = now - k * CREAK_GAP, q = lampSwings[(k * 3) % lampSwings.length];
+      if (k !== creak.n && u < 0.5) { creak.n = k; q.kick = Math.max(q.kick, 0.7); } // 足音の真下のランプがゆれる
+      for (const m of creak.motes) { const v = (u - m.dl) / CREAK_FALL, on = v > 0 && v < 1; m.sp.visible = on; if (!on) continue; // 天井から、ゆらゆらと 1.6 下へ
+        m.sp.position.set(q.cx + m.dx + 0.12 * Math.sin(v * 9 + m.dx * 7), q.piv.position.y - 0.05 - v * 1.6, q.cz + m.dz); m.sp.scale.setScalar(m.s); m.sp.material.opacity = Math.min(1, v / 0.1) * (1 - v); }
+    } else if (creak) for (const m of creak.motes) m.sp.visible = false;
   }
   function updateRockers(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now) { // ゆり椅子：人がそばへ来たときに一度押されたようにゆれ、4秒ほどで止まる
     // 下の3つは、歩いている人にだけ動く（2026-12-07：せまい部屋では仲間が最初からそばに立っていて、通っても「来た」にならず動かなかった）
