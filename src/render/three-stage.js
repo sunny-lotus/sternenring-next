@@ -4997,7 +4997,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const q of shafts) { q.m.visible = show; q.m.material.opacity = SHAFT_OP * (quietMotion() ? 0.8 : 0.65 + 0.35 * Math.sin(now * 0.35 + q.ph)); }
   }
   // 戸口からこぼれる灯り（779-700）：夜のノルンの通りで、ときどき家の戸が1つあいて、中のあたたかい灯りが戸口と前の石だたみにこぼれ、しばらくしてまた閉まる（だれかが帰ってきた・出ていった気配）。戸は家への出入り口（room- の出口）の所
-  let doorSpill = null, doorSpillRoot = null;
+  let doorSpill = null, doorSpillRoot = null; const spillW = new THREE.Vector3();
   const spillTex = texOf(canvas(64, 128, (g, w, h) => { // 床の光：戸口（上）から手前（下）へ広がりながらうすれる台形
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr;
     g.filter = 'blur(3px)'; g.beginPath(); g.moveTo(w * 0.3, 0); g.lineTo(w * 0.7, 0); g.lineTo(w * 0.98, h); g.lineTo(w * 0.02, h); g.closePath(); g.fill();
@@ -5018,7 +5018,9 @@ export function createThreeStage(canvasEl, assets) {
     const k = u < 0.5 ? u / 0.5 : u < DOOR_SPILL_OPEN ? 1 : Math.max(0, 1 - (u - DOOR_SPILL_OPEN) / 0.35); // さっとあいて、しばらくあいたまま、ぱたんと閉まる
     const on = show && k > 0; doorSpill.floor.visible = doorSpill.door.visible = on; if (!on) return;
     const gy = heightOf(map, e.x, Math.min(map.height - 1, e.y + 1)) * HU, z = e.y + 1;
-    const dx = e.x + DOOR_SPILL_DX; doorSpill.floor.position.set(dx, gy + 0.03, z + DOOR_SPILL_LEN / 2); doorSpill.door.position.set(dx, gy + 1.05, z + 0.02);
+    const dk = boards.find((/** @type {any} */ b) => b.doorExit === e.id && b.door?.dark)?.door.dark; // 家の絵から切りぬいた戸の位置（779-701：家ごとに、絵の戸は出口のマスからずれている。商店通りの家は 0.4 マス左、宿の通りの家は 1 マス左だった）
+    const at = dk ? root.worldToLocal(dk.getWorldPosition(spillW)) : null, dx = at ? at.x : e.x + DOOR_SPILL_DX, dy = at ? at.y : gy + 1.05;
+    doorSpill.floor.position.set(dx, gy + 0.03, z + DOOR_SPILL_LEN / 2); doorSpill.door.position.set(dx, dy, z + 0.02);
     const fl = quietMotion() ? 1 : 0.92 + 0.08 * Math.sin(now * 9) * Math.sin(now * 5.3); // 中の灯りがかすかにゆらぐ
     doorSpill.floor.material.opacity = DOOR_SPILL_OP * k * fl; doorSpill.door.material.opacity = 0.9 * k * fl;
   }
@@ -6338,7 +6340,7 @@ export function createThreeStage(canvasEl, assets) {
   const SHAFT_W = 2.2, SHAFT_H = 10.4, SHAFT_TILT = 0.38, SHAFT_Z = 9, SHAFT_Y = 4.2, SHAFT_OP = 0.8; // 光の筋：はば・長さ・かたむき・奥ゆき（家の前）・まん中の高さ・いちばん明るいときのこさ（昼の明るい町に足す光なので、0.35 ではほとんど見えなかった）
   const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
   const CURTAIN_W = 0.34, CURTAIN_SWAY = 0.16; // カーテン1枚のはば（窓のはばに対して）・風でふくらむ大きさ（すその角度）
-  const DOOR_SPILL_GAP = 16, DOOR_SPILL_OPEN = 5, DOOR_SPILL_LEN = 2.6, DOOR_SPILL_OP = 0.9, DOOR_SPILL_COLOR = 0xffb868, DOOR_SPILL_DX = 0.12; // 戸口の灯り：何秒ごとに・あいている秒数・床の光の長さ（マス）・こさ・色・戸のまん中（出口のマスの左はしから。家の絵の戸はマスのまん中より左にある）
+  const DOOR_SPILL_GAP = 16, DOOR_SPILL_OPEN = 5, DOOR_SPILL_LEN = 2.6, DOOR_SPILL_OP = 0.9, DOOR_SPILL_COLOR = 0xffb868, DOOR_SPILL_DX = 0.12; // 戸口の灯り：何秒ごとに・あいている秒数・床の光の長さ（マス）・こさ・色・戸のまん中（家の絵から切りぬいた戸が無いときだけ使う。出口のマスの左はしから）
   const SHOOT_GAP = [20, 20], SHOOT_DUR = 0.9; // 次の流れ星までの秒（最小, はば）と、1本が流れる秒
   function updateShooting(/** @type {number} */ now, show = true) {
     if (shootRoot !== root) {
