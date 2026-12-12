@@ -3248,6 +3248,10 @@ export function createThreeStage(canvasEl, assets) {
         const hi = Math.min(b.h, b.w * (512 / 96)), bh = 0.5, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(0, hi - 0.4 + bh * 0.38 /* 絵の上に余白があり、hi では浮いて見えた */, 0.1); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 3.1) % 17, dir: 1, lamp: true });
       }
+      if (name === 'lamp' && DAY && !interior && map?.id === 'norn-west-street' && it.x === 28) { // 街灯のすずめ（779-689）：昼、ノルン西の通りの、物干しのそばの街灯のてっぺんにも小鳥が1羽（草原の街灯のすずめと同じ動き）
+        const bh = 0.5, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
+        bm.position.set(0, b.h + bh * 0.38 - 0.3 /* 板のてっぺんでは、頭の飾りの上に浮いた */, 0.1); hinge.add(bm); roofBirds.push({ m: bm, root, ph: (b.x * 3.1) % 17, dir: 1, lamp: true });
+      }
       if (name === 'garden_lantern' && !DAY) { // 森の奥の庭の街灯（2026-12-07 自動改善）：夜はガラスの中の玉に灯りがともり、ゆらゆらゆれる（壁のランタンと同じしくみ）。絵（96×512）の玉は、上から 0.232・まん中
         const hi = Math.min(b.h, b.w * (512 / 96)), p0 = new THREE.Vector3(0, b.h - 0.232 * hi, 0.03), ph = b.x * 2.9 + b.z;
         for (const [c, sz] of /** @type {[number, number][]} */ ([[0xd09040, hi * 0.07], [0x6a3812, hi * 0.26]])) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp); winGlows.push({ sp, root, p0, sz, lamp: true, ph, fadeM: mesh.material }); }
