@@ -4596,7 +4596,7 @@ export function createThreeStage(canvasEl, assets) {
         for (let n = 0; n < 600 && cx < 0; n++) { const x = 3 + Math.floor(rnd() * (map.width - 6)), y = 3 + Math.floor(rnd() * (map.height - 6)); if (fl(x, y) && fl(x, y + 1) && (!fl(x - 1, y) || !fl(x + 1, y) || !fl(x, y - 1)) && [-1, 0, 1].some((d) => fl(x + d * 2, y) && fl(x + d * 3, y))) { cx = x; cy = y; } }
         if (cx >= 0) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rabbitTex[0], color: DAY ? 0xffffff : RABBIT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); const g = new THREE.Group(); g.add(sp); root.add(g);
-          rabbit = { g, sp, ox: 0, x: cx + 0.5, y: cy + 1 /* しげみの絵は横に広く、同じ列だとうしろに隠れるので、少し手前 */, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
+          rabbit = { g, sp, k: DAY ? 1.2 : 1 /* 昼の森は木・きのこの絵が大きく、同じ大きさでは見落とした（779-633） */, ox: 0, x: cx + 0.5, y: cy + 1 /* しげみの絵は横に広く、同じ列だとうしろに隠れるので、少し手前 */, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
         }
       }
     }
@@ -4609,15 +4609,15 @@ export function createThreeStage(canvasEl, assets) {
       const t = now - R.t0 - 0.2, k = Math.max(0, t / RABBIT_HOP), n = Math.min(3, Math.floor(k)), u = k - Math.floor(k), air = t > 0 && n < 3;
       const dx = R.dir * (Math.min(3, k)), lift = air ? Math.sin(Math.PI * u) * 0.32 : 0, f = n >= 2 ? Math.max(0, 1 - (k - 2)) : 1;
       R.sp.material.map = facing(air && u > 0.08 && u < 0.92 ? rabbitTex[2] : rabbitTex[0], R.dir);
-      R.sp.position.set(R.x + R.ox + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
+      R.sp.position.set(R.x + R.ox + dx, R.h + CRITTER_UP + lift, R.y); R.sp.scale.set(RABBIT_W * R.k, RABBIT_W * 0.8 * R.k, 1); R.sp.material.opacity = f; R.sp.visible = show && f > 0;
     } else if (now - R.t0 < RABBIT_HOP * 6) { // もどる：逃げたほうから、ひとはねごとに少し止まって、3回ではねてくる
       const k = (now - R.t0) / (RABBIT_HOP * 2), n = Math.floor(k), u = Math.min(1, (k - n) * 2), air = u > 0.08 && u < 0.92;
       R.sp.material.map = facing(air ? rabbitTex[2] : rabbitTex[0], -R.dir);
-      R.sp.position.set(R.x + R.dir * (3 - n - u), R.h + CRITTER_UP + Math.sin(Math.PI * u) * 0.28, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = Math.min(1, k * 3);
+      R.sp.position.set(R.x + R.dir * (3 - n - u), R.h + CRITTER_UP + Math.sin(Math.PI * u) * 0.28, R.y); R.sp.scale.set(RABBIT_W * R.k, RABBIT_W * 0.8 * R.k, 1); R.sp.material.opacity = Math.min(1, k * 3);
     } else { // すわって、ときどき頭を下げて草を食べ、ときどき耳をぴくっとうごかす（体はほとんど動かない）
       const eat = Math.sin(now * 0.45 + R.ph) > 0.55, twitch = (now * 0.7 + R.ph) % 1 < 0.1;
       R.sp.material.map = facing(rabbitTex[eat ? 1 : twitch ? 3 : 0], R.face);
-      R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W, RABBIT_W * 0.8, 1); R.sp.material.opacity = 1;
+      R.sp.position.set(R.x, R.h + CRITTER_UP, R.y); R.sp.scale.set(RABBIT_W * R.k, RABBIT_W * 0.8 * R.k, 1); R.sp.material.opacity = 1;
     }
   }
   // 森のフクロウ（2026-12-07 自動改善）：夜のエルデ森林の、広葉樹の枝にフクロウが1羽とまっていて、主人公たちのいるほうへ首を回して目で追う。
