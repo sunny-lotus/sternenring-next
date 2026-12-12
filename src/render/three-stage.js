@@ -2623,7 +2623,9 @@ export function createThreeStage(canvasEl, assets) {
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
         const sparks = []; for (let i = 0; i < 4; i++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffb050, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.scale.set(0.06, 0.06, 1); g.add(e); sparks.push(e); }
-        ovens.push({ glow, sparks, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
+        /* 火あかりに寄る蛾（779-646）：夜、かまの口の前を、外の街灯と同じうすい色の蛾が1匹、ふらふら輪をかいて飛ぶ（ときどき火に近づいて、はっとはなれる）。動きをへらす設定では出さない */
+        const moth = !DAY && !quietMotion() ? new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0x7a6248 /* 外の街灯の蛾の色（0xd8c49a）では、明るいしっくいの壁にとけて見えなかった */, fog: false, depthWrite: false, transparent: true, opacity: 0.95 })) : null; if (moth) { moth.visible = false; g.add(moth); }
+        ovens.push({ glow, sparks, moth, my, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
       }
       const fireAt = cp && !it.hangY && !(DAY && name === 'furn-chamberstick') ? FURN_FIRES[name] : null;
       if (fireAt) { // 鍛冶屋の炉・魔女の家の大釜・机のろうそく（2026-12-07 自動改善）：描いてある火のところに、ゆらぐ火あかりを重ねる。炉と大釜は火の粉、大釜は湯気も
@@ -5222,6 +5224,11 @@ export function createThreeStage(canvasEl, assets) {
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1); if (o.bar) { o.bar.visible = show; o.bar.material.opacity = 0.7 + 0.3 * fl; } // 赤い鉄も火あかりといっしょに、ほてりがゆらぐ
       o.sparks.forEach((e, i) => { const u = (now / 2.4 + i / o.sparks.length + o.ph) % 1, k = Math.floor(now / 2.4 + i / o.sparks.length + o.ph), r = Math.sin(k * 91.7 + i * 7.3) * 0.5;
         e.position.set(o.x0 + r * o.mw * 0.8 + Math.sin(now * 3 + i) * 0.05 * u, o.y0 + u * (o.rise ?? 0.9), o.z0 + 0.02); e.visible = show; e.material.opacity = Math.min(1, u / 0.1) * (1 - u) * 0.95; });
+      if (o.moth) { // 2つの速さの輪を重ねてふらふら。8 秒に一度、火の前へすっと寄って（0.6 秒）はなれる
+        const m = o.moth, c = (now + o.ph) % 8, dart = c < 0.6 ? Math.sin(c / 0.6 * Math.PI) : 0, wx = Math.sin(now * 1.3 + o.ph) * o.mw * 0.9 + Math.sin(now * 4.7) * 0.06, wy = Math.sin(now * 2.1 + o.ph * 2) * 0.22 + Math.sin(now * 6.3) * 0.04;
+        m.position.set(o.x0 + wx * (1 - dart * 0.8), o.my + 0.28 + wy * (1 - dart) - dart * 0.15, o.z0 + 0.35 + Math.sin(now * 0.9) * 0.12 - dart * 0.2);
+        m.scale.set(0.28, 0.28 * (0.45 + 0.55 * Math.abs(Math.sin(now * 19))), 1); m.material.rotation = Math.sin(now * 1.3 + o.ph) * 0.4; m.visible = show;
+      }
     }
     if (herbLeaves.length && herbLeaves[0].root !== root) herbLeaves = herbLeaves.filter((q) => q.root === root);
     for (const q of herbLeaves) { // 13 秒ごと：0〜4 秒 ひらひら落ちる → 4〜8 秒 床にのる → 8〜9 秒 うすれて消える
