@@ -607,7 +607,9 @@
         "lantern-iron-wall": "lantern_iron_wall.webp",
         "table-candle": "table_candle.webp",
         "table-candle-lit": "table_candle_lit.webp",
-        "wall-ivy": "wall_ivy_cut.webp"
+        "wall-ivy": "wall_ivy_cut.webp",
+        "bush": "../../forest/bush_soft.webp",
+        "rock": "../../forest/rock.webp"
       }
     },
     "paved": [
@@ -1166,6 +1168,24 @@
             "standH": 1.5,
             "zOffset": 0.03,
             "showH": 1.5
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 16.3,
+            "y": 18.4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "zOffset": 0.02
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 18.6,
+            "y": 19.2,
+            "w": 1,
+            "h": 1,
+            "standH": 0.5,
+            "zOffset": 0.02
           }
         ]
       },
