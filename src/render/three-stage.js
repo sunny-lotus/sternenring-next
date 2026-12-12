@@ -1368,6 +1368,7 @@ const SWAY_AMP = { 'placeholder:wildflowers': 0.07, 'placeholder:garden_flower_l
 // 風のひと吹き（2026-12-07 自動改善）：ときどき、風の波が西から東へ地図をわたり、通る所の草花・木がそろって東へなびく（2D-HD の野外でよくある、草原をわたる風）。
 // uGust.x＝いま風の波がある所（世界の x）、uGust.y＝強さ（0〜1）。updateGust が動かす
 const GUST = { value: new THREE.Vector2(-999, 0) }, GUST_LEAN = 2.5, GUST_GAP = [20, 25], GUST_SPEED = 7;
+const GRASS_WAVE_MAPS = /^meadow-|^norn-kingsroad/, GRASS_WAVE_W = 3.2, GRASS_WAVE_COLOR = 0xf2ffd0, GRASS_WAVE_OP = 0.3; // 草原をわたる風のつや：出す地図・帯のはば（マス）・色・こさ
 const SWAY_NOPUSH = { value: 0 }, PUSH_ASSETS = /^placeholder:(wildflowers|garden_flower_lavender|bush|garden_flower_tall|garden_wildflowers_patch|garden_flower_bush_rose)$/, PUSH_LEAN = 0.3;
 function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
@@ -1992,6 +1993,9 @@ export function createThreeStage(canvasEl, assets) {
   const strawTex = texOf(canvas(48, 12, (g) => { // 屋根のわら（779-705）：ほそく少し曲がった、明るいわら色の1本と、もう少し短い1本
     g.lineCap = 'round'; g.strokeStyle = '#f2d27a'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(3, 7); g.quadraticCurveTo(24, 2, 45, 6); g.stroke();
     g.strokeStyle = '#c99a42'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(10, 9); g.quadraticCurveTo(24, 6, 36, 9); g.stroke();
+  }));
+  const grassWaveTex = texOf(canvas(64, 4, (g, w, h) => { // 草原をわたる風のつや（779-706）：横はやわらかいふち、たては同じ明るさ（行ごとの板がすきまなくつながる。丸い光では行ごとにぽつぽつ切れて、うすかった）
+    const im = g.createImageData(w, h); for (let x = 0; x < w; x++) { const a = Math.pow(Math.sin(Math.PI * (x + 0.5) / w), 2) * 255; for (let y = 0; y < h; y++) { const k = (y * w + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = a; } } g.putImageData(im, 0, 0);
   }));
   const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
     const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
@@ -6364,7 +6368,8 @@ export function createThreeStage(canvasEl, assets) {
       if (root && map && (!interior || map.stage?.layers?.some((/** @type {any} */ l) => l.items?.some((/** @type {any} */ i) => i.maze)))) { // 1章ブックヌックの森の中にも風がわたる（2026-12-08）
         const g = new THREE.Group(), list = [];
         for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
-        g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list };
+        const wave = DAY && GRASS_WAVE_MAPS.test(map.id || '') ? Array.from({ length: map.height }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(GRASS_WAVE_W, 1.02), new THREE.MeshBasicMaterial({ map: grassWaveTex, color: GRASS_WAVE_COLOR, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; g.add(m); return m; }) : []; // 草原をわたる風のつや（779-706）：風の波の通る所で、草が東へなびいて葉の裏が光り、明るい帯が草原をすっとわたる
+        g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list, wave };
       }
     }
     if (!gust) { GUST.value.y = 0; return; }
@@ -6374,6 +6379,7 @@ export function createThreeStage(canvasEl, assets) {
     const gx = -10 + GUST_SPEED * t, st = Math.min(1, t, dur - t);
     root.localToWorld(gustV.set(gx, 0, 0)); GUST.value.set(gustV.x, st);
     gust.g.visible = show;
+    gust.wave.forEach((m, z) => { const x = gx - 0.6, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))); m.position.set(x, heightOf(map, cx, z) * HU + 0.15 /* 0.03 は草の地面の下にかくれた */, z + 0.5); m.material.opacity = GRASS_WAVE_OP * st * Math.min(1, Math.max(0, (x + 1) / 2), Math.max(0, (map.width + 1 - x) / 2)); });
     for (const l of gust.list) { // 波より少しうしろを、波と同じ速さで。上下にうねり、くるくる回る
       const x = gx + l.off + Math.sin(t * 1.7 + l.ph) * 0.4, z = critLook.z + l.dz, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))), cz = Math.max(0, Math.min(map.height - 1, Math.floor(z)));
       l.sp.position.set(x, heightOf(map, cx, cz) * HU + l.h + Math.sin(t * 2.3 + l.ph) * 0.35, z); l.sp.material.rotation = t * l.sp2 + l.ph;
