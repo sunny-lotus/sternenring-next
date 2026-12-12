@@ -3378,6 +3378,11 @@ export function createThreeStage(canvasEl, assets) {
             winOn.set(q, on); windowLampMaterial(mesh.material, [q[0] / im.naturalWidth, 1 - q[3] / im.naturalHeight, q[2] / im.naturalWidth, 1 - q[1] / im.naturalHeight], on);
             winLamps.push({ on, root, per: 40 + (seed % 5) * 7, ph: (seed * 7.3) % 60 });
           }
+          if (!quietMotion()) { // 窓の灯りに寄る蛾（779-717）：人かげの窓とはべつの灯った窓の前を、蛾が1匹ふらふら回り、ときどき窓ガラスにこつんと当たってはね返る
+            const r2 = lit[(seed + 2) % lit.length], a0 = r2[0] / im.naturalWidth, a1 = r2[2] / im.naturalWidth, b0 = r2[1] / im.naturalHeight, b1 = r2[3] / im.naturalHeight;
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0xd8c49a, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; hinge.add(sp);
+            winMoths.push({ sp, root, up: hinge, cx: ((a0 + a1) / 2 - 0.5) * b.w, cy: (1 - (b0 + b1) / 2) * b.h, rw: (a1 - a0) * b.w * 0.5, rh: (b1 - b0) * b.h * 0.5, ph: (seed * 1.7) % 9, fadeM: mesh.material });
+          }
           winShades.push({ m, root, xl: (u0 - 0.5) * b.w + sw * 0.5 + ww * 0.08, xr: (u1 - 0.5) * b.w - sw * 0.5 - ww * 0.08, y: (1 - v1) * b.h + wh * 0.1 + sh * 0.5, per: 14 + (seed % 7) * 3, ph: (seed * 0.37) % 10, fadeM: mesh.material });
           if (!townC.file.startsWith('village_')) for (const q of [...lit.filter((r) => r[1] > im.naturalHeight * 0.6), ...(OPEN_FRONTS[townC.file] ?? [])]) { // 町の家も（2026-12-11 779-577）：石だたみに、桟の影のある窓の形の光が、手前へ広がってのびる。宿と食堂の、夜もあいている1階も（779-578）
             const qw = (q[2] - q[0]) / im.naturalWidth * b.w, pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: winPoolTex[q[4] ? 1 : 0], color: 0xf09a48, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 }));
@@ -5851,6 +5856,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @param {any} am */ const warmActor = (am) => { const u = am.mesh.material.userData.warm; if (!u) return; const P = am.hinge.position; u.value += (WIN_WARM * winWarmAt(P.x, P.z) - u.value) * 0.2; const f = am.face?.mesh.material.userData.warm; if (f) f.value = u.value; };
   const WIN_WARM = 1.1;
   /** @type {{on:{value:number}, root:any, per:number, ph:number}[]} */ let winLamps = []; const LAMP_OUT = 11; // 窓の灯りが消えている秒数
+  /** @type {{sp:any, root:any, up:any, cx:number, cy:number, rw:number, rh:number, ph:number, fadeM:any}[]} */ let winMoths = []; const WIN_MOTH_W = 0.36 /* 0.3 は窓の前で小さかった */, WIN_MOTH_BUMP = 3.7; // 窓の蛾：大きさ（マス）・ガラスに当たる間かく（秒）
   /** @type {{m:any, root:any, xl:number, xr:number, y:number, per:number, ph:number, fadeM:any}[]} */ let winShades = []; const SHADE_PASS = 3.2; // 窓の人かげが窓を横切る秒数
   const shadeTex = texOf(softCanvas(32, 40, 1.2, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 11, 6.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(16, 34, 13, 13, 0, Math.PI, 0); g.fill(); g.fillRect(3, 33, 26, 7); })); // 人かげ：頭と肩
   /** @type {{g:any, body:any, zs:any[], root:any, lx:number, ly:number, lz:number, awake:number, tex?:any[], w?:number, wake?:number}[]} */ let napCats = []; const NAP_W = 0.75, NAP_TINT = 0xffe0c0, NAP_WAKE = 2, NAP_MAPS = /^silver-deer-1f$/; // 宿の猫：幅・灯りの色・起きるきょり・いる所
@@ -6186,6 +6192,12 @@ export function createThreeStage(canvasEl, assets) {
       const t = (now + q.ph) % q.per, u = Math.min(1, Math.max(0, (t - LAMP_OUT) / 1.6));
       q.on.value = t < LAMP_OUT ? Math.max(0, 1 - t / 0.5) : u * (1 - 0.35 * (1 - u) * (1 + Math.sin(now * 17)));
     }
+    if (winMoths.length && winMoths[0].root !== root) winMoths = winMoths.filter((q) => q.root === root);
+    for (const q of winMoths) { const sp = q.sp, t = now + q.ph, fo = (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up); sp.visible = show && fo > 0.05; if (!sp.visible) continue;
+      const bu = (t % WIN_MOTH_BUMP) / 0.35, hit = bu < 1 ? Math.sin(bu * Math.PI) : 0; // 0.35 秒でガラスへこつん（まん中へよってはね返る）
+      const x = q.cx + (Math.sin(t * 1.9) * 0.8 + Math.sin(t * 5.3) * 0.2) * q.rw * (1 - 0.6 * hit), y = q.cy + (Math.cos(t * 2.6) * 0.7 + Math.sin(t * 7.1) * 0.15) * q.rh * (1 - 0.6 * hit);
+      sp.position.set(x, y, 0.06); q.up.worldToLocal(camera.getWorldPosition(glintCam)); { const d = glintCam.distanceTo(sp.position); sp.position.lerp(glintCam, Math.min(0.6, d * 0.5) / Math.max(d, 1e-3)); } // 家の絵の板より手前に（花箱のしずくと同じ）
+      const w = WIN_MOTH_W * (1 - 0.25 * hit); sp.scale.set(w * (0.3 + 0.7 * Math.abs(Math.sin(t * 21))), w, 1); sp.material.opacity = 0.95 * fo; }
     for (const q of winShades) { // ときどき（14〜32 秒に1回）、窓の端から端へ。行きと帰りで向きを変える。窓の端ではうすく
       const t = (now + q.ph) % q.per, n = Math.floor((now + q.ph) / q.per), u = t / SHADE_PASS, on = u < 1;
       const k = n % 2 ? 1 - u : u; q.m.position.set(q.xl + (q.xr - q.xl) * k, q.y, 0.012); q.m.visible = show && on;
