@@ -5841,7 +5841,7 @@ export function createThreeStage(canvasEl, assets) {
     for (const r of rays.list) {
       const near = Math.max(0, Math.min(1, ((r.x - camera.position.x) * dx / dl + (r.y - camera.position.z) * dz / dl - dl * 0.5) / (dl * 0.25)));
       r.cover += ((DAY ? 0 : lightCover(r.x, r.y, r.w, 0.38).k) - r.cover) * 0.08; /* 夜、人の手前にかかる筋はうすく（779-586） */
-      r.m.material.opacity = rays.peak * near * (1 - 0.8 * r.cover) * (0.55 + 0.45 * Math.sin(now * r.sp + r.ph));
+      r.m.material.opacity = rays.peak * near * (1 - 0.8 * r.cover) * (0.55 + 0.45 * Math.sin(now * r.sp + r.ph)); r.m.visible = r.m.material.opacity > 0.004; /* 手前の、見えない筋は描かない（779-637） */
     }
   }
 
@@ -5926,13 +5926,13 @@ export function createThreeStage(canvasEl, assets) {
       }
       const ux = dx / len, uy = dy / len, side = (L.n % 2 ? 1 : -1) * STEP_SIDE; // 進む向きに直角へ、左右交互にずらす
       const fx = p.x + 0.5 - ux * 0.15 - uy * side, fy = p.y + 0.55 - uy * 0.15 + ux * side;
-      st.t0 = now; st.wet = wet; st.m.material.color.setHex(wet ? WET_COLOR : STEP_COLOR); st.m.scale.setScalar(wet ? 1.6 : 1); /* 町のカメラは低く、ふつうの大きさでは細い線にしか見えなかった */ st.m.position.set(fx, 0.02 + heightLerp(map, fx - 0.5, fy - 0.5) * HU, fy);
+      st.t0 = now; st.m.visible = true; st.wet = wet; st.m.material.color.setHex(wet ? WET_COLOR : STEP_COLOR); st.m.scale.setScalar(wet ? 1.6 : 1); /* 町のカメラは低く、ふつうの大きさでは細い線にしか見えなかった */ st.m.position.set(fx, 0.02 + heightLerp(map, fx - 0.5, fy - 0.5) * HU, fy);
       st.m.rotation.set(-Math.PI / 2, Math.atan2(-ux, -uy), 0);
     }
     const op = DAY ? STEP_OP_DAY : STEP_OP_NIGHT;
     for (const st of steps.list) {
       if (st.t0 < 0) continue;
-      const k = (now - st.t0) / (st.wet ? WET_LIFE : STEP_LIFE); if (k >= 1 || k < 0) { st.t0 = -1; st.m.material.opacity = 0; continue; }
+      const k = (now - st.t0) / (st.wet ? WET_LIFE : STEP_LIFE); if (k >= 1 || k < 0) { st.t0 = -1; st.m.material.opacity = 0; st.m.visible = false; /* 消えた足あとは描かない（779-637） */ continue; }
       st.m.material.opacity = op * Math.min(1, k * 20) * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
     }
   }
