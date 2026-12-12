@@ -2345,7 +2345,7 @@
     items: function () {
       var scope = st.mode === 'title' || $('battle').classList.contains('hidden') ? $('title') : $('panel');
       var cur = document.body.classList.contains('fdev-win') ? null : document.getElementById('pg-' + $('title').getAttribute('data-page')); /* 頁をめくる途中、うしろに残っている前の頁の項目は数えない（2026-12-09） */
-      return Array.prototype.filter.call(scope.querySelectorAll('[data-nav]'), function (b) { var pg = b.closest('.mpage'); return !b.disabled && b.offsetParent !== null && (!cur || !pg || pg === cur); });
+      return Array.prototype.filter.call(scope.querySelectorAll('[data-nav]'), function (b) { var pg = b.closest('.mpage'); return !b.disabled && b.offsetParent !== null && getComputedStyle(b).visibility !== 'hidden' && (!cur || !pg || pg === cur); /* 見えなくした「戻る」（町から開いたメニューのいちばん上。779-626）には、カーソルを止めない */ });
     },
     refresh: function () {
       var it = this.items();

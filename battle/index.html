@@ -1643,6 +1643,7 @@ body.calm-motion .strune i,body.calm-motion .stmotes i,body.calm-motion .stfig::
 body.field-page{--bg:#1e150e;--panel:#3a2a1c;--panel2:#4a3624;--line:#7a5a36;--ink:#f5ead6;--sub:#d8c6a4;--res:#5a4630}
 body.field-page .mbtn{background:linear-gradient(180deg,rgba(98,68,42,.96),rgba(58,38,22,.96));box-shadow:inset 0 0 0 3px rgba(30,20,12,.9),inset 0 0 0 4px rgba(232,195,114,.4),0 4px 14px rgba(0,0,0,.55)}
 body.field-page .mbtn small,body.field-page .msub{color:#d8c6a4}
+body.field-page #pg-menu .mhead .mback{visibility:hidden} /* 町から開いたメニューのいちばん上では、「戻る」も上の「閉じる」も同じく町へ戻るだけで、同じボタンが2つ見えていた。「戻る」は見せない（Esc・B では今までどおり閉じる。779-626） */
 /* メニューの項目を美術・演出室の札の絵に（メニュー_v01・provisional。2026-11-27 夜）：札は384×112の比のまま、選んだ札は明るい版。アイコンは絵、文字は濃い墨色 */
 body.field-page .rcmd{width:100%;aspect-ratio:384/112;padding:0 0 0 calc(100% * 118 / 384);background:center/100% 100% no-repeat;border:0;clip-path:none;color:#3a2a1c;gap:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 body.field-page .rcmd svg{display:none}
