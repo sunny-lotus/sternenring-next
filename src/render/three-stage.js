@@ -3283,7 +3283,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if ((name === 'tree-broad' && /^meadow-/.test(map?.id || '') || name === 'tree' && /^norn-(east|inn)-street$/.test(map?.id || '') /* 商店通りの東門のそばの木にも（779-691）。銀鹿亭前の城壁ぎわの木にも（779-693） */) && DAY && !interior) squirrelTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // リスの木の候補（779-440）
       if (name === 'pine' && DAY && !interior && /^erde-/.test(map?.id || '')) peckTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // キツツキの木の候補（779-439）
-      if ((name === 'pine' || name === 'tree' && /^norn-(kingsroad|north-gate$)/.test(map?.id || '') /* 王道の夜の木にも（779-648）。北門前の木にも（779-692） */ || name === 'ne_cargo_landmark' && map?.id === 'norn-ne' /* 荷の通りの荷あげ台のてっぺんにも（779-688） */) && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
+      if ((name === 'pine' || name === 'tree' && /^norn-(kingsroad|north-gate$|square$)/.test(map?.id || '') /* 王道の夜の木にも（779-648）。北門前の木にも（779-692）。広場の木にも（779-694） */ || name === 'ne_cargo_landmark' && map?.id === 'norn-ne' /* 荷の通りの荷あげ台のてっぺんにも（779-688） */) && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
         let sd = Math.abs(it.x * 13 + it.y * 7 + 5) | 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         if (!/erde_/.test(it.image || '')) { // 森の絵には空がないので、星を置かない
@@ -5593,7 +5593,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
       owlPerches = owlPerches.filter((q) => q.root === root);
-      const road = /^norn-(kingsroad|north-gate$)/.test(map?.id || ''); // 王道（779-648）：夜の道ばたの木の枝にも、フクロウが1羽。道は長いので、地図の入口ではなく、いま主人公のいる所から見える木をえらぶ
+      const road = /^norn-(kingsroad|north-gate$|square$)/.test(map?.id || ''); // 王道（779-648）：夜の道ばたの木の枝にも、フクロウが1羽。道は長いので、地図の入口ではなく、いま主人公のいる所から見える木をえらぶ
       const rack = map?.id === 'norn-ne'; // 荷の通り（779-688）：夜、荷あげ台のてっぺんの横木に、フクロウが1羽とまって、主人公たちを目で追う（木の枝の絵は出さない）
       if (owlPerches.length && map && (/^erde-/.test(map.id || '') || road || rack)) {
         const pines = (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items.filter((/** @type {any} */ i) => i.asset === (road ? 'placeholder:tree' : 'placeholder:pine')));
@@ -5604,7 +5604,7 @@ export function createThreeStage(canvasEl, assets) {
         const body = mk(owlBodyTex), head = mk(owlHeadTex[1]), branch = mk(owlBranchTex[P.k % 2]); body.center.set(0.5, 0); head.center.set(0.5, 0); branch.center.set(0.5, 0.5); branch.scale.set(OWL_W * 2.6, OWL_W * 0.81, 1); branch.position.set(0, OWL_W * 0.02, -0.01); /* 枝の太いほうが幹のがわ */
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xffc850, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
         const g = new THREE.Group(); g.add(branch, body, head, glow); g.position.set(P.w * (OWL_X - 0.5) * (P.k % 2 ? 1 : -1), P.h * OWL_Y, OWL_Z + (road ? 0.9 : 0) /* 王道の木は葉の板が手前にあり、0.9 では葉にかくれた */); /* 枝は木の左か右（木の位置で決める） */ if (sp0.y < 12 && P.y > 6) g.scale.setScalar(0.65); /* 手前の木しかない地図では、そばで見ても大きすぎないように */ P.hinge.add(g);
-        if (rack) { branch.visible = false; g.position.set(P.w * 0.18, P.h * 0.88, 0.5); /* 巻いた布の山の上。0.93 では宙にういた */ } if (map.id === 'norn-north-gate') { g.position.x = -Math.abs(g.position.x); branch.material.map = facing(branch.material.map, -1); } /* 北門前の木は地図の右はしにあり、右の枝は舞台の外の暗い所へはみ出した */ if (road) g.traverse((/** @type {any} */ o) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 1; } }); /* 王道の木では、葉の奥ゆきの板に何をしてもかくれたので、上にかく（木の上のほうで、人とは重ならない） */
+        if (rack) { branch.visible = false; g.position.set(P.w * 0.18, P.h * 0.88, 0.5); /* 巻いた布の山の上。0.93 では宙にういた */ } if (map.id === 'norn-square') g.scale.setScalar(P.y < 15 ? 1.35 : 0.8); /* 広場の奥の木では家の茶色にとけ、手前の木では大きすぎて葉の上にはみ出した */ if (map.id === 'norn-north-gate') { g.position.x = -Math.abs(g.position.x); branch.material.map = facing(branch.material.map, -1); } /* 北門前の木は地図の右はしにあり、右の枝は舞台の外の暗い所へはみ出した */ if (road) g.traverse((/** @type {any} */ o) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 1; } }); /* 王道の木では、葉の奥ゆきの板に何をしてもかくれたので、上にかく（木の上のほうで、人とは重ならない） */
         const far = road ? 1 : P.y <= 2 ? 0.5 : P.y <= 3 ? 0.7 : 1; /* 王道は森ほど暗くないので、奥の木でも暗くしない */ for (const q of [body, head, branch]) q.material.color.multiplyScalar(q === branch ? far * 0.85 : far); /* 森のいちばん奥の木はとても暗いので、フクロウと枝も合わせて暗く（枝だけ明るくて、宙に浮いて見えた。2026-12-08） */
         owl = { g, body, head, glow, look: 0, ph: (P.k % 100) / 16 };
       }
