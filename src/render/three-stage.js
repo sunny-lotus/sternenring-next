@@ -4219,14 +4219,14 @@ export function createThreeStage(canvasEl, assets) {
   function updateBirds(/** @type {number} */ now, show = true) {
     if (birdsRoot !== root) {
       birdsRoot = root; birds = null;
-      if (root && map && !interior && DAY && (/^meadow-/.test(map.id || '') || (/^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '')))) { // 町（ノルン）でも、家のすきまの空に（2026-12-06。王道は奥が町の絵で空がない）
+      if (root && map && !interior && DAY && (/^meadow-/.test(map.id || '') || /^norn-/.test(map.id || ''))) { // 町（ノルン）でも、家のすきまの空に（2026-12-06）。王道も、奥の町の絵の上の空に（779-634：前は「奥が町の絵で空がない」と外していたが、いまの絵は上に空がある）
         const g = new THREE.Group(), list = [];
         for (let i = 0; i < 5; i++) { // くの字：先頭がまん中、うしろへ左右に開く
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x4a4038, depthWrite: false, transparent: true, fog: false, opacity: 0 }));
           sp.scale.set(0.42, 0.21, 1); g.add(sp); const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
           list.push({ sp, dx: -row * 0.55, dy: (i ? side : 0) * row * 0.28, ph: i * 1.3 });
         }
-        root.add(g); birds = { g, list, W: map.width, lift: /^meadow-/.test(map.id || '') ? 0 : 1.3 }; // lift：町は奥の町並みの絵が空の下のほうをかくすので、少し高く飛ぶ
+        root.add(g); birds = { g, list, W: map.width, lift: /^meadow-/.test(map.id || '') ? 0 : /^norn-kingsroad/.test(map.id || '') ? 4.4 /* 王道は手前に木が多く、奥の町の絵も高い。木の上の、遠い町の上を飛ぶ */ : 1.3 }; // lift：町は奥の町並みの絵が空の下のほうをかくすので、少し高く飛ぶ
       }
     }
     if (!birds) return;
