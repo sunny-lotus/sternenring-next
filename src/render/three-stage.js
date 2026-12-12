@@ -4589,7 +4589,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateRabbit(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (rabbitRoot !== root) {
       rabbitRoot = root; rabbit = null;
-      if (root && map && !interior && (!DAY && /^meadow-/.test(map.id || '') || DAY && /^erde-(?!village)/.test(map.id || '')) && map.collision) { /* 昼のエルデの森にも（779-632：森の昼に、地面を歩く生きものがいなかった。村はにんじんのかごのうさぎがいるので出さない） */
+      if (root && map && !interior && (!DAY && /^meadow-/.test(map.id || '') || DAY && /^erde-(?!village)/.test(map.id || '') || /^norn-kingsroad-/.test(map.id || '') /* 王道の野原・りんご畑にも、昼も夜も（779-636） */) && map.collision) { /* 昼のエルデの森にも（779-632：森の昼に、地面を歩く生きものがいなかった。村はにんじんのかごのうさぎがいるので出さない） */
         let sd = [...map.id].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 71); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const fl = (/** @type {number} */ x, /** @type {number} */ y) => { const c = map.collision[y]?.[x]; return c !== undefined && map.legend?.[c] === 'floor'; };
         let cx = -1, cy = -1; // 横か奥にしげみ（通れない所）があり、手前と反対がわは地面の所（しげみのかげにすむ）
