@@ -5038,7 +5038,8 @@ export function createThreeStage(canvasEl, assets) {
           const dw = dk.geometry.parameters.width, dh = dk.geometry.parameters.height;
           const mk = (/** @type {number} */ w, /** @type {number} */ h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(LEAK_COLOR).multiplyScalar(LEAK_GAIN), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.renderOrder = 2; root.add(m); return m; };
           const ex = (map.exits || []).find((/** @type {any} */ e) => e.id === id), fz = ex ? ex.y + 1 : 0; // 家の正面の絵は出口のマスの手前のふち（戸の切りぬきは、それより奥にある）
-          list.push({ ph: k * 2.3, dk, dh, fz, parts: [mk(0.18, dh * 0.95), mk(dw * 1.05, 0.18)] }); // あわせ目（たて）と、戸の下（よこ）
+          const pool = mk(dw * 1.1, LEAK_POOL_LEN); pool.material.map = spillTex; pool.rotation.x = -Math.PI / 2; // 戸の前の石だたみに、すきまからもれた光がうすく広がる（779-703：すきまだけでは細くて気づきにくかった）
+          list.push({ ph: k * 2.3, dk, dh, fz, gy: heightOf(map, ex ? ex.x : 0, ex ? Math.min(map.height - 1, ex.y + 1) : 0) * HU, parts: [mk(0.18, dh * 0.95), mk(dw * 1.05, 0.18), pool] }); // あわせ目（たて）と、戸の下（よこ）と、前の床
         }
         if (list.length) leaks = list;
       }
@@ -5049,8 +5050,8 @@ export function createThreeStage(canvasEl, assets) {
       const t = now + q.ph, fire = quiet ? 0.85 : 0.75 + 0.15 * Math.sin(t * 7.1) * Math.sin(t * 3.3) + 0.1 * Math.sin(t * 13.7), u = (t % LEAK_PASS) / LEAK_PASS;
       const pass = quiet ? 1 : 1 - 0.75 * Math.max(0, 1 - Math.abs(u - 0.5) / 0.04); // 中を人が横切ると、光が一瞬かげる
       const at = root.worldToLocal(q.dk.getWorldPosition(leakW)); // 家は起き上がってくるので、毎こま戸の位置を読む
-      const z = Math.max(at.z, q.fz) + 0.03; q.parts[0].position.set(at.x, at.y, z); q.parts[1].position.set(at.x, at.y - q.dh * 0.5 + 0.04, z);
-      for (const m of q.parts) { m.visible = show; m.material.opacity = LEAK_OP * fire * pass; }
+      const z = Math.max(at.z, q.fz) + 0.03; q.parts[0].position.set(at.x, at.y, z); q.parts[1].position.set(at.x, at.y - q.dh * 0.5 + 0.04, z); q.parts[2].position.set(at.x, q.gy + 0.03, z + LEAK_POOL_LEN / 2);
+      q.parts.forEach((m, i) => { m.visible = show; m.material.opacity = (i === 2 ? LEAK_POOL_OP : LEAK_OP) * fire * pass; });
     }
   }
   // 風にころがる紙きれ（779-671）：昼のノルンの通りで、35 秒に1回、だれかが落とした紙きれが、風に吹かれて石だたみをころがり、ときどきふわっと浮いて横切る。
@@ -6370,7 +6371,7 @@ export function createThreeStage(canvasEl, assets) {
   const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
   const CURTAIN_W = 0.34, CURTAIN_SWAY = 0.16; // カーテン1枚のはば（窓のはばに対して）・風でふくらむ大きさ（すその角度）
   const DOOR_SPILL_GAP = 16, DOOR_SPILL_OPEN = 5, DOOR_SPILL_LEN = 2.6, DOOR_SPILL_OP = 0.9, DOOR_SPILL_COLOR = 0xffb868, DOOR_SPILL_DX = 0.12; // 戸口の灯り：何秒ごとに・あいている秒数・床の光の長さ（マス）・こさ・色・戸のまん中（家の絵から切りぬいた戸が無いときだけ使う。出口のマスの左はしから）
-  const LEAK_ART = /workshop|repair/, LEAK_COLOR = 0xffa850, LEAK_GAIN = 1.8, LEAK_OP = 0.9, LEAK_PASS = 11; // 工房の戸のすきまの灯り：どの家の絵か・色・明るさ（1 では細くてめだたなかった）・こさ・中を人が横切る間かく（秒）
+  const LEAK_ART = /workshop|repair/, LEAK_COLOR = 0xffa850, LEAK_GAIN = 1.8, LEAK_OP = 0.9, LEAK_PASS = 11, LEAK_POOL_LEN = 1.3, LEAK_POOL_OP = 0.55; // 工房の戸のすきまの灯り：どの家の絵か・色・明るさ（1 では細くてめだたなかった）・こさ・中を人が横切る間かく（秒）
   const SHOOT_GAP = [20, 20], SHOOT_DUR = 0.9; // 次の流れ星までの秒（最小, はば）と、1本が流れる秒
   function updateShooting(/** @type {number} */ now, show = true) {
     if (shootRoot !== root) {
