@@ -3168,6 +3168,10 @@ export function createThreeStage(canvasEl, assets) {
           inside.position.set(cx0, y0 + dh * 1.35 / 2, -D); hinge.add(inside); recess.unshift(inside);
         }
         for (const m of recess) m.renderOrder = -1;
+        if (peekT && !interior) { // 戸口の奥を横切る人影（779-638）：開いた入口の奥（宿の中の明かり）を、ときどき人の影がすっと横切る（中でだれかが動いている気配）。夜は濃く、昼はうすく
+          const sm = new THREE.Mesh(new THREE.PlaneGeometry(dw * 0.3, dh * 0.8), portal(new THREE.MeshBasicMaterial({ map: figShadeTex, color: 0x1a0e08, transparent: true, depthWrite: false, opacity: 0, fog: false })));
+          sm.position.set(cx0, y0 + dh * 0.4, -D * 0.7); sm.renderOrder = -1; sm.visible = false; hinge.add(sm); doorShades.push({ m: sm, root, x0: cx0, dw, ph: (b.x * 5.3) % 17 });
+        }
         holeRecess = { recess, hinge, inside: recess[0], peek: !!peekT, h: dh * 1.35, sill: y0, veil };
       }
       if (doorCut && !doorCut.hole) { // 切り抜いた扉の板：ちょうつがいの側を軸に、家の中（奥）へ開く
@@ -4849,6 +4853,18 @@ export function createThreeStage(canvasEl, assets) {
   const boatTex = [1, -1].map((dir) => texOf(canvas(BOAT_W, BOAT_H, (g) => boatArt(g, dir)))), glitterTex = [5, 23].map((sd) => texOf(canvas(128, 48, (g) => glitterArt(g, sd)))), rippleGlowTex = [4, 9].map((sd) => texOf(canvas(128, 48, (g) => ripplesArt(g, sd)))); // 絵は river-art.js（779-588）
   const BOAT_RUN = 80, BOAT_GAP = 14; // 片道の秒数と、つぎに出るまでの間
   /** @type {{m:any, l:any, mesh:any, root:any, w:number, h:number, ph:number}[]} */ let riverBoats = [];
+  /** @type {{m:any, root:any, x0:number, dw:number, ph:number}[]} */ let doorShades = [];
+  const figShadeTex = texOf(canvas(48, 128, (g) => { // 人の影：ぼんやりした頭と肩と体（ふちはぼかす）
+    g.filter = 'blur(2.5px)' /* 5px ではうすく、ぼやけて人に見えなかった */; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(24, 30, 9, 11, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(6, 128); g.bezierCurveTo(4, 70, 10, 48, 24, 46); g.bezierCurveTo(38, 48, 44, 70, 42, 128); g.fill();
+  }));
+  function updateDoorShades(/** @type {number} */ now) {
+    if (doorShades.length && doorShades[0].root !== root) doorShades = doorShades.filter((q) => q.root === root);
+    for (const q of doorShades) { // 17 秒に1回、3.5 秒で左から右（次は右から左）へ
+      const T = 17, tt = now + q.ph, t = ((tt % T) + T) % T, k = t / 3.5, dir = Math.floor(tt / T) % 2 ? -1 : 1;
+      const on = k < 1 ? Math.min(1, k * 5, (1 - k) * 5) : 0; q.m.visible = on > 0; if (!on) continue;
+      q.m.position.x = q.x0 + dir * (k - 0.5) * q.dw * 0.8; /* 1.5 では戸口より広く、ほとんど壁のうしろを通った */ q.m.material.opacity = (DAY ? 0.6 : 0.9) * on; /* 0.42 では、ぼかした影がうすすぎて見えなかった */
+    }
+  }
   function updateRiverBoats(/** @type {number} */ now) {
     if (riverBoats.length && riverBoats[0].root !== root) riverBoats = riverBoats.filter((q) => q.root === root);
     for (const q of riverBoats) {
@@ -5163,7 +5179,7 @@ export function createThreeStage(canvasEl, assets) {
       const g = quiet ? 0 : gustAt(q.m.getWorldPosition(gustW).x), a = quiet ? 0 : 0.01 + 0.06 * g, P = q.m.geometry.attributes.position, s = 2.2 + q.ph % 1; /* 速さは変えない（変えると、風が来たとき葉がとぶ） */
       for (let i = 0; i < P.count; i++) { const x = q.p0[i * 3], y = q.p0[i * 3 + 1], w = now * s + q.ph + x * 5.1 + y * 3.7; P.setXY(i, x + a * (Math.sin(w) + 0.6 * Math.sin(now * 7.3 + x * 9 - y * 6)), y + a * 0.6 * Math.sin(w * 1.3 + y * 7)); } P.needsUpdate = true;
     } }
-    updateRiverBoats(now);
+    updateRiverBoats(now); updateDoorShades(now);
     if (riverGlints.length && riverGlints[0].root !== root) riverGlints = riverGlints.filter((q) => q.root === root);
     if (riverGlints.length) { const quiet = document.body.classList.contains('calm') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; for (const q of riverGlints) { const f = q.mesh.material.map?.repeat?.y || 1, yb = (1 - q.v) / f; q.m.visible = yb < 1; q.m.position.set((q.u - 0.5) * q.w, (yb - 0.5) * q.h, 0.05); /* 絵は下をそろえて上を切るので、切った分だけ上へずらす */ const tw = Math.max(0, Math.sin(now * 2.3 + q.ph * 3) * Math.sin(now * 0.9 + q.ph)); q.m.material.opacity = q.k * (quiet ? 0.5 : Math.min(1, 1.4 * tw)); /* 動きを減らす設定では、またたかずに、うすく光るだけ */ } }
     if (ladybugs.length && ladybugs[0].root !== root) ladybugs = ladybugs.filter((q) => q.root === root);
