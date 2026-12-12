@@ -4226,7 +4226,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateSwallow(/** @type {number} */ now, show = true) {
     if (swallowRoot !== root) {
       swallowRoot = root; swallow = null;
-      if (root && map && !interior && DAY && /^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') && !quietMotion()) {
+      if (root && map && !interior && DAY && (/^norn-/.test(map.id || '') && !/^norn-kingsroad/.test(map.id || '') || /^meadow-/.test(map.id || '') /* 草原の上も（779-640：つばめは草の上を低く飛んで虫をとる） */) && !quietMotion()) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: birdTex, color: 0x262a36, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; root.add(sp); swallow = { sp };
       }
     }
