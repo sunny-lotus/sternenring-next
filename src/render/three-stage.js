@@ -4311,7 +4311,7 @@ export function createThreeStage(canvasEl, assets) {
     if (nightFoxRoot !== root) {
       nightFoxRoot = root; nightFox = null;
       if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && !quietMotion()) {
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: foxTex[0][0], color: 0x9c948c /* 夜の色（月あかり） */, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; root.add(sp); nightFox = { sp, pass: -1, z: 0, near: false };
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: foxTex[0][0], color: 0x6e6c78 /* 夜の色（月あかり）。0x9c948c ではオレンジが夜にしては明るすぎた（779-650） */, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; root.add(sp); nightFox = { sp, pass: -1, z: 0, near: false };
       }
     }
     if (!nightFox) return;
