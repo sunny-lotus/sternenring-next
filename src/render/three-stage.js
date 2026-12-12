@@ -1617,6 +1617,8 @@ const RAIL_SWAY = {
 };
 // 家具の絵の中の火（2026-12-07 自動改善）。fires：［横（まん中から）, 高さ（下から）, 火あかりの幅, 火の粉の数, 火の粉の上がる高さ（マス）］、steam：湯気の出る所［横, 高さ］。どれも（上がる高さのほかは）絵の高さを 1 とした割合
 /** @type {Record<string, {fires:number[][], steam?:number[]}>} */
+/** 鍛冶屋の焼き入れの水おけ（779-682）：炉のそばの水おけから、焼いた鉄を入れたばかりのように、うすい湯気が上がる（鍛冶屋の部屋の水おけだけ。家の水おけには出さない）。［横＝水面のまん中, 高さ＝水面］ */
+const QUENCH_STEAM = { fires: [], steam: [-0.5, 0.75] }; // 湯気は右へ流れるので、出る所は水面の左より
 const FURN_FIRES = {
   'furn-chamberstick': { fires: [[-0.05, 0.82, 1.5, 0, 0]] }, // 寝室の長持の上の手燭（2026-12-08 自動改善）：夜だけ火がともる。昼は火のない絵（chamberstick_out）
   'furn-shared_travel_gear': { fires: [[0.345, 0.845, 0.22, 0, 0]] }, // 腕木のランタン
@@ -2631,7 +2633,7 @@ export function createThreeStage(canvasEl, assets) {
         const moth = !DAY && !quietMotion() ? new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: 0x7a6248 /* 外の街灯の蛾の色（0xd8c49a）では、明るいしっくいの壁にとけて見えなかった */, fog: false, depthWrite: false, transparent: true, opacity: 0.95 })) : null; if (moth) { moth.visible = false; g.add(moth); }
         ovens.push({ glow, sparks, moth, my, root, x0: 0, y0: my + sh * 0.12, z0, mw, ph: (b.x * 1.7 + it.y) % 6.28 });
       }
-      const fireAt = cp && !it.hangY && !(DAY && name === 'furn-chamberstick') ? FURN_FIRES[name] : null;
+      const fireAt = cp && !it.hangY && !(DAY && name === 'furn-chamberstick') ? FURN_FIRES[name] ?? (name === 'furn-shared_wash_tub' && /forge/.test(map?.id || '') ? QUENCH_STEAM : null) : null;
       if (fireAt) { // 鍛冶屋の炉・魔女の家の大釜・机のろうそく（2026-12-07 自動改善）：描いてある火のところに、ゆらぐ火あかりを重ねる。炉と大釜は火の粉、大釜は湯気も
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, mkS = (/** @type {number} */ c) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); e.renderOrder = 1; /* 火は絵のまん中より低く、見下ろすカメラからは奥に並べられる。絵の後に描かないと塗りつぶされる */ g.add(e); return e; };
         let uF = null;
@@ -2650,7 +2652,7 @@ export function createThreeStage(canvasEl, assets) {
           if (bar) { bar.position.set(x0, y0 + 0.02, z0 + 0.01); bar.scale.set(sh * 0.42, sh * 0.08, 1); g.add(bar); }
           ovens.push({ glow, sparks, root, x0, y0, z0, mw: mw * 0.6, ph: (b.x * 1.7 + it.y + i * 2.1) % 6.28, rise, uF, bar });
         });
-        if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: 0.55 }); } }
+        if (fireAt.steam) { const top = new THREE.Vector3(fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0), z0 + 0.02 + (fireAt === QUENCH_STEAM ? d * 0.9 : 0) /* 水おけは絵の前に箱の面があるので、その手前に */); for (let i = 0; i < 4; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: fireAt === QUENCH_STEAM ? 0xffffff /* 明るい石の壁の前では、灰色の湯気は消え、白だけが見えた */ : CUP_STEAM_COLOR, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(top); sp.renderOrder = 1; g.add(sp); steams.push({ sp, root, p0: top.clone(), ph: i / 4, s: fireAt === QUENCH_STEAM ? 1.6 : 0.55, ...(fireAt === QUENCH_STEAM ? { op: 1.6 } : {}) }); } }
       }
       if (fireAt?.steam && name === 'furn-witch_cauldron_hearth') { // 大釜のあわ（2026-12-10 自動改善）：煮えた水面に、あわが3か所でぷくっとふくらんで、ぱちんとはじける（それぞれ別の間合いで）
         const sh = it.standH ?? 1, top = [fireAt.steam[0] * sh + (it.nudgeX || 0), fireAt.steam[1] * sh + (it.liftY || 0) - 0.02, -d / 2 + (it.nudgeZ || 0) + 0.1];
