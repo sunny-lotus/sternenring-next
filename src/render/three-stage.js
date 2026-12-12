@@ -4321,7 +4321,7 @@ export function createThreeStage(canvasEl, assets) {
       const on = k < 1 ? Math.min(1, k * 8, (1 - k) * 8) : 0, x = bats.x0 + (dir > 0 ? k : 1 - k) * bats.W;
       const y = bats.y0 + ((pass * 3) % 4) * 0.25 + Math.sin(now * 2.7 + b.ph) * 0.5 + Math.sin(now * 6.1 + b.ph * 2) * 0.18;
       b.sp.position.set(x, y, bats.z); b.sp.scale.y = BAT_W / 2 * (0.3 + 0.7 * Math.abs(Math.sin(now * 13 + b.ph))); // 鳥より速い羽ばたき
-      b.sp.material.opacity = 0.95 * on;
+      b.sp.material.opacity = 0.95 * on; b.sp.visible = on > 0; /* 見えない間（34 秒のうち 25 秒）は描かない（779-630） */
     }
   }
   // 町の鳩（2026-12-07 自動改善）：町（ノルン）の、ひらけた石だたみに鳩が6羽いて、地面をつつきながらちょこちょこ向きを変える。
@@ -5974,12 +5974,12 @@ export function createThreeStage(canvasEl, assets) {
       let pf = dust.puffs.find((q) => q.t0 < 0);
       if (!pf) { if (dust.puffs.length >= 36) continue; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xd9c8a4, depthWrite: false, transparent: true, opacity: 0 })); dust.g.add(sp); pf = { sp, t0: -1 }; dust.puffs.push(pf); }
       const j = Math.sin(now * 91.7 + p.x * 13.1) * 0.12;
-      pf.t0 = now; pf.sp.position.set(p.x + 0.5 + j, 0.06 + heightLerp(map, p.x, p.y) * HU, p.y + 0.7); pf.y0 = pf.sp.position.y;
+      pf.t0 = now; pf.sp.visible = true; pf.sp.position.set(p.x + 0.5 + j, 0.06 + heightLerp(map, p.x, p.y) * HU, p.y + 0.7); pf.y0 = pf.sp.position.y;
     }
     const peak = DAY ? 0.7 : 0.5, life = 0.7;
     for (const pf of dust.puffs) {
       if (pf.t0 < 0) continue;
-      const k = (now - pf.t0) / life; if (k >= 1 || k < 0) { pf.t0 = -1; pf.sp.material.opacity = 0; continue; }
+      const k = (now - pf.t0) / life; if (k >= 1 || k < 0) { pf.t0 = -1; pf.sp.material.opacity = 0; pf.sp.visible = false; /* 消えた土ぼこりは描かない（779-630：止まっていても、足もとで見えないまま描いていた） */ continue; }
       pf.sp.scale.set(0.5 + 0.5 * k, 0.32 + 0.3 * k, 1); pf.sp.position.y = pf.y0 + 0.1 + 0.12 * k; pf.sp.material.opacity = peak * (1 - k) * Math.min(1, k * 6);
     }
   }
