@@ -3429,6 +3429,12 @@ export function createThreeStage(canvasEl, assets) {
         const body = mk(dogTex[0], D, D * 44 / 72), tail = mk(dogTailTex, D * 0.3, D * 0.15); tail.geometry.translate(D * 0.15, 0, 0); tail.position.set(D * 0.3, -D * 0.02, -0.01); g0.add(body, tail);
         g0.position.set(b.w * 0.2 /* 戸口の右の窓の下（左は主人公たちの頭にかさなりやすい） */, D * 44 / 72 / 2 + 0.06, 0.45); g0.rotation.x = -0.6; /* 上から見るカメラで、立てたままだと平たくつぶれて見えた。うしろへ少しねかせてカメラに向ける */ hinge.add(g0); dogs.push({ body, tail, root, ph: (b.x * 1.3) % 20 });
       }
+      if (name === 'bench' && townC && !DAY && !interior && map?.id === 'norn-square' && !dogs.some((q) => q.root === root)) { // 広場の夜の犬（779-677）：夜の中央広場で、手前のベンチのわきに、犬が1匹ふせて眠っている。
+        // ときどき頭を上げてしっぽをふり、また眠る（村の犬の絵と動きを使い回し。夜の色にしずめる）。1つの地図に1匹
+        const D = 1.05 /* 1.5 は手前のベンチより大きく見えた */, g0 = new THREE.Group(), mk = (/** @type {any} */ t, /** @type {number} */ w, /** @type {number} */ h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color: 0x9a9088, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 2; return m; };
+        const body = mk(dogTex[0], D, D * 44 / 72), tail = mk(dogTailTex, D * 0.3, D * 0.15); tail.geometry.translate(D * 0.15, 0, 0); tail.position.set(D * 0.3, -D * 0.02, -0.01); g0.add(body, tail);
+        g0.position.set(b.w * 0.5 + D * 0.45, D * 44 / 72 / 2 + 0.04, 0.3); g0.rotation.x = -0.6; hinge.add(g0); dogs.push({ body, tail, root, ph: 3 });
+      }
       if (name === 'sacks' && townC && DAY && !interior && !sackBirds.some((q) => q.root === root)) { // 麦の袋のすずめ（2026-12-10 779-433）：昼、商店通りの麦の袋の前で、すずめが1羽、袋の山のてっぺんで麦をせわしなくついばみ、ときどきちょんと横へはねて向きを変える
         const bh = 0.4, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x9a6a40 /* すずめの茶色 */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         bm.position.set(-b.w * 0.36, (townC.artH ?? b.h) * 0.9 + bh * 0.35, 0.05); /* 袋の山のてっぺん（まん中の高い袋の上）。袋の手前の地面（z 0.35）は画面の下の外だった */ hinge.add(bm); sackBirds.push({ m: bm, root, x0: bm.position.x, y0: bm.position.y, ph: (b.x * 2.7) % 13 });
