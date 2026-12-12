@@ -4589,13 +4589,13 @@ export function createThreeStage(canvasEl, assets) {
   function updateRabbit(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (rabbitRoot !== root) {
       rabbitRoot = root; rabbit = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '') && map.collision) {
+      if (root && map && !interior && (!DAY && /^meadow-/.test(map.id || '') || DAY && /^erde-(?!village)/.test(map.id || '')) && map.collision) { /* 昼のエルデの森にも（779-632：森の昼に、地面を歩く生きものがいなかった。村はにんじんのかごのうさぎがいるので出さない） */
         let sd = [...map.id].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 71); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const fl = (/** @type {number} */ x, /** @type {number} */ y) => { const c = map.collision[y]?.[x]; return c !== undefined && map.legend?.[c] === 'floor'; };
         let cx = -1, cy = -1; // 横か奥にしげみ（通れない所）があり、手前と反対がわは地面の所（しげみのかげにすむ）
         for (let n = 0; n < 600 && cx < 0; n++) { const x = 3 + Math.floor(rnd() * (map.width - 6)), y = 3 + Math.floor(rnd() * (map.height - 6)); if (fl(x, y) && fl(x, y + 1) && (!fl(x - 1, y) || !fl(x + 1, y) || !fl(x, y - 1)) && [-1, 0, 1].some((d) => fl(x + d * 2, y) && fl(x + d * 3, y))) { cx = x; cy = y; } }
         if (cx >= 0) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rabbitTex[0], color: RABBIT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); const g = new THREE.Group(); g.add(sp); root.add(g);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rabbitTex[0], color: DAY ? 0xffffff : RABBIT_NIGHT, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.center.set(0.5, 0); const g = new THREE.Group(); g.add(sp); root.add(g);
           rabbit = { g, sp, ox: 0, x: cx + 0.5, y: cy + 1 /* しげみの絵は横に広く、同じ列だとうしろに隠れるので、少し手前 */, h: heightOf(map, cx, cy) * HU, t0: -99, away: false, dir: rnd() < 0.5 ? 1 : -1, face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28 };
         }
       }
