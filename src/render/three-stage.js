@@ -4219,13 +4219,13 @@ export function createThreeStage(canvasEl, assets) {
   function updateMist(/** @type {number} */ now, show = true) {
     if (mistRoot !== root) {
       mistRoot = root; mist = null;
-      if (root && map && !interior && !DAY && /^meadow-/.test(map.id || '')) {
+      if (root && map && !interior && !DAY && (/^meadow-/.test(map.id || '') || /^erde-(forest|a|b|c|deep)/.test(map.id || '') /* 森の道の夜にも（779-696）：木の根もとを低い霧がゆっくり流れる */)) {
         const g = new THREE.Group(), list = [], W = map.width + 8;
         for (let i = 0; i < MIST_N; i++) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nightCloudTex, color: MIST_COLOR, depthWrite: false, transparent: true, opacity: 0 }));
-          const sw = 5 + (i % 3) * 1.5; sp.scale.set(sw, sw * 0.17, 1); g.add(sp);
+          const wood = /^erde-/.test(map.id || ''), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nightCloudTex, color: MIST_COLOR, depthWrite: false, transparent: true, opacity: 0, fog: !wood /* 森は霧（fog）が濃く、霧の帯がその色にとけて見えなかった */ }));
+          const sw = 5 + (i % 3) * 1.5; sp.scale.set(sw, sw * 0.17 * (wood ? 1.4 : 1), 1); g.add(sp);
           const row = 2 + ((i * 5) % Math.max(1, map.height - 4)); // 奥から手前まで、行をばらす
-          list.push({ sp, x0: (i / MIST_N) * W + ((i * 13) % 7) * 0.5, row, sp2: MIST_SPEED * (0.7 + (i % 4) * 0.15), op: MIST_OP + (i % 3) * 0.06, ph: i * 2.1, sw });
+          list.push({ sp, x0: (i / MIST_N) * W + ((i * 13) % 7) * 0.5, row, sp2: MIST_SPEED * (0.7 + (i % 4) * 0.15), op: (MIST_OP + (i % 3) * 0.06) * (wood ? 1.6 : 1), ph: i * 2.1, sw });
         }
         root.add(g); mist = { g, list, W };
       }
