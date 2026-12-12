@@ -3508,7 +3508,7 @@ export function createThreeStage(canvasEl, assets) {
         const aH = townC.artH ?? b.h, lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S, LADY_S), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 1; hinge.add(lm);
         ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7) % 20 }); /* b.y は無い（NaN になる）。779-410 で直した */ // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
       }
-      if (!DAY && !interior && DEW_PLANTS.test(name) && /^norn-/.test(map?.id || '')) for (let i = 0; i < DEW_N; i++) { // 草花の夜露（779-707）：夜の町の花壇・草花の葉の先で、露が月明かりをうけて、ときどき1つずつ青白くきらっと光る
+      if (!DAY && !interior && DEW_PLANTS.test(name) && /^norn-|^erde-village$/.test(map?.id || '') /* 森の村の草花にも（779-708） */) for (let i = 0; i < DEW_N; i++) { // 草花の夜露（779-707）：夜の町の花壇・草花の葉の先で、露が月明かりをうけて、ときどき1つずつ青白くきらっと光る
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xdce8ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); const f = (i + 0.5) / DEW_N;
         sp.position.set((((f * 1.618 + it.x * 0.37) % 1) - 0.5) * b.w * 0.8, b.h * (0.3 + 0.45 * ((f * 2.3 + it.y * 0.29) % 1)), 0.1); sp.visible = false; hinge.add(sp); dews.push({ sp, root, up: hinge, per: DEW_PER + ((it.x * 3 + i * 5) % 4), ph: (it.x * 1.3 + it.y * 0.7 + i * 2.1) % 9 });
       }
