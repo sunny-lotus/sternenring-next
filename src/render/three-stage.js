@@ -1992,6 +1992,10 @@ export function createThreeStage(canvasEl, assets) {
   const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
     const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
   const poolTex = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 床の光だまり
+  const curtainTex = texOf(canvas(48, 128, (g, w, h) => { // カーテン：生成りの布に、たてのひだのかげ。すそは少し波うつ
+    for (let x = 0; x < w; x++) { const f = 0.5 + 0.5 * Math.sin(x / w * Math.PI * 5); g.fillStyle = `rgb(${Math.round(214 + 26 * f)},${Math.round(202 + 24 * f)},${Math.round(178 + 22 * f)})`; g.fillRect(x, 0, 1, h - 6 + 4 * Math.sin(x / w * Math.PI * 5)); }
+    g.fillStyle = 'rgba(150,120,90,.55)'; g.fillRect(0, 0, w, 5); // 上のたるみ（カーテンレールにかかる所）
+  }));
   // 入る演出の戸口の光（人形の家・たたむ・光）
   const doorGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc878, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0 }));
   doorGlow.visible = false; doorGlow.renderOrder = 5; scene.add(doorGlow);
@@ -2340,6 +2344,15 @@ export function createThreeStage(canvasEl, assets) {
       const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.09, 0.09, 1); /* 0.05 は明るい部屋の壁の前でほとんど見えなかった */ root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
       shaftMotes.push({ root, ms, ax, dir, k, z, day: DAY });
     };
+    // 窓のわきのカーテン（779-699・コードの絵のつなぎ）：民家の窓の左右に、生成りの布のカーテン。少しあけた窓から入る風で、すそが部屋の内側へゆっくりふくらんでは戻る（ゆれる布の演出）。上を軸にして、すそだけ動く
+    const addCurtains = (/** @type {(dx:number)=>number} */ out, /** @type {number} */ sd, /** @type {number} */ z, /** @type {number} */ wy, /** @type {number} */ ww, /** @type {number} */ wh) => {
+      const cw = ww * CURTAIN_W, ch = wh * 1.12, top = wy + wh * 0.58;
+      [-1, 1].forEach((k, i) => {
+        const g = new THREE.Group(); g.position.set(out(0.16), top, z + k * (ww / 2 + cw * 0.12));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), new THREE.MeshStandardMaterial({ map: curtainTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 1 }));
+        m.rotation.y = Math.PI / 2; m.position.y = -ch / 2; g.add(m); root.add(g); curtains.push({ root, g, sd, ph: z * 1.3 + i * 0.9 });
+      });
+    };
     let side = 1;
     for (let z = H - WIN_FRONT; z > 1.5 && !forest; z -= 4.5, side = -side) { // WIN_FRONT：いちばん手前の窓の、手前の壁からの距離（2026-12-11 部屋の見回り#11：2.5 では右の窓がカメラに近すぎ、画面の上のはしで右上のボタンにかかった）
       const x = side < 0 ? 0.03 : W - 0.03, ry = side < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -2356,6 +2369,7 @@ export function createThreeStage(canvasEl, assets) {
       } else if (!(side < 0 && heightOf(map, 1, Math.floor(z)) > 0)) { // 左の壁に2階の回廊があるところには窓を付けない（2026-11-22 作者「左壁面の窓いらないかな」）
         const ww = 1.1 * S, wh = 1.5 * S, wy = HT * 0.5;
         if (!(viewT && side < 0)) addShaft(side < 0 ? 0 : W, side, z, wy, ww, wh); // 窓から差しこむ光（左の窓が無い部屋は出さない）
+        if (home) addCurtains(out, side, z, wy, ww, wh); // 窓のわきのカーテン（779-699）
         const arch = (DAY ? null : cutPlane('windowArchNight', 1.9 * S, { emissive: 0.3 })) ?? cutPlane('windowArch', 1.9 * S, { emissive: 0.55 }); // v03 アーチの窓（石のアーチ・木枠・生成りのカーテン）。ガラスの昼の光は少し自分で光らせる
         if (arch) {
           arch.position.set(out(0.03), wy, z); arch.rotation.y = ry; arch.castShadow = false; root.add(arch);
@@ -5957,6 +5971,7 @@ export function createThreeStage(canvasEl, assets) {
    * @type {{root:any, m?:any, L?:any, base:number, dim:number}[]} */ let sunbeams = [];
   /** @type {{root:any, sp:any[], x:number, z0:number, z1:number, y:number, ph:number}[]} */ let winBirds = [];
   /** @type {{root:any, m:any, ph:number}[]} */ let leafShades = []; // 光だまりの葉のかげ（779-697）
+  /** @type {{root:any, g:any, sd:number, ph:number}[]} */ let curtains = []; // 窓のわきのカーテン（779-699）
   /** @type {{root:any, m:any, x:number, y:number, z:number, ww:number, wh:number, ry:number, ph:number}[]} */ let winShoots = []; // 窓の流れ星（779-652）
   /** @type {{root:any, ms:{sp:any, ph:number, h:number}[], ax:number, dir:number, k:number, z:number, day:boolean}[]} */ let shaftMotes = []; // 窓の光の帯のほこり（779-490） // 窓の外を通る小鳥（779-443）
   const cloudPass = (/** @type {number} */ t) => { const n = Math.floor(t / 26), u = t - n * 26 - 10, k = Math.min(1, Math.max(0, Math.min(u / 4, (12 - u) / 5))); return k * k * (3 - 2 * k) * (0.88 + 0.12 * Math.sin(n * 2.3)); }; // 0＝晴れ、1＝雲のまん中。26 秒に一度、4 秒で陰り、5 秒でもどる。濃さは雲ごとにちがう
@@ -5989,6 +6004,9 @@ export function createThreeStage(canvasEl, assets) {
       for (const q of leafShades) { const t = quiet ? 0 : now, sw = Math.sin(t * 0.9 + q.ph) + 0.5 * Math.sin(t * 2.3 + q.ph * 2); // 風で枝がゆれる（ゆっくりの大きなゆれと、小きざみなゆれ）
         q.m.map.offset.set(0.04 * sw, 0.025 * Math.sin(t * 0.7 + q.ph)); q.m.opacity = show ? LEAF_SHADE_OP * c : 0; }
     }
+    if (curtains.length && curtains[0].root !== root) curtains = curtains.filter((q) => q.root === root);
+    for (const q of curtains) { const t = quietMotion() ? 0 : now, puff = Math.max(0, Math.sin(t * 0.45 + q.ph)) ** 2 + 0.25 * Math.sin(t * 1.7 + q.ph * 2); // ときどき風がふくらませ、そのあいだも小さくゆれる
+      q.g.rotation.z = -q.sd * CURTAIN_SWAY * (0.15 + puff); q.g.visible = show; }
     if (sunbeams.length) { const c = cloudPass(now); for (const q of sunbeams) { const v = q.base * (1 - q.dim * c); if (q.m) q.m.opacity = v; else q.L.intensity = v; } }
     if (smokes.length && smokes[0].root !== root) smokes = smokes.filter((q) => q.root === root);
     if (winGlows.length && winGlows[0].root !== root) winGlows = winGlows.filter((q) => q.root === root);
@@ -6293,6 +6311,7 @@ export function createThreeStage(canvasEl, assets) {
   }));
   const SHAFT_W = 2.2, SHAFT_H = 10.4, SHAFT_TILT = 0.38, SHAFT_Z = 9, SHAFT_Y = 4.2, SHAFT_OP = 0.8; // 光の筋：はば・長さ・かたむき・奥ゆき（家の前）・まん中の高さ・いちばん明るいときのこさ（昼の明るい町に足す光なので、0.35 ではほとんど見えなかった）
   const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
+  const CURTAIN_W = 0.34, CURTAIN_SWAY = 0.16; // カーテン1枚のはば（窓のはばに対して）・風でふくらむ大きさ（すその角度）
   const SHOOT_GAP = [20, 20], SHOOT_DUR = 0.9; // 次の流れ星までの秒（最小, はば）と、1本が流れる秒
   function updateShooting(/** @type {number} */ now, show = true) {
     if (shootRoot !== root) {
