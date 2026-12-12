@@ -3281,7 +3281,7 @@ export function createThreeStage(canvasEl, assets) {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph).translate(0, -ph / 2 + 0.05, 0), new THREE.MeshStandardMaterial({ map: texOf(canvas(pw * 160, ph * 160, (g, W, H) => swingArt(g, W, H))), transparent: true, alphaTest: 0.3, roughness: 0.95, side: THREE.DoubleSide })); m.castShadow = true; piv.add(m);
         swings.push({ piv, root, x: b.x + b.w / 2 + aw * 0.24, y: it.y + 0.8, len, s: { a: 0.05, v: 0 }, was: {} });
       }
-      if (name === 'tree-broad' && DAY && !interior && /^meadow-/.test(map?.id || '')) squirrelTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // リスの木の候補（779-440）
+      if ((name === 'tree-broad' && /^meadow-/.test(map?.id || '') || name === 'tree' && map?.id === 'norn-east-street' /* 商店通りの東門のそばの木にも（779-691） */) && DAY && !interior) squirrelTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // リスの木の候補（779-440）
       if (name === 'pine' && DAY && !interior && /^erde-/.test(map?.id || '')) peckTrees.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // キツツキの木の候補（779-439）
       if ((name === 'pine' || name === 'tree' && /^norn-kingsroad/.test(map?.id || '') /* 王道の夜の木にも（779-648） */ || name === 'ne_cargo_landmark' && map?.id === 'norn-ne' /* 荷の通りの荷あげ台のてっぺんにも（779-688） */) && !DAY && !interior) owlPerches.push({ hinge, w: b.w, h: b.h, root, k: Math.abs(it.x * 7 + it.y * 13), x: it.x, y: it.y }); // フクロウのとまり木の候補（森の木の枝）
       if (name === 'night-sky-ring' && !DAY && !interior) { skyBoard = { hinge, w: b.w, h: b.h, root }; // 町の夜空のまたたき（2026-12-07 自動改善）：町の奥の夜空の絵（上の 6 割が空）に、小さな星を重ねて、ゆっくりまたたかせる（草原の夜空と同じ。描いた星は止まっているので）
@@ -5564,7 +5564,7 @@ export function createThreeStage(canvasEl, assets) {
       // 下で左右を見てから、また駆けのぼる（14 秒でひとめぐり）。木はキツツキと同じ考えで、手前の木にかくれない、主人公の少し奥・横の木
       squirrelTrees = squirrelTrees.filter((q) => q.root === root); if (sqRoot !== root) { sqRoot = root; sqT0 = now; } // カメラが主人公に追いつくまで（1.5 秒）待ってから、画面の上の位置で木をえらぶ
       if (squirrelTrees.length && map && now - sqT0 > 1.5) {
-        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, P = pickTrunkTree(squirrelTrees, /^placeholder:(tree|bush)/, c0, 0.4), side = P.x < c0.x ? -1 : 1, W = 0.62;
+        const c0 = Object.values(place)[0] || { x: map.width / 2, y: map.height / 2 }, P = pickTrunkTree(squirrelTrees, /^placeholder:(tree|bush)/, c0, 0.4), side = P.x < c0.x ? -1 : 1, W = map.id === 'norn-east-street' ? 1.0 : 0.62 /* 町の木は奥の列にあり、0.62 では幹の下の点だった */;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(W, W * 4 / 3), new THREE.MeshBasicMaterial({ map: side > 0 ? squirrelTex : facing(squirrelTex, -1), toneMapped: false, color: new THREE.Color(1.25, 1.2, 1.15), transparent: true, depthWrite: false, alphaTest: 0.1, fog: false }));
         m.renderOrder = 2; /* 木の板より後にかく */ P.hinge.add(m); squirrel = { m, root, bm: P.hinge.children[0], x: side * 0.12, lo: P.h * 0.1, hi: P.h * 0.32, ph: (P.k % 70) / 5, tex: side > 0 ? squirrelTex : facing(squirrelTex, -1), texL: side > 0 ? facing(squirrelTex, -1) : squirrelTex };
       }
