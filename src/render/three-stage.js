@@ -4486,7 +4486,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateWhirl(/** @type {number} */ now, show = true) {
     if (whirlRoot !== root) {
       whirlRoot = root; whirl = null;
-      const towers = root && map && !interior && DAY && /^norn-(west-street|east-street|north-gate|kingsroad)/.test(map.id || '') && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:gate-tower') : [];
+      const towers = root && map && !interior && DAY && /^norn-(west-street|east-street|north-gate|kingsroad)|^meadow-c$/.test(map.id || '') /* 草原の南門の前にも（779-714） */ && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:gate-tower') : [];
       if (towers.length) {
         const leaves = [0xc89a3a, 0x9a6a30, 0x7a8a3a, 0xd8b050, 0xa8783a].map((c) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeLeafTex, color: c, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; root.add(sp); return sp; });
         const dust = [0, 1].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xd8ccb4, depthWrite: false, transparent: true, opacity: 0 })); sp.visible = false; root.add(sp); return sp; });
