@@ -1989,6 +1989,10 @@ export function createThreeStage(canvasEl, assets) {
     for (let i = 0; i < 16; i++) { const x = R() * 128, y = R() * 128, rx = 7 + R() * 9, ry = rx * (0.45 + R() * 0.25), a = R() * Math.PI; g.fillStyle = `rgba(255,255,255,${0.55 + R() * 0.35})`; /* 足し算の光なので白で描く（黒では何も足されなかった） */
       for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, Math.PI * 2); g.fill(); } }
   }));
+  const strawTex = texOf(canvas(48, 12, (g) => { // 屋根のわら（779-705）：ほそく少し曲がった、明るいわら色の1本と、もう少し短い1本
+    g.lineCap = 'round'; g.strokeStyle = '#f2d27a'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(3, 7); g.quadraticCurveTo(24, 2, 45, 6); g.stroke();
+    g.strokeStyle = '#c99a42'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(10, 9); g.quadraticCurveTo(24, 6, 36, 9); g.stroke();
+  }));
   const shaftTex = texOf(canvas(64, 128, (g, w, h) => { // 窓の光の帯：窓の側（上）が明るく、床へ（下）向かって消える。左右のふちはやわらかく
     const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), e = Math.min(1, Math.min(u, 1 - u) * 5), a = e * Math.pow(1 - v, 1.4) * (0.6 + 0.4 * Math.min(1, v * 6)); const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(a * 255); } g.putImageData(im, 0, 0); }));
   const poolTex = texOf(canvas(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); })); // 床の光だまり
@@ -3401,6 +3405,11 @@ export function createThreeStage(canvasEl, assets) {
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: i % 2 ? 0xffb060 : 0xff8a3a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.position.copy(p0); hinge.add(sp);
           embers.push({ sp, root, p0: p0.clone(), per: EMBER_PER + ((Math.abs(it.x * 13 + it.y * 5) + i * 3) % 5), ph: (Math.abs(it.x * 0.71 + it.y * 0.29) + i * 0.5) % 7, fadeM: mesh.material });
         }
+      }
+      if (townC?.file && STRAW_ROOF[townC.file] && !interior) { // 茅ぶき屋根から飛ぶわら（779-705）：村のわら屋根から、ときどき風にわらが1本ずつはがれて、くるくる回りながら東へ飛んで落ちる。風のひと吹きが来ると遠くまで
+        const [fx0, fx1, fy0, fy1] = STRAW_ROOF[townC.file];
+        for (let i = 0; i < STRAW_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: strawTex, color: DAY ? 0xffffff : 0xc8bea8 /* 夜は月明かりの色に */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(STRAW_LEN, STRAW_LEN / 4, 1); hinge.add(sp);
+          const f = (i + 0.5) / STRAW_N; straws.push({ sp, root, up: hinge, p0: new THREE.Vector3((fx0 + (fx1 - fx0) * ((f * 1.7) % 1) - 0.5) * b.w, (1 - (fy0 + (fy1 - fy0) * f)) * b.h, 0.15), ph: (i * STRAW_PER / STRAW_N + it.x * 0.7) % STRAW_PER, fadeM: mesh.material }); }
       }
       if (name === 'stall' || name === 'inn-front' || name === 'inn-tall') lightAt(0xffb45a, name === 'stall' ? 7 : 18, 9, b.h * 0.45, 0.8); // 屋台は弱く：18だと台の品物が白くとぶ
       if (townC?.file === 'shop_eatery.webp' && !interior && TOWN_IMG?.[townC.file]) { // 食堂の窓の湯気（2026-12-10 779-434）：食堂の日よけの下（1階の店の窓の前）から、料理の湯気がうすくゆらゆら上がって消える（昼も夜も。店があいている町のにおい）
@@ -5740,6 +5749,8 @@ export function createThreeStage(canvasEl, assets) {
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
+  /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM:any, wx?:number}[]} */ let straws = []; // 茅ぶき屋根から飛ぶわら（779-705）
+  const STRAW_ROOF = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [0.25, 0.85, 0.2, 0.26] }), STRAW_N = 3, STRAW_PER = 9, STRAW_FLY = 3.2, STRAW_LEN = 0.45; // わら屋根の絵の、屋根のむねのあたり（左・右・上・下の割合。屋根の上では同じ色でとけたので、むねから森の前へ舞い上がらせる）・本数・1本が飛ぶ間かく（秒）・飛ぶ秒数・長さ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
   /** 板 m がどれだけ透けているか（カメラに近いぶんと、主人公のまわりの「のぞき穴」のぶん。穴の式は板のシェーダーと同じ）。o＝見る場所の物 @param {any} m @param {any} o */
@@ -6297,6 +6308,12 @@ export function createThreeStage(canvasEl, assets) {
       if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; if (q.rims?.[1]) { q.rims[1].material.map = vaneRimTex[vaneTex.indexOf(tex)]; q.rims[1].material.needsUpdate = true; } }
       for (const rm of q.rims || []) rm.material.opacity = 0.85 * (q.fadeM?.opacity ?? 1); /* 家が透けたら、ふちもいっしょに */ q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
     }
+    if (straws.length && straws[0].root !== root) straws = straws.filter((q) => q.root === root);
+    for (const q of straws) { // わらは屋根からはがれて、ゆれながら東へ流れて下へ落ちる。回りながら（細長いので、回ると長さが変わって見える）
+      const u = quietMotion() ? -1 : ((now + q.ph) % STRAW_PER) / STRAW_FLY, on = show && u >= 0 && u <= 1; q.sp.visible = on; if (!on) continue;
+      if (q.wx === undefined) q.wx = q.sp.parent.localToWorld(q.p0.clone()).x;
+      const gs = gustAt(q.wx); q.sp.position.copy(q.p0).add(new THREE.Vector3(u * (1.4 + 2.2 * gs) + 0.2 * Math.sin(u * 7), 1.3 * Math.sin(u * Math.PI * 0.85) - u * u * 1.6, 0));
+      q.sp.material.rotation = u * (5 + 4 * gs) + q.ph; q.sp.material.opacity = Math.min(1, u / 0.08) * Math.min(1, (1 - u) / 0.2) * (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up); }
     for (const q of smokes) { // ひとつのけむりは 6 秒で、上がりながら広がり、風で少し右へ流れて消える
       const u = (now / 6 + q.ph) % 1, sw = Math.sin(now * 0.9 + q.ph * 9) * 0.25 * u;
       if (q.wx === undefined) q.wx = q.sp.parent.localToWorld(q.p0.clone()).x;
