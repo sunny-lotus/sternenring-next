@@ -5144,7 +5144,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateFarLamp(/** @type {number} */ now, show = true) {
     if (farLampRoot !== root) {
       farLampRoot = root; farLamp = null;
-      const w = root && map && !interior && !DAY && /^norn-/.test(map.id || '') && !/^norn-(room|house)/.test(map.id || '') && !quietMotion() ? (map.stage?.layers || []).filter((l) => l.band === 'back').flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:town-wall' && (i.standH ?? 0) >= 4 && (i.w ?? 1) >= 4) : [];
+      const w = root && map && !interior && !DAY && /^norn-|^meadow-/.test(map.id || '') && !/^norn-(room|house)/.test(map.id || '') && !quietMotion() ? (map.stage?.layers || []).filter((l) => l.band === 'back' || (l.band === 'backdrop' && /^meadow-/.test(map.id || '')) /* 草原から見える南門の城壁にも（779-713） */).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:town-wall' && (i.standH ?? 0) >= 4 && (i.w ?? 1) >= 4) : [];
       if (w.length) {
         const mk = (/** @type {number} */ c, /** @type {number} */ op) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false })); sp.visible = false; root.add(sp); return sp; };
         farLamp = w.map((i, n) => ({ x0: i.x + 0.7, x1: i.x + i.w - 0.7, z: i.y + i.h - 0.2, y: i.standH * 0.935 /* 胸壁の凸のすこし下：すきまから見える高さ */, ph: n * 11, glow: mk(0xff9a40, 0.9), core: mk(0xfff0c0, 1) }));
