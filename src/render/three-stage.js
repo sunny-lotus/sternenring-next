@@ -3508,6 +3508,10 @@ export function createThreeStage(canvasEl, assets) {
         const aH = townC.artH ?? b.h, lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S, LADY_S), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 1; hinge.add(lm);
         ladybugs.push({ m: lm, root, w: b.w, h: aH, ph: (b.x * 3.7) % 20 }); /* b.y は無い（NaN になる）。779-410 で直した */ // りんごの山の上のふち（apple_basket.webp 199×118：りんごの頭は下から 0.72〜0.9）
       }
+      if (!DAY && !interior && DEW_PLANTS.test(name) && /^norn-/.test(map?.id || '')) for (let i = 0; i < DEW_N; i++) { // 草花の夜露（779-707）：夜の町の花壇・草花の葉の先で、露が月明かりをうけて、ときどき1つずつ青白くきらっと光る
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xdce8ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); const f = (i + 0.5) / DEW_N;
+        sp.position.set((((f * 1.618 + it.x * 0.37) % 1) - 0.5) * b.w * 0.8, b.h * (0.3 + 0.45 * ((f * 2.3 + it.y * 0.29) % 1)), 0.1); sp.visible = false; hinge.add(sp); dews.push({ sp, root, up: hinge, per: DEW_PER + ((it.x * 3 + i * 5) % 4), ph: (it.x * 1.3 + it.y * 0.7 + i * 2.1) % 9 });
+      }
       if (name === 'fence' && townC && !interior) { // 柵のすきまのくもの巣（2026-12-10 自動改善）：右から2つ目のすきまの右上のすみに、くもの巣が1つ。昼はときどき露がきらっと光る（家の中のくもの巣の絵を使い回し）
         const S = 0.5, aH = townC.artH ?? b.h, hx = (316 / 512 - 0.5) * b.w, hy = aH * (1 - 62 / 188); // 柵の絵（fence.webp 512×188）：すきまの右上のすみ＝横木の下・柱の左
         const wm = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ map: webTex, color: 0xf4f0f8, transparent: true, depthWrite: false, opacity: DAY ? 0.85 : 0.35 /* 0.5 ではすきまの向こうの明るい地面にとけた */, fog: false })); wm.position.set(hx - 0.125 * S, hy - 0.1875 * S, 0.03); hinge.add(wm); // 巣の中心（絵の右上の点）をすみに合わせる
@@ -5753,6 +5757,7 @@ export function createThreeStage(canvasEl, assets) {
   const glintCam = new THREE.Vector3(), napW = new THREE.Vector3();
   const TOWN_CHIMNEY = { 'house_a_narrow.webp': [0.768, 0.0], 'house_b_sideroof.webp': [0.858, 0.002], 'house_c_stepgable.webp': [0.786, 0.018], 'house_d_workshop.webp': [0.789, 0.0], 'house_e_archway.webp': [0.172, 0.002], 'house_f_corner.webp': [0.19, 0.0], 'house_home_2f.webp': [0.73, 0.002], 'house_merchant_3f.webp': [0.796, 0.074],
     'village_house_a.webp': [0.169, 0.003], 'village_house_b.webp': [0.778, 0.0], 'village_house_c.webp': [0.595, 0.0], 'shop_bakery.webp': [0.213, 0.0], 'shop_eatery.webp': [0.83, 0.0], 'shop_repair.webp': [0.712, 0.0], 'shop_herbal.webp': [0.823, 0.0], 'shop_general.webp': [0.823, 0.01], 'shop_cloth.webp': [0.783, 0.034], 'shop_transport.webp': [0.83, 0.0], 'shop_travel.webp': [0.205, 0.045], 'inn_silver_deer.webp': [0.82, 0.0] }; /* 村の家・店・宿も（2026-12-07 自動改善） */ const FIRE_ALWAYS = /^(village_house|shop_(bakery|eatery|repair)|inn_)/; /* いつも火を使う家（村・パン屋・食堂・鍛冶・宿）は、かならずけむりが出る */ // 町の家の絵の煙突のてっぺん（絵の幅・高さの割合。絵の不透明な所から測った。2026-12-06）
+  /** @type {{sp:any, root:any, up:any, per:number, ph:number}[]} */ let dews = []; const DEW_PLANTS = /^(wildflowers|garden_wildflowers_patch|garden_flower_lavender|flowerbed)$/, DEW_N = 2, DEW_PER = 5, DEW_FLASH = 0.6, DEW_SIZE = 0.26 /* 0.2 は花の中で小さかった */; // 草花の夜露：どの草花か・1つの草花の露の数・光る間かく（秒）・光る秒数・大きさ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM:any, wx?:number}[]} */ let straws = []; // 茅ぶき屋根から飛ぶわら（779-705）
   const STRAW_ROOF = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [0.25, 0.85, 0.2, 0.26] }), STRAW_N = 3, STRAW_PER = 9, STRAW_FLY = 3.2, STRAW_LEN = 0.45; // わら屋根の絵の、屋根のむねのあたり（左・右・上・下の割合。屋根の上では同じ色でとけたので、むねから森の前へ舞い上がらせる）・本数・1本が飛ぶ間かく（秒）・飛ぶ秒数・長さ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
@@ -6312,6 +6317,8 @@ export function createThreeStage(canvasEl, assets) {
       if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; if (q.rims?.[1]) { q.rims[1].material.map = vaneRimTex[vaneTex.indexOf(tex)]; q.rims[1].material.needsUpdate = true; } }
       for (const rm of q.rims || []) rm.material.opacity = 0.85 * (q.fadeM?.opacity ?? 1); /* 家が透けたら、ふちもいっしょに */ q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
     }
+    if (dews.length && dews[0].root !== root) dews = dews.filter((q) => q.root === root);
+    for (const q of dews) { const u = ((now + q.ph) % q.per) / DEW_FLASH, on = show && u < 1 && !quietMotion(); q.sp.visible = on; if (!on) continue; const k = Math.sin(Math.PI * u); q.sp.scale.setScalar(DEW_SIZE * (0.4 + 0.6 * k)); q.sp.material.opacity = k * standOf(q.up); q.sp.material.rotation = u * 0.6; } // ふっと光って消える
     if (straws.length && straws[0].root !== root) straws = straws.filter((q) => q.root === root);
     for (const q of straws) { // わらは屋根からはがれて、ゆれながら東へ流れて下へ落ちる。回りながら（細長いので、回ると長さが変わって見える）
       const u = quietMotion() ? -1 : ((now + q.ph) % STRAW_PER) / STRAW_FLY, on = show && u >= 0 && u <= 1; q.sp.visible = on; if (!on) continue;
