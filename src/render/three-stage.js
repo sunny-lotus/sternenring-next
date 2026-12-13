@@ -5185,11 +5185,14 @@ export function createThreeStage(canvasEl, assets) {
     g.fillStyle = '#6e4a2a'; g.fillRect(0, 4, 96, 20); g.fillStyle = '#c89a62'; g.fillRect(2, 6, 92, 16); g.strokeStyle = '#a87a48'; g.lineWidth = 1.2;
     for (const y of [10, 15, 19]) { g.beginPath(); g.moveTo(4, y); g.bezierCurveTo(30, y - 2, 60, y + 2, 92, y - 1); g.stroke(); } g.fillStyle = '#3a2818'; g.fillRect(46, 4, 3, 9);
   }));
-  const sawTex = texOf(canvas(40, 96, (g) => { // のこぎり（下が刃先）：灰色の刃と下向きの歯、上に木の持ち手
-    g.fillStyle = '#5e5c58'; g.beginPath(); g.moveTo(12, 30); g.lineTo(30, 30); g.lineTo(24, 96); g.lineTo(16, 96); g.closePath(); g.fill();
-    g.fillStyle = '#c8c8c4'; g.beginPath(); g.moveTo(14, 32); g.lineTo(26, 32); g.lineTo(22, 94); g.lineTo(18, 94); g.closePath(); g.fill();
-    g.fillStyle = '#5e5c58'; for (let y = 36; y < 94; y += 5) { g.beginPath(); g.moveTo(14 - (y - 32) * 0.04, y); g.lineTo(11 - (y - 32) * 0.04, y + 2.5); g.lineTo(14 - (y - 32) * 0.04, y + 5); g.fill(); }
-    g.fillStyle = '#4a2e18'; g.fillRect(8, 4, 24, 28); g.fillStyle = '#9a6234'; g.fillRect(11, 7, 18, 22); g.fillStyle = '#4a2e18'; g.fillRect(15, 13, 10, 9);
+  const sawTex = texOf(canvas(56, 96, (g) => { // のこぎり（下が刃先）：はばの広い台形の灰色の刃、左のふちに大きな歯、上に穴のあいた木の持ち手（779-757：細い刃はナイフに見えた）
+    const bl = (/** @type {number} */ y) => 10 + (y - 28) * 0.12, br = (/** @type {number} */ y) => 46 - (y - 28) * 0.13;
+    g.fillStyle = '#4e4c48'; g.beginPath(); g.moveTo(bl(28), 28); g.lineTo(br(28), 28); g.lineTo(br(96), 96); g.lineTo(bl(96), 96); g.closePath(); g.fill();
+    g.fillStyle = '#d0d0cc'; g.beginPath(); g.moveTo(bl(30) + 2, 30); g.lineTo(br(30) - 2, 30); g.lineTo(br(94) - 2, 94); g.lineTo(bl(94) + 2, 94); g.closePath(); g.fill();
+    g.fillStyle = '#f4f4f0'; g.fillRect(br(40) - 9, 36, 3, 50); g.fillStyle = '#4e4c48'; for (let y = 32; y < 94; y += 6) { const x = bl(y); g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x - 5, y + 3); g.lineTo(x + 1, y + 6); g.fill(); }
+    g.fillStyle = '#4a2e18'; g.beginPath(); g.moveTo(6, 32); g.lineTo(6, 10); g.quadraticCurveTo(6, 2, 18, 2); g.lineTo(40, 2); g.quadraticCurveTo(50, 2, 50, 14); g.lineTo(50, 32); g.closePath(); g.fill();
+    g.fillStyle = '#a86a38'; g.beginPath(); g.moveTo(9, 30); g.lineTo(9, 11); g.quadraticCurveTo(9, 5, 18, 5); g.lineTo(40, 5); g.quadraticCurveTo(47, 5, 47, 14); g.lineTo(47, 30); g.closePath(); g.fill();
+    g.fillStyle = '#4a2e18'; g.beginPath(); g.ellipse(28, 17, 11, 6, 0, 0, Math.PI * 2); g.fill(); g.clearRect(19, 14, 18, 6); g.fillStyle = '#c9a06a'; g.fillRect(14, 26, 4, 3); g.fillRect(38, 26, 4, 3);
   }));
   const SAW_H = 0.75, SAW_NEAR = 2, SAW_T = 1.2; // のこぎりの高さ・近さ・ふるえる秒
   let sawW = null, sawRoot = null;
@@ -5198,7 +5201,7 @@ export function createThreeStage(canvasEl, assets) {
       const cr = root && map && interior && map.id === 'norn-room-nw-03' ? (map.stage?.layers || []).flatMap((l) => l.items || []).find((i) => i.asset === 'placeholder:furn-shared_crates') : null;
       if (cr) { const col = DAY ? 0xffffff : 0x9a90a0, mk = (/** @type {any} */ t, /** @type {number} */ w, /** @type {number} */ h) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color: col, transparent: true, depthWrite: false, alphaTest: 0.1 }));
         const x = cr.x + (cr.w || 1) * 0.5, z = cr.y + 0.75, y = heightOf(map, cr.x, cr.y) * HU + (cr.standH ?? 1) * SAW_TOP;
-        const pl = mk(sawPlankTex, 0.9, 0.225), pv = new THREE.Group(), sw = mk(sawTex, SAW_H * 40 / 96, SAW_H);
+        const pl = mk(sawPlankTex, 0.9, 0.225), pv = new THREE.Group(), sw = mk(sawTex, SAW_H * 56 / 96, SAW_H);
         pl.position.set(x, y + 0.11, z); pv.position.set(x - 0.005, y + 0.18, z + 0.01); sw.position.y = SAW_H / 2 - 0.08; sw.rotation.z = 0.25; pv.add(sw); pl.renderOrder = pv.renderOrder = 1; root.add(pl, pv);
         sawW = { pl, pv, x, z, t0: -99, near: false }; } }
     if (!sawW) return;
