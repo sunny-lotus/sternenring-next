@@ -1381,6 +1381,19 @@ function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
   m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-sway';
   return m;
 }
+// 炉のかげろう（779-733）：火の上の空気がゆらいで、うしろのれんがが、ゆらゆら波うって見える。絵の読む所を、帯の中だけ少しずつずらす。帯［左, 右, 上, 下］（絵の左上からの割合）
+/** @type {Record<string, number[]>} */
+const HEAT_HAZE = { 'furn-forge_hearth': [0.28, 0.72, 0.6, 0.84] };
+const HAZE_AMP = 0.012; /* 0.006 では町の部屋のカメラで火のちらつきと見分けられなかった */ // ずらす大きさ（絵の幅の割合）
+/** @param {any} m @param {number[]} b */
+function heatHaze(m, [x0, x1, y0, y1]) {
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.bind(m), f = (/** @type {number} */ v) => v.toFixed(3);
+  m.onBeforeCompile = (/** @type {any} */ sh, /** @type {any} */ r) => { prev?.call(m, sh, r); sh.uniforms.uSwayT = SWAY_T;
+    sh.fragmentShader = 'uniform float uSwayT;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 hzUv = vMapUv; { float fy = 1.0 - vMapUv.y; float k = smoothstep(${f(x0)}, ${f(x0 + 0.06)}, vMapUv.x) * (1.0 - smoothstep(${f(x1 - 0.06)}, ${f(x1)}, vMapUv.x)) * smoothstep(${f(y0)}, ${f(y0 + 0.07)}, fy) * (1.0 - smoothstep(${f(y1 - 0.05)}, ${f(y1)}, fy)) * (0.6 + 0.4 * sin(uSwayT * 1.3));
+  hzUv += vec2(sin(fy * 95.0 - uSwayT * 7.0) * ${f(HAZE_AMP)}, sin(vMapUv.x * 70.0 + uSwayT * 5.0) * ${f(HAZE_AMP * 0.5)}) * k; }
+` + THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, hzUv )')); };
+  m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-haze'; m.needsUpdate = true;
+}
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
 /** 人がそばを通った時のゆれ（2026-12-11 779-575）：uA の大きさで、壁の飾りは上の釘から下ほど大きく、つぼのほうきと杖は口から上ほど大きく（1本ずつ少しずれて）ゆれる
@@ -2739,6 +2752,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
+      if (cp && HEAT_HAZE[name] && !quietMotion()) heatHaze(cp.material, HEAT_HAZE[name]);
       if (cp && name === 'furn-farm_tool_rack') hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
