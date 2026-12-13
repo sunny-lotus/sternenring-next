@@ -2670,6 +2670,10 @@ export function createThreeStage(canvasEl, assets) {
     if (name.startsWith('furn-')) { // 銀鹿亭の客室（home でない部屋）にも置ける（2026-12-07）。 地区・店の家具（2026-11-26 美術・演出室 内装_地区_v01）：切り抜きを立てる。hang＝壁に掛ける物（hangY の高さ）
       const cp = cutPlane(name === 'furn-chamberstick' && DAY ? 'chamberstick_out' : name.slice(5), it.standH ?? 1, name === 'furn-shared_pottery' ? { b: [0, 45, 103, 118], W: 512, H: 119 } : {}); // 食器は左の杯だけ使う（丸い皿は真上から見た絵で、卓に立てると浮いて見えた。2026-12-07）
       if (/^furn-shared_(crates|barrels)$/.test(name)) paleGoods(cp);
+      if (cp && name === 'furn-cabbage_basket') { // キャベツのあおむし（779-727）
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: catpTex[0][0], depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.center.set(0.5, 0.2); sp.scale.set(CAT_W, CAT_W / 2, 1); g.add(sp);
+        caterpillars.push({ sp, root, w: cp.geometry.parameters.width, sh: cp.geometry.parameters.height, z: -d / 2 + (it.nudgeZ || 0) + 0.08, ph: (b.x * 2.1) % CAT_GAP });
+      }
       if (cp && name === 'furn-baking_oven' && !it.hangY) { // パンがまの火（2026-12-06 自動改善）：かまの口の火あかりがゆらぎ、口の上から小さな火の粉が舞い上がる
         const sh = it.standH ?? 1, z0 = -d / 2 + (it.nudgeZ || 0) + 0.06, my = sh * 0.52 + (it.liftY || 0), mw = sh * (429 / 512) * 0.42;
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xff7a2a, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); glow.position.set(0, my, z0); glow.scale.set(mw * 1.5, mw * 1.0, 1); g.add(glow);
@@ -6028,6 +6032,15 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{m:any, root:any, ph:number, dir:number, lamp?:boolean}[]} */ let roofBirds = []; const GATE_PIGEONS = [[0, 0.1, 342 / 768], [1, 0.9, 342 / 768], [2, 0.92, 190 / 768]]; /* 大門の絵（613×768）：左右の塔の中ほどのでっぱりと、右の塔の上のでっぱり（[番号, 横, 上からの高さ]）。てっぺんの胸壁はふつうのカメラでは画面の外、下のでっぱりは街灯のかげだった */ const ROOF_CAT_FOOT = 0.42, BENCH_SEAT = 0.54; /* ベンチの絵（bench.webp 512×250）の座る板の上は、下から 0.54 */ // 猫の絵の中心から足もとまで（絵の高さの割合）
   /** @type {{sp:any, root:any, p0:any, ph:number, s?:number, op?:number, up?:any, fadeM?:any}[]} */ let steams = []; const CUP_STEAM = 0.32, CUP_STEAM_OP = 0.7, CUP_STEAM_COLOR = 0x9c968f; /* 杯の湯気：大きさ（鍋の湯気を1として）・濃さ・色 */
   /** @type {{glow:any, sparks:any[], root:any, x0:number, y0:number, z0:number, mw:number, ph:number, rise?:number, uF?:any, bar?:any}[]} */ let ovens = [];
+  // キャベツのあおむし（779-727・コードの絵のつなぎ）：台所のキャベツのかごで、まん中のキャベツの上を、あおむしが1匹、体をのびちぢみさせながら
+  // ゆっくり右へはい、止まって頭をもたげ、もどってくる（16 秒で1往復）。左右は別に描く（反転しない）。動きをへらす設定では止まっている
+  const CAT_GAP = 16, CAT_W = 0.3 /* 0.17 では、キャベツの緑にとけて見えなかった */, CAT_PATH = [0.36, 0.6, 0.29]; // 1往復の秒数・あおむしの長さ（マス）・かごの絵の中ではう所 [左はし, 右はし, 上からの高さ]（絵の幅・高さの割合）
+  const catpTex = [1, -1].map((dir) => [0, 1, 2].map((f) => texOf(canvas(64, 32, (g) => { // f：0＝のびる 1＝せなかを丸める 2＝頭をもたげる
+    const seg = 6, pts = Array.from({ length: seg }, (_, i) => { const u = i / (seg - 1), x = 8 + u * (f === 1 ? 40 : 48); let y = 24; if (f === 1) y -= Math.sin(u * Math.PI) * 9; if (f === 2 && i === seg - 1) y -= 9; if (f === 2 && i === seg - 2) y -= 4; return [dir > 0 ? x : 64 - x, y]; });
+    pts.forEach(([x, y], i) => { const r = i === seg - 1 ? 5.4 : 4.6; g.fillStyle = i % 2 ? '#c8e050' : '#b4d63c' /* キャベツのうす緑より黄みを強く */; g.strokeStyle = '#2a4a14'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke(); });
+    const [hx, hy] = pts[seg - 1]; g.fillStyle = '#20301a'; g.beginPath(); g.arc(hx + dir * 2, hy - 1.5, 1.2, 0, Math.PI * 2); g.fill(); // 目
+  }))));
+  /** @type {{sp:any, root:any, w:number, sh:number, z:number, ph:number}[]} */ let caterpillars = [];
   /** @type {{sp:any, root:any, x0:number, y0:number, z0:number, ph:number}[]} */ let herbLeaves = []; // 干した薬草の落ち葉（779-445）
   /** @type {{piv:any, root:any, cx:number, cy:number, amp:number, t0:number, near:boolean}[]} */ let rockers = [];
   /** @type {{m:any, root:any, cx:number, cy:number, t0:number, near:boolean, x0:number, y0:number, R:number, side:number}[]} */ let apples = [];
@@ -6236,6 +6249,14 @@ export function createThreeStage(canvasEl, assets) {
       q.m.material.opacity = on ? 0.6 * Math.sin(Math.PI * Math.min(1, u)) * (q.fadeM ? q.fadeM.opacity : 1) : 0;
     }
     if (ovens.length && ovens[0].root !== root) ovens = ovens.filter((q) => q.root === root);
+    if (caterpillars.length && caterpillars[0].root !== root) caterpillars = caterpillars.filter((q) => q.root === root);
+    for (const q of caterpillars) { // 0〜6 秒 右へ、6〜8 秒 止まって頭をもたげる、8〜14 秒 左へ、14〜16 秒 止まる
+      const t = quietMotion() ? 7 : (now + q.ph) % CAT_GAP, back = t >= 8, mv = back ? t < 14 : t < 6, u0 = back ? 1 - Math.min(1, (t - 8) / 6) : Math.min(1, t / 6);
+      const step = mv ? Math.floor(t / 0.45) % 2 : 0, u = mv ? Math.floor(u0 * 13.3) / 13.3 + (step ? 0 : 0.02) : u0; // のびたときだけ前へ進む（尺取り）
+      const tex = catpTex[back ? 1 : 0][mv ? step : (t >= 6 && t < 8) || t >= 14 ? 2 : 0]; if (q.sp.material.map !== tex) { q.sp.material.map = tex; q.sp.material.needsUpdate = true; }
+      const fx = CAT_PATH[0] + (CAT_PATH[1] - CAT_PATH[0]) * u, bump = Math.sin(fx * Math.PI * 4.2) * 0.04; // キャベツの丸みにそって少し上下
+      q.sp.position.set((fx - 0.5) * q.w, q.sh * (1 - CAT_PATH[2] + bump), q.z);
+    }
     for (const o of ovens) { // 火あかりは2つの速さのゆらぎを重ねる（火らしい不規則さ）。火の粉は 2.4 秒で口の上からふわっと上がって消える
       const fl = 0.75 + 0.15 * Math.sin(now * 6.1 + o.ph) + 0.1 * Math.sin(now * 13.7 + o.ph * 3);
       o.glow.visible = show; o.glow.material.opacity = 0.55 * fl * (o.uF ? 1 - 0.65 * Math.abs(o.uF.value) : 1); if (o.bar) { o.bar.visible = show; o.bar.material.opacity = 0.7 + 0.3 * fl; } // 赤い鉄も火あかりといっしょに、ほてりがゆらぐ
