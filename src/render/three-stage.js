@@ -3176,7 +3176,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     if (DAY && map.id === 'norn-room-ea-05' && !lizards.some((q) => q.root === root)) { // 店の石の壁のトカゲ（779-751）：昼、運送の店の奥の石の壁（積んだ箱とたるの上）に、町の壁と同じトカゲが1匹。ときどき首をくいくい上下し、すっと走って場所を変える
       const wg = new THREE.Group(); wg.position.z = 0.06; root.add(wg); const Y = heightOf(map, 9, 2) * HU;
-      const lm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.4) /* 町の壁と同じ 0.6×0.96 では、遠い奥の壁で近さの縮み（LIZARD_NEAR_K）もかかり、12 画素ほどで見えなかった */, new THREE.MeshBasicMaterial({ map: lizardTex /* 町の壁のうすめる色 0xd8dccc では、明るい石の色にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 2; wg.add(lm);
+      const lm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.4) /* 町の壁と同じ 0.6×0.96 では、遠い奥の壁で近さの縮み（LIZARD_NEAR_K）もかかり、12 画素ほどで見えなかった */, new THREE.MeshBasicMaterial({ map: lizardTex, color: 0x7a8a52 /* 町の壁のうすめる色 0xd8dccc・色なしでは、明るい石の色にとけた（779-753：緑がかった茶に濃く） */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); lm.renderOrder = 2; wg.add(lm);
       lizards.push({ m: lm, root, pts: [[9.2, Y + 1.9], [10.4, Y + 2.3], [11.2, Y + 1.8], [9.9, Y + 2.0]], ph: 2 });
     }
   }
