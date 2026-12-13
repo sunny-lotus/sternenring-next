@@ -2479,14 +2479,14 @@ export function createThreeStage(canvasEl, assets) {
         // 吊りランプのゆれ（2026-12-07 自動改善）：天井の鎖の付け根を支点に、ランプとにじみの光がいっしょに、ゆっくり小さくふり子のようにゆれる（ランプごとに向き・はやさ・時刻をずらす）
         const piv = new THREE.Group(); piv.position.set(x, HT, z); root.add(piv); lampSwings.push({ piv, root, ph: x * 1.7 + z * 2.3, sp2: 0.9 + ((i * 3 + j * 5) % 4) * 0.08, ax: (i + j) % 2 ? 1 : 0.6, cx: x, cz: z, kick: 0, near: false });
         if (lh) { lh.position.set(0, -lh.geometry.parameters.height / 2, 0); piv.add(lh); }
-        if (lh && !DAY && !dungeon && i === 0 && j === 0 && !quietMotion()) { // 吊りランプの蛾（779-730）：夜の部屋で、いちばん左奥のランプのガラスのまわりを、蛾が1匹ふらふら輪をかいて飛び、ときどきガラスにこつんと寄ってはなれる
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: LAMP_MOTH_COLOR, depthWrite: false, transparent: true, fog: false })); sp.scale.set(LAMP_MOTH_W, LAMP_MOTH_W, 1); sp.renderOrder = 3; piv.add(sp); lampSwings[lampSwings.length - 1].moth = { sp, y: y - HT };
-        }
         else {
           const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, chain, 5), iron); c.position.set(x, HT - chain / 2, z); root.add(c);
           const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 6), iron); cap.position.set(x, y + 0.3, z); root.add(cap);
           const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.4, 6), lampGlass); lantern.position.set(x, y, z); root.add(lantern);
           const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.1, 6), iron); base.position.set(x, y - 0.24, z); root.add(base);
+        }
+        if (lh && !DAY && !dungeon && i === 0 && j === 0 && !quietMotion()) { // 吊りランプの蛾（779-730。779-731：前は if (lh) と else の間に入れてしまい、蛾のいないランプに古い鉄のランプが重なっていた）：夜の部屋で、いちばん左奥のランプのガラスのまわりを、蛾が1匹ふらふら輪をかいて飛び、ときどきガラスにこつんと寄ってはなれる
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: LAMP_MOTH_COLOR, depthWrite: false, transparent: true, fog: false })); sp.scale.set(LAMP_MOTH_W, LAMP_MOTH_W, 1); sp.renderOrder = 3; piv.add(sp); lampSwings[lampSwings.length - 1].moth = { sp, y: y - HT };
         }
         const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 })); gl.scale.set(lh ? 1.1 : 1.6, lh ? 1.1 : 1.6, 1); if (lh) { gl.position.set(0, y - HT, 0.05); piv.add(gl); } else { gl.position.set(x, y, z + 0.05); root.add(gl); }
         // 光源の数が多いとスマホで重くなるので、実際に部屋を照らす光は建物の中の1つおきだけ（ほかは、にじみの光だけ）
