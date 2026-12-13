@@ -1396,6 +1396,7 @@ function heatHaze(m, [x0, x1, y0, y1]) {
 }
 const SORT_BFLY_H = 0.5, SORT_BFLY_AT = [-0.01, 0.42]; // 薬草の仕分け台のちょう（779-740）：飛ぶ高さのもと、とまる所（台の絵のまん中から、絵のはば・高さに対して。かごの葉の上＝herb_sort_table.webp の上から 8%）
 const DESK_LADY_K = 1.1, DESK_LADY_Y = 0.79; // 帳面の机のてんとう虫（779-739）：大きさ（りんごのかごの虫を1として。0.45 では画面で 4 画素の点で見えなかった）、歩く高さ（机の絵の下から。天板の手前のふち＝ledger_desk.webp の上から 97 画素）
+const SILL_BIRD_H = 0.36, SILL_BIRD_AT = -0.12; // 窓の台のすずめ（779-742）：大きさ、とまる所（窓のまん中から手前へ、窓のはばに対して。0.28 では画面の右はしで切れかけた）
 const CRATE_BIRD_H = 0.42, CRATE_BIRD_AT = [0.05, 0.5]; // 倉庫の木箱のすずめ（779-736）：大きさ、とまる所（木箱の絵のまん中からの横・上下。0.5 で絵の上のはし）
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
@@ -2452,6 +2453,10 @@ export function createThreeStage(canvasEl, assets) {
         for (const dz of [-ww / 2 - fw / 2, ww / 2 + fw / 2]) solid(fw, wh + fw * 2, fd, wy, dz, frM);
         for (const dy of [-wh / 2 - fw / 2, wh / 2 + fw / 2]) solid(ww + fw * 2, fw, fd, wy + dy, 0, frM);
         solid(ww + (viewT ? 0.3 : 0.7), viewT ? 0.08 : 0.16, viewT ? 0.26 : 0.6, wy - wh / 2 - (viewT ? 0.12 : 0.25), 0, frM); // 窓の下の台
+        if (viewT && side > 0 && DAY && !quietMotion() && !root.userData.sillBird) { // 窓の台のすずめ（779-742）：昼、景色の見える窓の下の台に、外からすずめが1羽来てとまり、ときどき羽をつくろい、向きを変える（屋根・倉庫の木箱のすずめと同じ動き）。部屋の最初の窓だけ
+          root.userData.sillBird = true; const bh = SILL_BIRD_H, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1 }));
+          bm.position.set(out(0.12), wy - wh / 2 - 0.12 + 0.04 + bh * 0.38, z + ww * SILL_BIRD_AT); bm.renderOrder = 2; root.add(bm); roofBirds.push({ m: bm, root, ph: 8, dir: 1 });
+        }
         if (viewT) { solid(0.06, wh, 0.1, wy, 0, frM); solid(ww, 0.06, 0.1, wy + wh * 0.12, 0, frM); } // 外の景色のときは十字の桟（ガラスの絵に桟が無いので）
         }
         }
