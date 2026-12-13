@@ -1998,6 +1998,10 @@ export function createThreeStage(canvasEl, assets) {
     g.strokeStyle = '#8cc0ea'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(16, 11, 11, 3.5, 0, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#a8d2f2'; for (const [x, y] of [[6, 4], [12, 2], [20, 2], [26, 5]]) { g.beginPath(); g.arc(x, y, 1.4, 0, Math.PI * 2); g.fill(); }
   }));
+  const shakeClothTex = texOf(canvas(32, 48, (g) => { // はたく布：生成りに赤い2本線、下にふさ（上のはしが窓台にかかる）
+    g.fillStyle = '#efe4cc'; g.fillRect(3, 0, 26, 40); g.fillStyle = '#b8483a'; g.fillRect(3, 8, 26, 3); g.fillRect(3, 30, 26, 3);
+    g.strokeStyle = '#8a7a60'; g.lineWidth = 1.5; g.strokeRect(3.5, 0.5, 25, 39); g.strokeStyle = '#d8ccb0'; g.lineWidth = 1.2; for (let x = 5; x < 29; x += 3) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x + 0.5, 46); g.stroke(); }
+  }));
   const strawTex = texOf(canvas(48, 12, (g) => { // 屋根のわら（779-705）：ほそく少し曲がった、明るいわら色の1本と、もう少し短い1本
     g.lineCap = 'round'; g.strokeStyle = '#f2d27a'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(3, 7); g.quadraticCurveTo(24, 2, 45, 6); g.stroke();
     g.strokeStyle = '#c99a42'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(10, 9); g.quadraticCurveTo(24, 6, 36, 9); g.stroke();
@@ -3426,6 +3430,11 @@ export function createThreeStage(canvasEl, assets) {
       if (DAY && townC?.file && DRIP_BOXES[townC.file] && !interior) for (const [u, v] of DRIP_BOXES[townC.file]) { // 花箱からしたたる水（779-711）：昼、2階の窓の花箱に水をやったあと、箱の底から水のしずくがぽたぽた落ちて、石だたみではねる
         const mk = (/** @type {any} */ tex, /** @type {number} */ c) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; hinge.add(sp); return sp; };
         drips.push({ root, up: hinge, x: (u - 0.5) * b.w, y0: (1 - v) * b.h, drops: [0, 1, 2].map(() => mk(boxDropTex, 0xffffff)), splash: [0, 1, 2].map(() => mk(splashTex, 0xffffff)), ph: (u * 7 + it.x * 1.3) % DRIP_GAP, fadeM: mesh.material });
+      }
+      if (DAY && townC?.file && SHAKE_WIN[townC.file] && !interior && !quietMotion()) { // 窓から布をはたく（779-720）：昼の村の家で、ときどき窓から布（ふきん）が出てきて、ぱたぱたと4回はたかれ、ほこりがふわっと舞って、また引っこむ（家の中でそうじをしているしるし）。布はコードの絵のつなぎ
+        const [u, v] = SHAKE_WIN[townC.file], mk = (/** @type {any} */ tex, /** @type {number} */ c) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; hinge.add(sp); return sp; };
+        const cloth = mk(shakeClothTex, 0xffffff); cloth.center.set(0.5, 1);
+        shakes.push({ root, up: hinge, x: (u - 0.5) * b.w, y0: (1 - v) * b.h, cloth, dust: [0, 1, 2, 3].map(() => mk(dustTex, 0xe8dcc4)), ph: (it.x * 3.1 + it.y * 1.7) % SHAKE_GAP, fadeM: mesh.material });
       }
       if (townC?.file && STRAW_ROOF[townC.file] && !interior) { // 茅ぶき屋根から飛ぶわら（779-705）：村のわら屋根から、ときどき風にわらが1本ずつはがれて、くるくる回りながら東へ飛んで落ちる。風のひと吹きが来ると遠くまで
         const [fx0, fx1, fy0, fy1] = STRAW_ROOF[townC.file];
@@ -5837,6 +5846,8 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{root:any, up:any, x:number, y0:number, drops:any[], splash:any[], ph:number, fadeM:any}[]} */ let drips = []; const DRIP_BOXES = /** @type {Record<string, number[][]>} */ ({ 'house_f_corner.webp': [[0.25, 0.56], [0.6, 0.56]], 'house_a_narrow.webp': [[0.5, 0.41], [0.5, 0.68]], 'house_home_2f.webp': [[0.26, 0.53], [0.61, 0.53]], 'house_c_stepgable.webp': [[0.2, 0.57], [0.79, 0.57]], 'house_b_sideroof.webp': [[0.25, 0.55], [0.75, 0.55]], 'house_e_archway.webp': [[0.5, 0.5]] }) /* 779-712：ほかの家の絵の2階の花箱にも */, DRIP_GAP = 13, DRIP_SIZE = 0.24 /* 0.13 は壁の前で点だった */; // 花箱からしたたる水：家の絵の花箱の底（横・上からの割合）・くり返す間かく（秒）・しずくの大きさ（マス）
   /** @type {{sp:any, root:any, up:any, per:number, ph:number}[]} */ let dews = []; const DEW_PLANTS = /^(wildflowers|garden_wildflowers_patch|garden_flower_lavender|flowerbed)$/, DEW_N = 2, DEW_PER = 5, DEW_FLASH = 0.6, DEW_SIZE = 0.26 /* 0.2 は花の中で小さかった */; // 草花の夜露：どの草花か・1つの草花の露の数・光る間かく（秒）・光る秒数・大きさ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM:any, wx?:number}[]} */ let straws = []; // 茅ぶき屋根から飛ぶわら（779-705）
+  /** @type {{root:any, up:any, x:number, y0:number, cloth:any, dust:any[], ph:number, fadeM:any}[]} */ let shakes = []; const SHAKE_GAP = 19, SHAKE_DUR = 3.2, SHAKE_W = 0.5, SHAKE_H = 0.72 /* 0.42×0.62 は窓の前で小さかった */; // 窓から布をはたく：くり返す間かく・続く秒・布のはば・長さ（マス）
+  const SHAKE_WIN = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [130.5 / 512, 226 / 306], 'village_house_b.webp': [113.5 / 512, 232 / 316] /* まん中の窓は戸口の前に立つ主人公たちにかくれた */, 'village_house_c.webp': [91 / 512, 251 / 359] }); // 布を出す窓の、窓台のまん中（絵の横・上からの割合。TOWN_WINDOWS の窓）
   const STRAW_ROOF = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [0.25, 0.85, 0.2, 0.26] }), STRAW_N = 3, STRAW_PER = 9, STRAW_FLY = 3.2, STRAW_LEN = 0.45; // わら屋根の絵の、屋根のむねのあたり（左・右・上・下の割合。屋根の上では同じ色でとけたので、むねから森の前へ舞い上がらせる）・本数・1本が飛ぶ間かく（秒）・飛ぶ秒数・長さ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
@@ -6411,6 +6422,13 @@ export function createThreeStage(canvasEl, assets) {
       if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; if (q.rims?.[1]) { q.rims[1].material.map = vaneRimTex[vaneTex.indexOf(tex)]; q.rims[1].material.needsUpdate = true; } }
       for (const rm of q.rims || []) rm.material.opacity = 0.85 * (q.fadeM?.opacity ?? 1); /* 家が透けたら、ふちもいっしょに */ q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
     }
+    if (shakes.length && shakes[0].root !== root) shakes = shakes.filter((q) => q.root === root);
+    for (const q of shakes) { const t = (now + q.ph) % SHAKE_GAP, fo = (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up), on = show && t < SHAKE_DUR + 1.3; q.up.worldToLocal(camera.getWorldPosition(glintCam));
+      const toCam = (/** @type {any} */ o) => { const d = glintCam.distanceTo(o.position); o.position.lerp(glintCam, Math.min(0.6, d * 0.5) / Math.max(d, 1e-3)); }; // 家の絵の板より手前に（花箱のしずくと同じ）
+      const out = on && t < SHAKE_DUR ? Math.min(1, t / 0.3, (SHAKE_DUR - t) / 0.3) : 0, sn = (t - 0.4) / 0.6, k = Math.floor(sn), fl = k >= 0 && k < 4 && sn - k < 0.3 ? Math.sin((sn - k) / 0.3 * Math.PI) : 0; // 0.6 秒ごとに4回、ぱっとはねあげる
+      q.cloth.visible = out > 0.01; if (q.cloth.visible) { q.cloth.position.set(q.x, q.y0 + 0.02, 0.06); toCam(q.cloth); q.cloth.scale.set(SHAKE_W * (1 + 0.15 * fl), SHAKE_H * out * (1 - 0.5 * fl), 1); q.cloth.material.rotation = 0.3 * fl * (k % 2 ? 1 : -1); q.cloth.material.opacity = fo; }
+      q.dust.forEach((d, i) => { const a = t - 0.45 - i * 0.6, vis = on && a > 0 && a < 1.3; d.visible = vis; if (!vis) return; // はたくたびに、ほこりがふわっと出て、横へ流れて消える
+        d.position.set(q.x + (i % 2 ? 0.12 : -0.12) + a * 0.35, q.y0 - SHAKE_H * 0.55 + a * 0.18, 0.08); toCam(d); const g2 = 0.25 + a * 0.4; d.scale.set(g2, g2 * 0.8, 1); d.material.opacity = 0.55 * (1 - a / 1.3) * fo; }); }
     if (drips.length && drips[0].root !== root) drips = drips.filter((q) => q.root === root);
     for (const q of drips) { const t = quietMotion() ? -1 : (now + q.ph) % DRIP_GAP, fo = (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up), fall = Math.sqrt(2 * q.y0 / 9.8); q.up.worldToLocal(camera.getWorldPosition(glintCam)); const toCam = (/** @type {any} */ o) => { const d = glintCam.distanceTo(o.position); o.position.lerp(glintCam, Math.min(0.6, d * 0.5) / Math.max(d, 1e-3)); }; // 3つのしずくが、少しずつおくれて落ちる。家の絵の板より手前に見えるよう、カメラへ少し出す（けむりと同じ）
       q.drops.forEach((d, i) => { const tt = t - i * 0.55, sp = q.splash[i], on = show && tt >= 0;
