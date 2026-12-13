@@ -1395,6 +1395,7 @@ function heatHaze(m, [x0, x1, y0, y1]) {
   m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-haze'; m.needsUpdate = true;
 }
 const SORT_BFLY_H = 0.5, SORT_BFLY_AT = [-0.01, 0.42]; // 薬草の仕分け台のちょう（779-740）：飛ぶ高さのもと、とまる所（台の絵のまん中から、絵のはば・高さに対して。かごの葉の上＝herb_sort_table.webp の上から 8%）
+const TUB_RING_AT = [0.336, 0.8], TUB_RING_S = [0.5, 0.2], TUB_NEAR = 6.5 /* 2.6・4.5 では、たらいが人にかくれずに見える部屋の右がわを歩いても届かなかった（2階の木の床は部屋じゅうでひびく） */, TUB_GAP = 0.8, TUB_T = 1.8; // 客室のたらいの水の輪（779-746）：水面の中心（絵のはばの割合・下からの高さの割合）・いちばん広がった輪の大きさ（絵のはば・高さの割合）・近さ（マス）・足音ごとの間（秒）・1つの輪の秒
 const DESK_LADY_K = 1.1, DESK_LADY_Y = 0.79; // 帳面の机のてんとう虫（779-739）：大きさ（りんごのかごの虫を1として。0.45 では画面で 4 画素の点で見えなかった）、歩く高さ（机の絵の下から。天板の手前のふち＝ledger_desk.webp の上から 97 画素）
 const SILL_BIRD_H = 0.36, SILL_BIRD_AT = -0.12; // 窓の台のすずめ（779-742）：大きさ、とまる所（窓のまん中から手前へ、窓のはばに対して。0.28 では画面の右はしで切れかけた）
 const CRATE_BIRD_H = 0.42, CRATE_BIRD_AT = [0.05, 0.5]; // 倉庫の木箱のすずめ（779-736）：大きさ、とまる所（木箱の絵のまん中からの横・上下。0.5 で絵の上のはし）
@@ -2777,6 +2778,10 @@ export function createThreeStage(canvasEl, assets) {
         g.userData.deskLady = true; const H = cp.geometry.parameters.height, lg = new THREE.Group(), lh = 0.05; lg.position.set(0, -H / 2 + H * DESK_LADY_Y - lh * 0.8, 0.03); cp.add(lg); /* 机の絵の子に（絵の高さは、あとで床の上へ持ち上げられる） */
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S * DESK_LADY_K, LADY_S * DESK_LADY_K), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1 })); lm.renderOrder = 2; lg.add(lm);
         ladybugs.push({ m: lm, root, w: cp.userData.w, h: lh, ph: 3 });
+      }
+      if (cp && name === 'furn-shared_wash_tub' && !/forge/.test(map?.id || '') && !quietMotion() && !it.hangY) { // 客室のたらいの水の輪（779-746）：だれかが部屋を歩くと、床がひびいて、たらいの水面に輪がひとつずつ広がって消える（止まると出ない）
+        const H = cp.geometry.parameters.height, W = cp.userData.w, ms = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W * TUB_RING_S[0], H * TUB_RING_S[1]), new THREE.MeshBasicMaterial({ map: tubRingTex, color: DAY ? 0xffffff : 0xb8c8e8, transparent: true, depthWrite: false, opacity: 0 })); m.position.set(W * (TUB_RING_AT[0] - 0.5), -H / 2 + H * TUB_RING_AT[1], 0.01); m.renderOrder = 2; m.visible = false; cp.add(m); return { m, t0: -99 }; });
+        tubRings.push({ ms, root, cx: b.x + b.w / 2, cy: it.y + 0.5, last: -99, lx: NaN, lz: NaN, k: 0 });
       }
       if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf' || name === 'furn-carrot_basket')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
@@ -6063,6 +6068,7 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   /** @type {{m:any, mesh:any, root:any, u:number, v:number, w:number, h:number, ph:number, k:number}[]} */ let riverGlints = []; /* k：明るさ（夜はひかえめ） */
+  /** @type {{ms:{m:any, t0:number}[], root:any, cx:number, cy:number, last:number, lx:number, lz:number, k:number}[]} */ let tubRings = []; // 客室のたらいの水の輪（779-746）
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.21; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(96, 96, ladyArt)); // てんとう虫（上から見た形・右向き）。絵は small-life-art.js
   /** @type {{m:any, root:any, x:number, y0:number, y1:number, ph:number}[]} */ let snails = []; const SNAIL_L = 0.4; /* 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4。779-410 の書きかえで消えて、昼の道しるべのある町（ノルン広場）の組み立てがとちゅうで止まっていた（2026-12-10 779-425 で直した） */ /** @type {{m:any, root:any, x0:number, x1:number, y:number, ph:number, near?:boolean}[]} */ let pileMice = []; const mouseV = new THREE.Vector3(); // まきの山のねずみ（779-404）。絵は家のねずみの右向き const SNAIL_L = 0.4; // 道しるべのかたつむり（779-403）。部屋より遠い町のカメラなので 0.4
@@ -6104,6 +6110,7 @@ export function createThreeStage(canvasEl, assets) {
   })), 'gecko_wall', [0, 0, 40, 64]);
   const dropTex = texOf(canvas(22, 32, (g) => { g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.moveTo(11, 2); g.bezierCurveTo(13, 10, 20, 16, 20, 22); g.arc(11, 22, 9, 0, Math.PI); g.bezierCurveTo(2, 16, 9, 10, 11, 2); g.fill(); g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.ellipse(8, 21, 2, 3.4, 0, 0, Math.PI * 2); g.fill(); })); // 井戸の石のふちのしずく（779-427）。下が丸く上がとがった形、左に光
   const rippleTex = texOf(canvas(128, 64, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(64, 32, 56, 26, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.ellipse(64, 32, 38, 17, 0, 0, Math.PI * 2); g.stroke(); })); // 波の輪（ふたえ）
+  const tubRingTex = texOf(canvas(128, 64, (g) => { g.lineWidth = 12; g.strokeStyle = 'rgba(70,88,104,0.75)'; g.beginPath(); g.ellipse(64, 33, 54, 24, 0, 0, Math.PI * 2); g.stroke(); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.ellipse(64, 30, 52, 22, 0, 0, Math.PI * 2); g.stroke(); })); // たらいの水の輪（779-746）：うすい水色の水の上では白い輪だけだと見えないので、濃い影の輪に白い光の輪をのせる
   const beeTex = [0, 1].map((f) => texOf(softCritter(40, 30, (g) => { // みつばち（コードの絵のつなぎ）：黄色い丸い体に黒いしま2本、白くすける羽（f で上下）。右向き
     g.fillStyle = 'rgba(235,245,255,0.85)'; g.beginPath(); g.ellipse(17, f ? 7 : 10, 6, 4, f ? -0.5 : -0.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(23, f ? 8 : 11, 5, 3.5, f ? 0.4 : 0.2, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#f2b81c'; g.beginPath(); g.ellipse(20, 18, 10, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#2a2018'; g.fillRect(15, 11.5, 3, 13); g.fillRect(21, 11.5, 3, 13); g.beginPath(); g.arc(30, 17, 4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(10, 18); g.lineTo(6, 19.5); g.lineTo(10, 21); g.fill(); })));
@@ -6365,6 +6372,12 @@ export function createThreeStage(canvasEl, assets) {
         m.position.set(o.x0 + wx * (1 - dart * 0.8), o.my + 0.28 + wy * (1 - dart) - dart * 0.15, o.z0 + 0.35 + Math.sin(now * 0.9) * 0.12 - dart * 0.2);
         m.scale.set(0.28, 0.28 * (0.45 + 0.55 * Math.abs(Math.sin(now * 19))), 1); m.material.rotation = Math.sin(now * 1.3 + o.ph) * 0.4; m.visible = show;
       }
+    }
+    if (tubRings.length && tubRings[0].root !== root) tubRings = tubRings.filter((q) => q.root === root);
+    for (const q of tubRings) { // 歩いている人がたらいの近くにいるあいだ、足音ごとに輪を1つ：中から外へ広がりながら、うすれて消える
+      const moved = Math.hypot(leadAt.x - q.lx, leadAt.z - q.lz) > 0.01; q.lx = leadAt.x; q.lz = leadAt.z;
+      if (moved && Math.hypot(leadAt.x - q.cx, leadAt.z - q.cy) < TUB_NEAR && now - q.last > TUB_GAP) { q.last = now; q.ms[q.k].t0 = now; q.k = (q.k + 1) % q.ms.length; }
+      for (const r of q.ms) { const t = (now - r.t0) / TUB_T; r.m.visible = t >= 0 && t < 1; if (!r.m.visible) continue; const e = 1 - (1 - t) ** 2; r.m.scale.set(0.12 + 0.88 * e, 0.12 + 0.88 * e, 1); r.m.material.opacity = Math.sqrt(1 - t) * Math.min(1, t * 8); } /* 0.85 × (1 - t) では、輪が広がったころにはうすくて見えなかった */
     }
     if (herbLeaves.length && herbLeaves[0].root !== root) herbLeaves = herbLeaves.filter((q) => q.root === root);
     for (const q of herbLeaves) { // 13 秒ごと：0〜4 秒 ひらひら落ちる → 4〜8 秒 床にのる → 8〜9 秒 うすれて消える
