@@ -1596,6 +1596,7 @@ const FURN_HANG = {
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
   'furn-fabric_shelf': { top: 0.08, cuts: [0.215, 0.32], amp: 0.05, idle: 0, sp: 4.4, only: [0.1, 0.45, 0.335], up: true }, // 服と布の店の棚（779-735）：上の段に立てた布の巻き3本だけ、だれかが歩くと床の振動で、根もとを支点に1本ずつずれて小さくゆれる
   'furn-witch_dried_flowers_window': { top: 0.0, cuts: [0.22, 0.4], amp: 0.07, idle: 0.006, sp: 3.8, only: [0, 0.76, 0.5], up: true }, // 森の奥の家の窓辺の干した花（779-745）：びんにさした3つの花束の上だけ、だれかが通るとそよぐ（びんの口を支点に、束ごとに少しずれて）。ふだんも窓からの風でかすかに
+  'furn-shared_bed': { top: 0.47, cuts: [0.45, 0.72], amp: 0.05, idle: 0.004, sp: 2.4, only: [0.2, 0.975, 0.74] }, // 宿や家のベッドのキルトのすそ（779-748）：ベッドのわきに垂れたつぎはぎのキルトのすそだけが、ふだんは窓からの風でかすかに、だれかが通るとふわっとゆれる（ふちの折り目から下。わくと足は動かさない）
   'furn-carrot_basket': { top: 0.02, cuts: [0.4, 0.62], amp: 0.06, idle: 0.004, sp: 5.2, only: [0.08, 0.92, 0.47], up: true }, // 台所のにんじんのかご（779-737）：かごの上に出た葉だけ、だれかが通るとさわさわゆれる（根もとを支点に、3つの束が少しずつずれて）
   'furn-farm_tool_rack': { top: 0.36, cuts: [2, 2], amp: 0.07, idle: 0, sp: 3.6, only: [0.62, 0.82, 0.575] }, // 村の家の農具かけ（779-732）：かぎにつるした小さなシャベルだけがゆれる。くわ・熊手は金具でとめてあり、下のかごも動かさない
 };
@@ -2783,7 +2784,7 @@ export function createThreeStage(canvasEl, assets) {
         const H = cp.geometry.parameters.height, W = cp.userData.w, ms = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W * TUB_RING_S[0], H * TUB_RING_S[1]), new THREE.MeshBasicMaterial({ map: tubRingTex, color: DAY ? 0xffffff : 0xb8c8e8, transparent: true, depthWrite: false, opacity: 0 })); m.position.set(W * (TUB_RING_AT[0] - 0.5), -H / 2 + H * TUB_RING_AT[1], 0.01); m.renderOrder = 2; m.visible = false; cp.add(m); return { m, t0: -99 }; });
         tubRings.push({ ms, root, cx: b.x + b.w / 2, cy: it.y + 0.5, last: -99, lx: NaN, lz: NaN, k: 0 });
       }
-      if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf' || name === 'furn-carrot_basket')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
+      if (cp && (name === 'furn-shared_bed' || name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf' || name === 'furn-carrot_basket')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
         // 絵（toys_chest.webp 512×330）は 343 の列がすき間。箱と木馬を別の板に分ける
