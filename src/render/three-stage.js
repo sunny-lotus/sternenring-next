@@ -3436,6 +3436,11 @@ export function createThreeStage(canvasEl, assets) {
         const cloth = mk(shakeClothTex, 0xffffff); cloth.center.set(0.5, 1);
         shakes.push({ root, up: hinge, x: (u - 0.5) * b.w, y0: (1 - v) * b.h, cloth, dust: [0, 1, 2, 3].map(() => mk(dustTex, 0xe8dcc4)), ph: (it.x * 3.1 + it.y * 1.7) % SHAKE_GAP, fadeM: mesh.material });
       }
+      if (!DAY && townC?.file?.startsWith('village_house') && TOWN_WINDOWS[townC.file]?.length > 1 && TOWN_IMG?.[townC.file] && !interior && !quietMotion()) { // 窓から窓へ移る明かり（779-721）：夜の村の家で、ときどき家の中をだれかが手燭を持って歩き、その明かりが1つの窓から、壁のうしろをぬけて、となりの窓へ移っていく
+        const im = TOWN_IMG[townC.file], [w1, w2] = TOWN_WINDOWS[townC.file], cx = (/** @type {number[]} */ r) => ((r[0] + r[2]) / 2 / im.naturalWidth - 0.5) * b.w, cy = (/** @type {number[]} */ r) => (1 - (r[1] + r[3]) / 2 / im.naturalHeight) * b.h;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc878, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; hinge.add(sp);
+        candleWalks.push({ sp, root, up: hinge, wins: [w1, w2].map((r) => ({ x: cx(r), y: cy(r), hw: (r[2] - r[0]) / im.naturalWidth * b.w / 2, h: (r[3] - r[1]) / im.naturalHeight * b.h })), ph: (it.x * 2.3 + it.y * 5.1) % CANDLE_GAP, fadeM: mesh.material });
+      }
       if (townC?.file && STRAW_ROOF[townC.file] && !interior) { // 茅ぶき屋根から飛ぶわら（779-705）：村のわら屋根から、ときどき風にわらが1本ずつはがれて、くるくる回りながら東へ飛んで落ちる。風のひと吹きが来ると遠くまで
         const [fx0, fx1, fy0, fy1] = STRAW_ROOF[townC.file];
         for (let i = 0; i < STRAW_N; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: strawTex, color: DAY ? 0xffffff : 0xc8bea8 /* 夜は月明かりの色に */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(STRAW_LEN, STRAW_LEN / 4, 1); hinge.add(sp);
@@ -5848,6 +5853,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM:any, wx?:number}[]} */ let straws = []; // 茅ぶき屋根から飛ぶわら（779-705）
   /** @type {{root:any, up:any, x:number, y0:number, cloth:any, dust:any[], ph:number, fadeM:any}[]} */ let shakes = []; const SHAKE_GAP = 19, SHAKE_DUR = 3.2, SHAKE_W = 0.5, SHAKE_H = 0.72 /* 0.42×0.62 は窓の前で小さかった */; // 窓から布をはたく：くり返す間かく・続く秒・布のはば・長さ（マス）
   const SHAKE_WIN = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [130.5 / 512, 226 / 306], 'village_house_b.webp': [113.5 / 512, 232 / 316] /* まん中の窓は戸口の前に立つ主人公たちにかくれた */, 'village_house_c.webp': [91 / 512, 251 / 359] }); // 布を出す窓の、窓台のまん中（絵の横・上からの割合。TOWN_WINDOWS の窓）
+  /** @type {{sp:any, root:any, up:any, wins:{x:number,y:number,hw:number,h:number}[], ph:number, fadeM:any}[]} */ let candleWalks = []; const CANDLE_GAP = 24, CANDLE_DUR = 7; // 窓から窓へ移る明かり：くり返す間かく・歩く秒
   const STRAW_ROOF = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [0.25, 0.85, 0.2, 0.26] }), STRAW_N = 3, STRAW_PER = 9, STRAW_FLY = 3.2, STRAW_LEN = 0.45; // わら屋根の絵の、屋根のむねのあたり（左・右・上・下の割合。屋根の上では同じ色でとけたので、むねから森の前へ舞い上がらせる）・本数・1本が飛ぶ間かく（秒）・飛ぶ秒数・長さ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
@@ -6422,6 +6428,12 @@ export function createThreeStage(canvasEl, assets) {
       if (q.cock.material.map !== tex) { q.cock.material.map = tex; q.cock.material.needsUpdate = true; if (q.rims?.[1]) { q.rims[1].material.map = vaneRimTex[vaneTex.indexOf(tex)]; q.rims[1].material.needsUpdate = true; } }
       for (const rm of q.rims || []) rm.material.opacity = 0.85 * (q.fadeM?.opacity ?? 1); /* 家が透けたら、ふちもいっしょに */ q.cock.scale.x = Math.max(0.08, Math.abs(c)); q.cock.visible = show;
     }
+    if (candleWalks.length && candleWalks[0].root !== root) candleWalks = candleWalks.filter((q) => q.root === root);
+    for (const q of candleWalks) { const t = (now + q.ph) % CANDLE_GAP, sp = q.sp, fo = (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up); sp.visible = show && t < CANDLE_DUR && fo > 0.05; if (!sp.visible) continue;
+      const back = Math.floor((now + q.ph) / CANDLE_GAP) % 2, [A, B] = back ? [q.wins[1], q.wins[0]] : q.wins, k = t / CANDLE_DUR, e = k * k * (3 - 2 * k), x = A.x + (B.x - A.x) * e; // 行きと帰りで向きをかえる。歩きはじめと終わりはゆっくり
+      const inWin = Math.max(...q.wins.map((w) => Math.max(0, Math.min(1, (w.hw * 1.1 - Math.abs(x - w.x)) / (w.hw * 0.5))))); // 窓の前だけ明るく、壁のうしろでは見えない
+      sp.position.set(x, A.y + (B.y - A.y) * e + Math.sin(t * 3.1) * 0.02, 0.05); q.up.worldToLocal(camera.getWorldPosition(glintCam)); { const d = glintCam.distanceTo(sp.position); sp.position.lerp(glintCam, Math.min(0.6, d * 0.5) / Math.max(d, 1e-3)); }
+      const sz = A.h * 2.4 /* 1.5 では、もう灯っている窓の明るさにまぎれた */; sp.scale.set(sz, sz, 1); sp.material.opacity = inWin * 1.0 * fo * (0.9 + 0.1 * Math.sin(t * 13)); } // 火のゆらぎ
     if (shakes.length && shakes[0].root !== root) shakes = shakes.filter((q) => q.root === root);
     for (const q of shakes) { const t = (now + q.ph) % SHAKE_GAP, fo = (q.fadeM ? q.fadeM.opacity : 1) * standOf(q.up), on = show && t < SHAKE_DUR + 1.3; q.up.worldToLocal(camera.getWorldPosition(glintCam));
       const toCam = (/** @type {any} */ o) => { const d = glintCam.distanceTo(o.position); o.position.lerp(glintCam, Math.min(0.6, d * 0.5) / Math.max(d, 1e-3)); }; // 家の絵の板より手前に（花箱のしずくと同じ）
