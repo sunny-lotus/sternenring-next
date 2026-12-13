@@ -6616,16 +6616,18 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
 
-  // 森のはしの鹿（2026-12-11 779-551）：昼の南の草原で、森の前の草を食べている。ふるまいは core/deer.js、絵は deer-art.js（コードの絵のつなぎ）
-  /** @type {Record<string, any>|null} */ let deerTex = null; /** @type {{g:any, m:any, sh:any, s:any}|null} */ let deer = null; /** @type {any} */ let deerRoot = null; const DEER_TALL = 2.2; // 絵の高さ（マス。つのまで）
+  // 森のはしの鹿（2026-12-11 779-551）：南の草原で、森の前の草を食べている。夜も出て、体は暗い青灰色、目だけが光を返してぼうっと光る（779-724）。ふるまいは core/deer.js、絵は deer-art.js（コードの絵のつなぎ）
+  /** @type {Record<string, any>|null} */ let deerTex = null; /** @type {{g:any, m:any, sh:any, s:any}|null} */ let deer = null; /** @type {any} */ let deerRoot = null; const DEER_TALL = 2.2, DEER_EYE = 0.32; // 絵の高さ（マス。つのまで）・夜の目の光の大きさ
+  const DEER_HEAD = /** @type {Record<string, number[]>} */ ({ graze: [172, 166, 0.95], leap: [166, 42, -0.1], stand: [156, 36, 0.12] }); // deer-art.js の頭の位置 [x, y, かたむき]（歩きは stand と同じ）
   function updateDeer(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ dt, show = true) {
     if (deerRoot !== root) {
-      deerRoot = root; deer = null; const at = root && map && !interior && DAY ? DEER_AT[map.id] : null;
+      deerRoot = root; deer = null; const at = root && map && !interior ? DEER_AT[map.id] : null;
       if (at) {
         deerTex ||= Object.fromEntries([1, -1].flatMap((dir) => /** @type {const} */ (['stand', 'graze', 'walk1', 'walk2', 'leap']).map((q) => [q + dir, texOf(canvas(DEER_W * 2, DEER_H * 2, (c) => { c.scale(2, 2); drawDeer(c, q, dir); }))])));
-        const g = new THREE.Group(), w = DEER_TALL * DEER_W / DEER_H, m = new THREE.Mesh(new THREE.PlaneGeometry(w, DEER_TALL).translate(0, DEER_TALL * (DEER_GROUND / DEER_H - 0.5), 0), new THREE.MeshBasicMaterial({ map: deerTex['graze-1'], color: 0xdcdcdc, transparent: true, depthWrite: false, alphaTest: 0.05 }));
+        const g = new THREE.Group(), w = DEER_TALL * DEER_W / DEER_H, m = new THREE.Mesh(new THREE.PlaneGeometry(w, DEER_TALL).translate(0, DEER_TALL * (DEER_GROUND / DEER_H - 0.5), 0), new THREE.MeshBasicMaterial({ map: deerTex['graze-1'], color: DAY ? 0xdcdcdc : 0x56607a /* 夜：暗い青灰色。目の光が見えるように */, transparent: true, depthWrite: false, alphaTest: 0.05 }));
         const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.75, 0.7), new THREE.MeshBasicMaterial({ map: moteTex, color: 0x2a3018, transparent: true, depthWrite: false, opacity: 0.4 })); sh.rotation.x = -Math.PI / 2;
-        g.add(sh, m); root.add(g); deer = { g, m, sh, s: deerStart(at) };
+        const eye = DAY ? null : new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd8f2a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); if (eye) { eye.scale.set(DEER_EYE, DEER_EYE, 1); g.add(eye); }
+        g.add(sh, m); root.add(g); deer = { g, m, sh, eye, w, s: deerStart(at) };
       }
     }
     if (!deer) return;
@@ -6633,6 +6635,10 @@ export function createThreeStage(canvasEl, assets) {
     const d = deerStep(deer.s, dt, Object.values(place).map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 })), quietMotion()), up = critterUp(d.y), h = heightOf(map, Math.floor(d.x), Math.floor(d.y)) * HU;
     deer.m.material.map = /** @type {any} */ (deerTex)[d.pose + d.dir]; deer.m.material.opacity = d.alpha; deer.m.position.set(d.x, h + d.hop, d.y); deer.m.scale.y = up;
     deer.sh.position.set(d.x, h + 0.02, d.y + 0.02); deer.sh.material.opacity = 0.4 * d.alpha * up * (1 - d.hop * 0.6);
+    if (deer.eye) { // 夜の目の光：絵の目の位置（頭の向き・ポーズごと）。草を食べて下を向くあいだはうすく、顔を上げるとはっきり
+      const [hx, hy, hr] = DEER_HEAD[d.pose] ?? DEER_HEAD.stand, cx = DEER_W / 2 + d.dir * (hx + 4.5 * Math.cos(hr) + 2 * Math.sin(hr) - 100), cy = hy + 4.5 * Math.sin(hr) - 2 * Math.cos(hr);
+      deer.eye.position.set(d.x + deer.w * (cx / DEER_W - 0.5), h + d.hop + DEER_TALL * (DEER_GROUND - cy) / DEER_H * up, d.y + 0.06); deer.eye.material.opacity = d.alpha * (d.pose === 'graze' ? 0.35 : 0.95);
+    }
   }
 
   function updateLeaves(/** @type {number} */ now, show = true) {
