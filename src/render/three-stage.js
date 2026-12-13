@@ -3436,8 +3436,9 @@ export function createThreeStage(canvasEl, assets) {
         const cloth = mk(shakeClothTex, 0xffffff); cloth.center.set(0.5, 1);
         shakes.push({ root, up: hinge, x: (u - 0.5) * b.w, y0: (1 - v) * b.h, cloth, dust: [0, 1, 2, 3].map(() => mk(dustTex, 0xe8dcc4)), ph: (it.x * 3.1 + it.y * 1.7) % SHAKE_GAP, fadeM: mesh.material });
       }
-      if (!DAY && townC?.file?.startsWith('village_house') && TOWN_WINDOWS[townC.file]?.length > 1 && TOWN_IMG?.[townC.file] && !interior && !quietMotion()) { // 窓から窓へ移る明かり（779-721）：夜の村の家で、ときどき家の中をだれかが手燭を持って歩き、その明かりが1つの窓から、壁のうしろをぬけて、となりの窓へ移っていく
-        const im = TOWN_IMG[townC.file], [w1, w2] = TOWN_WINDOWS[townC.file], cx = (/** @type {number[]} */ r) => ((r[0] + r[2]) / 2 / im.naturalWidth - 0.5) * b.w, cy = (/** @type {number[]} */ r) => (1 - (r[1] + r[3]) / 2 / im.naturalHeight) * b.h;
+      const cwPair = !DAY && townC?.file && TOWN_IMG?.[townC.file] && !interior && !quietMotion() ? (townC.file.startsWith('village_house') ? [0, 1] : CANDLE_PAIR[townC.file]?.every((i) => winLit(townC.file, Math.abs(it.x * 31 + it.y * 17) | 0, i)) ? CANDLE_PAIR[townC.file] : null) : null; // 町の家は、窓が2つ横にならび、どちらも灯っている家だけ（779-722）
+      if (cwPair && TOWN_WINDOWS[townC.file]?.length > 1) { // 窓から窓へ移る明かり（779-721）：夜の村の家で、ときどき家の中をだれかが手燭を持って歩き、その明かりが1つの窓から、壁のうしろをぬけて、となりの窓へ移っていく
+        const im = TOWN_IMG[townC.file], [w1, w2] = cwPair.map((i) => TOWN_WINDOWS[townC.file][i]), cx = (/** @type {number[]} */ r) => ((r[0] + r[2]) / 2 / im.naturalWidth - 0.5) * b.w, cy = (/** @type {number[]} */ r) => (1 - (r[1] + r[3]) / 2 / im.naturalHeight) * b.h;
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc878, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); sp.visible = false; hinge.add(sp);
         candleWalks.push({ sp, root, up: hinge, wins: [w1, w2].map((r) => ({ x: cx(r), y: cy(r), hw: (r[2] - r[0]) / im.naturalWidth * b.w / 2, h: (r[3] - r[1]) / im.naturalHeight * b.h })), ph: (it.x * 2.3 + it.y * 5.1) % CANDLE_GAP, fadeM: mesh.material });
       }
@@ -5853,7 +5854,7 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM:any, wx?:number}[]} */ let straws = []; // 茅ぶき屋根から飛ぶわら（779-705）
   /** @type {{root:any, up:any, x:number, y0:number, cloth:any, dust:any[], ph:number, fadeM:any}[]} */ let shakes = []; const SHAKE_GAP = 19, SHAKE_DUR = 3.2, SHAKE_W = 0.5, SHAKE_H = 0.72 /* 0.42×0.62 は窓の前で小さかった */; // 窓から布をはたく：くり返す間かく・続く秒・布のはば・長さ（マス）
   const SHAKE_WIN = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [130.5 / 512, 226 / 306], 'village_house_b.webp': [113.5 / 512, 232 / 316] /* まん中の窓は戸口の前に立つ主人公たちにかくれた */, 'village_house_c.webp': [91 / 512, 251 / 359] }); // 布を出す窓の、窓台のまん中（絵の横・上からの割合。TOWN_WINDOWS の窓）
-  /** @type {{sp:any, root:any, up:any, wins:{x:number,y:number,hw:number,h:number}[], ph:number, fadeM:any}[]} */ let candleWalks = []; const CANDLE_GAP = 24, CANDLE_DUR = 7; // 窓から窓へ移る明かり：くり返す間かく・歩く秒
+  /** @type {{sp:any, root:any, up:any, wins:{x:number,y:number,hw:number,h:number}[], ph:number, fadeM:any}[]} */ let candleWalks = []; const CANDLE_GAP = 24, CANDLE_DUR = 7, CANDLE_PAIR = /** @type {Record<string, number[]>} */ ({ 'house_home_2f.webp': [0, 1], 'house_d_workshop.webp': [0, 1], 'house_f_corner.webp': [0, 1] }); // CANDLE_PAIR：町の家で明かりが行き来する2つの窓（TOWN_WINDOWS の番号） // 窓から窓へ移る明かり：くり返す間かく・歩く秒
   const STRAW_ROOF = /** @type {Record<string, number[]>} */ ({ 'village_house_a.webp': [0.25, 0.85, 0.2, 0.26] }), STRAW_N = 3, STRAW_PER = 9, STRAW_FLY = 3.2, STRAW_LEN = 0.45; // わら屋根の絵の、屋根のむねのあたり（左・右・上・下の割合。屋根の上では同じ色でとけたので、むねから森の前へ舞い上がらせる）・本数・1本が飛ぶ間かく（秒）・飛ぶ秒数・長さ（マス）
   /** @type {{sp:any, root:any, up:any, p0:any, ph:number, fadeM?:any, town?:boolean, sz?:number}[]} */ let smokes = []; const SMOKE_NIGHT_TOWN = 1.3, SMOKE_GUST = 1.6, SMOKE_N = 8, SMOKE_X = 0.31, SMOKE_Y = 0.97; // 家の絵の中の煙突の口（右上）の位置（板の幅・高さの割合）
   const smokeAt = new THREE.Vector3(), lampPos = new THREE.Vector3(), lampBuf = new THREE.Vector2();
