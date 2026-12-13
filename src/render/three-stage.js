@@ -6526,14 +6526,14 @@ export function createThreeStage(canvasEl, assets) {
   const GUST_LEAVES = 7;
   const gustAt = (/** @type {number} */ wx) => { const q = (wx - GUST.value.x) / 3.5; return GUST.value.y * Math.exp(-q * q); }; // 世界の横の位置での、風のひと吹きの強さ（0〜1）
   const gustFlame = (/** @type {number} */ g, /** @type {number} */ now, /** @type {number} */ ph) => 1 - g * (0.42 + 0.26 * Math.sin(now * 17 + ph) * Math.sin(now * 7.1 + ph * 2)); // 外の灯りの火（2026-12-08 自動改善）：風のひと吹きが通る間、火が小さくなって、ちらちらゆらぐ。過ぎると、もとにもどる
-  const gustW = new THREE.Vector3();
+  const gustW = new THREE.Vector3(), gustM = new THREE.Matrix4();
   function updateGust(/** @type {number} */ now, show = true) { // 風のひと吹き：20〜45秒に1回、風の波が西のはしから東のはしへ 7 マス/秒でわたる。はじめと終わりは1秒かけて強まり・弱まる
     if (gustRoot !== root) {
       gustRoot = root; gust = null;
       if (root && map && (!interior || map.stage?.layers?.some((/** @type {any} */ l) => l.items?.some((/** @type {any} */ i) => i.maze)))) { // 1章ブックヌックの森の中にも風がわたる（2026-12-08）
         const g = new THREE.Group(), list = [];
         for (let i = 0; i < GUST_LEAVES; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: critterTex(['leaf_green1', 'leaf_green2', 'leaf_brown1'][i % 3]), color: DAY ? 0xffffff : LEAF_NIGHT, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, opacity: 0 })); sp.scale.setScalar(0.26 + Math.random() * 0.1); g.add(sp); list.push({ sp, off: -3 + Math.random() * 3.5, dz: -3 + Math.random() * 5, h: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28, sp2: 5 + Math.random() * 4 }); }
-        const wave = DAY && GRASS_WAVE_MAPS.test(map.id || '') ? Array.from({ length: map.height }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(GRASS_WAVE_W, 1.02), new THREE.MeshBasicMaterial({ map: grassWaveTex, color: GRASS_WAVE_COLOR, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; g.add(m); return m; }) : []; // 草原をわたる風のつや（779-706）：風の波の通る所で、草が東へなびいて葉の裏が光り、明るい帯が草原をすっとわたる
+        const wave = DAY && GRASS_WAVE_MAPS.test(map.id || '') ? new THREE.InstancedMesh(new THREE.PlaneGeometry(GRASS_WAVE_W, 1.02).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: grassWaveTex, color: GRASS_WAVE_COLOR, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }), map.height) : null; if (wave) { wave.frustumCulled = false; g.add(wave); } /* 行ごとに1枚ずつでは、風のあいだ描く回数が地図の行の数（20あまり）ふえた。濃さはどの行も同じなので、まとめて1回で描く（779-728） */ // 草原をわたる風のつや（779-706）：風の波の通る所で、草が東へなびいて葉の裏が光り、明るい帯が草原をすっとわたる
         g.visible = false; root.add(g); gust = { t0: now + 3 + Math.random() * 6, g, list, wave };
       }
     }
@@ -6544,7 +6544,7 @@ export function createThreeStage(canvasEl, assets) {
     const gx = -10 + GUST_SPEED * t, st = Math.min(1, t, dur - t);
     root.localToWorld(gustV.set(gx, 0, 0)); GUST.value.set(gustV.x, st);
     gust.g.visible = show;
-    gust.wave.forEach((m, z) => { const x = gx - 0.6, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))); m.position.set(x, heightOf(map, cx, z) * HU + 0.15 /* 0.03 は草の地面の下にかくれた */, z + 0.5); m.material.opacity = GRASS_WAVE_OP * st * Math.min(1, Math.max(0, (x + 1) / 2), Math.max(0, (map.width + 1 - x) / 2)); });
+    if (gust.wave) { const W = gust.wave, x = gx - 0.6, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))); for (let z = 0; z < W.count; z++) W.setMatrixAt(z, gustM.makeTranslation(x, heightOf(map, cx, z) * HU + 0.15 /* 0.03 は草の地面の下にかくれた */, z + 0.5)); W.instanceMatrix.needsUpdate = true; W.material.opacity = GRASS_WAVE_OP * st * Math.min(1, Math.max(0, (x + 1) / 2), Math.max(0, (map.width + 1 - x) / 2)); }
     for (const l of gust.list) { // 波より少しうしろを、波と同じ速さで。上下にうねり、くるくる回る
       const x = gx + l.off + Math.sin(t * 1.7 + l.ph) * 0.4, z = critLook.z + l.dz, cx = Math.max(0, Math.min(map.width - 1, Math.floor(x))), cz = Math.max(0, Math.min(map.height - 1, Math.floor(z)));
       l.sp.position.set(x, heightOf(map, cx, cz) * HU + l.h + Math.sin(t * 2.3 + l.ph) * 0.35, z); l.sp.material.rotation = t * l.sp2 + l.ph;
