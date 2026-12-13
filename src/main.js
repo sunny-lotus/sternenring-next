@@ -877,7 +877,7 @@ async function boot() {
       if (!perfEl.hidden) {
         const dbg = r.debug();
         perfEl.textContent = `${boot.draw ? `起動${(boot.draw / 1000).toFixed(1)}秒（データ${(boot.data / 1000).toFixed(1)} 舞台${((boot.stage - boot.data) / 1000).toFixed(1)} 町${((boot.map - boot.stage) / 1000).toFixed(1)} 描画${((boot.draw - boot.map) / 1000).toFixed(1)}）
-` : ''}${mode}  ${perf.fps}fps  最長${Math.round(perf.worstMs)}ms  描画${perf.drawMs.toFixed(1)}ms${dbg.drawCalls != null ? `  draw${dbg.drawCalls}  板${dbg.boards}` : ''}  内部${(dbg.inner || [dbg.W, dbg.H]).join('×')}${dbg.loadText ? `\n${dbg.loadText}` : ''}`;
+` : ''}${mode}  ${perf.fps}fps  最長${Math.round(perf.worstMs)}ms  描画${perf.drawMs.toFixed(1)}ms${dbg.drawCalls != null ? `  draw${dbg.drawCalls}  板${dbg.boards}` : ''}  内部${(dbg.inner || [dbg.W, dbg.H]).join('×')}${dbg.loadText ? `\n${dbg.loadText}` : ''}${document.hidden || perf.fps <= 2 ? '\n※画面がうしろにあって1秒に1コマしか描いていない：fps・最長・読む時間は大きく出る（描画msとdrawは使える）' : ''}`; // 779-738：隠れたタブでは読みこみの合間の1コマ待ちが1秒ずつになり、町・床・板・印が約1000msずつに見えた
       }
       perf.frames = 0; perf.since = now; perf.worstMs = 0;
     }
