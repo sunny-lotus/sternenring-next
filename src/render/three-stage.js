@@ -1383,7 +1383,7 @@ function swayMaterial(m, amp, ph, h, push = SWAY_NOPUSH) {
 }
 // 炉のかげろう（779-733）：火の上の空気がゆらいで、うしろのれんがが、ゆらゆら波うって見える。絵の読む所を、帯の中だけ少しずつずらす。帯［左, 右, 上, 下］（絵の左上からの割合）
 /** @type {Record<string, number[]>} */
-const HEAT_HAZE = { 'furn-forge_hearth': [0.28, 0.72, 0.6, 0.84] };
+const HEAT_HAZE = { 'furn-forge_hearth': [0.28, 0.72, 0.6, 0.84], 'furn-baking_oven': [0.3, 0.7, 0.4, 0.54] /* パンがまの口（779-734） */, 'furn-witch_cauldron_hearth': [0.37, 0.63, 0.76, 0.89] /* 森の奥の家の大釜の下の火（779-734） */ };
 const HAZE_AMP = 0.012; /* 0.006 では町の部屋のカメラで火のちらつきと見分けられなかった */ // ずらす大きさ（絵の幅の割合）
 /** @param {any} m @param {number[]} b */
 function heatHaze(m, [x0, x1, y0, y1]) {
