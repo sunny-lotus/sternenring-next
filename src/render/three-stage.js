@@ -1394,6 +1394,7 @@ function heatHaze(m, [x0, x1, y0, y1]) {
 ` + THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, hzUv )')); };
   m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-haze'; m.needsUpdate = true;
 }
+const SORT_BFLY_H = 0.5, SORT_BFLY_AT = [-0.01, 0.42]; // 薬草の仕分け台のちょう（779-740）：飛ぶ高さのもと、とまる所（台の絵のまん中から、絵のはば・高さに対して。かごの葉の上＝herb_sort_table.webp の上から 8%）
 const DESK_LADY_K = 1.1, DESK_LADY_Y = 0.79; // 帳面の机のてんとう虫（779-739）：大きさ（りんごのかごの虫を1として。0.45 では画面で 4 画素の点で見えなかった）、歩く高さ（机の絵の下から。天板の手前のふち＝ledger_desk.webp の上から 97 画素）
 const CRATE_BIRD_H = 0.42, CRATE_BIRD_AT = [0.05, 0.5]; // 倉庫の木箱のすずめ（779-736）：大きさ、とまる所（木箱の絵のまん中からの横・上下。0.5 で絵の上のはし）
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
@@ -2761,6 +2762,11 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && HEAT_HAZE[name] && !quietMotion()) heatHaze(cp.material, HEAT_HAZE[name]);
+      if (cp && DAY && name === 'furn-herb_sort_table' && b.x >= 5) { // 薬草の仕分け台のちょう（779-740）：昼、開いた戸から入ってきた黄色いちょうが1匹、右の仕分け台の上をひらひら飛び、ときどき干した葉のかごにとまって羽を開け閉めする（花壇のキチョウと同じ動き）
+        const H = cp.geometry.parameters.height, W = cp.userData.w, lg = new THREE.Group(); lg.position.set(W * SORT_BFLY_AT[0] - 0.08, H * SORT_BFLY_AT[1] - SORT_BFLY_H * 0.85, -0.2); cp.add(lg); /* 台の絵の子に（絵はあとで床の上へ持ち上げられる。779-739）。z：飛ぶ所の +0.25 を打ち消して、台の絵のすぐ前に */
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: butterflyTex, color: 0xf0b02c /* 花壇の 0xf6d860 では白い壁の前でうすく、見えにくかった */, toneMapped: !DAY, depthWrite: false, transparent: true, alphaTest: 0.1, fog: false })); sp.scale.set(0.42, 0.42, 1); sp.renderOrder = 2; lg.add(sp);
+        cabbageWhites.push({ sp, root, h: SORT_BFLY_H, ph: 2, s: 0.5 });
+      }
       if (cp && DAY && name === 'furn-ledger_desk' && !g.userData.deskLady) { // 帳面の机のてんとう虫（779-739）：昼、開けた窓から入ったてんとう虫が1匹、机の天板の手前のふちを、帳面と荷札の前をゆっくり歩いて行き来し、ときどき止まる（りんごのかごのてんとう虫と同じ動き）
         g.userData.deskLady = true; const H = cp.geometry.parameters.height, lg = new THREE.Group(), lh = 0.05; lg.position.set(0, -H / 2 + H * DESK_LADY_Y - lh * 0.8, 0.03); cp.add(lg); /* 机の絵の子に（絵の高さは、あとで床の上へ持ち上げられる） */
         const lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S * DESK_LADY_K, LADY_S * DESK_LADY_K), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1 })); lm.renderOrder = 2; lg.add(lm);
