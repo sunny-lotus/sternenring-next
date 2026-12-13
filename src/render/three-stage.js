@@ -5403,6 +5403,7 @@ export function createThreeStage(canvasEl, assets) {
   const PIGEON_LAND = 1.8; // 舞いおりる秒
   const FEATHER_N = 3, FEATHER_T = 4.5; // 飛びたったあとに落ちる羽根の数と、消えるまでの秒
   const PIGEON_N = 6, PIGEON_SCARE = 1.8, PIGEON_WAKE = 4.2, PIGEON_BACK = 5, PIGEON_DAY = 0xfffaf6, PIGEON_NIGHT = 0xc8b4a4, CRITTER_UP = 0.04; // 夜の鳩の色（明かりを受けないスプライトなので暗く。青くすると石だたみの上で青い点に見えるので、街灯に合わせて茶色がかった灰色）。CRITTER_UP：小さな動物を地面からほんの少し上げる高さ（0.12 では宙にうき、0 に近いと地面の明かりが足にかぶる。見比べて決めた）
+  const PIGEON_COURT_T = 22, PIGEON_COURT_D = 7; // 鳩の求愛：くり返す間かく・続く秒
   function updatePigeons(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
     if (pigeonsRoot !== root) {
       pigeonsRoot = root; pigeons = null;
@@ -5460,6 +5461,12 @@ export function createThreeStage(canvasEl, assets) {
         if (b.sp.material.map !== tex) b.sp.material.map = tex;
         const br = 0.5 + 0.5 * Math.sin(now * 1.7 + b.ph);
         b.sp.center.set(0.5, 0); b.sp.position.set(b.x, b.h + CRITTER_UP - 0.02, b.y); b.sp.scale.set(up ? 0.5 : 0.5 + 0.01 * br, up ? 0.4 : 0.4 + 0.025 * br, 1); b.sp.material.rotation = 0; b.sp.material.opacity = 1;
+      } else if (P.list.length > 1 && (b === P.list[0] || b === P.list[1]) && !quietMotion() && (now + 5) % PIGEON_COURT_T < PIGEON_COURT_D) { // 鳩の求愛（779-718）：22 秒に1回、1羽が胸をふくらませ、首を上下にふり、その場でくるっと回りながら、となりの1羽を追いかける。追われた1羽は、そっぽを向いて少しずつ歩いてはなれる
+        const ct = (now + 5) % PIGEON_COURT_T, A = P.list[0], B = P.list[1], amt = Math.min(1, ct / 1.5, (PIGEON_COURT_D - ct) / 1.2), side = B.x >= A.x ? 1 : -1;
+        if (b === B) { b.face = side; b.sp.center.set(0.5, 0); b.sp.position.set(b.x + side * 0.45 * amt + Math.sin(ct * 0.9) * 0.05, b.h + CRITTER_UP + Math.abs(Math.sin(ct * 6)) * 0.015 * amt, b.y); b.sp.material.map = facing(pigeonTex, b.face); b.sp.scale.set(0.5, 0.375, 1); b.sp.material.rotation = 0; b.sp.material.opacity = 1; }
+        else { const spin = ct % 2.2 > 1.7, near2 = B.x + side * 0.45 * amt - side * 0.42; // 回るとき（0.5 秒）は向きを2回かえる
+          b.face = spin ? (Math.floor(ct * 8) % 2 ? -side : side) : side; const puff = 1 + 0.18 * amt, bob = Math.abs(Math.sin(ct * 7)) * 0.05 * amt;
+          b.sp.center.set(0.5, 0); b.sp.position.set(b.x + (near2 - b.x) * amt * 0.85, b.h + CRITTER_UP + bob, b.y + (B.y - b.y) * amt * 0.7); b.sp.material.map = facing(pigeonTex, b.face); b.sp.scale.set(0.5 * puff, 0.375 * puff * 1.06, 1); b.sp.material.rotation = -0.12 * amt * Math.sin(ct * 7) * b.face; b.sp.material.opacity = 1; }
       } else { // 地面：ときどき向きを変え、ちょこちょこつつく
         if (now > b.flip) { b.face = -b.face; b.flip = now + 1.5 + Math.random() * 4; }
         const peck = Math.max(0, Math.sin(now * 3.2 + b.ph)) ** 6;
