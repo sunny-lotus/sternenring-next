@@ -2732,7 +2732,7 @@ export function createThreeStage(canvasEl, assets) {
         const tl = new THREE.Group(), tm = new THREE.Mesh(new THREE.PlaneGeometry(ch * 0.39, ch * 0.58), new THREE.MeshBasicMaterial({ map: catTailTex, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); tm.position.y = ch * 0.29; tm.renderOrder = 2; tl.add(tm);
         tl.position.set(cm.position.x + ch * 0.22, cm.position.y - ch * 0.5 + 0.03, cm.position.z - 0.005); g.add(tl); roofCats.push({ m: cm, ey: null, tl, root, ph: 3.3 });
       }
-      if (cp && it.hangY && name === 'furn-shared_herbs') { // 干した薬草の落ち葉（2026-12-10 779-445）：梁につるした薬草の束から、ときどき乾いた葉が1枚、ひらひらゆれながら床へ落ちて、しばらくして消える
+      if (cp && it.hangY && (name === 'furn-shared_herbs' || (name === 'furn-witch_herb_bundles_ceiling' && b.x === 5) /* 森の奥の家（779-731）：天井の3束のうち、右の束だけ（3枚いっしょに落ちるとうるさい。まん中の束は入口から見ると主人公の頭にかくれた） */)) { // 干した薬草の落ち葉（2026-12-10 779-445）：梁につるした薬草の束から、ときどき乾いた葉が1枚、ひらひらゆれながら床へ落ちて、しばらくして消える
         const sh = it.standH ?? 1, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeLeafTex, color: 0x6e6a2c /* 乾いた薬草のくすんだ緑（明るい壁・床の前で見えるよう濃いめ） */, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.renderOrder = 2; g.add(sp);
         herbLeaves.push({ sp, root, x0: (((b.x * 37 + it.y * 11) % 5) / 5 - 0.4) * (b.w || 1) * 0.6, y0: it.hangY - sh * 0.55, z0: -d + 0.3, ph: (b.x * 3.1 + it.y * 1.7) % 13 });
       }
