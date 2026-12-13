@@ -2479,6 +2479,9 @@ export function createThreeStage(canvasEl, assets) {
         // 吊りランプのゆれ（2026-12-07 自動改善）：天井の鎖の付け根を支点に、ランプとにじみの光がいっしょに、ゆっくり小さくふり子のようにゆれる（ランプごとに向き・はやさ・時刻をずらす）
         const piv = new THREE.Group(); piv.position.set(x, HT, z); root.add(piv); lampSwings.push({ piv, root, ph: x * 1.7 + z * 2.3, sp2: 0.9 + ((i * 3 + j * 5) % 4) * 0.08, ax: (i + j) % 2 ? 1 : 0.6, cx: x, cz: z, kick: 0, near: false });
         if (lh) { lh.position.set(0, -lh.geometry.parameters.height / 2, 0); piv.add(lh); }
+        if (lh && !DAY && !dungeon && i === 0 && j === 0 && !quietMotion()) { // 吊りランプの蛾（779-730）：夜の部屋で、いちばん左奥のランプのガラスのまわりを、蛾が1匹ふらふら輪をかいて飛び、ときどきガラスにこつんと寄ってはなれる
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mothTex, color: LAMP_MOTH_COLOR, depthWrite: false, transparent: true, fog: false })); sp.scale.set(LAMP_MOTH_W, LAMP_MOTH_W, 1); sp.renderOrder = 3; piv.add(sp); lampSwings[lampSwings.length - 1].moth = { sp, y: y - HT };
+        }
         else {
           const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, chain, 5), iron); c.position.set(x, HT - chain / 2, z); root.add(c);
           const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 6), iron); cap.position.set(x, y + 0.3, z); root.add(cap);
@@ -6079,7 +6082,8 @@ export function createThreeStage(canvasEl, assets) {
   /** @type {{uA:any, root:any, cx:number, cy:number, t0:number, near:boolean, amp?:number, idle?:number, r?:number, tip?:boolean, flame?:number}[]} */ let clothes = []; const CLOTH_SWING = 0.12; // 洋服かけの服のゆれ（マス）
   /** @type {{u:any, root:any, cx:number, cy:number, hw:number}[]} */ let pushers = []; let pushT = 0;
   /** @type {{root:any, n:number, motes:{sp:any, dx:number, dz:number, dl:number, s:number}[]}|null} */ let creak = null; const CREAK_MAPS = /^silver-deer-1f$/, CREAK_GAP = 17, CREAK_N = 12, CREAK_FALL = 2.6; // 2階の足音で天井から落ちるほこり：出す地図・間かく（秒）・粒の数・落ちる秒数
-  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean}[]} */ let lampSwings = []; /** @type {{piv:any, root:any, gears:{m:any, n:number, phi:number}[]}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
+  const LAMP_MOTH_W = 0.26, LAMP_MOTH_R = 0.55 /* 0.42 ではランプのかさの絵にかくれた */, LAMP_MOTH_COLOR = 0x8a7458; // 吊りランプの蛾：大きさ・輪の半径（マス）・色（明るい色はランプの光ににじんで消える）
+  /** @type {{piv:any, root:any, ph:number, sp2:number, ax:number, cx:number, cz:number, kick:number, near:boolean, moth?:any}[]} */ let lampSwings = []; /** @type {{piv:any, root:any, gears:{m:any, n:number, phi:number}[]}|null} */ let pendulum = null; const LAMP_SWING = 0.03, LAMP_KICK = 0.06;
   /** @type {{m:any, root:any, h:number, at:any, both:boolean, dir:number, ph:number, env:number, kick:number, near:boolean, v:number}[]} */ let flames = []; const FLAME_NEAR = 2.8;
   const flameTex = texOf(canvas(32, 64, (g) => { const drop = (/** @type {number} */ w, /** @type {number} */ top, /** @type {string} */ c) => { g.fillStyle = c; g.beginPath(); g.moveTo(16, top); g.bezierCurveTo(16 + w * 0.5, top + (62 - top) * 0.4, 16 + w, 62 - w * 1.1, 16 + w * 0.55, 60); g.quadraticCurveTo(16, 64, 16 - w * 0.55, 60); g.bezierCurveTo(16 - w, 62 - w * 1.1, 16 - w * 0.5, top + (62 - top) * 0.4, 16, top); g.fill(); }; drop(15, 1, '#f08a2c'); drop(11, 14, '#ffc257'); drop(6, 30, '#fff3cf'); }));
   /** 家と店の壁の灯り（lamp_wall）と、卓のろうそく（candle）の炎（2026-12-07 自動改善）：絵の炎の上に重ねて、ゆらゆらさせる。絵と同じ面に置く（手前に浮かせると、斜めから見たとき絵の炎とずれて2つに見える）。
@@ -6138,6 +6142,8 @@ export function createThreeStage(canvasEl, assets) {
       if (near && !q.near) q.kick = 1; q.near = near; q.kick *= Math.exp(-dt * 0.6);
       const a = (LAMP_SWING + LAMP_KICK * q.kick) * Math.sin(now * q.sp2 * 2 + q.ph);
       q.piv.rotation.z = a * q.ax; q.piv.rotation.x = a * (1 - q.ax) * 0.8;
+      if (q.moth) { const M = q.moth, t = now * 2.1 + q.ph, bump = Math.max(0, Math.sin(now * 0.7 + q.ph)) ** 8, r = LAMP_MOTH_R * (1 - 0.65 * bump); // 輪をかく。bump のときガラスにこつんと寄る
+        M.sp.position.set(Math.cos(t) * r, M.y + 0.08 + Math.sin(t * 1.7) * 0.12, Math.sin(t) * r * 0.4 + 0.3 /* いつもランプの板より手前 */); M.sp.material.rotation = Math.sin(now * 23) * 0.35; M.sp.scale.set(LAMP_MOTH_W * (0.7 + 0.3 * Math.abs(Math.sin(now * 26))), LAMP_MOTH_W, 1); } // 羽ばたき：横はばがせわしなくのびちぢみ
     }
     // 2階の足音（779-709）：銀鹿亭の1階で、CREAK_GAP 秒に1回、2階をだれかが歩いて、天井の板のすきまから細かいほこりがランプの灯りの中をぱらぱら落ち、そのランプが少しゆれる
     if (CREAK_MAPS.test(map?.id || '') && lampSwings.length && !quietMotion()) {
