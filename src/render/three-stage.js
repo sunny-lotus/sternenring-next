@@ -1394,6 +1394,7 @@ function heatHaze(m, [x0, x1, y0, y1]) {
 ` + THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, hzUv )')); };
   m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-haze'; m.needsUpdate = true;
 }
+const DESK_LADY_K = 1.1, DESK_LADY_Y = 0.79; // 帳面の机のてんとう虫（779-739）：大きさ（りんごのかごの虫を1として。0.45 では画面で 4 画素の点で見えなかった）、歩く高さ（机の絵の下から。天板の手前のふち＝ledger_desk.webp の上から 97 画素）
 const CRATE_BIRD_H = 0.42, CRATE_BIRD_AT = [0.05, 0.5]; // 倉庫の木箱のすずめ（779-736）：大きさ、とまる所（木箱の絵のまん中からの横・上下。0.5 で絵の上のはし）
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
@@ -2760,6 +2761,11 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && HEAT_HAZE[name] && !quietMotion()) heatHaze(cp.material, HEAT_HAZE[name]);
+      if (cp && DAY && name === 'furn-ledger_desk' && !g.userData.deskLady) { // 帳面の机のてんとう虫（779-739）：昼、開けた窓から入ったてんとう虫が1匹、机の天板の手前のふちを、帳面と荷札の前をゆっくり歩いて行き来し、ときどき止まる（りんごのかごのてんとう虫と同じ動き）
+        g.userData.deskLady = true; const H = cp.geometry.parameters.height, lg = new THREE.Group(), lh = 0.05; lg.position.set(0, -H / 2 + H * DESK_LADY_Y - lh * 0.8, 0.03); cp.add(lg); /* 机の絵の子に（絵の高さは、あとで床の上へ持ち上げられる） */
+        const lm = new THREE.Mesh(new THREE.PlaneGeometry(LADY_S * DESK_LADY_K, LADY_S * DESK_LADY_K), new THREE.MeshBasicMaterial({ map: ladyTex, transparent: true, depthWrite: false, alphaTest: 0.1 })); lm.renderOrder = 2; lg.add(lm);
+        ladybugs.push({ m: lm, root, w: cp.userData.w, h: lh, ph: 3 });
+      }
       if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf' || name === 'furn-carrot_basket')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
