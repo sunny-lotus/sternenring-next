@@ -4931,16 +4931,23 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 木もれ日（779-676）：昼のエルデの森の地面に、木の葉のすきまからもれる日の光のまだらが、あちこちに落ちていて、
   // 葉がゆれるのに合わせて、ゆっくり明るさと形がゆらぐ。歩ける土の上だけ。動きをへらす設定では、ゆらがずに落ちているだけ
+  // 昼の王道では、道ばたの木（りんごの木など）の下のかげの中にだけ、1本に5つずつ落とす（779-726）。かげは日の光の反対（右奥）へのびる
+  const DAP_TREE_N = 5, DAP_SHADE = [0.75, -0.85]; // 王道の木1本の木もれ日の数・かげの中心（木の根もとから右奥へ、マス）
   let dapple = null, dappleRoot = null, /** @type {any} */ dappleIM = null; const dapM = new THREE.Matrix4(), dapQ = new THREE.Quaternion(), dapE = new THREE.Euler(), dapP = new THREE.Vector3(), dapS = new THREE.Vector3(), dapC = new THREE.Color();
   function updateDapple(/** @type {number} */ now) {
     if (dappleRoot !== root) {
       dappleRoot = root; dapple = null; dappleIM = null;
-      if (root && map && !interior && DAY && /^erde-forest/.test(map.id || '') && map.collision) {
+      if (root && map && !interior && DAY && /^erde-forest|^norn-kingsroad-/.test(map.id || '') && map.collision) {
         const tex = texOf(canvas(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,240,190,0.9)'); gr.addColorStop(0.5, 'rgba(255,230,170,0.45)'); gr.addColorStop(1, 'rgba(255,225,160,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }));
         let sd = [...map.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
         const fl = (/** @type {number} */ x, /** @type {number} */ y) => map.legend?.[map.collision[y]?.[x]] === 'floor';
         const list = [];
-        for (let n = 0; n < 2000 && list.length < 110; n++) {
+        const road = /^norn-kingsroad-/.test(map.id || ''), trees = road ? (map.stage?.layers || []).flatMap((/** @type {any} */ l) => l.items || []).filter((/** @type {any} */ i) => i.asset === 'placeholder:tree' || i.asset === 'placeholder:tree-small' /* 手前のりんごの木。tree は奥の列ばかりで見えにくかった */) : [];
+        for (const t of trees) for (let n = 0; n < 12 && list.filter((d) => d.t === t).length < DAP_TREE_N; n++) { // 木のかげの中（日の光は左手前の上から。かげの中心は木の根もとから右奥へ）
+          const k = t.asset === 'placeholder:tree-small' ? 0.7 : 1, a = rnd() * Math.PI * 2, r = (0.35 + 0.65 * Math.sqrt(rnd())) * 1.2 * k /* 0.8 では5つが重なって1つのかたまりに見えた */, x = t.x + 0.5 + DAP_SHADE[0] * k + Math.cos(a) * r * 1.3, z = t.y + 0.9 + DAP_SHADE[1] * k + Math.sin(a) * r * 0.6; if (!fl(Math.floor(x), Math.floor(z))) continue;
+          list.push({ t, w: 0.24 + rnd() * 0.22 /* 森より小さく：木1本のかげに入るように */, x, z, y: heightOf(map, Math.floor(x), Math.floor(z)) * HU + 0.03, r: rnd() * Math.PI, ph: rnd() * 10, sp: 0.6 + rnd() * 0.6 });
+        }
+        for (let n = 0; n < 2000 && list.length < 110 && !road; n++) {
           const x = rnd() * map.width, z = rnd() * map.height; if (!fl(Math.floor(x), Math.floor(z))) continue;
           list.push({ w: 0.9 + rnd() * 1.0, x, z, y: heightOf(map, Math.floor(x), Math.floor(z)) * HU + 0.03, r: rnd() * Math.PI, ph: rnd() * 10, sp: 0.5 + rnd() * 0.6 });
         }
@@ -4953,11 +4960,11 @@ export function createThreeStage(canvasEl, assets) {
       }
     }
     if (!dapple || !dappleIM || (quietMotion() && dapple.done)) return;
-    const q = quietMotion(); dapple.done = true;
+    const q = quietMotion(); dapple.done = !dapple[0]?.t; /* 王道は主人公の位置で消すので、動きをへらす設定でも毎回見る */
     dapple.forEach((d, k) => { // 葉のゆれ：明るさがゆっくり強まったり弱まったり、形が少しのびちぢみ、少し横にずれる
       const a = q ? 0 : Math.sin(now * d.sp + d.ph), b = q ? 0 : Math.sin(now * d.sp * 1.7 + d.ph * 2);
       dapP.set(d.x + (q ? 0 : 0.08 * Math.sin(now * 0.4 + d.ph)), d.y, d.z); dapE.set(-Math.PI / 2, 0, d.r); dapQ.setFromEuler(dapE); dapS.set(d.w * (1.5 + 0.15 * b), d.w * (1 - 0.1 * b), 1);
-      dappleIM.setMatrixAt(k, dapM.compose(dapP, dapQ, dapS)); const c = 0.2 + 0.09 * a; /* 0.42 では地面が白くとんだ（光は弱めに） */ dappleIM.setColorAt(k, dapC.setRGB(c, c, c));
+      dappleIM.setMatrixAt(k, dapM.compose(dapP, dapQ, dapS)); const c = d.t ? (d.t.y > leadAt.z + 0.2 ? 0 /* 主人公より手前の木は透けて、かげも見えない */ : 0.17 + 0.08 * a) /* 王道の明るい草の上では、大きいまだらの 0.2 で白くとんだ。小さくした今は 0.1 では見えない */ : 0.2 + 0.09 * a; /* 0.42 では地面が白くとんだ（光は弱めに） */ dappleIM.setColorAt(k, dapC.setRGB(c, c, c));
     });
     dappleIM.instanceMatrix.needsUpdate = true; if (dappleIM.instanceColor) dappleIM.instanceColor.needsUpdate = true;
   }
