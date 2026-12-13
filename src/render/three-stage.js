@@ -4645,7 +4645,7 @@ export function createThreeStage(canvasEl, assets) {
     M.head.visible = up > 0; M.head.position.set(x + (t > 2.4 && t < 4.6 ? 0.04 * Math.sign(Math.sin((t - 2.4) * 2.2)) : 0), gy + 0.03 + 0.38 * up + (t > 1.6 && t < 5.2 ? 0.012 * Math.sin(t * 19) : 0) /* 鼻をひくひく */, z);
     M.head.scale.set(0.58, 0.47, 1); /* 0.4 では小さくて何かわからなかった */ M.head.material.rotation = t > 2.4 && t < 4.6 ? 0.22 * Math.sign(Math.sin((t - 2.4) * 2.2)) : 0; // 左右をきょろきょろ
   }
-  // 畑のはりねずみ（779-664・コードの絵のつなぎ）：夜のエルデ村で、画面に入る野菜畑の手前のふちを、はりねずみが1匹、右へちょこちょこ歩く。
+  // 畑のはりねずみ（779-664・コードの絵のつなぎ）：夜のエルデ村で、画面に入る野菜畑の手前のふちを、はりねずみが1匹、右へちょこちょこ歩く（王道では、りんごかごの前。779-725）。
   // ときどき止まって鼻を下げ、地面をくんくんかぐ。20 秒ごとに1回。動きをへらす設定では出さない。右向きの絵だけ使う（左右反転しない）
   const hogTex = [0, 1].map((f) => texOf(canvas(112, 72, (g) => {
     g.fillStyle = 'rgba(20,16,14,.45)'; g.beginPath(); g.ellipse(54, 66, 40, 4, 0, 0, Math.PI * 2); g.fill(); // 地面の影
@@ -4661,7 +4661,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateHog(/** @type {number} */ now, show = true) {
     if (hogRoot !== root) {
       hogRoot = root; hog = null;
-      const beds = root && map && !interior && !DAY && (map.id === 'erde-village' || map.id === 'norn-se' /* ノルン南東の住まいの通りの菜園にも（779-684） */) && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:garden_vegetable_patch') : [];
+      const beds = root && map && !interior && !DAY && (map.id === 'erde-village' || map.id === 'norn-se' /* ノルン南東の住まいの通りの菜園にも（779-684） */ || /^norn-kingsroad-/.test(map.id || '') /* 王道のりんごかごの前にも（779-725）。落ちたりんごをかぎに来る */) && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:garden_vegetable_patch' || i.asset === 'placeholder:apple-basket').map((i) => i.asset === 'placeholder:apple-basket' ? { x: i.x - 2.2, y: i.y, w: 2.6, h: 1 } /* かごは1マス。左から来て、かごの前で止まる（右へ歩きすぎると主人公たちのうしろに入った） */ : i) : [];
       if (beds.length) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: hogTex[0], color: 0xd8ccc0 /* 0xfff4e8 では夜の草の上で白く浮いた */, depthWrite: false, transparent: true, alphaTest: 0.05, fog: false })); sp.center.set(0.5, 0.08); sp.visible = false; root.add(sp); hog = { sp, beds, pass: -1, bed: null }; }
     }
     if (!hog) return;
@@ -4671,7 +4671,7 @@ export function createThreeStage(canvasEl, assets) {
     const b = H.bed, sniff = (t > 3 && t < 4.4) || (t > 6.2 && t < 7.2), walk = sniff ? 0 : 1; // 2回止まって、くんくん
     const u = (Math.min(t, 3) + Math.max(0, Math.min(t, 6.2) - 4.4) + Math.max(0, t - 7.2)) / (3 + 1.8 + 1.8), x = b.x - 0.6 + u * (b.w + 1.2), z = b.y + b.h + (map.id === 'norn-se' ? -0.1 : 0.35); /* ノルンの菜園は2列ならびで、0.35 だと手前の列のキャベツにかくれた */
     const gy = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x))), Math.max(0, Math.min(map.height - 1, Math.floor(z)))) * HU;
-    H.sp.visible = true; H.sp.position.set(x, gy + (walk ? Math.abs(Math.sin(t * 14)) * 0.015 : 0), z); H.sp.scale.set(0.62, 0.4, 1);
+    H.sp.visible = true; H.sp.position.set(x, gy + (walk ? Math.abs(Math.sin(t * 14)) * 0.015 : 0), z); const hk = /^norn-kingsroad-/.test(map.id || '') ? 1.35 : 1 /* 王道は広く、見下ろす所が遠いので少し大きく */; H.sp.scale.set(0.62 * hk, 0.4 * hk, 1);
     H.sp.material.map = hogTex[walk ? Math.floor(t * 7) % 2 : 0]; H.sp.material.rotation = sniff ? -0.12 + 0.04 * Math.sin(t * 18) : 0; // かぐときは鼻を下げてひくひく
     H.sp.material.opacity = Math.min(1, t * 2, (W - t) * 2);
   }
