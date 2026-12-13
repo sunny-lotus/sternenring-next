@@ -4626,17 +4626,29 @@ export function createThreeStage(canvasEl, assets) {
     for (const [c, w] of [['#a87c48', 7], ['#f0d49c', 4.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(4, 30); g.bezierCurveTo(14, 36, 30, 34, 36, 24); g.arc(28, 20, 8, 0.45, 0.45 + Math.PI * 1.7, false); g.stroke(); }
     g.strokeStyle = '#fff2cc'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, 29); g.bezierCurveTo(16, 33, 28, 31, 33, 24); g.stroke(); // つや
   }));
+  const KICK_NEAR = 1.3, KICK_T = 2.4, KICK_DX = 0.9, KICK_DZ = 1, KICK_Z = 0.85; // けられたかんなくず（779-741）：近さ（マス）・ころがる秒・ころがるはば（横・手前）・箱の前の床（箱のマスの上のはしから）。手前へもころがす（横だけでは箱の前に立つ人の足にかくれた）
   let shaving = null, shavingRoot = null; const BENCH_TOP = 0.73; // 作業台の天板の高さ（絵の高さ × これ。8135 で天板の上の線に合わせた）
   function updateShaving(/** @type {number} */ now, show = true) {
     if (shavingRoot !== root) {
       shavingRoot = root; shaving = null;
       const benches = root && map && !interior && DAY && /^norn-/.test(map.id || '') && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:nw_workbench') : [];
-      if (benches.length) {
+      const boxes = root && map && interior && !quietMotion() ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => i.asset === 'placeholder:furn-materials_box') : []; // 小工房の材料箱（779-741）
+      if (benches.length || boxes.length) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: shavingTex, depthWrite: false, transparent: true, alphaTest: 0.1 })); sp.visible = false; root.add(sp);
-        shaving = { sp, benches, pass: -1, b: null, side: 1 };
+        shaving = { sp, benches, boxes, pass: -1, b: null, side: 1, t0: -99 };
       }
     }
     if (!shaving) return;
+    if (shaving.boxes.length) { // けられたかんなくず（779-741）：小工房で、だれかが材料箱の前を通ると、箱の前の床に落ちていたかんなくずが1つ、足にけられて、くるくるころがって止まり、消える（昼も夜も。同じ人がいるあいだは1回だけ）
+      const S = shaving, sp = S.sp, near = S.boxes.find((b) => Math.hypot(leadAt.x - (b.x + (b.w || 1) / 2), leadAt.z - (b.y + 0.5)) < KICK_NEAR);
+      if (near && now - S.t0 > KICK_T + 1 && S.b !== near) { S.t0 = now; S.b = near; S.side = leadAt.x <= near.x + (near.w || 1) / 2 ? 1 : -1; } // 人のいない側へころがる
+      if (!near && now - S.t0 > KICK_T) S.b = null; // はなれたら、また次に来たとき
+      const t = now - S.t0, b = S.b; if (!show || !b || t > KICK_T) { sp.visible = false; return; }
+      const u = t / KICK_T, e = u * (2 - u), x0 = b.x + (b.w || 1) * 0.75 /* 絵の右下のかんなくずの山（materials_box.webp の 0.62〜0.84） */, z = b.y + KICK_Z;
+      const gy = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(x0))), Math.max(0, Math.min(map.height - 1, Math.floor(z)))) * HU;
+      sp.position.set(x0 + S.side * KICK_DX * e, gy + 0.06 + 0.1 * Math.max(0, Math.sin(Math.min(1, u * 3) * Math.PI)), z + KICK_DZ * e); sp.material.rotation = -S.side * e * 9; sp.scale.set(0.3, 0.25, 1); sp.material.opacity = Math.min(1, t * 6, (KICK_T - t) / 0.6); sp.visible = true;
+      return;
+    }
     const S = shaving, T = 13, t = (now + 2) % T, pass = Math.floor((now + 2) / T), sp = S.sp;
     if (pass !== S.pass) { S.pass = pass; S.b = S.benches.slice().sort((p, q) => Math.abs(p.x + p.w / 2 - critLook.x) - Math.abs(q.x + q.w / 2 - critLook.x))[0]; S.side = pass % 2 ? -1 : 1; } // いちばん近い作業台。左右のはしを交代で
     if (!show || !S.b || t > 6) { sp.visible = false; return; }
