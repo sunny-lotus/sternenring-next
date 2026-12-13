@@ -4428,13 +4428,13 @@ export function createThreeStage(canvasEl, assets) {
     sp.position.set(x, gy + 0.45 + (stop ? 0 : Math.abs(Math.sin(now * 11)) * 0.03), F.z); sp.scale.set(1.4, 0.9, 1); sp.material.opacity = Math.min(1, t * 2, (run - t) * 2); sp.visible = true;
   }
   // きのこの胞子（779-661）：昼のエルデの森で、主人公たちが根もとのきのこのそばを通ると、かさから金色の胞子がふわっと舞い上がり、
-  // ゆらゆらただよって消える（同じきのこは 12 秒に 1 回まで）。夜はきのこが光るので出さない。動きをへらす設定でも出さない
+  // ゆらゆらただよって消える（同じきのこは 12 秒に 1 回まで）。夜は、光るきのこと同じ青緑の、光る胞子がふわっと上がる（779-723）。動きをへらす設定では出さない
   let spores = null, sporesRoot = null;
   function updateSpores(/** @type {number} */ now, show = true) {
     if (sporesRoot !== root) {
       sporesRoot = root; spores = null;
-      if (root && map && !interior && DAY && /^erde-/.test(map.id || '') && map.id !== 'erde-village' && !quietMotion()) {
-        const sp = Array.from({ length: 7 }, () => { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0xf0d890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); b.visible = false; root.add(b); return b; });
+      if (root && map && !interior && /^erde-/.test(map.id || '') && map.id !== 'erde-village' && !quietMotion()) {
+        const sp = Array.from({ length: DAY ? 7 : 9 }, () => { const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xf0d890 : 0x70f0e0 /* 夜：光るきのこの青緑 */, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); b.visible = false; root.add(b); return b; });
         spores = { sp, q: null, t0: -99 };
       }
     }
@@ -4449,7 +4449,7 @@ export function createThreeStage(canvasEl, assets) {
       b.visible = !!on; if (!on) return;
       const h = heightOf(map, Math.max(0, Math.min(map.width - 1, Math.floor(q.x))), Math.max(0, Math.min(map.height - 1, Math.floor(q.y)))) * HU, a = i * 0.9, u = Math.min(1, t / 2.8);
       b.position.set(q.x + Math.sin(a) * 0.12 + (0.45 + 0.25 * Math.sin(a * 3)) * Math.sin(a + t * 1.6) * u, h + q.w * 0.62 + (0.9 + 0.35 * (i % 3)) * (1 - (1 - u) * (1 - u)), q.y + 0.05 + Math.cos(a) * 0.08); // かさの上から、ひろがりながらふわっと上がる
-      const r = 0.13 + 0.05 * (i % 2); /* 0.07 では点だった */ b.scale.set(r, r, 1); b.material.opacity = Math.min(1, t * 4) * (1 - u) * 0.95; // すぐに出て、ゆっくりうすれる
+      const r = (0.13 + 0.05 * (i % 2)) * (DAY ? 1 : 1.25) /* 0.07 では点だった。夜は光の粒なので少し大きく */; b.scale.set(r, r, 1); b.material.opacity = Math.min(1, t * 4) * (1 - u) * 0.95; // すぐに出て、ゆっくりうすれる
     });
   }
   // 時計塔の鳩（779-663）：30 秒でひとめぐり。0〜14 秒はとまってときどきつつく、14〜17 秒で右上へ飛びたって遠ざかり、25〜28 秒で左上から舞いおりる
