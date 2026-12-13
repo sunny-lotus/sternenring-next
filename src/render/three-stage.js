@@ -1591,6 +1591,7 @@ const FURN_HANG = {
   'furn-shared_hearth_pot': { top: 0.03, cuts: [2, 2], amp: 0.11, idle: 0.006, sp: 2.7, rot: true }, // くさりで吊った鍋（2026-12-08）：上のかぎを中心に、くさりごとゆれる
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
   'furn-fabric_shelf': { top: 0.08, cuts: [0.215, 0.32], amp: 0.05, idle: 0, sp: 4.4, only: [0.1, 0.45, 0.335], up: true }, // 服と布の店の棚（779-735）：上の段に立てた布の巻き3本だけ、だれかが歩くと床の振動で、根もとを支点に1本ずつずれて小さくゆれる
+  'furn-carrot_basket': { top: 0.02, cuts: [0.4, 0.62], amp: 0.06, idle: 0.004, sp: 5.2, only: [0.08, 0.92, 0.47], up: true }, // 台所のにんじんのかご（779-737）：かごの上に出た葉だけ、だれかが通るとさわさわゆれる（根もとを支点に、3つの束が少しずつずれて）
   'furn-farm_tool_rack': { top: 0.36, cuts: [2, 2], amp: 0.07, idle: 0, sp: 3.6, only: [0.62, 0.82, 0.575] }, // 村の家の農具かけ（779-732）：かぎにつるした小さなシャベルだけがゆれる。くわ・熊手は金具でとめてあり、下のかごも動かさない
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
@@ -2759,7 +2760,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && HEAT_HAZE[name] && !quietMotion()) heatHaze(cp.material, HEAT_HAZE[name]);
-      if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
+      if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf' || name === 'furn-carrot_basket')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
         // 絵（toys_chest.webp 512×330）は 343 の列がすき間。箱と木馬を別の板に分ける
