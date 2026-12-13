@@ -1394,6 +1394,7 @@ function heatHaze(m, [x0, x1, y0, y1]) {
 ` + THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, hzUv )')); };
   m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-haze'; m.needsUpdate = true;
 }
+const CRATE_BIRD_H = 0.42, CRATE_BIRD_AT = [0.05, 0.5]; // 倉庫の木箱のすずめ（779-736）：大きさ、とまる所（木箱の絵のまん中からの横・上下。0.5 で絵の上のはし）
 /** 吊った物（洗濯ひも・旗の飾り）の風のゆれ（2026-12-06 自動改善）。ひもの両はし（板の左右のはし）は動かさず、まん中で、ひもから下にいくほど大きく横へゆれ、少し前後にもなびく */
 const HANG_SWAY = { 'placeholder:laundry': [0.14, 0.6], 'placeholder:se_laundry': [0.14, 0.6], 'placeholder:bunting': [0.1, 0.12], 'placeholder:flag-string': [0.1, 0.12], 'placeholder:festival-banner': [0.1, 0.9, 0], 'placeholder:awning-green': [0.05, 0.22], 'placeholder:awning-red': [0.05, 0.22], 'placeholder:awning-wheat': [0.05, 0.22], 'placeholder:nw_herbs_rack': [0.07, 0.24], 'placeholder:herbs': [0.09, 0.55] }; // 薬草の干し棚（2026-12-06）：棒から下げた束が、ひと束ずつ少しずれて小さくゆれる（左右の柱は止める） // 庇（2026-12-06）：上の棒と左右の木の支えは止めたまま、布のすそ（波の形）だけが小さくはためく。すそは板の高さの約 2 割下 // [ゆれの大きさ, ひもから何割下で一番ゆれるか]（旗はひものすぐ下で小さいので、すぐ大きくゆらす）
 /** 人がそばを通った時のゆれ（2026-12-11 779-575）：uA の大きさで、壁の飾りは上の釘から下ほど大きく、つぼのほうきと杖は口から上ほど大きく（1本ずつ少しずれて）ゆれる
@@ -2752,6 +2753,10 @@ export function createThreeStage(canvasEl, assets) {
         herbLeaves.push({ sp, root, x0: (((b.x * 37 + it.y * 11) % 5) / 5 - 0.4) * (b.w || 1) * 0.6, y0: it.hangY - sh * 0.55, z0: -d + 0.3, ph: (b.x * 3.1 + it.y * 1.7) % 13 });
       }
       if (cp && it.hangY) hangSway(cp);
+      if (cp && DAY && name === 'furn-shared_crates' && /^norn-room-ne-0[13]$/.test(map?.id || '') && b.x >= 8 && !g.userData.crateBird) { // 倉庫の木箱のすずめ（779-736）：昼、開いた戸から入ってきたすずめが1羽、右の木箱の山のてっぺんにとまり、ときどき羽をつくろい、向きを変える（屋根のすずめと同じ動き）
+        g.userData.crateBird = true; const bh = CRATE_BIRD_H, bm = new THREE.Mesh(new THREE.PlaneGeometry(bh * 4 / 3, bh), new THREE.MeshBasicMaterial({ map: pigeonTex, color: 0x8a5a34, transparent: true, depthWrite: false, alphaTest: 0.1 }));
+        bm.position.set(cp.position.x + cp.userData.w * CRATE_BIRD_AT[0], cp.position.y + cp.geometry.parameters.height * CRATE_BIRD_AT[1] + bh * 0.38, cp.position.z + 0.05); bm.renderOrder = 2; g.add(bm); roofBirds.push({ m: bm, root, ph: 5, dir: -1 });
+      }
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
       if (cp && HEAT_HAZE[name] && !quietMotion()) heatHaze(cp.material, HEAT_HAZE[name]);
       if (cp && (name === 'furn-farm_tool_rack' || name === 'furn-fabric_shelf')) hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
