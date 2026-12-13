@@ -1567,7 +1567,7 @@ function cartClothMaterial(m, ph, w, h, artH) {
 // 花壇（flowerbed.webp、512×94）：花と葉は上から 0〜0.55、その下が石。前は板の根もとからゆらしていて、花先が 0.015 マスしか動かず、石も少し動いていた（2026-12-06 こちらへ移した）
 // 戸口の鉢植え（door_pots.webp・se_door_pots.webp、512×257、3つの鉢）：花と葉は上から 0〜0.42（まん中の大きい鉢のふちまで）。両わきの小さい鉢はもっと下にふちがあるので、ふちの近くの葉は止まったまま。se は showH で絵が板いっぱい（artH なし）なので、板の高さで数える（2026-12-06）
 // 部屋の壁に下がっている物のゆれ（2026-12-07 自動改善）。top：ゆれ始める高さ（上から。ひも・板・かぎは動かさない）、cuts：となりの物との境め（横）、amp：人が通ったときのすそのゆれ（マス）、idle：ふだんのゆれ、sp：速さ、fix：動かさない横の範囲、rot：1枚の板ごと、上の輪を中心に回す
-/** @type {Record<string, {top:number, cuts:[number, number], amp:number, idle:number, sp:number, fix?:[number, number], rot?:boolean}>} */
+/** @type {Record<string, {top:number, cuts:[number, number], amp:number, idle:number, sp:number, fix?:[number, number], rot?:boolean, only?:[number, number, number]}>} */ /* only：［左, 右, 下（上から）］の中だけゆらす。立っている台の上の1つだけをゆらす所 */
 const FURN_HANG = {
   'furn-tool_rack': { top: 0.32, cuts: [0.19, 0.7], amp: 0.1, idle: 0, sp: 3.4, fix: [0.19, 0.55] }, // 木づち・やっとこ・のみ。かんなの棚は止まったまま
   'furn-shared_key_rack': { top: 0.06, cuts: [2, 2], amp: 0.05, idle: 0, sp: 4.2, rot: true }, // 宿の鍵の板
@@ -1576,6 +1576,7 @@ const FURN_HANG = {
   'home-herbs': { top: 0.05, cuts: [0.315, 0.665], amp: 0.13, idle: 0.012, sp: 3.0 },
   'furn-shared_hearth_pot': { top: 0.03, cuts: [2, 2], amp: 0.11, idle: 0.006, sp: 2.7, rot: true }, // くさりで吊った鍋（2026-12-08）：上のかぎを中心に、くさりごとゆれる
   'furn-pots_basket_rack': { top: 0.22, cuts: [0.31, 0.607], amp: 0.1, idle: 0, sp: 3.8 },
+  'furn-farm_tool_rack': { top: 0.36, cuts: [2, 2], amp: 0.07, idle: 0, sp: 3.6, only: [0.62, 0.82, 0.575] }, // 村の家の農具かけ（779-732）：かぎにつるした小さなシャベルだけがゆれる。くわ・熊手は金具でとめてあり、下のかごも動かさない
 };
 // 食卓の器・お茶の卓の湯気（2026-12-07 自動改善）。湯気の出る所［横, 高さ］＝絵の左上からの割合
 /** @type {Record<string, number[][]>} */
@@ -2653,7 +2654,7 @@ export function createThreeStage(canvasEl, assets) {
       cp.geometry.dispose(); cp.geometry = new THREE.PlaneGeometry(pw, ph, 64, 12);
       mat.onBeforeCompile = (/** @type {any} */ sh) => { sh.uniforms.uSwayT = SWAY_T; sh.uniforms.uHgA = uA;
         sh.vertexShader = 'uniform float uSwayT;\nuniform float uHgA;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-          `#include <begin_vertex>\n  { float fx = position.x / ${f(pw)} + 0.5; float n = step(${f(hs.cuts[0])}, fx) + step(${f(hs.cuts[1])}, fx); float k = clamp((0.5 - position.y / ${f(ph)} - ${f(hs.top)}) / ${f(1 - hs.top)}, 0.0, 1.0)${hs.fix ? ` * (1.0 - step(${f(hs.fix[0])}, fx) * step(fx, ${f(hs.fix[1])}))` : ''};\n    float s = uHgA * sin(uSwayT * (${f(hs.sp)} + n * 0.25) + n * 1.3); transformed.x += k * s;${hs.rot ? ` transformed.y += s * position.x / ${f(ph * (1 - hs.top))};` : ''} }`); };
+          `#include <begin_vertex>\n  { float fx = position.x / ${f(pw)} + 0.5; float n = step(${f(hs.cuts[0])}, fx) + step(${f(hs.cuts[1])}, fx); float k = clamp((0.5 - position.y / ${f(ph)} - ${f(hs.top)}) / ${f((hs.only ? hs.only[2] : 1) - hs.top)}, 0.0, 1.0)${hs.only ? ` * step(${f(hs.only[0])}, fx) * step(fx, ${f(hs.only[1])}) * step(0.5 - position.y / ${f(ph)}, ${f(hs.only[2])})` : ''}${hs.fix ? ` * (1.0 - step(${f(hs.fix[0])}, fx) * step(fx, ${f(hs.fix[1])}))` : ''};\n    float s = uHgA * sin(uSwayT * (${f(hs.sp)} + n * 0.25) + n * 1.3); transformed.x += k * s;${hs.rot ? ` transformed.y += s * position.x / ${f(ph * (1 - hs.top))};` : ''} }`); };
       mat.customProgramCacheKey = () => `-hang-${name}-${f(pw)}`;
       clothes.push({ uA, root, cx: b.x + b.w / 2, cy: it.y + it.h / 2, t0: -99, near: false, amp: hs.amp, idle: hs.idle, r: 2.3 }); // 奥の壁なので、1段手前の通り道からでも届くように
     };
@@ -2738,6 +2739,7 @@ export function createThreeStage(canvasEl, assets) {
       }
       if (cp && it.hangY) hangSway(cp);
       if (cp && !it.hangY) artFx(cp, name, it.standH ?? 1, it.liftY || 0, -d / 2 + (it.nudgeZ || 0), it.nudgeX || 0);
+      if (cp && name === 'furn-farm_tool_rack') hangSway(cp); // 床に立つ台（779-732）。artFx のあとに（先だと、絵の効果の作り直しにゆれが消された）
       else if (cp && name === 'furn-shared_key_rack') { const sh = it.standH ?? 1; artFx(cp, name, sh, it.hangY - sh / 2, -d + 0.08); } /* 位置は下（2423行あたり）で決まるので、同じ値を直接使う（779-374） */ // 壁の鍵かけ（2026-12-09 自動改善）：掛けた絵の上に、鍵のきらめき
       if (cp && name === 'furn-toys_chest' && !it.hangY) { // おもちゃ箱の車つきの木馬（2026-12-07 自動改善）：だれかがそばを通ると、箱から離れるほうへころがって、もどって、だんだん止まる
         // 絵（toys_chest.webp 512×330）は 343 の列がすき間。箱と木馬を別の板に分ける
