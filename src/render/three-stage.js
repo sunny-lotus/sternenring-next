@@ -3137,6 +3137,13 @@ export function createThreeStage(canvasEl, assets) {
       t.magFilter = THREE.LinearFilter; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.25), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }));
       m.position.set(x, y, z); m.rotation.y = ry; root.add(m);
     };
+    // 店の戸の鈴（779-750）：店（名前に「店」「屋」「食堂」）の壁の戸の上に、金具から下げた小さな真鍮の鈴。だれかが戸に近づくと、鈴がちりんと左右にゆれて、だんだん止まる（音は足さない）。動きをへらす設定ではゆれない
+    const shopBell = /店|屋|食堂/.test(map.title || '') && !quietMotion() ? (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ ry, /** @type {any} */ e) => {
+      const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; root.add(g);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.26), new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.6, metalness: 0.4 })); arm.position.set(0, 0, 0.13); g.add(arm); // 壁から出た黒い金具
+      const sw = new THREE.Group(); sw.position.set(0, -0.01, 0.26); g.add(sw); const bl = new THREE.Mesh(new THREE.PlaneGeometry(BELL_S, BELL_S * 1.25), new THREE.MeshStandardMaterial({ map: bellTex, transparent: true, alphaTest: 0.1, roughness: 0.35, metalness: 0.3, side: THREE.DoubleSide })); bl.position.set(0, -BELL_S * 0.62, 0); sw.add(bl);
+      shopBells.push({ sw, root, x: e.x + 0.5, z: e.y + 0.5, t0: -99, near: false });
+    } : null;
     for (const e of map.exits || []) {
       if (e.sign) { const Y = heightOf(map, e.x, e.y) * HU + 2.42; if (e.y === 0) plaque(e.sign, e.x + 0.5, Y, 0.2, 0); else if (e.x === 0) plaque(e.sign, 0.2, Y, e.y + 0.5, Math.PI / 2); else if (e.x === map.width - 1) plaque(e.sign, map.width - 0.2, Y, e.y + 0.5, -Math.PI / 2); }
       if (e.y === 0) { // 奥の壁の扉
@@ -3147,6 +3154,7 @@ export function createThreeStage(canvasEl, assets) {
         const dm = box(1.0, 2.1, 0.12, 0.5, 1.05, 0, backWallDoor); pv.add(dm); const kn = box(0.09, 0.09, 0.08, 0.82, 1.0, 0.1, knob); pv.add(kn);
         innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: -1 });
         box(1.2, 0.14, 0.18, cx, Y + 2.15, 0.1, frameM2); for (const dx of [-0.55, 0.55]) box(0.12, 2.2, 0.18, cx + dx, Y + 1.1, 0.1, frameM2);
+        shopBell?.(cx + 0.3, Y + BELL_Y, 0, 0, e);
       } else if (e.x === 0 && e.y < map.height - 1) { // 左の壁の扉（回廊の高さ。2026-11-22 作者「左壁沿いにも部屋を」。2026-11-29 1階の左の壁の扉も：店の作業室・家族の部屋）
         const Y = heightOf(map, 0, e.y) * HU, cz = e.y + 0.5;
         box(0.02, 2.1, 1.0, 0.015, Y + 1.05, cz, darkM);
@@ -3154,6 +3162,7 @@ export function createThreeStage(canvasEl, assets) {
         const dm = box(0.12, 2.1, 1.0, 0, 1.05, -0.5, leftWallDoor); pv.add(dm); const kn = box(0.08, 0.09, 0.09, 0.1, 1.0, -0.82, knob); pv.add(kn);
         innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: -1 });
         box(0.18, 0.14, 1.2, 0.1, Y + 2.15, cz, frameM2); for (const dz of [-0.55, 0.55]) box(0.18, 2.2, 0.12, 0.1, Y + 1.1, cz + dz, frameM2);
+        shopBell?.(0, Y + BELL_Y, cz - 0.3, Math.PI / 2, e);
         if (Y > 0) box(1, 0.28, 1, 0.5, Y - 0.14, cz); // 扉の下の床（回廊の高さのとき）
       } else if (e.x === map.width - 1 && e.y > 0 && e.y < map.height - 1) { // 右の壁の扉（2026-11-29：店の作業室・銀鹿亭の台所・家族の部屋）。左の壁の扉を左右に移した形（ちょうつがいは手前、部屋の側へ開く）
         const Y = heightOf(map, e.x, e.y) * HU, cz = e.y + 0.5, WX = map.width;
@@ -3162,6 +3171,7 @@ export function createThreeStage(canvasEl, assets) {
         const dm = box(0.12, 2.1, 1.0, 0, 1.05, -0.5, [doorBackM, doorM, edgeM, edgeM, edgeM, edgeM]); pv.add(dm); const kn = box(0.08, 0.09, 0.09, -0.1, 1.0, -0.82, knob); pv.add(kn);
         innerDoors.push({ pivot: pv, exit: e.id, x: e.x, y: e.y, sign: 1 });
         box(0.18, 0.14, 1.2, WX - 0.1, Y + 2.15, cz, frameM2); for (const dz of [-0.55, 0.55]) box(0.18, 2.2, 0.12, WX - 0.1, Y + 1.1, cz + dz, frameM2);
+        shopBell?.(WX, Y + BELL_Y, cz - 0.3, -Math.PI / 2, e);
       }
     }
   }
@@ -6086,6 +6096,15 @@ export function createThreeStage(canvasEl, assets) {
     }
   }
   /** @type {{m:any, mesh:any, root:any, u:number, v:number, w:number, h:number, ph:number, k:number}[]} */ let riverGlints = []; /* k：明るさ（夜はひかえめ） */
+  /** @type {{sw:any, root:any, x:number, z:number, t0:number, near:boolean}[]} */ let shopBells = []; // 店の戸の鈴（779-750）
+  const BELL_S = 0.38, BELL_Y = 2.55, BELL_NEAR = 2.3, BELL_T = 3; /* 0.26・1.7 では、画面で 12 画素の点で、戸の前を通っても届かなかった */ // 鈴の大きさ・金具の高さ（戸の枠の上）・近さ（マス）・ゆれる秒
+  const bellTex = texOf(canvas(64, 80, (g) => { // 真鍮の鈴（コードで描いた仮の絵）：上に輪、つり鐘の形、下に舌
+    g.strokeStyle = '#6a4a18'; g.lineWidth = 4; g.beginPath(); g.arc(32, 10, 6, 0, Math.PI * 2); g.stroke();
+    const gr = g.createLinearGradient(10, 0, 54, 0); gr.addColorStop(0, '#8a6420'); gr.addColorStop(0.35, '#f6d878'); gr.addColorStop(0.6, '#d8a83a'); gr.addColorStop(1, '#7a5418'); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(32, 15); g.bezierCurveTo(16, 16, 16, 40, 12, 58); g.lineTo(6, 64); g.lineTo(58, 64); g.lineTo(52, 58); g.bezierCurveTo(48, 40, 48, 16, 32, 15); g.fill();
+    g.strokeStyle = 'rgba(60,40,10,.8)'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#5a4014'; g.beginPath(); g.arc(32, 70, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,250,220,.8)'; g.beginPath(); g.ellipse(24, 36, 3, 10, 0.15, 0, Math.PI * 2); g.fill();
+  }));
   /** @type {{ms:{m:any, t0:number}[], root:any, cx:number, cy:number, last:number, lx:number, lz:number, k:number}[]} */ let tubRings = []; // 客室のたらいの水の輪（779-746）
   /** @type {{m:any, root:any, w:number, h:number, ph:number}[]} */ let ladybugs = []; const LADY_S = 0.21; /* 0.2 では王道のかごの上で点にもならなかった */
   const ladyTex = texOf(canvas(96, 96, ladyArt)); // てんとう虫（上から見た形・右向き）。絵は small-life-art.js
@@ -6390,6 +6409,11 @@ export function createThreeStage(canvasEl, assets) {
         m.position.set(o.x0 + wx * (1 - dart * 0.8), o.my + 0.28 + wy * (1 - dart) - dart * 0.15, o.z0 + 0.35 + Math.sin(now * 0.9) * 0.12 - dart * 0.2);
         m.scale.set(0.28, 0.28 * (0.45 + 0.55 * Math.abs(Math.sin(now * 19))), 1); m.material.rotation = Math.sin(now * 1.3 + o.ph) * 0.4; m.visible = show;
       }
+    }
+    if (shopBells.length && shopBells[0].root !== root) shopBells = shopBells.filter((q) => q.root === root);
+    for (const q of shopBells) { // 戸に近づいたときに1回：はじめ大きく、速く左右にふれて、だんだん止まる
+      const near = Math.hypot(leadAt.x - q.x, leadAt.z - q.z) < BELL_NEAR; if (near && !q.near) q.t0 = now; q.near = near;
+      const t = now - q.t0; q.sw.rotation.z = t < BELL_T ? 0.55 * Math.exp(-t * 1.5) * Math.sin(t * 11) : 0;
     }
     if (tubRings.length && tubRings[0].root !== root) tubRings = tubRings.filter((q) => q.root === root);
     for (const q of tubRings) { // 歩いている人がたらいの近くにいるあいだ、足音ごとに輪を1つ：中から外へ広がりながら、うすれて消える
