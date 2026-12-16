@@ -19,8 +19,8 @@
     "########",
     "#.######",
     "D......#",
-    "##....##",
-    "#......#",
+    "##.....#",
+    "#....###",
     "########"
   ],
   "ground": {
@@ -227,16 +227,6 @@
           388,
           512
         ],
-        "knitting_basket": [
-          [
-            0,
-            0,
-            511,
-            375
-          ],
-          512,
-          376
-        ],
         "shared_rug": [
           [
             0,
@@ -266,19 +256,29 @@
           ],
           70,
           82
+        ],
+        "shared_wash_tub": [
+          [
+            0,
+            0,
+            511,
+            226
+          ],
+          512,
+          227
         ]
       },
       "shared_bed": "district/shared_bed.webp",
       "shared_chest": "district/shared_chest.webp",
       "clothes_rail": "district/clothes_rail.webp",
       "stool": "district/stool.webp",
-      "knitting_basket": "district/knitting_basket.webp",
       "shared_rug": "district/shared_rug.webp",
       "winDay": "district/window_town_upper_day.webp",
       "winNight": "district/window_town_upper_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_wash_tub": "district/shared_wash_tub.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -347,14 +347,6 @@
             "standH": 0.672
           },
           {
-            "asset": "placeholder:furn-knitting_basket",
-            "x": 6,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 0.432
-          },
-          {
             "asset": "placeholder:furn-chamberstick",
             "x": 5,
             "y": 1,
@@ -363,6 +355,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-shared_wash_tub",
+            "x": 5,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.8,
+            "note": "洗濯の夫婦：たらいと水さし（779-777）"
           }
         ]
       },

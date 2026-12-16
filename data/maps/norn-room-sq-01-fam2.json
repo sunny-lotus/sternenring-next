@@ -17,9 +17,9 @@
   },
   "collision": [
     "########",
-    "#.######",
+    "########",
     "D......#",
-    "##....##",
+    "##.....#",
     "#......#",
     "########"
   ],
@@ -265,16 +265,6 @@
           388,
           512
         ],
-        "knitting_basket": [
-          [
-            0,
-            0,
-            511,
-            375
-          ],
-          512,
-          376
-        ],
         "shared_rug": [
           [
             0,
@@ -304,6 +294,16 @@
           ],
           70,
           82
+        ],
+        "closed_bookcase": [
+          [
+            0,
+            0,
+            293,
+            511
+          ],
+          294,
+          512
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -318,10 +318,10 @@
       "shared_bed": "district/shared_bed.webp",
       "clothes_rail": "district/clothes_rail.webp",
       "stool": "district/stool.webp",
-      "knitting_basket": "district/knitting_basket.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "closed_bookcase": "district/closed_bookcase.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -391,14 +391,6 @@
             "standH": 0.672
           },
           {
-            "asset": "placeholder:furn-knitting_basket",
-            "x": 6,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 0.432
-          },
-          {
             "asset": "placeholder:furn-chamberstick",
             "x": 5,
             "y": 1,
@@ -407,6 +399,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-closed_bookcase",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4,
+            "note": "広場の夫婦：本の棚（779-777）"
           }
         ]
       },
@@ -425,6 +426,12 @@
         "x": 3.1,
         "y": 3.2,
         "n": 21
+      },
+      {
+        "kind": "wreath",
+        "x": 5.3,
+        "y": 3.7,
+        "n": 2
       }
     ]
   }

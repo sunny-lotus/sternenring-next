@@ -19,8 +19,8 @@
     "########",
     "#.######",
     "#......D",
-    "##....##",
-    "#......#",
+    "##.....#",
+    "###....#",
     "########"
   ],
   "ground": {
@@ -185,16 +185,6 @@
           324,
           512
         ],
-        "knitting_basket": [
-          [
-            0,
-            0,
-            511,
-            375
-          ],
-          512,
-          376
-        ],
         "shared_bed": [
           [
             0,
@@ -294,10 +284,19 @@
           ],
           70,
           82
+        ],
+        "tea_table": [
+          [
+            0,
+            0,
+            511,
+            303
+          ],
+          512,
+          304
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
-      "knitting_basket": "district/knitting_basket.webp",
       "shared_bed": "district/shared_bed.webp",
       "shared_table_chairs": "district/shared_table_chairs.webp",
       "baking_oven": "district/baking_oven.webp",
@@ -310,7 +309,8 @@
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "tea_table": "district/tea_table.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -380,14 +380,6 @@
             "standH": 0.672
           },
           {
-            "asset": "placeholder:furn-knitting_basket",
-            "x": 6,
-            "y": 3,
-            "w": 1,
-            "h": 1,
-            "standH": 0.432
-          },
-          {
             "asset": "placeholder:furn-chamberstick",
             "x": 5,
             "y": 1,
@@ -396,6 +388,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-tea_table",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "note": "小宿の夫婦：二人のお茶（779-777）"
           }
         ]
       },

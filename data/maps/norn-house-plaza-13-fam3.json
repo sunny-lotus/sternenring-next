@@ -20,7 +20,7 @@
     "#.######",
     "#......#",
     "##....##",
-    "#......#",
+    "###....#",
     "######D#"
   ],
   "ground": {
@@ -283,6 +283,16 @@
           ],
           70,
           82
+        ],
+        "ledger_desk": [
+          [
+            0,
+            0,
+            511,
+            432
+          ],
+          512,
+          433
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -295,7 +305,8 @@
       "winNight": "district/window_town_upper_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "ledger_desk": "district/ledger_desk.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -380,6 +391,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-ledger_desk",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "note": "布と帳面の夫婦：帳面の机（779-777）"
           }
         ]
       },

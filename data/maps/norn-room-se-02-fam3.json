@@ -17,7 +17,7 @@
   },
   "collision": [
     "########",
-    "#.######",
+    "########",
     "D......#",
     "##....##",
     "#......#",
@@ -294,6 +294,16 @@
           ],
           70,
           82
+        ],
+        "fabric_shelf": [
+          [
+            0,
+            0,
+            297,
+            511
+          ],
+          298,
+          512
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -310,7 +320,8 @@
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "fabric_shelf": "district/fabric_shelf.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -396,6 +407,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-fabric_shelf",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4,
+            "note": "手仕事の夫婦：布の棚（779-777）"
           }
         ]
       },
