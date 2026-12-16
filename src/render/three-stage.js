@@ -1361,6 +1361,7 @@ const CLOUD_ON_BOARDS = { uCs0: { value: new THREE.Vector4(0, 0, 0, 5) }, uCs1: 
 function cloudLightAt(x, z) { let s = 0; for (const u of [CLOUD_ON_BOARDS.uCs0.value, CLOUD_ON_BOARDS.uCs1.value]) { if (u.z <= 0) continue; const dx = (x - u.x) / u.w, dz = (z - u.y) / (u.w * 0.7); s += u.z * Math.exp(-2.5 * (dx * dx + dz * dz)); } return 1 - CLOUD_BOARD_DARK * Math.min(1, s); }
 const HIDE_H = CHIBI_H * 0.73; // 外で、これより高い物は、うしろの主人公をほとんどかくす（首まで）ので、のぞき穴で透かす
 const RIVER_GLINTS = /** @type {[number, number, number][]} */ ([[0.79, 0.752, 0.5], [0.83, 0.77, 0.42], [0.86, 0.79, 0.55], [0.9, 0.805, 0.45], [0.94, 0.8, 0.5], [0.97, 0.815, 0.4]]); /* 0.64・0.705 は水車小屋の左上の家の上だった（王道 b5 で見た）ので外した */ // 王道の昼の遠景の絵で、川の水がある所（左から・上からの割合）と光の大きさ
+const GOODS_OP = 0.85, GOODS_RE = /stall|cart|barrels|crates|sacks|firewood|awning|shelf|rack|cargo/; // 主人公の手前に来ても、足もとより下を残す物（屋台・荷車・積んだ荷物）と、その濃さ
 const NEAR_FAR = 5, NEAR_NEAR = 2, NEAR_MIN = 0.12, NEAR_SIDE = 2; // カメラに近すぎる板を透かす距離（マス）と、いちばん薄いときの濃さ
 const HOLE_SMALL = { r: 0.85, inner: 0.7 }, HOLE_WIDE = { r: 2.6, inner: 0.45 }; // 半径は主人公の背の高さ（画面）の何倍か
 // 草木のそよぎ（2026-12-06 自動改善）：外の花・しげみ・木の板の上のほうだけを、風でゆっくり左右にゆらす（根もとは動かない）。
@@ -1720,7 +1721,7 @@ function holeMaterial(m) {
     sh.uniforms.uHole = HOLE.uHole; sh.uniforms.uHoleOn = on; sh.uniforms.uCs0 = CLOUD_ON_BOARDS.uCs0; sh.uniforms.uCs1 = CLOUD_ON_BOARDS.uCs1;
     sh.vertexShader = 'varying vec2 vCsW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vCsW = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader = 'uniform vec4 uHole;\nuniform float uHoleOn;\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nvarying vec2 vCsW;\nfloat csAt(vec4 c) { vec2 d = (vCsW - c.xy) / vec2(c.w, c.w * 0.7); return c.z * exp(-2.5 * dot(d, d)); }\n' + sh.fragmentShader.replace('#include <alphatest_fragment>',
-      `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) diffuseColor.a *= mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`)
+      `#include <alphatest_fragment>\n  if (uHoleOn > 1.0) { float hh = uHole.z / ${HOLE_WIDE.r.toFixed(2)}, fy = uHole.y - 0.5 * hh; diffuseColor.a *= 1.0 - (uHoleOn - 1.0) * smoothstep(fy - 0.45 * hh, fy - 0.05 * hh, gl_FragCoord.y); }\n  else if (uHoleOn > 0.5) diffuseColor.a *= mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`)
       .replace('#include <opaque_fragment>', `outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(${SHADE_FLOOR.map((v) => v.toFixed(3)).join(', ')}));\n  outgoingLight *= 1.0 - ${CLOUD_BOARD_DARK.toFixed(2)} * min(1.0, csAt(uCs0) + csAt(uCs1));\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'hole';
@@ -3350,7 +3351,7 @@ export function createThreeStage(canvasEl, assets) {
         roomCard = new THREE.Mesh(new THREE.PlaneGeometry(b.w * 0.96, b.h * 0.96), new THREE.MeshBasicMaterial({ map: texOf(roomCardCanvas()), fog: false }));
         roomCard.position.set(0, b.h * 0.48, -0.06); roomCard.visible = false; hinge.add(roomCard);
       }
-      boards.push({ hinge, mesh, door, doorExit: it.doorExit, roomCard, mw: b.w, artH: townC?.artH, z: b.z, x0: b.x, x1: b.x + b.w, h: b.h, band: layer.band, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, enc: it.encounter ? `${map.id}:${it.encounter}` : null, maze: !!it.maze, lamp: name === 'lamp' });
+      boards.push({ hinge, mesh, door, doorExit: it.doorExit, roomCard, mw: b.w, artH: townC?.artH, z: b.z, x0: b.x, x1: b.x + b.w, h: b.h, band: layer.band, fade: it.fadeNearPlayer ? it : null, name: it.region ? `${it.asset}#${it.region}` : it.asset, enc: it.encounter ? `${map.id}:${it.encounter}` : null, maze: !!it.maze, lamp: name === 'lamp', goods: GOODS_RE.test(name) });
       // 板の灯りは板（hinge）の中に入れない：板は倒れている間 visible=false で、そのたびに灯りの数が変わり、光の計算を全部組み直して止まっていた
       // （2026-11-23 作者「飛び出す様子をかくかくしたくない」）。灯りはいつも見えるところに置き、板が倒れている間は明るさを0にする
       const lightAt = (/** @type {number} */ color, /** @type {number} */ base, /** @type {number} */ dist, /** @type {number} */ y, /** @type {number} */ z) => { const L = /** @type {any} */ (new THREE.Object3D()); L.intensity = 0; L.position.copy(hinge.position).add(new THREE.Vector3(0, y, z)); parent.add(L); const e = { L, base, ph: cx, z: b.z, hinge, far: { color, dist, slot: null } }; lights.push(e); return e; }; // 本物の光源は lampPool を使い回す
@@ -6028,6 +6029,7 @@ export function createThreeStage(canvasEl, assets) {
   const fadeOf = (m, o) => {
     let fd = m.opacity; if (!m.userData.holeOn?.value) return fd;
     const bs = renderer.getDrawingBufferSize(lampBuf), q = o.getWorldPosition(lampPos).project(camera), u = HOLE.uHole.value;
+    const on = m.userData.holeOn.value; if (on > 1) { const hh = u.z / HOLE_WIDE.r, fy = u.y - 0.5 * hh; return fd * (1 - (on - 1) * THREE.MathUtils.smoothstep((q.y + 1) / 2 * bs.y, fy - 0.45 * hh, fy - 0.05 * hh)); } // 屋台や荷車（足もとより上を消す）の湯気・灯り
     return fd * (HOLE_ALPHA + (1 - HOLE_ALPHA) * THREE.MathUtils.smoothstep(Math.hypot((q.x + 1) / 2 * bs.x - u.x, (q.y + 1) / 2 * bs.y - u.y), u.z * u.w, u.z));
   };
   /** 街灯 b の濃さ：根もと〜頭の線の、のぞき穴の中心にいちばん近い所で決める（0.05きざみ） @param {any} b */
@@ -7554,6 +7556,7 @@ export function createThreeStage(canvasEl, assets) {
         const sideOff = b.x1 !== undefined && Math.max(b.x0 - lead.x - 0.5, 0, lead.x + 0.5 - b.x1) > 1.2; // 主人公と横に重ならない板（左右のはしの木など）は、のぞき穴をあけない。広い丸のふちにかかって、主人公から遠い木まで透けていた（2026-12-11 見回り：草原 30,17）
         if (hole) hole.value = !low && !b.fade && !sideOff && b.z > lead.y + 0.7 ? 1 : 0;
         if (hole?.value && b.lamp) { alpha = lampHole(b); hole.value = 0; } // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
+        const goods = !!hole && !interior && b.goods; if (goods) { const t = hole.value ? 1 : 0; b.gk = b.gkT === undefined ? t : t + ((b.gk ?? t) - t) * Math.exp(-Math.min(0.1, now - b.gkT) * 9); b.gkT = now; if (Math.abs(b.gk - t) < 0.02) b.gk = t; hole.value = b.gk ? 1 + b.gk : 0; } // 屋台や荷車は、主人公の足もとより上だけを消して、下（台・車輪・荷物）は残す。すっかり消えると、見えないのに通れない所になっていた（2026-12-17）。すっと切りかわる
         if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
         // 部屋の中で、カメラと主人公のあいだに人より背の高い家具（樽の山・棚）があると、主人公がすっかりかくれた。その家具だけ薄くする。低い家具はそのまま（2026-12-08 自動改善）
         if (interior && b.solid && b.it && !b.fade && !b.it.hangY && b.hinge.position.z > lead.y + 1.2 && b.hinge.position.z < camera.position.z + 0.5) {
@@ -7568,7 +7571,8 @@ export function createThreeStage(canvasEl, assets) {
           const dx = Math.max(b.x0 - lastEye[0], 0, lastEye[0] - b.x1), dz = lastEye[2] - lensBack - b.z;
           if (lensBack && dz <= -0.5) alpha = 0; /* スマホで引いた分（calmLens）：もとのカメラより手前の家や木は、もともと写らない物なので出さない */
           if (dz > -0.5) { const dd = Math.hypot(dx * NEAR_SIDE, Math.max(0, dz)); /* 横にずれた板は、画面のはしに写るだけで前をふさがないので、透けにくく（2026-12-11 見回り：草原 30,17 で、左はしの木が主人公にかからないのに透けていた） */ if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
-          if (hole?.value && alpha < 1) alpha = Math.round(alpha ** 5 * 20) / 20; /* 主人公のまわりに穴をあけたカメラ近くの木は、穴の上の葉だけが残って空に浮いて見えた（2026-12-11 見回り：夜の草原・西 12,17）。穴のある板は、近いほどぐっと薄く */
+          if (goods) alpha += (Math.max(alpha, GOODS_OP) - alpha) * b.gk;
+          else if (hole?.value && alpha < 1) alpha = Math.round(alpha ** 5 * 20) / 20; /* 主人公のまわりに穴をあけたカメラ近くの木は、穴の上の葉だけが残って空に浮いて見えた（2026-12-11 見回り：夜の草原・西 12,17）。穴のある板は、近いほどぐっと薄く */
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
