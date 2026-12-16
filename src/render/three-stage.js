@@ -2020,6 +2020,18 @@ export function createThreeStage(canvasEl, assets) {
     for (let i = 0; i < 16; i++) { const x = R() * 128, y = R() * 128, rx = 7 + R() * 9, ry = rx * (0.45 + R() * 0.25), a = R() * Math.PI; g.fillStyle = `rgba(255,255,255,${0.55 + R() * 0.35})`; /* 足し算の光なので白で描く（黒では何も足されなかった） */
       for (const dx of [-128, 0, 128]) for (const dy of [-128, 0, 128]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, Math.PI * 2); g.fill(); } }
   }));
+  // 月あかりの枝のかげ（779-759）：白い月の光の地から、細い枝と葉の形を抜いた絵（抜いた所が、かげに見える）。横につなぎ目なくくり返す
+  const branchLightTex = texOf(canvas(256, 256, (g) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(2px)'; g.lineCap = 'round'; let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const twig = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ len, /** @type {number} */ w, /** @type {number} */ dep) => {
+      const x1 = x + Math.cos(a) * len, y1 = y + Math.sin(a) * len;
+      for (const dx of [-256, 0, 256]) { g.lineWidth = w; g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x1 + dx, y1); g.stroke(); if (dep < 2) { g.beginPath(); g.ellipse(x1 + dx, y1, 9, 4.5, a + 0.6, 0, Math.PI * 2); g.ellipse(x + (x1 - x) * 0.5 + dx, y + (y1 - y) * 0.5 - 6, 8, 4, a - 0.9, 0, Math.PI * 2); g.fill(); } }
+      if (dep > 0) { twig(x1, y1, a + 0.15 + R() * 0.45, len * 0.78, w * 0.68, dep - 1); twig(x1, y1, a - 0.25 - R() * 0.5, len * 0.7, w * 0.6, dep - 1); }
+    };
+    twig(10, 256, -1.1, 78, 11, 4); twig(150, 256, -1.75, 66, 9, 4);
+  }));
+  // 月あかりの窓の形：桟で4つに分かれた四角。ふちはぼかす（alphaMap なので、明るさがそのまま濃さ）
+  const moonPaneTex = canvas(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); g.filter = 'blur(3px)'; g.fillStyle = '#fff'; for (const x of [14, 67]) for (const y of [14, 67]) g.fillRect(x, y, 47, 47); });
   const boxDropTex = texOf(canvas(16, 24, (g) => { // 水のしずく：下が丸く上がとがった、うすい水色に白い光
     g.fillStyle = '#6aa8de' /* うすい水色はクリーム色の壁にとけた */; g.beginPath(); g.moveTo(8, 1); g.quadraticCurveTo(14, 14, 13, 17); g.arc(8, 17, 5, 0, Math.PI); g.quadraticCurveTo(2, 14, 8, 1); g.fill();
     g.strokeStyle = '#2c5c8c'; g.lineWidth = 1.6; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(6.5, 15.5, 1.6, 0, Math.PI * 2); g.fill();
@@ -2389,6 +2401,11 @@ export function createThreeStage(canvasEl, assets) {
       if (DAY && /^erde-/.test(map.id || '')) { // 光だまりの木もれ日（779-697）：森の中の家では、窓の外の木の葉のすきまからもれた光の粒が、床の光だまりの中で風にゆれる
         const lm = new THREE.MeshBasicMaterial({ map: leafShadeTex, color: new THREE.Color(0xffd99a).multiplyScalar(LEAF_LIGHT_GAIN), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }); /* 暗い板の床では、暗いかげは見えなかった。葉のすきまからもれる光の粒にした */ lm.map = lm.map.clone(); lm.map.wrapS = lm.map.wrapT = THREE.RepeatWrapping; lm.map.needsUpdate = true;
         const lf = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.9, ww * 1.15), lm); lf.rotation.x = -Math.PI / 2; lf.position.set((x0 + x1) / 2, 0.028, z); lf.renderOrder = 1; root.add(lf); leafShades.push({ root, m: lm, ph: z * 1.7 });
+      }
+      if (!DAY && /^erde-/.test(map.id || '')) { // 月あかりと枝のかげ（779-759）：森の中の家の夜。床に、窓の形の青い月の光が落ち、外の枝のかげがその中でゆっくりゆれる（昼の木もれ日 779-697 の夜の版）
+        const mm = new THREE.MeshBasicMaterial({ map: branchLightTex.clone(), alphaMap: new THREE.CanvasTexture(moonPaneTex), color: new THREE.Color(0x8fb0ff).multiplyScalar(MOON_FLOOR_GAIN), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false });
+        mm.map.wrapS = mm.map.wrapT = THREE.RepeatWrapping; mm.map.needsUpdate = true;
+        const mf = new THREE.Mesh(new THREE.PlaneGeometry(pw * 1.1, ww * 1.6), mm); mf.rotation.x = -Math.PI / 2; mf.position.set((x0 + x1) / 2, 0.028, z); mf.renderOrder = 1; root.add(mf); leafShades.push({ root, m: mm, ph: z * 1.7 });
       }
       // 帯の中を舞うほこり（2026-12-11 自動改善：外の光の帯の粒を家の中にも）。窓のある高さから、光の向きにそって床へゆっくり下りる
       const ms = Array.from({ length: 4 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: DAY ? 0xfff2d0 : 0xdfe8ff, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.set(0.09, 0.09, 1); /* 0.05 は明るい部屋の壁の前でほとんど見えなかった */ root.add(sp); return { sp, ph: i / 4 + wx * 0.13, h: bot + (top - bot) * ((i * 0.37 + 0.2) % 1) }; });
@@ -6724,6 +6741,7 @@ export function createThreeStage(canvasEl, assets) {
   }));
   const SHAFT_W = 2.2, SHAFT_H = 10.4, SHAFT_TILT = 0.38, SHAFT_Z = 9, SHAFT_Y = 4.2, SHAFT_OP = 0.8; // 光の筋：はば・長さ・かたむき・奥ゆき（家の前）・まん中の高さ・いちばん明るいときのこさ（昼の明るい町に足す光なので、0.35 ではほとんど見えなかった）
   const WIN_BIRD_SHADE = 0.85, WIN_BIRD_SHADE_OP = 0.55; // 床の光だまりをよぎる鳥のかげ：はば（マス）・こさ（0.5・0.45 では床の木目にまぎれる細い線だった）
+  const MOON_FLOOR_GAIN = 1.1; // 月あかりの窓の形の明るさ（779-759）
   const LEAF_SHADE_OP = 0.9, LEAF_LIGHT_GAIN = 2.2; // 光だまりの木もれ日のこさ・明るさ（1 では暗い板の床にとけて見えなかった）
   const CURTAIN_W = 0.34, CURTAIN_SWAY = 0.16; // カーテン1枚のはば（窓のはばに対して）・風でふくらむ大きさ（すその角度）
   const DOOR_SPILL_GAP = 16, DOOR_SPILL_OPEN = 5, DOOR_SPILL_LEN = 2.6, DOOR_SPILL_OP = 0.9, DOOR_SPILL_COLOR = 0xffb868, DOOR_SPILL_DX = 0.12; // 戸口の灯り：何秒ごとに・あいている秒数・床の光の長さ（マス）・こさ・色・戸のまん中（家の絵から切りぬいた戸が無いときだけ使う。出口のマスの左はしから）
