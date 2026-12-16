@@ -5964,7 +5964,7 @@ export function createThreeStage(canvasEl, assets) {
       pecker.m.position.set(pecker.x0 - pecker.side * (drum ? 0.035 : 0), pecker.y0 + (step + hop) * 0.12 + 0.5 * 0.28, 0.06); pecker.m.rotation.z = pecker.side * (drum ? 0.12 : 0); pecker.m.visible = show;
     }
     if (!owl && owlPerches.length) { // 木の板は絵が読めてから立つので、とまり木が見つかるまで毎回さがす
-      owlPerches = owlPerches.filter((q) => q.root === root);
+      owlPerches = owlPerches.filter((q) => q.root === root && !(map?.id === 'norn-square' && q.x > 36)); // 広場の右はしの木は、すぐ右の街灯に重なる（779-782）
       const road = /^norn-(kingsroad|north-gate$|square$)/.test(map?.id || ''); // 王道（779-648）：夜の道ばたの木の枝にも、フクロウが1羽。道は長いので、地図の入口ではなく、いま主人公のいる所から見える木をえらぶ
       const rack = map?.id === 'norn-ne'; // 荷の通り（779-688）：夜、荷あげ台のてっぺんの横木に、フクロウが1羽とまって、主人公たちを目で追う（木の枝の絵は出さない）
       if (owlPerches.length && map && (/^erde-/.test(map.id || '') || road || rack)) {
