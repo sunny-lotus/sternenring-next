@@ -22,7 +22,7 @@
   #topright { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 6px; }
   #render-toggle, #sound-toggle, #bgm-toggle, #room-toggle, #cam-toggle, #status-toggle, #dev-toggle, #fs-toggle { background: rgba(27,26,34,.72); color: var(--ink); border: 1px solid var(--edge); border-radius: 3px; padding: 5px 10px; font: 13px sans-serif; white-space: nowrap; }
   /* パソコン（マウスのある画面）だけ、メニューのボタンに Tab の小さなキーの札（2026-11-27 サニー「PCはタブでメニューとかでもいいんだよ」） */
-  @media (hover: hover) and (pointer: fine) { #status-toggle::after { content: 'Tab'; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: .72em; opacity: .7; vertical-align: 1px; } }
+  @media (hover: hover) and (pointer: fine) { #status-toggle::after, #battle-overlay.status #battle-back.done::after /* 出る時も同じ Tab。店ではほかに出るキーが見えなかった（779-796） */ { content: 'Tab'; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: .72em; opacity: .7; vertical-align: 1px; } }
   @media (max-width: 420px) { #topright { gap: 4px; right: max(8px, env(safe-area-inset-right)); } #render-toggle, #sound-toggle, #bgm-toggle, #room-toggle, #cam-toggle, #status-toggle, #dev-toggle, #fs-toggle { padding: 5px 6px; } }
   /* 右上のボタンが3つになったので（rev3）、幅460px以下では地名の下に「仮」を置き、ボタンと重ねない */
   @media (max-width: 460px) { body #hud { flex-direction: column; align-items: flex-start; gap: 4px; } }

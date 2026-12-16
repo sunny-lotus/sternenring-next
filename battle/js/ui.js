@@ -674,7 +674,7 @@
     var hd = document.querySelector('#pg-items .mhead h2'); if (hd) { hd.textContent = FIELD && shopOpen ? shopOpen.name : '持ち物'; var old = hd.parentNode.querySelector('img.itsign'); if (old) old.remove(); if (FIELD && shopOpen && shopOpen.sign) { var sg = document.createElement('img'); sg.className = 'itsign'; sg.alt = ''; sg.src = '../' + shopOpen.sign; hd.parentNode.insertBefore(sg, hd); } } /* 店の看板（見出しの左に小さく。見出しの外に置く：中に入れると店の名前が切れた。描き直すたびに古い看板を消す） */
     var bk = document.querySelector('#pg-items .mback'); if (bk) bk.hidden = !!(FIELD && shopOpen); /* 店では「戻る」（メニューへ）を出さない。閉じると店を出る */
     /* 足りないとき：店の人に不足の言葉があれば押せる見た目のまま（うすく）押すとひとこと、無ければ押せない（2026-11-30） */
-    var offLine = function (k) { return !!(shopOpen && shopOpen.lines && shopOpen.lines[k]); };
+    var offLine = function (k) { return !!(FIELD && shopOpen); }; /* 町の店では、買えない品の「買う」にもカーソルを乗せる。前は店の人の言葉がある店だけで、ほかの店ではカーソルがどこにも出なかった（779-796） */
     var offCls = function (k) { return offLine(k) ? ' off' : ''; }, offAttr = function (k) { return (offLine(k) ? ' data-off="' + k + '" aria-disabled="true"' : ' disabled') + ' data-help="' + (k === 'noMats' ? '材料が足りないよ。素材は、戦いに勝つと拾えるよ。' : 'お金が足りないよ。戦いに勝つと、お金がもらえるよ。') + '"'; }; /* ライオンの案内：押せない理由（2026-11-30） */
     var matsOkAny = function (id) { var r = SR.ITEMS[id].recipe; return Object.keys(r).every(function (m) { return bg.m(m) >= r[m]; }); };
     var matsOk = function (id) { var r = SR.ITEMS[id].recipe; return Object.keys(r).every(function (m) { return bg.m(m) >= r[m]; }); };
