@@ -114,6 +114,9 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   /** @type {any} */ let askItemT = 0;
   /** まだ持ち主に見せていない包みに「？」と金のふち（3.2 秒） */
   function askItem() { if (!cur?.map?.item || F()['book.' + cur.id + '.shown'] || !F()['book.' + cur.id + '.heard.' + cur.map.item.from]) return; box.classList.add('bp-askitem'); clearTimeout(askItemT); askItemT = setTimeout(() => box.classList.remove('bp-askitem'), 3200); }
+  /** @type {any} */ let askCardT = 0;
+  /** まだ置いていない札をはずませて光らせる。手元に札がなければ、まだ聞いていない人・確かめていない物を光らせる */
+  function askCard() { if (cur?.map && mapCards(cur, F()).some((/** @type {any} */ c) => !placed[c.id])) { box.classList.add('bp-askcard'); clearTimeout(askCardT); askCardT = setTimeout(() => box.classList.remove('bp-askcard'), 1900); } else { askWho(); askItem(); } }
   function askWho() { if (!cur || bookState(cur, F()).heard.length >= cur.witnesses.length) return; box.classList.add('bp-askwho'); clearTimeout(askT); askT = setTimeout(() => box.classList.remove('bp-askwho'), 3200); }
   /** いま吹き出しを出している人（talkBubbles の本。ほかの人をさわると入れかわる） @type {string|null} */ let spoke = null;
   const builtObj = () => (cur?.build && cur.build.parts.every((/** @type {any} */ p) => built[p.id] !== undefined) ? cur.objects.find((/** @type {any} */ o) => cur.build.parts.every((/** @type {any} */ p) => o[p.id] === built[p.id])) : null);
@@ -246,10 +249,10 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     const s = bookState(cur, F()), M = cur.map, ppl = cur.witnesses, pHeard = s.heard.length, n = Object.keys(placed).length;
     if (s.solved) return `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(M.solvedSay)}</span></p>` + scoreLine() + `<div class="bp-foot"><span class="bp-seal deduce" aria-hidden="true"><i>推理<br>成功</i></span><button type="button" class="go" data-bp="close">${cur.after && !F()['book.' + cur.id + '.afterRead'] ? 'つづきへ' : '本を閉じる'}</button></div>`;
     const step = holding ? M.holdSay : card ? M.cardSay : '';
-    return `<p class="bp-rule">${esc(M.rule)}</p><p class="bp-rest">${esc(cur.talkRest)}　<small class="bp-count${pHeard >= ppl.length ? ' all' : ''}">${esc(cur.heardWord || '聞いた話')} ${pHeard}／${ppl.length}</small>${whoRow(s, ppl.filter((/** @type {any} */ w) => !w.hidden || s.heard.some((/** @type {any} */ h) => h.id === w.id)))}</p>` +
+    return `<p class="bp-rule">${esc(M.rule)}</p><p class="bp-rest">${pHeard >= ppl.length ? '' : esc(cur.talkRest) + '　' /* 全員に聞いたあとは「話を聞こう」を出さない（779-760） */}<small class="bp-count${pHeard >= ppl.length ? ' all' : ''}">${esc(cur.heardWord || '聞いた話')} ${pHeard}／${ppl.length}</small>${whoRow(s, ppl.filter((/** @type {any} */ w) => !w.hidden || s.heard.some((/** @type {any} */ h) => h.id === w.id)))}</p>` +
       (step ? `<p class="bp-line">${esc(step)}</p>` : '') + `<p class="bp-rest">札 ${n}／${M.cards.length} を置いた</p>` +
       (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` : '') +
-      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' disabled' : ''}>答える</button></div><p class="bp-keys">キー：1〜${ppl.filter((/** @type {any} */ w) => !w.hidden).length} 話を聞く・Enter 答える・H ヒント・Esc 閉じる</p>`;
+      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' aria-disabled="true"' : ''}>答える</button></div><p class="bp-keys">キー：1〜${ppl.filter((/** @type {any} */ w) => !w.hidden).length} 話を聞く・Enter 答える・H ヒント・Esc 閉じる</p>`;
   }
   function side() {
     if (cur.map) return mapSide();
@@ -313,7 +316,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     if (cd && !sp) { card = card === cd ? null : cd; holding = false; say = ''; spoke = null; return true; } /* 手元の札を選ぶ（もう一度さわるとやめる） */
     if (sp) { spoke = null; if (cd && !card) { card = cd; delete placed[cd]; say = ''; return true; } /* 置いた札をさわると、手に取りなおす */
       if (card) { for (const k of Object.keys(placed)) if (placed[k] === sp) delete placed[k]; placed[card] = sp; card = null; say = ''; return true; } return false; }
-    if (bp === 'answer' && Object.keys(placed).length < M.cards.length) return true; /* 札を全部置くまでは答えない（Enter を押しても、まちがいに数えない） */
+    if (bp === 'answer' && Object.keys(placed).length < M.cards.length) { askCard(); return true; } /* 札を全部置くまでは答えない（まちがいに数えない）。前は押しても何も起きなかったので、残っている札・まだの人や物を光らせる（779-760） */
     if (bp === 'answer') { const r = mapAnswer(cur, F(), placed); if (r.ok && r.set) { applyEffects(record, { flags: { ...r.set, ...(cur.alsoSet?.solved || {}) } }); onChange(); say = ''; card = null; spoke = null; scoreIt(false); } else { say = r.say || ''; misses++; box.classList.add('bp-miss'); setTimeout(() => box.classList.remove('bp-miss'), 600);
       /* 足りない時は、足りない物を絵で示す（2026-12-06 自動改善。サニー「文だけでは情報をつかめない」）：まだ聞いていない人の頭に「？」、まだ持ち主に見せていない包みにも「？」と光るふち */
       if (r.why === 'more') { askWho(); askItem(); } } return true; }
@@ -322,17 +325,17 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   }
   /* ひっぱって置く・渡す（2026-12-06 サニー「包みをドラックしてオットーに渡したい」）：地図の本で、手元の札は地図の場所へ、包みはオットーへ指（マウス）でひっぱって離す。
      さわって選ぶ→さわって置く、の形もそのまま使える。少し動かしたらひっぱり（8px）、離した所の下にある物で決める */
-  /** @type {{kind:'card'|'item', id:string, x:number, y:number, on:boolean, ghost:HTMLElement|null}|null} */ let drag = null; let dragEndAt = 0;
+  /** @type {{kind:'card'|'item', id:string, x:number, y:number, on:boolean, ghost:HTMLElement|null}|null} */ let drag = null; let dragEndAt = -1e9;
   box.addEventListener('pointerdown', (e) => {
     if (!cur?.map || bookState(cur, F()).solved) return;
-    const t = /** @type {Element} */ (e.target), cd = t.closest('svg.bp-scene > g[data-card]')?.getAttribute('data-card'), it = t.closest('[data-item]');
+    const t = /** @type {Element} */ (e.target), cd = t.closest('svg.bp-scene g[data-card]')?.getAttribute('data-card') /* 地図に置いた札もひっぱれる（779-760） */, it = t.closest('[data-item]');
     if (!cd && !it) return;
     drag = { kind: it ? 'item' : 'card', id: cd || 'item', x: e.clientX, y: e.clientY, on: false, ghost: null };
   });
   box.addEventListener('pointermove', (e) => {
     if (!drag) return;
     if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-    if (!drag.on) { drag.on = true; try { /** @type {Element} */ (box).setPointerCapture?.(e.pointerId); } catch { /* 何もしない */ } /* つかまえるのは動かしはじめてから。押した時につかまえると、ただ押しただけの click も本の外をさわったことになり、本が閉じた（2026-12-16 サニー「札を押すと画面が閉じる」） */ const src = /** @type {Element|null} */ (drag.kind === 'item' ? box.querySelector('[data-item]') : box.querySelector(`svg.bp-scene > g[data-card="${drag.id}"]`)); const r = src?.getBoundingClientRect();
+    if (!drag.on) { drag.on = true; try { /** @type {Element} */ (box).setPointerCapture?.(e.pointerId); } catch { /* 何もしない */ } /* つかまえるのは動かしはじめてから。押した時につかまえると、ただ押しただけの click も本の外をさわったことになり、本が閉じた（2026-12-16 サニー「札を押すと画面が閉じる」） */ const src = /** @type {Element|null} */ (drag.kind === 'item' ? box.querySelector('[data-item]') : box.querySelector(`svg.bp-scene g[data-card="${drag.id}"]`)); const r = src?.getBoundingClientRect();
       const gh = document.createElement('div'); gh.className = 'bp-ghost'; if (drag.kind === 'item') { const im = /** @type {any} */ (src?.querySelector('image')); gh.innerHTML = `<img src="${esc(String(im?.getAttribute('href') || ''))}" alt="">`; } else gh.textContent = String(cur.map.cards.find((/** @type {any} */ x) => x.id === drag?.id)?.text || '');
       if (r) { gh.style.width = Math.min(r.width, 220) + 'px'; } document.body.append(gh); drag.ghost = gh; src?.classList.add('bp-dragging'); spoke = null; box.querySelector('.bp-talk')?.remove(); }
     if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
@@ -345,12 +348,12 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     if (!drop || !cur?.map) { draw(); return; }
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (d0.kind === 'item') { const k = under?.closest('[data-who="keeper"]'); if (k) { holding = true; card = null; mapClick(k, 'keeper', null); } }
-    else { const sp = under?.closest('[data-spot]'); if (sp) { card = d0.id; holding = false; delete placed[d0.id]; mapClick(sp, null, null); } }
+    else { const sp = under?.closest('[data-spot]'); if (sp) { const from = placed[d0.id], to = String(sp.getAttribute('data-spot')), other = Object.keys(placed).find((k) => k !== d0.id && placed[k] === to); card = d0.id; holding = false; delete placed[d0.id]; mapClick(sp, null, null); if (from && other) placed[other] = from; } } /* 置いた札を、ほかの札の上へひっぱったら入れかえる */
     draw();
   };
   box.addEventListener('pointerup', (e) => endDrag(e, true));
   box.addEventListener('pointercancel', (e) => endDrag(e, false));
-  box.addEventListener('click', (e) => { if (performance.now() - dragEndAt < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  box.addEventListener('click', (e) => { if (performance.now() - dragEndAt < 80) { e.stopImmediatePropagation(); e.preventDefault(); } dragEndAt = -1e9; }, true); /* 離した時にすぐ来る click 1回だけ。350 では、ひっぱった直後に人や札をさわっても効かなかった（779-760） */
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
   // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
   const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
