@@ -20,7 +20,7 @@
     "###.##.##",
     "#.......#",
     "#......##",
-    "###.....#",
+    "###..####",
     "#.......#",
     "####D####"
   ],
@@ -245,6 +245,16 @@
           ],
           512,
           236
+        ],
+        "shared_table_chairs": [
+          [
+            0,
+            0,
+            511,
+            224
+          ],
+          512,
+          225
         ]
       },
       "winDay": "district/window_village_day.webp",
@@ -256,7 +266,8 @@
       "shared_bench": "district/shared_bench.webp",
       "rope_bundle": "district/rope_bundle.webp",
       "shared_key_rack": "district/shared_key_rack.webp",
-      "shared_herbs": "district/shared_herbs.webp"
+      "shared_herbs": "district/shared_herbs.webp",
+      "shared_table_chairs": "district/shared_table_chairs.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -341,6 +352,25 @@
             "w": 1,
             "h": 1,
             "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 0.95,
+            "liftY": 1.06,
+            "nudgeX": 0.12,
+            "note": "木箱の上に積んだ木箱（779-775）"
+          },
+          {
+            "asset": "placeholder:furn-shared_table_chairs",
+            "x": 5,
+            "y": 4,
+            "w": 3,
+            "h": 1,
+            "standH": 1.44
           }
         ]
       },

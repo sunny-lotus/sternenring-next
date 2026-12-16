@@ -20,8 +20,8 @@
     "######.##",
     "#.......#",
     "#......##",
-    "###.....#",
-    "#.......#",
+    "###...###",
+    "#......##",
     "####D####"
   ],
   "ground": {
@@ -245,6 +245,16 @@
           ],
           512,
           186
+        ],
+        "materials_box": [
+          [
+            0,
+            0,
+            511,
+            377
+          ],
+          512,
+          378
         ]
       },
       "winDay": "district/window_town_day.webp",
@@ -256,7 +266,8 @@
       "shared_barrels": "district/shared_barrels.webp",
       "shared_crates": "district/shared_crates.webp",
       "rope_bundle": "district/rope_bundle.webp",
-      "tool_rack": "district/tool_rack.webp"
+      "tool_rack": "district/tool_rack.webp",
+      "materials_box": "district/materials_box.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -340,6 +351,22 @@
             "w": 1,
             "h": 1,
             "standH": 0.432
+          },
+          {
+            "asset": "placeholder:furn-shared_sacks",
+            "x": 6,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 0.96
+          },
+          {
+            "asset": "placeholder:furn-materials_box",
+            "x": 7,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8
           }
         ]
       },

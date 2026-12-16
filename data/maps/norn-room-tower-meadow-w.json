@@ -17,11 +17,11 @@
   },
   "collision": [
     "#########",
-    "##.##.#.#",
+    "##.##.###",
     "#.......#",
     "##......#",
     "#.....###",
-    "#.......#",
+    "###.....#",
     "####D####"
   ],
   "ground": {
@@ -245,6 +245,26 @@
           ],
           512,
           236
+        ],
+        "shared_crates": [
+          [
+            0,
+            0,
+            511,
+            279
+          ],
+          512,
+          280
+        ],
+        "shared_travel_gear": [
+          [
+            0,
+            0,
+            434,
+            511
+          ],
+          435,
+          512
         ]
       },
       "winDay": "district/window_village_day.webp",
@@ -256,7 +276,9 @@
       "shared_bench": "district/shared_bench.webp",
       "shared_logbasket": "district/shared_logbasket.webp",
       "tool_rack": "district/tool_rack.webp",
-      "shared_herbs": "district/shared_herbs.webp"
+      "shared_herbs": "district/shared_herbs.webp",
+      "shared_crates": "district/shared_crates.webp",
+      "shared_travel_gear": "district/shared_travel_gear.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -341,6 +363,22 @@
             "w": 1,
             "h": 1,
             "standH": 0.9
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "standH": 1.3
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 7,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4
           }
         ]
       },
