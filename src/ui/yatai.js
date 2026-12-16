@@ -62,7 +62,7 @@ export function createYatai({ onDone, sound, store }) {
     </div>`;
   }
   function act(/** @type {string} */ k, /** @type {number} */ seat = -1) {
-    if (asking) { if (k === 'start') { asking = false; play('sfx.ui.select'); begin(); } else if (k === 'later') { asking = false; close(); } return; }
+    if (asking) { if (performance.now() - askedAt < 600) return; /* 会話の連打で、読まないうちに始まらない（779-765） */ if (k === 'start') { asking = false; play('sfx.ui.select'); begin(); } else if (k === 'later') { asking = false; close(); } return; }
     if (ended) { if (k === 'close') close(); return; }
     shake = '';
     const who = seat >= 0 ? CUSTOMERS[S.seats[seat] % CUSTOMERS.length] : '';
@@ -84,7 +84,7 @@ export function createYatai({ onDone, sound, store }) {
     pg.append(el); setTimeout(() => el.remove(), 950);
   }
   /* 押しているあいだは、焼けても描き直さない（779-762）。押した相手が描き直しで消えると、ブラウザが click を出さず、3.5 秒ごとに「押したのに何も起きない」ことがあった。離して click が済んでから描く */
-  let pressed = false, redraw = false;
+  let pressed = false, redraw = false, askedAt = 0;
   box.addEventListener('pointerdown', () => { pressed = true; dragEnd = -1e9; /* 新しく押したら、引いた直後の見張りは終わり */ }, true);
   for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { if (!pressed) return; pressed = false; setTimeout(() => { if (redraw && !pressed && !box.hidden && !asking && !ended) draw(); if (!pressed) redraw = false; }, 0); }, true);
   /* 焼き台：時間で串がたまる。たまった時だけ描き直し、焼けるまでの棒はその場で伸ばす */
@@ -155,7 +155,7 @@ export function createYatai({ onDone, sound, store }) {
     if ((ak === 'ArrowLeft' || ak === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (ak === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
   /** @param {{ ask?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） */
-  function open(opt = {}) { asking = !!opt.ask; try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
+  function open(opt = {}) { asking = !!opt.ask; askedAt = performance.now(); try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
   function begin() { S = newStall(); ended = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
   function close() { stop(); box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };

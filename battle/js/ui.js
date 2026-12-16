@@ -666,7 +666,8 @@
   // 2026-11-22 アイテム：持ち物・店で買う・素材から作る（作るほうが安い）
   /* 店（2026-11-30 サニー「店でだけにする」→「お店は作ってね」）：町の店の人と話し終えると、フィールドが sr-shop を送ってくる。そのあいだだけ、持ち物のページが店になって買う・作るが出る */
   var shopOpen = null, popItem = null;
-  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); setTimeout(function () { var it = nav.items(), i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') && !b.hasAttribute('data-off'); }); if (i < 0) i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') || b.hasAttribute('data-itcraft'); }); if (i >= 0) { nav.idx = i; nav.paint(it); } }, 40); }); /* 店を開いたら、カーソルは最初に買える品の「買う」から（2026-11-30 キー・コントローラーで確かめて） */ /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
+  var shopAt = 0;
+  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopAt = performance.now(); shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); setTimeout(function () { var it = nav.items(), i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') && !b.hasAttribute('data-off'); }); if (i < 0) i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') || b.hasAttribute('data-itcraft'); }); if (i >= 0) { nav.idx = i; nav.paint(it); } }, 40); }); /* 店を開いたら、カーソルは最初に買える品の「買う」から（2026-11-30 キー・コントローラーで確かめて） */ /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
   function drawItems() {
     var box = $('itemBox'); if (!box || !SR.bag) return;
     var bg = SR.bag, gold = SR.growth.gold(), sell = !FIELD || !!shopOpen;
@@ -2393,6 +2394,7 @@
 
   function input(name) {
     document.body.classList.add('kbd');
+    if (name === 'a' && shopOpen && performance.now() - shopAt < 800) return; /* 店が開いたばかりは決定を受けない（779-765）。店の人との会話を連打で送ると、そのまま薬草を買い続けていた */
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
     var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
     if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
@@ -2415,7 +2417,7 @@
     if (FIELD) { map.w = 'up'; map.a = 'left'; map.s = 'down'; map.d = 'right'; } /* 町を歩く WASD のまま、カーソルを動かせる（2026-12-09） */
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var n = map[e.key]; if (!n) return;
-    e.preventDefault(); if (e.repeat && st.mode === 'result') return; /* 押しっぱなしの決定では、結果を閉じない（779-764） */ input(n);
+    e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
   });
   document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); });
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });

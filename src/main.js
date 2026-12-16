@@ -696,6 +696,8 @@ async function boot() {
     next(); next(); /* 2本ずつ */
   }, 8000);
   const msgKeys = () => activeCases(mysteryCases, record.flags).filter((/** @type {any} */ c) => c.map === field.state.mapId).flatMap((/** @type {any} */ c) => c.keywords || []); // 謎を追っている間だけ、手掛かりの言葉を朱書きに（2026-11-30 サニー。2026-12-09：始まる前の「包み紙」まで赤かった）
+  const CHOOSE_WAIT = 600; /* 選択肢が出てから、選べるまで（779-765）。会話を決定の連打で送ると、読まないうちに1番目が選ばれ、宿では 0.14 秒で泊まっていた。index.html の chooseIn と同じ長さ */
+  const chooseReady = () => performance.now() - msgShownAt >= CHOOSE_WAIT;
   const drawMsg = () => {
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
@@ -722,6 +724,7 @@ async function boot() {
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
+    if (l?.choose) { const ser = msgSerial, at = msgAt; setTimeout(() => { if (msgSerial !== ser || msgAt !== at || msgBox.hidden || document.body.classList.contains('touch-ui') || msgBox.contains(document.activeElement)) return; /** @type {HTMLElement|null} */ (msgBox.querySelector('[data-go]'))?.focus(); }, CHOOSE_WAIT); } /* 選べるようになったら、決定で何が選ばれるかを光らせる */
     const bpf = !l?.member && l?.actor ? portraitOf(l.actor) : null; /* 立ち絵のある町の人は、会話の記録の名前の横に顔の丸（2026-12-04 自動改善） */
     backlog.add({ who: l?.who || '', text: l?.text || '', key: msgSerial + ':' + msgAt, party: !!l?.member, ...(bpf ? { face: faceCrop(bpf) } : {}) }); // 読んだ言葉を記録へ（同じ行の描き直しは足さない）
     if (last) msgNotes.forEach((n, i) => (/** @type {any} */ (l)?.fight && !notQuest(n)) || backlog.add({ text: String(n).replace(/<[^>]*>/g, ''), key: msgSerial + ':note' + i, note: true })); // 「手帳に書きこんだ」などの知らせも
@@ -773,14 +776,14 @@ async function boot() {
     chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
-  msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); const b = /** @type {HTMLElement} */ (e.target).closest('[data-go]'); if (b) { e.stopPropagation(); pickGo(String(b.getAttribute('data-go'))); input.takeAction(); return; } closeMsg(); });
+  msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); const b = /** @type {HTMLElement} */ (e.target).closest('[data-go]'); if (b && !chooseReady()) { e.stopPropagation(); input.takeAction(); return; } if (b) { e.stopPropagation(); pickGo(String(b.getAttribute('data-go'))); input.takeAction(); return; } closeMsg(); });
   window.addEventListener('keydown', (e) => { /* 行き先の選択：数字キー・矢印（パッドの十字）で選んで Enter */
     if (msgBox.hidden || !msgLines[msgAt]?.choose) return; const bs = /** @type {HTMLElement[]} */ ([...msgBox.querySelectorAll('[data-go]')]); if (!bs.length) return;
-    const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1; if (n >= 0 && bs[n]) { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String(bs[n].getAttribute('data-go'))); return; }
+    const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1; if (n >= 0 && bs[n]) { e.preventDefault(); e.stopImmediatePropagation(); if (chooseReady()) pickGo(String(bs[n].getAttribute('data-go'))); return; }
     const i = bs.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     const ak = arrowKey(e);
-    if (ak === 'ArrowDown' || ak === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (ak === 'ArrowDown' ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
-    else if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') { e.preventDefault(); e.stopImmediatePropagation(); pickGo(String((bs[i] || bs[0]).getAttribute('data-go'))); }
+    const fwd = ak === 'ArrowDown' || ak === 'ArrowRight'; /* 選択肢は横に並ぶので ←→ でも（779-765） */ if (fwd || ak === 'ArrowUp' || ak === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (fwd ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
+    else if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') { e.preventDefault(); e.stopImmediatePropagation(); if (chooseReady() && !e.repeat) pickGo(String((bs[i] || bs[0]).getAttribute('data-go'))); }
   }, true);
   $('act-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!closeMsg()) input.pressAction(); });
 
