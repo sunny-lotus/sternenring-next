@@ -21,7 +21,7 @@
     "D.......#",
     "#..###..#",
     "#......##",
-    "##......#",
+    "##.....##",
     "#########"
   ],
   "ground": {
@@ -338,12 +338,12 @@
             "standH": 0.96
           },
           {
-            "asset": "placeholder:furn-shared_barrels",
+            "asset": "placeholder:furn-bread_shelf",
             "x": 7,
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 1.2
+            "standH": 2.64
           },
           {
             "asset": "placeholder:furn-kneading_table",
@@ -368,6 +368,23 @@
             "w": 1,
             "h": 1,
             "standH": 0.6
+          },
+          {
+            "asset": "placeholder:furn-pots_basket_rack",
+            "x": 5,
+            "y": 1,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "hangY": 3
+          },
+          {
+            "asset": "placeholder:furn-shared_barrels",
+            "x": 7,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 1.2
           }
         ]
       },

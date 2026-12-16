@@ -23,7 +23,7 @@
     "#......###.D",
     "D..........#",
     "#........###",
-    "#..........#",
+    "#....#.....#",
     "##D#########"
   ],
   "ground": {
@@ -353,6 +353,16 @@
           ],
           70,
           82
+        ],
+        "toys_chest": [
+          [
+            0,
+            0,
+            511,
+            329
+          ],
+          512,
+          330
         ]
       },
       "rocking_chair": "district/rocking_chair.webp",
@@ -368,7 +378,8 @@
       "shared_cupboard": "district/shared_cupboard.webp",
       "shared_wash_tub": "district/shared_wash_tub.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "toys_chest": "district/toys_chest.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -481,6 +492,14 @@
             "liftY": 1.1,
             "nudgeZ": 0.06,
             "nudgeX": -0.42
+          },
+          {
+            "asset": "placeholder:furn-toys_chest",
+            "x": 5,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.75
           }
         ]
       },
@@ -491,6 +510,14 @@
       {
         "band": "front",
         "items": []
+      }
+    ],
+    "wallArt": [
+      {
+        "kind": "quilt",
+        "x": 4.6,
+        "y": 3.4,
+        "n": 1
       }
     ]
   },
