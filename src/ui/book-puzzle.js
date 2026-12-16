@@ -289,8 +289,9 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; gotAt = Object.fromEntries(b.map ? mapCards(b, F()).map((/** @type {any} */ x) => [x.id, -1e9]) : []); bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
+  let downOut = false; box.addEventListener('pointerdown', (e) => { downOut = e.target === box; }, true); // 押しはじめも本の外だったか
   box.addEventListener('click', (e) => {
-    if (e.target === box) { close(); return; }
+    if (e.target === box) { if (downOut) close(); return; } /* 外で押して外で離した時だけ閉じる（中からひっぱって外で離しても閉じない） */
     const t = /** @type {Element} */ (e.target); if (!cur) return;
     const who = t.closest('[data-who]')?.getAttribute('data-who'), key = t.closest('[data-key]')?.getAttribute('data-key'), bp = t.closest('[data-bp]')?.getAttribute('data-bp');
     if (cur.map && !bookState(cur, F()).solved && mapClick(t, who, bp)) { draw(); return; }
@@ -327,12 +328,11 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     const t = /** @type {Element} */ (e.target), cd = t.closest('svg.bp-scene > g[data-card]')?.getAttribute('data-card'), it = t.closest('[data-item]');
     if (!cd && !it) return;
     drag = { kind: it ? 'item' : 'card', id: cd || 'item', x: e.clientX, y: e.clientY, on: false, ghost: null };
-    try { /** @type {Element} */ (box).setPointerCapture?.(e.pointerId); } catch { /* 何もしない */ }
   });
   box.addEventListener('pointermove', (e) => {
     if (!drag) return;
     if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-    if (!drag.on) { drag.on = true; const src = /** @type {Element|null} */ (drag.kind === 'item' ? box.querySelector('[data-item]') : box.querySelector(`svg.bp-scene > g[data-card="${drag.id}"]`)); const r = src?.getBoundingClientRect();
+    if (!drag.on) { drag.on = true; try { /** @type {Element} */ (box).setPointerCapture?.(e.pointerId); } catch { /* 何もしない */ } /* つかまえるのは動かしはじめてから。押した時につかまえると、ただ押しただけの click も本の外をさわったことになり、本が閉じた（2026-12-16 サニー「札を押すと画面が閉じる」） */ const src = /** @type {Element|null} */ (drag.kind === 'item' ? box.querySelector('[data-item]') : box.querySelector(`svg.bp-scene > g[data-card="${drag.id}"]`)); const r = src?.getBoundingClientRect();
       const gh = document.createElement('div'); gh.className = 'bp-ghost'; if (drag.kind === 'item') { const im = /** @type {any} */ (src?.querySelector('image')); gh.innerHTML = `<img src="${esc(String(im?.getAttribute('href') || ''))}" alt="">`; } else gh.textContent = String(cur.map.cards.find((/** @type {any} */ x) => x.id === drag?.id)?.text || '');
       if (r) { gh.style.width = Math.min(r.width, 220) + 'px'; } document.body.append(gh); drag.ghost = gh; src?.classList.add('bp-dragging'); spoke = null; box.querySelector('.bp-talk')?.remove(); }
     if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
