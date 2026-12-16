@@ -19,7 +19,7 @@
 
 export const MEMBER_NAME = Object.freeze({ nacht: 'ナハト', volt: 'ヴォルト', flare: 'フレア', serena: 'セレナ', licht: 'リヒト' });
 
-/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string, fig?: string, go?: string, set?: Record<string, boolean>, then?: string, choose?: { label: string, go: string, need?: Record<string, boolean> }[] }} TalkLine */
+/** @typedef {{ who?: string, text: string, member?: string, npc?: string, actor?: string, face?: string, act?: any[], mini?: string, chapter?: string, title?: string, bg?: string, fig?: string, go?: string, set?: Record<string, boolean>, then?: string, choose?: { label: string, go: string, need?: Record<string, boolean>, back?: boolean }[] }} TalkLine */
 
 /**
  * @param {any} raw dialogue.lines の値

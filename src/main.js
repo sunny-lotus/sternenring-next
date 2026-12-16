@@ -783,6 +783,7 @@ async function boot() {
     const i = bs.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     const ak = arrowKey(e);
     const fwd = ak === 'ArrowDown' || ak === 'ArrowRight'; /* 選択肢は横に並ぶので ←→ でも（779-765） */ if (fwd || ak === 'ArrowUp' || ak === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (fwd ? 1 : bs.length - 1) + (i < 0 ? 1 : 0)) % bs.length].focus(); }
+    else if (e.key === 'Escape') { const c = chooseOf(msgLines[msgAt]).find((/** @type {any} */ x) => x.back); if (c) { e.preventDefault(); e.stopImmediatePropagation(); if (chooseReady() && !e.repeat) pickGo(c.go); } } /* Esc（B）は、ことわる方（back の印のある選択肢。宿の「やめておく」。779-773） */
     else if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') { e.preventDefault(); e.stopImmediatePropagation(); if (chooseReady() && !e.repeat) pickGo(String((bs[i] || bs[0]).getAttribute('data-go'))); }
   }, true);
   $('act-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!closeMsg()) input.pressAction(); });
@@ -1043,9 +1044,10 @@ async function boot() {
   // 開発者メニューは、いつでも開ける（2026-11-22 作者「開発者メニューはいつでも開けるようにしておきたい。ショートカットキーでもボタンでも」）：F2・右上の「開発」
   /** メニューの中のページへ移る（メニューのボタンを押したのと同じ） @param {string} page */
   /** 店を開く（2026-11-30 サニー「お店は作ってね」）：メニューを開き、中へ sr-shop を送って持ち物のページを店にする @param {any} shop */
+  let byKey = false; window.addEventListener('keydown', () => { byKey = true; }, true); window.addEventListener('pointerdown', () => { byKey = false; }, true); /* いまキー（コントローラー）で遊んでいるか */
   const openShop = (shop) => {
     openStatus(undefined, true); const box = statusUi; if (!box) return;
-    const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', name: shop.name || '店', buy: shop.buy || null, craft: shop.craft || null, sign: shop.sign || null, who: shop.who || '', lines: shop.lines || {} }, location.origin); /* 品ぞろえ・看板・店の人の言葉も（2026-11-30 シナリオ室 STORY-TOWN-SHOPS） */ } catch { /* まだ読みこみ中 */ } };
+    const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', kbd: byKey, name: shop.name || '店', buy: shop.buy || null, craft: shop.craft || null, sign: shop.sign || null, who: shop.who || '', lines: shop.lines || {} }, location.origin); /* 品ぞろえ・看板・店の人の言葉も（2026-11-30 シナリオ室 STORY-TOWN-SHOPS） */ } catch { /* まだ読みこみ中 */ } };
     if (box.dataset.loaded || box.classList.contains('ready')) setTimeout(send, 30); else box.dataset.shop = JSON.stringify(shop);
   };
   const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };

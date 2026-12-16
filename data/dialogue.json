@@ -10556,7 +10556,8 @@
           },
           {
             "label": "やめておく",
-            "go": "inn.rest.no"
+            "go": "inn.rest.no",
+            "back": true
           }
         ]
       }
