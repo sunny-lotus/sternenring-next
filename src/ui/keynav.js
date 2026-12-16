@@ -36,6 +36,23 @@ export function arrowNav(box, e, list = navButtons) {
   return true;
 }
 
+/** ちらばって並ぶ物（串焼き屋の屋台の、客・焼き台・手元・タレと塩）の中で、押した向きにいちばん近い物。まっすぐ先を先に、ななめは遠いとみなす。無ければ -1（779-798）
+ * @param {{x:number,y:number,w:number,h:number}[]} rs @param {number} i @param {string} k */
+export function nearest(rs, i, k) {
+  const a = rs[i]; if (!a) return -1;
+  const V = k === 'ArrowUp' || k === 'ArrowDown', sg = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1;
+  let best = -1, bd = Infinity;
+  rs.forEach((r, j) => {
+    if (j === i) return;
+    const dx = r.x + r.w / 2 - a.x - a.w / 2, dy = r.y + r.h / 2 - a.y - a.h / 2, go = (V ? dy : dx) * sg;
+    if (go < (V ? a.h : a.w) / 2) return; // まん中が、自分のはしより向こうにある物だけ（焼き台から左で、真下の手元へ行かない）
+    const side = V ? Math.max(0, Math.abs(dx) - (a.w + r.w) / 2) : Math.max(0, Math.abs(dy) - (a.h + r.h) / 2); // はばが重なっていれば、横のずれは数えない
+    const d = go + side * 3 + Math.abs(V ? dx : dy) * 0.2;
+    if (d < bd) { bd = d; best = j; }
+  });
+  return best;
+}
+
 /** 見たままの向きにある、いちばん近いボタン（無ければ -1。位置が取れない時も -1） @param {HTMLElement[]} bs @param {number} i @param {string} k */
 export function spatial(bs, i, k) {
   const R = (/** @type {any} */ b) => (typeof b.getBoundingClientRect === 'function' ? b.getBoundingClientRect() : null);

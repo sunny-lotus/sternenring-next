@@ -4,7 +4,7 @@
 // 紙を巻く手順は無し。時間切れなし。最初の1人は見本（1人だけ並び、エルゼが案内し、次に押す所が光る）。
 // 会話の行に { mini: 'yatai' } があると開き、6人に渡し終えると閉じて会話の次の行へ（src/main.js）。{ mini: 'kushiyaki-again' }（オットーの「手伝っていくか？」）も、ここを ask で開く（743-6）。
 // 串の絵は焼き台ゲームと同じ（skewer_<肉>_just ＋ 味の絵 flavor_<味> を重ねる）。
-import { arrowKey } from './keynav.js';
+import { arrowKey, arrowNav, nearest } from './keynav.js';
 import { makeSizzle, grillPut } from './grill-sound.js';
 import { newStall, tick, refillRate, take, select, flavor, putBack, serve, matches, guide, cueOf, orderText, handCount, FLAVOR_NAME, MEAT_NAME, MEATS, STOCK_MAX, FIRST_CALL, GUIDED, SEATS, stallRank, stallTier } from '../core/stall-serve.js';
 /** いちばんの点の置き場（冒険の記録の store。2026-12-05 点数を足した） */
@@ -26,7 +26,31 @@ export function createYatai({ onDone, sound, store }) {
   /** 串の絵（肉＋味） @param {string} meat @param {string|null} fl */
   const stick = (meat, fl) => `<span class="yt-stick"><img src="${IMG}skewer_${meat}_just.webp" alt="">${fl ? `<img class="fl" src="${IMG}flavor_${fl}.webp" alt="">` : ''}</span>`;
 
-  function draw() {
+  /* 矢印とパッド（十字＋A）のカーソル（779-798）。前は 1〜9 の数字キーしか効かず、パッドでは串を1本も取れなかった。物語ではじめて手伝う時は途中で出られないので、そこで止まっていた。
+     描き直すたびに札が作り直されるので、どの札か（名前）で覚える。はじめの矢印は、次にする事（光っている所）から */
+  let cur = '';
+  const TARGETS = '.yt-cust[data-seat],.yt-gr[data-y],.yt-sk[data-sk],.yt-obj[data-y],.yt-btn[data-y]:not(:disabled),.yt-quit';
+  const nameOf = (/** @type {HTMLElement} */ b) => (b.dataset.seat != null ? 'seat:' + b.dataset.seat : b.dataset.sk != null ? 'sk:' + b.dataset.sk : 'y:' + b.dataset.y);
+  const targets = () => /** @type {HTMLElement[]} */ ([...box.querySelectorAll(TARGETS)]);
+  function showCur() {
+    box.querySelector('.kcur')?.classList.remove('kcur'); if (!cur) return;
+    const ts = targets(), kind = cur.split(':')[0];
+    const el = ts.find((b) => nameOf(b) === cur) || ts.filter((b) => nameOf(b).startsWith(kind + ':') && kind !== 'y').pop() || ts.find((b) => b.classList.contains('cue')) || ts.find((b) => b.dataset.y === 'pork') || ts[0]; /* 渡した客・手元の串が無くなったら、残りの隣へ */
+    if (el) { cur = nameOf(el); el.classList.add('kcur'); }
+  }
+  /** 矢印 @param {string} ak */
+  function moveCur(ak) {
+    const ts = targets(); if (!ts.length) return;
+    if (!cur) { cur = nameOf(ts.find((b) => b.classList.contains('cue')) || ts.find((b) => b.dataset.y === 'pork') || ts[0]); showCur(); return; }
+    const i = ts.findIndex((b) => nameOf(b) === cur), n = nearest(ts.map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), i, ak);
+    if (n < 0) return;
+    const inHand = cur.startsWith('sk:'); let to = ts[n];
+    if (to.dataset.sk != null && !inHand) to = ts.find((b) => b.dataset.sk === String(S.sel)) || to; /* ほかの所から手元へ入る時は、いま選んでいる串（味のまだ無い串）へ。通りすがりに、味の付いた串を選び直さない */
+    cur = nameOf(to); play('sfx.ui.select'); const sk = to.dataset.sk;
+    if (sk != null) { select(S, Number(sk)); draw(); } else showCur(); /* 手元の串は、合わせただけで選ぶ（そのままタレ・塩へ行ける） */
+  }
+  function draw() { paint(); showCur(); }
+  function paint() {
     /* 743-6（2026-12-05）：オットーの「手伝っていくか？」（会話の kushiyaki-again）は、まず選ぶ頁。手伝う＝始める、また今度＝そのまま会話の次へ */
     if (asking) { let b = 0; try { b = Number(store?.getItem(YATAI_BEST) || 0) || 0; } catch { b = 0; }
       box.innerHTML = `<div class="yt-book"><section class="yt-page left" aria-hidden="true"></section><section class="yt-page right" aria-hidden="true"></section><div class="yt-ask" role="group" aria-label="屋台の手伝い"><small>ミニゲーム帳</small><h2>串焼き屋の屋台</h2><div class="yt-says"><span class="face" aria-hidden="true"></span><p><b>オットー</b>手伝っていくか？</p></div><p class="yt-rule">6人のお客さんに、注文どおりの串を渡す。早く渡すほど点が高い。</p>${b ? `<p class="yt-bestline">いちばんの記録 ${b}点 <em class="yt-rank r${stallTier(b)}">${esc(stallRank(b))}</em></p>` : ''}<div class="yt-askrow"><button type="button" class="yt-btn ready" data-y="start">手伝う</button><button type="button" class="yt-btn" data-y="later">また今度</button></div></div></div>`;
@@ -86,7 +110,7 @@ export function createYatai({ onDone, sound, store }) {
   }
   /* 押しているあいだは、焼けても描き直さない（779-762）。押した相手が描き直しで消えると、ブラウザが click を出さず、3.5 秒ごとに「押したのに何も起きない」ことがあった。離して click が済んでから描く */
   let pressed = false, redraw = false, askedAt = 0;
-  box.addEventListener('pointerdown', () => { pressed = true; dragEnd = -1e9; /* 新しく押したら、引いた直後の見張りは終わり */ }, true);
+  box.addEventListener('pointerdown', () => { if (cur) { cur = ''; showCur(); } /* 指やマウスで押したら、カーソルは消す */ pressed = true; dragEnd = -1e9; /* 新しく押したら、引いた直後の見張りは終わり */ }, true);
   for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { if (!pressed) return; pressed = false; setTimeout(() => { if (redraw && !pressed && !box.hidden && !asking && !ended) draw(); if (!pressed) redraw = false; }, 0); }, true);
   /* 焼き台：時間で串がたまる。たまった時だけ描き直し、焼けるまでの棒はその場で伸ばす */
   function loop() {
@@ -144,9 +168,9 @@ export function createYatai({ onDone, sound, store }) {
     if (b.dataset.seat != null) { act('seat', Number(b.dataset.seat)); return; }
     act(String(b.dataset.y));
   });
-  window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 豚・2 鳥・3 タレ・4 塩・5 戻す、7・8・9 で上から1・2・3人目に渡す、←→で手元の串を選ぶ */
+  window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 豚・2 鳥・3 タレ・4 塩・5 戻す、7・8・9 で上から1・2・3人目に渡す。矢印で選んで Enter でも */
     if (box.hidden) return; e.stopPropagation();
-    if (asking) { if (e.key === 'Escape') { e.preventDefault(); act('later'); } return; } /* 選ぶ頁では数字キーを使わない（Enter・Space はボタンが受ける） */
+    if (asking) { if (e.key === 'Escape') { e.preventDefault(); act('later'); } else if (!e.repeat) arrowNav(box, e); return; } /* 選ぶ頁では数字キーを使わない。矢印と Enter（パッドの A は、ブラウザがボタンを押してくれないので、ここで受ける。779-798） */
     if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) act(ended ? 'close' : 'quit'); return; }
     const m = /** @type {Record<string, string>} */ ({ 1: 'pork', 2: 'chicken', 3: 'sauce', 4: 'salt', 5: 'back' })[e.key];
     if (m) { e.preventDefault(); act(m); return; }
@@ -154,11 +178,13 @@ export function createYatai({ onDone, sound, store }) {
     if (sIdx != null) { e.preventDefault(); if (sIdx < S.seats.length) act('seat', sIdx); return; }
     if ((e.key === 'Enter' || e.key === ' ') && ended) { e.preventDefault(); close(); return; }
     const ak = arrowKey(e);
-    if ((ak === 'ArrowLeft' || ak === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (ak === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
+    if (ak.startsWith('Arrow')) { e.preventDefault(); if (!ended) moveCur(ak); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (e.repeat) return; if (!cur) { moveCur('ArrowDown'); return; } const b = targets().find((x) => nameOf(x) === cur); if (!b) return; /* 会話の続きで押した最初の1回は、カーソルを出すだけ */
+      const t = cur.split(':'); if (t[0] === 'sk') { select(S, Number(t[1])); play('sfx.ui.select'); draw(); } else if (t[0] === 'seat') act('seat', Number(t[1])); else act(t[1]); }
   }, true);
   /** @param {{ ask?: boolean, quit?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） quit：途中でやめられる（物語ではじめて手伝う時だけ、付けない。前は本棚から始めても、6人に渡すまで出られなかった。779-794） */
   function open(opt = {}) { asking = !!opt.ask; canQuit = !!(opt.quit || opt.ask); askedAt = performance.now(); try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
-  function begin() { S = newStall(); ended = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
+  function begin() { S = newStall(); ended = false; cur = ''; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
   function close() { stop(); box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };
 }
