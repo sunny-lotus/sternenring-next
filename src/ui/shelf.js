@@ -20,6 +20,9 @@ function showPick(el) {
   if (pickScroll(r.top, r.bottom, v.top, v.bottom) === 'center') el.scrollIntoView?.({ block: 'center' });
 }
 
+/** もどってきた時、開いていた本の所に留まるか。解き終えた本なら、つぎに読む本へ進む（つぎが無ければ留まる）。ミニゲームは続けて遊べるように、いつも留まる（779-794） @param {any} was @param {any} next */
+export const stayOn = (was, next) => !!was && !(next && was.querySelector('.sh-st.done'));
+
 export function createShelf({ cases: allCases, books: allBooks, record, field, enterStory, openBook, onChange, minis = () => [], onBack = () => {} }) { /* onBack：読む人が閉じた時だけ（本・短編・ミニゲームへ進んだ時は呼ばない。2026-12-04 自動改善） */
   const box = document.createElement('div'); box.id = 'shelf'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本棚');
   document.body.append(box);
@@ -42,11 +45,14 @@ export function createShelf({ cases: allCases, books: allBooks, record, field, e
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
       `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本${solvedN ? `<small class="sh-prog">${solvedN}／${totalN} 冊 読み終えた</small>` : ""}</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる。</p>' /* 心得の名前の「（仮）」と「試作」の断り書きは画面に出さない（データは残す。2026-12-04 自動改善） */ + ''}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
   }
+  let last = ''; /* 本棚から開いた本・ミニゲーム。もどった時に、そこを選んでおく（一度だけ。779-794） */
   function open() {
     if (field.state.message) return; box.hidden = false; draw();
     /* 矢印を押したとき、最初に「つぎに読む」の本（まだ・途中のいちばん上）を選ぶ。前は右上の「閉じる」から始まった（2026-12-04 自動改善） */
-    const nx = box.querySelector('.sh-list:not(.sh-mini) .sh-st.new, .sh-list:not(.sh-mini) .sh-st.mid')?.closest('button'); nx?.setAttribute('data-navstart', '');
-    if (!document.body.classList.contains('touch-ui')) { const st = /** @type {HTMLElement|null} */ (nx || box.querySelector('.sh-list button')); st?.focus({ preventScroll: true }); if (st) showPick(st); } /* 開いた時から、その本を選んでおく（キー・パッドの人は、何も選ばれていない所から1回押す手間がいらない。マウスの時は枠は出ない＝:focus-visible。2026-12-04 自動改善） */ /* 少しだけはみ出す時は送らない（スマホ横で 17px 送られ、題の「本棚」が上で切れていた。2026-12-05） */
+    const nx = box.querySelector('.sh-list:not(.sh-mini) .sh-st.new, .sh-list:not(.sh-mini) .sh-st.mid')?.closest('button');
+    const was = last ? box.querySelector(last) : null; last = ''; const keep = stayOn(was, nx) ? was : null;
+    (keep || nx)?.setAttribute('data-navstart', '');
+    if (!document.body.classList.contains('touch-ui')) { const st = /** @type {HTMLElement|null} */ (keep || nx || box.querySelector('.sh-list button')); st?.focus({ preventScroll: true }); if (st) showPick(st); } else if (keep) showPick(keep); /* 開いた時から、その本を選んでおく（キー・パッドの人は、何も選ばれていない所から1回押す手間がいらない。マウスの時は枠は出ない＝:focus-visible。2026-12-04 自動改善） */ /* 少しだけはみ出す時は送らない（スマホ横で 17px 送られ、題の「本棚」が上で切れていた。2026-12-05） */
   }
   function close() { box.hidden = true; }
   const back = () => { close(); onBack(); };
@@ -59,14 +65,14 @@ export function createShelf({ cases: allCases, books: allBooks, record, field, e
       const id = /** @type {string} */ (t.getAttribute('data-again')), pre = 'mys.' + id + '.';
       applyEffects(record, { flags: Object.fromEntries(Object.keys(record.flags).filter((k) => k.startsWith(pre)).map((k) => [k, false])) }); onChange(); close(); enterStory(id);
     }
-    else if (t.hasAttribute('data-book')) { close(); openBook(/** @type {string} */ (t.getAttribute('data-book'))); }
-    else if (t.hasAttribute('data-mini')) { const m = minis().find((x) => x.id === t.getAttribute('data-mini')); close(); m?.open(); }
+    else if (t.hasAttribute('data-book')) { last = `[data-book="${t.getAttribute('data-book')}"]`; close(); openBook(/** @type {string} */ (t.getAttribute('data-book'))); }
+    else if (t.hasAttribute('data-mini')) { last = `[data-mini="${t.getAttribute('data-mini')}"]`; const m = minis().find((x) => x.id === t.getAttribute('data-mini')); close(); m?.open(); }
   });
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation());
   // キーボードでも（2026-11-30）：1〜9 でその段を開く・Esc か B で閉じる。ゲームの画面では B で本棚を開く
   window.addEventListener('keydown', (e) => {
     if (box.hidden) { if ((e.key === 'b' || e.key === 'B') && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !field.state.message && !document.body.classList.contains('intro') && !document.querySelector('#notebook:not([hidden]), #bookpz:not([hidden]), #battle-overlay')) { e.preventDefault(); e.stopPropagation(); open(); } return; }
-    e.stopPropagation(); if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も）
+    e.stopImmediatePropagation(); /* 開いた先（荷分け・屋台・本）に、同じ1回の Enter を渡さない。荷分けの説明がとばされ、いきなり練習が始まっていた（779-794） */ if (arrowNav(box, e)) return; if (e.repeat) return; // 矢印で選んで Enter（パッドの十字と A も）
     if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') { e.preventDefault(); back(); }
     else if (/^[1-9]$/.test(e.key)) { const b = /** @type {HTMLElement|null} */ (box.querySelectorAll('.sh-list:not(.sh-mini) li > button:first-child')[Number(e.key) - 1]); if (b) { e.preventDefault(); b.click(); } }
   }, true);

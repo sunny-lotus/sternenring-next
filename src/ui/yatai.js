@@ -20,7 +20,7 @@ export function createYatai({ onDone, sound, store }) {
   /* 読み上げ用（画面には出さない）：まちがいの理由・エルゼの案内を、書きかわるたびに読む */
   const live = document.createElement('div'); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; document.body.append(live);
   /** @type {ReturnType<typeof newStall>} */ let S = newStall();
-  let asking = false, ended = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500, best = 0, newBest = false;
+  let asking = false, ended = false, canQuit = false, shake = '', whyT = 0, timer = 0, last = 0, grown = '', popT = 2500, best = 0, newBest = false;
   const play = (/** @type {string} */ k) => { try { sound?.play(k); } catch { /* 音が無くてもよい */ } };
   const esc = (/** @type {string} */ t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c);
   /** 串の絵（肉＋味） @param {string} meat @param {string|null} fl */
@@ -42,7 +42,7 @@ export function createYatai({ onDone, sound, store }) {
     const grill = MEATS.map((m) => `<button type="button" class="yt-gr yt-bin ${m}${cueC(m)}" data-y="${m}" aria-label="${MEAT_NAME[m]}を取る（${S.stock[m]}本）"${S.stock[m] ? '' : ' aria-disabled="true"'}>${[...Array(STOCK_MAX)].map((_, k) => (k < S.stock[m] ? stick(m, null).replace('yt-stick', 'yt-stick' + (grown === m && k === S.stock[m] - 1 ? ' new' : '')) : '<span class="yt-stick empty"></span>')).join('')}<i class="yt-grl">${MEAT_NAME[m]} ${S.stock[m]}</i></button>`).join(''); /* 焼き台の串そのものを押して取る（2026-12-05 サニー「ボタンじゃなくて、もうそのものをタッチする形式にしてほしい」） */
     const hand = S.hand.map((k, i) => `<button type="button" class="yt-sk${k.flavor ? ' ' + k.flavor : ''}${i === S.sel ? ' sel' : ''}" data-sk="${i}" aria-label="${MEAT_NAME[k.meat]}の${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}の串">${stick(k.meat, k.flavor)}<em${k.flavor ? '' : ' class="none"'}>${MEAT_NAME[k.meat]}・${k.flavor ? FLAVOR_NAME[k.flavor] : '味なし'}</em></button>`).join('') || '<p class="yt-empty">手元：まだ無い</p>';
     box.innerHTML = `<div class="yt-book">
-      <section class="yt-page left"><h2>注文帳 <small>${S.served}／${S.orders.length}</small><span class="yt-score" aria-label="点数 ${S.score}点"><b>${S.score}</b>点</span><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
+      <section class="yt-page left"><h2>注文帳 <small>${S.served}／${S.orders.length}</small>${canQuit && !ended ? '<button type="button" class="yt-quit" data-y="quit">やめる</button>' : ''}<span class="yt-score" aria-label="点数 ${S.score}点"><b>${S.score}</b>点</span><span class="yt-pips" aria-hidden="true">${S.orders.map((_, i) => `<i class="${i < S.served ? 'done' : ''}"></i>`).join('')}</span></h2>
         <div class="yt-queue">${ended ? `<div class="yt-all" aria-label="渡したお客さん">${S.orders.map((q, i) => `<span style="animation-delay:${i * 0.12}s"><img class="yt-face" src="${IMG}${CUSTOMERS[i % CUSTOMERS.length]}.webp" alt=""><img class="yt-note" src="assets/ui/balloon_note.webp" alt=""><b class="yt-got" role="img" aria-label="${esc(orderText(q))}">${q.map((x) => stick(x.meat, x.flavor)).join('')}</b></span>`).join('')}</div>` : seats}</div>
         ${ended || g ? '' : '<p class="yt-tip">注文に合う串がそろったら、そのお客さんを押す</p>'}</section>
       <section class="yt-page right${ended ? ' over' : ''}">
@@ -64,6 +64,7 @@ export function createYatai({ onDone, sound, store }) {
   function act(/** @type {string} */ k, /** @type {number} */ seat = -1) {
     if (asking) { if (performance.now() - askedAt < 600) return; /* 会話の連打で、読まないうちに始まらない（779-765） */ if (k === 'start') { asking = false; play('sfx.ui.select'); begin(); } else if (k === 'later') { asking = false; close(); } return; }
     if (ended) { if (k === 'close') close(); return; }
+    if (k === 'quit') { if (canQuit) { play('sfx.ui.select'); close(); } return; }
     shake = '';
     const who = seat >= 0 ? CUSTOMERS[S.seats[seat] % CUSTOMERS.length] : '';
     const r = k === 'pork' || k === 'chicken' ? take(S, k) : k === 'sauce' ? flavor(S, 'sauce') : k === 'salt' ? flavor(S, 'salt') : k === 'back' ? putBack(S) : k === 'seat' ? serve(S, seat) : false;
@@ -146,6 +147,7 @@ export function createYatai({ onDone, sound, store }) {
   window.addEventListener('keydown', (e) => { /* キーでも（PC）：1 豚・2 鳥・3 タレ・4 塩・5 戻す、7・8・9 で上から1・2・3人目に渡す、←→で手元の串を選ぶ */
     if (box.hidden) return; e.stopPropagation();
     if (asking) { if (e.key === 'Escape') { e.preventDefault(); act('later'); } return; } /* 選ぶ頁では数字キーを使わない（Enter・Space はボタンが受ける） */
+    if (e.key === 'Escape') { e.preventDefault(); if (!e.repeat) act(ended ? 'close' : 'quit'); return; }
     const m = /** @type {Record<string, string>} */ ({ 1: 'pork', 2: 'chicken', 3: 'sauce', 4: 'salt', 5: 'back' })[e.key];
     if (m) { e.preventDefault(); act(m); return; }
     const sIdx = ({ 7: 0, 8: 1, 9: 2 })[/** @type {'7'|'8'|'9'} */ (e.key)];
@@ -154,8 +156,8 @@ export function createYatai({ onDone, sound, store }) {
     const ak = arrowKey(e);
     if ((ak === 'ArrowLeft' || ak === 'ArrowRight') && S.hand.length) { e.preventDefault(); select(S, (Math.max(0, S.sel) + (ak === 'ArrowRight' ? 1 : S.hand.length - 1)) % S.hand.length); draw(); }
   }, true);
-  /** @param {{ ask?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） */
-  function open(opt = {}) { asking = !!opt.ask; askedAt = performance.now(); try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
+  /** @param {{ ask?: boolean, quit?: boolean }} [opt] ask：はじめに「手伝う／また今度」を選ぶ（オットーの再プレイ） quit：途中でやめられる（物語ではじめて手伝う時だけ、付けない。前は本棚から始めても、6人に渡すまで出られなかった。779-794） */
+  function open(opt = {}) { asking = !!opt.ask; canQuit = !!(opt.quit || opt.ask); askedAt = performance.now(); try { /** @type {any} */ (sound)?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ } /* 屋台の音は開いた時に読む（前は串焼き屋を先に開かないと鳴らなかった。2026-12-05） */ S = newStall(); ended = false; shake = ''; box.hidden = false; stop(); if (asking) { draw(); return; } begin(); }
   function begin() { S = newStall(); ended = false; draw(); last = performance.now(); stop(); timer = window.setInterval(loop, 100); }
   function close() { stop(); box.hidden = true; live.textContent = ''; onDone(); }
   return { open, isOpen: () => !box.hidden, state: () => S };

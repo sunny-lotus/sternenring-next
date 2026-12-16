@@ -1,11 +1,14 @@
 // 本棚：開いた時から「つぎに読む」本を選んでおく（2026-12-04 自動改善）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 
-test('本棚を開いたら、つぎに読む本を選ぶ', async () => {
-  const sh = await readFile(new URL('../src/ui/shelf.js', import.meta.url), 'utf8');
-  assert.ok(sh.includes("if (!document.body.classList.contains('touch-ui')) { const st = /** @type {HTMLElement|null} */ (nx || box.querySelector('.sh-list button')); st?.focus({ preventScroll: true });"));
+test('本棚で選んでおく本：はじめは「つぎに読む」、もどった時は開いていた所（779-794）', async () => {
+  const { stayOn } = await import('../src/ui/shelf.js');
+  const row = (done) => ({ querySelector: () => (done ? {} : null) }), next = row(false);
+  assert.equal(stayOn(null, next), false, 'はじめて開いた時は、つぎに読む本');
+  assert.equal(stayOn(row(false), next), true, '途中で閉じた本・ミニゲームからもどったら、そこに留まる');
+  assert.equal(stayOn(row(true), next), false, '解き終えたら、つぎに読む本へ');
+  assert.equal(stayOn(row(true), null), true, '全部解けていれば、そこに留まる');
 });
 
 test('選んだ本が少しはみ出すだけなら送らず、題を切らない（2026-12-05）', async () => {
