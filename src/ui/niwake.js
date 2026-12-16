@@ -103,10 +103,14 @@ export function createNiwake({ onDone, sound, store }) {
     fill(); otto('start', 1800);
   }
   function fill() { while (G.q.length < 5) { if (G.tutLeft) { const c = G.tutLeft.shift(); if (!c) break; G.q.push(c); } else G.q.push(makeCrate(rng, G.t, G.level)); } }
+  /* 遊び終わった直後は、0.6秒だけボタンを受けない（779-763）。棚のあった所に「ふつう」「もう一度」が出るので、最後の箱をつい2回押すと、むずかしさが変わったり、結果を見ないうちに始まったりした。その間は薄く見せる */
+  let quietUntil = 0;
+  const settling = () => performance.now() < quietUntil;
+  function settle() { quietUntil = performance.now() + 600; if (!still()) box.querySelectorAll('.nw-foot, .nw-levels').forEach((b) => b.animate([{ opacity: 0.35 }, { opacity: 0.35, offset: 0.7 }, { opacity: 1 }], { duration: 750, easing: 'ease-out' })); }
   function finish() {
-    if (tut) { tut = false; tutDone = true; try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } sfx('end'); scene = 'title'; draw(); return; }
+    if (tut) { tut = false; tutDone = true; try { store?.setItem(TUT_KEY, '1'); } catch { /* 覚えられなくても遊べる */ } scene = 'title'; draw(); settle(); return; }
     scene = 'end'; const b = best(); G.newBest = G.score > b; try { if (G.newBest) store?.setItem(bestKey(), String(G.score)); } catch { /* 記録できなくても遊べる */ }
-    if (G.newBest) sfx('best'); draw();
+    if (G.newBest) sfx('best'); draw(); settle();
   }
   /** 棚を押した @param {number} i 0〜2 */
   function shelf(i) {
@@ -120,7 +124,7 @@ export function createNiwake({ onDone, sound, store }) {
     const quick = c.kind === 'rush' && G.t - G.frontAt <= G.rushMs, pts = crateScore(c.kind, G.combo, quick);
     G.score += pts; G.pop = '+' + pts + (quick ? '　急ぎ、間に合った！' : '') /* 連続の数は右上に出ている（2026-12-09） */; G.popT = 700;
     const put = lift(i); G.q.shift(); G.frontAt = G.t; fill(); sfx(G.combo > 0 && G.combo % 5 === 0 ? 'combo' : 'serve');
-    if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { finish(); return; } }
+    if (tut) { G.say = G.q[0]?.kind === 'heavy' ? COACH.heavy : COACH.ok; if (!G.q.length) { G.over = 900; G.banner = 'できた！'; sfx('end'); draw(); put(); return; } } /* 練習の最後の箱も、棚に入るのを見てから次へ */
     if (G.q[0]?.kind === 'heavy') otto('heavy'); else if (G.q[0]?.kind === 'rush') otto('rush'); else if (G.combo > 0 && G.combo % 5 === 0) otto('combo', 1500);
     draw(); put(); slide();
   }
@@ -195,7 +199,7 @@ export function createNiwake({ onDone, sound, store }) {
   box.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     const b = /** @type {Element} */ (e.target).closest('button'); if (!b) return;
-    e.preventDefault();
+    e.preventDefault(); if (settling()) return;
     const k = b.getAttribute('data-k');
     if (k === 'start') { tut = false; tutDone = false; start(); }
     else if (k === 'tut') { tut = true; tutDone = false; start(); }
@@ -209,7 +213,7 @@ export function createNiwake({ onDone, sound, store }) {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
     if (scene === 'title' && !firstTime() && (key === 'arrowleft' || key === 'arrowright')) { /* はじめては「むずかしさ」を出さない（2026-12-05） */ e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); setLevel(ks[Math.max(0, Math.min(ks.length - 1, n))]); draw(); return; } /* ←→ でむずかしさ（屋台と同じ） */
-    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
+    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (settling()) return; if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault();
     const i = /** @type {Record<string, number>} */ ({ arrowleft: 0, arrowdown: 1, arrowright: 2, 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2 })[key];
     if (i !== undefined) shelf(i);
@@ -218,7 +222,7 @@ export function createNiwake({ onDone, sound, store }) {
 
   /** @param {{ rng?: () => number }} opt */
   function open(opt = {}) {
-    rng = opt.rng || Math.random; tut = false; tutDone = false;
+    rng = opt.rng || Math.random; quietUntil = 0; tut = false; tutDone = false;
     try { sound?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ }
     box.hidden = false; scene = 'title'; draw();
   }
