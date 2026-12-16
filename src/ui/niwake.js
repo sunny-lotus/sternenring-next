@@ -4,6 +4,8 @@
 // 絵はコードで描いた仮（印は色だけでなく形と字で分ける）。背景だけ美術室の第1章ノベルの「荷車のそばの通り」。音は屋台の候補（sfx.mini.*）を仮に使う。
 // 描画に依存しない決まり（箱の出方・点・格）は上の export。画面はその下。キー：← ↓ →（または 1 2 3）で棚、Esc でやめる。指・パッドの十字と A でも同じ
 
+import { nearest } from './keynav.js';
+
 export const MARKS = /** @type {const} */ (['肉', '炭', '野菜']);
 export const PLAY_MS = 60000;
 export const BEST_KEY = 'sr-mini-niwake-best';
@@ -168,12 +170,28 @@ export function createNiwake({ onDone, sound, store }) {
   }
   const crateHtml = (/** @type {any} */ c, /** @type {boolean} */ front) => `<div class="nw-crate${front ? ' front' : ''}${c.kind ? ' k-' + c.kind : ''}">${markSvg(c.mark, front ? 54 : 30)}${c.kind === 'heavy' ? `<em>重 ×${c.left}</em>` : c.kind === 'rush' ? `<em>急ぎ</em>${front ? '<span class="nw-rush"><i></i></span>' : ''}` : ''}</div>`;
   const card = (/** @type {string} */ inner) => `<div class="nw-card">${inner}</div>`;
-  function draw() {
+  /* 題と結果の頁のカーソル（779-800）。前は Enter で「はじめる」、←→ で むずかしさ しか出来ず、コントローラーでは「ライオンと練習」をもう一度えらべなかった。
+     どのボタンかは名前で覚える（描き直すたびにボタンが作り直されるため）。はじめは目立つボタンに乗っているとみなす */
+  let cur = '';
+  const nameOf = (/** @type {Element} */ b) => (b.hasAttribute('data-lv') ? 'lv:' + b.getAttribute('data-lv') : 'k:' + b.getAttribute('data-k'));
+  const menu = () => [...box.querySelectorAll('.nw-levels button, .nw-foot button')];
+  const curBtn = () => menu().find((b) => nameOf(b) === cur) || box.querySelector('.nw-foot .go');
+  function showCur() { box.querySelector('.kcur')?.classList.remove('kcur'); if (!cur || scene === 'play') return; const b = curBtn(); if (b) { cur = nameOf(b); b.classList.add('kcur'); } }
+  /** @param {string} ak */
+  function moveCur(ak) {
+    const ms = menu(), at = curBtn(), i = at ? ms.indexOf(at) : -1; if (i < 0) return;
+    const n = nearest(ms.map((b) => { const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), i, ak);
+    let to = n < 0 ? ms[i] : ms[n]; const inRow = ms[i].hasAttribute('data-lv');
+    if (to.hasAttribute('data-lv') && !inRow) to = box.querySelector('.nw-levels .on') || to; /* むずかしさの列へ上がる時は、いまの むずかしさ の上へ（通っただけで変わらない） */
+    cur = nameOf(to); if (inRow && to.hasAttribute('data-lv')) { setLevel(String(to.getAttribute('data-lv'))); draw(); } else showCur();
+  }
+  function draw() { paint(); showCur(); }
+  function paint() {
     if (scene === 'title') {
       box.innerHTML = card(`<p class="nw-chap">ミニゲーム帳</p><h2>荷分け</h2><p class="nw-rest">届いた木箱を、印の合う棚へ。60秒で点数を競う。</p>` +
         `<ol class="nw-steps"><li><b>1</b>${crateHtml({ mark: '肉', kind: '', left: 1 }, false)}<span>前の箱の印を見る</span></li><li><b>2</b><i class="nw-shelfpic">${markSvg('肉', 30)}</i><span>同じ印の棚を押す</span></li><li><b>3</b>${crateHtml({ mark: '炭', kind: 'heavy', left: 2 }, false)}<span>「重」は2回押す</span></li><li><b>4</b>${crateHtml({ mark: '野菜', kind: 'rush', left: 1 }, false)}<span>金の「急ぎ」はすぐしまうと2倍</span></li></ol>` + /* 文より絵で（サニー「テキストだけでは情報はキャッチできない」） */
         (tutDone || !tutSeen() ? `<p class="nw-say">${LION}<span class="nw-bub">${tutDone ? COACH.done : 'はじめてなら、いっしょに練習しよう。時間は気にしなくていいよ'}</span></p>` : '') +
-        (firstTime() ? '' : levelRow()) + `<div class="nw-foot">${firstTime() ? '<button type="button" class="go" data-k="tut">ライオンと練習</button><button type="button" data-k="start">はじめる</button>' : '<button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button>'}<button type="button" data-k="end">閉じる</button></div><p class="nw-keys">${firstTime() ? '' : '←→ でむずかしさ・'}Enter で${firstTime() ? 'ライオンと練習' : 'はじめる'}・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>`);
+        (firstTime() ? '' : levelRow()) + `<div class="nw-foot">${firstTime() ? '<button type="button" class="go" data-k="tut">ライオンと練習</button><button type="button" data-k="start">はじめる</button>' : '<button type="button" class="go" data-k="start">はじめる</button><button type="button" data-k="tut">ライオンと練習</button>'}<button type="button" data-k="end">閉じる</button></div><p class="nw-keys">矢印でえらんで Enter・Esc で閉じる（遊ぶ時は ← ↓ → か 1 2 3 で棚）</p>`);
       return;
     }
     if (scene === 'end') {
@@ -192,14 +210,18 @@ export function createNiwake({ onDone, sound, store }) {
     const dt = Math.min(100, now - (last || now)); last = now; step(dt);
     raf = requestAnimationFrame(loop);
   }
-  function start() { newGame(); scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
+  function start() { cur = ''; /* 終わったら、また目立つボタンから */ newGame(); scene = 'play'; last = 0; draw(); if (!raf) raf = requestAnimationFrame(loop); }
   function close() { tut = false; tutDone = false; box.hidden = true; if (raf) cancelAnimationFrame(raf); raf = 0; scene = 'title'; onDone(); }
 
   /* 押した瞬間に動かす（pointerdown） */
   box.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     const b = /** @type {Element} */ (e.target).closest('button'); if (!b) return;
-    e.preventDefault(); if (settling()) return;
+    e.preventDefault(); if (settling()) return; cur = ''; /* 指やマウスで押したら、カーソルは消す */
+    press(b);
+  });
+  /** @param {Element} b */
+  function press(b) {
     const k = b.getAttribute('data-k');
     if (k === 'start') { tut = false; tutDone = false; start(); }
     else if (k === 'tut') { tut = true; tutDone = false; start(); }
@@ -207,13 +229,13 @@ export function createNiwake({ onDone, sound, store }) {
     else if (k === 'end') close();
     else if (b.hasAttribute('data-lv')) { setLevel(String(b.getAttribute('data-lv'))); draw(); }
     else if (b.hasAttribute('data-shelf')) shelf(Number(b.getAttribute('data-shelf')));
-  });
+  }
   for (const ev of ['pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (e.repeat) return;
     const key = e.key.toLowerCase();
-    if (scene === 'title' && !firstTime() && (key === 'arrowleft' || key === 'arrowright')) { /* はじめては「むずかしさ」を出さない（2026-12-05） */ e.preventDefault(); const ks = Object.keys(LEVEL_NAME), n = ks.indexOf(pickLevel()) + (key === 'arrowright' ? 1 : -1); setLevel(ks[Math.max(0, Math.min(ks.length - 1, n))]); draw(); return; } /* ←→ でむずかしさ（屋台と同じ） */
-    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (settling()) return; if (scene === 'title' && firstTime()) { tut = true; tutDone = false; } start(); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
+    if (scene !== 'play' && e.key.startsWith('Arrow')) { e.preventDefault(); if (!settling()) moveCur(e.key); return; }
+    if (scene !== 'play') { if (key === 'enter' || key === ' ') { e.preventDefault(); if (settling()) return; const b = curBtn(); if (b) press(b); } else if (key === 'escape') { e.preventDefault(); close(); } return; }
     e.preventDefault();
     const i = /** @type {Record<string, number>} */ ({ arrowleft: 0, arrowdown: 1, arrowright: 2, 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2 })[key];
     if (i !== undefined) shelf(i);
@@ -222,7 +244,7 @@ export function createNiwake({ onDone, sound, store }) {
 
   /** @param {{ rng?: () => number }} opt */
   function open(opt = {}) {
-    rng = opt.rng || Math.random; quietUntil = 0; tut = false; tutDone = false;
+    rng = opt.rng || Math.random; quietUntil = 0; cur = ''; tut = false; tutDone = false;
     try { sound?.preload?.('sfx.mini.'); } catch { /* 読めなくても遊べる */ }
     box.hidden = false; scene = 'title'; draw();
   }
