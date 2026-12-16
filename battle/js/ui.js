@@ -1454,6 +1454,15 @@
   }
   var tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.className = 'hidden'; document.body.appendChild(tipEl);
   var tipFor = null, tipTimer = 0, tipSuppress = false;
+  /* フィールド側の「逃げる」（左上）の下のはし。説明の窓を、その下から出す（スマホ横で重なっていた。779-770） */
+  function fleeBottom() { try { var f = FIELD && window.frameElement && window.frameElement.parentNode.querySelector('#battle-back'); return f && f.offsetParent !== null ? f.getBoundingClientRect().bottom - window.frameElement.getBoundingClientRect().top : 0; } catch (e) { return 0; } }
+  /* キーボード・コントローラーのカーソルでも、技・持ち物の説明と当たった時の見込みを出す（779-770。前はマウスをのせた時だけ） */
+  var keyTip = false;
+  function cursorTip(el) {
+    var on = document.body.classList.contains('kbd') && st.mode === 'list' && el && el.classList.contains('sk') && el.hasAttribute('data-tip');
+    if (on) { if (tipFor !== el) { showTip(el); previewSkill(el.getAttribute('data-id')); } keyTip = true; }
+    else if (keyTip) { keyTip = false; hideTip(); }
+  }
   function showTip(el) {
     /* 技の書の札の一覧（その人の技・パッシブ）：浮かぶ窓ではなく、右の欄に出す（2026-11-30 サニー） */
     var pk = el.closest('.bk-grid') ? document.getElementById('bkPick') : null;
@@ -1468,7 +1477,7 @@
     if (el.closest('#battle.hd')) {   // 戦闘中は、左の決まった場所に出す（押す所や敵をかくさない）
       var br = $('battle').getBoundingClientRect();
       tw = Math.min(420, Math.max(240, br.width * .38)); tipEl.style.width = tw + 'px';
-      tipEl.style.left = (br.left + br.width * .016) + 'px'; tipEl.style.top = (br.top + br.height * .13) + 'px';
+      tipEl.style.left = (br.left + br.width * .016) + 'px'; tipEl.style.top = Math.max(br.top + br.height * .13, fleeBottom() + 8) + 'px';
       tipEl.style.maxHeight = (br.height * .66) + 'px';
     } else tipEl.style.maxHeight = '';
   }
@@ -2367,7 +2376,7 @@
       it = it || this.items();
       this.unpaint();
       var el = it[this.idx]; if (el) { el.classList.add('focus'); if (document.body.classList.contains('kbd')) el.scrollIntoView({ block: 'nearest' }); }
-      aimHint(el);
+      aimHint(el); cursorTip(el);
       var pkNode = el && el.closest && document.body.classList.contains('kbd') ? el.closest('.bk-grid .node[data-tip]') : null; if (pkNode && document.getElementById('bkPick')) showTip(pkNode); /* カーソルを合わせた札の説明を、右の欄に */
     },
     move: function (d) { var it = this.items(); if (!it.length) return; this.idx = (this.idx + d + it.length) % it.length; this.paint(it); },

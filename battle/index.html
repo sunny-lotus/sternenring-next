@@ -1074,8 +1074,8 @@ body:has(#tutBox.on) #tip{display:none !important} /* 案内の間は技の説�
   background:linear-gradient(160deg,rgba(40,34,84,.62),rgba(10,10,28,.72) 65%);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);
   border:1px solid rgba(232,195,114,.55);border-left:3px solid #e8c372;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,200,.18);animation:tipin .18s ease-out}
 #tip.hdtip::before,#tip.hdtip::after{content:"";position:absolute;width:10px;height:10px;border:solid #f2d48a;pointer-events:none}
-#tip.hdtip::before{right:-1px;top:-1px;border-width:2px 2px 0 0}
-#tip.hdtip::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+#tip.hdtip::before{right:0;top:0;border-width:2px 2px 0 0}
+/* 角の飾りが1px はみ出すと、巻物の棒が出て、右下に白い四角が残っていた（779-770） */#tip.hdtip::after{right:0;bottom:0;border-width:0 2px 2px 0}
 #tip.hdtip b{display:inline-block;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.45em;letter-spacing:.08em;color:#f6e2a8;text-shadow:0 0 10px rgba(242,212,138,.5);margin:0 10px 4px 0}
 #tip.hdtip .tk{color:#c9cfee}
 #tip.hdtip .tl{color:#eef0ff}
@@ -2144,7 +2144,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261217f"></script>
+<script src="js/ui.js?v=20261217g"></script>
 <script src="js/lion-guide.js?v=b8"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>
