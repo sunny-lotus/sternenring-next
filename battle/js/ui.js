@@ -1221,6 +1221,7 @@
 
   // ================= ターン =================
   // アクティブカウント：番が来た人だけが動く。敵・控えの番は自動で進む。
+  var menuAt = 0, MENU_WAIT = 350;   // 番が来てすぐの決定は受けない。敵の動きを早送りした最後の一押しが、そのまま「攻撃」になっていた（779-766）
   function newTurn() {
     if (B.outcome) return finishTurn();
     cmds = {};
@@ -1228,7 +1229,7 @@
     playOrder = B.previewOrder(8);
     if (B.skip || B.outcome) return play(evs.slice(), newTurn);
     if (B.curKind !== 'hero') { var all = B.autoAct(); return play(all.slice(), newTurn); }
-    var go = function () { if (st.auto) { setAuto(B.cur); run(); } else { speed = 1; openMenu(B.cur); } };
+    var go = function () { if (st.auto) { setAuto(B.cur); run(); } else { speed = 1; menuAt = performance.now(); openMenu(B.cur); } };
     if (evs.length) play(evs.slice(), go); else go();
   }
 
@@ -1698,6 +1699,7 @@
   $('panel').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (st.mode === 'menu' && performance.now() - menuAt < MENU_WAIT) return;
     if (st.mode === 'result' && B && B.outcome === 'win' && performance.now() - (B.resAt || 0) < RES_WAIT) return;   // 出たばかりの勝利の画面は、まだ閉じない（779-764）
     SR.sound.se(b.hasAttribute('data-back') || act === 'unswap' ? 'back' : act === 'swapPick' && st.mode === 'swap2' ? 'swap' : 'ok');
     if (act === 'actor') openMenu(B.unit(id));
@@ -2201,7 +2203,7 @@
      初めての戦い：攻撃 → 青いゲージ（ブレイクゲージ）の説明 → ヴォルトの導機術「解析」でブレイクしやすく → ナハトの刀剣術「崩し斬り」でブレイク。
      男との戦い：魔法が使える → 強い攻撃を受けたら魔法「小回復」。文は Claude の仮（シナリオ室に整えてもらう） */
   var TUT = (function () {
-    var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {} };
+    var kind = FIELD ? FP.get('tut') : null, off = { on: false, draw: function () {}, acted: function () {}, fresh: function () { return false; } };
     if (kind !== 'first' && kind !== 'boss' && kind !== 'boss-short') return off;
     /* 文の印（2026-12-05 サニー「ライオンのテキストが単調だから見やすく」）：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金の強め。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
     var fmt = tutFmt, nm = tutNm;
@@ -2217,6 +2219,8 @@
       { who: 'V', wait: hp70, text: '{{HP}}が減ったね。\nヴォルトの魔法 [[' + nm('小回復') + ']] で回復しよう。', hl: '.bub[data-id="common"], .sk[data-id="小回復"]', ok: function (u, a) { return a && a.kind === 'heal'; } }
     ];
     if (kind === 'boss-short') S = S.slice(1);   // 戦い直し（2回目から）は短く：魔法の札の説明は省き、HP が減ったときの回復の一言だけ（2026-12-06 キュー763）
+    var shownKey = '', shownAt = 0;   // 案内の文が変わった時。出てすぐの決定は受けない（読まないうちに「わかった」が押されないように。779-766）
+    function fresh() { return !!box && box.classList.contains('on') && performance.now() - shownAt < 800; }
     var i = 0, box = null, dim = null, lock = null, follow = 0, tap = null;
     function cur() { return S[i]; }
     function show() { return st.mode === 'menu' || st.mode === 'list' || st.mode === 'target'; }
@@ -2260,7 +2264,8 @@
         $('battle').appendChild(dim); $('battle').appendChild(box); $('battle').appendChild(tap);
       }
       box.classList.toggle('on', !!vis); dim.classList.remove('on'); tap.classList.remove('on');
-      if (!vis) return;
+      if (!vis) { shownKey = ''; return; }
+      if (shownKey !== i + (hint ? 'h' : '')) { shownKey = i + (hint ? 'h' : ''); if (!hint) shownAt = performance.now(); }
       box.querySelector('p').innerHTML = fmt(hint ? s.hint : s.text);
       box.classList.toggle('tap', !!s.tap && !hint);
       /* いま何番目か（2026-12-05 自動改善。案763：ほかのゲームの案内でよくある「手順の点」。済んだ点は金、いまの点は大きく光る） */
@@ -2273,6 +2278,7 @@
         dim.classList.add('on');
         lock = Array.prototype.slice.call(document.querySelectorAll('#panel button, #battle .hdrow button')).filter(function (b) { return !b.disabled && !(s.hl && b.matches(s.hl)); });
         lock.forEach(function (b) { b.disabled = true; });
+        var its = nav.items(); if (!its[nav.idx]) nav.idx = 0; nav.paint(its);   // 残った札（わかった・押してほしい札）へカーソルを合わせて光らせる
       }
       fit(els, pick);
       /* 敵や札は出てくる時に動くので、しばらく測り直して穴とライオンを追いかける（2026-12-05 自動改善：穴が画面の外の位置を測っていた） */
@@ -2295,8 +2301,8 @@
         tap.style.left = Math.round(b.left + b.width * (isSk ? 0.5 : b.width > 90 ? 0.8 : 0.5)) + 'px'; tap.style.top = Math.round(b.top + b.height * (isSk ? 0.66 : 0.5)) + 'px'; tap.style.width = tap.style.height = z + 'px'; tap.style.margin = (-z / 2) + 'px 0 0 ' + (-z / 2) + 'px'; tap.classList.add('on'); } else tap.classList.remove('on');
     }
     function next() { i++; draw(); }
-    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap) next(); } }, true);
-    return { on: true, draw: draw, acted: function (u, c) { var s = cur(); if (s && !s.tap && s.ok && (!s.wait || s.wait()) && (!s.who || u.id === s.who) && s.ok(u, SR.skills[c.skill])) i++; }, step: function () { return i; } };
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#tutBox [data-act="tutOk"]')) { e.stopPropagation(); if (cur() && cur().tap && !fresh()) next(); } }, true);
+    return { on: true, draw: draw, fresh: fresh, acted: function (u, c) { var s = cur(); if (s && !s.tap && s.ok && (!s.wait || s.wait()) && (!s.who || u.id === s.who) && s.ok(u, SR.skills[c.skill])) i++; }, step: function () { return i; } };
   })();
   SR.tut = TUT;   // 試し・テスト用
 
@@ -2346,6 +2352,7 @@
   var nav = {
     idx: 0,
     items: function () {
+      var tutOk = document.querySelector('#tutBox.on.tap [data-act="tutOk"]'); if (tutOk && tutOk.offsetParent !== null) return [tutOk];   // 戦いの案内の「わかった」。札（#panel）の外にあるので数えておらず、キーボード・コントローラーだけだと、ここで先へ進めなかった（779-766）
       var scope = st.mode === 'title' || $('battle').classList.contains('hidden') ? $('title') : $('panel');
       var cur = document.body.classList.contains('fdev-win') ? null : document.getElementById('pg-' + $('title').getAttribute('data-page')); /* 頁をめくる途中、うしろに残っている前の頁の項目は数えない（2026-12-09） */
       return Array.prototype.filter.call(scope.querySelectorAll('[data-nav]'), function (b) { var pg = b.closest('.mpage'); return !b.disabled && b.offsetParent !== null && getComputedStyle(b).visibility !== 'hidden' && (!cur || !pg || pg === cur); /* 見えなくした「戻る」（町から開いたメニューのいちばん上。779-626）には、カーソルを止めない */ });
@@ -2383,7 +2390,7 @@
       if (best >= 0) { this.idx = best; this.paint(it); }
       else this.move(name === 'up' || name === 'left' ? -1 : 1);
     },
-    press: function () { var el = this.items()[this.idx]; if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ },
+    press: function () { var it = this.items(), el = it[this.idx]; if (!el) { this.idx = 0; this.paint(it); el = it[0]; } /* 札が減って、カーソルが無い項目をさしている時は、はじめの項目へ（779-766） */ if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ },
     to: function (el) { var it = this.items(), i = el ? it.indexOf(el) : -1; if (i >= 0) { this.idx = i; this.paint(it); } },
     back: function () { var jb = st.mode === 'title' && document.querySelector('#questBox .jback'); if (jb && jb.offsetParent !== null) { jb.click(); return; } /* 手記の章からは、まず目次へ（2026-12-09） */ var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
   };
@@ -2394,6 +2401,7 @@
 
   function input(name) {
     document.body.classList.add('kbd');
+    if (name === 'a' && ((st.mode === 'menu' && performance.now() - menuAt < MENU_WAIT) || TUT.fresh())) return;
     if (name === 'a' && shopOpen && performance.now() - shopAt < 800) return; /* 店が開いたばかりは決定を受けない（779-765）。店の人との会話を連打で送ると、そのまま薬草を買い続けていた */
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
     var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
