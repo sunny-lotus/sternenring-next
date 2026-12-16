@@ -194,7 +194,7 @@
         var cs = SR.ctree.filter(function (n) { return SR.skills[n.id]; }).sort(function (a, b) { return a.tier - b.tier || SR.baseSystems.indexOf(a.sys) - SR.baseSystems.indexOf(b.sys); });
         h += '<div class="clist">' + cs.map(function (n) {
           var got = G.has(id, n.id);
-          return '<div class="crow' + (got ? ' got' : '') + '" data-tip="' + n.id + '" data-tipwho="' + id + '" data-lo="sel" data-id="' + n.id + '"><b>' + SR.skillName(n.id) + '</b><span>' + (got ? '覚えた' : G.why(id, n.id)) + '</span></div>';
+          return '<div class="crow' + (got ? ' got' : '') + '" data-tip="' + n.id + '" data-tipwho="' + id + '" data-nav data-lo="sel" data-id="' + n.id + '"><b>' + SR.skillName(n.id) + '</b><span>' + (got ? '覚えた' : G.why(id, n.id)) + '</span></div>';
         }).join('') + '</div>';
       }
       h += '</div></div>';
@@ -204,7 +204,7 @@
       var pickU = lo.pick && SR.skills[lo.pick] && SR.skills[lo.pick].owner === id ? lo.pick : (FIELD ? uni.filter(function (s) { return G.hasU(id, s); })[0] || null : null); /* 札を選ぶ前は、覚えている最初の技の説明を出しておく（パッシブの頁と同じ。2026-12-04 自動改善） */
       h += '<div class="bk-left"><div class="bk-full"><div class="small">サブクエスト・イベントで増える。札を押す（カーソルを合わせる）と、右にくわしく出る。</div><div class="bk-grid">' + uni.map(function (s) {
         var start = SR.uniqueStart[id].indexOf(s) >= 0, got = G.hasU(id, s);
-        return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
+        return '<div class="node' + (got ? ' got' : ' lock') + (pickU === s ? ' picked' : '') + '"' + (TRY ? '' : ' data-nav') + ' data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b>' +
           (start ? '<span class="st">最初から</span>' : !TRY && FIELD && !got ? '' /* フィールドでは、まだ覚えていない札に「イベントで覚える」をくり返さない（上の一行で言っている。2026-12-05 自動改善） */ : !TRY ? '<span class="st' + (got ? '' : ' ev') + '">' + (got ? '覚えた' : 'イベントで覚える') + '</span>' : got ? '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">覚えた（試し）→外す</button>'
             : '<button class="btn mini" data-nav data-lo="uniq" data-id="' + s + '">イベント → 覚えたことにする</button>') + '</div>';
       }).join('') + '</div></div></div><div class="bk-side"><div class="sbody" id="bkPick">' + (pickU ? SR.skillCard(pickU, id) + bkLockNote(pickU, id) : '<div class="small bk-tip">札を押す（カーソルを合わせる）と、ここにくわしく出る。</div>') + '</div></div>';
@@ -240,7 +240,7 @@
         var lks = Object.keys(SR.skills).filter(function (s) { return SR.isLink(s) && SR.skills[s].with.every(inMemK); });
         h += '<div class="clist">' + lks.map(function (s) {
           var a = SR.skills[s], got = G.hasLink(s);
-          return '<div class="crow' + (got ? ' got' : '') + '" data-tip="' + s + '" data-tipwho="N" data-lo="sel" data-id="' + s + '"><b>' + SR.skillName(s) + '</b><span class="lk-f">' + faces(a) + '</span><span>' + (got ? '使える' : G.linkWhy(s)) + '</span></div>';
+          return '<div class="crow' + (got ? ' got' : '') + '" data-tip="' + s + '" data-tipwho="N" data-nav data-lo="sel" data-id="' + s + '"><b>' + SR.skillName(s) + '</b><span class="lk-f">' + faces(a) + '</span><span>' + (got ? '使える' : G.linkWhy(s)) + '</span></div>';
         }).join('') + '</div>';
       }
       h += '</div></div>';
@@ -251,7 +251,7 @@
         '<span class="small">プリセット：</span>' + ['standard', 'counter', 'chase'].map(function (k) { return '<button class="btn mini" data-nav data-lo="tpl" data-id="' + k + '">' + SR.kits[k].name + '</button>'; }).join('') + '</div><div class="bk-grid">' +
         Object.keys(SR.passives).filter(function (s) { return SR.pasOwner(s, id); }).map(function (s, i) { return [mine0.indexOf(s) >= 0 || G.hasP(id, s) ? 0 : 1, i, s]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }) /* 覚えている札（付けている・付けられる）を上、まだ覚えていない札を下に。付け外しで札が動かないよう、覚えている札どうしは元の順（2026-12-04） */.map(function (s) {
           var start = (SR.passiveStart[id] || []).indexOf(s) >= 0 || !!(SR.statPassive && SR.statPassive[s]), got = G.hasP(id, s), on = mine0.indexOf(s) >= 0, ap = SR.passives[s][1], over = !on && used0 + ap > cap0;
-          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '" data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + (ap > 0 && ap <= 8 ? '<span class="pcpips nodep" role="img" aria-label="' + ap + '">' + Array.apply(null, Array(ap)).map(function () { return '<i class="on"></i>'; }).join('') + '</span>' : ap) /* 札のコストも、上の「コスト 5/8」と同じ金の粒で（数を読まなくても、どれだけ枠を使うか分かる。2026-12-04 自動改善） */ + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got || FIELD ? '' /* フィールドでは点線の札だけで「まだ」を見せる。覚え方は札を選ぶと右に出る（2026-12-05 自動改善） */ : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
+          return '<div class="node' + (on ? ' got' : got ? ' can' : ' lock') + (pickP === s ? ' picked' : '') + '"' + (!TRY && (!got || over) ? ' data-nav' : '') /* 中に押せるボタンの無い札は、札そのものへカーソル（779-771） */ + ' data-tip="' + s + '" data-tipwho="' + id + '"><b>' + SR.skillName(s) + '</b><span class="small">コスト' + (ap > 0 && ap <= 8 ? '<span class="pcpips nodep" role="img" aria-label="' + ap + '">' + Array.apply(null, Array(ap)).map(function () { return '<i class="on"></i>'; }).join('') + '</span>' : ap) /* 札のコストも、上の「コスト 5/8」と同じ金の粒で（数を読まなくても、どれだけ枠を使うか分かる。2026-12-04 自動改善） */ + (TRY ? (start ? '・最初から' : got ? '・覚えた（試し）' : '・イベントで覚える') : '') + '</span>' + (TRY || start || got || FIELD ? '' /* フィールドでは点線の札だけで「まだ」を見せる。覚え方は札を選ぶと右に出る（2026-12-05 自動改善） */ : '<span class="st ev">イベントで覚える</span>') + /* 遊ぶ人には、その人の技と同じ形の札 */
             (got ? '<button class="btn mini' + (on ? '' : ' primary') + '" data-nav data-lo="tog" data-cost="' + ap + '" data-id="' + s + '"' + (over ? ' disabled' : '') + '>' + (on ? '外す' : over ? 'コストが足りない' : '付ける') + '</button>' +
               (start || !TRY ? '' : '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えていないことにする</button>')
               : TRY ? '<button class="btn mini" data-nav data-lo="pas" data-id="' + s + '">覚えたことにする</button>' : '') + '</div>';
@@ -2400,7 +2400,7 @@
       if (best >= 0) { this.idx = best; this.paint(it); }
       else this.move(name === 'up' || name === 'left' ? -1 : 1);
     },
-    press: function () { var it = this.items(), el = it[this.idx]; if (!el) { this.idx = 0; this.paint(it); el = it[0]; } /* 札が減って、カーソルが無い項目をさしている時は、はじめの項目へ（779-766） */ if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ },
+    press: function () { var it = this.items(), el = it[this.idx]; if (!el) { this.idx = 0; this.paint(it); el = it[0]; } /* 札が減って、カーソルが無い項目をさしている時は、はじめの項目へ（779-766） */ if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ if (el.classList.contains('crow')) { var lt = document.querySelector('#pg-book .stabs [data-id="list"]'); if (lt) this.to(lt); } /* 一覧の技を選ぶと説明に変わるので、カーソルは「一覧」の見出しに残す（前は消えた。779-771） */ },
     to: function (el) { var it = this.items(), i = el ? it.indexOf(el) : -1; if (i >= 0) { this.idx = i; this.paint(it); } },
     back: function () { var jb = st.mode === 'title' && document.querySelector('#questBox .jback'); if (jb && jb.offsetParent !== null) { jb.click(); return; } /* 手記の章からは、まず目次へ（2026-12-09） */ var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
   };
