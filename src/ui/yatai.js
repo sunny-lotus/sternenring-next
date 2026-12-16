@@ -48,7 +48,7 @@ export function createYatai({ onDone, sound, store }) {
       <section class="yt-page right${ended ? ' over' : ''}">
         <div class="yt-grill">${grill}</div><div class="yt-refill" aria-hidden="true"><i style="width:${Math.round(refillRate(S) * 100)}%"></i></div>
         <div class="yt-hand${shake ? ' shake' : ''}" aria-label="手元">${hand}</div>
-        ${c.total ? `<div class="yt-count">手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}</div>` : ''}
+        <div class="yt-count">${c.total ? `手元 ${c.total}本${c.sauce ? `・タレ${c.sauce}` : ''}${c.salt ? `・塩${c.salt}` : ''}${c.plain ? `・味なし${c.plain}` : ''}` : '&nbsp;'}</div>
         <div class="yt-row">
           <!-- タレのつぼ・塩の小皿は美術室の絵（pixel/元絵/屋台_タレと塩_v01、2026-12-05） --><button type="button" data-y="sauce" class="yt-obj sauce${cueC('sauce')}" aria-label="タレを付ける"><img class="yt-fl" src="assets/mini/kushiyaki/sauce_pot.webp" alt=""><i>タレ</i></button>
           <button type="button" data-y="salt" class="yt-obj salt${cueC('salt')}" aria-label="塩を付ける"><img class="yt-fl" src="assets/mini/kushiyaki/salt_dish.webp" alt=""><i>塩</i></button>
@@ -83,12 +83,16 @@ export function createYatai({ onDone, sound, store }) {
     if (f) { el.style.left = f.offsetLeft - 4 + 'px'; el.style.top = f.offsetTop - 4 + 'px'; el.style.width = f.offsetWidth + 8 + 'px'; el.style.height = f.offsetHeight + 8 + 'px'; }
     pg.append(el); setTimeout(() => el.remove(), 950);
   }
+  /* 押しているあいだは、焼けても描き直さない（779-762）。押した相手が描き直しで消えると、ブラウザが click を出さず、3.5 秒ごとに「押したのに何も起きない」ことがあった。離して click が済んでから描く */
+  let pressed = false, redraw = false;
+  box.addEventListener('pointerdown', () => { pressed = true; dragEnd = -1e9; /* 新しく押したら、引いた直後の見張りは終わり */ }, true);
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { if (!pressed) return; pressed = false; setTimeout(() => { if (redraw && !pressed && !box.hidden && !asking && !ended) draw(); if (!pressed) redraw = false; }, 0); }, true);
   /* 焼き台：時間で串がたまる。たまった時だけ描き直し、焼けるまでの棒はその場で伸ばす */
   function loop() {
     const now = performance.now(), dt = Math.min(1000, now - last); last = now;
     sizzle(true); /* 焼き台のじゅーっという音（読み終わるまで毎回試す。2026-12-05 サニー「じゅーって焼ける音あったよね」） */
     const before = { ...S.stock };
-    if (tick(S, dt)) { grown = MEATS.find((m) => S.stock[m] > before[m]) || ''; play(grillPut()); draw(); grown = ''; } /* 1本焼けた音（強弱3種からどれか） */
+    if (tick(S, dt)) { grown = MEATS.find((m) => S.stock[m] > before[m]) || ''; play(grillPut()); if (pressed) redraw = true; else draw(); grown = ''; } /* 1本焼けた音（強弱3種からどれか） */
     popT -= dt; if (popT <= 0) { popT = 3000 + Math.random() * 5000; play('sfx.mini.charcoal-pop'); } /* 炭がときどき「ぱちっ」 */
     const bar = /** @type {HTMLElement|null} */ (box.querySelector('.yt-refill i')); if (bar) bar.style.width = Math.round(refillRate(S) * 100) + '%';
   }
@@ -96,7 +100,7 @@ export function createYatai({ onDone, sound, store }) {
   function stop() { clearInterval(timer); timer = 0; sizzle(false); }
   /* 指やマウスで引っぱっても遊べる（2026-12-10 サニー「できた商品を客へドラッグする人もいました」「串焼きだいから下へ持ってきたり」）：
      焼き台の串を下へ引く＝取る。手元の串をお客さんへ＝その串を選んで渡す、タレ・塩へ＝その串に味。タレ・塩を手元の串へ＝その串に味。押すだけの遊び方はそのまま */
-  let drag = /** @type {null|{kind:string, k:string, sk:number, x:number, y:number, id:number, ghost:HTMLElement|null}} */ (null), dragEnd = 0;
+  let drag = /** @type {null|{kind:string, k:string, sk:number, x:number, y:number, id:number, ghost:HTMLElement|null}} */ (null), dragEnd = -1e9;
   box.addEventListener('pointerdown', (e) => {
     if (asking || ended || drag) return;
     const b = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest('.yt-gr[data-y],[data-sk],.yt-obj[data-y]')); if (!b) return;
@@ -132,7 +136,7 @@ export function createYatai({ onDone, sound, store }) {
   box.addEventListener('dragstart', (e) => e.preventDefault()); // マウスで引くと、ブラウザが串の絵そのものを持ち上げて、引っぱりが止まった
   window.addEventListener('pointerup', (e) => endDrag(e)); window.addEventListener('pointercancel', (e) => endDrag(e, false));
   box.addEventListener('click', (e) => {
-    if (performance.now() - dragEnd < 300) { e.stopPropagation(); return; } // 引いて離したあとの click は無視
+    { const late = performance.now() - dragEnd < 80; dragEnd = -1e9; if (late) { e.stopPropagation(); return; } } // 引いて離した時にすぐ来る click 1回だけ無視（300 では、引いた直後にお客さんを押しても効かなかった。779-762）
     const t = /** @type {HTMLElement} */ (e.target); const b = /** @type {HTMLElement|null} */ (t.closest('[data-y],[data-sk],[data-seat]')); if (!b || /** @type {HTMLButtonElement} */ (b).disabled) return;
     e.stopPropagation();
     if (b.dataset.sk != null) { select(S, Number(b.dataset.sk)); play('sfx.ui.select'); draw(); return; }
