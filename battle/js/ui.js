@@ -1707,7 +1707,7 @@
     else if (act === 'list') { st.list = id; st.mode = 'list'; draw(); }
     else if (act === 'target') chooseTarget(id);
     else if (act === 'boost') { st.boost = +id; draw(); }
-    else if (act === 'toMenu') { st.mode = 'menu'; draw(); }
+    else if (act === 'toMenu') { if (st.mode === 'target' && st.list) st.mode = 'list'; else { st.mode = 'menu'; st.list = null; } draw(); }   // ねらいを選ぶ所からは、まず技の一覧へ一段だけもどる（779-769）
     else if (act === 'cat') { st.cat = id; draw(); }
     else if (act === 'toIdle') { st.mode = 'idle'; st.actor = null; draw(); }
     else if (act === 'auto') { setAuto(st.actor); nextActor(); }
@@ -2138,7 +2138,7 @@
     var m = $('mnuBtn'); if (!m) return;
     $('battle').appendChild(m.parentNode);   // 帯や吹き出しより前に出す
     m.onclick = function (e) { e.stopPropagation(); m.parentNode.classList.toggle('open'); };
-    document.addEventListener('click', function (e) { if (!m.parentNode.contains(e.target)) m.parentNode.classList.remove('open'); });
+    document.addEventListener('click', function (e) { if (!m.parentNode.classList.contains('open') || m.parentNode.contains(e.target)) return; m.parentNode.classList.remove('open'); if (e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true);   // 開いている時に外を押したら、閉じるだけ（下の命令まで出ていた。779-769）
   })();
   (function () {
     var b = $('camBtn'); if (!b) return;
@@ -2398,7 +2398,18 @@
   // 画面が変わったら最初の項目に合わせる
   var lastMode = null;
   var origRefresh = nav.refresh;
-  nav.refresh = function () { var key = st.mode + (st.actor ? st.actor.id : '') + (st.list || ''); if (key !== lastMode) { var it0 = this.items(), f = it0.findIndex(function (e) { return e.hasAttribute('data-first') && !e.disabled; }); this.idx = f < 0 ? 0 : f; lastMode = key; } origRefresh.call(this); };
+  /* 戦いのカーソルの置き場所（779-769）：技・持ち物の一覧を開いたら、はじめの技へ（前は上の見出しにいて、決定を押しても何も起きなかった）。
+     ねらいを選ぶ所からもどったら、選んでいた技へ。命令へもどったら、開いていた命令へ（前はいつも「攻撃」だった）。決まっていなければ -1 */
+  var was = { mode: '', who: '', list: '', skill: '' }, listAt = 0;
+  function whereCursor(it) {
+    var w = was, who = st.actor ? st.actor.id : '', same = w.who === who, r = -1;
+    var find = function (f) { return it.findIndex(function (e) { return !e.disabled && f(e); }); };
+    if (st.mode === 'list') { listAt = performance.now(); if (same && w.mode === 'target' && w.skill) r = find(function (e) { return e.classList.contains('sk') && e.getAttribute('data-id') === w.skill; }); if (r < 0) r = find(function (e) { return e.classList.contains('sk'); }); }
+    else if (st.mode === 'menu' && same && (w.mode === 'list' || w.mode === 'target' || w.mode === 'swap')) r = find(function (e) { return w.mode === 'swap' ? e.getAttribute('data-act') === 'swap' : e.classList.contains('bub') && e.getAttribute('data-id') === (w.list || w.skill); });
+    was = { mode: st.mode, who: who, list: st.list || '', skill: st.skill ? (st.skill.id || st.skill) : '' };
+    return r;
+  }
+  nav.refresh = function () { var key = st.mode + (st.actor ? st.actor.id : '') + (st.list || ''); if (key !== lastMode) { var it0 = this.items(), f = it0.findIndex(function (e) { return e.hasAttribute('data-first') && !e.disabled; }); var w = whereCursor(it0); this.idx = w >= 0 ? w : f < 0 ? 0 : f; lastMode = key; } origRefresh.call(this); };
 
   /* 「逃げる」はフィールド側（親のページ）のボタンなので、キーボード・コントローラーではさわれなかった（779-767）。
      命令を選ぶ所で Esc（B）→ カーソルが「逃げる」へ。決定で逃げる。もう一度 Esc か矢印で、命令へもどる */
@@ -2435,6 +2446,7 @@
     if (fleeSel) { if (name === 'a') { setFlee(false); SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} } else { setFlee(false); SR.sound.se('tick'); } return; }
     if (name === 'b' && FIELD && !fpage && st.mode === 'menu' && !document.querySelector('#tutBox.on, #panel [data-back]')) { setFlee(true); SR.sound.se('tick'); return; }
     if (name === 'a' && ((st.mode === 'menu' && performance.now() - menuAt < MENU_WAIT) || TUT.fresh())) return;
+    if (name === 'a' && st.mode === 'list' && performance.now() - listAt < 250) return; /* 一覧が開いた瞬間の二度押しで、はじめの技が出ないように（779-769） */
     if (name === 'a' && shopOpen && performance.now() - shopAt < 800) return; /* 店が開いたばかりは決定を受けない（779-765）。店の人との会話を連打で送ると、そのまま薬草を買い続けていた */
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
     var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
