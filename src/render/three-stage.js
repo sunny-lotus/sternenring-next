@@ -2258,8 +2258,7 @@ export function createThreeStage(canvasEl, assets) {
     // 本物らしい背景の絵（美術・演出室に依頼中：assets/book/study_backdrop.webp）があれば、立体の壁・本棚・額の代わりに、机の奥へぼかして置く（2026-11-23 作者「やっぱり向こう側はリアルな背景をぼかして入れよう」）
     if (bookArt.study_backdrop) {
       const im = bookArt.study_backdrop.image, bw = DW * 1.25, bh = bw * im.height / im.width;
-      const small = canvas(Math.max(2, Math.round(im.width / 3)), Math.max(2, Math.round(im.height / 3)), (g, w, h) => g.drawImage(im, 0, 0, w, h)); // 縮めてから引きのばして、やわらかくぼかす
-      const REP = 5, bt = STUDY_BLUR ? texOf(small) : bookArt.study_backdrop; if (bt.wrapS !== THREE.RepeatWrapping) { bt.wrapS = THREE.RepeatWrapping; bt.needsUpdate = true; } bt.repeat.set(REP, 1); bt.offset.set((1 - REP) / 2 % 1, 0); /* 2026-11-24 作者「同じ絵でいいから横につなげて」：左右にくり返す */
+      const REP = 5, bt = STUDY_BLUR ? texOf(canvas(Math.max(2, Math.round(im.width / 3)), Math.max(2, Math.round(im.height / 3)), (g, w, h) => g.drawImage(im, 0, 0, w, h))) /* 縮めてから引きのばして、やわらかくぼかす */ : bookArt.study_backdrop; if (bt.wrapS !== THREE.RepeatWrapping) { bt.wrapS = THREE.RepeatWrapping; bt.needsUpdate = true; } bt.repeat.set(REP, 1); bt.offset.set((1 - REP) / 2 % 1, 0); /* 2026-11-24 作者「同じ絵でいいから横につなげて」：左右にくり返す */
       const bdG = new THREE.PlaneGeometry(bw * REP, bh, REP * 24, 1), bp = bdG.attributes.position, bc = [];
       for (let i = 0; i < bp.count; i++) { // 明るさ：まん中の1枚はそのまま、右どなりからはぐっと暗く（2026-11-24 作者「右側もっと暗く」：くり返した絵の左はしの明るい柱が目立った）、左は少しずつ暗く
         const u = bp.getX(i) / bw, k = u > 0.36 ? Math.max(0.2, 1 - (u - 0.36) / 0.15 * 0.8) : u < -0.5 ? Math.max(0.4, 1 - (-0.5 - u) * 0.5) : 1;
