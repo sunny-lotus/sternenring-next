@@ -19,8 +19,8 @@
     "########",
     "########",
     "#......#",
-    "#.....##",
-    "#......#",
+    "##....##",
+    "###....#",
     "######D#"
   ],
   "ground": {
@@ -254,6 +254,26 @@
           ],
           294,
           512
+        ],
+        "shared_crates": [
+          [
+            0,
+            0,
+            511,
+            279
+          ],
+          512,
+          280
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -266,7 +286,9 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "chamberstick": "district/chamberstick.webp",
       "chamberstick_out": "district/chamberstick_out.webp",
-      "closed_bookcase": "district/closed_bookcase.webp"
+      "closed_bookcase": "district/closed_bookcase.webp",
+      "shared_crates": "district/shared_crates.webp",
+      "rope_bundle": "district/rope_bundle.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -351,6 +373,23 @@
             "w": 1,
             "h": 1,
             "standH": 2.4
+          },
+          {
+            "asset": "placeholder:furn-shared_crates",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.0,
+            "note": "荷が決められないハンネス：荷づくりの箱（779-776）"
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 1,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },

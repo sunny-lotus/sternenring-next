@@ -1,4 +1,5 @@
 // 家族ごとの住まい（2026-11-29 tools/add-family-rooms.cjs）と、店・銀鹿亭の別室：どの扉にも入口から歩いて行け、入って、また同じ扉の前に戻れる
+import { HOME_ART_SIZE } from '../src/render/wall-art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadAll } from './helpers.mjs';
@@ -78,7 +79,7 @@ test('町の人の寝室は、奥の壁に壁かけ・絵・薬草のどれか�
     if (!items.some((a) => /furn-(shared|child)_bed$/.test(a))) continue;
     const art = map.stage.wallArt ?? [];
     if (!art.length && !items.some((a) => a.endsWith('furn-shared_herbs'))) bare.push(map.id);
-    for (const q of art) assert.ok(['cloth', 'drawings'].includes(q.kind) && q.x > 1 && q.x < map.width, `${map.id} の壁かけの置き方`);
+    for (const q of art) assert.ok(['cloth', 'drawings', ...Object.keys(HOME_ART_SIZE)].includes(q.kind) && q.x > 1 && q.x < map.width, `${map.id} の壁かけの置き方`);
   }
   assert.deepEqual(bare, []);
 });

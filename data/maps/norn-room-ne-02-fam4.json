@@ -20,7 +20,7 @@
     "#.######",
     "D......#",
     "#.....##",
-    "#......#",
+    "#....###",
     "########"
   ],
   "ground": {
@@ -274,6 +274,16 @@
           ],
           70,
           82
+        ],
+        "ledger_desk": [
+          [
+            0,
+            0,
+            511,
+            432
+          ],
+          512,
+          433
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -288,7 +298,8 @@
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "ledger_desk": "district/ledger_desk.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -366,6 +377,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-ledger_desk",
+            "x": 5,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.32,
+            "note": "荷を数えるアデーレ：荷札の机（779-776）"
           }
         ]
       },

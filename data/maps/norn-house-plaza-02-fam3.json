@@ -17,7 +17,7 @@
   },
   "collision": [
     "########",
-    "#.######",
+    "########",
     "D......#",
     "#.....##",
     "#......#",
@@ -244,6 +244,16 @@
           ],
           70,
           82
+        ],
+        "shared_cupboard": [
+          [
+            0,
+            0,
+            289,
+            511
+          ],
+          290,
+          512
         ]
       },
       "shared_bed": "district/shared_bed.webp",
@@ -255,7 +265,8 @@
       "winNight": "district/window_town_upper_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_cupboard": "district/shared_cupboard.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -332,6 +343,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-shared_cupboard",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4,
+            "note": "給仕のカスパー：食器の棚（779-776）"
           }
         ]
       },

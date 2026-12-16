@@ -20,7 +20,7 @@
     "#.######",
     "D......#",
     "#.....##",
-    "#......#",
+    "#....###",
     "########"
   ],
   "ground": {
@@ -294,6 +294,16 @@
           ],
           70,
           82
+        ],
+        "shared_workbench": [
+          [
+            0,
+            0,
+            511,
+            329
+          ],
+          512,
+          330
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -310,7 +320,8 @@
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_workbench": "district/shared_workbench.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -388,6 +399,15 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-shared_workbench",
+            "x": 5,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "note": "クラウス：旅の道具を直す台（779-776）"
           }
         ]
       },

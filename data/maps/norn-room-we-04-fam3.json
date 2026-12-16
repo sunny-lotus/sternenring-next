@@ -17,10 +17,10 @@
   },
   "collision": [
     "########",
-    "#.######",
+    "########",
     "#......D",
     "#.....##",
-    "#......#",
+    "##.....#",
     "########"
   ],
   "ground": {
@@ -294,6 +294,26 @@
           ],
           70,
           82
+        ],
+        "shared_travel_gear": [
+          [
+            0,
+            0,
+            434,
+            511
+          ],
+          435,
+          512
+        ],
+        "rope_bundle": [
+          [
+            0,
+            0,
+            511,
+            285
+          ],
+          512,
+          286
         ]
       },
       "shared_table_chairs": "district/shared_table_chairs.webp",
@@ -310,7 +330,9 @@
       "stool": "district/stool.webp",
       "shared_rug": "district/shared_rug.webp",
       "chamberstick": "district/chamberstick.webp",
-      "chamberstick_out": "district/chamberstick_out.webp"
+      "chamberstick_out": "district/chamberstick_out.webp",
+      "shared_travel_gear": "district/shared_travel_gear.webp",
+      "rope_bundle": "district/rope_bundle.webp"
     },
     "windowView": {},
     "backWindows": false,
@@ -388,6 +410,23 @@
             "standH": 0.48,
             "liftY": 0.47,
             "nudgeZ": 0.18
+          },
+          {
+            "asset": "placeholder:furn-shared_travel_gear",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 2.4,
+            "note": "コンラート：旅支度（779-776）"
+          },
+          {
+            "asset": "placeholder:furn-rope_bundle",
+            "x": 1,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.432
           }
         ]
       },
