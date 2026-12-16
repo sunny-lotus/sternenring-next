@@ -810,7 +810,7 @@
   // クエストの手記（2026-11-30 サニー）：フィールド（親）の記録から作った一覧を読んで並べるだけ（parent.SR_QUESTS）
   /* 手記の目次（2026-12-05 サニー「目次みたいにしてほしい／本棚のボタンいらない／旅の手記（クエスト）・ミニゲームの手記（仮）・謎解きの手記・戦いの手記（再戦ができる）」）。
      手記を開くと、本のはじめの目次。押すとその章。章の上の「目次へ」で戻る。ミニゲーム・本・再戦はフィールド（親）が開く（sr-journal） */
-  var jAt = 'toc';
+  var jAt = 'toc', jPick = '';
   /* 戦いの案内の文（ライオン）。戦いの中の案内と、戦いの手記の「遊び方」で同じ文を使う。文の印：[[押す札・技]]＝金の札、{{ゲージ・HP}}＝青、<<ブレイク>>＝赤金。\n で改行。文はシナリオ室の差分 v01（scenario/戦いの案内_文差分_v01） */
   function tutNm(id) { var a = SR.skills[id]; return (a && a.label) || id; }   // 画面の技の名前（解析＝アナライズ など）
   function tutFmt(t) {
@@ -834,13 +834,13 @@
   function drawQuests(keep) {
     var box = document.getElementById('questBox'); if (!box) return;
     var J = null; try { J = parent && parent.SR_JOURNAL ? parent.SR_JOURNAL() : null; } catch (e) { J = null; }
-    if (J && J.at) jAt = J.at; else if (!keep) jAt = 'toc';
+    if (J && J.at) { jAt = J.at; jPick = J.pick || ''; } else if (!keep) jAt = 'toc';
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var h2 = document.querySelector('#pg-quest .mhead h2'); if (h2) h2.textContent = jAt === 'toc' ? '手記' : (JCH.filter(function (c) { return c[0] === jAt; })[0] || ['', '手記'])[1];
+    var h2 = document.querySelector('#pg-quest .mhead h2'); if (h2) h2.textContent = jAt === 'toc' ? '手記' : (JCH.filter(function (c) { return c[0] === jAt; })[0] || ['', '手記'])[1].replace('（仮）', ''); /* 題は短く。長いと「閉じる」の下にかくれた（779-790） */
     var minis = (J && J.minis) || [], books = (J && J.books) || [], fights = (J && J.fights) || [];
     var trip = []; try { trip = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { trip = []; }
     var mainQ = trip.filter(function (q) { return q.kind === 'main'; })[0];
-    var back = '<button type="button" class="btn mini jback" data-nav data-jt="toc">目次へ</button>';
+    var mb = document.querySelector('#pg-quest .mback'); if (mb) mb.textContent = jAt === 'toc' ? '戻る' : '目次へ';
     if (jAt === 'toc') {
       var sub = { trip: mainQ ? '目当て：' + mainQ.goal : 'まだ何も書かれていない',
         mini: minis.length ? minis.length + 'つ' : 'まだない',
@@ -851,7 +851,7 @@
       box.innerHTML = '<ol class="jtoc">' + JCH.map(function (c, i) { return '<li class="j-' + c[0] + '"><button type="button" data-nav data-jt="' + c[0] + '"><span class="jic" aria-hidden="true"><img src="' + JIC[c[0]] + '" alt=""></span><i class="jno">' + '一二三四'.charAt(i) + '</i><b>' + esc(c[1]) + '</b><span class="jdots" aria-hidden="true"></span><small>' + esc(sub[c[0]]) + '</small></button></li>'; }).join('') + '</ol>';
       return;
     }
-    if (jAt === 'trip') { var inner = document.createElement('div'); drawTrip(inner); box.innerHTML = back + inner.innerHTML; return; }
+    if (jAt === 'trip') { var inner = document.createElement('div'); drawTrip(inner); box.innerHTML = inner.innerHTML; return; }
     var card = function (o) { return '<li><button type="button" class="jcard" data-nav data-jk="' + o.kind + '" data-jid="' + esc(o.id) + '">' + (o.thumb ? '<img class="jth' + (o.pix ? ' pix' : '') + '" src="' + esc(o.thumb) + '" alt="">' : '') + '<span><b>' + esc(o.title) + '</b><small>' + o.sub + '</small></span>' + (o.act ? '<em>' + esc(o.act) + '</em>' : '') + '</button></li>'; };
     var tag = { todo: 'まだ', doing: '途中', done: '解けた' };
     var list = '';
@@ -859,9 +859,17 @@
     if (jAt === 'nazo') list = books.map(function (b) { return card({ kind: 'book', id: b.id, title: b.title, thumb: b.thumb ? '../' + b.thumb : '', sub: b.again ? '第1章の推理・何度でも' : 'ミステリーページ・' + tag[b.state], act: b.again ? 'もう一度' : b.state === 'done' ? '読み返す' : '開く' }); }).join('');
     if (jAt === 'fight') list = fights.filter(function (k) { return SR.encounters[k]; }).map(function (k) { var e = SR.encounters[k], t0 = e.party && SR.enemyTypes[e.party[0]], img = e.img || (e.imgs && e.imgs[0]) || (t0 && t0.img); return card({ kind: 'fight', id: k, title: e.fname || e.foeName || e.name, thumb: img ? 'img/enemies/' + img + '.png' : '', pix: true, sub: /^ch1/.test(k) ? '第1章' : '', act: '再戦' }); }).join('');
     var empty = { mini: 'まだ遊んだミニゲームがない。', nazo: 'まだ謎解きの本がない。', fight: 'まだ勝った戦いがない。勝つと、ここから何度でも戦える。' };
-    box.innerHTML = back + (jAt === 'fight' ? jHow(J && J.tuts) : '') + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
+    box.innerHTML = (jAt === 'fight' ? jHow(J && J.tuts) : '') + (list ? '<ul class="jlist">' + list + '</ul>' : '<p class="jempty">' + empty[jAt] + '</p>');
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); var jFrom = jAt; jAt = b.getAttribute('data-jt'); drawQuests(true); nav.to(document.querySelector(jAt === 'toc' ? '#questBox .jtoc [data-jt="' + jFrom + '"]' : '#questBox .jcard') || document.querySelector('#questBox [data-nav]')); var f = document.querySelector('#questBox [data-jt], #questBox .jcard, #questBox [data-nav]'); if (f && f.focus) f.focus(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox [data-jt]'); if (!b) return; SR.sound.se('ok'); jGo(b.getAttribute('data-jt')); });
+  /* 手記の章を開く・目次へもどる。カーソルと、ブラウザの選択を同じ物に合わせる（前は「目次へ」と札の2つが同時に光っていた。779-790） */
+  function jGo(to) {
+    var jFrom = jAt; jAt = to; drawQuests(true);
+    var el = (to === 'toc' ? document.querySelector('#questBox [data-jt="' + jFrom + '"]') : document.querySelector('#questBox .jcard, #questBox .qmap')) || document.querySelector('#questBox [data-nav]') || document.querySelector('#pg-quest .mback');
+    nav.to(el); if (el && el.focus) el.focus();
+  }
+  /* 章の中では、左上の「戻る」が「目次へ」になる（前は「戻る」と「目次へ」が並び、「戻る」は目次をとばしてメニューまでもどった。779-790） */
+  $('title').addEventListener('click', function (e) { if (jAt === 'toc' || !e.target.closest('#pg-quest [data-back]')) return; e.stopImmediatePropagation(); e.preventDefault(); SR.sound.se('back'); jGo('toc'); }, true);
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#questBox .jcard'); if (!b) return; SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-journal', kind: b.getAttribute('data-jk'), id: b.getAttribute('data-jid') }, location.origin); } catch (er) {} });
   function drawTrip(box) {
     var list = []; try { list = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { list = []; }
@@ -911,7 +919,8 @@
   /* キー・コントローラーで頁を開いたときのカーソル（2026-12-09 自動改善：いつも「戻る」に乗っていて、続けて A を押すと戻ってしまった）：頁の最初の項目へ。地図は今いる所、メニューへ戻ったら今いた頁の札へ */
   function firstAim(p, from) {
     if (!FIELD || !document.body.classList.contains('kbd')) return;
-    var el = p === 'menu' ? (from === 'status' ? document.querySelector('#menuParty [data-member="' + $('statusBox').getAttribute('data-sel') + '"]') : document.querySelector('#title .rcmd[data-page="' + from + '"]')) : p === 'status' ? document.querySelector('#statusBox [data-stsel].on') /* 見ている人の顔から。もどったら、その人の札へ（779-772） */ : p === 'map' ? document.querySelector('#mapBox .tm-cell.here') : nav.items().filter(function (e) { return e.closest('#pg-' + p) && !e.matches('.mback,.itmap'); })[0];
+    var el = p === 'menu' ? (from === 'status' ? document.querySelector('#menuParty [data-member="' + $('statusBox').getAttribute('data-sel') + '"]') : document.querySelector('#title .rcmd[data-page="' + from + '"]')) : p === 'status' ? document.querySelector('#statusBox [data-stsel].on') /* 見ている人の顔から。もどったら、その人の札へ（779-772） */ : p === 'map' ? document.querySelector('#mapBox .tm-cell.here') : p === 'quest' && jPick && document.querySelector('#questBox .jcard[data-jid="' + jPick + '"]') ? document.querySelector('#questBox .jcard[data-jid="' + jPick + '"]') /* 手記から開いた本・ミニゲームを閉じたら、その札へ（779-790） */ : nav.items().filter(function (e) { return e.closest('#pg-' + p) && !e.matches('.mback,.itmap'); })[0];
+    if (p === 'quest') jPick = '';
     nav.to(el || document.querySelector('#pg-' + p + ' .mback'));
   }
   $('title').addEventListener('click', function (ev) {
@@ -2399,12 +2408,15 @@
         var score = Math.max(0, main) + side * 2;
         if (score < bestScore) { bestScore = score; best = i; }
       });
+      /* 設定で上下に行を移ったら、今えらんでいる値に乗る（前はいつも「中」や「B」に乗り、そのまま決定すると値が変わった。写しの行は「保存」が先。779-790） */
+      var grp = (name === 'up' || name === 'down') && best >= 0 ? it[best].closest('#pg-settings .seg, #pg-settings .choices, #saveCopy') : null;
+      if (grp && !grp.contains(cur)) { var onEl = it.filter(function (e) { return grp.contains(e) && (grp.id === 'saveCopy' || e.matches('.on, .sel')); })[0]; if (onEl) best = it.indexOf(onEl); }
       if (best >= 0) { this.idx = best; this.paint(it); }
       else this.move(name === 'up' || name === 'left' ? -1 : 1);
     },
     press: function () { var it = this.items(), el = it[this.idx]; if (!el) { this.idx = 0; this.paint(it); el = it[0]; } /* 札が減って、カーソルが無い項目をさしている時は、はじめの項目へ（779-766） */ if (!el) return; if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true })); /* 地図の区画（SVG）には click() が無い */ if (el.classList.contains('crow')) { var lt = document.querySelector('#pg-book .stabs [data-id="list"]'); if (lt) this.to(lt); } /* 一覧の技を選ぶと説明に変わるので、カーソルは「一覧」の見出しに残す（前は消えた。779-771） */ },
     to: function (el) { var it = this.items(), i = el ? it.indexOf(el) : -1; if (i >= 0) { this.idx = i; this.paint(it); } },
-    back: function () { if (FIELD && shopOpen && st.mode === 'title') { SR.sound.se('back'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} return; } /* 店には「戻る」が無いので、Esc（B）は店を出る（前は何も起きず、キーでは Tab しか出る方法が無かった。779-773） */ var jb = st.mode === 'title' && document.querySelector('#questBox .jback'); if (jb && jb.offsetParent !== null) { jb.click(); return; } /* 手記の章からは、まず目次へ（2026-12-09） */ var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
+    back: function () { if (FIELD && shopOpen && st.mode === 'title') { SR.sound.se('back'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} return; } /* 店には「戻る」が無いので、Esc（B）は店を出る（前は何も起きず、キーでは Tab しか出る方法が無かった。779-773） */ var b = st.mode === 'title' ? Array.prototype.find.call(document.querySelectorAll('#title .mpage [data-back]'), function (x) { return x.offsetParent !== null; }) : $('panel').querySelector('[data-back]'); if (b && b.offsetParent !== null) b.click(); },
   };
   // 画面が変わったら最初の項目に合わせる
   var lastMode = null;
@@ -2900,6 +2912,7 @@
         if (!sw.on) { if (dy > 24 && dy > Math.abs(dx)) { sw = null; return; } if (dx > 44 && dx > dy * 1.6) sw.on = true; else return; } /* 動き出しを少しにぶく（2026-11-26 夜 サニー「もどるとき反応が良すぎる」） */
         sw.vx = (t.clientX - sw.lx) / Math.max(1, e.timeStamp - sw.lt); sw.lx = t.clientX; sw.lt = e.timeStamp;
         if (sw.back) {   // ひとつ戻る：動き出したら、すぐ前のページへ切りかえ、いまのページを左上から指でめくりもどす（めくれ具合＝指の動いた量）
+          if (sw.chap || (!sw.started && curPg() === 'quest' && jAt !== 'toc')) { sw.chap = true; return; } /* 手記の章の中では、離した時に目次へ（紙はめくらない。779-790） */
           if (!sw.started) { sw.started = true; sw.from = curPg(); var pe = pgEl(), b = pe && pe.querySelector('[data-back]'); leafManual = true; if (b) b.click(); setTimeout(function () { leafManual = false; }, 0); }
           if (leafCtl) leafCtl.set((dx - 44) / Math.max(200, window.innerWidth * 0.7));
           return;
@@ -2909,8 +2922,8 @@
         if (!leafCtl) return;
         leafCtl.end(go, go ? null : function () { leafQuiet = true; goPage(from); setTimeout(function () { leafQuiet = false; }, 0); });
       };
-      document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.back) backEnd(sw.lx - sw.x > 110 + 44 || sw.vx > 0.45, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
-      var swCancel = function () { if (sw && sw.on) { if (sw.back) backEnd(false, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; };
+      document.addEventListener('touchend', function () { if (sw && sw.on) { if (sw.chap) { if (sw.lx - sw.x > 110 + 44 || sw.vx > 0.45) { SR.sound.se('back'); jGo('toc'); } } else if (sw.back) backEnd(sw.lx - sw.x > 110 + 44 || sw.vx > 0.45, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: sw.vx }); } sw = null; }, { capture: true, passive: true });
+      var swCancel = function () { if (sw && sw.on) { if (sw.chap) { /* 何もしない */ } else if (sw.back) backEnd(false, sw.from); else send({ type: 'sr-menu-curl-end', x: sw.lx, vx: 0, cancel: true }); } sw = null; };
       document.addEventListener('touchcancel', swCancel, { capture: true, passive: true });
       // 指をのせたまま画面を切りかえた・ほかのアプリへ移った：touchend が来ないので、めくりかけの紙をもとへ戻す（2026-11-29 プロデュース室 案4「途中の指操作を確実に中断」）
       window.addEventListener('blur', swCancel); window.addEventListener('pagehide', swCancel); document.addEventListener('visibilitychange', function () { if (document.hidden) swCancel(); });

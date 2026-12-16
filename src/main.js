@@ -147,7 +147,7 @@ async function boot() {
     return { ...L, gates, mainAt, mainFaces, mainRegion: mainReg ? mainReg.id : null, region: reg.id, regionName: reg.name, regions, tiles: townTiles, here, hereName: here ? (String(d.maps[here]?.title ?? '').replace(new RegExp('^' + (cur ? cur.name : '') + '・'), '') || null) : null, /* 「ノルン・西の通り」の地方名は前に付けるので取る */ hereRegionName: cur ? cur.name : null, insideName: here && field.state.mapId !== here ? (String(d.maps[field.state.mapId]?.title ?? '').replace(new RegExp('^' + (cur ? cur.name : '') + '・'), '').replace(/（仮）/g, '').split('・')[0] || null) /* 「ノルン・家の中（仮）」→「家の中」、「銀鹿亭・一階」→「銀鹿亭」 */ : null /* 建物の中なら、その建物の名前も */ /* ほかの地方の頁を見ているとき、いまいる所を言う（2026-12-03） */, spot, travel: field.canTravel(), visited: Object.fromEntries(L.cells.map((/** @type {any} */ c) => [c.id, hasVisited(record.flags, c.id)])), inTown: L.cells.some((/** @type {any} */ x) => x.id === here), marks, pins, shops };
   };
   /** @type {any} */ (window).SR_QUESTS = () => questList(record.flags, questData, mysteryCases, bookList); // メニューの「手記」のページが読む（読むだけ）
-  const bookPuzzle = createBookPuzzle({ books: puzzleBooks, record, field, onAfter: (key) => { field.state.message = { event: 'book', dialogue: key, notes: [] }; }, onSolved: () => { sound.play('sfx.mystery.solved'); setTimeout(() => sound.play('sfx.mystery.stamp'), 120); } /* 当たったら小さなチャイム、すぐ判子（「推理成功」の印が押される動きに合わせる） */, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
+  const bookPuzzle = createBookPuzzle({ books: puzzleBooks, record, field, onClose: (talk) => { if (!bookFromJournal) return; bookFromJournal = false; if (talk) return; /* 続きの会話がある時は、そちらを先に */ journalAt = 'nazo'; setTimeout(() => openStatus('quest'), 300); } /* 手記から開いた本を閉じたら、謎解きの手記へもどる（ミニゲームと同じ。前は町へ出ていた。779-790） */, onAfter: (key) => { field.state.message = { event: 'book', dialogue: key, notes: [] }; }, onSolved: () => { sound.play('sfx.mystery.solved'); setTimeout(() => sound.play('sfx.mystery.stamp'), 120); } /* 当たったら小さなチャイム、すぐ判子（「推理成功」の印が押される動きに合わせる） */, onChange: () => { saver.schedule(); sound.play('sfx.page.turn02'); } }); // 話を手帳に書く・答えたとき、紙をめくる音 // 本の謎（ゲームの上に本を開く）
   // 短編へ入る（メニューの本棚から）：いまの場所を覚えて、短編の舞台へ（2026-11-29 MYSTERY-LANTERN「現在のゲーム内から入り、元のゲームへ自然に戻れる」）
   const enterStory = (/** @type {string} */ id) => {
     const c = mysteryCases.find((x) => x.id === id); if (!c || !d.maps[c.map]) return;
@@ -157,7 +157,7 @@ async function boot() {
   /** 本棚のミニゲーム帳から始めた遊びは、終わったら本棚に戻る（続けて遊べるように。2026-12-03） */
   let miniFromShelf = false;
   /* 手記の目次（2026-12-05 サニー「目次みたいにしてほしい・本棚のボタンいらない」）：journalAt＝メニューを開き直した時に出す手記の章、fromJournal＝手記から遊びに行った章 */
-  let journalAt = '', fromJournal = '';
+  let journalAt = '', fromJournal = '', bookFromJournal = false, journalPick = ''; /* journalPick＝手記で開いた札。もどった時に、カーソルをそこへ */
   /** @type {() => any[]} */ let shelfMinis = () => [];
   const backToShelf = () => { if (!miniFromShelf) return; miniFromShelf = false; if (fromJournal) { journalAt = fromJournal; fromJournal = ''; setTimeout(() => openStatus('quest'), 300); return; } setTimeout(() => shelf.open(), 300); };
   const shelf = createShelf({ onBack: () => { if (backToMenu.shelf) { backToMenu.shelf = false; menuFocus = 'storyBtn'; setTimeout(() => openStatus(), 60); } }, cases: mysteryCases, books: shelfBooks, record, field, enterStory, openBook: (id) => { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookPuzzle.open(id); }, onChange: () => saver.schedule(), minis: shelfMinis = () => { return [/* 743-5（2026-12-05 サニー「ゲーム性は屋台の手伝いを採用だけど、見た目は串焼き屋の屋台のほうがいい」）：二つあった串焼きを一つに。名前は串焼き屋の屋台、遊び方は屋台の手伝い（6人のお客・点数なし） */ (() => { const yb = Number(record.store[YATAI_BEST] || 0) || 0; /* 点数（2026-12-05 サニー「ミニゲーム系はみんなスコア的なものが欲しい」） */ return { id: 'kushiyaki', title: '串焼き屋の屋台', best: yb, ready: !!record.flags['story.norn.meal'], open: () => { miniFromShelf = true; yatai.open(); }, thumb: 'assets/mini/kushiyaki/grill_bright.webp', rank: yb ? stallRank(yb) : '', tier: stallTier(yb) }; })(),
@@ -169,7 +169,7 @@ async function boot() {
     if (F['story.erde.fought'] && !fights.includes('ch1first')) fights.push('ch1first'); /* この記録を始める前に勝った物語の戦い */
     if (F['story.erde.won'] && !fights.includes('ch1man')) fights.push('ch1man');
     if (params.get('seizu') === '1' && !fights.includes('seizuBoss')) fights.push('seizuBoss'); /* 星図の試し（?seizu=1 の時だけ。2026-12-05） */
-    return { at,
+    return { at, pick: at ? journalPick : '',
       minis: shelfMinis().filter((m) => m.ready).map(({ open: _o, ...m }) => m),
       books: shelfBooks.filter((b) => !b.needAny || b.needAny.some((/** @type {string} */ k) => F[k])).map((b) => { const s = bookState(b, F); return { id: b.id, title: b.title, thumb: b.scene?.image || '', again: !!b.needAny, state: s.solved ? 'done' : s.heard.length ? 'doing' : 'todo' }; }),
       fights, tuts: { first: !!F['tut.first'], boss: !!F['tut.boss'] } }; /* 戦いの手記の「遊び方」：教わった案内だけ（2026-12-06） */
@@ -1050,7 +1050,7 @@ async function boot() {
     const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', kbd: byKey, name: shop.name || '店', buy: shop.buy || null, craft: shop.craft || null, sign: shop.sign || null, who: shop.who || '', lines: shop.lines || {} }, location.origin); /* 品ぞろえ・看板・店の人の言葉も（2026-11-30 シナリオ室 STORY-TOWN-SHOPS） */ } catch { /* まだ読みこみ中 */ } };
     if (box.dataset.loaded || box.classList.contains('ready')) setTimeout(send, 30); else box.dataset.shop = JSON.stringify(shop);
   };
-  const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };
+  const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; if (byKey) d?.body.classList.add('kbd'); /* 開き直したメニューでも、キーのカーソルを見せる（779-790） */ /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };
   window.addEventListener('keydown', (e) => { if (e.key === 'F2' && !e.repeat) { e.preventDefault(); openStatus('fdev'); } });
   $('dev-toggle').addEventListener('click', () => { /** @type {HTMLElement} */ ($('dev-toggle')).blur(); openStatus('fdev'); });
   window.addEventListener('message', (ev) => {
@@ -1080,9 +1080,9 @@ async function boot() {
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); minimap.sync(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
-    if (ev.data?.type === 'sr-journal') { const kind = String(ev.data.kind || ''), id = String(ev.data.id || ''); closeStatus(); /* 手記の目次から：ミニゲーム・謎解きの本・再戦（2026-12-05） */
+    if (ev.data?.type === 'sr-journal') { const kind = String(ev.data.kind || ''), id = String(ev.data.id || ''); journalPick = id; closeStatus(); /* 手記の目次から：ミニゲーム・謎解きの本・再戦（2026-12-05） */
       if (kind === 'mini') { const m = shelfMinis().find((x) => x.id === id); fromJournal = 'mini'; setTimeout(() => m?.open(), 400); }
-      else if (kind === 'book') { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } setTimeout(() => bookPuzzle.open(id), 400); }
+      else if (kind === 'book') { if (id === AGAIN_ID) { for (const k of Object.keys(record.flags)) if (k.startsWith('book.' + AGAIN_ID + '.')) delete record.flags[k]; } bookFromJournal = true; setTimeout(() => bookPuzzle.open(id), 400); }
       else if (kind === 'fight') setTimeout(() => field.dev.rematch(id), 550);
       return; }
     if (ev.data?.type === 'sr-book') { closeStatus(); setTimeout(() => bookPuzzle.open(ev.data.id), 400); return; } // メニューの「本の謎」：メニューを閉じて、ゲームの上に本を開く

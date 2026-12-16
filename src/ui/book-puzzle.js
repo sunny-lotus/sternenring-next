@@ -22,7 +22,7 @@ export function splitTag(t) {
   for (let i = 3; i <= t.length - 3; i++) { if (t[i - 1] !== 'の') continue; const n = Math.max(i, t.length - i); if (n < bestLen) { bestLen = n; best = i; } } /* 2字以下の行は作らない */
   return best ? [t.slice(0, best), t.slice(best)] : [t]; /* 折る所が無ければ1行のまま（字を少し小さくして収める） */
 }
-export function createBookPuzzle({ books, record, field, onChange, onAfter, onSolved }) {
+export function createBookPuzzle({ books, record, field, onChange, onAfter, onSolved, onClose }) {
   const box = document.createElement('div'); box.id = 'bookpz'; box.hidden = true; box.setAttribute('role', 'dialog');
   document.body.append(box);
   /* 選んだ物の枠：木の台の上で茶色の線は見えにくかったので、明るいクリーム色の太い線に（2026-12-03） */
@@ -291,7 +291,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   }
   /** @param {string} id */
   function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; gotAt = Object.fromEntries(b.map ? mapCards(b, F()).map((/** @type {any} */ x) => [x.id, -1e9]) : []); bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
-  function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); } } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
+  function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); onClose?.(true); } else onClose?.(false); } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   let downOut = false; box.addEventListener('pointerdown', (e) => { downOut = e.target === box; }, true); // 押しはじめも本の外だったか
   box.addEventListener('click', (e) => {
     if (e.target === box) { if (downOut) close(); return; } /* 外で押して外で離した時だけ閉じる（中からひっぱって外で離しても閉じない） */
