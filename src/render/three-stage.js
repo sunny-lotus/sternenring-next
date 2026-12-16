@@ -1016,7 +1016,7 @@ function sideWash(g, map, T, ox, oy, PW, PH, mc) {
   return c;
 }
 /** 森の奥のふちの暗がり（地図の中と左右の余白で同じ濃さに） */
-function backDark(g, oy, T) { const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(12,9,7,1)'); dk.addColorStop(0.3, 'rgba(12,9,7,.8)'); dk.addColorStop(0.6, 'rgba(14,10,8,.35)'); dk.addColorStop(1, 'rgba(14,10,8,0)'); return dk; }
+function backDark(g, oy, T) { const dk = g.createLinearGradient(0, oy, 0, oy + 4 * T); dk.addColorStop(0, 'rgba(58,46,36,.55)'); dk.addColorStop(0.3, 'rgba(44,36,27,.4)'); dk.addColorStop(0.6, 'rgba(34,27,20,.17)'); dk.addColorStop(1, 'rgba(30,24,18,0)'); return dk; } /* 前は奥のはしが真っ黒で、森の絵の茶色い地面とぶつかって黒い線に見えた。絵の地面に近いこげ茶の影に（779-791） */
 /** 地図の部分（地図の広さ）。ふちは紙になじむよう、外側の1マスで薄くする */
 function mapCanvas(map, T, soft = true) { // soft：本のページになじむよう、ふちを透明に消す（森の箱の床では消さない。消した所が赤や黄の線になって見えた。2026-12-08）
   const W = map.width * T, H = map.height * T;
@@ -1041,7 +1041,7 @@ function mapCanvas(map, T, soft = true) { // soft：本のページになじむ�
     }
     if (!soft) return;
     const e = T; g.globalCompositeOperation = 'destination-out';
-    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, H], [W, 0, W - e, 0, W - e, 0, e, H], [0, 0, 0, e, 0, 0, W, e], [0, H, 0, H - e, 0, H - e, W, e]]) {
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, H], [W, 0, W - e, 0, W - e, 0, e, H], ...(map.kind === 'exterior' && map.stage?.floor === 'soil' ? [] : [[0, 0, 0, e, 0, 0, W, e]]) /* 森と草原の奥は、森の絵が立つので紙に溶かさない（779-791） */, [0, H, 0, H - e, 0, H - e, W, e]]) {
       const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
     }
     g.globalCompositeOperation = 'source-over';
