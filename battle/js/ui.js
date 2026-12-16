@@ -911,7 +911,7 @@
   /* キー・コントローラーで頁を開いたときのカーソル（2026-12-09 自動改善：いつも「戻る」に乗っていて、続けて A を押すと戻ってしまった）：頁の最初の項目へ。地図は今いる所、メニューへ戻ったら今いた頁の札へ */
   function firstAim(p, from) {
     if (!FIELD || !document.body.classList.contains('kbd')) return;
-    var el = p === 'menu' ? document.querySelector('#title .rcmd[data-page="' + from + '"]') : p === 'map' ? document.querySelector('#mapBox .tm-cell.here') : nav.items().filter(function (e) { return e.closest('#pg-' + p) && !e.matches('.mback,.itmap'); })[0];
+    var el = p === 'menu' ? (from === 'status' ? document.querySelector('#menuParty [data-member="' + $('statusBox').getAttribute('data-sel') + '"]') : document.querySelector('#title .rcmd[data-page="' + from + '"]')) : p === 'status' ? document.querySelector('#statusBox [data-stsel].on') /* 見ている人の顔から。もどったら、その人の札へ（779-772） */ : p === 'map' ? document.querySelector('#mapBox .tm-cell.here') : nav.items().filter(function (e) { return e.closest('#pg-' + p) && !e.matches('.mback,.itmap'); })[0];
     nav.to(el || document.querySelector('#pg-' + p + ' .mback'));
   }
   $('title').addEventListener('click', function (ev) {
@@ -2386,12 +2386,14 @@
       var cur = it[this.idx]; if (!cur) { this.idx = 0; return this.paint(it); }
       var r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var best = -1, bestScore = Infinity;
+      /* 上下は、横がかさなっている物をいちばん近いと見る（中心だけで比べると、設定の「難しさ」のような幅の広い札を飛びこしていた。779-772） */
+      var off = function (q, x) { return Math.max(0, q.left - r.right, r.left - q.right) + Math.abs(x - cx) * .2; };
       it.forEach(function (el, i) {
         if (el === cur) return;
         var q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
         var main, side;
-        if (name === 'up') { if (q.bottom > r.top + 2) return; main = r.top - q.bottom; side = Math.abs(x - cx); }
-        else if (name === 'down') { if (q.top < r.bottom - 2) return; main = q.top - r.bottom; side = Math.abs(x - cx); }
+        if (name === 'up') { if (q.bottom > r.top + 2) return; main = r.top - q.bottom; side = off(q, x); }
+        else if (name === 'down') { if (q.top < r.bottom - 2) return; main = q.top - r.bottom; side = off(q, x); }
         else if (name === 'left') { if (q.right > r.left + 2 || Math.abs(y - cy) > Math.max(r.height, q.height)) return; main = r.left - q.right; side = Math.abs(y - cy); }
         else { if (q.left < r.right - 2 || Math.abs(y - cy) > Math.max(r.height, q.height)) return; main = q.left - r.right; side = Math.abs(y - cy); }
         var score = Math.max(0, main) + side * 2;
@@ -2448,8 +2450,15 @@
     if (name === 'select') { $('mnuBtn').click(); if (box.classList.contains('open')) { var f = box.querySelector('.btn'); nav.unpaint(); if (f) f.classList.add('focus'); } return true; }
     return false;
   }
+  /* ステータスと技の書では、L・R（キーは Q・E）で前の人・次の人へ（779-772） */
+  function turnWho(d) {
+    var q = '#pg-' + $('title').getAttribute('data-page') + ' ', get = function () { return Array.prototype.filter.call(document.querySelectorAll(q + '[data-stsel],' + q + '.lo-who'), function (e) { return e.offsetParent !== null; }); };
+    var a = get(), i = a.findIndex(function (e) { return e.matches('.on,.sel'); }); if (a.length < 2 || i < 0) return;
+    i = (i + d + a.length) % a.length; a[i].click(); nav.to(get()[i]);
+  }
   function input(name) {
     document.body.classList.add('kbd');
+    var ae = document.activeElement; if (ae && ae.blur && ae.closest('#title') && !/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur(); /* ブラウザの枠がもとの札に残り、カーソルが2つあるように見えた（手記の目次。779-772） */
     if (corner(name)) return;
     if (fleeSel && st.mode !== 'menu') setFlee(false);
     if (fleeSel) { if (name === 'a') { setFlee(false); SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} } else { setFlee(false); SR.sound.se('tick'); } return; }
@@ -2463,7 +2472,8 @@
     /* メニューの中でも V（Select）で地図へ。地図でもう一度押すと、メニューの最初へ（キーボードの V は、メニューの中では効いていなかった。2026-11-30） */
     if (name === 'select') { if (FIELD && fpage) goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); return; }
     if (st.mode === 'play') { if (name === 'a' || name === 'start') speed = 0.25; return; }
-    if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) SR.sound.se('tick'); }
+    if (name === 'up' || name === 'down' || name === 'left' || name === 'right') { var before = nav.idx; nav.dir(name); if (nav.idx !== before) { var on = nav.items()[nav.idx]; if (on && on.matches('[data-stsel]:not(.on)')) on.click(); /* ステータスの顔は、カーソルを合わせただけでその人に変わる（779-772） */ else SR.sound.se('tick'); } }
+    else if ((name === 'l' || name === 'r') && st.mode === 'title' && FIELD) turnWho(name === 'l' ? -1 : 1);
     else if (name === 'a') nav.press();
     else if (name === 'b') nav.back();
     else if (st.mode === 'title') { if (name === 'start' && !FIELD) start(); } /* フィールドのメニューでは戦いを始めない（2026-12-09：S キーで、いきなり戦いが始まっていた） */
@@ -2616,7 +2626,7 @@
         }
         draw(); if (nav && nav.refresh) nav.refresh();
       });
-      new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'formation') { sel = null; draw(); } }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
+      new MutationObserver(function () { if ($('title').getAttribute('data-page') === 'formation') { sel = null; draw(); if (document.body.classList.contains('kbd')) nav.to(pg.querySelector('[data-fm]')); /* 札を描き直すとカーソルが消えていた（779-772） */ } }).observe($('title'), { attributes: true, attributeFilter: ['data-page'] });
       draw();
     })();
     // 設定の統一（2026-11-22 作者「設定を統一しよう」）：フィールドのメニューの「設定」に、フィールドと戦闘で共通の設定をまとめる。
