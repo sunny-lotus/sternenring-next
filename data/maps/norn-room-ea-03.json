@@ -59,7 +59,19 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-ea-03-barrel",
+      "x": 13,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house02-barrel"
+        }
+      ]
+    }
+  ],
   "npcs": [
     {
       "id": "life-keeper-grete",

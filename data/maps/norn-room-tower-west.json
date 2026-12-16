@@ -55,7 +55,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-tower-west-table",
+      "x": 6,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-tower-west-barrel",
+      "x": 7,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-barrel"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

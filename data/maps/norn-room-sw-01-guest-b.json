@@ -54,7 +54,19 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-sw-01-guest-b-bed",
+      "x": 5,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-bed"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

@@ -57,7 +57,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-ne-03-barrel",
+      "x": 3,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-barrel"
+        }
+      ]
+    },
+    {
+      "id": "look-room-ne-03-crates",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.st-crates2"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

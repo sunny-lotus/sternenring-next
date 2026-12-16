@@ -75,7 +75,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-ea-05-barrel",
+      "x": 3,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-barrel"
+        }
+      ]
+    },
+    {
+      "id": "look-room-ea-05-crates",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.st-crates2"
+        }
+      ]
+    }
+  ],
   "npcs": [
     {
       "id": "life-keeper-anselm",
@@ -511,7 +534,7 @@
             "y": 8,
             "w": 2,
             "h": 1,
-            "standH": 1.0
+            "standH": 1
           },
           {
             "asset": "placeholder:furn-shared_barrels",
@@ -519,7 +542,7 @@
             "y": 8,
             "w": 1,
             "h": 1,
-            "standH": 1.0
+            "standH": 1
           },
           {
             "asset": "placeholder:furn-shared_crates",
@@ -535,7 +558,7 @@
             "y": 1,
             "w": 1,
             "h": 1,
-            "standH": 1.0
+            "standH": 1
           },
           {
             "asset": "placeholder:furn-shared_crates",

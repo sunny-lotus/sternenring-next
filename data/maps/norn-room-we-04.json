@@ -107,7 +107,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-we-04-table",
+      "x": 8,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house04-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-we-04-hearth",
+      "x": 7,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house06-hearth"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

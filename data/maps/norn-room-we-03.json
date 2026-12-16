@@ -105,7 +105,41 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-we-03-table",
+      "x": 8,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-we-03-barrel",
+      "x": 10,
+      "y": 6,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-barrel"
+        }
+      ]
+    },
+    {
+      "id": "look-room-we-03-hearth",
+      "x": 5,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house06-hearth"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

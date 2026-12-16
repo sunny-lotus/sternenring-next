@@ -57,7 +57,52 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-so-04-bed",
+      "x": 1,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-bed"
+        }
+      ]
+    },
+    {
+      "id": "look-room-so-04-table",
+      "x": 8,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house04-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-so-04-barrel",
+      "x": 10,
+      "y": 6,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house04-barrel"
+        }
+      ]
+    },
+    {
+      "id": "look-room-so-04-hearth",
+      "x": 7,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house06-hearth"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

@@ -107,7 +107,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-sw-01-table",
+      "x": 4,
+      "y": 8,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-sw-01-barrel",
+      "x": 14,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-barrel"
+        }
+      ]
+    }
+  ],
   "npcs": [
     {
       "id": "life-keeper-felix",

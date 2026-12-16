@@ -83,3 +83,16 @@ test('町の人の寝室は、奥の壁に壁かけ・絵・薬草のどれか�
   }
   assert.deepEqual(bare, []);
 });
+
+test('部屋の「調べる」は、となりの床に立って向ける所にあり、町の人のいるマスとかさならない', () => {
+  let n = 0;
+  for (const map of Object.values(d.maps).filter((m) => /^norn-(room|house)/.test(m.id))) {
+    const open = (/** @type {number} */ x, /** @type {number} */ y) => map.collision[y]?.[x] === '.';
+    for (const e of (map.events ?? []).filter((v) => v.id.startsWith('look-'))) {
+      n++;
+      assert.ok([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([a, b]) => open(e.x + a, e.y + b)), `${e.id} の前に立てない`);
+      assert.ok(!(map.npcs ?? []).some((p) => p.x === e.x && p.y === e.y), `${e.id} が人とかさなる`);
+    }
+  }
+  assert.ok(n > 100);
+});

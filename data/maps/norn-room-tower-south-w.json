@@ -55,7 +55,19 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-tower-south-w-bed",
+      "x": 2,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-bed"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

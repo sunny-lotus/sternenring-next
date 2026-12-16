@@ -54,7 +54,19 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-so-01-fam2-bed",
+      "x": 3,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-bed"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

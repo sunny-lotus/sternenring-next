@@ -89,7 +89,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-no-01-table",
+      "x": 8,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-no-01-hearth",
+      "x": 7,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house06-hearth"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

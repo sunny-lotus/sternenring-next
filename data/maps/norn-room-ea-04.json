@@ -73,7 +73,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-ea-04-table",
+      "x": 9,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house03-table"
+        }
+      ]
+    },
+    {
+      "id": "look-room-ea-04-barrel",
+      "x": 1,
+      "y": 6,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-barrel"
+        }
+      ]
+    }
+  ],
   "npcs": [
     {
       "id": "life-keeper-berta",

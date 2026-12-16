@@ -54,7 +54,19 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-ne-02-fam4-bed",
+      "x": 3,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-bed"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {

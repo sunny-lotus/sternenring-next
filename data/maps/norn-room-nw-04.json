@@ -57,7 +57,30 @@
       "dir": "up"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-nw-04-barrel",
+      "x": 1,
+      "y": 5,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house01-barrel"
+        }
+      ]
+    },
+    {
+      "id": "look-room-nw-04-crates",
+      "x": 1,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.st-crates2"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {
@@ -396,7 +419,7 @@
             "y": 3,
             "w": 2,
             "h": 1,
-            "standH": 1.0
+            "standH": 1
           },
           {
             "asset": "placeholder:furn-shared_barrels",

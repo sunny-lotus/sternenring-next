@@ -54,7 +54,19 @@
       "dir": "left"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "look-room-so-01-fam1-barrel",
+      "x": 1,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.house04-barrel"
+        }
+      ]
+    }
+  ],
   "stage": {
     "look": "home",
     "camera": {
@@ -378,7 +390,7 @@
             "y": 4,
             "w": 1,
             "h": 1,
-            "standH": 1.0
+            "standH": 1
           },
           {
             "asset": "placeholder:furn-carrot_basket",
