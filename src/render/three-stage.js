@@ -1721,7 +1721,7 @@ function holeMaterial(m) {
     sh.uniforms.uHole = HOLE.uHole; sh.uniforms.uHoleOn = on; sh.uniforms.uCs0 = CLOUD_ON_BOARDS.uCs0; sh.uniforms.uCs1 = CLOUD_ON_BOARDS.uCs1;
     sh.vertexShader = 'varying vec2 vCsW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vCsW = (modelMatrix * vec4(transformed, 1.0)).xz;');
     sh.fragmentShader = 'uniform vec4 uHole;\nuniform float uHoleOn;\nuniform vec4 uCs0;\nuniform vec4 uCs1;\nvarying vec2 vCsW;\nfloat csAt(vec4 c) { vec2 d = (vCsW - c.xy) / vec2(c.w, c.w * 0.7); return c.z * exp(-2.5 * dot(d, d)); }\n' + sh.fragmentShader.replace('#include <alphatest_fragment>',
-      `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) { float hh = uHole.z / ${HOLE_WIDE.r.toFixed(2)}, fy = uHole.y - 0.5 * hh, hk = uHoleOn > 2.0 ? uHoleOn - 2.0 : uHoleOn - 1.0, hc = mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy))); /* 1＝丸い穴、1〜2＝屋台・街灯（足もとより上を消す強さ）、2〜3＝木（丸い穴から、足もとより上を消すほうへ） */\n    float hf = 1.0 - smoothstep(fy - 0.45 * hh, fy - 0.05 * hh, gl_FragCoord.y);\n#ifdef USE_MAP\n    if (uHoleOn > 2.0) hf *= (1.0 - smoothstep(${TRUNK_U}, ${TRUNK_U + 0.06}, abs(vMapUv.x - 0.5))) * (1.0 - smoothstep(0.14, 0.3, vMapUv.y)); /* 木は幹の根もとだけ（下の枝は広がって画面をふさぐ） */\n#endif\n    diffuseColor.a *= mix(uHoleOn > 1.0 && uHoleOn <= 2.0 ? 1.0 : hc, hf, hk); }`)
+      `#include <alphatest_fragment>\n  if (uHoleOn > 0.5) { float hh = uHole.z / ${HOLE_WIDE.r.toFixed(2)}, fy = uHole.y - 0.5 * hh, hk = uHoleOn > 2.0 ? uHoleOn - 2.0 : uHoleOn - 1.0, hc = mix(${HOLE_ALPHA.toFixed(2)}, 1.0, smoothstep(uHole.z * uHole.w, uHole.z, distance(gl_FragCoord.xy, uHole.xy))); /* 1＝丸い穴（家・壁）、1〜2＝屋台・街灯（足もとより上を消す強さ）、2〜3＝木（幹の根もとのほかを消す強さ） */\n    float hf = 1.0 - smoothstep(fy - 0.45 * hh, fy - 0.05 * hh, gl_FragCoord.y);\n#ifdef USE_MAP\n    hf = max(hf, 1.0 - smoothstep(0.06, 0.12, vMapUv.y)); /* すぐ1マス手前の物も、根もとのいちばん下はいつも残す */\n    if (uHoleOn > 2.0) hf *= (1.0 - smoothstep(${TRUNK_U}, ${TRUNK_U + 0.06}, abs(vMapUv.x - 0.5))) * (1.0 - smoothstep(0.14, 0.3, vMapUv.y)); /* 木は幹の根もとだけ（下の枝は広がって画面をふさぐ） */\n#endif\n    diffuseColor.a *= uHoleOn > 1.0 ? mix(1.0, hf, hk) : hc; }`)
       .replace('#include <opaque_fragment>', `outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(${SHADE_FLOOR.map((v) => v.toFixed(3)).join(', ')}));\n  outgoingLight *= 1.0 - ${CLOUD_BOARD_DARK.toFixed(2)} * min(1.0, csAt(uCs0) + csAt(uCs1));\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'hole';
@@ -6031,7 +6031,7 @@ export function createThreeStage(canvasEl, assets) {
     const bs = renderer.getDrawingBufferSize(lampBuf), q = o.getWorldPosition(lampPos).project(camera), u = HOLE.uHole.value;
     const on = m.userData.holeOn.value, S = THREE.MathUtils.smoothstep, qy = (q.y + 1) / 2 * bs.y, hh = u.z / HOLE_WIDE.r, fy = u.y - 0.5 * hh;
     const circle = HOLE_ALPHA + (1 - HOLE_ALPHA) * S(Math.hypot((q.x + 1) / 2 * bs.x - u.x, qy - u.y), u.z * u.w, u.z), cut = 1 - S(qy, fy - 0.45 * hh, fy - 0.05 * hh);
-    return fd * (on > 2 ? circle + (cut - circle) * (on - 2) : on > 1 ? 1 + (cut - 1) * (on - 1) : circle);
+    return fd * (on > 1 ? 1 + (cut - 1) * (on > 2 ? on - 2 : on - 1) : circle);
   };
   /** 街灯 b の濃さ：根もと〜頭の線の、のぞき穴の中心にいちばん近い所で決める（0.05きざみ） @param {any} b */
   const lampHole = (b) => {
@@ -7039,10 +7039,10 @@ export function createThreeStage(canvasEl, assets) {
   function updateSketch(/** @type {number} */ now, show = true) { // 画架にとめた小さな下絵（779-565）：いつもはかすかに、風のひと吹きが来ると大きくめくれて、ゆれもどる
     if (sketch?.root !== root) {
       sketch = { root, m: null }; const b = root && map && DAY && !interior ? boards.find((/** @type {any} */ q) => q.name === 'placeholder:easel') : null; if (!b) return;
-      const w = b.x1 - b.x0, sw = w * 0.15, sh = sw * 1.25, geo = new THREE.PlaneGeometry(sw, sh).translate(0, -sh / 2, 0), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texOf(canvas(96, 120, (g, W, H) => sketchArt(g, W, H))), side: THREE.DoubleSide, color: 0xe4e0d6 }));
-      m.position.set(b.x0 + w * EASEL_PIN[0], b.h * (1 - EASEL_PIN[1]) + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, b.z + 0.07); root.add(m); sketch = { root, m, v: 0 };
+      const w = b.x1 - b.x0, sw = w * 0.15, sh = sw * 1.25, geo = new THREE.PlaneGeometry(sw, sh).translate(0, -sh / 2, 0), m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texOf(canvas(96, 120, (g, W, H) => sketchArt(g, W, H))), side: THREE.DoubleSide, color: 0xe4e0d6, transparent: true }));
+      m.position.set(b.x0 + w * EASEL_PIN[0], b.h * (1 - EASEL_PIN[1]) + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU, b.z + 0.07); root.add(m); sketch = { root, m, v: 0, fm: b.mesh.material };
     }
-    const S = sketch; if (!S.m) return; S.m.visible = show; if (!show) return; if (quietMotion()) { S.m.rotation.set(-0.05, 0, 0); return; }
+    const S = sketch; if (!S.m) return; S.m.visible = show; if (!show) return; S.m.material.opacity = fadeOf(S.fm, S.m); /* 画架が透けたら、紙も */ if (quietMotion()) { S.m.rotation.set(-0.05, 0, 0); return; }
     const gw = gustAt(root.localToWorld(gustW.copy(S.m.position)).x); S.v += (gw - S.v) * 0.12;
     S.m.rotation.set(-0.08 - 0.05 * Math.sin(now * 1.7) - S.v * (0.7 + 0.25 * Math.sin(now * 13)), 0, 0.05 * Math.sin(now * 1.3) + S.v * (0.4 + 0.16 * Math.sin(now * 10)));
   }
@@ -7064,7 +7064,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateRuins(/** @type {Record<string,{x:number,y:number,walk?:boolean}>} */ place, /** @type {number} */ now, show = true) { // 古い石の柱のあと（779-561）：昼は柱の上に小鳥が3羽。人が近づくと飛び立ち、離れた柱へおりる（決まりは花畑の群れと同じ flock.js）。夜は高い柱のまわりを蛍がゆっくり回りながらのぼる
     if (ruins?.root !== root) {
       const bs = root && map && !interior ? boards.filter((/** @type {any} */ b) => /^placeholder:(ruin-|scarecrow$|easel$|haystack$|mossy-)/.test(b.name)) : []; if (bs.some((b) => b.name.endsWith('easel'))) bs.push(...boards.filter((/** @type {any} */ b) => /^placeholder:(apple-basket|garden_lantern)$/.test(b.name) && Math.abs(b.x0 - bs[0].x0) < 9)); /* 丘の画架（779-565）：画架のてっぺんと、近くのりんごのかご・庭の灯りにとまる（ベンチには猫がいる） */ if (bs.some((b) => b.name.endsWith('scarecrow'))) bs.push(...boards.filter((/** @type {any} */ b) => b.name === 'placeholder:garden_vegetable_patch')); /* かかしの畑（779-563）：かかしの腕と帽子、野菜の箱のふちにもとまる */ ruins = { root, g: null }; if (!bs.length) return;
-      const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
+      const g = new THREE.Group(), spot = (/** @type {any} */ b) => ({ fm: b.mesh.material, x: (b.x0 + b.x1) / 2, y: b.z + 0.06, up: b.h + heightOf(map, Math.floor((b.x0 + b.x1) / 2), Math.max(0, Math.ceil(b.z) - 1)) * HU }); root.add(g);
       if (DAY) {
         const beds = bs.flatMap((/** @type {any} */ b) => { const p = spot(b), w = b.x1 - b.x0, fallen = /fallen/.test(b.name); if (b.name.includes('mossy-')) return (b.name.endsWith('log') ? LOG_PERCH : STUMP_PERCH).map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('haystack')) return HAY_TOP.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('scarecrow')) return SCARECROW_PERCH.map(([u, v]) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * v })); if (b.name.endsWith('easel')) return [{ ...p, x: b.x0 + w * EASEL_TOP[0], up: p.up - b.h * EASEL_TOP[1] }]; if (/basket|lantern/.test(b.name)) return [{ ...p, up: p.up - b.h + (b.artH ?? b.h) * (b.name.endsWith('basket') ? 0.8 : 0.97) }]; if (b.name.endsWith('_patch')) return [0.04, 0.96].map((u) => ({ ...p, x: b.x0 + w * u, up: p.up - b.h * 0.24 })); return { ...p, x: p.x - (fallen ? w * 0.2 : 0), up: p.up - (fallen ? 0.2 : b.h < w * 3 ? w * 0.2 : 0) }; }), list = flockStart(beds, 3, Math.random);
         ruins = { root, g, beds, list, sps: list.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.48), new THREE.MeshBasicMaterial({ map: pigeonTex, color: new THREE.Color(0xd8a878).multiplyScalar(1.9) /* 暗い茶色では森の背景にとけた */, transparent: true, depthWrite: false, alphaTest: 0.1, fog: false })); m.renderOrder = 1; g.add(m); return m; }) };
@@ -7078,7 +7078,7 @@ export function createThreeStage(canvasEl, assets) {
       flockStep(R.list, R.beds, Object.values(place).filter((p) => p.walk).map((p) => ({ x: p.x + 0.5, y: p.y + 0.5 })), now, Math.random, 2.4);
       R.list.forEach((/** @type {any} */ l, /** @type {number} */ i) => { const p = flockAt(l, R.beds, now, calm), m = R.sps[i], u = (now + l.ph * 3) % 11, dir = p.fly ? (R.beds[l.bed].x >= R.beds[l.from].x ? 1 : -1) : Math.floor((now + l.ph * 3) / 11) % 2 ? 1 : -1;
         const tx = p.fly ? facing(pigeonFlyTex[calm ? 1 : [0, 1, 2, 1][Math.floor(now * 18 + l.ph * 3) & 3]], -dir) : facing(u < 1.6 && (u * 2.6) % 1 < 0.45 ? pigeonPeckTex : pigeonTex, dir); if (m.material.map !== tx) { m.material.map = tx; m.material.needsUpdate = true; }
-        m.position.set(p.x, p.h + 0.2, p.y); m.scale.y = p.fly ? 1.18 : 1; });
+        m.position.set(p.x, p.h + 0.2, p.y); m.scale.y = p.fly ? 1.18 : 1; m.material.opacity = p.fly ? 1 : fadeOf(R.beds[l.bed].fm, m); /* とまっている物が透けたら、鳥もいっしょに（2026-12-17） */ });
     } else for (const sp of R.sps) { const t = sp.userData.t, k = calm ? sp.userData.u : (now * 0.055 + sp.userData.u) % 1, a = k * 13 + sp.userData.u * 20; // 1周のぼるのに約18秒。うしろへ回ると柱にかくれる
       sp.position.set(t.x + Math.cos(a) * 0.72, 0.25 + k * (t.up + 0.5), t.y + Math.sin(a) * 0.5); sp.scale.setScalar(0.3 + 0.08 * Math.sin(a * 1.7)); sp.material.opacity = 0.95 * Math.min(1, k * 6, (1 - k) * 5); }
   }
@@ -7558,7 +7558,7 @@ export function createThreeStage(canvasEl, assets) {
         const sideOff = b.x1 !== undefined && Math.max(b.x0 - lead.x - 0.5, 0, lead.x + 0.5 - b.x1) > 1.2; // 主人公と横に重ならない板（左右のはしの木など）は、のぞき穴をあけない。広い丸のふちにかかって、主人公から遠い木まで透けていた（2026-12-11 見回り：草原 30,17）
         if (hole) hole.value = !low && !b.fade && !sideOff && b.z > lead.y + 0.7 ? 1 : 0;
         const post = !!hole?.value && b.lamp && !interior; if (post) { b.gk = (1 - lampHole(b)) / (1 - HOLE_ALPHA); hole.value = b.gk > 0 ? 1 + b.gk : 0; } /* 主人公に重なるぶんだけ、足もとより上を消して柱の根もとは残す（2026-12-17。まるごと消すと、見えないのに通れない所になった） */ // 街灯は細長いので、1本まるごと同じ濃さに（穴で柱だけ消えて、光る頭だけが家や塔の前に浮いていた。2026-12-07）
-        const goods = !!hole && !interior && b.goods; if (goods) { const t = hole.value ? 1 : 0; b.gk = b.gkT === undefined ? t : t + ((b.gk ?? t) - t) * Math.exp(-Math.min(0.1, now - b.gkT) * 9); b.gkT = now; if (Math.abs(b.gk - t) < 0.02) b.gk = t; hole.value = b.gk ? 1 + b.gk : 0; } // 屋台や荷車は、主人公の足もとより上だけを消して、下（台・車輪・荷物）は残す。すっかり消えると、見えないのに通れない所になっていた（2026-12-17）。すっと切りかわる
+        const goods = !!hole && !interior && (b.goods || b.tree); if (goods) { const t = hole.value ? 1 : 0; b.gk = b.gkT === undefined ? t : t + ((b.gk ?? t) - t) * Math.exp(-Math.min(0.1, now - b.gkT) * 9); b.gkT = now; if (Math.abs(b.gk - t) < 0.02) b.gk = t; hole.value = b.gk ? (b.tree ? 2 : 1) + b.gk : 0; } // 木は、葉を消して幹の根もとだけ残す（丸い穴では、穴の外の葉だけが空に浮いた）。屋台や荷車は、主人公の足もとより上だけを消して、下（台・車輪・荷物）は残す。すっかり消えると、見えないのに通れない所になっていた（2026-12-17）。すっと切りかわる
         if (interior && b.solid && b.it && heightLerp(map, lead.x, lead.y) > 0 && lead.y + 0.5 < b.it.y + b.it.h && lead.x + 0.5 > b.it.x - 1 && lead.x + 0.5 < b.it.x + b.it.w + 1) alpha = 0.08; /* 0.3 では、明るいレンガが画面いっぱいにかぶって見づらかった（2026-12-08） */ // 2階にいるとき、手前の物（暖炉の煙突）がキャラを隠すなら透かす（2026-11-23 2階の通路で煙突に隠れた）
         // 部屋の中で、カメラと主人公のあいだに人より背の高い家具（樽の山・棚）があると、主人公がすっかりかくれた。その家具だけ薄くする。低い家具はそのまま（2026-12-08 自動改善）
         if (interior && b.solid && b.it && !b.fade && !b.it.hangY && b.hinge.position.z > lead.y + 1.2 && b.hinge.position.z < camera.position.z + 0.5) {
@@ -7574,7 +7574,6 @@ export function createThreeStage(canvasEl, assets) {
           if (lensBack && dz <= -0.5) alpha = 0; /* スマホで引いた分（calmLens）：もとのカメラより手前の家や木は、もともと写らない物なので出さない */
           if (dz > -0.5) { const dd = Math.hypot(dx * NEAR_SIDE, Math.max(0, dz)); /* 横にずれた板は、画面のはしに写るだけで前をふさがないので、透けにくく（2026-12-11 見回り：草原 30,17 で、左はしの木が主人公にかからないのに透けていた） */ if (dd < NEAR_FAR) alpha = Math.min(alpha, Math.round((NEAR_MIN + (1 - NEAR_MIN) * cl((dd - NEAR_NEAR) / (NEAR_FAR - NEAR_NEAR))) * 20) / 20); }
           if (goods || post) alpha += (Math.max(alpha, GOODS_OP) - alpha) * b.gk;
-          else if (hole?.value && b.tree && !interior) { const t = alpha < 0.9 ? 1 : 0; b.gk = b.gkT === undefined || now - b.gkT > 0.5 ? t : t + (b.gk - t) * Math.exp(-Math.min(0.1, now - b.gkT) * 9); b.gkT = now; if (Math.abs(b.gk - t) < 0.02) b.gk = t; const far = Math.round(alpha ** 5 * 20) / 20; alpha = far + (GOODS_OP - far) * b.gk; hole.value = b.gk ? 2 + b.gk : 1; } // 木：すぐ手前に来たら、葉は消して幹の根もとだけ残す（2026-12-17）
           else if (hole?.value && alpha < 1) alpha = Math.round(alpha ** 5 * 20) / 20; /* 主人公のまわりに穴をあけたカメラ近くの木は、穴の上の葉だけが残って空に浮いて見えた（2026-12-11 見回り：夜の草原・西 12,17）。穴のある板は、近いほどぐっと薄く */
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
