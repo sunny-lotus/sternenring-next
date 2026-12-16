@@ -2362,9 +2362,10 @@
       if (this.idx >= it.length) this.idx = 0;
       this.paint(it);
     },
+    unpaint: function () { document.querySelectorAll('.focus').forEach(function (e) { e.classList.remove('focus'); }); },
     paint: function (it) {
       it = it || this.items();
-      document.querySelectorAll('.focus').forEach(function (e) { e.classList.remove('focus'); });
+      this.unpaint();
       var el = it[this.idx]; if (el) { el.classList.add('focus'); if (document.body.classList.contains('kbd')) el.scrollIntoView({ block: 'nearest' }); }
       aimHint(el);
       var pkNode = el && el.closest && document.body.classList.contains('kbd') ? el.closest('.bk-grid .node[data-tip]') : null; if (pkNode && document.getElementById('bkPick')) showTip(pkNode); /* カーソルを合わせた札の説明を、右の欄に */
@@ -2406,8 +2407,30 @@
     if (fleeSel === on) return; fleeSel = on; document.body.classList.toggle('flee-sel', on);
     try { parent.postMessage({ type: 'sr-battle-flee', on: on }, location.origin); } catch (e) {}
   }
+  /* 戦いの右上の2つ（アイコンの説明・小さなメニュー）も、キーボード・コントローラーで使う（779-768）：H（Y）で説明、V（Select）でメニュー。
+     開いている間は、その中だけを動かす（前は、説明を開いたまま Esc を押すと、うしろの「逃げる」や命令が動いていた）。受けたら true */
+  function corner(name) {
+    var ovl = $('icovl'), box = document.querySelector('.sndbox'); if (!ovl || !box || fpage || st.mode === 'title' || st.mode === 'result') return false;
+    if (!ovl.classList.contains('hidden')) {
+      if (name === 'up' || name === 'down') ovl.querySelector('.iob').scrollBy({ top: name === 'up' ? -90 : 90 });
+      else if (name === 'a' || name === 'b' || name === 'y') $('icoClose').click();
+      return true;
+    }
+    if (box.classList.contains('open')) {
+      var bs = Array.prototype.filter.call(box.querySelectorAll('.btn'), function (b) { return b.offsetParent !== null; }), i = bs.findIndex(function (b) { return b.classList.contains('focus'); });
+      if (name === 'b' || name === 'select') { box.classList.remove('open'); SR.sound.se('back'); nav.paint(); }
+      else if (name === 'up' || name === 'down') { i = i < 0 ? 0 : (i + (name === 'up' ? -1 : 1) + bs.length) % bs.length; nav.unpaint(); bs[i].classList.add('focus'); SR.sound.se('tick'); }
+      else if (name === 'a' && i >= 0) { bs[i].click(); }
+      return true;
+    }
+    if (document.querySelector('#tutBox.on')) return false;
+    if (name === 'y') { $('icoBtn').click(); return true; }
+    if (name === 'select') { $('mnuBtn').click(); if (box.classList.contains('open')) { var f = box.querySelector('.btn'); nav.unpaint(); if (f) f.classList.add('focus'); } return true; }
+    return false;
+  }
   function input(name) {
     document.body.classList.add('kbd');
+    if (corner(name)) return;
     if (fleeSel && st.mode !== 'menu') setFlee(false);
     if (fleeSel) { if (name === 'a') { setFlee(false); SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} } else { setFlee(false); SR.sound.se('tick'); } return; }
     if (name === 'b' && FIELD && !fpage && st.mode === 'menu' && !document.querySelector('#tutBox.on, #panel [data-back]')) { setFlee(true); SR.sound.se('tick'); return; }
@@ -2435,7 +2458,7 @@
     if (FIELD) { map.w = 'up'; map.a = 'left'; map.s = 'down'; map.d = 'right'; } /* 町を歩く WASD のまま、カーソルを動かせる（2026-12-09） */
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var n = map[e.key]; if (!n) return;
-    e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
+    document.body.classList.add('keyb'); e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
   });
   document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); setFlee(false); });
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });
@@ -2459,7 +2482,7 @@
         if (on && !padPrev[key] && padIdle) { padHold[key] = now + 400; }
         else if (on && !padPrev[key] && FIELD && fpage && padMap[k] === "start") { try { parent.postMessage({ type: "sr-battle-close" }, location.origin); } catch (er) {} } // メニューでは Start で閉じる（Tab と同じ）
         else if (on && !padPrev[key] && padMap[k] === 'select') { if (FIELD && fpage) { document.body.classList.add('kbd'); goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); } } /* Select：地図（もう一度で、メニューの最初へ。2026-11-30 サニー「セレクトボタンでマップにしよう」）。戦闘では何もしない */
-        else if (on && !padPrev[key]) { input(padMap[k]); padHold[key] = now + 400; }
+        else if (on && !padPrev[key]) { document.body.classList.remove('keyb'); input(padMap[k]); padHold[key] = now + 400; }
         else if (on && !padIdle && k >= 12 && now > padHold[key]) { input(padMap[k]); padHold[key] = now + 120; }
         padPrev[key] = on;
       });
