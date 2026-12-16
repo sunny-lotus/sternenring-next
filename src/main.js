@@ -1047,7 +1047,7 @@ async function boot() {
   let byKey = false; window.addEventListener('keydown', () => { byKey = true; }, true); window.addEventListener('pointerdown', () => { byKey = false; }, true); /* いまキー（コントローラー）で遊んでいるか */
   const openShop = (shop) => {
     openStatus(undefined, true); const box = statusUi; if (!box) return;
-    const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', kbd: byKey, name: shop.name || '店', buy: shop.buy || null, craft: shop.craft || null, sign: shop.sign || null, who: shop.who || '', lines: shop.lines || {} }, location.origin); /* 品ぞろえ・看板・店の人の言葉も（2026-11-30 シナリオ室 STORY-TOWN-SHOPS） */ } catch { /* まだ読みこみ中 */ } };
+    const send = () => { try { /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')).contentWindow?.postMessage({ type: 'sr-shop', kbd: byKey, name: shop.name || '店', buy: shop.buy || null, craft: shop.craft || null, sign: shop.sign || null, who: shop.who || '', id: shop.id || '', lines: shop.lines || {} }, location.origin); /* 品ぞろえ・看板・店の人の言葉も（2026-11-30 シナリオ室 STORY-TOWN-SHOPS） */ } catch { /* まだ読みこみ中 */ } };
     if (box.dataset.loaded || box.classList.contains('ready')) setTimeout(send, 30); else box.dataset.shop = JSON.stringify(shop);
   };
   const goMenuPage = (page) => { try { const d = /** @type {HTMLIFrameElement} */ (statusUi?.querySelector('iframe')).contentDocument; if (byKey) d?.body.classList.add('kbd'); /* 開き直したメニューでも、キーのカーソルを見せる（779-790） */ /** @type {HTMLElement|null} */ (d?.querySelector(`#pg-menu [data-page="${page}"]`))?.click(); } catch { /* まだ読みこみ中 */ } };

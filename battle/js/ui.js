@@ -667,9 +667,26 @@
   /* 店（2026-11-30 サニー「店でだけにする」→「お店は作ってね」）：町の店の人と話し終えると、フィールドが sr-shop を送ってくる。そのあいだだけ、持ち物のページが店になって買う・作るが出る */
   var shopOpen = null, popItem = null;
   var shopAt = 0;
-  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopAt = performance.now(); shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), lines: dd.lines || {}, say: '' }; goPage('items'); setTimeout(function () { var it = nav.items(), i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') && !b.hasAttribute('data-off'); }); if (i < 0) i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') || b.hasAttribute('data-itcraft'); }); if (i >= 0) { nav.idx = i; if (dd.kbd) document.body.classList.add('kbd'); /* キーで店を開いた時は、はじめからカーソルを見せる（779-773） */ nav.paint(it); } }, 40); }); /* 店を開いたら、カーソルは最初に買える品の「買う」から（2026-11-30 キー・コントローラーで確かめて） */ /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
+  window.addEventListener('message', function (ev) { if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'sr-shop') return; var dd = ev.data; shopAt = performance.now(); shopOpen = { name: String(dd.name || '店'), buy: Array.isArray(dd.buy) ? dd.buy : null, craft: Array.isArray(dd.craft) ? dd.craft : null, sign: dd.sign || null, who: String(dd.who || ''), id: String(dd.id || ''), lines: dd.lines || {}, say: '' }; goPage('items'); setTimeout(function () { var it = nav.items(), i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') && !b.hasAttribute('data-off'); }); if (i < 0) i = it.findIndex(function (b) { return b.hasAttribute('data-itbuy') || b.hasAttribute('data-itcraft'); }); if (i >= 0) { nav.idx = i; if (dd.kbd) document.body.classList.add('kbd'); /* キーで店を開いた時は、はじめからカーソルを見せる（779-773） */ nav.paint(it); } }, 40); }); /* 店を開いたら、カーソルは最初に買える品の「買う」から（2026-11-30 キー・コントローラーで確かめて） */ /* buy・craft：その店で買える・作れる品（無ければ全部）。lines：買えた・作れたときの店の人のひとこと（2026-11-30 シナリオ室） */
+  /* 店の場面（2026-12-17 779-797）：品の下のあいた所に、台の向こうの店の人と店の棚。買えた・足りない時の言葉は、顔から出る吹き出しで（サニー「字だけだと気づけない」2026-12-01）。絵は町の店の中と同じ物。せまい画面では出さず、言葉は前のままお金の横に */
+  var SHOP_SCENE = { general: { keeper: 'life-keeper-grete', left: 'shared_household_shelf', right: 'shared_crates' }, herb: { keeper: 'life-keeper-berta', left: 'herb_bottle_shelf', right: 'shared_sacks' } };
+  function drawShopScene() {
+    var bd = document.querySelector('#pg-items .mbody'); if (!bd) return;
+    var sc = document.getElementById('shopScene'), S = FIELD && shopOpen && SHOP_SCENE[shopOpen.id];
+    if (!S) { if (sc) sc.remove(); return; }
+    var D = '../assets/interiors/district/', im = function (c, n) { return '<img class="' + c + '" src="' + D + n + '.webp" alt="">'; };
+    if (!sc || sc.getAttribute('data-shop') !== shopOpen.id) {
+      if (sc) sc.remove(); sc = document.createElement('div'); sc.id = 'shopScene'; sc.setAttribute('data-shop', shopOpen.id);
+      sc.innerHTML = im('ss-left', S.left) + im('ss-right', S.right) + '<i class="ss-who" style="background-image:url(../assets/characters/' + S.keeper + '/art-idle.webp)"></i>' + im('ss-desk', 'counter_plain') + im('ss-bottles', 'shared_bottles') + im('ss-book', 'counter_ledger') + '<p class="ss-say" role="status" hidden></p>';
+      bd.appendChild(sc);
+    }
+    var say = sc.querySelector('.ss-say'), who = sc.querySelector('.ss-who');
+    say.hidden = !shopOpen.say; if (!shopOpen.say) return;
+    say.textContent = ''; var nm = document.createElement('b'); nm.textContent = shopOpen.who; say.append(nm, shopOpen.say);
+    [say, who].forEach(function (e) { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }); /* 言うたびに、吹き出しがぽんと出て、店の人が小さくおじぎ */
+  }
   function drawItems() {
-    var box = $('itemBox'); if (!box || !SR.bag) return;
+    var box = $('itemBox'); if (!box || !SR.bag) return; drawShopScene();
     var bg = SR.bag, gold = SR.growth.gold(), sell = !FIELD || !!shopOpen;
     var hd = document.querySelector('#pg-items .mhead h2'); if (hd) { hd.textContent = FIELD && shopOpen ? shopOpen.name : '持ち物'; var old = hd.parentNode.querySelector('img.itsign'); if (old) old.remove(); if (FIELD && shopOpen && shopOpen.sign) { var sg = document.createElement('img'); sg.className = 'itsign'; sg.alt = ''; sg.src = '../' + shopOpen.sign; hd.parentNode.insertBefore(sg, hd); } } /* 店の看板（見出しの左に小さく。見出しの外に置く：中に入れると店の名前が切れた。描き直すたびに古い看板を消す） */
     var bk = document.querySelector('#pg-items .mback'); if (bk) bk.hidden = !!(FIELD && shopOpen); /* 店では「戻る」（メニューへ）を出さない。閉じると店を出る */
@@ -683,7 +700,7 @@
     /* 持ち物のページ（店でないとき）：買う・作るは店で、と地図への道（2026-11-30 自動改善：店でだけにしたので、どこで買えるかを） */
     var shopHint = '';
     if (FIELD && !shopOpen) { var TMs = null; try { TMs = parent.SR_TOWN_MAP ? parent.SR_TOWN_MAP() : null; } catch (e) { TMs = null; } if (TMs && TMs.shops && Object.keys(TMs.shops).length) shopHint = '<div class="small itshop">買うのは町の店で。素材がそろえば、ここで自分で作れる。<button type="button" class="btn mini itmap" data-nav data-help="店のある所を、地図で見るよ。">地図で見る</button></div>'; }
-    var h = shopHint + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + '<span class="small">' + (FIELD && shopOpen && shopOpen.say ? '<b>' + shopOpen.who + '</b>「' + shopOpen.say + '」' : '戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うと、その人の番はそれで終わる。') + '</span></div><div class="itlist">'; /* 店の人のひとことは、お金の横の説明と入れかえる（2026-12-09 自動改善：フィールドの店は買うだけになったので「買う：お金で。」の行をやめた。行が増えないので、押した札の場所も動かない） */
+    var h = shopHint + '<div class="itmoney"><b>お金</b>' + SR.moneyHTML(gold) + (FIELD && shopOpen && shopOpen.say ? '<span class="small itsay' + (SHOP_SCENE[shopOpen.id] ? ' hasscene' : '') + '"><b>' + shopOpen.who + '</b>「' + shopOpen.say + '」</span>' : '') + '<span class="small itrule">戦いには1種類' + SR.ITEM_CARRY + '個まで持っていける。使うと、その人の番はそれで終わる。</span></div><div class="itlist">'; /* 店の人のひとことは、お金の横の説明と入れかえる（2026-12-09 自動改善：フィールドの店は買うだけになったので「買う：お金で。」の行をやめた。行が増えないので、押した札の場所も動かない） */
     /* 持っている物を先に、持っていない物はうすく（2026-11-30 自動改善：0個の札が同じ強さで並び、手持ちが目立たなかった） */
     /* フィールドの持ち物ページでは、買う・作るを出さない（2026-11-30 サニー「店でだけにする」）。持っている物だけを並べる。
        買う・作るは、戦闘の試し（battle/ を単独で開いたとき）だけに残す。フィールドの店はまだ無い */
