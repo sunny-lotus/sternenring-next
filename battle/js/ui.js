@@ -796,7 +796,7 @@
       d.innerHTML = '<div class="tm-bcard"><div class="tm-bpic"><img src="../' + tile.image + '" alt="">' + pinH + dot + '</div><div class="tm-bbar"><b>' + esc(c.title) + '</b>' + (here ? '<em>いまここ</em>' : '') + q + (here ? '' : !(T.visited || {})[id] ? '<small class="tm-bno" data-help="歩いて一度入ると、ここへすぐ行けるようになるよ。">まだ行っていない</small>' : T.travel ? '<button type="button" class="tm-bgo" data-help="この場所へ、すぐに行くよ。ページをめくって着くよ。">ここへ行く</button>' : '<small class="tm-bno" data-help="いまは物語の途中だから、ここを離れられないよ。">いまは行けない</small>') + '<button type="button" class="tm-bclose" data-help="大きい絵を閉じて、地図にもどるよ。">閉じる</button></div></div>';
       d.addEventListener('click', function () { d.remove(); var g = box.querySelector('.tm-cell[data-id="' + id + '"]'); if (g && g.focus) g.focus(); });
       var go = d.querySelector('.tm-bgo'); if (go) go.addEventListener('click', function (e) { e.stopPropagation(); try { parent.postMessage({ type: 'sr-map-travel', id: id }, location.origin); } catch (er) {} }); /* 地図からワープ（2026-11-30 サニー「地図でワープできるように」） */
-      var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) b.focus();
+      var old = box.querySelector('.tm-big'); if (old) old.remove(); box.appendChild(d); var b = go || d.querySelector('.tm-bclose'); if (b) { b.classList.add('tmf'); b.focus(); }
     };
     Array.prototype.forEach.call(box.querySelectorAll('[data-greg]'), function (b) { var go = function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-greg'); SR.sound.se('tick'); drawTownMap(); lastMode = null; nav.refresh(); }; b.addEventListener('click', go); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
     Array.prototype.forEach.call(box.querySelectorAll('[data-treg]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); mapRegion = b.getAttribute('data-treg'); drawTownMap(); lastMode = null; nav.refresh(); }); });
@@ -804,7 +804,7 @@
     if (mapOpen) { var mo = mapOpen; mapOpen = null; if (T.cells.some(function (k) { return k.id === mo; })) setTimeout(function () { big(mo); }, 60); } /* 手記の「地図で見る」から来たとき、その区画を大きく */
     Array.prototype.forEach.call(box.querySelectorAll('.tm-cell[tabindex]'), function (g) {
       g.addEventListener('click', function () { big(g.getAttribute('data-id')); });
-      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(g.getAttribute('data-id')); } });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); /* 下の文書ぜんたいのキーにも届くと、開いたとたんに「ここへ行く」まで押していた（絵を閉じたあとの決定で、いきなり飛んだ。779-789） */ document.body.classList.add('keyb'); big(g.getAttribute('data-id')); } });
     });
   }
   // クエストの手記（2026-11-30 サニー）：フィールド（親）の記録から作った一覧を読んで並べるだけ（parent.SR_QUESTS）
@@ -2467,7 +2467,7 @@
     if (name === 'a' && st.mode === 'list' && performance.now() - listAt < 250) return; /* 一覧が開いた瞬間の二度押しで、はじめの技が出ないように（779-769） */
     if (name === 'a' && shopOpen && performance.now() - shopAt < 800) return; /* 店が開いたばかりは決定を受けない（779-765）。店の人との会話を連打で送ると、そのまま薬草を買い続けていた */
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
-    var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); if (name === 'a' && tmGo) tmGo.click(); else if (name === 'a' || name === 'b') tmBig.click(); return; } /* A：行ける区画なら「ここへ行く」、それ以外はとじる。B：とじる */
+    var tmBig = document.querySelector('#mapBox .tm-big'); if (tmBig) { var tmGo = tmBig.querySelector('.tm-bgo'); var tmBs = tmBig.querySelectorAll('button'), tmCur = tmBig.querySelector('.tmf') || tmGo; if (name === 'b') tmBig.click(); else if (name === 'a') (tmCur || tmBig).click(); else if (tmBs.length > 1 && /^(left|right|up|down)$/.test(name)) { var tmNext = tmBs[name === 'left' || name === 'up' ? 0 : tmBs.length - 1]; if (tmNext !== tmCur) { Array.prototype.forEach.call(tmBs, function (x) { x.classList.toggle('tmf', x === tmNext); }); SR.sound.se('tick'); } tmNext.focus(); } return; } /* 矢印で「ここへ行く」と「閉じる」を行き来し、A で選んだほうを押す（前は矢印でカーソルが消え、「閉じる」を選べなかった。779-789）。B：とじる */
     if (name === 'y') { var lgBtn = document.getElementById('lionBtn'); if (lgBtn && !lgBtn.hidden) lgBtn.click(); return; }
     /* メニューの中でも V（Select）で地図へ。地図でもう一度押すと、メニューの最初へ（キーボードの V は、メニューの中では効いていなかった。2026-11-30） */
     if (name === 'select') { if (FIELD && fpage) goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); return; }
