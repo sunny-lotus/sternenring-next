@@ -62,6 +62,12 @@
       "id": "look-room-nw-03-crates",
       "x": 1,
       "y": 5,
+      "also": [
+        [
+          2,
+          5
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

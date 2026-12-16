@@ -2,7 +2,10 @@
 import { HOME_ART_SIZE } from '../src/render/wall-art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadAll } from './helpers.mjs';
+import { loadAll, run } from './helpers.mjs';
+import { createField } from '../src/core/field.js';
+import { InputState } from '../src/core/input.js';
+import { createRecord } from '../src/core/record.js';
 
 const d = loadAll();
 const STEP = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }; // 扉から部屋の中への1歩
@@ -90,9 +93,22 @@ test('部屋の「調べる」は、となりの床に立って向ける所に�
     const open = (/** @type {number} */ x, /** @type {number} */ y) => map.collision[y]?.[x] === '.';
     for (const e of (map.events ?? []).filter((v) => v.id.startsWith('look-'))) {
       n++;
-      assert.ok([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([a, b]) => open(e.x + a, e.y + b)), `${e.id} の前に立てない`);
+      for (const [x, y] of [[e.x, e.y], ...(e.also ?? [])]) assert.ok([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([a, b]) => open(x + a, y + b)), `${e.id} の前に立てない`);
       assert.ok(!(map.npcs ?? []).some((p) => p.x === e.x && p.y === e.y), `${e.id} が人とかさなる`);
     }
   }
   assert.ok(n > 100);
+});
+
+test('同じ家具は、どれのどこを調べても同じ文が出る（倉庫の木箱）', () => {
+  const ev = d.maps['norn-room-ne-03'].events.find((/** @type {any} */ e) => e.id.endsWith('-crates'));
+  for (const [x, y] of [[ev.x, ev.y], ...ev.also]) {
+    if (!floorAt(d.maps['norn-room-ne-03'], x, y + 1)) continue;
+    const f = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'norn-room-ne-03', spawn: 'default' } }, party: d.ledger.party, record: createRecord() });
+    const i = new InputState({ buffer: d.world.inputBuffer });
+    f.warp('norn-room-ne-03', x, y + 1, 'up');
+    assert.equal(f.view().facing, 'look', `${x},${y}`);
+    i.pressAction(); run(f, i, 20);
+    assert.equal(f.view().message?.dialogue, 'life.st-crates2', `${x},${y}`);
+  }
 });

@@ -60,6 +60,16 @@
       "id": "look-room-tower-west-table",
       "x": 6,
       "y": 3,
+      "also": [
+        [
+          5,
+          3
+        ],
+        [
+          7,
+          3
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

@@ -78,6 +78,16 @@
       "id": "look-room-so-02-table",
       "x": 8,
       "y": 4,
+      "also": [
+        [
+          7,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -89,6 +99,12 @@
       "id": "look-room-so-02-hearth",
       "x": 1,
       "y": 1,
+      "also": [
+        [
+          2,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

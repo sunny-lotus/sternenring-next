@@ -60,6 +60,12 @@
       "id": "look-room-tower-road-s-barrel",
       "x": 1,
       "y": 1,
+      "also": [
+        [
+          7,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -71,6 +77,12 @@
       "id": "look-room-tower-road-s-crates",
       "x": 2,
       "y": 1,
+      "also": [
+        [
+          3,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

@@ -59,6 +59,16 @@
       "id": "look-room-so-01-fam3-bed",
       "x": 3,
       "y": 1,
+      "also": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -70,6 +80,12 @@
       "id": "look-room-so-01-fam3-table",
       "x": 1,
       "y": 4,
+      "also": [
+        [
+          2,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

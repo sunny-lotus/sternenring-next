@@ -64,6 +64,12 @@
       "id": "look-room-ea-03-barrel",
       "x": 13,
       "y": 1,
+      "also": [
+        [
+          11,
+          6
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

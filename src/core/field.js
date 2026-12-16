@@ -13,6 +13,9 @@ const BUMP_MS = 180, BUMP_DIST = 0.12, BUMP_GAP = 380;
  * @typedef {{ id:string, x:number, y:number, dir:string, from:{x:number,y:number}|null, t:number, animMs:number }} Actor
  */
 
+/** 調べる物が、そのマスにかかっているか。大きい家具や、同じ部屋の同じ家具は also に残りのマスを書く（779-778）
+ * @param {any} e @param {number} x @param {number} y */
+const covers = (e, x, y) => (e.x === x && e.y === y) || !!e.also?.some((/** @type {number[]} */ c) => c[0] === x && c[1] === y);
 /**
  * @param {{ maps: Record<string, any>, collision: any, world: any, party: {id:string}[], record?: import("./record.js").AdventureRecord, onRecordChange?: () => void, rng?: () => number }} data
  */
@@ -184,7 +187,7 @@ export function createField(data) {
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], rec = data.record;
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine');
     const npc = npcAt(p.x + dx, p.y + dy) || overCounter(p, dx, dy), wk = npc ? null : walkerNear(p.x + dx, p.y + dy), st = npc || wk ? null : seatedAt(p.x + dx, p.y + dy);
-    const ev = (npc && npc.pages ? { id: 'npc:' + npc.id, pages: npc.pages } : null) || (wk && wk.pages ? { id: wk.id, pages: wk.pages } : null) || (st && st.pages ? { id: 'seat:' + Math.floor(st.x) + ',' + Math.floor(st.y ?? st.z), pages: st.pages } : null) || list.find((/** @type {any} */ e) => e.x === p.x + dx && e.y === p.y + dy) || list.find((/** @type {any} */ e) => e.x === p.x && e.y === p.y);
+    const ev = (npc && npc.pages ? { id: 'npc:' + npc.id, pages: npc.pages } : null) || (wk && wk.pages ? { id: wk.id, pages: wk.pages } : null) || (st && st.pages ? { id: 'seat:' + Math.floor(st.x) + ',' + Math.floor(st.y ?? st.z), pages: st.pages } : null) || list.find((/** @type {any} */ e) => covers(e, p.x + dx, p.y + dy)) || list.find((/** @type {any} */ e) => e.x === p.x && e.y === p.y);
     if (!ev || !rec) return false;
     // party のあるページ（立ち絵の会話など）は、その仲間がみんな隊列にいるときだけ
     const page = pickPage(rec, ev.pages.filter((/** @type {any} */ pg) => sceneOk(pg)).filter((/** @type {any} */ pg) => !pg.party || pg.party.every((/** @type {string} */ id) => state.actors.some((/** @type {any} */ a) => a.id === id))));
@@ -227,7 +230,7 @@ export function createField(data) {
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
     if (npcAt(fx, fy)?.pages || overCounter(p, dx, dy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
-    return list.some((/** @type {any} */ e) => (e.x === fx && e.y === fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
+    return list.some((/** @type {any} */ e) => covers(e, fx, fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
   }
   /** 話せる相手のいる所（頭の上に「！」の吹き出しを出す。2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」）。話せなければ null */
   function talkAt() {

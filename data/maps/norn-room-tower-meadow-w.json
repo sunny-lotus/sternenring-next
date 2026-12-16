@@ -71,6 +71,12 @@
       "id": "look-room-tower-meadow-w-crates",
       "x": 1,
       "y": 5,
+      "also": [
+        [
+          2,
+          5
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

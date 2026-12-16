@@ -78,6 +78,12 @@
       "id": "look-room-ea-04-table",
       "x": 9,
       "y": 4,
+      "also": [
+        [
+          10,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

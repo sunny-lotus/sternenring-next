@@ -59,6 +59,16 @@
       "id": "look-house-plaza-10-fam3-bed",
       "x": 3,
       "y": 1,
+      "also": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

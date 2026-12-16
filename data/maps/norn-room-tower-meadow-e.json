@@ -60,6 +60,16 @@
       "id": "look-room-tower-meadow-e-table",
       "x": 6,
       "y": 4,
+      "also": [
+        [
+          5,
+          4
+        ],
+        [
+          7,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -82,6 +92,12 @@
       "id": "look-room-tower-meadow-e-crates",
       "x": 1,
       "y": 1,
+      "also": [
+        [
+          2,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

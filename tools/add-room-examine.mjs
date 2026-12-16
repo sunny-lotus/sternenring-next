@@ -20,17 +20,21 @@ for (const f of readdirSync(dir).filter((n) => /^norn-(room|house).*\.json$/.tes
   if (old.length || m.provenance === undefined && !m.stage) continue;
   const c = m.collision, open = (x, y) => c[y]?.[x] === '.', seen = new Set([m.spawns.default.x + ',' + m.spawns.default.y]), q = [m.spawns.default];
   while (q.length) { const p = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = p.x + a, y = p.y + b, k = x + ',' + y; if (open(x, y) && !seen.has(k)) { seen.add(k); q.push({ x, y }); } } }
-  const npc = new Set((m.npcs || []).map((n) => n.x + ',' + n.y)), events = [];
+  const npc = new Set((m.npcs || []).map((n) => n.x + ',' + n.y)), events = [], taken = new Set();
   const items = m.stage.layers.flatMap((l) => l.items).filter((i) => i.hangY === undefined && i.liftY === undefined);
   for (const [kind, re, line] of KINDS) {
-    let best = null;
+    let best = null; const cells = [];
     for (const i of items.filter((it) => re.test(it.asset))) for (let y = i.y; y < i.y + i.h; y++) for (let x = i.x; x < i.x + i.w; x++) {
-      if (open(x, y) || npc.has(x + ',' + y) || events.some((e) => e.x === x && e.y === y)) continue;
+      if (open(x, y) || npc.has(x + ',' + y) || taken.has(x + ',' + y)) continue;
       const score = (seen.has(x + ',' + (y + 1)) ? 4 : seen.has((x - 1) + ',' + y) || seen.has((x + 1) + ',' + y) || seen.has(x + ',' + (y - 1)) ? 2.5 : 0) - Math.abs(x - (i.x + (i.w - 1) / 2)) * 0.5;
-      if (score >= 1.5 && (!best || score > best.score)) best = { x, y, score, asset: i.asset };
+      if (score >= 1.2) cells.push([x, y]); // 前か横に立てるマスは、どれを調べても出る
+      if (score >= 1.2 && (!best || score > best.score)) best = { x, y, score, asset: i.asset };
     }
     const d = best && line(m, best.asset);
-    if (d) events.push({ id: `look-${m.id.replace('norn-', '')}-${kind}`, x: best.x, y: best.y, trigger: 'examine', pages: [{ dialogue: d }] });
+    if (!d) continue;
+    for (const [x, y] of cells) taken.add(x + ',' + y);
+    const also = cells.filter(([x, y], i) => !(x === best.x && y === best.y) && cells.findIndex((c) => c[0] === x && c[1] === y) === i);
+    events.push({ id: `look-${m.id.replace('norn-', '')}-${kind}`, x: best.x, y: best.y, ...(also.length ? { also } : {}), trigger: 'examine', pages: [{ dialogue: d }] });
   }
   if (events.length) { rooms++; count += events.length; } else empty.push(m.id);
   const next = { ...m, events }; if (!('events' in m) && !events.length) continue;

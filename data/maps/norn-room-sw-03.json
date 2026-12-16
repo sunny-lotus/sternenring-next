@@ -62,6 +62,16 @@
       "id": "look-room-sw-03-bed",
       "x": 4,
       "y": 1,
+      "also": [
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -73,6 +83,16 @@
       "id": "look-room-sw-03-table",
       "x": 8,
       "y": 4,
+      "also": [
+        [
+          7,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -95,6 +115,12 @@
       "id": "look-room-sw-03-hearth",
       "x": 1,
       "y": 1,
+      "also": [
+        [
+          2,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

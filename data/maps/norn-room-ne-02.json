@@ -128,6 +128,16 @@
       "id": "look-room-ne-02-table",
       "x": 8,
       "y": 4,
+      "also": [
+        [
+          7,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -150,6 +160,12 @@
       "id": "look-room-ne-02-hearth",
       "x": 7,
       "y": 1,
+      "also": [
+        [
+          8,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

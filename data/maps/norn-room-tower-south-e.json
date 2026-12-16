@@ -71,6 +71,12 @@
       "id": "look-room-tower-south-e-crates",
       "x": 1,
       "y": 4,
+      "also": [
+        [
+          2,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

@@ -110,6 +110,16 @@
       "id": "look-room-we-03-table",
       "x": 8,
       "y": 4,
+      "also": [
+        [
+          7,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
@@ -132,6 +142,12 @@
       "id": "look-room-we-03-hearth",
       "x": 5,
       "y": 1,
+      "also": [
+        [
+          6,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {

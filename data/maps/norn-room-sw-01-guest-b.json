@@ -59,6 +59,16 @@
       "id": "look-room-sw-01-guest-b-bed",
       "x": 5,
       "y": 1,
+      "also": [
+        [
+          4,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ],
       "trigger": "examine",
       "pages": [
         {
