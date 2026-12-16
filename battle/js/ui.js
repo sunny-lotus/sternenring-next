@@ -1697,6 +1697,7 @@
   $('panel').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (st.mode === 'result' && B && B.outcome === 'win' && performance.now() - (B.resAt || 0) < RES_WAIT) return;   // 出たばかりの勝利の画面は、まだ閉じない（779-764）
     SR.sound.se(b.hasAttribute('data-back') || act === 'unswap' ? 'back' : act === 'swapPick' && st.mode === 'swap2' ? 'swap' : 'ok');
     if (act === 'actor') openMenu(B.unit(id));
     else if (act === 'skill') chooseSkill(id);
@@ -1850,12 +1851,13 @@
     }
     el.appendChild(s);
   }
+  var RES_WAIT = 1200;   // 戦いの動きは決定の連打で早送りするので、その手のまま、勝利の画面（経験値・お金）が見えないうちに閉じていた。出てから1.2秒は決定を受けず、ボタンも薄く見せる（779-764。battle/index.html の resWait と同じ長さ）
   function finishTurn() {
     playOrder = null; playActor = null; st.auto = false;
     if (B.outcome === 'calm') { st.mode = 'result'; SR.sound.fadeBgm(900); if (FIELD) { try { parent.postMessage({ type: 'sr-battle-result', outcome: 'win' }, location.origin); } catch (e) {} setTimeout(function () { try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }, 1400); } return; } /* 落ち着いて終わる物語の戦い：結果画面・経験値なしでそのまま物語へ（第1章 v07 町の星獣 2026-12-06） */
     if (B.outcome) {
       if (FIELD) try { parent.postMessage({ type: 'sr-battle-result', outcome: B.outcome }, location.origin); } catch (e) {}   // フィールドから開いたとき：勝ち負けを知らせる
-      SR.sound.fadeBgm(900); SR.sound.se(B.outcome === 'win' ? 'win' : 'lose'); st.mode = 'result'; logLine(B.outcome === 'win' ? '勝利！' : '全員倒れてしまった…', 't');
+      SR.sound.fadeBgm(900); SR.sound.se(B.outcome === 'win' ? 'win' : 'lose'); st.mode = 'result'; B.resAt = performance.now(); logLine(B.outcome === 'win' ? '勝利！' : '全員倒れてしまった…', 't');
       if (!B.grown) {   // 経験値・重点・お金（勝ちは全部、負けは半分）
         var rewind = FIELD && SR.LOSE_RULE === 'rewind' && B.outcome !== 'win';   // 負けたら、試したこと（弱点の記録）以外は持ち帰らない・失わない（2026-12-01 試し）
         var memG = SR.fieldCtx && SR.fieldCtx.members, inParty = function (w) { return !memG || !memG.length || w === 'N' || memG.indexOf(w) >= 0; };   // 経験値は隊にいる人だけ（加入前の仲間に入っていた。2026-12-01）
@@ -2413,7 +2415,7 @@
     if (FIELD) { map.w = 'up'; map.a = 'left'; map.s = 'down'; map.d = 'right'; } /* 町を歩く WASD のまま、カーソルを動かせる（2026-12-09） */
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var n = map[e.key]; if (!n) return;
-    e.preventDefault(); input(n);
+    e.preventDefault(); if (e.repeat && st.mode === 'result') return; /* 押しっぱなしの決定では、結果を閉じない（779-764） */ input(n);
   });
   document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); });
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });

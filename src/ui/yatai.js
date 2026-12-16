@@ -71,7 +71,7 @@ export function createYatai({ onDone, sound, store }) {
     if (!r && S.msg) { shake = '1'; play('sfx.mini.miss'); } else if (r) play(k === 'seat' ? 'sfx.mini.serve' : k === 'sauce' ? 'sfx.mini.tare' : k === 'salt' ? 'sfx.mini.salt' : k === 'back' ? 'sfx.ui.select' : 'sfx.mini.take');
     if (S.done) { ended = true; stop(); setTimeout(() => play('sfx.mini.end'), 500); try { best = Number(store?.getItem(YATAI_BEST) || 0) || 0; } catch { best = 0; } newBest = S.score > best; if (newBest) { best = S.score; try { store?.setItem(YATAI_BEST, String(S.score)); } catch { /* 覚えられなくても遊べる */ } } }
     draw();
-    if (r && k === 'seat') thanks(who, seat);
+    if (r && k === 'seat' && !ended) thanks(who, seat); /* 最後の人は、終わりの頁に6人ならんで出る。注文の札がもう無いので、去る絵が「注文帳」の字に重なっていた（779-764） */
     if (!r && S.msg) { const w = box.querySelector('.yt-why'), m0 = S.msg; clearTimeout(whyT); whyT = setTimeout(() => { if (S.msg === m0) { S.msg = ''; w?.classList.add('out'); setTimeout(() => w?.remove(), 500); } }, 3000); } /* まちがいの理由は3秒で消す */
   }
   /** 渡せた時：受け取ったお客さんが、音符の吹き出しを出して左へ去る（0.9秒） @param {string} who @param {number} seat */
