@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .btn:disabled{opacity:.4;cursor:default}
 body.kbd [data-nav].focus{outline:3px solid #7fd4ff;outline-offset:2px}
+body.kbd.flee-sel #panel [data-nav].focus{outline:none;filter:none;opacity:.6} /* カーソルが「逃げる」にある間 */
 /* タイトル */
 #title{max-width:980px;margin:0 auto;padding:12px 16px 24px}
 #title h1{font-size:24px;margin:8px 0 2px;letter-spacing:.08em}
@@ -2137,7 +2138,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261217c"></script>
+<script src="js/ui.js?v=20261217d"></script>
 <script src="js/lion-guide.js?v=b8"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>

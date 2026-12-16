@@ -195,7 +195,7 @@ async function boot() {
   const dialogue = await dialogueP;
   const assets = { ledger: d.ledger, images: d.images, regions: d.regions, style: d.style, ensureCast: d.ensureCast };
   // カメラ角度の調整パネル（右上の「カメラ」ボタンで開け閉め。?cam=1 なら開いて始まる）。いまのマップの値から始まる
-  const camUi = createCamPanel(params, () => d.maps[field.state.mapId]?.stage?.camera);
+  const camUi = createCamPanel(params, () => d.maps[field.state.mapId]?.stage?.camera, () => syncCamBtn());
   const camBtn = $('cam-toggle');
   const syncCamBtn = () => { camBtn.textContent = camUi.isOpen() ? 'カメラ：閉じる' : 'カメラ'; camBtn.setAttribute('aria-pressed', String(camUi.isOpen())); };
   camBtn.addEventListener('click', () => { camUi.setOpen(!camUi.isOpen()); syncCamBtn(); camBtn.blur(); });
@@ -1074,6 +1074,7 @@ async function boot() {
         if (box) box.style.clipPath = ''; if (close) closeStatus(true); };
       curlAnim = requestAnimationFrame(step); return;
     }
+    if (ev.data?.type === 'sr-battle-flee') { if (battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow) battleUi.box.querySelector('#battle-back')?.classList.toggle('sel', !!ev.data.on); return; } /* 戦いの中のカーソルが「逃げる」に来た（779-767） */
     if (ev.data?.type === 'sr-battle-close') { const fromBattle = !!battleUi && ev.source === /** @type {HTMLIFrameElement|null} */ (battleUi.box.querySelector('iframe'))?.contentWindow; if (fromBattle) closeBattle(); else if (statusUi) closeStatus(); else if (battleUi) closeBattle(); return; } // 送ってきた画面を閉じる（2026-11-23 作者「バトルで逃げたら歩けなくなった」：開発者の窓が開いたままだと、戦闘ではなく窓のほうを閉じていた） // メニューを閉じる／戦闘の結果の「フィールドへ戻る」
     if (ev.data?.type === 'sr-settings') { applySettings(); minimap.sync(); return; } // メニューの「設定」で変えた
     if (ev.data?.type === 'sr-dev') { devAction(ev.data); return; } // 開発者メニュー
@@ -1090,7 +1091,7 @@ async function boot() {
     if (ev.data?.type === 'sr-backlog') { closeStatus(); backToMenu.log = true; setTimeout(() => backlog.open(), 400); return; } // メニューの「会話の記録」（2026-11-30）
     if (ev.data?.type === 'sr-shelf') { closeStatus(); backToMenu.shelf = true; setTimeout(() => shelf.open(), 400); return; } // メニューの「本棚」
     if (ev.data?.type === 'sr-dev-open') { openStatus('fdev'); return; } // メニューの中で F2
-    if (ev.data?.type === 'sr-open-camera') { if (!statusUi?.classList.contains('devwin')) closeStatus(); camUi.setOpen(true); syncCamBtn(); return; } // 設定の「カメラの角度を調整する」
+    if (ev.data?.type === 'sr-open-camera') { if (!statusUi?.classList.contains('devwin')) closeStatus(); camUi.setOpen(true); syncCamBtn(); if (!document.body.classList.contains('touch-ui')) setTimeout(() => { if (camUi.isOpen()) camUi.setOpen(true, true); }, 500); /* メニューが閉じてから、つまみへカーソル（779-767） */ return; } // 設定の「カメラの角度を調整する」
     if (ev.data?.type === 'sr-fullscreen') { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.().catch(() => {}); return; }
     if (ev.data?.type === 'sr-formation') { applyFormation(ev.data.order); return; } // 隊列（メニューで変えたとき・起動したとき）
     if (ev.data?.type === 'sr-field-page') { if (statusUi) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); return; } // メニューの中でページを移った

@@ -2399,8 +2399,18 @@
   var origRefresh = nav.refresh;
   nav.refresh = function () { var key = st.mode + (st.actor ? st.actor.id : '') + (st.list || ''); if (key !== lastMode) { var it0 = this.items(), f = it0.findIndex(function (e) { return e.hasAttribute('data-first') && !e.disabled; }); this.idx = f < 0 ? 0 : f; lastMode = key; } origRefresh.call(this); };
 
+  /* 「逃げる」はフィールド側（親のページ）のボタンなので、キーボード・コントローラーではさわれなかった（779-767）。
+     命令を選ぶ所で Esc（B）→ カーソルが「逃げる」へ。決定で逃げる。もう一度 Esc か矢印で、命令へもどる */
+  var fleeSel = false;
+  function setFlee(on) {
+    if (fleeSel === on) return; fleeSel = on; document.body.classList.toggle('flee-sel', on);
+    try { parent.postMessage({ type: 'sr-battle-flee', on: on }, location.origin); } catch (e) {}
+  }
   function input(name) {
     document.body.classList.add('kbd');
+    if (fleeSel && st.mode !== 'menu') setFlee(false);
+    if (fleeSel) { if (name === 'a') { setFlee(false); SR.sound.se('ok'); try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} } else { setFlee(false); SR.sound.se('tick'); } return; }
+    if (name === 'b' && FIELD && !fpage && st.mode === 'menu' && !document.querySelector('#tutBox.on, #panel [data-back]')) { setFlee(true); SR.sound.se('tick'); return; }
     if (name === 'a' && ((st.mode === 'menu' && performance.now() - menuAt < MENU_WAIT) || TUT.fresh())) return;
     if (name === 'a' && shopOpen && performance.now() - shopAt < 800) return; /* 店が開いたばかりは決定を受けない（779-765）。店の人との会話を連打で送ると、そのまま薬草を買い続けていた */
     /* コントローラーで、ライオンの案内と地図の大きい絵を開け閉めする（2026-11-30 サニー「コントローラーでやった時の操作感」）：地図の大きい絵は A・B でとじる。Y（キーは H）でライオンの案内を入れる／切る（案内は、カーソルを合わせた項目についてくる。サニー「ライオンでこんな感じに」） */
@@ -2427,7 +2437,7 @@
     var n = map[e.key]; if (!n) return;
     e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
   });
-  document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); });
+  document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); setFlee(false); });
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });
 
   // ゲームパッド（標準配置：0=A 1=B 2=X 4=L 5=R 9=START 12〜15=十字キー）

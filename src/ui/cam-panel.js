@@ -7,6 +7,8 @@
 // - URL で始めの値を渡せる：?cam=1&pitch=15&fov=20
 // - 上書きは window.SR_CAM（paper-stage.js が読む）。ブラウザの保存領域は使わない。
 
+import { arrowKey } from './keynav.js';
+
 export const CAM_LIMITS = Object.freeze({ pitch: [3, 80], fov: [10, 110], dist: [1.5, 30] }); // 2026-11-23 作者がブックヌックで画角90・距離3（いっぱい）まで試したので、もっと先まで試せるように広げた
 export const DIST_DEFAULT = 9; // three-stage.js のカメラの距離の既定（マス）。2026-11-22 作者の希望で距離もパネルで変えられるようにした
 export const CAM_DEFAULTS = Object.freeze({ pitchDeg: 50, fovDeg: 24 }); // paper-stage.js の既定と同じ
@@ -53,9 +55,10 @@ export function effectiveCam(override, mapCam) {
  * パネルを作る（はじめは閉じている。?cam=1 なら開いている）。
  * @param {URLSearchParams} params
  * @param {() => ({pitchDeg?:number, fovDeg?:number}|undefined)} getMapCam いまのマップの stage.camera
- * @returns {{ sync: () => void, setOpen: (open:boolean) => void, isOpen: () => boolean }}
+ * @param {() => void} [onClose] Esc で閉じた時
+ * @returns {{ sync: () => void, setOpen: (open:boolean, focus?:boolean) => void, isOpen: () => boolean }}
  */
-export function createCamPanel(params, getMapCam) {
+export function createCamPanel(params, getMapCam, onClose = () => {}) {
   const w = /** @type {any} */ (window);
   w.SR_CAM = overrideFromParams(params);
   const box = document.createElement('div');
@@ -85,6 +88,19 @@ export function createCamPanel(params, getMapCam) {
   q('#cam-reset').addEventListener('click', () => { w.SR_CAM = {}; sync(); });
   // スライダーを矢印キーで動かすとき、キャラは歩かせない。指で触ってもキャラの十字ボタンにはならない
   for (const el of [p, f, dd]) el.addEventListener('keydown', (e) => e.stopPropagation());
+  /* キーボード・コントローラーでも（779-767）：↑↓で行を選び、←→で動かし、Enter で「戻す」、Esc で閉じる。前は、つまみにカーソルが行かず、Esc でも閉じなかった。
+     コントローラーの合図ではブラウザがつまみを動かさないので、ここで値を変える。つまみをさわっていない時（歩いている時）は、Esc だけ受ける */
+  const rows = [p, f, dd, /** @type {HTMLElement} */ (q('#cam-reset'))];
+  const close = () => { box.hidden = true; if (document.activeElement instanceof HTMLElement && box.contains(document.activeElement)) document.activeElement.blur(); onClose(); };
+  window.addEventListener('keydown', (e) => {
+    if (box.hidden || document.querySelector('#battle-overlay')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) close(); return; }
+    const i = rows.indexOf(/** @type {any} */ (document.activeElement)); if (i < 0) return;
+    const k = arrowKey(e), dy = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, dx = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
+    if (dy) { e.preventDefault(); e.stopPropagation(); rows[(i + dy + rows.length) % rows.length].focus(); }
+    else if (dx) { e.preventDefault(); e.stopPropagation(); const el = rows[i]; if (el instanceof HTMLInputElement) { if (dx > 0) el.stepUp(); else el.stepDown(); el.dispatchEvent(new Event('input', { bubbles: true })); } }
+    else if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); if (i === 3 && !e.repeat) rows[3].click(); }
+  }, true);
   sync();
-  return { sync, setOpen: (open) => { box.hidden = !open; if (open) sync(); }, isOpen: () => !box.hidden };
+  return { sync, setOpen: (open, focus = false) => { box.hidden = !open; if (open) { sync(); if (focus) p.focus(); } }, isOpen: () => !box.hidden };
 }
