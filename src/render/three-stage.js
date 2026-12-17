@@ -1816,6 +1816,22 @@ export function createThreeStage(canvasEl, assets) {
     if (!holdTex || holdTex.image.width !== sz.x || holdTex.image.height !== sz.y) { holdTex?.dispose(); holdTex = new THREE.FramebufferTexture(sz.x, sz.y); }
     renderer.copyFramebufferToTexture(new THREE.Vector2(0, 0), holdTex); holdOk = true;
   };
+  /** 色の平均（RGBA の並びから） @param {Uint8Array} a */
+  const meanCol = (a) => { const c = [0, 0, 0], n = a.length / 4; for (let i = 0; i < a.length; i += 4) { c[0] += a[i]; c[1] += a[i + 1]; c[2] += a[i + 2]; } return n ? c.map((x) => x / n) : null; };
+  /** @type {{ buf: WebGLBuffer, sync: WebGLSync, n: number }|null} 頼んである読みとり */ let colAsk = null; /** @type {number[]|null} */ let colLast = null;
+  /** 頼んだ色を受けとる。まだなら null（force：待ってでも） @param {boolean} [force] */
+  const takeCol = (force = false) => {
+    if (!colAsk) return null; const gl = /** @type {WebGL2RenderingContext} */ (renderer.getContext()); if (!force && gl.getSyncParameter(colAsk.sync, gl.SYNC_STATUS) !== gl.SIGNALED) return null;
+    const a = new Uint8Array(colAsk.n * 64); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, colAsk.buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, a); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.deleteBuffer(colAsk.buf); gl.deleteSync(colAsk.sync); colAsk = null; colLast = meanCol(a); return colLast;
+  };
+  /** 画面の色を頼んで、前に頼んだ分の答えを返す（無ければ、その前の答え） @param {number[][]} ps 4×4ピクセルずつの場所 */
+  const askCol = (ps) => {
+    const gl = /** @type {WebGL2RenderingContext} */ (renderer.getContext()); takeCol(); if (colAsk || !ps.length) return colLast;
+    const buf = gl.createBuffer(); if (!buf) return colLast; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, ps.length * 64, gl.STREAM_READ);
+    ps.forEach(([x, y], i) => gl.readPixels(x, y, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, i * 64)); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!sync) { gl.deleteBuffer(buf); return colLast; } colAsk = { buf, sync, n: ps.length }; return colLast;
+  };
   // 背景だけ（キャラを描く前）の写し。着いた直後に重ねるのはこちら：キャラまで重ねると、前後でキャラの位置が少しずれて残像になった（2026-11-23 作者「何かキャラの残像があるときがある」）
   const grabBg = () => {
     const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -3905,10 +3921,10 @@ export function createThreeStage(canvasEl, assets) {
       }
     });
     // 絵を画面の側へ送るのは、1コマに少しずつ（123枚を一度に送ると0.2秒止まっていた。2026-11-23 作者「今もいったん止まって見えてしまう」）。合間に、取っておいた画面を描く
-    let tb = performance.now();
+    let tb = performance.now(), sentPx = 0;
     for (let rest = [...seen]; rest.length;) { // ほどいた絵は重いので、約64MBずつ ほどく→送る→捨てる
     const { ready, later } = await unpackArt(rest), now = rest.filter((t) => !later.has(t.source)); rest = rest.filter((t) => later.has(t.source)); tb = performance.now();
-    for (const t of now) { const b = ready.get(t.source), im = t.source?.data; if (b) t.source.data = b; try { renderer.initTexture(t); } finally { if (b) t.source.data = im; } if (performance.now() - tb > 8) { await new Promise((res) => requestAnimationFrame(() => res(undefined))); tb = performance.now(); } }
+    for (const t of now) { const b = ready.get(t.source), im = t.source?.data, fresh = !renderer.properties.get(t).__webglTexture; if (b) t.source.data = b; try { renderer.initTexture(t); } finally { if (b) t.source.data = im; } if (fresh && im) sentPx += (im.naturalWidth || im.width || 0) * (im.naturalHeight || im.height || 0); if (performance.now() - tb > 8 || sentPx > 1.5e6) { /* 送る時間だけでなく量でも区切る（779-806）：頼むのは一瞬でも、画面の側がまとめて受けて 0.1秒ほど止まっていた */ sentPx = 0; await new Promise((res) => requestAnimationFrame(() => res(undefined))); tb = performance.now(); } }
     for (const b of ready.values()) b.close();
     }
     await renderer.compileAsync(scene, camera); // 光の計算の組み立ては、待てるところで（並べて）すませる
@@ -8114,16 +8130,19 @@ export function createThreeStage(canvasEl, assets) {
         for (const m of holeRecess.recess) if (m.material.stencilWrite === inside) { m.material.stencilWrite = !inside; }
       }
       const grabNow = ((efk === 'nook-in:leave' && NOOKIN === 'blur') || outL) && ep > 0.85, arriveNow = arriving;
-      const heroCol = () => { // 主人公の胸のあたり（4×4ピクセル）の、画面に出ている色
-        const am = actors[lead.id]; if (!am) return null;
-        const buf = renderer.getDrawingBufferSize(new THREE.Vector2()), c = [0, 0, 0]; let n = 0;
-        const gl = renderer.getContext(), a = new Uint8Array(64);
+      /* 画面の色は、待たずに読む（779-806）：前は去りぎわの毎コマで画面の側が描き終わるのを待ち、1コマ抜けていた。頼んでおいて、次のコマから受けとる */
+      const heroSpots = () => {
+        const am = actors[lead.id], out = /** @type {number[][]} */ ([]); if (!am) return out;
+        const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
         for (const hy of [0.7, 1.2, 1.7, 2.1]) { // 足・胸・顔・髪のあたり（4×4ピクセルずつ）
           const v = am.hinge.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, hy, 0)).project(camera), px = Math.round((v.x + 1) / 2 * buf.x) - 2, py = Math.round((v.y + 1) / 2 * buf.y) - 2;
           if (px < 0 || py < 0 || px > buf.x - 4 || py > buf.y - 4) continue;
-          gl.readPixels(px, py, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, a); for (let i = 0; i < 64; i += 4) { c[0] += a[i]; c[1] += a[i + 1]; c[2] += a[i + 2]; n++; }
+          out.push([px, py]);
         }
-        return n ? c.map((x) => x / n) : null;
+        return out;
+      };
+      const heroCol = () => { // 主人公の胸のあたり（4×4ピクセル）の、画面に出ている色。すぐ要る時（着いた最初の1回だけ）
+        const gl = renderer.getContext(), ps = heroSpots(), a = new Uint8Array(64 * ps.length); ps.forEach(([x, y], i) => gl.readPixels(x, y, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, a.subarray(i * 64))); return meanCol(a);
       };
       if (blurAmt > 0.002) { thriftShadows(false, 0, 0); // キャラ以外をぼかして描き、その上にキャラをくっきり
         const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1);
@@ -8139,7 +8158,8 @@ export function createThreeStage(canvasEl, assets) {
         if (grabNow) grabBg(); // 去る最後のほう：背景だけを取っておく
         if (holdOk && holdBg && arriveNow) { const op = 1 - cl(ep / (outA ? 0.2 : 0.15)); if (op > 0.002) { holdMesh.scale.set(1, 1, 1); holdMat.uniforms.map.value = holdBg; holdMat.uniforms.op.value = op; renderer.render(holdScene, fadeCam); } } // 着いた直後：去る最後の背景を重ねて、すっと消す（キャラはその上にくっきり）
         const bg = scene.background; scene.background = null; camera.layers.set(1); renderer.clearDepth(); renderer.render(scene, camera); scene.background = bg; camera.layers.set(0); camera.layers.enable(1);
-        if (grabNow && carry) carry.heroCol = heroCol(); // 去る最後：前の灯りでの主人公の色
+        if (grabNow && carry) { const c = askCol(heroSpots()); carry.heroCol = c; } // 去る最後：前の灯りでの主人公の色
+        if (arriveNow && carry && colAsk) carry.heroCol = takeCol(true) || carry.heroCol; /* 頼んだままの最後の1回を受けとる */
         if (arriveNow && carry?.heroCol && !carry.ratio) { const d = heroCol(); if (d) carry.ratio = d.map((x, i) => Math.min(10, Math.max(0.1, Math.pow((carry.heroCol[i] + 4) / (x + 4), 2.2))) /* 画面の色の比を、光の強さの比へ（2.2乗） */); } // 着いた最初：今の灯りでの色との比
       } else {
         /* 地図の絵には光の輪を入れない（2026-11-30 サニー「カメラのスポットライト」）：主人公を照らす光・出入口や街灯の光の輪（足す合成の絵）を消す */
