@@ -1797,6 +1797,10 @@ body.field-page .pcu em{color:#5a4a36}
 #shopScene .ss-say b{display:block;font-size:11px;font-weight:normal;color:#8a6a42}#shopScene .ss-say::after{content:"";position:absolute;left:-9px;bottom:14px;border:6px solid transparent;border-right:10px solid #fffdf6;border-left:0}
 #shopScene .ss-say.go{animation:ss-pop .28s ease-out}@keyframes ss-pop{from{opacity:0;transform:scale(.86)}}#shopScene .ss-who.go{animation:ss-bow .5s ease-in-out}@keyframes ss-bow{45%{transform:translateY(3%)}}
 @media (prefers-reduced-motion:reduce){#shopScene .go{animation:none!important}}body.calm-motion #shopScene .go{animation:none!important}
+.hereph{display:none}
+@media (min-height:560px) and (min-width:700px){body.field-page .hereph{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 10px 8px}}
+.hereph img{box-sizing:border-box;max-width:min(100%,560px);max-height:100%;border:9px solid #fffdf6;border-bottom-width:20px;background:#fffdf6;box-shadow:0 1px 0 #d8c49c,0 6px 16px rgba(80,50,20,.35);transform:rotate(-1.4deg)}
+body.field-page .rpm:nth-child(4)~.hereph{display:none}
 #bagScene{display:none;position:absolute;left:50%;bottom:20px;--s:calc(min(38vh,270px)/230);width:calc(var(--s)*600);height:calc(var(--s)*230);transform:translateX(-50%);pointer-events:none}
 #bagScene>img{position:absolute;display:block}#bagScene>img[hidden]{display:none}#bagScene::before{content:"";position:absolute;left:-2%;width:44%;bottom:-3%;height:20%;background:radial-gradient(closest-side,rgba(96,62,28,.34),rgba(96,62,28,0))}
 #bagScene .bs-rug{left:37%;bottom:-13%;width:62%;transform:perspective(700px) rotateX(52deg);filter:drop-shadow(0 3px 4px rgba(96,62,28,.3))}
@@ -2163,7 +2167,7 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261217o"></script>
+<script src="js/ui.js?v=20261217p"></script>
 <script src="js/lion-guide.js?v=b8"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>

@@ -1016,10 +1016,19 @@ async function boot() {
     const fr = /** @type {HTMLIFrameElement} */ (box.querySelector('iframe')); fr.addEventListener('load', () => { box.dataset.loaded = '1'; });
   };
   setTimeout(makeSpare, 2500); // 起動して少ししたら（表紙のあいだに読んでおく）
+  /* メニューの仲間の下に貼る、今いる所の絵はがき（779-802）。開いた時の画面のまん中を1枚だけ小さく写す。ゲームの絵がかかれた直後（同じコマの中）でないと、からの絵になる */
+  const shootHere = () => { /** @type {any} */ (window).SR_HERE_SHOT = new Promise((ok) => requestAnimationFrame(() => {
+    try {
+      const w = paperCanvas.width, h = paperCanvas.height, sw = Math.min(w, h * 16 / 9) * 0.82, sh = sw * 9 / 16, c = document.createElement('canvas'); c.width = 640; c.height = 360;
+      const g = c.getContext('2d'); if (!g || !w || paperCanvas.hidden) { ok(''); return; }
+      g.drawImage(paperCanvas, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 640, 360);
+      ok(g.getImageData(320, 180, 1, 1).data[3] ? c.toDataURL('image/jpeg', 0.86) : ''); /* 写らなかった時は貼らない */
+    } catch { ok(''); }
+  })); };
   const openStatus = (startPage, silent = false) => {
     if (statusUi && startPage) { if (!statusUi.classList.contains('devwin')) goMenuPage(startPage); return; } // もう開いていれば、そのページへ
     if (statusUi || battleUi || field.state.battle || intro.blocking) return;
-    sound.unlock('menu'); if (!silent) sound.play('sfx.book.open');
+    sound.unlock('menu'); if (!silent) sound.play('sfx.book.open'); if (startPage !== 'fdev') shootHere();
     if (!startPage && spareMenu?.dataset.loaded) { // 読んでおいたメニューを出す
       const box = spareMenu; spareMenu = null; box.id = 'battle-overlay'; box.style.cssText = ''; box.classList.add('ready'); statusUi = box; if (!silent && !calmMenu()) putCover(box); /* 置き場所は動かさない：iframe を動かすと読みなおしになり、めくった所が一瞬からっぽ→あとからメニューが出た（2026-11-26 夜 録画で確認） */
       /** @type {HTMLButtonElement} */ (box.querySelector('#battle-back')).addEventListener('click', () => closeStatus());

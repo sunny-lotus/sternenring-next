@@ -627,6 +627,8 @@
         '<div class="rpx">' + lvBar(u.id) + '</div>' +
         '<div class="rps"><span class="hp">HP <b>' + N.hp(u) + '</b></span><span class="k">ブレイクゲージ <b>' + Math.round(u.maxK) + '</b></span><span class="m">MP <b>' + N.mp(u) + '</b></span></div></div>';
     }).join('');
+    /* 仲間の下：今いる所の絵はがき（779-802。字は足さない。いる所の名前は右にある） */
+    if (FIELD) { var shot = null; try { shot = parent.SR_HERE_SHOT; } catch (e) { shot = null; } if (shot) shot.then(function (u) { if (!u) return; var old = box.querySelector('.hereph'); if (old) old.remove(); var d = document.createElement('div'); d.className = 'hereph'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<img alt="">'; d.firstChild.src = u; box.appendChild(d); }); }
     var G = SR.growth, info = $('menuInfo');
     var hereT = ''; if (FIELD) try { hereT = (parent.document.getElementById('map-title') || {}).textContent || ''; } catch (e) { hereT = ''; } /* メニューにも、いまいる所（フィールドの左上の地名と同じ。2026-12-04 自動改善） */
     var mHere = document.getElementById('mHere'); if (mHere) { mHere.textContent = hereT.indexOf('・') > 0 ? hereT.slice(hereT.indexOf('・') + 1) : hereT; mHere.hidden = !hereT; } /* 低い画面（スマホ横）は右の列の「いる所」を出さないので、上の帯に短く（町の名前は外す。2026-12-04 自動改善：指で遊ぶ時は左上の地名も出ないので、どこにいるかが見えなかった） */
