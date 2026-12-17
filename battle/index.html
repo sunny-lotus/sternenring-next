@@ -1964,6 +1964,9 @@ body.field-page .bk-grid .node.lock{opacity:.5;filter:saturate(.35);box-shadow:n
   body.field-page #pg-book .bk-side .stabs{zoom:1.25}body.field-page #pg-book .bk-side .sbody:not(#bkPick)>*{zoom:1.25}
 }
 @media (min-width:1800px) and (min-height:900px){body.field-page #pg-settings .mbody>*{zoom:1.65}body.field-page #pg-quest #questBox{zoom:1.65}body.field-page #pg-items .itlist{zoom:1.6}body.field-page #pg-items .itshop,body.field-page #pg-items .itmoney .itrule{font-size:20px}body.field-page #pg-items .itmoney{font-size:24px}body.field-page #pg-items .itmap{font-size:18px}body.field-page #pg-book .bk-side .stabs,body.field-page #pg-book .bk-side .sbody:not(#bkPick)>*{zoom:1.55}}
+/* メニューの入口の仲間の札（779-812）：札は大きいのに、流派・HP・次のLv だけが小さかった。1920 では上の帯（戻る・題）も大きくする */
+@media (min-width:1100px) and (min-height:640px){body.field-page #menuParty .rpn b{font-size:22px;white-space:nowrap}body.field-page #menuParty .rpn span{font-size:14.5px}body.field-page #menuParty .rps{font-size:15.5px;column-gap:18px}body.field-page #menuParty .rpx small{font-size:13.5px}body.field-page #menuInfo span{font-size:14px}body.field-page #menuInfo .here b{font-size:15.5px}}
+@media (min-width:1800px) and (min-height:900px){body.field-page #title .mhead,#lionBtn{zoom:1.35}#lionTip{max-width:460px}#lionTip p{font-size:20px}#lionTip img{width:64px;height:64px}}
 .bk-main.wide .bk-left{flex:1 1 100%}
 .bk-main.wide .bk-side{display:none}
 .bk-main.wide.haspick .bk-side{display:flex;position:absolute;right:8px;top:8px;bottom:8px;width:min(40%,340px);z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.45)}
@@ -2193,8 +2196,8 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/fx.js?v=f1208"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261217q"></script>
-<script src="js/lion-guide.js?v=b8"></script>
+<script src="js/ui.js?v=20261217r"></script>
+<script src="js/lion-guide.js?v=20261217r"></script>
 <script type="module" src="js/stage3d.js?v=20261208a"></script>
 </body>
 </html>

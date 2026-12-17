@@ -2818,7 +2818,7 @@
     var fitFieldMenu = function () {
       var g = document.querySelector('#pg-menu .rpgm'); if (!g || $('title').getAttribute('data-page') !== 'menu') return;
       g.style.zoom = 1; g.style.maxWidth = '1100px'; g.classList.add('fm-measure'); var body = g.parentElement, P2 = g.querySelector('.rpg-party'), S2 = g.querySelector('.rpg-side');
-      var used = function (el) { if (!el || !el.lastElementChild) return 0; var r0 = el.getBoundingClientRect(), r1 = el.lastElementChild.getBoundingClientRect(); return r1.bottom - r0.top; };   // 中身が使っている高さ（いちばん下の行の下まで）
+      var used = function (el) { var last = el && el.lastElementChild; if (last && last.classList.contains('hereph')) last = last.previousElementSibling; /* 絵はがきは空いた所に合わせて伸び縮みするので数えない（数えると、ほかの頁から戻った時に入口が小さくなった。779-812） */ if (!last) return 0; var r0 = el.getBoundingClientRect(), r1 = last.getBoundingClientRect(); return r1.bottom - r0.top; };   // 中身が使っている高さ（いちばん下の行の下まで）
       var h = Math.max(used(P2), used(S2)) + 8, w = g.offsetWidth; g.classList.remove('fm-measure');   // 測るあいだは行をのばさない
       if (!h || !w) return;
       var z = Math.max(1, Math.min(Math.floor(body.clientHeight * 0.97 / h * 100) / 100, Math.floor(body.clientWidth / 1100 * 100) / 100, 2));   // もとの幅（1100）を基準に、縦と横のうち先に足りなくなるほうに合わせる

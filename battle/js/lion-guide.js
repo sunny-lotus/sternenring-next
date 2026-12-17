@@ -74,7 +74,7 @@
     if (!own) el = null; /* 説明の無い項目では、ページの説明を右上に */
     var p = tip.querySelector('p'); if (p.textContent !== text) p.textContent = text; tip.hidden = false;
     /* スマホ横の頁の説明は、ライオンのボタンの左どなり。まん中の「閉じる」（フィールドの側のボタン）にかからない幅にして、顔は出さない（すぐ横にある）（2026-12-09 自動改善：「閉じる」に重なって、はじめの字が読めなかった） */
-    var side = !el && window.innerHeight <= 480, close = null; if (side) try { close = window.parent !== window && window.parent.document.getElementById('battle-back'); } catch (e) { close = null; }
+    var side = !el && (window.innerHeight <= 480 || (window.innerWidth >= 1100 && document.getElementById('title').getAttribute('data-page') === 'menu')) /* 広い画面の入口：真下に出すと「持ち物」の札にかぶった（779-812） */, close = null; if (side) try { close = window.parent !== window && window.parent.document.getElementById('battle-back'); } catch (e) { close = null; }
     tip.classList.toggle('side', side); tip.style.maxWidth = close ? Math.max(180, btn.getBoundingClientRect().left - close.getBoundingClientRect().right - 12) + 'px' : '';
     var vw = window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, x, y, below = false;
     if (el) {

@@ -174,6 +174,7 @@
   #battle-back.sel { opacity: 1 !important; background: #6a4a18; outline: 3px solid #7fd4ff; outline-offset: 2px; }
   #battle-overlay:not(.status) #battle-back.gone { display: none; } /* 戦いの結果が出たら、左上の「フィールドへ戻る」は隠す（結果の中のボタンで戻る） */
   #battle-back.done { opacity: 1; font-size: 15px; padding: 8px 20px; background: rgba(60,40,20,.92); }
+  @media (min-width: 1800px) and (min-height: 900px) { #battle-overlay.status #battle-back.done { zoom: 1.35; } } /* 広い画面では、中の頁の題と同じだけ大きく（779-812） */
   @keyframes battle-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
   /* エンカウント（2026-11-22 作者「もっとかっこよく」）：白い光とゆれ → 寄って色があせる → 金の魔法陣 → 金のひび → 黒い破片が四方から → 戦闘へ */
   body.encountering #paper, body.encountering #stage { animation: enc-zoom 1.3s cubic-bezier(.5,0,.6,1) forwards; }
