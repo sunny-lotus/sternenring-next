@@ -3,7 +3,7 @@
 // ゲームの画面の上に、見開きの本を開く（別のページへ移らない）。左のページ＝場面の絵（いまは仮：コードで描いた SVG。美術・演出室の絵が届いたら差しかえ）、
 // 右のページ＝話・拡大・答え。人物に触れると話を聞いて手帳に書き、鍵に触れると拡大と特徴（字でも出す。色だけに頼らない）、「これにする」で答える。
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
-import { arrowKey, nearest } from './keynav.js';
+import { arrowKey, keyHint, nearest } from './keynav.js';
 import { bookState, choose, fits, mysteryScore, mapCards, mapAnswer, mapHint } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
@@ -251,7 +251,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     return `<p class="bp-rule">${esc(M.rule)}</p><p class="bp-rest">${pHeard >= ppl.length ? '' : esc(cur.talkRest) + '　' /* 全員に聞いたあとは「話を聞こう」を出さない（779-760） */}<small class="bp-count${pHeard >= ppl.length ? ' all' : ''}">${esc(cur.heardWord || '聞いた話')} ${pHeard}／${ppl.length}</small>${whoRow(s, ppl.filter((/** @type {any} */ w) => !w.hidden || s.heard.some((/** @type {any} */ h) => h.id === w.id)))}</p>` +
       (step ? `<p class="bp-line">${esc(step)}</p>` : '') + `<p class="bp-rest">札 ${n}／${M.cards.length} を置いた</p>` +
       (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` : '') +
-      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' aria-disabled="true"' : ''}>答える</button></div><p class="bp-keys">キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる</p>`;
+      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' aria-disabled="true"' : ''}>答える</button></div><p class="bp-keys">${keyHint('キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる', '十字でえらぶ　[A] 決める　[B] 閉じる')}</p>`;
   }
   function side() {
     if (cur.map) return mapSide();
@@ -272,7 +272,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     const zoom = k && cur.build ? `<h3>${esc(cur.build.made || '推理した物')}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : ''}<p class="bp-line">${cur.build.parts.map((/** @type {any} */ p) => esc(p.label) + '：' + esc(p.options.find((/** @type {any} */ o) => o.v === k[p.id])?.label || '')).join('／')}</p></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k && k.text ? `<h3>${esc(k.label)}</h3><p class="bp-line">${esc(k.text)}</p><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       (cur.story ? '' : Object.keys(cur.traits).map((c) => !s.heard.some((/** @type {any} */ h) => h.clue === c) ? '<li class="bp-rest">？</li>' /* まだ聞いていない手がかりは先に見せない（779-761） */ : `<li><span>${esc(cur.traits[c].label)}</span>${fits(cur, k, c) ? '<em class="bp-yn y">はい</em>' : '<em class="bp-yn n">いいえ</em>'}</li>` /* はい＝緑の丸つきの札、いいえ＝灰色のばつつきの札（色と形で分かる。2026-12-02 前は字だけ） */).join('')) /* 物語の本では出さない：自分の目で見くらべる（サニー「謎解き感がない」） */ + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.build ? esc(cur.build.rest || '下の台で、話に合う特徴を選んで推理しよう。') : bookState(cur, F()).heard.length >= cur.witnesses.length ? '手がかりがそろった。' + esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわって、話に合うものを選ぼう。' : esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわると、大きく見られる。'}</p>`;
     return talk + thing + zoom + (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` /* 返事（ちがう・まだ足りない）も、ライオンの顔つきの吹き出しで（2026-12-02。どれも「〜してみよう」と案内する言葉。出た時に小さくゆれて目に入る） */ : '') + (hint >= 0 ? `<p class="bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub"><small>ヒント ${hint % cur.hints.length + 1}／${cur.hints.length}</small>${esc(cur.hints[hint % cur.hints.length])}</span></p>` /* ヒントはライオンが吹き出しで言う（2026-12-02。前は字の行。ミニゲームの説明と同じ顔） */ : '') /* 何番目のヒントか（2026-11-30。最後まで見たら、また1から） */ +
-      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる</p>';
+      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">' + keyHint('キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる', '十字でえらぶ　[A] 決める　[B] 閉じる') + '</p>';
   }
   /* 矢印とパッド（十字＋A）のカーソル（779-801）。前は、話を聞くのは数字キー、地図の本の札は指かマウスだけで、コントローラーでは第1章の推理が解けず、話が止まっていた。
      絵の中の人・物・札・地図の場所と、右の頁のボタンを、見たままの向きに動く。描き直すたびに作り直されるので、名前で覚える。かくれた人にも乗れる（乗らないと見つけられない） */

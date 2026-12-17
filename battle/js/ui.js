@@ -2539,15 +2539,17 @@
     else if (name === 'x') startSwap();
     else if (name === 'start') { st.auto = true; setAuto(st.actor); run(); }
   }
+  /* 町の画面の「閉じる Tab」の札を、コントローラーの間は「Start」に（779-804） */
+  function padUi(on) { if (FIELD) try { parent.document.body.classList.toggle('pad-ui', on); } catch (er) {} }
   document.addEventListener('keydown', function (e) {
     var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a',
       Escape: 'b', Backspace: 'b', q: 'l', e: 'r', c: 'x', s: 'start', h: 'y', v: 'select', V: 'select', H: 'y' };
     if (FIELD) { map.w = 'up'; map.a = 'left'; map.s = 'down'; map.d = 'right'; } /* 町を歩く WASD のまま、カーソルを動かせる（2026-12-09） */
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var n = map[e.key]; if (!n) return;
-    document.body.classList.add('keyb'); e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
+    document.body.classList.add('keyb'); padUi(false); e.preventDefault(); if (e.repeat && n === 'a' && st.mode !== 'play') return; /* 押しっぱなしの決定では、結果を閉じない・店で買い続けない（779-764・765）。動きの早送りだけは効く */ input(n);
   });
-  document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); setFlee(false); });
+  document.addEventListener('mousedown', function () { document.body.classList.remove('kbd'); padUi(false); setFlee(false); });
   document.addEventListener('touchstart', function () { document.body.classList.remove('kbd'); }, { passive: true });
 
   // ゲームパッド（標準配置：0=A 1=B 2=X 4=L 5=R 9=START 12〜15=十字キー）
@@ -2569,7 +2571,7 @@
         if (on && !padPrev[key] && padIdle) { padHold[key] = now + 400; }
         else if (on && !padPrev[key] && FIELD && fpage && padMap[k] === "start") { try { parent.postMessage({ type: "sr-battle-close" }, location.origin); } catch (er) {} } // メニューでは Start で閉じる（Tab と同じ）
         else if (on && !padPrev[key] && padMap[k] === 'select') { if (FIELD && fpage) { document.body.classList.add('kbd'); goPage($('title').getAttribute('data-page') === 'map' ? 'menu' : 'map'); } } /* Select：地図（もう一度で、メニューの最初へ。2026-11-30 サニー「セレクトボタンでマップにしよう」）。戦闘では何もしない */
-        else if (on && !padPrev[key]) { document.body.classList.remove('keyb'); input(padMap[k]); padHold[key] = now + 400; }
+        else if (on && !padPrev[key]) { document.body.classList.remove('keyb'); padUi(true); input(padMap[k]); padHold[key] = now + 400; }
         else if (on && !padIdle && k >= 12 && now > padHold[key]) { input(padMap[k]); padHold[key] = now + 120; }
         padPrev[key] = on;
       });

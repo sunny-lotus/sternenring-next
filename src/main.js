@@ -1,7 +1,7 @@
 // @ts-check
 // 起動だけ。部品を組み立てて loop を回す。冒険の記録は src/core/record.js、保存は src/save.js（2026-11-22 作者「NEXTが冒険の記録を持つ」）。
 // 描画は2つ：紙の舞台（paper・WebGL）と平面（flat2d・Canvas 2D の予備）。右上のボタンか ?render=flat2d で切りかえる。
-import { arrowKey } from './ui/keynav.js';
+import { arrowKey, keyHint } from './ui/keynav.js';
 import { setStoryAt as storyAt, storyNow, STORY_LABELS } from './core/story-at.js';
 import { loadGameData, getJson } from './data.js';
 import { InputState } from './core/input.js';
@@ -38,6 +38,8 @@ import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, app
 import { bubbleX, bubbleY } from './core/bubble-place.js';
 import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText, loadTips, saveTips } from './save.js';
+/* いまコントローラーで遊んでいるか（body.pad-ui）：画面の札を Tab・Enter から Start・A に変える（779-804）。メニューの中のパッドは、メニューの側（battle/js/ui.js）が同じ印を付け外しする。本棚や推理の本がキーを止める前に見るよう、いちばん先に置く */
+const padUi = (/** @type {boolean} */ on) => { document.body.classList.toggle('pad-ui', on); }; window.addEventListener('keydown', (e) => padUi(!!(/** @type {any} */ (e).srPad)), true); window.addEventListener('pointerdown', () => padUi(false), true);
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const params = new URLSearchParams(location.search);
@@ -257,7 +259,7 @@ async function boot() {
   const intro = createIntro(shouldPlayIntro({ param: params.get('intro'), reducedMotion, mode }), INTRO_TIMING, { cover: true });
   const skipBtn = $('intro-skip'), coverBtn = $('intro-cover');
   if (window.matchMedia?.('(pointer: coarse)').matches) $('cover-label').textContent = 'タップしてはじめる';
-  { const h = document.querySelector('#prologue .hint'); if (h) h.textContent = window.matchMedia?.('(pointer: coarse)').matches ? 'タップで進む' : 'クリック・Enter で進む'; } /* プロローグの下の案内も、使っている画面に合わせて（前は「タップ・クリックで進む」。2026-12-03） */
+  { const h = document.querySelector('#prologue .hint'); if (h) h.innerHTML = keyHint(window.matchMedia?.('(pointer: coarse)').matches ? 'タップで進む' : 'クリック・Enter で進む', '[A] で進む'); } /* プロローグの下の案内も、使っている画面に合わせて（前は「タップ・クリックで進む」。2026-12-03） */
   const syncIntroUi = () => {
     skipBtn.hidden = intro.phase !== 'playing'; coverBtn.hidden = intro.phase !== 'cover';
     document.body.classList.toggle('intro', intro.blocking);

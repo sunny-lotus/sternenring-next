@@ -6,7 +6,7 @@
 // 開いているあいだはキーと指をゲームに渡さない。調べている途中の事件があるときだけ、左上に「手帳」が出る（N キーでも開く）
 import { caseState, activeCases, pendingLast, answer } from '../core/mystery.js';
 import { applyEffects } from '../core/record.js';
-import { arrowNav } from './keynav.js';
+import { arrowNav, keyHint } from './keynav.js';
 import { markKeys } from './keywords.js';
 
 const KIND = /** @type {Record<string, string>} */ ({ premise: '前提', look: '調べたもの', ledger: '帳面', talk: '話' }); /* 見出しは事件ごとに kindNames で変えられる（灯りの短編は「灯りを見て」。2026-12-01 第1章の手帳で「灯りを見て」が出ていた） */
@@ -36,7 +36,7 @@ export function createNotebook({ cases, record, field, onChange }) {
       const q = cur.questions[s.step];
       box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>` +
         `<h3>${s.step + 1}／${cur.questions.length}　${esc(q.prompt)}</h3><div class="nb-people">${q.options.map((x) => `<button type="button" data-opt="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>` +
-        `<div class="nb-foot"><button type="button" data-nb="read">まだ調べる</button></div><p class="nb-keys">キー：矢印で選んで Enter・1〜${q.options.length} 選ぶ・Backspace まだ調べる・Esc 閉じる</p></div>`;
+        `<div class="nb-foot"><button type="button" data-nb="read">まだ調べる</button></div><p class="nb-keys">${keyHint(`キー：矢印で選んで Enter・1〜${q.options.length} 選ぶ・Backspace まだ調べる・Esc 閉じる`, '十字で選ぶ　[A] 決める　[B] 閉じる')}</p></div>`;
       return;
     }
     const groups = Object.keys(KIND).map((k) => [k, s.found.filter((x) => (x.kind || 'look') === k)]).filter(([, a]) => a.length);
@@ -53,7 +53,7 @@ export function createNotebook({ cases, record, field, onChange }) {
     box.innerHTML = `<div class="nb-page">${head}<p class="nb-q">${esc(cur.question)}</p>${body || '<p class="nb-rest">まだ何も見つけていない</p>'}` +
       (rest ? `<p class="nb-rest"><i class="nb-pips" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => `<i${i < s.found.length ? ' class="on"' : ''}></i>`).join('')}</i>まだ見つけていない手掛かりが、あと${rest}つ${cur.answerWhenReady ? '（そろったら答えられる）' : ''}</p>` : '') + (answered ? `<ul class="nb-clues">${answered}</ul>` : '') +
       (hint >= 0 && cur.hints?.length ? `<p class="nb-hint">ヒント：${esc(cur.hints[hint % cur.hints.length])}</p>` : '') +
-      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${(cur.answerWhenReady ? !rest : s.found.length) ? '' : ' disabled'}>答える</button></div><p class="nb-keys">キー：矢印で選んで Enter${(cur.answerWhenReady ? !rest : s.found.length) ? '・A 答える' : ''}${cur.hints?.length ? '・H ヒント' : ''}・N か Esc 閉じる</p></div>`; /* キーの案内は、いま押せるボタンだけ（答えるが押せない間に「A 答える」が出ていた。2026-12-05 自動改善） */
+      `<div class="nb-foot"><button type="button" data-nb="close">調べにもどる</button>${cur.hints?.length ? '<button type="button" data-nb="hint">ヒント</button>' : ''}<button type="button" class="go" data-nb="ask"${(cur.answerWhenReady ? !rest : s.found.length) ? '' : ' disabled'}>答える</button></div><p class="nb-keys">${keyHint(`キー：矢印で選んで Enter${(cur.answerWhenReady ? !rest : s.found.length) ? '・A 答える' : ''}${cur.hints?.length ? '・H ヒント' : ''}・N か Esc 閉じる`, '十字で選ぶ　[A] 決める　[B] 閉じる')}</p></div>`; /* キーの案内は、いま押せるボタンだけ（答えるが押せない間に「A 答える」が出ていた。2026-12-05 自動改善） */
   }
   function open() {
     if (field.state.message) return;

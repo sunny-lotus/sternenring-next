@@ -1,5 +1,5 @@
 // @ts-check
-import { arrowKey } from './keynav.js';
+import { arrowKey, keyHint } from './keynav.js';
 /** 手に入れた持ち物の行に、その品の絵（index.html の .bl-note.item.<種類>。美術・演出室 ART-INVENTORY-ICONS-20261203。2026-12-03） */
 const ITEM_KIND = /** @type {Record<string, string>} */ ({ '薬草': 'herb', '霊水': 'spirit', '清め薬': 'cleanse', '気付け薬': 'revive', '野草': 'grass', '澄んだ水': 'water', '光る苔': 'moss', '白い塩': 'salt', '苦い根': 'root' });
 // 会話の記録（2026-11-30 自動改善）：いままでに読んだ言葉を、新しい方から 60 行まで覚えておき、L キー（パッドは LB）で読み返す。
@@ -35,7 +35,7 @@ export function createBacklog({ blocked, onBack = () => {} }) {
   function open() {
     box.innerHTML = `<div class="bl-page"><div class="bl-head"><h2>会話の記録</h2><button type="button" data-bl="close">閉じる</button></div>` +
       (lines.length ? `<ol class="bl-list">${lines.map((l, i) => l.note ? `<li class="bl-note${/^手記：/.test(l.text) ? ' quest' : ''}${ITEM_KIND[String(l.text).split('を')[0]] ? ' item ' + ITEM_KIND[String(l.text).split('を')[0]] : ''}">${esc(l.text)}</li>` : `<li${l.who && i > 0 && !lines[i - 1].note && lines[i - 1].who === l.who ? ' class="bl-cont"' : '' /* 同じ人が続けて話した行は、名前をくり返さない（2026-12-04 自動改善） */}>${l.who ? `<b${l.party ? ' class="party"' : ''}>${l.party && PARTY_FACE[l.who] ? `<img class="bl-face" src="battle/img/${PARTY_FACE[l.who]}_face.jpg?v=6" alt="">` : l.face ? `<i class="bl-face" style="background-image:url(&quot;${esc(l.face.src)}&quot;);background-size:${l.face.size[0]}px ${l.face.size[1]}px;background-position:${l.face.pos[0]}px ${l.face.pos[1]}px"></i>` : ''}${esc(l.who)}</b>` : ''}<span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<div class="bl-empty"><img src="assets/ui/menu/quest_quill_main.webp" alt=""><p class="bl-rest">本をひらいてから、まだだれとも話していない。</p><p class="bl-hint">町の人に話しかけると、その言葉がここに書きとめられる。</p></div>' /* 空の時も、羽根ペンの絵と「ここに何が残るか」（2026-12-04 自動改善）。記録はこの遊びのあいだだけなので、読みなおした後に「まだ、だれとも話していない」は物語とくいちがう→「本をひらいてから」（2026-12-04） */) +
-      (lines.length ? `<p class="bl-keys">キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）</p></div>` : '<p class="bl-keys">キー：L か Esc 閉じる</p></div>' /* 空の時は読む物が無いので「上下で読む」を出さない（2026-12-05 自動改善） */);
+      (lines.length ? `<p class="bl-keys">${keyHint(`キー：上下で読む・L か Esc 閉じる（いまの遊びのあいだの ${BACKLOG_MAX} 行まで）`, '上下で読む　[B] 閉じる')}</p></div>` : `<p class="bl-keys">${keyHint('キー：L か Esc 閉じる', '[B] 閉じる')}</p></div>` /* 空の時は読む物が無いので「上下で読む」を出さない（2026-12-05 自動改善） */);
     box.hidden = false; const p = page(); if (p) p.scrollTop = p.scrollHeight; // 新しい言葉（下）から
   }
   function close() { box.hidden = true; }

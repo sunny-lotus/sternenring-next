@@ -7,6 +7,10 @@ const WASD = /** @type {Record<string, string>} */ ({ KeyW: 'ArrowUp', KeyA: 'Ar
 /** 歩くときと同じ WASD を、矢印として読む（2026-12-09 自動改善：カーソルのある画面で、矢印しか効かなかった）。ほかのキーはそのまま @param {KeyboardEvent} e @returns {string} */
 export const arrowKey = (e) => (!e.ctrlKey && !e.altKey && !e.metaKey && WASD[e.code]) || e.key;
 
+/** キーの案内を2通り書いておく：キーボードの時と、コントローラーの時（body.pad-ui。出し分けは index.html の CSS）。ボタンの名前は [A] のように書くと丸い札になる（779-804）
+ * @param {string} key @param {string} pad */
+export const keyHint = (key, pad) => `<span class="by-key">${key}</span><span class="by-pad">${pad.replace(/\[([^\]]+)\]/g, '<b>$1</b>')}</span>`;
+
 /** @param {ParentNode} box */
 export function navButtons(box) {
   return /** @type {HTMLButtonElement[]} */ ([...box.querySelectorAll('button')].filter((b) => !b.disabled && !b.hidden && b.offsetParent !== null));

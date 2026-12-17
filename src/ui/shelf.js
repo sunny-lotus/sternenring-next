@@ -4,7 +4,7 @@
 import { caseState } from '../core/mystery.js';
 import { bookState } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
-import { arrowNav } from './keynav.js';
+import { arrowNav, keyHint } from './keynav.js';
 
 /**
  * @param {{ cases: any[], books: any[], record: any, field: any, enterStory: (id: string) => void, openBook: (id: string) => void, onChange: () => void, minis?: () => { id: string, title: string, best: number, note?: string, open: () => void, ready: boolean, thumb?: string, rank?: string, tier?: number }[] }} o
@@ -43,7 +43,7 @@ export function createShelf({ cases: allCases, books: allBooks, record, field, e
     const shown = cases.filter((c) => !c.story), totalN = shown.length + books.length; /* 謎解きの本の進み（読み終えた短編＋解けた本）。0 冊の間は出さない（はじめは情報を少なく。2026-12-04） */
     const solvedN = shown.filter((c) => caseState(c, F).closed).length + books.filter((b) => bookState(b, F).solved).length;
     box.innerHTML = `<div class="sh-page"><div class="sh-head"><h2>本棚</h2><button type="button" data-sh="close">閉じる</button></div>` +
-      `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本${solvedN ? `<small class="sh-prog">${solvedN}／${totalN} 冊 読み終えた</small>` : ""}</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる。</p>' /* 心得の名前の「（仮）」と「試作」の断り書きは画面に出さない（データは残す。2026-12-04 自動改善） */ + ''}<p class="sh-keys">キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）</p></div>`;
+      `${mini ? '<h3>ミニゲーム帳</h3>' + mini : ''}<h3>謎解きの本${solvedN ? `<small class="sh-prog">${solvedN}／${totalN} 冊 読み終えた</small>` : ""}</h3><ul class="sh-list">${story}${bks}</ul><h3>覚えた心得</h3>${skills ? `<ul class="sh-skills">${skills}</ul>` : '<p class="sh-rest">ミステリーページを解くと、ここに書きこまれる。</p>' /* 心得の名前の「（仮）」と「試作」の断り書きは画面に出さない（データは残す。2026-12-04 自動改善） */ + ''}<p class="sh-keys">${keyHint(`キー：矢印で選んで Enter・1〜${no} 開く・B か Esc 閉じる（ゲームの画面で B を押すと本棚）`, '十字で選ぶ　[A] 開く　[B] 閉じる')}</p></div>`;
   }
   let last = ''; /* 本棚から開いた本・ミニゲーム。もどった時に、そこを選んでおく（一度だけ。779-794） */
   function open() {
