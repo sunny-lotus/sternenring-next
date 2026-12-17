@@ -1759,6 +1759,17 @@ body.field-page .stinfo .sw,body.field-page .stinfo .sp,body.field-page .stinfo 
 body.field-page .stinfo .sk2{color:#8a5a14}
 body.field-page .stinfo dd{color:#2a1c10}
 body.field-page .stinfo dt.hp{color:#3c7a2c}body.field-page .stinfo dt.k{color:#1f6a86}body.field-page .stinfo dt.m{color:#6a3ea0}
+/* ステータス（779-805）：うしろの大きな名前を、立ち絵の欄の幅に収める（幅800で NACHT の T が切れていた）。大きい画面では右の札の字を大きく（前はスマホと同じ13pxのままで、広い画面で豆つぶだった） */
+body.field-page .stfig{container-type:inline-size}body.field-page .stroma{font-size:min(120px,20cqw)}body.field-page .stroma[data-n="6"]{font-size:min(104px,18cqw)}
+@media (min-width:700px) and (min-height:640px){
+  body.field-page #statusBox.stview{grid-template-columns:72px minmax(0,1fr) minmax(270px,36%)}
+  body.field-page .stpick button{width:48px;height:48px}body.field-page .stpick{gap:30px}
+  body.field-page .stc.stinfo{padding:22px 24px;gap:6px}
+  body.field-page .stc.stinfo .sn{font-size:32px}body.field-page .stc.stinfo .slv em{font-size:17px}body.field-page .stc.stinfo .slv b{font-size:40px;line-height:1.1}
+  body.field-page .stc.stinfo .sxp small,body.field-page .stc.stinfo .sw,body.field-page .stc.stinfo .sk2{font-size:15px}
+  body.field-page .stc.stinfo dl{font-size:17px;gap:0;margin-top:10px}body.field-page .stc.stinfo dt,body.field-page .stc.stinfo dd{padding:7px 2px;border-bottom:1px solid rgba(154,116,68,.28)}body.field-page .stc.stinfo dd{font-size:23px;line-height:1.1}body.field-page .stc.stinfo dt{align-self:stretch;display:flex;align-items:center}
+  body.field-page .stc.stinfo .sp{font-size:15px;line-height:1.7;margin-top:8px;border-top:none}
+}
 /* 小さい説明文・見出しの金文字を墨に（技の書の3Dの窓の中は夜空のまま） */
 body.field-page #title .mbody .small,body.field-page #title .mbody .dvnote{color:var(--paper-sub)}
 body.field-page #title .mbody .cbox .small{color:#cdbb95}
