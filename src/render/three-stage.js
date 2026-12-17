@@ -1316,7 +1316,7 @@ export function tonePixels(/** @type {any} */ px, /** @type {number} */ W, /** @
   }
 }
 /** 黒くした絵の覚え（元の絵ごとに一度だけ計算する。マップが変わるたびに計算し直さない） */ const TONED = new WeakMap();
-function toneSheet(id, img, fh, fw = 0) {
+export function toneSheet(id, img, fh, fw = 0) {
   fw = Math.round(fw); if (TONED.has(img)) return TONED.get(img);
   const t = CHAR_TONE[id]; if (!t || !img || typeof document === 'undefined') return img;
   const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;

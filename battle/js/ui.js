@@ -685,8 +685,33 @@
     say.textContent = ''; var nm = document.createElement('b'); nm.textContent = shopOpen.who; say.append(nm, shopOpen.say);
     [say, who].forEach(function (e) { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }); /* 言うたびに、吹き出しがぽんと出て、店の人が小さくおじぎ */
   }
+  /* 持ち物の頁の下：ナハトが荷物の箱にすわって、今持っている物を敷物に並べている（779-799）。数は5つまで並べる。字は足さない */
+  var BAG_ART = { '薬草': 'item_herb', '霊水': 'item_spirit_water', '清め薬': 'item_cleanse', '気付け薬': 'item_revive' };
+  function drawBagScene() {
+    var bd = document.querySelector('#pg-items .mbody'); if (!bd) return;
+    var sc = document.getElementById('bagScene'); if (!FIELD || shopOpen) { if (sc) sc.remove(); return; }
+    if (!sc) {
+      var D = '../assets/interiors/'; sc = document.createElement('div'); sc.id = 'bagScene'; sc.setAttribute('aria-hidden', 'true');
+      sc.innerHTML = '<img class="bs-rug" src="' + D + 'district/shared_rug.webp" alt=""><img class="bs-box" src="' + D + 'district/shared_chest.webp" alt=""><img class="bs-who" alt="" hidden><img class="bs-lamp" src="' + D + 'mystery/lantern_hand.webp" alt=""><div class="bs-set"></div>';
+      bd.appendChild(sc);
+      try { parent.SR_SIT_ART().then(function (u) { var w = sc.querySelector('.bs-who'); if (u) { w.src = u; w.hidden = false; } }); } catch (e) { /* 絵が無くても頁は使える */ }
+    }
+    var kinds = Object.keys(BAG_ART).filter(function (id) { return SR.bag.n(id) > 0; }), rows = kinds.length > 2 ? [kinds.slice(0, 2), kinds.slice(2)] : [kinds], h = '';
+    rows.forEach(function (ks, r) {
+      var all = []; ks.forEach(function (id) { for (var k = 0; k < Math.min(5, SR.bag.n(id)); k++) all.push(id); });
+      var gap = Math.min(16, 80 / Math.max(1, all.length - 1)), x0 = 50 - gap * (all.length - 1) / 2;
+      all.forEach(function (id, k) { h += '<img src="../assets/items/' + BAG_ART[id] + '.webp" alt="" style="left:' + (x0 + gap * k).toFixed(1) + '%;bottom:' + (rows.length > 1 ? (r ? 4 : 46) : 24) + '%">'; });
+    });
+    sc.querySelector('.bs-set').innerHTML = h;
+  }
+  /* 品や素材が多くて下にすきまが無い時は、場面を出さない（札に重ねない） */
+  function fitScene() {
+    var bd = document.querySelector('#pg-items .mbody'), box = $('itemBox'), sc = document.getElementById('shopScene') || document.getElementById('bagScene'); if (!bd || !box || !sc) return;
+    sc.classList.toggle('tight', box.offsetTop + box.offsetHeight + sc.offsetHeight + 24 > bd.clientHeight);
+  }
+  if (FIELD && window.ResizeObserver && $('itemBox')) { var fitRO = new ResizeObserver(fitScene); fitRO.observe($('itemBox')); fitRO.observe($('itemBox').parentNode); }
   function drawItems() {
-    var box = $('itemBox'); if (!box || !SR.bag) return; drawShopScene();
+    var box = $('itemBox'); if (!box || !SR.bag) return; drawShopScene(); drawBagScene();
     var bg = SR.bag, gold = SR.growth.gold(), sell = !FIELD || !!shopOpen;
     var hd = document.querySelector('#pg-items .mhead h2'); if (hd) { hd.textContent = FIELD && shopOpen ? shopOpen.name : '持ち物'; var old = hd.parentNode.querySelector('img.itsign'); if (old) old.remove(); if (FIELD && shopOpen && shopOpen.sign) { var sg = document.createElement('img'); sg.className = 'itsign'; sg.alt = ''; sg.src = '../' + shopOpen.sign; hd.parentNode.insertBefore(sg, hd); } } /* 店の看板（見出しの左に小さく。見出しの外に置く：中に入れると店の名前が切れた。描き直すたびに古い看板を消す） */
     var bk = document.querySelector('#pg-items .mback'); if (bk) bk.hidden = !!(FIELD && shopOpen); /* 店では「戻る」（メニューへ）を出さない。閉じると店を出る */

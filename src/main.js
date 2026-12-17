@@ -11,7 +11,7 @@ import { resolveTalk, isScene } from './core/talk.js';
 import { startLoop } from './core/loop.js';
 import { createFlat2d } from './render/flat2d.js';
 import { createPaperStage } from './render/paper-stage.js';
-import { createThreeStage, RIFFLE } from './render/three-stage.js';
+import { createThreeStage, RIFFLE, toneSheet } from './render/three-stage.js';
 import { bindKeyboard, bindTouchpad, bindTouchGestures, bindGamepad, rumble, padToast } from './ui/controls.js';
 import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
@@ -123,6 +123,12 @@ async function boot() {
   const regionLayout = (/** @type {any} */ r) => townCache[r.id] || (townCache[r.id] = townLayout(d.maps, { center: r.center, prefix: r.prefix, exclude: r.exclude }));
   /** その区画がある地方 @param {string|null} id */
   const regionOf = (id) => REGIONS.find((r) => regionLayout(r).cells.some((/** @type {any} */ c) => c.id === id)) || null;
+  /** 持ち物の頁の、すわったナハト（右むき）。外の地図と同じ黒っぽい色にして、1コマだけ切り出す（779-799） */
+  let sitArt = /** @type {Promise<string>|null} */ (null);
+  /** @type {any} */ (window).SR_SIT_ART = () => (sitArt ||= new Promise((ok) => {
+    const im = new Image(); im.onerror = () => ok(''); im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight / 4, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')?.drawImage(toneSheet('nacht', im, h, w), 0, h * 2, w, h, 0, 0, w, h); ok(c.toDataURL('image/webp', 0.92)); };
+    im.src = 'assets/characters/nacht/art-sit.webp';
+  }));
   /** @param {string} [want] 見たい地方の id（無ければ、いまいる地方。どこでもなければノルン） */
   /** @type {any} */ (window).SR_TOWN_MAP = (want) => {
     const here = outsideOf(d.maps, field.state.mapId), marks = /** @type {Record<string, {main:number, sub:number}>} */ ({});
