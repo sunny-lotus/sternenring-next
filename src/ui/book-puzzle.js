@@ -3,7 +3,7 @@
 // ゲームの画面の上に、見開きの本を開く（別のページへ移らない）。左のページ＝場面の絵（いまは仮：コードで描いた SVG。美術・演出室の絵が届いたら差しかえ）、
 // 右のページ＝話・拡大・答え。人物に触れると話を聞いて手帳に書き、鍵に触れると拡大と特徴（字でも出す。色だけに頼らない）、「これにする」で答える。
 // 閉じても聞いた話は残る（冒険の記録の旗）。解けたら振り返りと、試作の技の習得（一度だけ）。開いているあいだはキーと指をゲームに渡さない
-import { arrowKey } from './keynav.js';
+import { arrowKey, nearest } from './keynav.js';
 import { bookState, choose, fits, mysteryScore, mapCards, mapAnswer, mapHint } from '../core/book-puzzle.js';
 import { applyEffects } from '../core/record.js';
 import { markKeys } from './keywords.js';
@@ -108,7 +108,6 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   /* 地図の本（cur.map。第1章 v07 CH1-03E 2026-12-06）：placed＝札→場所、card＝選んでいる札、holding＝包みを持っている（オットーにさわると見せる）、keeperSay＝オットーの返事 */
   /** @type {Record<string, string>} */ let placed = {}; /** @type {string|null} */ let card = null; let holding = false; /** @type {string|null} */ let keeperSay = null;
   /* 新しく手に入った札（2026-12-06 自動改善）：札が手元に来た時刻。来てから 1.8 秒は、上から落ちてきて光る（描きなおしても動きが途中から続くよう、経った分だけ animation-delay を負に） */ /** @type {Record<string, number>} */ let gotAt = {};
-  /** 組み立て台：矢印キー・コントローラーの十字で選んでいる段（-1＝キーをまだ使っていない。使ってから印を出す。指の時は出さない） */ let bRow = -1;
   /** 「？」の印を消す時計 @type {any} */ let askT = 0;
   /** まだ話を聞いていない人がいたら、その人の頭の上に「？」を3秒ほど出す */
   /** @type {any} */ let askItemT = 0;
@@ -133,7 +132,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     /* 部品の段（右）：段ごとに、選べる部品をならべる。選んだ部品は金のふち */
     B.parts.forEach((/** @type {any} */ p, /** @type {number} */ r) => {
       const y = top + 34 + r * 172, n = p.options.length, w = Math.floor((S.w - 400 - (n - 1) * 14) / n);
-      g.push(`<text x="372" y="${y + 30}" font-size="38" fill="${!solved && bRow === r ? '#a5462c' : ink}" font-weight="700">${!solved && bRow === r ? '▶ ' : ''}${esc(p.label)}${!solved && bRow === r ? '　←→' : ''}</text>`);
+      g.push(`<text x="372" y="${y + 30}" font-size="38" fill="${ink}" font-weight="700">${esc(p.label)}</text>`);
       p.options.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
         const x = 372 + i * (w + 14), on = pick[p.id] === o.v;
         g.push(`<g class="${solved ? '' : 'hit'}${on ? ' sel' : ''}" ${solved ? '' : `data-part="${esc(p.id)}" data-v="${esc(String(o.v))}"`}><rect x="${x}" y="${y + 38}" width="${w}" height="118" rx="12" fill="${on ? '#fbe7b4' : '#fffaf0'}" stroke="${on ? '#e8a92a' : '#7a5a36'}" stroke-width="${on ? 7 : 2.5}"/>` +
@@ -252,7 +251,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     return `<p class="bp-rule">${esc(M.rule)}</p><p class="bp-rest">${pHeard >= ppl.length ? '' : esc(cur.talkRest) + '　' /* 全員に聞いたあとは「話を聞こう」を出さない（779-760） */}<small class="bp-count${pHeard >= ppl.length ? ' all' : ''}">${esc(cur.heardWord || '聞いた話')} ${pHeard}／${ppl.length}</small>${whoRow(s, ppl.filter((/** @type {any} */ w) => !w.hidden || s.heard.some((/** @type {any} */ h) => h.id === w.id)))}</p>` +
       (step ? `<p class="bp-line">${esc(step)}</p>` : '') + `<p class="bp-rest">札 ${n}／${M.cards.length} を置いた</p>` +
       (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` : '') +
-      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' aria-disabled="true"' : ''}>答える</button></div><p class="bp-keys">キー：1〜${ppl.filter((/** @type {any} */ w) => !w.hidden).length} 話を聞く・Enter 答える・H ヒント・Esc 閉じる</p>`;
+      `<div class="bp-foot"><button type="button" data-bp="hint">ヒント</button><button type="button" data-bp="close">閉じる</button><button type="button" class="go" data-bp="answer"${n < M.cards.length ? ' aria-disabled="true"' : ''}>答える</button></div><p class="bp-keys">キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる</p>`;
   }
   function side() {
     if (cur.map) return mapSide();
@@ -273,9 +272,40 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
     const zoom = k && cur.build ? `<h3>${esc(cur.build.made || '推理した物')}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : ''}<p class="bp-line">${cur.build.parts.map((/** @type {any} */ p) => esc(p.label) + '：' + esc(p.options.find((/** @type {any} */ o) => o.v === k[p.id])?.label || '')).join('／')}</p></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k && k.text ? `<h3>${esc(k.label)}</h3><p class="bp-line">${esc(k.text)}</p><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : k ? `<h3>${esc(k.label)}</h3><div class="bp-zoom">${cur.scene?.objects?.[k.id]?.detail ? `<img class="bp-detail" src="${esc(cur.scene.objects[k.id].detail)}" alt="">` : `<svg viewBox="-40 -40 80 120">${objSvg(k, 0, 0, 1)}</svg>`}<ul class="bp-list">` +
       (cur.story ? '' : Object.keys(cur.traits).map((c) => !s.heard.some((/** @type {any} */ h) => h.clue === c) ? '<li class="bp-rest">？</li>' /* まだ聞いていない手がかりは先に見せない（779-761） */ : `<li><span>${esc(cur.traits[c].label)}</span>${fits(cur, k, c) ? '<em class="bp-yn y">はい</em>' : '<em class="bp-yn n">いいえ</em>'}</li>` /* はい＝緑の丸つきの札、いいえ＝灰色のばつつきの札（色と形で分かる。2026-12-02 前は字だけ） */).join('')) /* 物語の本では出さない：自分の目で見くらべる（サニー「謎解き感がない」） */ + `</ul></div><div class="bp-foot"><button type="button" class="go" data-bp="choose">これにする</button></div>` : `<p class="bp-rest">${cur.build ? esc(cur.build.rest || '下の台で、話に合う特徴を選んで推理しよう。') : bookState(cur, F()).heard.length >= cur.witnesses.length ? '手がかりがそろった。' + esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわって、話に合うものを選ぼう。' : esc(cur.objWord || (cur.draw === 'letters' ? '手紙' : '鍵')) + 'にさわると、大きく見られる。'}</p>`;
     return talk + thing + zoom + (say ? `<p class="bp-say bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub">${esc(say)}</span></p>` /* 返事（ちがう・まだ足りない）も、ライオンの顔つきの吹き出しで（2026-12-02。どれも「〜してみよう」と案内する言葉。出た時に小さくゆれて目に入る） */ : '') + (hint >= 0 ? `<p class="bp-hint"><img src="assets/ui/guide/lion_face.webp" alt=""><span class="bp-hintbub"><small>ヒント ${hint % cur.hints.length + 1}／${cur.hints.length}</small>${esc(cur.hints[hint % cur.hints.length])}</span></p>` /* ヒントはライオンが吹き出しで言う（2026-12-02。前は字の行。ミニゲームの説明と同じ顔） */ : '') /* 何番目のヒントか（2026-11-30。最後まで見たら、また1から） */ +
-      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：' + (cur.build ? '↑↓ 段・←→ 部品' : '←→ 選ぶ') + '・Enter 決める・1〜' + cur.witnesses.length + ' 話を聞く・H ヒント・Esc 閉じる</p>';
+      '<div class="bp-foot"><button type="button" data-bp="hint">' + (hint >= 0 ? 'つぎのヒント' : 'ヒント') + '</button><button type="button" data-bp="close">閉じる</button></div><p class="bp-keys">キー：矢印でえらぶ・Enter 決める・H ヒント・Esc 閉じる</p>';
   }
-  function draw() { if (!cur) return; box.classList.toggle('bp-map', !!cur.map); const st0 = bookState(cur, F()); box.classList.toggle('bp-ready', !st0.solved && st0.heard.length >= cur.witnesses.length); /* 手がかりがそろったら、品をそっと光らせる（2026-11-30） */ const idea = !st0.solved && st0.heard.length >= cur.witnesses.length, pop = idea && ideaFor !== cur; if (pop) ideaFor = cur; /* 手がかりがそろったら、右のページの「手がかりがそろった」の横に、美術室のひらめきの吹き出し（balloon_idea。2026-12-11 自動改善。絵の上だと証人がひらめいたように見えた。飛び出すのは最初の1回だけ） */ box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2><div class="bp-scenewrap">${scene()}${talkBubble()}</div></div><div class="bp-page bp-right">${side()}</div></div>`; { const rest = idea ? box.querySelector('.bp-rest') : null; if (rest) rest.insertAdjacentHTML('afterbegin', `<img class="bp-idea${pop ? ' pop' : ''}" src="assets/ui/balloon_idea.webp" alt="">`); }
+  /* 矢印とパッド（十字＋A）のカーソル（779-801）。前は、話を聞くのは数字キー、地図の本の札は指かマウスだけで、コントローラーでは第1章の推理が解けず、話が止まっていた。
+     絵の中の人・物・札・地図の場所と、右の頁のボタンを、見たままの向きに動く。描き直すたびに作り直されるので、名前で覚える。かくれた人にも乗れる（乗らないと見つけられない） */
+  let at = '';
+  const curBox = document.createElement('div'); curBox.className = 'bp-cur'; curBox.setAttribute('aria-hidden', 'true');
+  const KINDS = ['who', 'key', 'part', 'card', 'spot', 'item', 'bp'];
+  const nameOf = (/** @type {Element} */ el) => { const k = KINDS.find((x) => el.hasAttribute('data-' + x)) || ''; return k + ':' + el.getAttribute('data-' + k) + (k === 'part' ? ':' + el.getAttribute('data-v') : ''); };
+  const targets = () => [...box.querySelectorAll(bookState(cur, F()).solved ? 'button[data-bp]' : KINDS.map((k) => (k === 'bp' ? 'button[data-bp]' : `svg.bp-scene [data-${k}]`)).join(','))].filter((el) => !el.parentElement?.closest('[data-spot]') && el.getBoundingClientRect().width > 0); /* 地図に置いた札は、その場所として */
+  const area = (/** @type {Element} */ el) => ((el.matches('[data-spot],[data-who],[data-key],[data-item]') && el.querySelector('rect')) || el).getBoundingClientRect();
+  function showCur(scroll = false) {
+    if (!at || !cur || box.hidden) { curBox.remove(); return; }
+    const ts = targets(), el = ts.find((x) => nameOf(x) === at) || ts.find((x) => x.matches('.go')) || ts[0]; if (!el) { curBox.remove(); return; } /* 地図に置いて手元から無くなった札など：次に押す所へ */
+    at = nameOf(el); if (scroll && el.closest('.bp-right')) el.scrollIntoView({ block: 'nearest' });
+    const r = area(el), b = box.getBoundingClientRect(); curBox.style.cssText = `left:${r.left - b.left - 4}px;top:${r.top - b.top - 4}px;width:${r.width + 8}px;height:${r.height + 8}px`; box.append(curBox);
+  }
+  /** @param {string} ak */
+  function moveCur(ak) {
+    const ts = targets(); if (!ts.length) return;
+    if (!at) { at = nameOf(ts.find((x) => x.classList.contains('bp-new')) || ts.find((x) => x.matches('.go')) || ts[0]); showCur(true); return; } /* はじめは、まだ話を聞いていない人から */
+    const n = nearest(ts.map((x) => { const r = area(x); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), ts.findIndex((x) => nameOf(x) === at), ak); if (n < 0) return;
+    at = nameOf(ts[n]); const key = ts[n].getAttribute('data-key');
+    if (key) { sel = key; say = ''; seen = null; spoke = null; draw(); } else showCur(true); /* 鍵などは、合わせただけで右の頁に大きく見せる */
+  }
+  function pressCur() {
+    if (!at) { moveCur(''); return; } /* 会話の続きで押した最初の1回は、カーソルを出すだけ */
+    const el = targets().find((x) => nameOf(x) === at); if (!el) return;
+    if (el.hasAttribute('data-key') && sel === el.getAttribute('data-key')) { at = 'bp:choose'; showCur(true); return; } /* 選んである物で決定：「これにする」へ（うっかり答えない） */
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+  box.addEventListener('pointerdown', () => { at = ''; showCur(); }, true); /* 指やマウスで押したら、カーソルは消す */
+  box.addEventListener('scroll', () => showCur(), true); window.addEventListener('resize', () => showCur());
+  function draw() { paint(); showCur(); }
+  function paint() { if (!cur) return; box.classList.toggle('bp-map', !!cur.map); const st0 = bookState(cur, F()); box.classList.toggle('bp-ready', !st0.solved && st0.heard.length >= cur.witnesses.length); /* 手がかりがそろったら、品をそっと光らせる（2026-11-30） */ const idea = !st0.solved && st0.heard.length >= cur.witnesses.length, pop = idea && ideaFor !== cur; if (pop) ideaFor = cur; /* 手がかりがそろったら、右のページの「手がかりがそろった」の横に、美術室のひらめきの吹き出し（balloon_idea。2026-12-11 自動改善。絵の上だと証人がひらめいたように見えた。飛び出すのは最初の1回だけ） */ box.innerHTML = `<div class="bp-book"><div class="bp-page bp-left"><h2>${esc(cur.title)}</h2><div class="bp-scenewrap">${scene()}${talkBubble()}</div></div><div class="bp-page bp-right">${side()}</div></div>`; { const rest = idea ? box.querySelector('.bp-rest') : null; if (rest) rest.insertAdjacentHTML('afterbegin', `<img class="bp-idea${pop ? ' pop' : ''}" src="assets/ui/balloon_idea.webp" alt="">`); }
     /* 返事（まちがい・まだ足りない）やヒントが出た時は、それが見える所まで右の頁を送る（2026-12-02 スマホ横で、押しても返事が頁の下にかくれていた） */
     if (say || hint >= 0) { const m = box.querySelector('.bp-hint') || box.querySelector('.bp-say'), pg = /** @type {HTMLElement|null} */ (box.querySelector('.bp-right')); if (m && pg) pg.scrollTop = pg.scrollHeight; }
     /* 物を選んだ時は、「これにする」のボタンが見える所まで右の頁を送る（2026-12-02 スマホ横：聞いた話が4つあると、選んだ物の表とボタンが頁の下にかくれた）。上は選んだ物の見出しまで */
@@ -290,7 +320,7 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
         if (fit() > 0) { t.classList.add('tight'); fit(); } } } /* 頭より上へ出せず、まだかかる時は、字を小さくする */
   }
   /** @param {string} id */
-  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; gotAt = Object.fromEntries(b.map ? mapCards(b, F()).map((/** @type {any} */ x) => [x.id, -1e9]) : []); bRow = -1; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
+  function open(id) { const b = books.find((x) => x.id === id); if (!b || field.state.message) return; cur = b; built = {}; placed = {}; card = null; holding = false; keeperSay = null; gotAt = Object.fromEntries(b.map ? mapCards(b, F()).map((/** @type {any} */ x) => [x.id, -1e9]) : []); at = ''; spoke = null; sel = null; seen = null; say = ''; hint = -1; misses = 0; result = null; box.hidden = false; draw(); }
   function close() { box.hidden = true; const b = cur; if (b?.after && bookState(b, F()).solved && !F()['book.' + b.id + '.afterRead']) { applyEffects(record, { flags: { ['book.' + b.id + '.afterRead']: true } }); onChange(); setTimeout(() => onAfter?.(b.after), 300); onClose?.(true); } else onClose?.(false); } /* 物語の本：解けて閉じたら、続きの会話へ（一度だけ） */
   let downOut = false; box.addEventListener('pointerdown', (e) => { downOut = e.target === box; }, true); // 押しはじめも本の外だったか
   box.addEventListener('click', (e) => {
@@ -355,20 +385,14 @@ export function createBookPuzzle({ books, record, field, onChange, onAfter, onSo
   box.addEventListener('pointercancel', (e) => endDrag(e, false));
   box.addEventListener('click', (e) => { if (performance.now() - dragEndAt < 80) { e.stopImmediatePropagation(); e.preventDefault(); } dragEndAt = -1e9; }, true); /* 離した時にすぐ来る click 1回だけ。350 では、ひっぱった直後に人や札をさわっても効かなかった（779-760） */
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend']) box.addEventListener(ev, (e) => e.stopPropagation()); // 本をさわっても、下のゲームは歩かない
-  // キーボードでも（2026-11-30）：←→ 鍵・手紙を選ぶ／Enter 決める（解けたあとは閉じる）／1〜3 話を聞く／H ヒント／Esc 閉じる
+  // キーボードでも（2026-11-30、779-801）：矢印でえらぶ／Enter 決める／1〜3 話を聞く／H ヒント／Esc 閉じる
   const press = (/** @type {string} */ bp) => box.querySelector(`[data-bp="${bp}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   window.addEventListener('keydown', (e) => {
     if (box.hidden) return; e.stopPropagation(); if (!cur || e.repeat) return;
-    const ak = arrowKey(e), solved = bookState(cur, F()).solved, ids = cur.objects.map((/** @type {any} */ o) => o.id);
+    const ak = arrowKey(e), solved = bookState(cur, F()).solved;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (cur.build && !solved && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ak)) { /* 組み立て台：↑↓ で段、←→ でその段の部品を切りかえる（2026-12-02 コントローラーの十字でも） */
-      e.preventDefault(); const ps = cur.build.parts;
-      if (bRow < 0) bRow = 0; else if (ak === 'ArrowUp' || ak === 'ArrowDown') bRow = (bRow + (ak === 'ArrowDown' ? 1 : ps.length - 1)) % ps.length;
-      if (ak === 'ArrowLeft' || ak === 'ArrowRight') { const pt = ps[bRow], n = pt.options.length, i = pt.options.findIndex((/** @type {any} */ o) => o.v === built[pt.id]); built[pt.id] = pt.options[i < 0 ? (ak === 'ArrowRight' ? 0 : n - 1) : (i + (ak === 'ArrowRight' ? 1 : n - 1)) % n].v; sel = builtObj()?.id || null; say = ''; seen = null; spoke = null; }
-      draw();
-    }
-    else if ((ak === 'ArrowRight' || ak === 'ArrowLeft') && !solved) { e.preventDefault(); const k = sel ? ids.indexOf(sel) : -1, n = ids.length; sel = ids[((k < 0 ? (ak === 'ArrowRight' ? -1 : 0) : k) + (ak === 'ArrowRight' ? 1 : -1) + n) % n]; say = ''; draw(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(solved ? 'close' : cur.map ? 'answer' : 'choose'); }
+    else if (ak.startsWith('Arrow')) { e.preventDefault(); moveCur(ak); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pressCur(); }
     else if ((e.key === 'h' || e.key === 'H') && !solved) { e.preventDefault(); press('hint'); }
     else if (/^[1-9]$/.test(e.key) && !solved) { const w = cur.witnesses.filter((/** @type {any} */ x) => !x.hidden)[Number(e.key) - 1]; if (w) { e.preventDefault(); box.querySelector(`[data-who="${w.id}"] rect`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }
   }, true);
