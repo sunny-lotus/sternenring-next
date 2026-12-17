@@ -2114,9 +2114,10 @@ export function createThreeStage(canvasEl, assets) {
     snapCam.layers.enable(1);
     const hid = [turnMesh, ...riffleSheets.map((f) => f.group), ...flyleaves.map((f) => f.group), ...orbSprites, ...trailDots, doorGlow, oldHalf].filter((o) => o.visible); // 前のページの写し（oldHalf）を写しこまない
     hid.forEach((o) => { o.visible = false; });
-    const fog = scene.fog; scene.fog = null;
+    /* 真上から写すので、もやはかけない。scene.fog を消すと、もや無しの描き方（シェーダー）を26個も組み立て直し、地図を移るたびに最初のコマが 0.5〜0.9秒止まっていた → 消さずに、うんと遠くへどける（779-803） */
+    const fog = /** @type {any} */ (scene.fog), keep = fog && (fog.isFog ? [fog.near, fog.far] : [fog.density]); if (fog) { if (fog.isFog) { fog.near = 1e6; fog.far = 2e6; } else fog.density = 0; }
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, snapCam); renderer.setRenderTarget(null);
-    scene.fog = fog; hid.forEach((o) => { o.visible = true; });
+    if (fog) { if (fog.isFog) [fog.near, fog.far] = keep; else fog.density = keep[0]; } hid.forEach((o) => { o.visible = true; });
   };
   const setTurnTex = (/** @type {any} */ m, /** @type {any} */ t) => { m.material.map = t || turnTex; m.material.emissiveMap = t || turnTex; m.material.needsUpdate = true; };
   /**
@@ -3892,6 +3893,8 @@ export function createThreeStage(canvasEl, assets) {
    */
   async function warmUp() {
     scene.traverse((/** @type {any} */ o) => { if (o.isLight) o.layers.enable(1); }); // 灯りはキャラ（layer 1）も照らす
+    /* あとから出る小さな絵（土ぼこり・鳥・光の粒など）の描き方も、ここで組み立てておく（もやのかかる・かからない × ふちを切る・切らない の4つ） */
+    const early = [0, 1, 2, 3].map((k) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, transparent: true, depthWrite: false, fog: k < 2, alphaTest: k % 2 ? 0.1 : 0 })); m.visible = false; scene.add(m); return m; });
     const t0 = performance.now(), seen = new Set(); for (const [im, smooth] of castOf(castParty, map)) seen.add(holdCast(im, smooth)); // 人の絵も先に（前は、舞台が出る最初のコマに集まって 0.15秒ほど止まっていた）
     scene.traverse((/** @type {any} */ o) => {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -3912,7 +3915,7 @@ export function createThreeStage(canvasEl, assets) {
     // ぼかすとき（いったん絵に描く）の描き方も先に準備：はじめてぼかすコマで、全部の描き方を組み直して引っかかっていた（2026-11-23 作者「今もいったん止まって見えてしまう」）
     renderer.setRenderTarget(blurRT[0]); await renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
     renderer.compile(blurScene, fadeCam); renderer.compile(blurOutScene, fadeCam); renderer.compile(veilScene, fadeCam); renderer.compile(holdScene, fadeCam);
-    await gpuDone(); keepPrograms();
+    await gpuDone(); keepPrograms(); for (const m of early) { scene.remove(m); m.material.dispose(); }
     return { textures: seen.size, ms: Math.round(performance.now() - t0) };
   }
   /** 送った絵や描き方を画面の側（GPU）がさばき終わるまで、止めずに待つ（長くて1.5秒）。待たずに最初のコマを描くと、その中で 0.2〜0.3秒止まる（2026-12-09 重さの点検） */
@@ -7386,7 +7389,7 @@ export function createThreeStage(canvasEl, assets) {
       if (root) {
         castParty = Object.keys(actors).filter((k) => !k.startsWith('npc:')); const want = castOf(castParty, mapData); // 次の地図でも使う人の絵は残す。ほかは片づける
         for (const [im, h] of castHold) if (want.has(im)) renderer.initTexture(h); else { h.dispose(); castHold.delete(im); }
-        holdArt(mapData); scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
+        keepPrograms(); /* 歩いている間に増えた描き方（土ぼこりなど）も、片づける前に取っておく。前は移るたびに捨てて組み立て直し、0.25秒ほど止まっていた（779-803） */ holdArt(mapData); scene.remove(root); disposeTree(root); for (const t of castTex) t.dispose(); castTex = [];
       }
       map = mapData; root = new THREE.Group(); scene.add(root); actors = {}; innerDoors = []; npcHinges = []; holeRecess = null; deskSpot = null; lights = []; fires = []; fxGuard.retry(); cam.init = false;
       interior = map.kind === 'interior'; nook = null;
