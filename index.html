@@ -643,6 +643,17 @@
 @media (max-height: 400px) { #bookpz .bp-list { line-height: 1.35; } #bookpz .bp-list li { padding-top: 1px; padding-bottom: 1px; } #bookpz .bp-rule { margin-top: 3px; } #bookpz .bp-right h3 { margin-top: 2px; } #bookpz .bp-line { line-height: 1.4; } #bookpz .bp-rest { margin: 3px 0; } #bookpz .bp-keys:empty { display: none; } #bookpz .bp-skill { margin: 5px 0; } } /* 背の低い画面：話が全部そろった猫の本（4人）で、右の頁が 33px はみ出してヒント・閉じるが隠れていた。行の間を少し詰める（2026-12-04） */
 @media (max-height: 480px) { #bookpz .bp-right .bp-foot:has(.bp-seal) { display: flex; position: sticky; bottom: -8px; z-index: 2; margin: 4px -10px -8px; padding: 10px 10px 8px; background: linear-gradient(rgba(246,239,223,0), rgb(246,239,223) 12px); } } /* 解けた後のふりかえりは送って読む頁。下の「はじめから読む・本を閉じる」は頁の下に貼りつけて、いつでも見える（2026-12-04） */
   #shelf h3 .sh-prog { margin-left: 8px; font-size: 12px; font-weight: 400; color: #7a5a36; } /* 謎解きの本：何冊読み終えたか（2026-12-04） */
+  /* 広い画面では、会話・紙の頁・上の札の字も大きく（779-813）：パソコンの大きな画面でも、スマホと同じ 12〜16px のままだった。低い横長の画面（スマホ）は変えない */
+  @media (min-width: 1100px) and (min-height: 640px) {
+    #bubble { font-size: 19px; max-width: 420px; } #bubble .who { font-size: 14px; } body.text-large #bubble { font-size: 22px; max-width: 496px; } body.text-large #bubble .who { font-size: 16px; }
+    #msg { font-size: 19px; width: 820px; } #msg.novel { width: 960px; } #msg p.who { font-size: 15px; } body.text-large #msg { font-size: 22px; } body.text-large #msg p.who { font-size: 17px; }
+    #shelf .sh-page, #backlog .bl-page, #notebook .nb-page { zoom: 1.2; } #hud, #topright, #quest-log, #nb-btn, #act-btn { zoom: 1.15; }
+  }
+  @media (min-width: 1800px) and (min-height: 900px) {
+    #bubble { font-size: 26px; max-width: 580px; } #bubble .who { font-size: 19px; } body.text-large #bubble { font-size: 30px; max-width: 684px; } body.text-large #bubble .who { font-size: 21px; }
+    #msg { font-size: 26px; width: 1100px; } #msg.novel { width: 1260px; } #msg p.who { font-size: 20px; } body.text-large #msg { font-size: 30px; } body.text-large #msg p.who { font-size: 22px; }
+    #shelf .sh-page, #backlog .bl-page, #notebook .nb-page { zoom: 1.55; } #hud, #topright, #quest-log, #nb-btn, #act-btn { zoom: 1.45; }
+  }
 </style>
 <script>
 // データ（JSON）も、プログラムが届くのを待たずに、ここで読みはじめる。src/data.js・src/main.js が SR_PRE.take で受け取る（1回だけ。受け取らなければふつうに読む）
