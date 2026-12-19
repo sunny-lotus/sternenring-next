@@ -28,6 +28,7 @@ import { pondArt } from './pond-art.js';
 import { createGuard } from '../core/guard.js';
 import { flattenBoxes } from './flatten-box.js';
 import { mergeStill } from './merge-still.js';
+import { createPaintedRoom } from './painted-room.js';
 import { HOME_ART_SIZE, homeWallArt } from './wall-art.js';
 import { paveAge } from './pave-art.js';
 import { ivyPlaces, rampartAge, towerIvyPlaces } from './rampart-art.js';
@@ -50,6 +51,7 @@ import { talkAside } from '../core/talk-aside.js';
 /** キャラの見た目（仮）：戦闘試作のドット絵（服がなびく8コマ、横一列）。デフォルメの歩きのドット絵が届くまで */
 const FLUTTER = { nacht: 'assets/characters/nacht/flutter.png', volt: 'assets/characters/volt/flutter.png' };
 const FLUTTER_FRAMES = 8, FLUTTER_FPS = 7, ACTOR_SIZE = 2.5; // キャラの板の大きさ（マス）
+const PAINT_ZOOM = 0.58; // 1枚絵の部屋：絵の高さのどれだけを画面に映すか
 const CHIBI_H = 2.4; // デフォルメの歩きのドット絵の高さ（マス）
 const DOT = CHIBI_H / 98; // キャラの1ドットの大きさ（マス）。位置をこの刻みにそろえる
 const snapDot = (v) => Math.round(v / DOT) * DOT;
@@ -1791,6 +1793,14 @@ export function createThreeStage(canvasEl, assets) {
   }
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
   // 暗転（マップを移るとき）：画面全体に重ねる板
+  const painted = createPaintedRoom(new THREE.TextureLoader()); let peopleOff = false; /* 1枚絵の部屋（src/render/painted-room.js）。peopleOff：撮影の道具だけ、人とゆらめく光を出さない */
+  /** @type {Set<any>|null} */ let roomBase = null;
+  const flameMeshes = () => { const tx = new Set(fires.map((f) => f.tex)), out = /** @type {any[]} */ ([]); root.traverse((/** @type {any} */ o) => { if (o.isMesh && tx.has(o.material?.map)) out.push(o); }); return out; };
+  /** 撮影の道具（tools/capture-room.html）：人・猫・光の粒・炎を出さず、部屋だけにする */
+  const bareRoom = () => {
+    charSpot.visible = false; for (const a of Object.values(actors)) a.hinge.visible = false; for (const h of npcHinges) { h.visible = false; if (h.userData.chair) h.userData.chair.visible = false; }
+    for (const f of flameMeshes()) f.visible = false; for (const q of exitLit) q.m.visible = false; scene.traverse((/** @type {any} */ o) => { for (const m of [o.material].flat()) if (m?.roughness < 1) { m.roughness = 1; m.metalness = 0; } /* つやの照り返しは、床の白い丸になって絵に残る */ if (o.isSprite || o.isPoints || (roomBase && o !== scene && !roomBase.has(o))) o.visible = false; });
+  };
   const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // キャラ以外をぼかす（2026-11-23 作者「はいると、キャラはそのまま動かさないで、ほかはぼかされて、ぼかし最大になったら中にきりかわり、ぼかしから始まり、ぼかしをとっていく」）
   // キャラは layer 1 だけ、ほかは layer 0。灯りは両方。ふだんのカメラは両方を写す。ぼかすときは、layer 0 を絵にしてぼかし、その上に layer 1（キャラ）をくっきり描く
@@ -3044,7 +3054,7 @@ export function createThreeStage(canvasEl, assets) {
       const sms = (bw, bh, bd) => [sf(bd, bh), sf(bd, bh), sf(bw, bd), sf(bw, bd), sf(bw, bh), sf(bw, bh)], hh = 2.6;
       box(sms(w, hh, d * 0.7), w, hh, d * 0.7, hh / 2);
       box(sms(w + 0.3, 0.2, d * 0.7 + 0.25), w + 0.3, 0.2, d * 0.7 + 0.25, hh * 0.62);                 // 炉棚
-      { const top = nook ? nook.HT : 5.5, y0 = hh * 0.62 + 0.1; if (top > y0 + 0.2) box(sms(w * 0.62, top - y0, d * 0.55), w * 0.62, top - y0, d * 0.55, y0 + (top - y0) / 2, -d * 0.35); } // 煙突：炉棚から天井まで（2026-11-22 作者「暖炉は天井まで伸ばして」）
+      { const top = nook ? nook.HT : 5.5, y0 = hh * 0.62 + 0.1; const fw = map.stage?.flue ?? w * 0.62, fx = map.stage?.flue ? (w * 0.72 - fw) / 2 * (it.x + w / 2 < map.width / 2 ? -1 : 1) : 0; /* flue：煙突を細くして外側へ寄せる（銀鹿亭：客室の扉が煙突の後ろにかくれていた） */ if (top > y0 + 0.2) box(sms(fw, top - y0, d * 0.55), fw, top - y0, d * 0.55, y0 + (top - y0) / 2, -d * 0.35).position.x = fx; } // 煙突：炉棚から天井まで（2026-11-22 作者「暖炉は天井まで伸ばして」）
       const mouth = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.55, hh * 0.46), new THREE.MeshBasicMaterial({ map: texOf(fireboxCanvas()), transparent: true, alphaTest: 0.3 })); mouth.position.set(0, hh * 0.23, 0.01); g.add(mouth); // 炉の中（2026-11-23 作者「暖炉黒い部分はどうしようか違和感がある」：まっ黒の四角をやめ、上がアーチの、すすけたレンガの奥が火で照らされる絵に）
       const fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95 })); fire.scale.set(1.4, 1.1, 1); fire.position.set(0, 0.35, 0.15); g.add(fire);
       { const mt = hh * 0.62 + 0.1, ex = w * 0.34, mz = -d / 2 + d * 0.35 + 0.07; const cup = cutPlane('pottery', 0.32, { b: POT_CUPS[0], W: 1024, H: 256 }) ?? cutPlane('mugs', 0.38, { b: MUGS[0], W: 1024, H: 256 }); if (cup) { cup.position.set(-ex, mt + cup.geometry.parameters.height / 2, mz); g.add(cup); } const cd = cutPlane('candle', 0.62); if (cd) { cd.position.set(ex, mt + 0.31, mz); g.add(cd); if (!DAY) { const cg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 })); cg.scale.set(0.45, 0.45, 1); cg.position.set(ex, mt + 0.62 * 0.92, mz + 0.03); g.add(cg); } } } /* 779-379：ふつうの画角で小さすぎたので大きく、夜はろうそくの火ににじみの光 */ // 炉棚の上の小物（2026-12-09 自動改善）：レンガの前に少し出た縁の上の左右に、杯（民家は木のジョッキ）とろうそく
@@ -7431,7 +7441,8 @@ export function createThreeStage(canvasEl, assets) {
       hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook ? (DAY ? 0.5 : 0.36) : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
       // 透ける両面の材料は、three.js が裏・表の2回に分けて描く。平らな板はどちらか片面しか見えないので、1回で同じ絵になる（2026-12-08 重さの点検）
       scene.traverse((/** @type {any} */ o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.side === THREE.DoubleSide && o.geometry?.type === 'PlaneGeometry') m.forceSinglePass = true; });
-      lastWarm = await warmUp(); if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
+      await painted.open(map, root, DAY, npcHinges.flatMap((h) => [h, h.userData.chair]), [...flameMeshes(), ...exitLit.map((q) => q.m)]); roomBase = null; if (peopleOff) { roomBase = new Set(); scene.traverse((/** @type {any} */ o) => { roomBase.add(o); }); }
+      painted.wear(true); try { lastWarm = await warmUp(); } finally { painted.wear(false); } /* 1枚絵の部屋：見えない形の材料で準備する（元の家具の重い色ぬりは組み立てない） */; if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
       if (lastLoad) lastLoad.text = `${lastLoad.id} 読む${Math.round(performance.now() - lastLoad.t0)}ms（${lastLoad.parts} 準備${lastWarm.ms}・${lastWarm.textures}枚）`;
     },
     resize(w, h, dpr) {
@@ -7454,7 +7465,7 @@ export function createThreeStage(canvasEl, assets) {
         return;
       }
       if (!map) return;
-      { const now = performance.now(), dt = now - lastFrameT; lastFrameT = now; if (dt > 0 && dt < 120 && !document.hidden) { frameAvg += (dt - frameAvg) * 0.05; if (now > qNext) { const q = frameAvg > 26 && qScale > 0.61 ? Math.max(0.6, qScale * 0.8) : frameAvg < 15 && qScale < 1 ? Math.min(1, qScale * 1.15) : qScale; if (q !== qScale) { qScale = q; this.resize(cssW, cssH, lastDpr); qNext = now + (q < 1 && frameAvg > 26 ? 3000 : 10000); if (/[?&]perf=1/.test(location.search)) console.info('[perf] 細かさ', q.toFixed(2), Math.round(frameAvg) + 'ms'); } } } }
+      { const now = performance.now(), dt = now - lastFrameT; lastFrameT = now; if (dt > 0 && dt < 120 && !document.hidden && !peopleOff) { frameAvg += (dt - frameAvg) * 0.05; if (now > qNext) { const q = frameAvg > 26 && qScale > 0.61 ? Math.max(0.6, qScale * 0.8) : frameAvg < 15 && qScale < 1 ? Math.min(1, qScale * 1.15) : qScale; if (q !== qScale) { qScale = q; this.resize(cssW, cssH, lastDpr); qNext = now + (q < 1 && frameAvg > 26 ? 3000 : 10000); if (/[?&]perf=1/.test(location.search)) console.info('[perf] 細かさ', q.toFixed(2), Math.round(frameAvg) + 'ms'); } } } }
 
       const intro = fx.intro ?? null, sec = fx.seconds ?? 0, now = performance.now() / 1000;
       lastIntro = intro;
@@ -7595,6 +7606,7 @@ export function createThreeStage(canvasEl, assets) {
           else if (hole?.value && alpha < 1) alpha = Math.round(alpha ** 5 * 20) / 20; /* 主人公のまわりに穴をあけたカメラ近くの木は、穴の上の葉だけが残って空に浮いて見えた（2026-12-11 見回り：夜の草原・西 12,17）。穴のある板は、近いほどぐっと薄く */
         }
         if (b.doorExit !== undefined && ((efk === 'nook-in:leave' && (NOOKIN === 'walk' || NOOKIN === 'blur')) || outA)) { alpha = 1; if (hole) hole.value = 0; } // くぐる家は透かさない（カメラが近づいても家の正面と戸口が見えるように）
+        if (b.solid && painted.active()) alpha = 1; // 1枚絵の部屋：カメラが遠いので透かさない（家具は絵。上に乗ったねこや湯気だけ薄くなっていた）
         if (b.solid) { // 立体（ブックヌックの箱）：箱ぜんぶを薄くする
           { const c0 = b.alpha ?? 1, dt = Math.min(0.1, now - (b.alphaT ?? now)); b.alphaT = now; if (Math.abs(alpha - c0) > 0.02) alpha = c0 + (alpha - c0) * Math.min(1, dt * 9); } // ぱっと切りかえず、すっと薄くする（2026-12-08）
           if ((b.alpha ?? 1) !== alpha) { b.alpha = b.mesh.userData.fadeA = alpha; b.mesh.traverse((o) => { if (o.material) for (const mt of [].concat(o.material)) { const u = mt.userData; if (u.op0 === undefined) { u.op0 = mt.opacity; u.dw0 = mt.depthWrite; u.at0 = mt.alphaTest; } mt.opacity = u.op0 * alpha; mt.alphaTest = u.at0 * alpha; mt.depthWrite = u.dw0 && alpha >= 1; } }); } /* もとの濃さ・塗り方にもどす（前は、びんや炎まで 1 にしていた） */ // 影の有無は変えない（変えると影の作り直しで止まる）
@@ -7853,13 +7865,13 @@ export function createThreeStage(canvasEl, assets) {
           const talkEv = String(view.message?.event || ''), talkId = talkEv.startsWith('npc:') ? talkEv.slice(4) : talkEv; // 話している相手（779-628：主人公のすぐ手前の人に話しかけると、その人が透けて、吹き出しが主人公から出ているように見えた）
           for (const n of view.npcs || []) {
             const am = actors['npc:' + n.id]; if (!am || !am.hinge.visible) continue;
-            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = talkId && n.id === talkId ? 1 : npcFadeWant(px, pz, vx, vz, vl); /* 話しているあいだは、相手を透かさない */ // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
+            const px = am.hinge.position.x - cx, pz = am.hinge.position.z - cz, want = (talkId && n.id === talkId) || painted.active() ? 1 : npcFadeWant(px, pz, vx, vz, vl); /* 話しているあいだは、相手を透かさない */ // カメラのすぐ前の人は消す（2026-12-07：大きな顔がうっすら画面をおおっていた）
             am.fadeK = (am.fadeK ?? 1) + (want - (am.fadeK ?? 1)) * 0.2;
             for (const mt of [am.mesh.material, am.face?.mesh.material]) if (mt) { mt.opacity = am.fadeK; if (mt.at0 === undefined) mt.at0 = mt.alphaTest; const at = am.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } } // 透かす間は切り抜きのしきい値も下げる（下げないと opacity が alphaTest より下で丸ごと消える）
             am.mesh.castShadow = am.fadeK > 0.8; // 透けているあいだは影も落とさない（地面に濃い影だけ残って、前をふさいでいた）
           }
           for (const h of npcHinges) if (h.visible) { // 宿や家の客（2026-12-07：手前の席の客の頭が画面いっぱいに映って、主人公が見えなかった）
-            const u = h.userData, px = h.position.x - cx, pz = h.position.z - cz, want = npcFadeWant(px, pz, vx, vz, vl); u.fadeK ??= 1;
+            const u = h.userData, px = h.position.x - cx, pz = h.position.z - cz, want = painted.active() ? 1 : npcFadeWant(px, pz, vx, vz, vl); u.fadeK ??= 1;
             if (Math.abs(want - u.fadeK) < 0.005) continue; u.fadeK += (want - u.fadeK) * 0.2;
             h.traverse((/** @type {any} */ o) => { const mt = o.material; if (!mt) return; mt.opacity = u.fadeK; mt.at0 ??= mt.alphaTest; const at = u.fadeK < 0.95 ? 0.02 : mt.at0; if (mt.alphaTest !== at) { mt.alphaTest = at; mt.needsUpdate = true; } o.castShadow = u.fadeK > 0.8; });
           }
@@ -8082,10 +8094,14 @@ export function createThreeStage(canvasEl, assets) {
       }
       camera.position.copy(eye); camera.lookAt(look);
       if (capturePose) { camera.position.fromArray(capturePose.p); camera.quaternion.fromArray(capturePose.q); camera.fov = capturePose.fov; } // 撮影の道具（tools/capture-peek.html）が決めたカメラ
+      if (painted.active()) { /* 1枚絵の部屋：カメラは動かさず、絵の中の窓だけが主人公を追う。出入りは暗くして切りかえる */
+        painted.aim(camera, cssW / cssH, new THREE.Vector3(lead.x + 0.5, heightLerp(map, lead.x, lead.y) * HU + 1, lead.y + 0.5), PAINT_ZOOM, renderer.domElement.width);
+        blurAmt = 0; veilAmt = 0; carry = null; holdOk = false; doorGlow.visible = false; eye.copy(camera.position); if (ef) { fade = ef.phase === 'leave' ? cl((ep - 0.25) / 0.6) : 1 - cl(ep / 0.55); fadeMat.color.setHex(0x0a0604); }
+      } else painted.release(camera, cssW / cssH);
       camera.updateProjectionMatrix();
       charSpot.position.copy(eye).add(new THREE.Vector3(0, 0.6, 0)); charSpot.target.position.set(lead.x + 0.5, 1.1 + heightLerp(map, lead.x, lead.y) * HU, lead.y + 0.6);
       /* 2026-11-30 サニー「弱める」「劇場的な雰囲気も大切にしたい」：光は残して弱める（2.2→1.5）。本全体を見せるあいだは、丸が見えないようにもっと弱く（zoom の2乗） */
-      charSpot.intensity = (zoom < 1 ? 1.5 * zoom * zoom : 1.5) * (DAY && !interior ? 0.4 : 1) * (/** @type {any} */ (window).SR_SPOT ?? 1); /* 本全体を見せるあいだは弱める。昼は日の光があるので弱く。SR_SPOT：見くらべ用の上書き（2026-11-30 サニー「そもそもスポットライトはあった方がいいのかな？」。1＝いまのまま、0＝なし） */
+      charSpot.intensity = (zoom < 1 ? 1.5 * zoom * zoom : 1.5) * (DAY && !interior ? 0.4 : painted.active() ? 0.4 : 1) * (/** @type {any} */ (window).SR_SPOT ?? 1); /* 本全体を見せるあいだは弱める。昼は日の光があるので弱く。SR_SPOT：見くらべ用の上書き（2026-11-30 サニー「そもそもスポットライトはあった方がいいのかな？」。1＝いまのまま、0＝なし） */
       { // のぞき穴：主人公の足もと〜頭の上を画面に写し、その真ん中を中心、背の高さの0.85倍を半径にする（本全体を見せるあいだは閉じる）
         const gy = heightLerp(map, lead.x, lead.y) * HU, buf = renderer.getDrawingBufferSize(new THREE.Vector2());
         const toPx = (v) => { v.project(camera); return new THREE.Vector2((v.x + 1) / 2 * buf.x, (v.y + 1) / 2 * buf.y); };
@@ -8166,7 +8182,10 @@ export function createThreeStage(canvasEl, assets) {
         if (SHOT && SHOT.noPeople) { charSpot.visible = false; scene.traverse((/** @type {any} */ o) => { if ((o.isSprite || o.isMesh) && o.material && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); }
         if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updateDeer({}, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateSwallow(now, false); updateHawkShade(now, false); updatePineCone(now, false); updateNightFox(now, false); updateIvyLeaf(now, false); updateMole(now, false); updateShaving(now, false); updateSoap(now, false); updateWhirl(now, false); updateDance(now, false); updateLampPuddle(now, false); updateSpores(now, false); updateDice(now, false); updateTowerFlock(now, false); updateHog(now, false); updateSparrows(now, 0, false); updateMoonFlowers(0, false); updateStallApples(now, false); updateAnts(now, false); updateFarLamp(now, false); updateDucks(now, false); updateBirdShade(now, false); updateCone(now, false); updateSpider(now, false); updateTubFoam(now, false); updateFenceCat(now, false); updateInnCat(now, false); updateShopMouse(now, false); updateFallFruit(now, false); updatePlazaBall(now, false); updateStreetCat(now, false); updateShafts(now, false); updateDoorSpill(now, false); updateDoorLeak(now, false); updateBats(now, false); updateWoodEyes(now, false); updateWatchLamp(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
-        renderer.clear(); skipClear(true); renderer.render(scene, camera); skipClear(false);
+        renderer.clear(); skipClear(true);
+        if (painted.active()) painted.draw(renderer, scene, camera, fadeCam, [...Object.values(actors), ...npcHinges.map((h) => ({ hinge: h }))].map((/** @type {any} */ a) => ({ x: a.hinge.position.x, y: a.hinge.position.y, z: a.hinge.position.z, on: a.hinge.visible })));
+        else { if (peopleOff) bareRoom(); renderer.render(scene, camera); }
+        skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
       }
       if (fade > 0) { fadeMat.opacity = fade; renderer.render(fadeScene, fadeCam); }
@@ -8179,7 +8198,7 @@ export function createThreeStage(canvasEl, assets) {
     /** いまのカメラ（位置・向き・画角）。撮影の道具（tools/capture-peek.html）が、入る直前の外のカメラを読むのに使う */
     cameraPose: () => ({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, aspect: camera.aspect }),
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
-    setCapturePose(pose) { capturePose = pose || null; },
+    setCapturePose(pose, bare = false) { capturePose = pose || null; peopleOff = bare; },
     /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
     speak(id) { spoke.id = id; spoke.t = -1; },
     /** 仲間（主人公も）を、いま画面のどのマスに描いているか。計算の上の一列の位置とはちがう（左右に並ぶ・よける）ので、吹き出しはこちらに合わせる（2026-12-09：ヴォルトの言葉の吹き出しが、ナハトを指していた） @param {string} id */

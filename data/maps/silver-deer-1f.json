@@ -452,6 +452,27 @@
       "distance": 3,
       "follow": "center-if-fits"
     },
+    "painted": {
+      "note": "1枚絵の部屋（2026-12-19 サニー「9が一番好き 銀鹿亭でお願い！」）。このカメラから見た絵を敷き、床と家具は奥行きだけを書く。絵は tools/capture-room.html → tools/paint-room.py のつなぎ（status provisional）。美術室の絵が届いたら差しかえる",
+      "status": "provisional",
+      "night": "assets/rooms/silver_deer_1f_night.webp",
+      "day": "assets/rooms/silver_deer_1f_day.webp",
+      "view": {
+        "eye": [
+          13,
+          14.5,
+          33
+        ],
+        "look": [
+          13,
+          1.4,
+          7.3
+        ],
+        "fov": 35,
+        "aspect": 1.777778,
+        "top": 0.052
+      }
+    },
     "ceiling": 8,
     "textures": {
       "note": "内装の手ざわり（美術・演出室の元絵 pixel/元絵/内装_銀鹿亭_v01、ドット絵にせずそのまま。2026-11-22 作者「試しにドット化しないでそのまま張ったらどうなる？」）。?innart=0 で前のコードの絵に戻る",
@@ -778,7 +799,8 @@
         ]
       }
     ],
-    "npcsNote": "2026-11-24 作者「座るの、椅子の上にしないとわからないよ、あと横向きいすをおいてやってみて」：座る客を卓の横はしの横向きの椅子に（仮）"
+    "npcsNote": "2026-11-24 作者「座るの、椅子の上にしないとわからないよ、あと横向きいすをおいてやってみて」：座る客を卓の横はしの横向きの椅子に（仮）",
+    "flue": 1
   },
   "heights": [
     "00000050000000000005000000",
