@@ -1,0 +1,218 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "erde-mori-3",
+  "title": "1章ブックヌック",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。",
+  "width": 15,
+  "height": 9,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "###############",
+    "############D##",
+    "###..####.#..##",
+    "##....###.....#",
+    "#.....###.....D",
+    "D.............#",
+    "#.....###.....#",
+    "##....###....##",
+    "###############"
+  ],
+  "heights": [
+    "000000000000100",
+    "000110000101110",
+    "001111001111110",
+    "011111101111111",
+    "111111111111111",
+    "111111111111111",
+    "111111111111111",
+    "011111101111110",
+    "001111000111100"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "west",
+      "x": 0,
+      "y": 5,
+      "dir": "left",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-2",
+        "exit": "east",
+        "arrive": {
+          "x": 13,
+          "y": 4,
+          "dir": "left"
+        }
+      }
+    },
+    {
+      "id": "east",
+      "x": 14,
+      "y": 4,
+      "dir": "right",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-n2",
+        "exit": "west",
+        "arrive": {
+          "x": 1,
+          "y": 3,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "north",
+      "x": 12,
+      "y": 1,
+      "dir": "up",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-4",
+        "exit": "south",
+        "arrive": {
+          "x": 7,
+          "y": 7,
+          "dir": "up"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 1,
+      "y": 5,
+      "dir": "right"
+    }
+  },
+  "events": [
+    {
+      "id": "fly-m3",
+      "x": 10,
+      "y": 2,
+      "also": [
+        [
+          10,
+          3
+        ]
+      ],
+      "trigger": "examine",
+      "status": "provisional",
+      "sparkle": {
+        "flag": "erde.mori.light3"
+      },
+      "note": "ホタルの切り株：ふれると明るくなり、足あとが見える",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "erde.mori.light3": true
+            }
+          }
+        },
+        {
+          "quiet": true,
+          "se": [
+            "sfx.mystery.solved"
+          ],
+          "set": {
+            "flags": {
+              "erde.mori.light3": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "lit",
+      "x": 10,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "open": {
+        "flags": {
+          "erde.mori.light3": true
+        }
+      }
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/mori_m3_dark.webp",
+      "depth": "assets/rooms/mori_m3_dark_depth.png",
+      "states": [
+        {
+          "gate": "lit",
+          "night": "assets/rooms/mori_m3_lit.webp",
+          "depth": "assets/rooms/mori_m3_lit_depth.png"
+        }
+      ],
+      "view": {
+        "eye": [
+          7.5,
+          10.335,
+          18.62
+        ],
+        "look": [
+          7.5,
+          1.1,
+          6.8
+        ],
+        "fov": 35.464,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

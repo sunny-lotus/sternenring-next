@@ -3,13 +3,11 @@
   "version": 1,
   "id": "test-cave-front",
   "title": "洞窟の前（ためし）",
-  "kind": "interior",
-  "footsteps": "soft",
-  "battlePlace": "forest",
+  "kind": "exterior",
   "status": "provisional",
-  "provenance": "2026-12-31 サニー「ダンジョンは１枚絵の形式で」「影渡りだけでない謎解きに」「何層かあるイメージ」「洞窟のそばに洞窟ダンジョン本」。tools/gen-cave-maps.mjs が作るためしの区画。場所・名前・物語は決まっていない。",
-  "width": 12,
-  "height": 8,
+  "provenance": "2026-12-31 サニー「ダンジョンに入るまでは、いつもの頁の上です。ページを歩いていると、本があり」。tools/gen-cave-maps.mjs が作るためしの区画。場所は決まっていない。",
+  "width": 24,
+  "height": 16,
   "tileSize": 32,
   "legend": {
     ".": "floor",
@@ -17,38 +15,36 @@
     "D": "door"
   },
   "collision": [
-    "############",
-    "############",
-    "############",
-    "#..........#",
-    "#......DD..#",
-    "#..........#",
-    "#..........#",
-    "############"
-  ],
-  "heights": [
-    "000000000000",
-    "000000000000",
-    "000000000000",
-    "000000000000",
-    "000000000000",
-    "000000000000",
-    "000000000000",
-    "000000000000"
+    "########################",
+    "########################",
+    "########################",
+    "########################",
+    "########################",
+    "####....###########.####",
+    "###........DD.......####",
+    "##....................##",
+    "##.....................#",
+    "#......................#",
+    "#......................#",
+    "##.....................#",
+    "###...................##",
+    "#####..............#####",
+    "########################",
+    "########################"
   ],
   "ground": {
     "tileset": "tiles.pipoya-town",
-    "fill": "floor",
+    "fill": "paving",
     "wall": "wall",
     "rows": null
   },
   "exits": [
     {
       "id": "book",
-      "x": 7,
-      "y": 4,
+      "x": 11,
+      "y": 6,
       "dir": "up",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
         "map": "test-cave-1",
         "exit": "out",
@@ -65,20 +61,35 @@
               "test.cave.won": true
             }
           },
-          "dialogue": "cave.book"
+          "book": "cave",
+          "ways": [
+            {
+              "id": "book",
+              "label": "入る"
+            },
+            {
+              "id": "book-end",
+              "label": "奥の間から入る"
+            }
+          ]
         },
         {
-          "dialogue": "cave.book",
-          "as": "book"
+          "book": "cave",
+          "ways": [
+            {
+              "id": "book",
+              "label": "入る"
+            }
+          ]
         }
       ]
     },
     {
       "id": "book-end",
-      "x": 8,
-      "y": 4,
+      "x": 12,
+      "y": 6,
       "dir": "up",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
         "map": "test-cave-5",
         "exit": "light",
@@ -95,67 +106,907 @@
               "test.cave.won": true
             }
           },
-          "dialogue": "cave.book.deep"
+          "book": "cave",
+          "ways": [
+            {
+              "id": "book",
+              "label": "入る"
+            },
+            {
+              "id": "book-end",
+              "label": "奥の間から入る"
+            }
+          ]
         },
         {
-          "dialogue": "cave.book",
-          "as": "book"
+          "book": "cave",
+          "ways": [
+            {
+              "id": "book",
+              "label": "入る"
+            }
+          ]
         }
       ]
     }
   ],
   "spawns": {
     "default": {
-      "x": 4,
-      "y": 5,
+      "x": 6,
+      "y": 10,
       "dir": "right"
     }
   },
   "events": [],
   "stage": {
-    "look": "dungeon",
     "camera": {
       "pitchDeg": 10,
-      "fovDeg": 90,
-      "distance": 3,
-      "follow": "center-if-fits"
+      "fovDeg": 75,
+      "distance": 6.5,
+      "follow": "player",
+      "deadzone": [
+        2,
+        1.5
+      ]
     },
-    "orbs": {
-      "count": 0
-    },
-    "painted": {
-      "only": true,
-      "day": "assets/rooms/cave_front_day.webp",
-      "night": "assets/rooms/cave_front_night.webp",
-      "depth": "assets/rooms/cave_front_day_depth.png",
-      "view": {
-        "eye": [
-          6,
-          10.035,
-          18.32
+    "floor": "soil",
+    "townArt": {
+      "note": "森の元絵 v01（美術・演出室 2026-11-23、pixel/元絵/森_試し_v01）。木は位置でもみの木と広葉樹を交ぜる。門は口をくりぬき、奥に中の写し",
+      "base": "assets/forest/",
+      "ground": {
+        "soil": "forest_soil.webp",
+        "path": "forest_path.webp"
+      },
+      "boards": {
+        "pine": [
+          "tree_fir.webp",
+          "tree_broad.webp",
+          "tree_fir.webp"
         ],
-        "look": [
-          6,
-          0.8,
-          6.5
-        ],
-        "fov": 24.485,
-        "aspect": 1.6,
-        "zoom": 1
+        "rock": "rock.webp",
+        "bush": "bush_soft.webp",
+        "garden_herb_pots": "garden_herb_pots.webp",
+        "garden_vegetable_patch": "garden_vegetable_patch.webp",
+        "garden_arch_fence": "garden_arch_fence.webp",
+        "garden_birdhouse": "garden_birdhouse.webp",
+        "garden_flowerbed": "garden_flowerbed.webp",
+        "garden_well": "garden_well.webp",
+        "garden_bench": "garden_bench.webp",
+        "garden_lantern": "garden_lantern.webp",
+        "village-fence": "../town/norn/village_fence_low.webp",
+        "garden_flower_bush_rose": "garden_flower_bush_rose.webp",
+        "garden_flower_tall": "garden_flower_tall.webp",
+        "garden_flower_lavender": "garden_flower_lavender.webp",
+        "garden_flower_pots_color": "garden_flower_pots_color.webp",
+        "garden_flower_border": "garden_flower_border.webp",
+        "garden_climbing_flowers": "garden_climbing_flowers.webp",
+        "garden_wildflowers_patch": "garden_wildflowers_patch.webp",
+        "door-pots-red": "../town/norn/door_pots.webp",
+        "wall-roses": "../town/norn/wall_roses.webp",
+        "flowerbed-town": "../town/norn/flowerbed.webp",
+        "witch-house": "witch_house_fairytale.webp",
+        "signpost": "signpost_forest.webp",
+        "herbs": "herbs_forest.webp",
+        "firewood": "firewood_forest.webp",
+        "flowerbed": "../town/norn/flowerbed.webp",
+        "planter": "../town/norn/planter.webp",
+        "fence": "../town/norn/fence.webp",
+        "bench": "../town/norn/bench.webp",
+        "door-pots": "../town/norn/door_pots.webp",
+        "tree-small": "../town/norn/tree_small.webp",
+        "well": "../town/norn/well.webp",
+        "dungeon-book": "book_cave.webp",
+        "cave-mouth": "cave_mouth.webp"
       }
+    },
+    "paths": [
+      {
+        "pts": [
+          [
+            3.5,
+            10.5
+          ],
+          [
+            8.5,
+            10.3
+          ],
+          [
+            12,
+            8.8
+          ],
+          [
+            12,
+            7
+          ]
+        ],
+        "w": 2.2
+      },
+      {
+        "pts": [
+          [
+            12,
+            8.8
+          ],
+          [
+            15,
+            8
+          ],
+          [
+            16.5,
+            5.5
+          ]
+        ],
+        "w": 1.8
+      }
+    ],
+    "orbs": {
+      "count": 26,
+      "alpha": 0.75,
+      "color": [
+        0.8,
+        1,
+        0.7
+      ],
+      "size": 1,
+      "note": "森：木もれ日のような光の粒（仮）"
     },
     "layers": [
       {
         "band": "backdrop",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:night-sky-ring",
+            "sink": 1,
+            "image": "assets/backdrops/erde_night_v01.jpg",
+            "imageDay": "assets/backdrops/erde_day_v01.jpg",
+            "imageNote": "エルデ森林の奥の背景（美術・演出室 2026-11-26 ART-NIGHT-NORN、provisional）",
+            "x": 0,
+            "y": 0,
+            "h": 1,
+            "standH": 26,
+            "w": 24
+          }
+        ]
       },
       {
         "band": "back",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:cave-mouth",
+            "x": 13,
+            "y": 3,
+            "w": 7,
+            "h": 2,
+            "standH": 4.4,
+            "showH": 4.4,
+            "zOffset": 0.05
+          },
+          {
+            "asset": "placeholder:dungeon-book",
+            "x": 10,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "standH": 3.6,
+            "showH": 3.6,
+            "zOffset": 0.1
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 5,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 5.183770180206639,
+            "showH": 5.183770180206639,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 6,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 4.887277454457841,
+            "showH": 4.887277454457841,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 9,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 5.285399842767697,
+            "showH": 5.285399842767697,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 4.845344376864538,
+            "showH": 4.845344376864538,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 22,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 4.756828373929872,
+            "showH": 4.756828373929872,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 0,
+            "w": 1,
+            "h": 1,
+            "standH": 4.833474779424013,
+            "showH": 4.833474779424013,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 3,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 4.252301263833559,
+            "showH": 4.252301263833559,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 5,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 5.05475608746277,
+            "showH": 5.05475608746277,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 6,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 5.299307537590763,
+            "showH": 5.299307537590763,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 9,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 5.376874107670446,
+            "showH": 5.376874107670446,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 10,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 4.405647438860335,
+            "showH": 4.405647438860335,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 11,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 4.299286735104065,
+            "showH": 4.299286735104065,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 5.244373703489254,
+            "showH": 5.244373703489254,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 4.57168545144223,
+            "showH": 4.57168545144223,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 3,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 4.368138527948474,
+            "showH": 4.368138527948474,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 5,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 4.504333104241795,
+            "showH": 4.504333104241795,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 6,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "standH": 4.524451810272621,
+            "showH": 4.524451810272621,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 4.538688701548934,
+            "showH": 4.538688701548934,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 6,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 4.3608818531785545,
+            "showH": 4.3608818531785545,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 5.461944270721611,
+            "showH": 5.461944270721611,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 4.815271300363946,
+            "showH": 4.815271300363946,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 10,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 5.155162758079899,
+            "showH": 5.155162758079899,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.979251981144423,
+            "showH": 4.979251981144423,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 2,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 5.388005704240876,
+            "showH": 5.388005704240876,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 4,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.725034380203595,
+            "showH": 4.725034380203595,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 5,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.801097572874789,
+            "showH": 4.801097572874789,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 6,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.242039346714523,
+            "showH": 4.242039346714523,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 7,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.852391100233603,
+            "showH": 4.852391100233603,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 4.360692262724364,
+            "showH": 4.360692262724364,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 1,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 5.57801902358328,
+            "showH": 5.57801902358328,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 3,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 4.855948257751739,
+            "showH": 4.855948257751739,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 5.339510763967182,
+            "showH": 5.339510763967182,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 4.829932976062379,
+            "showH": 4.829932976062379,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 22,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "standH": 5.106441349213217,
+            "showH": 5.106441349213217,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 2,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 5.579919934915342,
+            "showH": 5.579919934915342,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 20,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 5.250524712098075,
+            "showH": 5.250524712098075,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 21,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 4.277167320287399,
+            "showH": 4.277167320287399,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 1,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 4.666790223339009,
+            "showH": 4.666790223339009,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 22,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 4.439696908108749,
+            "showH": 4.439696908108749,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 5.53528723778915,
+            "showH": 5.53528723778915,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 4.348790162871029,
+            "showH": 4.348790162871029,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 1,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "standH": 4.641150242295652,
+            "showH": 4.641150242295652,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "standH": 4.632369876109236,
+            "showH": 4.632369876109236,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "standH": 4.594041937773135,
+            "showH": 4.594041937773135,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 4.404692977762172,
+            "showH": 4.404692977762172,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "standH": 4.217269045122559,
+            "showH": 4.217269045122559,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 0,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "standH": 5.176671198465243,
+            "showH": 5.176671198465243,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "standH": 4.973582792642333,
+            "showH": 4.973582792642333,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 1,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 4.7229909787527244,
+            "showH": 4.7229909787527244,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 2,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 4.378981733405489,
+            "showH": 4.378981733405489,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 22,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 4.3157725930753035,
+            "showH": 4.3157725930753035,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:pine",
+            "x": 23,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "standH": 5.498228145250225,
+            "showH": 5.498228145250225,
+            "zOffset": 0.03
+          }
+        ]
       },
       {
         "band": "mid",
-        "items": []
+        "items": [
+          {
+            "asset": "placeholder:bush",
+            "x": 3,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9446887375063675,
+            "showH": 0.9446887375063675,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 4,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8072556376956662,
+            "showH": 0.8072556376956662,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 19,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8985149742097198,
+            "showH": 0.8985149742097198,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 20,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8301755875955221,
+            "showH": 0.8301755875955221,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 6,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9179783345283838,
+            "showH": 0.9179783345283838,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 7,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.7333050340569135,
+            "showH": 0.7333050340569135,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 8,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.769354191454758,
+            "showH": 0.769354191454758,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 9,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.865363729077095,
+            "showH": 0.865363729077095,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 11,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.7614739820647397,
+            "showH": 0.7614739820647397,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 12,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8735930056188222,
+            "showH": 0.8735930056188222,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 13,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9791137458193645,
+            "showH": 0.9791137458193645,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 14,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9791453243601812,
+            "showH": 0.9791453243601812,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 15,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.7960793197602403,
+            "showH": 0.7960793197602403,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 17,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9471717925030606,
+            "showH": 0.9471717925030606,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 18,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9524075986130198,
+            "showH": 0.9524075986130198,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 14,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.7,
+            "showH": 0.7,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:rock",
+            "x": 20,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "standH": 0.9,
+            "showH": 0.9,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:mossy-stump",
+            "x": 4,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "standH": 1.2,
+            "showH": 1.2,
+            "zOffset": 0.03
+          },
+          {
+            "asset": "placeholder:bush",
+            "x": 18,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "standH": 0.8,
+            "showH": 0.8,
+            "zOffset": 0.03
+          }
+        ]
       },
       {
         "band": "actors",

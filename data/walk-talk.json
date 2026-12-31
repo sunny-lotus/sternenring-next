@@ -7,7 +7,7 @@
  "groups": [
   {
    "id": "before-man",
-   "maps": "^erde-bn1$",
+   "maps": "^erde-mori-",
    "when": {
     "story.erde.fought": true,
     "story.erde.caught": false

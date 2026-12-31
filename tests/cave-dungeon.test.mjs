@@ -7,7 +7,7 @@ const world = JSON.parse(readFileSync(new URL('../data/world.json', import.meta.
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]], met = (w, f) => Object.entries(w?.flags || {}).every(([k, v]) => !!f[k] === v), key = (s) => `${s.m}|${s.x},${s.y}|${s.f.join()}`;
 /** 1手でなれる様子ぜんぶ（歩く・ハンドルを回す・たたかって勝つ・本に入る） */
 function next(s) {
-  const m = M[s.m], f = Object.fromEntries(s.f.map((k) => [k, true])), out = [], h = (x, y) => +m.heights[y][x];
+  const m = M[s.m], f = Object.fromEntries(s.f.map((k) => [k, true])), out = [], h = (x, y) => +(m.heights?.[y][x] ?? 0);
   for (const [dx, dy] of DIRS) { const x = s.x + dx, y = s.y + dy, c = m.collision[y]?.[x]; if (!c) continue;
     const ev = m.events.find((e) => e.x === x && e.y === y); if (ev) { const pg = pickPage({ flags: f }, ev.pages), g = { ...f, ...(pg.set?.flags || {}) }; out.push({ ...s, f: Object.keys(g).filter((k) => g[k]).sort() }); }
     if (c === '#' || (m.gates || []).some((g) => !met(g.open, f) && x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h)) continue;

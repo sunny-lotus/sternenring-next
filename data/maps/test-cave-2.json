@@ -51,7 +51,7 @@
       "x": 0,
       "y": 3,
       "dir": "left",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
         "map": "test-cave-1",
         "exit": "deep",
@@ -67,7 +67,7 @@
       "x": 15,
       "y": 7,
       "dir": "right",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
         "map": "test-cave-3",
         "exit": "up",

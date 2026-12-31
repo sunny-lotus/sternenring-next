@@ -43,16 +43,21 @@
       "x": 30,
       "y": 3,
       "dir": "up",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
-        "map": "erde-bn1",
+        "map": "erde-mori-1",
         "exit": "front-gate",
         "arrive": {
-          "x": 18,
-          "y": 28,
+          "x": 4,
+          "y": 6,
           "dir": "up"
         }
-      }
+      },
+      "confirm": [
+        {
+          "book": "mori"
+        }
+      ]
     }
   ],
   "spawns": {
@@ -238,7 +243,7 @@
         "door-pots": "../town/norn/door_pots.webp",
         "tree-small": "../town/norn/tree_small.webp",
         "well": "../town/norn/well.webp",
-        "book-nook": "booknook_placeholder.webp"
+        "dungeon-book": "book_mori.webp"
       }
     },
     "paths": [
@@ -314,16 +319,15 @@
         "band": "back",
         "items": [
           {
-            "asset": "placeholder:book-nook",
-            "x": 28,
-            "y": 1,
+            "asset": "placeholder:dungeon-book",
+            "x": 28.5,
+            "y": 2,
             "w": 4,
-            "h": 3,
-            "standH": 5.6,
-            "showH": 5.6,
+            "h": 2,
+            "standH": 3.6,
+            "showH": 3.6,
             "zOffset": 0.1,
-            "doorExit": "bn-gate",
-            "note": "1章ブックヌックの入口（仮の絵 assets/forest/booknook_placeholder.webp：Claude が描いたつなぎ。美術室の絵が来たら入れかえる）"
+            "note": "1章ブックヌックの本（つなぎの絵 assets/forest/book_mori.webp。美術室の絵が来たら入れかえる）"
           },
           {
             "asset": "placeholder:pine",

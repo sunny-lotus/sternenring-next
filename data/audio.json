@@ -1451,7 +1451,6 @@
     "meadow-s": "bgm.field.meadow",
     "meadow-se": "bgm.field.meadow",
     "erde-c3": "bgm.field.erde-forest",
-    "erde-bn1": "bgm.field.erde-forest",
     "erde-a1": "bgm.field.erde-forest",
     "erde-b1": "bgm.field.erde-forest",
     "erde-c1": "bgm.field.erde-forest",
@@ -1590,7 +1589,13 @@
     "test-cave-2": "bgm.field.hikari-no-arpeggio",
     "test-cave-3": "bgm.field.hikari-no-arpeggio",
     "test-cave-4": "bgm.field.hikari-no-arpeggio",
-    "test-cave-5": "bgm.field.hikari-no-arpeggio"
+    "test-cave-5": "bgm.field.hikari-no-arpeggio",
+    "erde-mori-1": "bgm.field.erde-forest",
+    "erde-mori-2": "bgm.field.erde-forest",
+    "erde-mori-3": "bgm.field.erde-forest",
+    "erde-mori-n1": "bgm.field.erde-forest",
+    "erde-mori-n2": "bgm.field.erde-forest",
+    "erde-mori-4": "bgm.field.erde-forest"
   },
   "ambience": {
     "town": {
@@ -1678,7 +1683,8 @@
     "test-cave-2": "stream",
     "test-cave-3": "stream",
     "test-cave-4": "stream",
-    "test-cave-5": "stream"
+    "test-cave-5": "stream",
+    "erde-mori-3": "stream"
   },
   "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋",
   "bgmByScene": {

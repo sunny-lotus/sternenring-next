@@ -229,6 +229,8 @@ export function createField(data) {
     data.onRecordChange?.();
     return true;
   }
+  /** 調べると、まだ何か起きるか（もう何も起きない物には「？」を出さない） */
+  function hasMore(/** @type {any} */ e) { const pg = data.record ? pickPage(data.record, e.pages) : e.pages[0]; return !!pg && Object.keys(pg).some((k) => k !== 'when' && k !== 'note'); }
   /** 向いている先に、話せる人（talk）か調べる物（look）があるか。無ければ null（画面の「調べる」ボタンの見た目に使う。2026-11-29） */
   function facing() {
     if (state.message || state.leaving || state.battle) return null;
@@ -236,7 +238,7 @@ export function createField(data) {
     if (npcAt(fx, fy)?.pages || overCounter(p, dx, dy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
     if (queries[state.mapId].exitAt(fx, fy)?.confirm) return 'look';
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
-    return list.some((/** @type {any} */ e) => covers(e, fx, fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
+    return list.some((/** @type {any} */ e) => (covers(e, fx, fy) || (e.x === p.x && e.y === p.y)) && hasMore(e)) ? 'look' : null;
   }
   /** 話せる相手のいる所（頭の上に「！」の吹き出しを出す。2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」）。話せなければ null */
   function talkAt() {
@@ -260,7 +262,7 @@ export function createField(data) {
    */
   function askEnter(x, y) {
     const e = queries[state.mapId].exitAt(x, y), pg = e?.confirm && data.record ? pickPage(data.record, e.confirm) : null; if (!pg || storyLockNow()) return false;
-    state.message = { event: 'enter:' + (pg.as || e.id), dialogue: pg.dialogue, notes: [], enter: pg.as || e.id }; state.askHeld = true; return true;
+    state.message = { event: 'enter:' + (pg.as || e.id), dialogue: pg.dialogue, notes: [], enter: pg.as || e.id, ...(pg.book ? { book: pg.book, ways: pg.ways } : {}) }; /* book：言葉のかわりに、本をひらく（src/ui/dungeon-book.js） */ state.askHeld = true; return true;
   }
   /** 「入る」を選んだ @param {string} id */
   function enter(id) {
@@ -373,6 +375,7 @@ export function createField(data) {
     const rot = (/** @type {number} */ dx, /** @type {number} */ dy) => { for (let n = 0; n < turns; n++) [dx, dy] = [-dy, dx]; return { dx, dy }; }; // 右回りに turns 回
     const keep = (kind === 'nook-in' || kind === 'nook-out') && turns >= 0 ? prev.slice(1).map((f) => rot(f.x - prev[0].x, f.y - prev[0].y)) : undefined;
     placeParty(exit.to.map, at, keep);
+    if (kind === 'room' && data.maps[exit.to.map].stage?.painted) { const v = DIR_VEC[at.dir]; for (const f of state.actors.slice(1)) { f.x = at.x - v[0]; f.y = at.y - v[1]; } state.trail = state.actors.slice(1).map((f) => ({ x: f.x, y: f.y })); } // ダンジョンの部屋から部屋へ：仲間は、主人公のうしろ（通ってきた口）からついてくる
     state.transfers++;
     state.transferLog.push({ from: fromMap, to: exit.to.map, exit: exit.id });
     state.arriveKind = kind;
@@ -560,7 +563,7 @@ export function createField(data) {
         return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
       facing: facing(), talkAt: talkAt(), lookAt: facing() === 'look' ? (() => { const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0]; return { x: p.x + dx, y: p.y + dy }; })() : null, // 調べる物の所（「？」の吹き出し。2026-12-10） // 話せる相手のいる所（「！」の吹き出し） // 向いている先に話せる人・調べる物があるか（talk・look・null）
-      curios: state.message ? [] : (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages && (!storyLockNow() || isStory(storyLockNow()?.L, e.id, null))).map((/** @type {any} */ e) => ({ x: e.x, y: e.y })), // 調べられる物のある所。仲間がそちらを見る（2026-12-31 改善案A5）
+      curios: state.message ? [] : (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages && hasMore(e) && (!storyLockNow() || isStory(storyLockNow()?.L, e.id, null))).map((/** @type {any} */ e) => ({ x: e.x, y: e.y })), // 調べられる物のある所。仲間がそちらを見る（2026-12-31 改善案A5）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down', glance: glancing(n.glance, data.record?.flags, state.message) })),
         ...walkersNow(),

@@ -84,7 +84,12 @@
     "meadow-s",
     "meadow-se",
     "erde-c3",
-    "erde-bn1",
+    "erde-mori-4",
+    "erde-mori-n2",
+    "erde-mori-n1",
+    "erde-mori-3",
+    "erde-mori-2",
+    "erde-mori-1",
     "erde-a1",
     "erde-b1",
     "erde-c1",
@@ -219,6 +224,10 @@
     "nook-out": {
       "leaveMs": 1300,
       "arriveMs": 2000
+    },
+    "room": {
+      "leaveMs": 450,
+      "arriveMs": 650
     },
     "floor": {
       "leaveMs": 500,

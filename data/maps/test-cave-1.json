@@ -47,13 +47,13 @@
       "x": 0,
       "y": 4,
       "dir": "left",
-      "effect": "nook-out",
+      "effect": "room",
       "to": {
         "map": "test-cave-front",
         "exit": "book",
         "arrive": {
-          "x": 7,
-          "y": 5,
+          "x": 11,
+          "y": 7,
           "dir": "down"
         }
       }
@@ -63,7 +63,7 @@
       "x": 11,
       "y": 3,
       "dir": "right",
-      "effect": "nook-in",
+      "effect": "room",
       "to": {
         "map": "test-cave-2",
         "exit": "up",

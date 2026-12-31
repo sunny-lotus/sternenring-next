@@ -12,7 +12,7 @@ test('掛け合いは1回ずつ。さがしている間の町・王道・草原�
 });
 test('男に追いつく前の話は、道をふさぐ魔獣を退けてから、追いつくまで', () => {
   const f = { 'story.norn.alarm': true, 'story.erde.fought': true };
-  assert.equal(at('erde-bn1', f), 'before-man'); assert.notEqual(at('erde-bn1', { ...f, 'story.erde.caught': true }), 'before-man');
+  assert.equal(at('erde-mori-3', f), 'before-man'); assert.notEqual(at('erde-mori-3', { ...f, 'story.erde.caught': true }), 'before-man');
 });
 test('ヒントは目当ての段がある所だけ。3回目より先は3つ目のまま、いる所で言い方が変わる', () => {
   for (const h of D.hints) { assert.ok(Q.main.steps.some((s) => s.flag === h.step), h.step); assert.equal(h.lines.length, 3); }

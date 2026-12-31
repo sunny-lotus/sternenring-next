@@ -7,7 +7,7 @@ import { createRecord } from '../src/core/record.js';
 
 const ids = (flags) => {
   const d = loadAll(), record = createRecord(); Object.assign(record.flags, flags);
-  const field = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'erde-bn1', x: 18, y: 11, dir: 'up' } }, party: d.ledger.party, record });
+  const field = createField({ maps: d.maps, collision: d.collision, world: { ...d.world, start: { map: 'erde-mori-4', x: 7, y: 7, dir: 'up' } }, party: d.ledger.party, record });
   return field.view().npcs.map((n) => n.id);
 };
 

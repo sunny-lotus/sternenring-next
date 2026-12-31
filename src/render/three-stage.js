@@ -3301,7 +3301,7 @@ export function createThreeStage(canvasEl, assets) {
       // ブックヌックの奥の壁の絵は、箱の奥の壁と同じ位置だと重なってちらつく（2026-11-22 作者「この部分ちかちかする」）ので、少し手前に出す
       // 外の木・しげみ・岩・花は絵がとなりまではみ出す。同じ列だと奥行きがぴったり同じで、重なった葉に横じまが出ていたので、横の位置ごとに少しずつずらす（いちばん大きくて 0.015 マス。2026-12-08 自動改善）
       const zb = interior ? (layer.band === 'backdrop' ? Math.max(b.z, 0) + 0.12 : b.z) : b.z + (/^placeholder:(pine|tree|bush|rock|wildflowers|garden_flower|garden_wildflowers)/.test(it.asset) ? (Math.abs(Math.floor(it.x)) % 7) * 0.0025 : 0) - (it.asset === 'placeholder:bush' ? (Math.abs(Math.floor(it.x * 5 + it.y * 3)) % 7) * 0.06 : 0); // しげみは奥へ最大 0.36 マスばらす（となり合う列が一直線の生け垣に見えていた。手前には出さない＝うさぎが隠れない。2026-12-08 自動改善）
-      if (pages) hinge.position.set(cx - map.width / 2, 0.01, zb - map.height / 2); else hinge.position.set(cx, 0.01, zb);
+      if (pages) hinge.position.set(cx - map.width / 2, 0.01, zb - map.height / 2); else hinge.position.set(cx, 0.01 + (it.encounter ? heightOf(map, Math.floor(cx), it.y) * HU : 0) /* 台の上の敵は、台の高さに */, zb);
       hinge.add(mesh); parent.add(hinge);
       let door = null;
       if (doorCut?.hole) { // くりぬいた入口と窓（2026-11-23 作者：入口を扉の付け根まで・奥を深く・ブックヌックのような箱に、窓もくりぬいて、奥に中の眺めの写し）
@@ -7501,7 +7501,7 @@ export function createThreeStage(canvasEl, assets) {
       await Promise.all([loadArt(map), assets.ensureCast?.(map)]); mark(); await loadTown(map); mark(); await loadSymbols(map); mark(); // 町の人の固有の絵も、組み立てる前に（座っている人は、あとから作り直さないため）
       const nextFrame = () => new Promise((res) => requestAnimationFrame(() => res(undefined))); // 組み立ての合間に1コマ描く
       await nextFrame();
-      if (map.stage?.painted?.only) nook = { HT: 9, F: 0.7 }; /* 床も壁も絵だけの部屋（洞窟）：立体の部屋は組み立てない */ else if (interior) buildInterior(); else buildExterior(); mark();
+      if (map.stage?.painted?.only) { nook = { HT: 9, F: 0.7 }; pages = null; scene.background = new THREE.Color(0x07060c); scene.fog = new THREE.FogExp2(0x0b0912, 0); } /* 前の頁の地図の「本」と夜の霧を片づける（残っていると、敵が前の本の上に置かれて見えなかった） */ /* 床も壁も絵だけの部屋（洞窟）：立体の部屋は組み立てない */ else if (interior) buildInterior(); else buildExterior(); mark();
       await nextFrame();
       buildBoards(); flattenBoxes(root); /* 面ごとに材料を持つ箱を、1〜2回で描く形に（重さ 779-552） */ mark(); await nextFrame();
       forgetFar(); buildExitMarks();
@@ -7558,6 +7558,8 @@ export function createThreeStage(canvasEl, assets) {
         emDir = new THREE.Vector3(...(({ up: [0, 0, 1], down: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] })[outDoor?.dir] ?? [0, 0, 1])), /* 出てくる向き（扉の向きの反対） */ outward = outL ? WALK_OUT * c01((ep - 0.15) / 0.65) : 0;
       const cl = (/** @type {number} */ x) => Math.max(0, Math.min(1, x)), ez = (/** @type {number} */ x) => 1 - Math.pow(1 - cl(x), 3);
       lastEffect = efk;
+      // 部屋から部屋へ（ダンジョン。2026-12-31 サニー「エリア移動の挙動が変だったんで直しておいて」）：出る時は出口の向きへそのまま歩いて出て、着く時は入ってきた口から歩いて入る
+      const roomDir = ef?.kind === 'room' ? (ef.phase === 'leave' ? exOf(ef.exit)?.dir : view.actors[0]?.dir) : null, roomV = /** @type {Record<string, number[]>} */ ({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] })[roomDir ?? ''], roomGo = roomV ? (ef.phase === 'leave' ? 2.4 * ep : -2.2 * (1 - cl(ep / 0.9))) : 0;
       // 板の起き上がり：開始演出と同じ時間割（riseK）を借りる。riseT が null なら立ったまま
       let riseT = intro ? intro.t : null, fold = 1;
       if (efk === 'nook-in:leave' && NOOKIN === 'fold') fold = 1 - ez(cl((ep - 0.05) / 0.5)); // 飛び出す絵本の家や通りが、ページへ倒れてたたまれる
@@ -7728,7 +7730,7 @@ export function createThreeStage(canvasEl, assets) {
       if (snapAll) {
         const D4 = ['up', 'right', 'down', 'left'], i0 = D4.indexOf(grp.ldir ?? ''), i1 = D4.indexOf(L0?.dir), turns = i0 >= 0 && i1 >= 0 ? (i1 - i0 + 4) % 4 : 0;
         for (const k of Object.keys(grp.vis)) { const st = grp.vis[k]; Object.assign(st, { lat: 0, dx: 0, dy: 0, g: 0, sp: 0.7, ox: 0, oy: 0, pv: null, snap: true });
-          if (st.rx !== undefined && L0 && k !== L0.id) { let rx = st.rx, ry = st.ry; for (let n = 0; n < turns; n++) [rx, ry] = [-ry, rx]; st.px = L0.x + rx; st.py = L0.y + ry; st.snap = false; } }
+          if (st.rx !== undefined && L0 && k !== L0.id && ef?.kind !== 'room') { let rx = st.rx, ry = st.ry; for (let n = 0; n < turns; n++) [rx, ry] = [-ry, rx]; st.px = L0.x + rx; st.py = L0.y + ry; st.snap = false; } }
       }
       grp.ldir = L0?.dir;
       const along0 = (/** @type {number} */ d) => { // 一列の並びの線の上で、主人公から d の所と、そこでの「主人公へ向かう向き」
@@ -7856,7 +7858,7 @@ export function createThreeStage(canvasEl, assets) {
         return pl.dir;
       };
       for (const [ai, a0] of view.actors.entries()) {
-        const pl0 = place[a0.id], ru = pl0 && !efk && !view.message && !view.battle ? replyAt(ai, pl0, now) : undefined, pl = ru !== undefined ? { ...pl0, dir: dirTo(bowed.x - pl0.x, bowed.y - pl0.y) } : pl0 && ai > 0 && noticed(ai, pl0) ? { ...pl0, dir: noticed(ai, pl0) } : pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
+        const pl0 = place[a0.id], ru = pl0 && !efk && !view.message && !view.battle ? replyAt(ai, pl0, now) : undefined, pl = ru !== undefined ? { ...pl0, dir: dirTo(bowed.x - pl0.x, bowed.y - pl0.y) } : pl0 && ai > 0 && noticed(ai, pl0) ? { ...pl0, dir: noticed(ai, pl0) } : pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : { ...a0 }; if (roomGo) { a.dir = roomDir; a.motion = 'walk'; a.animMs = now * 1000; }
         seen.add(a.id);
         if (!actors[a.id]) { const am = actorMesh(a.id); if (!am) continue; am.hinge.traverse((/** @type {any} */ o) => o.layers.set(1)); actors[a.id] = am; }
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
@@ -7866,7 +7868,7 @@ export function createThreeStage(canvasEl, assets) {
         am.hinge.rotation.x = -Math.PI / 2 * (1 - k);
         // 入るとき：キャラは入口の奥へ歩いて、入口の板の向こうに消える（カメラがキャラの絵に寄りすぎない）
         const inward = efk === 'nook-in:leave' && NOOKIN === 'blur' ? WALK_IN * cl((ep - 0.15) / 0.65) /* 主人公たちも戸口の奥へ歩く（作者「主人公も奥へ進む」）。2マス奥＝中に着いたときの立ち位置と同じ */ : efk === 'nook-in:leave' ? (NOOKIN === 'walk' && !(ef?.at && ef.at.x === 0 && ef.at.y > 0) ? ep * 3.2 : ez(ep / 0.45) * 1.8) : 0, sideDoor = ef?.at && ef.at.x === 0 && ef.at.y > 0; // 左の壁の扉では左へ歩いて消える
-        am.hinge.position.set(snapDot(a.x + 0.5) - (sideDoor ? inward : 0), 0.02 + heightLerp(map, a.x, a.y) * HU, snapDot(a.y + 0.62) - (sideDoor ? 0 : inward) + outward + emDir.z * emerge); am.hinge.position.x += emDir.x * emerge; if (a0.bx || a0.by) { am.hinge.position.x += a0.bx || 0; am.hinge.position.z += a0.by || 0; } /* こつん（2026-12-07）：通れない所へ歩こうとしたとき、絵だけ少し出てもどる（カメラは動かさない） */
+        am.hinge.position.set(snapDot(a.x + 0.5) - (sideDoor ? inward : 0), 0.02 + heightLerp(map, a.x, a.y) * HU, snapDot(a.y + 0.62) - (sideDoor ? 0 : inward) + outward + emDir.z * emerge); am.hinge.position.x += emDir.x * emerge; if (roomV) { am.hinge.position.x += roomV[0] * roomGo; am.hinge.position.z += roomV[1] * roomGo; } if (a0.bx || a0.by) { am.hinge.position.x += a0.bx || 0; am.hinge.position.z += a0.by || 0; } /* こつん（2026-12-07）：通れない所へ歩こうとしたとき、絵だけ少し出てもどる（カメラは動かさない） */
         if (a0 !== view.actors[0] && NOOKIN === 'blur' && (efk === 'nook-in:leave' || efk === 'nook-in:arrive')) { // 仲間は主人公の後ろから半歩よける（カメラが真後ろから主人公を見られるように）
           const st = efk === 'nook-in:leave' ? ASIDE * ez(cl(ep / 0.3)) : Math.max(0, ASIDE * (1 - ez(cl((ep - 0.25) / 0.45))) - Math.max(0, L0.x - a.x)); // 着いたあと：もう横に並んでいる分は、足さない
           if (efk === 'nook-in:leave' && sideDoor) am.hinge.position.z -= st; else am.hinge.position.x -= st; // 奥へ進む向きの左へ（左の壁の扉では、奥＝左なので手前の反対へ）
@@ -8139,6 +8141,7 @@ export function createThreeStage(canvasEl, assets) {
         eye.copy(head).add(new THREE.Vector3(Math.sin(ang) * rr, o0.y + (o1.y - o0.y) * q, Math.cos(ang) * rr)); look.copy(head.clone().add(l0).lerp(look, q)); camera.fov = carry.fov + (camera.fov - carry.fov) * q;
       }
       else if (efk === 'nook-out:arrive') fade = 1 - cl(ep / 0.15);
+      else if (roomV) fade = ef.phase === 'leave' ? cl((ep - 0.4) / 0.5) : 1 - cl(ep / 0.5);
       let fadeCol = 0x0a0a10;
       if ((efk === 'nook-in:leave' || efk === 'nook-in:arrive') && (NOOKIN === 'light' || NOOKIN === 'doll')) fadeCol = 0xffe2b0;
       if ((efk === 'nook-in:leave' || efk === 'nook-in:arrive') && NOOKIN === 'walk') fadeCol = 0x1a1008; // くぐる：戸口の暗がりで、ほんの一瞬だけ // 光の中へ入り、光の中から出てくる
@@ -8189,7 +8192,7 @@ export function createThreeStage(canvasEl, assets) {
       if (painted.active()) { /* 1枚絵の部屋：カメラは動かさず、絵の中の窓だけが主人公を追う。出入りは暗くして切りかえる */
         painted.state(view.openGates || [], now, quietMotion(), view.cue || 0); const bk = ef?.phase === 'leave' && !quietMotion() ? (map.exits || []).find((/** @type {any} */ e) => e.id === ef.exit && e.confirm) : null, bz = bk ? ez(cl(ep / 0.8)) : 0; /* 本の中へ入る時は、頁へよっていく */
         painted.aim(camera, cssW / cssH, new THREE.Vector3(lead.x + 0.5, heightLerp(map, lead.x, lead.y) * HU + 1, lead.y + 0.5).lerp(new THREE.Vector3((bk?.x ?? 0) + 0.5, 0.3, (bk?.y ?? 0) + 0.5), bz), PAINT_ZOOM, renderer.domElement.width, bz);
-        blurAmt = 0; veilAmt = 0; carry = null; holdOk = false; doorGlow.visible = false; eye.copy(camera.position); if (ef) { fade = ef.phase === 'leave' ? cl((ep - 0.25) / 0.6) : 1 - cl(ep / 0.55); fadeMat.color.setHex(0x0a0604); }
+        blurAmt = 0; veilAmt = 0; carry = null; holdOk = false; doorGlow.visible = false; eye.copy(camera.position); if (ef) { fade = ef.phase === 'leave' ? cl((ep - 0.4) / 0.5) : 1 - cl(ep / 0.5); fadeMat.color.setHex(0x0a0604); }
       } else painted.release(camera, cssW / cssH);
       camera.updateProjectionMatrix();
       charSpot.position.copy(eye).add(new THREE.Vector3(0, 0.6, 0)); charSpot.target.position.set(lead.x + 0.5, 1.1 + heightLerp(map, lead.x, lead.y) * HU, lead.y + 0.6);
@@ -8324,6 +8327,6 @@ export function createThreeStage(canvasEl, assets) {
     pixelRoom: () => PIXROOM,
     dispose() { if (root) { scene.remove(root); disposeTree(root); } renderer.dispose(); map = null; },
     faults: () => fxGuard.list(),
-    debug: () => ({ name: 'paper', engine: 'three', drawCalls: renderer.info.render.calls, programs: renderer.info.programs?.length ?? 0, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, boards: boards.length, inner: [Math.round(cssW * renderer.getPixelRatio()), Math.round(cssH * renderer.getPixelRatio())], eye: [...lastEye], pitch: +(Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI).toFixed(1), intro: lastIntro ? { ...lastIntro } : null, orbs: orbsShown, interior, hinges: Object.fromEntries(Object.entries(actors).map(([k, am]) => [k, [+am.hinge.position.x.toFixed(3), +am.hinge.position.z.toFixed(3)]])), actors: Object.keys(actors), effect: lastEffect, map: map?.id ?? null, warm: { ...lastWarm }, loadText: lastLoad?.text ?? '' }),
+    debug: () => ({ name: 'paper', engine: 'three', drawCalls: renderer.info.render.calls, programs: renderer.info.programs?.length ?? 0, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, boards: boards.length, foes: boards.filter((b) => b.enc).map((b) => ({ id: b.enc, on: b.hinge.visible, at: b.hinge.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)) })), inner: [Math.round(cssW * renderer.getPixelRatio()), Math.round(cssH * renderer.getPixelRatio())], eye: [...lastEye], pitch: +(Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI).toFixed(1), intro: lastIntro ? { ...lastIntro } : null, orbs: orbsShown, interior, hinges: Object.fromEntries(Object.entries(actors).map(([k, am]) => [k, [+am.hinge.position.x.toFixed(3), +am.hinge.position.z.toFixed(3)]])), actors: Object.keys(actors), effect: lastEffect, map: map?.id ?? null, warm: { ...lastWarm }, loadText: lastLoad?.text ?? '' }),
   };
 }

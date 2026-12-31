@@ -1,0 +1,157 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "erde-mori-n2",
+  "title": "1章ブックヌック",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。",
+  "width": 10,
+  "height": 7,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "##########",
+    "##########",
+    "###.....##",
+    "D.......##",
+    "#........#",
+    "##......##",
+    "##########"
+  ],
+  "heights": [
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "west",
+      "x": 0,
+      "y": 3,
+      "dir": "left",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-3",
+        "exit": "east",
+        "arrive": {
+          "x": 13,
+          "y": 4,
+          "dir": "left"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 1,
+      "y": 3,
+      "dir": "right"
+    }
+  },
+  "events": [
+    {
+      "id": "drop-k",
+      "x": 6,
+      "y": 2,
+      "trigger": "examine",
+      "status": "provisional",
+      "sparkle": {
+        "flag": "sparkle.erde-bn1.10-6"
+      },
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "sparkle.erde-bn1.10-6": true
+            }
+          },
+          "dialogue": "sparkle.empty"
+        },
+        {
+          "dialogue": "sparkle.fo-se",
+          "set": {
+            "flags": {
+              "sparkle.erde-bn1.10-6": true
+            }
+          },
+          "give": {
+            "items": {
+              "気付け薬": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/mori_k.webp",
+      "depth": "assets/rooms/mori_k_depth.png",
+      "view": {
+        "eye": [
+          5,
+          10.035,
+          16.62
+        ],
+        "look": [
+          5,
+          0.8,
+          4.8
+        ],
+        "fov": 22.999,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

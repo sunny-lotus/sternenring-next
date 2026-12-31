@@ -17,6 +17,7 @@ import { createCamPanel } from './ui/cam-panel.js';
 import { createNotebook } from './ui/notebook.js';
 import { activeCases, migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
+import { createDungeonBook } from './ui/dungeon-book.js';
 import { bookState } from './core/book-puzzle.js';
 import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
@@ -52,7 +53,7 @@ const params = new URLSearchParams(location.search);
 async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
-  const booksP = getJson('data/books.json').catch(() => ({ books: [] }));
+  const booksP = getJson('data/books.json').catch(() => ({ books: [] })), dungeonBooksP = getJson('data/dungeon-books.json').catch(() => ({}));
   const questsP = getJson('data/quests.json').catch(() => ({})), walkTalkP = getJson('data/walk-talk.json').catch(() => ({})), notebookP = getJson('data/notebook.json').catch(() => ({}));
   const townTilesP = getJson('data/town-tiles.json').catch(() => ({ tiles: {} })); // 町の地図の絵（たたんで真上から撮ったもの。2026-11-30） // クエストの手記（2026-11-30） // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
   const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
@@ -309,6 +310,7 @@ async function boot() {
   /* はじめての地方で地方の名前をまん中に出す札は消した（2026-12-05 サニー「エルデ森林２かいでてくる」：町の名前の札 placeCard と二重に出ていた。名前は placeCard ひとつで出す） */
   setInterval(() => { try {
     if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule();
+    { const id = field.state.mapId; if (d.maps[id]?.stage?.painted?.only && !record.flags['visited.' + id]) { record.flags['visited.' + id] = true; saver.schedule(); } } /* ダンジョンの部屋も覚える（本の手記の見取り図に、歩いた部屋だけがかきこまれる） */
   } catch { /* まだ用意の途中 */ } }, 500);
   let rubyOn = false, autoTalk = false;
   const applySettings = () => {
@@ -810,8 +812,11 @@ async function boot() {
     sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); if (key !== '!enter' && key !== '!close') { goTalk(key); return; }
     const id = /** @type {any} */ (field.state.message)?.enter; field.closeMessage(); input.takeAction(); if (key === '!enter' && id) field.enter(id); /* たしかめてから入る出入口（exit.confirm）：選んだら、言葉をはさまずすぐ入る・やめる */
   };
+  /* ダンジョンの本（2026-12-31 サニー「本を開いてみると左側が手記、右側入る画面」）：頁の上の本にふれると開く。「入る」で右の絵へよっていき、そのまま部屋になる */
+  const dungeonBook = createDungeonBook({ books: await dungeonBooksP, flags: () => record.flags, calm: () => reducedMotion || document.body.classList.contains('calm'), cue: (k) => sound.play(k),
+    onEnter: (id) => { const from = field.state.mapId; field.closeMessage(); input.takeAction(); field.enter(id); return () => { const v = field.view(); return shown === v.mapId && v.mapId !== from && !loadingMap && (!v.effect || v.effect.p > 0.2); }; }, onClose: () => { field.closeMessage(); input.takeAction(); } });
   const syncMsg = () => {
-    const m = field.state.message;
+    const m = field.state.message; if (/** @type {any} */ (m)?.book) { if (!dungeonBook.isOpen()) dungeonBook.open(/** @type {any} */ (m).book, /** @type {any} */ (m).ways || [{ id: /** @type {any} */ (m).enter, label: '入る' }]); return; }
     if (m && msgBox.hidden) {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
@@ -827,7 +832,7 @@ async function boot() {
   let lineHoldUntil = 0;
   /** @type {Record<number, string[]>} その行で手に入れた物のお知らせ（行の give） */ let lineNotes = {};
   const closeMsg = () => {
-    if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
+    if (performance.now() < thenHold || performance.now() < lineHoldUntil || dungeonBook.isOpen()) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
     if (performance.now() < slowUntil) { slowDone(); input.takeAction(); return true; } /* ゆっくり出している言葉は、まず全部出す */
     if (yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */

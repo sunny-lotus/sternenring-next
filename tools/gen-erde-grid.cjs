@@ -2,6 +2,7 @@
 // 森は 3列（A 西・B まん中・C 東）×5段（1 北〜5 南）。1マス＝1枚の地図（40×22）。道はかならずマスの中を通し、地図のさかいには沿わせない
 // （サニー「地図と地図の境界線が道になってる」）。となりのマスへ道が出る辺だけに出入口をあけ、ほかの辺は木でふさぐ。
 // 今ある地図（村＝A2・分かれ道＝B2・ノルン寄り＝C2・森の奥）は物語が乗っているので、ここでは作り直さない。新しいマスとのつなぎ目だけ書き足す。
+// 2026-12-31：1章ブックヌックは1枚絵の部屋（tools/gen-mori-maps.mjs）に入れかえた。これを流すと前の迷路 erde-bn1 と前の門にもどるので、流したら必ずつづけて gen-mori-maps.mjs を流す。
 // 使い方：<node> tools/gen-erde-grid.cjs（何度流しても同じ結果）。そのあと tools/apply-ch1-v07.cjs（1章ブックヌック erde-bn1 の物語の出来事を入れなおす）と tools/build-maps-all.mjs
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'data', 'maps');

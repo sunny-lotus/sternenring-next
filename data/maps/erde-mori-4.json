@@ -1,0 +1,236 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "erde-mori-4",
+  "title": "1章ブックヌック",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。",
+  "width": 15,
+  "height": 9,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "###############",
+    "###############",
+    "####.......####",
+    "##...........##",
+    "##...........##",
+    "###.........###",
+    "####.......####",
+    "#####.....#####",
+    "#######D#######"
+  ],
+  "heights": [
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000",
+    "000000000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "south",
+      "x": 7,
+      "y": 8,
+      "dir": "down",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-3",
+        "exit": "north",
+        "arrive": {
+          "x": 12,
+          "y": 2,
+          "dir": "down"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 7,
+      "y": 7,
+      "dir": "up"
+    }
+  },
+  "events": [
+    {
+      "id": "story-erde-catch",
+      "x": 7,
+      "y": 6,
+      "rx": 3,
+      "ry": 0,
+      "trigger": "step",
+      "note": "第1章「5 追いつく」と決戦",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.erde.deep": true,
+              "story.erde.caught": false
+            }
+          },
+          "dialogue": "story.erde.4e",
+          "set": {
+            "flags": {
+              "story.erde.caught": true
+            }
+          },
+          "fight": {
+            "id": "erde-boss",
+            "battle": "ch1man",
+            "win": {
+              "story.erde.won": true
+            },
+            "after": "story.erde.7",
+            "goto": {
+              "map": "norn-inn-street",
+              "x": 25,
+              "y": 11,
+              "dir": "left",
+              "dialogue": "story.norn.8"
+            }
+          },
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
+              "story.erde.caught": true,
+              "story.erde.won": false
+            }
+          },
+          "dialogue": "story.erde.6b",
+          "fight": {
+            "id": "erde-boss",
+            "battle": "ch1man",
+            "win": {
+              "story.erde.won": true
+            },
+            "after": "story.erde.7",
+            "goto": {
+              "map": "norn-inn-street",
+              "x": 25,
+              "y": 11,
+              "dir": "left",
+              "dialogue": "story.norn.8"
+            }
+          },
+          "mark": true
+        },
+        {}
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "story-helper",
+      "sprite": "mob04",
+      "tone": "#5a6a4a",
+      "x": 8,
+      "y": 3,
+      "dir": "right",
+      "showWhen": {
+        "flags": {
+          "story.erde.deep": true,
+          "story.erde.won": false
+        }
+      },
+      "status": "provisional",
+      "turn": false,
+      "hideWhen": {
+        "flags": {
+          "story.norn.ended": true
+        }
+      },
+      "note": "エルゼ"
+    },
+    {
+      "id": "story-man",
+      "sprite": "mob03",
+      "tone": "#3e3430",
+      "x": 9,
+      "y": 3,
+      "dir": "left",
+      "showWhen": {
+        "flags": {
+          "story.erde.deep": true,
+          "story.erde.won": false
+        }
+      },
+      "status": "provisional",
+      "turn": false,
+      "note": "エルゼを連れた男（名前なし。絵は仮）"
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/mori_m4.webp",
+      "depth": "assets/rooms/mori_m4_depth.png",
+      "view": {
+        "eye": [
+          7.5,
+          10.035,
+          17.32
+        ],
+        "look": [
+          7.5,
+          0.8,
+          5.5
+        ],
+        "fov": 25.682,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

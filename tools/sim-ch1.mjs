@@ -120,6 +120,7 @@ for (let guard = 0; guard < 1500; guard++) {
     if (!path) { log.push(`出口 ${e.id} へ行けない（${field.state.mapId}）`); break; }
     for (const d of path) { step(d); if (field.state.message || field.state.mapId !== here.map && field.state.leaving) break; }
     if (!field.state.message && field.state.mapId !== maps[e.to.map]?.id) step(e.dir);
+    if (/** @type {any} */ (field.state.message)?.book) { log.push(`${field.state.mapId}｜本をひらいて入る`); field.enter(e.id); run(2000); }
     continue;
   }
   /* しるしのある人・物：となりに立って向いて調べる（踏む出来事は上に乗る） */

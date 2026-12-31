@@ -705,20 +705,20 @@ test('第1章 v07「4 探索」（2026-12-06）：西門の門番→森の入口
   tap(field, input, 'down'); tap(field, input, 'down'); assert.equal(said(), 'story.erde.2'); assert.equal(field.state.battle, null, '小道の話のあとに戦いは無い（v07：戦いはブックヌックの通せんぼ）');
   assert.ok(!(d.maps['erde-forest-fork'].events || []).some((e) => /^story-/.test(e.id)) && !(d.maps['erde-b3'].events || []).some((e) => /^story-/.test(e.id)), '旧 B3 方面の出来事は通らない');
   assert.ok(field.dev.warpTo('erde-c3', 30, 4, 'up')); run(field, input, 1200);
-  tap(field, input, 'up'); run(field, input, 3000); assert.equal(field.state.mapId, 'erde-bn1');
+  tap(field, input, 'up'); assert.equal(field.state.mapId, 'erde-c3'); assert.equal(field.state.message?.book, 'mori', '頁の上の本にふれると、本がひらく。歩いただけでは入らない'); field.enter(field.state.message.enter); run(field, input, 3000); assert.equal(field.state.mapId, 'erde-mori-1');
   assert.equal(said(), 'story.erde.4', 'ブックヌックに入ったところで吹き出し（着いたマスでも始まる）');
   assert.equal(record.flags['story.erde.deep'], true);
   tap(field, input, 'up'); assert.equal(field.state.battle, null, '入ってすぐの所には魔獣はいない（2026-12-06 サニー「いのししは入った瞬間いるのはなんか変」）');
-  assert.ok(field.dev.warpTo('erde-bn1', 22, 25, 'up')); run(field, input, 1200);
-  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '入口の部屋の奥、細い通路の先の通せんぼの魔獣にぶつかると、はじめての戦い');
+  assert.ok(field.dev.warpTo('erde-mori-2', 10, 4, 'right')); run(field, input, 1200);
+  tap(field, input, 'right'); tap(field, input, 'right'); assert.equal(field.state.battle?.battle, 'ch1first', '足あとの続く道をふさぐ魔獣にぶつかると、はじめての戦い');
   assert.equal(field.state.battle?.id, 'erde-tutorial', '戦いの案内つき');
   field.endBattle('escape'); assert.notEqual(record.flags['story.erde.fought'], true);
-  tap(field, input, 'left'); tap(field, input, 'up'); assert.equal(field.state.battle?.battle, 'ch1first', '逃げても通せんぼは残る（通路のどのマスでも）');
+  tap(field, input, 'left'); tap(field, input, 'right'); tap(field, input, 'right'); assert.equal(field.state.battle?.battle, 'ch1first', '逃げても通せんぼは残る');
   field.endBattle('win'); assert.equal(record.flags['story.erde.fought'], true); assert.equal(said(), 'story.erde.4b');
-  assert.ok(field.view().defeated.includes('erde-bn1:erde-tutorial'), '勝つと消える');
-  { const f2 = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record }); f2.dev.warpTo('erde-bn1', 18, 28, 'up'); assert.ok(f2.view().defeated.includes('erde-bn1:erde-tutorial'), '記録を読み直しても消えたまま'); }
-  assert.ok(field.dev.warpTo('erde-bn1', 18, 9, 'up')); run(field, input, 1200); /* 追いつく所は、1章ブックヌック（ダンジョン）（深い森の迷路）の奥の空き地の口（2026-12-06 サニー「ダンジョンは深い森的なダンジョン」） */
-  tap(field, input, 'up'); tap(field, input, 'up'); assert.equal(said(), 'story.erde.4e'); assert.equal(JSON.parse((await import('node:fs')).readFileSync('data/dialogue.json', 'utf8')).lines['story.erde.4e'].lines.at(-1).go, 'story.erde.5', '空き地の発見（吹き出し）から決戦のノベルへ');
+  assert.ok(field.view().defeated.includes('erde-mori-2:erde-tutorial'), '勝つと消える');
+  { const f2 = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record }); f2.dev.warpTo('erde-mori-2', 1, 5, 'right'); assert.ok(f2.view().defeated.includes('erde-mori-2:erde-tutorial'), '記録を読み直しても消えたまま'); }
+  assert.ok(field.dev.warpTo('erde-mori-4', 7, 7, 'up')); run(field, input, 1200); /* 追いつく所は、奥の空き地の口 */
+  tap(field, input, 'up'); assert.equal(said(), 'story.erde.4e'); assert.equal(JSON.parse((await import('node:fs')).readFileSync('data/dialogue.json', 'utf8')).lines['story.erde.4e'].lines.at(-1).go, 'story.erde.5', '空き地の発見（吹き出し）から決戦のノベルへ');
   assert.equal(record.flags['story.erde.caught'], true);
   /* 5 決戦（2026-12-01）：追いつくの言葉のあと、今ある「加入期ボス」を仮に。逃げたら踏み直して戦い直し、勝つとそのまま戦闘後の場面 */
   assert.equal(field.state.battle?.battle, 'ch1man'); /* 男の絵の相手（数値は加入期ボスと同じ） */

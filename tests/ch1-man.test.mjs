@@ -25,7 +25,7 @@ test('男は、Lv1 のナハト・ヴォルトが「自動」で戦っても、�
 });
 
 test('第1章の決戦（1章ブックヌックで追いつく所）の戦いは ch1man', () => {
-  const m = JSON.parse(readFileSync(new URL('../data/maps/erde-bn1.json', import.meta.url), 'utf8'));
+  const m = JSON.parse(readFileSync(new URL('../data/maps/erde-mori-4.json', import.meta.url), 'utf8'));
   const ev = m.events.find((e) => e.id === 'story-erde-catch');
   assert.ok(ev.pages.filter((p) => p.fight).every((p) => p.fight.battle === 'ch1man'));
 });

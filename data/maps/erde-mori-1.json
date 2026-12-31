@@ -1,0 +1,244 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "erde-mori-1",
+  "title": "1章ブックヌック",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。",
+  "width": 14,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "##############",
+    "##########D###",
+    "###...#.....##",
+    "##...........#",
+    "#............D",
+    "##..........##",
+    "###.....######",
+    "####D#########"
+  ],
+  "heights": [
+    "00000000001000",
+    "00000000011100",
+    "00000000011110",
+    "00000000011111",
+    "00000000011111",
+    "00000000011111",
+    "00000000011100",
+    "00000000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "front-gate",
+      "x": 4,
+      "y": 7,
+      "dir": "down",
+      "effect": "room",
+      "to": {
+        "map": "erde-c3",
+        "exit": "bn-gate",
+        "arrive": {
+          "x": 30,
+          "y": 4,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "east",
+      "x": 13,
+      "y": 4,
+      "dir": "right",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-2",
+        "exit": "west",
+        "arrive": {
+          "x": 1,
+          "y": 5,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "north",
+      "x": 10,
+      "y": 1,
+      "dir": "up",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-n1",
+        "exit": "south-w",
+        "arrive": {
+          "x": 3,
+          "y": 6,
+          "dir": "up"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 4,
+      "y": 6,
+      "dir": "up"
+    }
+  },
+  "events": [
+    {
+      "id": "story-erde-deep",
+      "x": 4,
+      "y": 6,
+      "rx": 2,
+      "ry": 0,
+      "trigger": "step",
+      "note": "第1章 v07「4 探索」：入った所で始まる",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.chase": true,
+              "story.erde.deep": false
+            }
+          },
+          "dialogue": "story.erde.4",
+          "set": {
+            "flags": {
+              "story.erde.trace": true,
+              "story.erde.deep": true
+            }
+          },
+          "mark": true
+        },
+        {}
+      ]
+    },
+    {
+      "id": "fly-m1",
+      "x": 6,
+      "y": 2,
+      "also": [
+        [
+          6,
+          3
+        ]
+      ],
+      "trigger": "examine",
+      "status": "provisional",
+      "sparkle": {
+        "flag": "erde.mori.light1"
+      },
+      "note": "ホタルの切り株：ふれると明るくなり、足あとが見える",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "erde.mori.light1": true
+            }
+          }
+        },
+        {
+          "quiet": true,
+          "se": [
+            "sfx.mystery.solved"
+          ],
+          "set": {
+            "flags": {
+              "erde.mori.light1": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "lit",
+      "x": 6,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "open": {
+        "flags": {
+          "erde.mori.light1": true
+        }
+      }
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/mori_m1_dark.webp",
+      "depth": "assets/rooms/mori_m1_dark_depth.png",
+      "states": [
+        {
+          "gate": "lit",
+          "night": "assets/rooms/mori_m1_lit.webp",
+          "depth": "assets/rooms/mori_m1_lit_depth.png"
+        }
+      ],
+      "view": {
+        "eye": [
+          7,
+          10.335,
+          17.72
+        ],
+        "look": [
+          7,
+          1.1,
+          5.9
+        ],
+        "fov": 32.919,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

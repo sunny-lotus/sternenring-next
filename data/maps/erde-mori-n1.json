@@ -1,0 +1,206 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "erde-mori-n1",
+  "title": "1章ブックヌック",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。",
+  "width": 16,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "################",
+    "################",
+    "####......######",
+    "##.............#",
+    "#..............#",
+    "#..............#",
+    "##.....##.....##",
+    "###D########D###"
+  ],
+  "heights": [
+    "0000000000000000",
+    "0000111111000000",
+    "0001111111100000",
+    "0000111111000000",
+    "0000001100000000",
+    "0000000000000000",
+    "0000000000000000",
+    "0000000000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "south-w",
+      "x": 3,
+      "y": 7,
+      "dir": "down",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-1",
+        "exit": "north",
+        "arrive": {
+          "x": 10,
+          "y": 2,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "south-e",
+      "x": 12,
+      "y": 7,
+      "dir": "down",
+      "effect": "room",
+      "to": {
+        "map": "erde-mori-2",
+        "exit": "north",
+        "arrive": {
+          "x": 9,
+          "y": 2,
+          "dir": "down"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 3,
+      "y": 6,
+      "dir": "up"
+    }
+  },
+  "events": [
+    {
+      "id": "drop-s",
+      "x": 6,
+      "y": 2,
+      "trigger": "examine",
+      "status": "provisional",
+      "sparkle": {
+        "flag": "sparkle.erde-bn1.34-10"
+      },
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "sparkle.erde-bn1.34-10": true
+            }
+          },
+          "dialogue": "sparkle.empty"
+        },
+        {
+          "dialogue": "sparkle.fo-ne",
+          "set": {
+            "flags": {
+              "sparkle.erde-bn1.34-10": true
+            }
+          },
+          "give": {
+            "mats": {
+              "光る苔": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "x": 7,
+      "y": 3,
+      "id": "erde-pack",
+      "battle": "ch1swarm",
+      "win": {
+        "erde.mori.pack": true
+      },
+      "goneWhen": {
+        "flags": {
+          "erde.mori.pack": true
+        }
+      },
+      "symbol": [
+        "battle/img/enemies/sr-pup.png"
+      ],
+      "note": "寄り道の先の群れ。たたかわなくても先へ進める"
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/mori_s.webp",
+      "depth": "assets/rooms/mori_s_depth.png",
+      "view": {
+        "eye": [
+          8,
+          10.335,
+          18.52
+        ],
+        "look": [
+          8,
+          1.1,
+          6.7
+        ],
+        "fov": 32.32,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": [
+          {
+            "asset": "placeholder:monster",
+            "x": 6,
+            "y": 3,
+            "w": 3,
+            "h": 1,
+            "standH": 1.7,
+            "zOffset": 0.05,
+            "encounter": "erde-pack"
+          }
+        ]
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}
