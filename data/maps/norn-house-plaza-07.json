@@ -131,7 +131,7 @@
     {
       "id": "keep-shoes",
       "x": 0,
-      "y": 3,
+      "y": 2,
       "trigger": "examine",
       "pages": [
         {
@@ -352,12 +352,12 @@
           {
             "asset": "placeholder:furn-keep_shoes",
             "x": 1,
-            "y": 3,
+            "y": 2,
             "w": 1,
             "h": 1,
             "standH": 0.4,
-            "nudgeX": -0.6,
-            "nudgeZ": -0.1,
+            "nudgeX": -0.5,
+            "nudgeZ": 0.05,
             "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
