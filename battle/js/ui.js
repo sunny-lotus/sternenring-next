@@ -741,7 +741,7 @@
     if (!sell && !ids.length) h += '<div class="small itnone">まだ何も持っていない。</div>';
     ids.forEach(function (id) {
       var I = SR.ITEMS[id], rc = Object.keys(I.recipe).map(function (m) { return '<span class="' + (bg.m(m) >= I.recipe[m] ? 'ok' : 'no') + '">' + (MAT_ART[m] ? '<img class="rcimg" src="' + MAT_ART[m] + '" alt="">' : '') + m + '×' + I.recipe[m] + '</span>'; }).join(''); /* 材料の札にも素材の絵（2026-12-03） */
-      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + (sell ? ' insell' : '') + (ITEM_ART[id] ? ' hasimg' : '') + '">' + (ITEM_ART[id] ? '<img class="itimg" src="' + ITEM_ART[id] + '" alt="">' : '') + '<div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' +
+      h += '<div class="itcard' + (bg.n(id) > 0 ? '' : ' none') + (sell ? ' insell' : '') + (ITEM_ART[id] ? ' hasimg' : '') + '">' + (ITEM_ART[id] ? '<img class="itimg" src="' + ITEM_ART[id] + '" alt="">' : '') + '<div class="ith"><b>' + id + '</b><span class="itn' + (popItem === id ? ' itglow' : '') + '">持っている ' + bg.n(id) + '</span></div><div class="small">' + I.fx + '</div>' + (FIELD && !sell && bg.n(id) > 0 && SR.FLAVOR[id] ? '<div class="itflav">' + SR.FLAVOR[id] + '</div>' : '') +
         (!sell && !canMake(id) ? '' : '<div class="itact">' + (sell && canBuy(id) ? '<button class="btn mini' + (gold >= I.price ? '' : offCls('noMoney')) + '" data-nav data-itbuy="' + id + '"' + (gold >= I.price ? ' data-help="お金で買うよ。持っている数が1つ増えるよ。"' : offAttr('noMoney')) + '>買う ' + SR.moneyText(I.price) + '</button>' + (gold >= I.price || canMake(id) ? '' : '<small class="itwhy">お金が足りない</small>') : '') + /* 押せない理由を札の横に。作るもある札は、横が混むので出さない（2026-12-04 自動改善） */
         (canMake(id) ? '<button class="btn mini primary' + (bg.canCraft(id) ? '' : offCls(matsOk(id) ? 'noMoney' : 'noMats')) + '" data-nav data-itcraft="' + id + '"' + (bg.canCraft(id) ? (FIELD ? ' data-help="素材を使って、自分で作るよ。"' : ' data-help="素材とお代で作るよ。買うより安いよ。"') : offAttr(matsOk(id) ? 'noMoney' : 'noMats')) + '>作る' + (I.fee ? '（' + SR.moneyText(I.fee) + '）' : '') + '</button><span class="itrc">' + rc + '</span>' : '') + '</div>') + '</div>';
     });
@@ -751,7 +751,7 @@
     if (FIELD && !haveM.length && (!shopOpen || !anyMake)) { box.innerHTML = h + '</div>'; return; }
     mats.sort(function (a, b) { return (bg.m(b) > 0) - (bg.m(a) > 0); });
     h += '</div><div class="grp">素材（戦いに勝つと拾える）</div><div class="itmats">' + mats.map(function (m) {
-      return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + (MAT_ART[m] ? ' hasimg' : '') + '" title="' + SR.MATERIALS[m] + '">' + (MAT_ART[m] ? '<img class="matimg" src="' + MAT_ART[m] + '" alt="">' : '') + '<b>' + m + '</b><span>' + bg.m(m) + '</span></div>';
+      return '<div class="itmat' + (bg.m(m) > 0 ? '' : ' none') + (MAT_ART[m] ? ' hasimg' : '') + '" title="' + SR.MATERIALS[m] + '">' + (MAT_ART[m] ? '<img class="matimg" src="' + MAT_ART[m] + '" alt="">' : '') + '<b>' + m + '</b><span>' + bg.m(m) + '</span>' + (FIELD && !sell && bg.m(m) > 0 && SR.FLAVOR[m] ? '<small class="itflav">' + SR.FLAVOR[m] + '</small>' : '') + '</div>';
     }).join('') + '</div>';
     box.innerHTML = h; popItem = null; /* 光らせるのは一度だけ */
   }
@@ -1824,11 +1824,25 @@
       // この行動で、このあともう敵に当たらないなら合計を出す
       var last = true;
       for (var j = i; j < evs.length; j++) { var g = evs[j].fx; if (!g) continue; if (g.actor) break; if (g.dmg !== undefined && !g.statusTick && !B.unit(g.target).hero) { last = false; break; } }
-      var extra = fx(ev, last);
+      var extra = fx(ev, last); battleSay(ev);
       setTimeout(step, Math.max(ev.dur * speed, extra || 0));
     })();
   }
   var fxs = { aura: null, big: false, sum: 0, n: 0 }, playMood = null, bigDone = false;
+  /* 戦いの一言（SR.BATTLE_SAY）：だれの一言を、いつ言うか。町の星獣の戦いと、ライオンが教えている間は言わない */
+  function battleSay(ev) {
+    var f = ev.fx || {}, tg = f.target && B.unit(f.target), who = null, why = null;
+    if (!tg || pick.enc === 'ch1beast' || document.querySelector('#tutBox.on')) return;
+    if (f.broke) { why = 'brk'; if (!tg.hero) who = playActor; else if (pick.enc === 'ch1man') who = 'man'; }
+    else if (tg.hero && f.dmg !== undefined) { var v = val(tg, ev.snap); if (v.hp > 0 && v.hp / v.maxHp <= .3) { who = tg.id; why = 'low'; } }
+    var L = who && SR.BATTLE_SAY[who] && SR.BATTLE_SAY[who][why]; if (!L) return;
+    B.said = B.said || {}; if (B.said[who + why]) return; B.said[who + why] = 1;
+    var n = B.unit('N'); if (who === 'V' && !(n && n.hp > 0)) L = L.filter(function (t) { return t.indexOf('ナハト') < 0; });
+    var at = $('u-' + (who === 'man' ? B.enemies[0].id : who)); if (!at) return;
+    var r = at.getBoundingClientRect(), el = $('bsay') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bsay' }));
+    el.textContent = L[Math.floor(Math.random() * L.length)]; el.className = ''; void el.offsetWidth; el.className = 'on';
+    var w = el.offsetWidth / 2 + 8; el.style.left = Math.max(w, Math.min(innerWidth - w, r.left + r.width / 2)) + 'px'; el.style.top = Math.max(el.offsetHeight + 60, who === 'man' ? r.top + r.height * .25 : r.top - 10) + 'px';
+  }
   var playCut = null;   // 攻撃のあいだだけ、カットインを出したままにする
   var SIGNATURE = { '業火': 1, '灰燼': 1, '星落とし': 1, '決死の一閃': 1, '捨て身斬り': 1 };
   // 演出。長く見せたいときは、その長さ（ミリ秒）を返す
