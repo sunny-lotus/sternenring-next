@@ -439,7 +439,9 @@ async function boot() {
   /* ゲーム盤（大きな地図）の中で動くとき：表紙の案内は出さず、盤から「開いて」と来たら、本がひらく（同じ場所のページからだけ受けとる） */
   if (params.get('book') && window.parent !== window) {
     $('cover-label').style.visibility = 'hidden';
-    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.source === window.parent && e.data === 'sr-open-book') startFromCover('board'); });
+    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.source === window.parent && e.data === 'sr-open-book') startFromCover('board');
+      if (e.origin === location.origin && e.source === window.parent && e.data === 'sr-open-page' && intro.press('board', performance.now())) { /* 盤のページがめくれて町になるとき：本はもうひらいているので、紙の板が立つ所から始める（2026-12-31 サニー「頁がめくれるタイプがいいかも 長いから」） */
+        prologueDone = true; input.clearQueue(); sound.unlock('board'); bgm.unlock('board'); intro.begin(performance.now() - INTRO_TIMING.open * 1000, 'board-page'); syncIntroUi(); } });
   }
   skipBtn.addEventListener('click', () => skipIntro('skip-button'));
   paperCanvas.addEventListener('pointerdown', () => skipIntro('skip-tap'));
