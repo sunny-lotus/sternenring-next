@@ -2008,6 +2008,11 @@
     // 札（名前・バー・状態）が下の味方の帯にかかるときは、帯の上まで持ち上げる
     var hud = $('partyHud'), res = $('reserveArea'), lim = Infinity;
     [hud, res].forEach(function (x) { if (x && x.offsetParent) { var rr = x.getBoundingClientRect(); if (rr.height) lim = Math.min(lim, rr.top - 6); } });
+    /* 名札どうしが横に重なる時は、左右へ半分ずつよける（2026-12-31 改善案D3：スマホの横向きで「魔獣C」と「魔獣A」の字が重なって読めなかった） */
+    var labs = [].slice.call(document.querySelectorAll('#battle .hdu.enemy:not(.down) .lab')); labs.forEach(function (l) { l.style.translate = ''; });
+    var rs = labs.map(function (l) { var n = l.querySelector('.nm'), a = (n || l).getBoundingClientRect(), b = l.getBoundingClientRect(); return { l: l, x0: Math.min(a.left, b.left), x1: Math.max(a.right, b.right), y0: b.top, y1: b.bottom, dx: 0 }; }).sort(function (p, q) { return p.x0 + p.x1 - q.x0 - q.x1; });
+    for (var it = 0; it < 3; it++) for (var i = 1; i < rs.length; i++) { var p = rs[i - 1], q = rs[i], o = p.x1 + p.dx + 4 - q.x0 - q.dx; if (o > 0 && p.y0 < q.y1 && q.y0 < p.y1) { p.dx -= o / 2; q.dx += o / 2; } }
+    rs.forEach(function (r) { if (r.dx) r.l.style.translate = Math.round(Math.max(-70, Math.min(70, r.dx))) + 'px 0'; });
     document.querySelectorAll('#battle .hdu.enemy .lab').forEach(function (lab) {
       lab.style.marginTop = '';
       if (lim === Infinity) return;

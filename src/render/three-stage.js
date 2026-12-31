@@ -7408,6 +7408,13 @@ export function createThreeStage(canvasEl, assets) {
     if (m) { const y = heightOf(map, m.x, m.y) * HU; L.pool.position.set(m.x + 0.5, y + 0.035, m.y + 0.6); L.halo.position.set(m.x + 0.5, y + 1.1, m.y + 0.1); }
     const w = quietMotion() ? 1 : 1 + 0.06 * Math.sin(now * 1.7) + 0.04 * Math.sin(now * 4.1); L.pool.material.opacity = 0.62 * L.k * w; L.halo.material.opacity = 0.3 * L.k * w;
   }
+  /** 夜の森と草原で、主人公のうしろにうすい月あかり：ナハトの黒い髪が、暗い木にとけて見えなかった（2026-12-31 改善案D4） */
+  /** @type {{root:any, sp:any}|null} */ let backMoon = null;
+  function updateBackMoon(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {string|undefined} */ leadId, show = true) {
+    if (backMoon?.root !== root) { backMoon = null; if (!root || !map || DAY || !/^erde-(?!village)|forest|^meadow-/.test(map.id || '')) return;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: 0x7088b8, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.42, depthWrite: false, fog: false })); sp.scale.set(2.3, 2.6, 1); root.add(sp); backMoon = { root, sp }; }
+    const L = leadId ? place[leadId] : null; if (!backMoon) return; backMoon.sp.visible = show && !!L; if (L) backMoon.sp.position.set(L.x + 0.5, heightLerp(map, L.x, L.y) * HU + 1.45, L.y + 0.2);
+  }
   /** 門の手前は少し暗く、ぬけた先は明るい所から目がなれるように。gateMood.near は、カメラが少し寄るのにも使う */
   const gateMood = { root: null, at: /** @type {{x:number,z:number}[]} */ ([]), near: 0, glare: 0 };
   function updateGateMood(/** @type {number} */ dt) {
@@ -7815,7 +7822,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('GoalLamp', () => updateGoalLamp(view.marks || [], now, !intro && !view.effect?.kind)); fxGuard.run('GateMood', () => updateGateMood(gdt)); fxGuard.run('Mirrors', () => updateMirrors(place, now, !intro)); fxGuard.run('Touched', () => updateTouched(now));
+      fxGuard.run('GoalLamp', () => updateGoalLamp(view.marks || [], now, !intro && !view.effect?.kind)); fxGuard.run('BackMoon', () => updateBackMoon(place, view.actors[0]?.id, !intro && !view.effect?.kind)); fxGuard.run('GateMood', () => updateGateMood(gdt)); fxGuard.run('Mirrors', () => updateMirrors(place, now, !intro)); fxGuard.run('Touched', () => updateTouched(now));
       fxGuard.run('Dust', () => updateDust(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sheep', () => updateSheep(place, now, !intro)); fxGuard.run('Hay', () => updateHay(place, now, gdt, !intro)); fxGuard.run('Swings', () => updateSwings(place, now, gdt)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
