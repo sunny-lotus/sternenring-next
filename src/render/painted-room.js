@@ -3,7 +3,7 @@
 // プレステ時代の作り方：決まったカメラから見た1枚の絵を敷き、その上をキャラが歩く。床と家具は「見えない形」として残し、奥行きだけを書く。
 // 絵の中の家具の後ろに回れば、ちゃんとかくれる。地図の stage.painted に、絵（昼・夜）とカメラ（eye・look・fov・aspect）を書く。
 // 影わたりのやり方で焼いた部屋（tools/bake-room.mjs）は、奥行きの絵（stage.painted.depth）も持つ。その時は、見えない家具の形のかわりに奥行きの絵を書く（1ドットごとに正しくかくれる）。
-// 下絵は tools/capture-room.html で撮る（同じカメラなので、床も家具もぴったり合う）。
+// 絵と奥行きは tools/bake-room.mjs → tools/finish-room.py で焼く（部屋の形は tools/rooms/）。
 import * as THREE from '../vendor/three/three.module.js';
 
 const cl = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, x));

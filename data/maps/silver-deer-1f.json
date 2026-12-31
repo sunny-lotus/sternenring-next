@@ -453,24 +453,16 @@
       "follow": "center-if-fits"
     },
     "painted": {
-      "note": "1枚絵の部屋（2026-12-19 サニー「9が一番好き 銀鹿亭でお願い！」）。このカメラから見た絵を敷き、床と家具は奥行きだけを書く。絵は tools/capture-room.html → tools/paint-room.py のつなぎ（status provisional）。美術室の絵が届いたら差しかえる",
+      "note": "1枚絵の部屋（2026-12-31 サニー「新しく1枚絵のやつを作る」。12/19「9が一番好き 銀鹿亭でお願い！」のつなぎの絵と差しかえた）。形は tools/rooms/silver-deer-1f.mjs、焼き方は tools/bake-room.mjs → tools/finish-room.py。カメラを変えたら焼き直す",
       "status": "provisional",
-      "night": "assets/rooms/silver_deer_1f_night.webp",
       "day": "assets/rooms/silver_deer_1f_day.webp",
+      "night": "assets/rooms/silver_deer_1f_night.webp",
+      "depth": "assets/rooms/silver_deer_1f_depth.png",
       "view": {
-        "eye": [
-          13,
-          14.5,
-          33
-        ],
-        "look": [
-          13,
-          1.4,
-          7.3
-        ],
-        "fov": 35,
-        "aspect": 1.777778,
-        "top": 0.052
+        "eye": [13, 12.5, 27],
+        "look": [13, 1.4, 7.3],
+        "fov": 44.5,
+        "aspect": 1.777778
       }
     },
     "ceiling": 8,

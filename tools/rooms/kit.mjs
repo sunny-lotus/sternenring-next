@@ -1,6 +1,6 @@
 // 1枚絵の部屋の、形を置く道具（影わたり「石工.mjs」のやり方を本編へ。2026-12-31 サニー「建物の中も影わたりと同じ方法で書いてほしい 一枚の絵に見えない床形式」）
 // 場所は地図のマスと同じ数字（マス x,y の床は x..x+1, z=y..y+1）。高さは y。
-export const M = { PLASTER: 0, WOOD: 1, PLANK: 2, CLOTH: 3, CLAY: 4, LEAF: 5, IRON: 6, GLOW: 7, STONE: 8, STRAW: 9, STRIPE: 10, QUILT: 11, ROCK: 12, WATER: 13, GRASS: 14 };
+export const M = { PLASTER: 0, WOOD: 1, PLANK: 2, CLOTH: 3, CLAY: 4, LEAF: 5, IRON: 6, GLOW: 7, STONE: 8, STRAW: 9, STRIPE: 10, QUILT: 11, ROCK: 12, WATER: 13, GRASS: 14, BRICK: 15, RUG: 16 };
 export function kit(seed = 7) {
   const P = [], LAMPS = [];
   const R = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }, rr = (a, b) => a + (b - a) * R(), tint = (c, a = .88, b = 1.12) => { const k = rr(a, b); return c.map((v) => v * k); };

@@ -1802,14 +1802,8 @@ export function createThreeStage(canvasEl, assets) {
   }
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
   // 暗転（マップを移るとき）：画面全体に重ねる板
-  const painted = createPaintedRoom(new THREE.TextureLoader()); let peopleOff = false; /* 1枚絵の部屋（src/render/painted-room.js）。peopleOff：撮影の道具だけ、人とゆらめく光を出さない */
-  /** @type {Set<any>|null} */ let roomBase = null;
+  const painted = createPaintedRoom(new THREE.TextureLoader()); /* 1枚絵の部屋（src/render/painted-room.js） */
   const flameMeshes = () => { const tx = new Set(fires.map((f) => f.tex)), out = /** @type {any[]} */ ([]); root.traverse((/** @type {any} */ o) => { if (o.isMesh && tx.has(o.material?.map)) out.push(o); }); return out; };
-  /** 撮影の道具（tools/capture-room.html）：人・猫・光の粒・炎を出さず、部屋だけにする */
-  const bareRoom = () => {
-    charSpot.visible = false; for (const a of Object.values(actors)) a.hinge.visible = false; for (const h of npcHinges) { h.visible = false; if (h.userData.chair) h.userData.chair.visible = false; }
-    for (const f of flameMeshes()) f.visible = false; for (const q of exitLit) q.m.visible = false; scene.traverse((/** @type {any} */ o) => { for (const m of [o.material].flat()) if (m?.roughness < 1) { m.roughness = 1; m.metalness = 0; } /* つやの照り返しは、床の白い丸になって絵に残る */ if (o.isSprite || o.isPoints || (roomBase && o !== scene && !roomBase.has(o))) o.visible = false; });
-  };
   const fadeScene = new THREE.Scene(), fadeCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // キャラ以外をぼかす（2026-11-23 作者「はいると、キャラはそのまま動かさないで、ほかはぼかされて、ぼかし最大になったら中にきりかわり、ぼかしから始まり、ぼかしをとっていく」）
   // キャラは layer 1 だけ、ほかは layer 0。灯りは両方。ふだんのカメラは両方を写す。ぼかすときは、layer 0 を絵にしてぼかし、その上に layer 1（キャラ）をくっきり描く
@@ -7518,7 +7512,8 @@ export function createThreeStage(canvasEl, assets) {
       hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook ? (DAY ? 0.5 : 0.36) : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
       // 透ける両面の材料は、three.js が裏・表の2回に分けて描く。平らな板はどちらか片面しか見えないので、1回で同じ絵になる（2026-12-08 重さの点検）
       scene.traverse((/** @type {any} */ o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.side === THREE.DoubleSide && o.geometry?.type === 'PlaneGeometry') m.forceSinglePass = true; });
-      await painted.open(map, root, DAY, [...npcHinges.flatMap((h) => [h, h.userData.chair]), ...boards.filter((b) => b.enc).map((b) => b.hinge)], [...flameMeshes(), ...(map.stage?.painted?.only ? [] : exitLit.map((q) => q.m))]); roomBase = null; if (peopleOff) { roomBase = new Set(); scene.traverse((/** @type {any} */ o) => { roomBase.add(o); }); }
+      if (map.stage?.painted?.depth) for (const h of npcHinges) h.userData.chair?.traverse((/** @type {any} */ o) => { if (o.material) { o.material = o.material.clone(); o.material.map = null; o.material.color.setHex(DAY ? 0x86664a : 0x5e4632); } }); /* 1枚絵の部屋：座っている人の椅子だけ別に描くので、絵の椅子と同じ色にそろえる（赤くうき上がって見えた。2026-12-31） */
+      await painted.open(map, root, DAY, [...npcHinges.flatMap((h) => [h, h.userData.chair]), ...boards.filter((b) => b.enc).map((b) => b.hinge)], [...flameMeshes(), ...(map.stage?.painted?.only ? [] : exitLit.map((q) => q.m))]);
       painted.wear(true); try { lastWarm = await warmUp(); } finally { painted.wear(false); } /* 1枚絵の部屋：見えない形の材料で準備する（元の家具の重い色ぬりは組み立てない） */; if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
       if (lastLoad) lastLoad.text = `${lastLoad.id} 読む${Math.round(performance.now() - lastLoad.t0)}ms（${lastLoad.parts} 準備${lastWarm.ms}・${lastWarm.textures}枚）`;
     },
@@ -7542,7 +7537,7 @@ export function createThreeStage(canvasEl, assets) {
         return;
       }
       if (!map) return;
-      { const now = performance.now(), dt = now - lastFrameT; lastFrameT = now; if (dt > 0 && dt < 120 && !document.hidden && !peopleOff) { frameAvg += (dt - frameAvg) * 0.05; if (now > qNext) { const q = frameAvg > 26 && qScale > 0.61 ? Math.max(0.6, qScale * 0.8) : frameAvg < 15 && qScale < 1 ? Math.min(1, qScale * 1.15) : qScale; if (q !== qScale) { qScale = q; this.resize(cssW, cssH, lastDpr); qNext = now + (q < 1 && frameAvg > 26 ? 3000 : 10000); if (/[?&]perf=1/.test(location.search)) console.info('[perf] 細かさ', q.toFixed(2), Math.round(frameAvg) + 'ms'); } } } }
+      { const now = performance.now(), dt = now - lastFrameT; lastFrameT = now; if (dt > 0 && dt < 120 && !document.hidden) { frameAvg += (dt - frameAvg) * 0.05; if (now > qNext) { const q = frameAvg > 26 && qScale > 0.61 ? Math.max(0.6, qScale * 0.8) : frameAvg < 15 && qScale < 1 ? Math.min(1, qScale * 1.15) : qScale; if (q !== qScale) { qScale = q; this.resize(cssW, cssH, lastDpr); qNext = now + (q < 1 && frameAvg > 26 ? 3000 : 10000); if (/[?&]perf=1/.test(location.search)) console.info('[perf] 細かさ', q.toFixed(2), Math.round(frameAvg) + 'ms'); } } } }
 
       const intro = fx.intro ?? null, sec = fx.seconds ?? 0, now = performance.now() / 1000;
       lastIntro = intro;
@@ -8280,7 +8275,7 @@ export function createThreeStage(canvasEl, assets) {
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); skipClear(true);
         if (painted.active()) painted.draw(renderer, scene, camera, fadeCam, [...Object.values(actors), ...npcHinges.map((h) => ({ hinge: h })), ...boards.filter((b) => b.enc)].map((/** @type {any} */ a) => ({ x: a.hinge.position.x, y: a.hinge.position.y, z: a.hinge.position.z, on: a.hinge.visible })));
-        else { if (peopleOff) bareRoom(); renderer.render(scene, camera); }
+        else { renderer.render(scene, camera); }
         skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;
       }
@@ -8294,7 +8289,7 @@ export function createThreeStage(canvasEl, assets) {
     /** いまのカメラ（位置・向き・画角）。撮影の道具（tools/capture-peek.html）が、入る直前の外のカメラを読むのに使う */
     cameraPose: () => ({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, aspect: camera.aspect }),
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
-    setCapturePose(pose, bare = false) { capturePose = pose || null; peopleOff = bare; },
+    setCapturePose(pose) { capturePose = pose || null; },
     /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
     /** 調べた物が動く（n＝この物を調べた回数） */ touch(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ n) { touchProp(x, y, n); },
     speak(id, o = {}) { Object.assign(spoke, { id, t: -1, droop: !!o.droop, gasp: !!o.gasp, nod: o.nod || '', wait: o.wait || 0 }); },
