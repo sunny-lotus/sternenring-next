@@ -36,6 +36,7 @@ import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } f
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX, bubbleY } from './core/bubble-place.js';
+import { falters, nodDelay, nodder, autoWait, autoOk } from './core/talk-gesture.js';
 import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText, loadTips, saveTips } from './save.js';
 /* いまコントローラーで遊んでいるか（body.pad-ui）：画面の札を Tab・Enter から Start・A に変える（779-804）。メニューの中のパッドは、メニューの側（battle/js/ui.js）が同じ印を付け外しする。本棚や推理の本がキーを止める前に見るよう、いちばん先に置く */
@@ -302,6 +303,7 @@ async function boot() {
   setInterval(() => { try {
     if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule();
   } catch { /* まだ用意の途中 */ } }, 500);
+  let autoTalk = false;
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); bgm.setAmbLevel(lv(s.amb)); syncSoundUi(); syncBgmUi(); syncPhoneAudio(); } /* 環境音は曲と別の大きさ（2026-12-04 サニー） */
@@ -311,6 +313,7 @@ async function boot() {
     if (r?.setNookStyle) r.setNookStyle(s.nookin); // 建物に入るときの演出（開発者の窓で見くらべる。2026-11-23 作者「全部試したい」）
     field.setStepScale(Number(s.walk) || 1); // 歩く速さ（開発者の窓だけ。2026-11-23 作者「移動速度の調整も開発のみできるように」） // 奥へ・手前へ移る演出（開発者の窓で見くらべる。2026-11-23）
     document.body.classList.toggle('text-large', s.text === 'large'); // 会話の文字を大きく（設定「会話の文字」。2026-11-29）
+    autoTalk = s.advance === 'auto'; // 会話の送り（自分で／自動。2026-12-31）
     document.body.classList.toggle('calm', s.motion === 'calm'); // 設定「メニューの動き：少なく」を本の謎の判子などにも（2026-11-30）
     const tm = (params.get('time') || s.time) === 'day' ? 'day' : 'night'; /* ?time=day｜night：確認用。設定は書きかえない（2026-12-07） */ if (r?.setTime && r.time() !== tm) { r.setTime(tm); shown = ''; } // 時間（昼・夜）。変えたらマップを読み直す
     syncRoomUi();
@@ -726,7 +729,7 @@ async function boot() {
     if (sceneOn) drawNovel(l);
     if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
     else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
-    { const sk = msgSerial + ':' + msgAt, t = chatOn ? chatSpk : null; if (t && spokeKey !== sk && !reducedMotion && !document.body.classList.contains('calm')) renderers.paper?.speak?.(t.actor || t.npc || ''); spokeKey = sk; } /* 話す人が、言葉の始めに小さく背のびする（2026-12-09 自動改善） */
+    { const sk = msgSerial + ':' + msgAt, t = chatOn ? chatSpk : null; if (t && spokeKey !== sk && !reducedMotion && !document.body.classList.contains('calm')) { const id = t.actor || t.npc || '', wait = nodDelay(l?.text || ''), v = field.view(), sp = [...v.actors, ...v.npcs].find((/** @type {any} */ x) => x.id === id), near = sp ? [...v.actors, ...v.npcs.filter((/** @type {any} */ n) => chatTarget({}).npc === n.id || msgLines.some((x) => x.npc === n.id))].filter((/** @type {any} */ x) => Math.hypot(x.x - sp.x, x.y - sp.y) < 4).map((/** @type {any} */ x) => x.id) : []; renderers.paper?.speak?.(id, { droop: falters(l?.text || ''), nod: wait < 0 ? '' : nodder(near, id, msgAt), wait }); } spokeKey = sk; } /* 話す人が、言葉の始めに小さく背のびする（2026-12-09 自動改善） */
     msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (lineNotes[msgAt] || []).filter(notQuest).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.filter(notQuest).map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
     { const q = [...(lineNotes[msgAt] || []), ...(last ? msgNotes : [])].find((n) => !notQuest(n)); if (q && questLogKey !== msgSerial + ':' + msgAt) { questLogKey = msgSerial + ':' + msgAt; const t = last && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || String(q) : String(q); if (l?.mini === 'chapter-end') logAfterEnd = t; else if (last && /** @type {any} */ (l)?.fight) questHeld = true; else questLog(t); } } /* 手記の目当ては会話の箱に入れず、画面の左上に小さく（2026-12-06 サニー「手記の表記はいらない入れるなら小さく別のログ的にみせるくらい」）。会話の記録（L）にも残る */
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
@@ -782,6 +785,16 @@ async function boot() {
     if (closedShop) { thenHold = performance.now() + 700; setTimeout(() => openShop(closedShop), 120); } /* 店が開くまでは決定を受けない（すばやく2回押すと、店の裏でまた話しかけていて、店を出ると同じ言葉が出た。2026-12-09） */ /* 店の人と話し終えたら、店（持ち物のページで買う・作る）を開く */
     if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } /* 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） */
     chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); return true; // 吹き出しを消して「閉じた」と返す（2026-11-30 直し：上の行の // が、この二つを注釈にしていた。吹き出しが残り、スマホの「話す」で閉じると同じ押しでまた話しかけていた）
+  };
+  /* 会話の自動送り（設定「会話の送り：自動」。2026-12-31、学びノート 214）：声に出して読むくらい待って、次の行へ。ボタンで早く進めてもよい。えらぶ行・遊びの行・最後の行では止まる。会話の記録などを開いている間は、時間を数えない */
+  let autoLeft = 0, autoKey = '', autoAt = 0;
+  const autoStep = () => {
+    const now = performance.now(), dt = Math.min(100, now - autoAt), l = msgLines[msgAt]; autoAt = now;
+    const on = autoTalk && !!field.state.message && !msgBox.hidden && autoOk(l, msgAt >= msgLines.length - 1);
+    document.body.classList.toggle('auto-talk', on); if (!on) { autoKey = ''; return; }
+    const k = msgSerial + ':' + msgAt; if (autoKey !== k) { autoKey = k; autoLeft = autoWait(l.text); }
+    if (document.hidden || document.querySelector('#backlog:not([hidden]), #notebook:not([hidden]), #shelf:not([hidden]), #battle-overlay')) return;
+    if ((autoLeft -= dt) <= 0) closeMsg();
   };
   window.addEventListener('keydown', (e) => { if (['Enter', 'Space', 'KeyZ'].includes(e.code) && !e.repeat) closeMsg(); });
   msgBox.addEventListener('pointerdown', (e) => { e.preventDefault(); const b = /** @type {HTMLElement} */ (e.target).closest('[data-go]'); if (b && !chooseReady()) { e.stopPropagation(); input.takeAction(); return; } if (b) { e.stopPropagation(); pickGo(String(b.getAttribute('data-go'))); input.takeAction(); return; } closeMsg(); });
@@ -877,6 +890,7 @@ async function boot() {
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく
+    autoStep();
     placeRouteEdge(fv);
     placeTips(fv); placeTalkMark(fv);
     if (boot.map && !boot.draw) { boot.draw = performance.now(); firstDrawn(); console.info(`[perf] 起動 ${(boot.draw / 1000).toFixed(2)}秒：データ ${(boot.data / 1000).toFixed(2)} / 舞台 ${((boot.stage - boot.data) / 1000).toFixed(2)} / 町 ${((boot.map - boot.stage) / 1000).toFixed(2)} / 最初の描画 ${((boot.draw - boot.map) / 1000).toFixed(2)}`); }
