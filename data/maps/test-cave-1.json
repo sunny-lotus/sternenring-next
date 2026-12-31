@@ -1,0 +1,252 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "test-cave-1",
+  "title": "洞窟・入口（ためし）",
+  "kind": "interior",
+  "battlePlace": "dungeon",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「ダンジョンは１枚絵の形式で」「影渡りだけでない謎解きに」「何層かあるイメージ」「洞窟のそばに洞窟ダンジョン本」。tools/gen-cave-maps.mjs が作るためしの区画。場所・名前・物語は決まっていない。",
+  "width": 12,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "############",
+    "############",
+    "#.#........#",
+    "#..........D",
+    "D..........#",
+    "#..........#",
+    "#..........#",
+    "############"
+  ],
+  "heights": [
+    "000000000000",
+    "020200000220",
+    "222200000222",
+    "222210001222",
+    "222210001222",
+    "222200000222",
+    "222200000222",
+    "022200000220"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "out",
+      "x": 0,
+      "y": 4,
+      "dir": "left",
+      "effect": "nook-out",
+      "to": {
+        "map": "test-cave-front",
+        "exit": "book",
+        "arrive": {
+          "x": 7,
+          "y": 5,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "deep",
+      "x": 11,
+      "y": 3,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-2",
+        "exit": "up",
+        "arrive": {
+          "x": 1,
+          "y": 3,
+          "dir": "right"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 2,
+      "y": 4,
+      "dir": "right"
+    }
+  },
+  "events": [
+    {
+      "id": "cave-wheel-r1",
+      "x": 2,
+      "y": 2,
+      "trigger": "examine",
+      "status": "provisional",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "test.cave.in": true
+            }
+          },
+          "quiet": true,
+          "se": [
+            "sfx.story.crash"
+          ],
+          "set": {
+            "flags": {
+              "test.cave.in": false
+            }
+          }
+        },
+        {
+          "quiet": true,
+          "se": [
+            "sfx.story.crash"
+          ],
+          "set": {
+            "flags": {
+              "test.cave.in": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "dry",
+      "x": 4,
+      "y": 2,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.in": true
+        }
+      }
+    },
+    {
+      "id": "dry-2",
+      "x": 4,
+      "y": 3,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.in": true
+        }
+      }
+    },
+    {
+      "id": "dry-3",
+      "x": 4,
+      "y": 4,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.in": true
+        }
+      }
+    },
+    {
+      "id": "dry-4",
+      "x": 4,
+      "y": 5,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.in": true
+        }
+      }
+    },
+    {
+      "id": "dry-5",
+      "x": 4,
+      "y": 6,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.in": true
+        }
+      }
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/cave_r1_wet.webp",
+      "depth": "assets/rooms/cave_r1_wet_depth.png",
+      "states": [
+        {
+          "gate": "dry",
+          "night": "assets/rooms/cave_r1_dry.webp",
+          "depth": "assets/rooms/cave_r1_dry_depth.png"
+        }
+      ],
+      "wheel": [
+        2.5,
+        2.5999999999999996,
+        2.7,
+        0.74
+      ],
+      "view": {
+        "eye": [
+          6,
+          10.635,
+          17.12
+        ],
+        "look": [
+          6,
+          1.4,
+          5.3
+        ],
+        "fov": 29.396,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

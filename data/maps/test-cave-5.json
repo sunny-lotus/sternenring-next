@@ -1,0 +1,189 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "test-cave-5",
+  "title": "洞窟・守り手の間（ためし）",
+  "kind": "interior",
+  "battlePlace": "dungeon",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「ダンジョンは１枚絵の形式で」「影渡りだけでない謎解きに」「何層かあるイメージ」「洞窟のそばに洞窟ダンジョン本」。tools/gen-cave-maps.mjs が作るためしの区画。場所・名前・物語は決まっていない。",
+  "width": 14,
+  "height": 10,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "##############",
+    "########D#####",
+    "######......##",
+    "######......##",
+    "########..####",
+    "#####........#",
+    "#..##........#",
+    "D............#",
+    "#............#",
+    "##############"
+  ],
+  "heights": [
+    "00000000000000",
+    "00000000000000",
+    "00000000000000",
+    "00000000000000",
+    "00000000000000",
+    "03300000000000",
+    "33331000000000",
+    "33321000000000",
+    "33321000000000",
+    "03321000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "up",
+      "x": 0,
+      "y": 7,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-3",
+        "exit": "low",
+        "arrive": {
+          "x": 5,
+          "y": 2,
+          "dir": "down"
+        }
+      }
+    },
+    {
+      "id": "light",
+      "x": 8,
+      "y": 1,
+      "dir": "up",
+      "effect": "nook-out",
+      "to": {
+        "map": "test-cave-front",
+        "exit": "book-end",
+        "arrive": {
+          "x": 8,
+          "y": 5,
+          "dir": "down"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 2,
+      "y": 8,
+      "dir": "right"
+    }
+  },
+  "events": [],
+  "gates": [
+    {
+      "id": "shut",
+      "x": 0,
+      "y": 7,
+      "w": 1,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": false
+        }
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "cave-guard",
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "battle": "ch1normal",
+      "symbol": [
+        "battle/img/enemies/sr-norma.png"
+      ],
+      "win": {
+        "test.cave.won": true
+      },
+      "goneWhen": {
+        "flags": {
+          "test.cave.won": true
+        }
+      }
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/cave_r5.webp",
+      "depth": "assets/rooms/cave_r5_depth.png",
+      "view": {
+        "eye": [
+          7,
+          10.935,
+          20.12
+        ],
+        "look": [
+          7,
+          1.7,
+          8.3
+        ],
+        "fov": 35.022,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": [
+          {
+            "asset": "placeholder:monster",
+            "x": 7,
+            "y": 4,
+            "w": 4,
+            "h": 1,
+            "standH": 3,
+            "zOffset": 0.05,
+            "encounter": "cave-guard"
+          }
+        ]
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

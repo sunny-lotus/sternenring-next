@@ -1,0 +1,170 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "test-cave-front",
+  "title": "洞窟の前（ためし）",
+  "kind": "interior",
+  "footsteps": "soft",
+  "battlePlace": "forest",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「ダンジョンは１枚絵の形式で」「影渡りだけでない謎解きに」「何層かあるイメージ」「洞窟のそばに洞窟ダンジョン本」。tools/gen-cave-maps.mjs が作るためしの区画。場所・名前・物語は決まっていない。",
+  "width": 12,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "############",
+    "############",
+    "############",
+    "#..........#",
+    "#......DD..#",
+    "#..........#",
+    "#..........#",
+    "############"
+  ],
+  "heights": [
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "book",
+      "x": 7,
+      "y": 4,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-1",
+        "exit": "out",
+        "arrive": {
+          "x": 1,
+          "y": 4,
+          "dir": "right"
+        }
+      },
+      "confirm": [
+        {
+          "when": {
+            "flags": {
+              "test.cave.won": true
+            }
+          },
+          "dialogue": "cave.book"
+        },
+        {
+          "dialogue": "cave.book",
+          "as": "book"
+        }
+      ]
+    },
+    {
+      "id": "book-end",
+      "x": 8,
+      "y": 4,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-5",
+        "exit": "light",
+        "arrive": {
+          "x": 8,
+          "y": 2,
+          "dir": "down"
+        }
+      },
+      "confirm": [
+        {
+          "when": {
+            "flags": {
+              "test.cave.won": true
+            }
+          },
+          "dialogue": "cave.book.deep"
+        },
+        {
+          "dialogue": "cave.book",
+          "as": "book"
+        }
+      ]
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 4,
+      "y": 5,
+      "dir": "right"
+    }
+  },
+  "events": [],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "day": "assets/rooms/cave_front_day.webp",
+      "night": "assets/rooms/cave_front_night.webp",
+      "depth": "assets/rooms/cave_front_day_depth.png",
+      "view": {
+        "eye": [
+          6,
+          10.035,
+          18.32
+        ],
+        "look": [
+          6,
+          0.8,
+          6.5
+        ],
+        "fov": 24.485,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

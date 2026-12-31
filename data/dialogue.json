@@ -11515,7 +11515,39 @@
       ],
       "status": "provisional",
       "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
-    }
+    },
+    "cave.book": [
+      {
+        "text": "（仮）洞窟の絵の頁が、ひらいている。",
+        "choose": [
+          {
+            "label": "入る",
+            "go": "!enter"
+          },
+          {
+            "label": "やめておく",
+            "go": "!close",
+            "back": true
+          }
+        ]
+      }
+    ],
+    "cave.book.deep": [
+      {
+        "text": "（仮）奥の間の絵の頁が、ひらいている。",
+        "choose": [
+          {
+            "label": "入る",
+            "go": "!enter"
+          },
+          {
+            "label": "やめておく",
+            "go": "!close",
+            "back": true
+          }
+        ]
+      }
+    ]
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",
   "sparkleNote": "2026-11-24 作者「きらきら光るオーブがあるところはアイテムが隠されているとかも」「イベントを適当に」：光る所の言葉と、落とし物の小さな話（仮・Claude 作。正式な台詞は4室へ）",

@@ -1,0 +1,225 @@
+{
+  "format": "sternenring-next-map",
+  "version": 1,
+  "id": "test-cave-3",
+  "title": "洞窟・下の水路（ためし）",
+  "kind": "interior",
+  "battlePlace": "dungeon",
+  "status": "provisional",
+  "provenance": "2026-12-31 サニー「ダンジョンは１枚絵の形式で」「影渡りだけでない謎解きに」「何層かあるイメージ」「洞窟のそばに洞窟ダンジョン本」。tools/gen-cave-maps.mjs が作るためしの区画。場所・名前・物語は決まっていない。",
+  "width": 14,
+  "height": 8,
+  "tileSize": 32,
+  "legend": {
+    ".": "floor",
+    "#": "wall",
+    "D": "door"
+  },
+  "collision": [
+    "##############",
+    "#####D########",
+    "#............#",
+    "#............#",
+    "D............D",
+    "#............#",
+    "#............#",
+    "##############"
+  ],
+  "heights": [
+    "00000000000000",
+    "03330001233330",
+    "33330001233333",
+    "33330000033333",
+    "33330000033333",
+    "33333333333333",
+    "33330000033333",
+    "03330000033330"
+  ],
+  "ground": {
+    "tileset": "tiles.pipoya-town",
+    "fill": "floor",
+    "wall": "wall",
+    "rows": null
+  },
+  "exits": [
+    {
+      "id": "up",
+      "x": 0,
+      "y": 4,
+      "dir": "left",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-2",
+        "exit": "down",
+        "arrive": {
+          "x": 14,
+          "y": 7,
+          "dir": "left"
+        }
+      }
+    },
+    {
+      "id": "side",
+      "x": 13,
+      "y": 4,
+      "dir": "right",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-4",
+        "exit": "back",
+        "arrive": {
+          "x": 1,
+          "y": 3,
+          "dir": "right"
+        }
+      }
+    },
+    {
+      "id": "low",
+      "x": 5,
+      "y": 1,
+      "dir": "up",
+      "effect": "nook-in",
+      "to": {
+        "map": "test-cave-5",
+        "exit": "up",
+        "arrive": {
+          "x": 1,
+          "y": 7,
+          "dir": "right"
+        }
+      }
+    }
+  ],
+  "spawns": {
+    "default": {
+      "x": 2,
+      "y": 4,
+      "dir": "right"
+    }
+  },
+  "events": [],
+  "gates": [
+    {
+      "id": "dry",
+      "x": 4,
+      "y": 2,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": false
+        }
+      }
+    },
+    {
+      "id": "dry-2",
+      "x": 4,
+      "y": 3,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": false
+        }
+      }
+    },
+    {
+      "id": "dry-3",
+      "x": 4,
+      "y": 4,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": false
+        }
+      }
+    },
+    {
+      "id": "dry-4",
+      "x": 4,
+      "y": 6,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": false
+        }
+      }
+    },
+    {
+      "id": "raft",
+      "x": 4,
+      "y": 5,
+      "w": 5,
+      "h": 1,
+      "open": {
+        "flags": {
+          "test.cave.drain": true
+        }
+      }
+    }
+  ],
+  "stage": {
+    "look": "dungeon",
+    "camera": {
+      "pitchDeg": 10,
+      "fovDeg": 90,
+      "distance": 3,
+      "follow": "center-if-fits"
+    },
+    "orbs": {
+      "count": 0
+    },
+    "painted": {
+      "only": true,
+      "night": "assets/rooms/cave_r3_dry.webp",
+      "depth": "assets/rooms/cave_r3_dry_depth.png",
+      "states": [
+        {
+          "gate": "raft",
+          "night": "assets/rooms/cave_r3_wet.webp",
+          "depth": "assets/rooms/cave_r3_wet_depth.png"
+        }
+      ],
+      "view": {
+        "eye": [
+          7,
+          10.935,
+          17.72
+        ],
+        "look": [
+          7,
+          1.7,
+          5.9
+        ],
+        "fov": 34.038,
+        "aspect": 1.6,
+        "zoom": 1
+      }
+    },
+    "layers": [
+      {
+        "band": "backdrop",
+        "items": []
+      },
+      {
+        "band": "back",
+        "items": []
+      },
+      {
+        "band": "mid",
+        "items": []
+      },
+      {
+        "band": "actors",
+        "items": []
+      },
+      {
+        "band": "front",
+        "items": []
+      }
+    ]
+  }
+}

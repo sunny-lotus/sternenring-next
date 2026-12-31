@@ -161,7 +161,7 @@ const HU = 0.7;
 const heightOf = (map, x, y) => { const row = map?.heights?.[y]; const c = row ? [...row][x] : undefined; return c === undefined ? 0 : Number(c) || 0; };
 /** 歩いている途中の高さ（となりのマスとの間をなめらかに） */
 function heightLerp(map, x, y) { if (!map?.heights) return 0; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
-  const h = (a, b) => heightOf(map, a, b); return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy; }
+  const own = heightOf(map, Math.round(x), Math.round(y)), h = (/** @type {number} */ a, /** @type {number} */ b) => { const v = heightOf(map, a, b); return Math.abs(v - own) > 1 ? own : v; }; /* 歩いて行けない段差（がけ・壁）とはまぜない。ふちに寄って立つ仲間が、床にしずんでいた */ return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy; }
 let PIXROOM = false;
 /**
  * 奥へ・手前へ移る演出の見せ方（2026-11-23 作者「ほかにないかな」→「1・3・4どれか」：見くらべるため、開発者の窓で切りかえる）
@@ -7295,7 +7295,7 @@ export function createThreeStage(canvasEl, assets) {
   function updateMotes(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, /** @type {number} */ dt, show = true) {
     if (motesRoot !== root) {
       motesRoot = root; motes = null;
-      if (root && map && interior) {
+      if (root && map && interior && !map.stage?.painted?.only) { // 絵だけの部屋（洞窟）には、ほこりを出さない
         /* 粒は1つの Points にまとめて、1回で描く（2026-12-11 重さの点検：粒ごとの Sprite だと、広い部屋で64回描いていた）。明るさは色にかけて（足して光らせる描き方なので、黒は見えない） */
         const list = [];
         let sd = [...map.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) >>> 0, 17); const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -7501,7 +7501,7 @@ export function createThreeStage(canvasEl, assets) {
       await Promise.all([loadArt(map), assets.ensureCast?.(map)]); mark(); await loadTown(map); mark(); await loadSymbols(map); mark(); // 町の人の固有の絵も、組み立てる前に（座っている人は、あとから作り直さないため）
       const nextFrame = () => new Promise((res) => requestAnimationFrame(() => res(undefined))); // 組み立ての合間に1コマ描く
       await nextFrame();
-      if (interior) buildInterior(); else buildExterior(); mark();
+      if (map.stage?.painted?.only) nook = { HT: 9, F: 0.7 }; /* 床も壁も絵だけの部屋（洞窟）：立体の部屋は組み立てない */ else if (interior) buildInterior(); else buildExterior(); mark();
       await nextFrame();
       buildBoards(); flattenBoxes(root); /* 面ごとに材料を持つ箱を、1〜2回で描く形に（重さ 779-552） */ mark(); await nextFrame();
       forgetFar(); buildExitMarks();
@@ -7518,7 +7518,7 @@ export function createThreeStage(canvasEl, assets) {
       hemi.intensity = DAY && !interior ? 1.7 : tavern ? 0.28 : interior && map.stage?.look === 'forest' ? 0.6 : homeLook ? (DAY ? 0.5 : 0.36) : 0.9; /* 民家の夜は少し暗く（2026-12-03：窓の外は夜なのに、部屋は昼と同じ明るさだった。灯りは消さず弱めるだけ） */ hemi.color.set(DAY && !interior ? 0xcfe2ff : tavern ? 0xa88c70 : homeLook ? 0xeae4d8 : 0x8090c8); hemi.groundColor.set(DAY && !interior ? 0x6a5a40 : 0x2a1a10);
       // 透ける両面の材料は、three.js が裏・表の2回に分けて描く。平らな板はどちらか片面しか見えないので、1回で同じ絵になる（2026-12-08 重さの点検）
       scene.traverse((/** @type {any} */ o) => { const m = o.material; if (o.isMesh && m && !Array.isArray(m) && m.transparent && m.side === THREE.DoubleSide && o.geometry?.type === 'PlaneGeometry') m.forceSinglePass = true; });
-      await painted.open(map, root, DAY, npcHinges.flatMap((h) => [h, h.userData.chair]), [...flameMeshes(), ...exitLit.map((q) => q.m)]); roomBase = null; if (peopleOff) { roomBase = new Set(); scene.traverse((/** @type {any} */ o) => { roomBase.add(o); }); }
+      await painted.open(map, root, DAY, [...npcHinges.flatMap((h) => [h, h.userData.chair]), ...boards.filter((b) => b.enc).map((b) => b.hinge)], [...flameMeshes(), ...(map.stage?.painted?.only ? [] : exitLit.map((q) => q.m))]); roomBase = null; if (peopleOff) { roomBase = new Set(); scene.traverse((/** @type {any} */ o) => { roomBase.add(o); }); }
       painted.wear(true); try { lastWarm = await warmUp(); } finally { painted.wear(false); } /* 1枚絵の部屋：見えない形の材料で準備する（元の家具の重い色ぬりは組み立てない） */; if (PF) console.info('[perf] warm', map.id, lastWarm.textures + '枚 ' + lastWarm.ms + 'ms');
       if (lastLoad) lastLoad.text = `${lastLoad.id} 読む${Math.round(performance.now() - lastLoad.t0)}ms（${lastLoad.parts} 準備${lastWarm.ms}・${lastWarm.textures}枚）`;
     },
@@ -8187,7 +8187,8 @@ export function createThreeStage(canvasEl, assets) {
       camera.position.copy(eye); camera.lookAt(look);
       if (capturePose) { camera.position.fromArray(capturePose.p); camera.quaternion.fromArray(capturePose.q); camera.fov = capturePose.fov; } // 撮影の道具（tools/capture-peek.html）が決めたカメラ
       if (painted.active()) { /* 1枚絵の部屋：カメラは動かさず、絵の中の窓だけが主人公を追う。出入りは暗くして切りかえる */
-        painted.aim(camera, cssW / cssH, new THREE.Vector3(lead.x + 0.5, heightLerp(map, lead.x, lead.y) * HU + 1, lead.y + 0.5), PAINT_ZOOM, renderer.domElement.width);
+        painted.state(view.openGates || [], now, quietMotion(), view.cue || 0); const bk = ef?.phase === 'leave' && !quietMotion() ? (map.exits || []).find((/** @type {any} */ e) => e.id === ef.exit && e.confirm) : null, bz = bk ? ez(cl(ep / 0.8)) : 0; /* 本の中へ入る時は、頁へよっていく */
+        painted.aim(camera, cssW / cssH, new THREE.Vector3(lead.x + 0.5, heightLerp(map, lead.x, lead.y) * HU + 1, lead.y + 0.5).lerp(new THREE.Vector3((bk?.x ?? 0) + 0.5, 0.3, (bk?.y ?? 0) + 0.5), bz), PAINT_ZOOM, renderer.domElement.width, bz);
         blurAmt = 0; veilAmt = 0; carry = null; holdOk = false; doorGlow.visible = false; eye.copy(camera.position); if (ef) { fade = ef.phase === 'leave' ? cl((ep - 0.25) / 0.6) : 1 - cl(ep / 0.55); fadeMat.color.setHex(0x0a0604); }
       } else painted.release(camera, cssW / cssH);
       camera.updateProjectionMatrix();
@@ -8217,7 +8218,7 @@ export function createThreeStage(canvasEl, assets) {
         const c = camera.position.clone().addScaledVector(fw, 3.5), BX = 10, BZ = 7, gy = camera.position.y - 2.2;
         const show = orbCfg.count > 0 && (zoom >= 1 || !pages) ? orbMul * (intro ? cl((intro.zoom ?? 1) * 1.2 - 0.2) : 1) : 0;
         const np = orbPositions(NEAR_ORBS, sec * 0.9 + 37, { w: BX, h: BZ });
-        nearOrbs.forEach((s, i) => {
+        if (orbCfg.count) nearOrbs.forEach((s, i) => {
           const p = np[i]; if (!p || show <= 0.01) { s.visible = false; return; }
           const wrap = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ L) => lo + ((((v - lo) % L) + L) % L);
           const x = wrap(p.x + i * 3.1, c.x - BX / 2, BX), z = wrap(p.z + i * 1.7, c.z - BZ / 2, BZ);
@@ -8275,7 +8276,7 @@ export function createThreeStage(canvasEl, assets) {
         if (SHOT && SHOT.noPeople) { for (const k of Object.keys(actors)) if (actors[k]?.hinge) actors[k].hinge.visible = false; updateMarks([], now, false); updateEmotes([], false); updateSparkles([], now, false); updateCritters(now, false); updateDust({}, now, false); updateSteps({}, now, false); updateRays(now, false); updateClouds(now, false); updateLeaves(now, false); updateShrooms({}, now, 0, false); updateDeer({}, 0, false); updatePetals(now, false); updateStars(now, false); updateMoon(now, false); updateNightClouds(now, false); updateMist(now, false); updateBeams(now, false); updateShooting(now, false); updateGust(now, false); updateBirds(now, false); updateSwallow(now, false); updateHawkShade(now, false); updatePineCone(now, false); updateNightFox(now, false); updateIvyLeaf(now, false); updateMole(now, false); updateShaving(now, false); updateSoap(now, false); updateWhirl(now, false); updateDance(now, false); updateLampPuddle(now, false); updateSpores(now, false); updateDice(now, false); updateTowerFlock(now, false); updateHog(now, false); updateSparrows(now, 0, false); updateMoonFlowers(0, false); updateStallApples(now, false); updateAnts(now, false); updateFarLamp(now, false); updateDucks(now, false); updateBirdShade(now, false); updateCone(now, false); updateSpider(now, false); updateTubFoam(now, false); updateFenceCat(now, false); updateInnCat(now, false); updateShopMouse(now, false); updateFallFruit(now, false); updatePlazaBall(now, false); updateStreetCat(now, false); updateShafts(now, false); updateDoorSpill(now, false); updateDoorLeak(now, false); updateBats(now, false); updateWoodEyes(now, false); updateWatchLamp(now, false); updatePigeons({}, now, false); updateCat({}, now, false); updateRabbit({}, now, false); updateOwl({}, now, false); updateGlints(now, false); updateSmoke(now, false); updateMotes(now, false); } /* 地図の絵には町の人・しるしを入れない（2026-11-30 サニー「街の人は入れないで撮影」） */
         thriftShadows(!interior && !!pages && !ef && zoom >= 1 && !SHOT && !capturePose, lead.x, lead.y);
         renderer.clear(); skipClear(true);
-        if (painted.active()) painted.draw(renderer, scene, camera, fadeCam, [...Object.values(actors), ...npcHinges.map((h) => ({ hinge: h }))].map((/** @type {any} */ a) => ({ x: a.hinge.position.x, y: a.hinge.position.y, z: a.hinge.position.z, on: a.hinge.visible })));
+        if (painted.active()) painted.draw(renderer, scene, camera, fadeCam, [...Object.values(actors), ...npcHinges.map((h) => ({ hinge: h })), ...boards.filter((b) => b.enc)].map((/** @type {any} */ a) => ({ x: a.hinge.position.x, y: a.hinge.position.y, z: a.hinge.position.z, on: a.hinge.visible })));
         else { if (peopleOff) bareRoom(); renderer.render(scene, camera); }
         skipClear(false);
         for (const m of thriftOff) m.castShadow = true; thriftOff.length = 0; key.shadow.autoUpdate = true;

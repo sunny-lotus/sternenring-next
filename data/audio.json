@@ -1133,7 +1133,11 @@
         "group": "norn",
         "periodSeconds": 68.57142857142857
       },
-      "breath": { "laps": 3, "fade": 6, "rest": 40 },
+      "breath": {
+        "laps": 3,
+        "fade": 6,
+        "rest": 40
+      },
       "path": "assets/audio/bgm/town_celtic_v30.mp3",
       "sourcePath": "assets/audio/bgm/town_celtic_v30.wav",
       "encoded": {
@@ -1252,7 +1256,11 @@
     },
     {
       "id": "bgm.town.village-quiet",
-      "breath": { "laps": 3, "fade": 6, "rest": 40 },
+      "breath": {
+        "laps": 3,
+        "fade": 6,
+        "rest": 40
+      },
       "path": "assets/audio/bgm/village_quiet_v01.mp3",
       "title": "静かな村の曲",
       "status": "adopted",
@@ -1280,7 +1288,11 @@
         "group": "norn",
         "periodSeconds": 68.57142857142857
       },
-      "breath": { "laps": 3, "fade": 6, "rest": 40 },
+      "breath": {
+        "laps": 3,
+        "fade": 6,
+        "rest": 40
+      },
       "path": "assets/audio/bgm/silver_deer_v08.mp3",
       "title": "銀鹿亭の曲",
       "status": "adopted",
@@ -1303,7 +1315,11 @@
     },
     {
       "id": "bgm.field.erde-forest",
-      "breath": { "laps": 3, "fade": 6, "rest": 40 },
+      "breath": {
+        "laps": 3,
+        "fade": 6,
+        "rest": 40
+      },
       "path": "assets/audio/bgm/erde_forest_v01.mp3",
       "title": "エルデの森の曲",
       "status": "trial",
@@ -1568,7 +1584,13 @@
     "norn-room-tower-meadow-w": "bgm.field.meadow",
     "norn-room-tower-meadow-e": "bgm.field.meadow",
     "norn-room-tower-road-n": "bgm.town.celtic.v30",
-    "norn-room-tower-road-s": "bgm.town.celtic.v30"
+    "norn-room-tower-road-s": "bgm.town.celtic.v30",
+    "test-cave-front": "bgm.field.hikari-no-arpeggio",
+    "test-cave-1": "bgm.field.hikari-no-arpeggio",
+    "test-cave-2": "bgm.field.hikari-no-arpeggio",
+    "test-cave-3": "bgm.field.hikari-no-arpeggio",
+    "test-cave-4": "bgm.field.hikari-no-arpeggio",
+    "test-cave-5": "bgm.field.hikari-no-arpeggio"
   },
   "ambience": {
     "town": {
@@ -1651,7 +1673,12 @@
     "norn-house-street-02": "hearth",
     "norn-room-nw-01-forge": "hearth",
     "norn-room-nw-01": "hearth",
-    "silver-deer-1f": "hearth"
+    "silver-deer-1f": "hearth",
+    "test-cave-1": "stream",
+    "test-cave-2": "stream",
+    "test-cave-3": "stream",
+    "test-cave-4": "stream",
+    "test-cave-5": "stream"
   },
   "ambienceByMapNote": "場所ごとの環境音の上書き（2026-12-05）。書いていない所は src/audio/bgm.js ambienceOf の決まり（家の中は無し・ノルンの外は town・エルデは forest）。hearth は地図に暖炉（hearth・forge_hearth・witch_cauldron_hearth）がある部屋",
   "bgmByScene": {

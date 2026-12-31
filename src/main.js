@@ -110,7 +110,7 @@ async function boot() {
   /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }, steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); return next ? '手記：' + stepGoal(next, flags) : null; };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '前提を手帳に書きこんだ'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, time: () => ((params.get('time') || readSettings().time) === 'day' ? 'day' : 'night'), onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote, onNothing: () => walkBub?.ask() });
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, time: () => ((params.get('time') || readSettings().time) === 'day' ? 'day' : 'night'), onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote, onNothing: () => walkBub?.ask(), onQuiet: (/** @type {any} */ pg) => { for (const k of [pg.se || []].flat()) sound.play(k); } });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const allBooks = (await booksP).books || [], bookList = allBooks.filter((b) => !b.story); /* 物語の本（第1章の推理）は本棚・手記の本の一覧に出さない */
@@ -806,7 +806,10 @@ async function boot() {
     const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n))); msgNotes = msgNotes.filter((n) => !/^手記：/.test(String(n))); if (hadQuest) { const q = questNow(); if (q) msgNotes.push(q); } /* お知らせは続きの終わりへ持ちこす。手記の案内は、いまの段で作り直す */
     msgAt = 0; msgSerial++; storyBub = storyBubble(key); const sc = isScene(msgLines) && !storyBub; if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; if (storyBub || (chatOn && msgLines.every((x) => x.who || x.member))) chatOn = true; /* えらんだあとの返事も吹き出しで */ else if (chatOn) { chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); } drawMsg();
   };
-  const pickGo = (/** @type {string} */ key) => { sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); goTalk(key); };
+  const pickGo = (/** @type {string} */ key) => {
+    sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); if (key !== '!enter' && key !== '!close') { goTalk(key); return; }
+    const id = /** @type {any} */ (field.state.message)?.enter; field.closeMessage(); input.takeAction(); if (key === '!enter' && id) field.enter(id); /* たしかめてから入る出入口（exit.confirm）：選んだら、言葉をはさまずすぐ入る・やめる */
+  };
   const syncMsg = () => {
     const m = field.state.message;
     if (m && msgBox.hidden) {

@@ -88,6 +88,7 @@ export function createField(data) {
 
   /** @param {string} mapId @param {{x:number,y:number,dir:string}} at */
   /** @param {string} mapId @param {any} at @param {{dx:number,dy:number}[]} [keep] 仲間の、主人公からの位置（そのまま並べたいとき） */
+  let ready = false; // はじめの1回（しくみの用意の前）は、よせない
   function placeParty(mapId, at, keep) {
     state.mapId = mapId;
     const q = queries[mapId];
@@ -106,7 +107,7 @@ export function createField(data) {
     // 家に入ったときの一場面（家族の会話。プロデュース室 A）：まだ読んでいない話で、条件がそろい、物語の騒ぎのあいだでなければ、この家にいるあいだだけそろう人を出す
     const sc = data.record ? (data.maps[mapId].homeScenes || []).find((/** @type {any} */ h) => !data.record.flags['seen.' + h.id] && flagsOk(h.when) && !(h.notDuring || []).some(flagsOk) && (!h.party || h.party.every((/** @type {string} */ id) => state.actors.some((x) => x.id === id)))) : null; // party：ナハト・ヴォルトが話す回は、二人が隊列にいるときだけ
     state.homeScene = sc ? sc.id : null; state.sceneNote = 3500; // 入って1秒半ほどで最初の♪
-    state.trail = followers.map((f) => ({ x: f.x, y: f.y }));
+    state.trail = followers.map((f) => ({ x: f.x, y: f.y })); if (ready && data.maps[mapId].stage?.painted?.only) settleFollowers(); /* 水の中や段の下に、仲間を置かない */
   }
 
   const startSpawn = data.maps[state.mapId].spawns[data.world.start.spawn ?? 'default'];
@@ -188,6 +189,7 @@ export function createField(data) {
   function examine() {
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], rec = data.record;
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine');
+    if (askEnter(p.x + dx, p.y + dy)) return true;
     const npc = npcAt(p.x + dx, p.y + dy) || overCounter(p, dx, dy), wk = npc ? null : walkerNear(p.x + dx, p.y + dy), st = npc || wk ? null : seatedAt(p.x + dx, p.y + dy);
     const ev = (npc && npc.pages ? { id: 'npc:' + npc.id, pages: npc.pages } : null) || (wk && wk.pages ? { id: wk.id, pages: wk.pages } : null) || (st && st.pages ? { id: 'seat:' + Math.floor(st.x) + ',' + Math.floor(st.y ?? st.z), pages: st.pages } : null) || list.find((/** @type {any} */ e) => covers(e, p.x + dx, p.y + dy)) || list.find((/** @type {any} */ e) => e.x === p.x && e.y === p.y);
     if (!ev || !rec) return false;
@@ -207,6 +209,7 @@ export function createField(data) {
     if (npc && npc.pages && npc.turn !== false) state.npcFace[npc.id] = OPP[p.dir]; // 話すと、こちらを向く
     const fresh = Object.entries(page.set?.flags || {}).filter(([k, v]) => !!rec.flags[k] !== !!v).map(([k, v]) => [k, v]); // この調べで初めて変わる旗（お知らせに使う）
     const notes = applyEffects(rec, { ...(page.give || {}), flags: { ...(page.set?.flags || {}) } });
+    if (page.quiet) { settleFollowers(); state.cue = (state.cue || 0) + 1; data.onQuiet?.(page); data.onRecordChange?.(); return true; } // quiet：言葉を出さず、音と絵の変わり方だけで見せる（水門のハンドル。2026-12-31 洞窟のダンジョン）
     for (const [k, v] of fresh) { const n = data.flagNote?.(k, v); if (n) notes.push(n); } // 旗にそえるお知らせ（推理の手帳に書きこんだ、など。2026-11-29）
     state.message = { event: ev.id, dialogue: page.dialogue || null, notes, ...(page.scene ? { scene: page.scene } : {}), ...(page.shop ? { shop: page.shop } : {}), ...(page.fight ? { fight: page.fight } : {}) }; /* shop：話し終えたら店を開く（2026-11-30 サニー「お店は作ってね」） */
     data.onRecordChange?.();
@@ -231,6 +234,7 @@ export function createField(data) {
     if (state.message || state.leaving || state.battle) return null;
     const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0], fx = p.x + dx, fy = p.y + dy;
     if (npcAt(fx, fy)?.pages || overCounter(p, dx, dy)?.pages || walkerNear(fx, fy)?.pages || seatedAt(fx, fy)?.pages) return 'talk';
+    if (queries[state.mapId].exitAt(fx, fy)?.confirm) return 'look';
     const list = (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages);
     return list.some((/** @type {any} */ e) => covers(e, fx, fy) || (e.x === p.x && e.y === p.y)) ? 'look' : null;
   }
@@ -249,7 +253,31 @@ export function createField(data) {
     if (queries[state.mapId].passable(fx, fy) || npcAt(fx, fy)) return null;
     const far = npcAt(fx + dx, fy + dy); return far?.pages ? far : null;
   }
+  /**
+   * たしかめてから入る出入口（exit.confirm。2026-12-31 サニー「確認ボタンとかを考えてほしい」）：ふれると言葉と「入る／やめておく」を出し、「入る」で enter を呼ぶ。
+   * confirm は出来事の pages と同じ形（when の旗で選ぶ）。as：同じ本のもう一方の頁など、別の出入口として入る。やめたあとは、向きのキーを一度はなすまで聞き直さない
+   * @param {number} x @param {number} y
+   */
+  function askEnter(x, y) {
+    const e = queries[state.mapId].exitAt(x, y), pg = e?.confirm && data.record ? pickPage(data.record, e.confirm) : null; if (!pg || storyLockNow()) return false;
+    state.message = { event: 'enter:' + (pg.as || e.id), dialogue: pg.dialogue, notes: [], enter: pg.as || e.id }; state.askHeld = true; return true;
+  }
+  /** 「入る」を選んだ @param {string} id */
+  function enter(id) {
+    const exit = (data.maps[state.mapId].exits || []).find((/** @type {any} */ e) => e.id === id), ef = exit && effects[exit.effect], p = player(); if (!exit || state.battle || state.leaving) return false;
+    state.message = null; if (!ef) { transfer(exit, null); return true; }
+    state.leaving = { exit, kind: exit.effect, left: ef.leaveMs, total: ef.leaveMs, lane: 0, at: { x: p.x, y: p.y } }; return true;
+  }
+  /** 閉じた仕掛け（水など）の中や、高さのちがう所に残った仲間を、主人公のそばの立てる所へよせる */
+  function settleFollowers() {
+    const q = queries[state.mapId], p = player(), ok = (/** @type {number} */ x, /** @type {number} */ y) => q.passable(x, y) && !closedGateAt(x, y) && !q.exitAt(x, y);
+    if (state.actors.slice(1).every((f) => ok(f.x, f.y) && Math.abs(q.heightAt(f.x, f.y) - q.heightAt(p.x, p.y)) <= 1)) return;
+    const seen = new Set([p.x + ',' + p.y]), list = [{ x: p.x, y: p.y }], spots = [];
+    for (let i = 0; i < list.length && spots.length < state.actors.length - 1; i++) for (const [dx, dy] of Object.values(DIR_VEC)) { const c = list[i], x = c.x + dx, y = c.y + dy, k = x + ',' + y; if (seen.has(k) || !ok(x, y) || Math.abs(q.heightAt(x, y) - q.heightAt(c.x, c.y)) > 1) continue; seen.add(k); list.push({ x, y }); spots.push({ x, y }); }
+    state.actors.slice(1).forEach((f, i) => { const s = spots[i] || p; f.x = s.x; f.y = s.y; f.from = null; f.t = 0; }); state.trail = state.actors.slice(1).map((f) => ({ x: f.x, y: f.y }));
+  }
   /** 言葉を閉じる（画面の係が呼ぶ） */
+  ready = true;
   function closeMessage() { const fight = /** @type {any} */ (state.message)?.fight, goto = /** @type {any} */ (state.message)?.goto; const done = state.message?.scene; if (done && data.record) { applyEffects(data.record, { flags: { ['seen.' + done]: true } }); data.onRecordChange?.(); } /* 家族の会話は、最後まで読んで閉じたときだけ既読（そろった人は家を出るまでそのまま） */ state.message = null; state.cast = {}; state.emotes = {}; if (fight && !state.battle) state.battle = { id: fight.id || 'story', battle: fight.battle || 'normal', mapId: state.mapId, win: fight.win || null, after: fight.after || null, goto: fight.goto || null, solo: !!fight.solo, always: !!fight.always }; /* fight：言葉を読み終えたら物語の戦い（今ある戦いを置くだけ。2026-12-01） */ if (goto && dev.warpTo(goto.map, goto.x, goto.y, goto.dir) && goto.dialogue) state.message = { event: 'story-goto', dialogue: goto.dialogue, notes: [] }; /* goto：読み終えたら場所を移して、着いた所の言葉（2026-12-01 第1章 v02「6 結末」：森からノルンへ戻る） */ } // 会話が終わったら、演出で出した人や敵も消す
   /**
    * 会話の演出（2026-11-25 サニー「イベントが会話だけで見た目が何も変わらない、モブキャラとか敵とかを出して動かして」）：
@@ -289,6 +317,8 @@ export function createField(data) {
     const foe = lock || state.autoWalk.length || autoOn ? null : encounterAt(nx, ny); // 物語のあいだは戦闘にならない
     if (foe) { state.battle = { id: foe.id, battle: foe.battle, mapId: state.mapId, ...(foe.win ? { win: foe.win } : {}), ...(foe.after ? { after: foe.after } : {}) }; return false; } /* win・after：勝ったら旗を立て、勝ったあとの言葉（物語の通せんぼの敵。2026-12-06） */
     if (npcAt(nx, ny)) return false; // 町の人のマスは通れない
+    if (!autoOn && !state.askHeld && askEnter(nx, ny)) return false;
+    if (queries[state.mapId].exitAt(nx, ny)?.confirm) return false; // たしかめてから入る出入口へは、歩いては入らない
     if (walkerNear(nx, ny) || seatedAt(nx, ny)) return false; // 歩いている人・座っている人にもぶつかる
     if (closedGateAt(nx, ny)) return false; // 閉じている仕掛けの扉
     if (!queries[state.mapId].passable(nx, ny)) return false;
@@ -427,6 +457,7 @@ export function createField(data) {
     }
     if (input.takeAction?.()) { if (examine()) { input.clearQueue(); return; } data.onNothing?.(); } /* onNothing：前に何も無い所で決定（ヴォルトに聞く。2026-12-31） */
     const dir = input.next();
+    if (!dir) state.askHeld = false;
     if (!dir) { for (const a of state.actors) a.animMs = 0; return; }
     if (!tryStep(dir, carry)) { for (const a of state.actors) a.animMs = 0; if (!state.battle && !state.message && !state.leaving && (!state.bump || state.bump.ms >= BUMP_MS + BUMP_GAP)) state.bump = { dir, ms: 0 }; } // 通れない所へ歩こうとすると、こつんと押しかえされる（2026-12-07 自動改善）
   }
@@ -512,6 +543,7 @@ export function createField(data) {
       battle: state.battle ? { ...state.battle } : null,
       message: state.message ? { ...state.message, notes: [...state.message.notes] } : null,
       defeated: [...state.defeated, ...(data.maps[state.mapId].encounters || []).filter((/** @type {any} */ e) => e.goneWhen && foeGone(state.mapId, e)).map((/** @type {any} */ e) => `${state.mapId}:${e.id}`)],
+      cue: state.cue || 0, // 言葉のない仕掛けを動かした回数（ハンドルが回る絵に使う）
       openGates: gatesOf(state.mapId).filter((g) => g.isOpen).map((g) => g.id), // 開いた仕掛けの扉
       gateProgress: Object.fromEntries(gatesOf(state.mapId).map((g) => [g.id, g.prog])), // 仕掛けの扉の旗がそろった割合（扉の紋の光り方。2026-11-25 シナリオ室「紋が、半分だけ光っている」）
       transition: state.arriveKind || !transitionMs ? 0 : state.transitionLeft / transitionMs,
@@ -582,7 +614,7 @@ export function createField(data) {
   };
 
   return {
-    state, update, view, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks, talkTo,
+    state, update, view, enter, endBattle, setParty, closeMessage, sceneAct, dev, transitionMs, questMarks, talkTo,
     /** 地図からのワープ（2026-11-30 サニー「地図でワープできるように」）：いま行けるか。戦闘中・移動中・会話中・物語の一連のあいだ（storyLock）は行けない */
     canTravel() { return !state.battle && !state.leaving && !state.message && !storyLockNow(); },
     /**
