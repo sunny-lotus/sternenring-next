@@ -65,6 +65,16 @@ export function breathNow({ elapsed, from = 0, end, breath, amb }) {
 }
 
 /**
+ * 仲間の曲（台帳 sync が同じ。速さ・調・長さがそろえてある）へ替わる時、次の曲を始める位置（秒）。仲間でなければ null（頭から）
+ * （2026-12-31 サニー「曲の切り替えをシームレスに」「町の中で曲を変えるならテンポをそろえたら」、音楽室）
+ * @param {{ from?: { group: string, periodSeconds: number }, to?: { group: string, periodSeconds: number }, elapsed: number }} o elapsed：前の曲を流しはじめてからの秒
+ * @returns {number|null}
+ */
+export function syncOffset({ from, to, elapsed }) {
+  return from && to && from.group === to.group && elapsed >= 0 ? elapsed % to.periodSeconds : null;
+}
+
+/**
  * ブラウザで曲を流す部品。音が使えない端末・読込失敗でも、ゲームは無音で進む。
  * @param {{ bgm?: { id:string, path:string, sampleRateHz:number, frames:number, channels:number, lazy?: boolean, gain?: number }[], ambience?: Record<string, { loop: string, gain?: number, fadeIn?: number }> }} ledger data/audio.json
  * @param {{ level?: string, ambLevel?: string, after?: Promise<any> }} [opts] 始めの曲の音量（?mute=1 のとき 'off'）・ambLevel：始めの環境音の音量・after：これが済んでから曲を読む
@@ -89,8 +99,11 @@ export function createBgm(ledger, opts = {}) {
   const checks = {};
   /** @type {string|null} 流すべき曲 */
   let current = null;
-  /** @type {{ id: string, src: AudioBufferSourceNode, startedAt: number, more?: AudioBufferSourceNode[] } | null} いま流れている音（1曲だけ。周期で重ねる曲は、2周目からを more に持つ） */
+  /** 流れている音。out：替わる時の大きさ（own は曲ごとの大きさと休み）。周期で重ねる曲は、2周目からを more に持つ。th：重ねる時の角度（音の大きさは sin）
+   * @typedef {{ id: string, src: AudioBufferSourceNode, own: GainNode, out: GainNode, startedAt: number, more?: AudioBufferSourceNode[], th: { a: number, b: number, t0: number, d: number }, killer?: any }} Voice */
+  /** @type {Voice | null} いまの曲（1曲だけ） */
   let live = null;
+  /** @type {Set<Voice>} 消えていくところの曲 */ const leaving = new Set();
   let starts = 0; // 頭から流しはじめた回数（確認口用。同じ曲の移動で増えないこと）
   const gainOf = (/** @type {string} */ id) => SOUND_LEVELS.find((l) => l.id === id)?.gain ?? 0;
 
@@ -108,29 +121,53 @@ export function createBgm(ledger, opts = {}) {
 
   /** 周期で重ねる曲（loop.mode が overlap_period）の、次の周を予約する見張り */
   let periodTimer = 0; /** 曲の休み：この曲は、この時刻まで流さない @type {{ id: string, until: number } | null} */ let resting = null; let breathTimer = 0;
-  const halt = () => {
+  const CROSS = 1.2, AWAY = 1; // 仲間の曲へ重ねる秒・ほかの曲へ替わる時や止める時に消す秒
+  const spec = (/** @type {string|null} */ id) => /** @type {any} */ (tracks.find((t) => t.id === id));
+  /** v の大きさを、いまの所から to（1＝鳴る、0＝消える）へ。sin の形なので、消える曲（cos）と重ねても合わせた大きさが変わらない @param {Voice} v @param {number} to @param {number} sec */
+  const swell = (v, to, sec) => {
+    if (!ctx) return;
+    const now = ctx.currentTime, { a, b, t0, d } = v.th, cur = a + (b - a) * (d ? Math.min(1, Math.max(0, (now - t0) / d)) : 1), end = to * Math.PI / 2, g = v.out.gain;
+    v.th = { a: cur, b: end, t0: now, d: sec };
+    g.cancelScheduledValues(now); g.setValueAtTime(Math.sin(cur), now);
+    for (let i = 1; i <= 16; i++) g.linearRampToValueAtTime(Math.sin(cur + (end - cur) * i / 16), now + sec * i / 16);
+  };
+  /** いまの曲を、sec 秒で消してから止める */
+  const halt = (sec = AWAY) => {
     if (periodTimer) { clearInterval(periodTimer); periodTimer = 0; }
     if (breathTimer) { clearInterval(breathTimer); breathTimer = 0; }
     if (!live) return;
-    const all = [live.src, ...(live.more || [])]; live = null;
-    for (const s of all) { try { s.stop(); } catch { /* もう止まっている */ } s.disconnect(); }
+    const v = live; live = null; leaving.add(v); swell(v, 0, sec);
+    v.killer = setTimeout(() => { leaving.delete(v); cutOff(v); }, sec * 1000 + 120);
   };
+  /** 音を止めて手放す @param {Voice} v */
+  const cutOff = (v) => { for (const s of [v.src, ...(v.more || [])]) { try { s.stop(); } catch { /* もう止まっている */ } s.disconnect(); } v.own.disconnect(); v.out.disconnect(); };
+  /** 曲の出口を1つ作る：音源 → own（曲ごとの大きさ・休み）→ out（替わる時の大きさ）→ master @param {string} id */
+  const voice = (id) => {
+    const c = /** @type {AudioContext} */ (ctx), own = c.createGain(), out = c.createGain();
+    own.gain.value = spec(id)?.gain ?? 1; own.connect(out); out.connect(/** @type {GainNode} */ (master)); /* 曲ごとの大きさ（台帳の gain。場面の曲を町の曲の大きさにそろえる） */
+    return { own, out, th: { a: Math.PI / 2, b: Math.PI / 2, t0: 0, d: 0 } };
+  };
+  /** 仲間の曲を先に読んでおく（初めて入る家で、音がとぎれないように） */
+  const preloadMates = () => { const g = spec(current)?.sync?.group; if (g) for (const t of /** @type {any[]} */ (tracks)) if (t.lazy && t.sync?.group === g) loadLazy(t); };
   /** 流すべき曲があり、音が有効で、読み終えていれば、頭から流す（すでに流れていれば何もしない） */
   const tryStart = () => {
     if (!ctx || !master || !current || ctx.state !== 'running' || hiddenPaused) return;
     if (live && live.id === current) return;
     if (resting) { if (resting.id === current && ctx.currentTime < resting.until) return; resting = null; }
-    halt();
-    const buf = buffers[current];
-    if (!buf) return;
-    const spec = tracks.find((t) => t.id === current);
-    if (spec?.loop?.mode === 'overlap_period') { // 周期で重ねる曲（光のアルペジオ。2026-11-22 作者「町以外は光のアルペジオを流そう」）
+    const buf = buffers[current], S = spec(current);
+    if (!buf) return; /* 読めるまでは、仲間の曲ならそのまま流しておく（ほかの曲は want で消しはじめている） */
+    const p = live ? syncOffset({ from: spec(live.id)?.sync, to: S?.sync, elapsed: ctx.currentTime - live.startedAt }) : null;
+    halt(p === null ? AWAY : CROSS);
+    /* 重ねている途中で前の曲へもどったら、消えかけのその曲を、そのまま大きくもどす（二重に鳴らさない） */
+    const back = p === null ? null : [...leaving].find((v) => v.id === current);
+    if (back) { clearTimeout(back.killer); leaving.delete(back); live = back; swell(back, 1, CROSS); { const g = back.own.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(S?.gain ?? 1, now + CROSS); } /* 休みに入りかけていたら、もどす */ watchBreath(back); return; }
+    if (S?.loop?.mode === 'overlap_period') { // 周期で重ねる曲（光のアルペジオ。2026-11-22 作者「町以外は光のアルペジオを流そう」）
       // 音源の終わりを待たず、periodSeconds ごとに次の周を頭から始める（前の周の余韻は鳴らしたまま重ねる）。速度・音源は変えない
-      const period = spec.loop.periodSeconds, c = ctx, m = master;
-      const play1 = (/** @type {number} */ at) => { const s = c.createBufferSource(); s.buffer = buf; s.connect(m); s.start(at, 0); return s; };
+      const period = S.loop.periodSeconds, c = ctx, v = voice(current);
+      const play1 = (/** @type {number} */ at) => { const s = c.createBufferSource(); s.buffer = buf; s.connect(v.own); s.start(at, 0); return s; };
       const t0 = c.currentTime + 0.02, first = play1(t0);
       /** @type {AudioBufferSourceNode[]} */ const more = [];
-      live = { id: current, src: first, startedAt: t0, more };
+      live = { id: current, src: first, startedAt: t0, more, ...v };
       let nextAt = t0 + period;
       periodTimer = /** @type {any} */ (setInterval(() => {
         if (!live || c.state !== 'running') return;
@@ -143,21 +180,24 @@ export function createBgm(ledger, opts = {}) {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true; // loopStart=loopEnd=0：バッファ全体 [0, length) をくり返す
-    if (spec?.loop?.mode === 'section_loop') { src.loopStart = spec.loop.startSeconds; src.loopEnd = spec.loop.endSeconds; } /* 頭を後ろにつないである曲（静かな村の曲。2026-12-31 音楽室）：頭から流し、その後はこの間をくり返す */
-    const breath = spec?.breath, own = breath || (typeof spec?.gain === 'number' && spec.gain !== 1) ? ctx.createGain() : null;
-    if (own) { own.gain.value = spec?.gain ?? 1; src.connect(own); own.connect(master); } /* 曲ごとの大きさ（台帳の gain。場面の曲を町の曲の大きさにそろえる） */
-    else src.connect(master);
-    src.start(0, 0);
-    live = { id: current, src, startedAt: ctx.currentTime };
+    if (S?.loop?.mode === 'section_loop') { src.loopStart = S.loop.startSeconds; src.loopEnd = S.loop.endSeconds; } /* 頭を後ろにつないである曲（静かな村の曲。2026-12-31 音楽室）：頭から流し、その後はこの間をくり返す */
+    const v = voice(current), at = ctx.currentTime, off = p ?? 0;
+    src.connect(v.own); src.start(at, off);
+    live = { id: current, src, startedAt: at - off, ...v };
+    if (p !== null) { live.th = { a: 0, b: 0, t0: at, d: 0 }; swell(live, 1, CROSS); }
     starts++;
-    if (breath && own) { const c = ctx, me = live, id = current;
-      breathTimer = /** @type {any} */ (setInterval(() => {
-        if (live !== me || c.state !== 'running' || hushed) return;
-        const left = breathNow({ elapsed: c.currentTime - me.startedAt, from: src.loopStart, end: src.loopEnd || buf.duration, breath, amb: !!ambLive && ambLevel !== 'off' }); if (!left) return;
-        clearInterval(breathTimer); breathTimer = 0; own.gain.setValueAtTime(own.gain.value, c.currentTime); own.gain.linearRampToValueAtTime(0, c.currentTime + left);
-        const until = c.currentTime + left + breath.rest; breathTimer = /** @type {any} */ (setInterval(() => { if (live === me && c.currentTime > until - breath.rest) { resting = { id, until }; live = null; try { src.stop(); } catch { /* もう止まっている */ } src.disconnect(); own.disconnect(); } if (!live && (c.currentTime >= until || !ambLive)) { clearInterval(breathTimer); breathTimer = 0; resting = null; tryStart(); } }, 500));
-      }, 500));
-    }
+    watchBreath(live); preloadMates();
+  };
+  /** 町の曲の休み（breathNow）を見張る @param {Voice} me */
+  const watchBreath = (me) => {
+    const c = ctx, id = me.id, { src, own } = me, breath = spec(id)?.breath, buf = buffers[id];
+    if (!breath || !c || !buf) return;
+    breathTimer = /** @type {any} */ (setInterval(() => {
+      if (live !== me || c.state !== 'running' || hushed) return;
+      const left = breathNow({ elapsed: c.currentTime - me.startedAt, from: src.loopStart, end: src.loopEnd || buf.duration, breath, amb: !!ambLive && ambLevel !== 'off' }); if (!left) return;
+      clearInterval(breathTimer); breathTimer = 0; own.gain.setValueAtTime(own.gain.value, c.currentTime); own.gain.linearRampToValueAtTime(0, c.currentTime + left);
+      const until = c.currentTime + left + breath.rest; breathTimer = /** @type {any} */ (setInterval(() => { if (live === me && c.currentTime > until - breath.rest) { resting = { id, until }; live = null; cutOff(me); } if (!live && (c.currentTime >= until || !ambLive)) { clearInterval(breathTimer); breathTimer = 0; resting = null; tryStart(); } }, 500));
+    }, 500));
   };
 
   /* 環境音（曲とは別の大きさ ambMaster の下）。2026-12-05 サニー「野外市場などの音がとどいてますよ」：音楽室の実録素材庫（CC0）から作ったループに替え、
@@ -208,8 +248,13 @@ export function createBgm(ledger, opts = {}) {
     checks[t.id] = checkBuffer(buf, t);
   };
   /** @type {Record<string, Promise<void>>} 場面の曲（lazy）を読んでいるところ */ const lazyLoads = {};
-  /** 別の曲に替わったら、場面の曲（lazy）は手放す。広げた曲は1つ20〜30MBある（2026-12-08 iPhone のメモリ）。次に流す時にまた読む */
-  const dropScenes = () => { for (const t of /** @type {any[]} */ (tracks)) if (t.lazy && t.id !== current && buffers[t.id]) { delete buffers[t.id]; delete lazyLoads[t.id]; } };
+  /** 別の曲に替わったら、場面の曲（lazy）は手放す（いまの曲の仲間は残す）。広げた曲は1つ20〜30MBある（2026-12-08 iPhone のメモリ）。次に流す時にまた読む */
+  const dropScenes = () => { const g = spec(current)?.sync?.group; for (const t of /** @type {any[]} */ (tracks)) if (t.lazy && t.id !== current && !(g && t.sync?.group === g) && buffers[t.id]) { delete buffers[t.id]; delete lazyLoads[t.id]; } };
+  /** 場面の曲は、はじめて流す時に読む（2026-12-05。始めの読み込みを重くしない）。曲が「なし」の間は、上げるまで待つ @param {any} t */
+  const loadLazy = (t) => {
+    if (buffers[t.id] || lazyLoads[t.id]) return;
+    lazyLoads[t.id] = ready.then(() => loadGate).then(() => loadTrack(t)).then(() => { if (current && current !== t.id) dropScenes(); tryStart(); }).then(undefined, (e) => { error = /** @type {Error} */ (e).message; });
+  };
   const ready = (async () => {
     if (!ctx) return;
     try {
@@ -237,12 +282,10 @@ export function createBgm(ledger, opts = {}) {
     want(id) {
       if (id === current) return;
       current = id; resting = null;
-      if (!id || (live && live.id !== id)) halt();
+      /* 仲間の曲へ替わる時は、次の曲が読めるまで前の曲を流しておき、tryStart で重ねる。ほかは、ここで消しはじめる */
+      if (!id || !live || (live.id !== id && syncOffset({ from: spec(live.id)?.sync, to: spec(id)?.sync, elapsed: 0 }) === null)) halt();
       if (id) dropScenes();
-      const t = id ? /** @type {any} */ (tracks.find((x) => x.id === id)) : null;
-      if (t?.lazy && !buffers[id] && !lazyLoads[id]) { /* 場面の曲は、はじめて流す時に読む（2026-12-05。始めの読み込みを重くしない）。曲が「なし」の間は、上げるまで待つ */
-        lazyLoads[id] = ready.then(() => loadGate).then(() => loadTrack(t)).then(() => { if (current && current !== id) dropScenes(); tryStart(); }).then(undefined, (e) => { error = /** @type {Error} */ (e).message; });
-      }
+      const t = spec(id); if (t?.lazy) loadLazy(t);
       tryStart();
     },
     /** 環境音：名前（'town'・'forest'。true は 'town'）で流す、'' か false で 1.5秒かけて消す。intro：4秒かけて大きくする（プロローグの最後の行）。同じなら何もしない
@@ -300,7 +343,7 @@ export function createBgm(ledger, opts = {}) {
       const from = live?.src.loopStart || 0, span = (live?.src.loopEnd || buf?.duration || 1) - from, past = Math.max(0, elapsed - from); /* くり返す間 */
       return {
         state: ctx ? ctx.state : 'unavailable', contextRate: ctx ? ctx.sampleRate : 0, level, gain: master ? master.gain.value : 0, error, unlockedBy, hiddenPaused,
-        want: current, playing: live ? live.id : null, resting: !!resting, starts,
+        want: current, playing: live ? live.id : null, resting: !!resting, starts, leaving: [...leaving].map((v) => v.id),
         ambience: { wanted: ambWant, playing: ambLive ? ambLive.key : '', intro: ambIntro, level: ambLevel, loaded: Object.keys(ambBuf) },
         loop: live ? { loop: live.src.loop, loopStart: live.src.loopStart, loopEnd: live.src.loopEnd } : null,
         position: buf ? Math.round((elapsed < from ? elapsed : from + past % span) * 1000) / 1000 : 0,

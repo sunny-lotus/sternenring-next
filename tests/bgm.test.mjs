@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { decideBgm, checkBuffer, DEFAULT_BGM_LEVEL } from '../src/audio/bgm.js';
+import { decideBgm, checkBuffer, createBgm, syncOffset, DEFAULT_BGM_LEVEL } from '../src/audio/bgm.js';
 import { readJson, root, srcFiles } from './helpers.mjs';
 
 const audio = readJson('data/audio.json');
@@ -45,7 +45,7 @@ test('曲の台帳：作者指定の v30、ファイルのハッシュ・周波�
 test('曲の割当：町は同じ曲、銀鹿亭の一階・台所・客室A〜Dは銀鹿亭の曲（客室の出入りで頭に戻さない。2026-11-22 作者「客室も曲変わらないように」）', () => {
   const town = ['norn-inn-street', 'norn-plaza', 'silver-deer-1f', 'silver-deer-kitchen', 'silver-deer-room-a', 'silver-deer-room-b', 'silver-deer-room-c', 'silver-deer-room-d', ...world.maps.filter((/** @type {string} */ m) => m.startsWith('norn-house-') || (m.startsWith('norn-room-') && !m.startsWith('norn-room-tower-meadow-'))), 'norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se', 'norn-kingsroad-wall-b', 'norn-kingsroad-wall-c', 'norn-kingsroad-wall-d', ...['a1', 'b1', 'b2', 'a3', 'b3', 'a4', 'b4', 'a5', 'b5'].map((k) => 'norn-kingsroad-' + k)]; /* 王道 2列×5段も、今の王道と同じ町の曲（2026-12-06 キュー775-5） */ // 2026-11-25 STORY-NORN-MAP の町・村・四地区も町の曲（森は光のアルペジオ） // 町の家の中も同じ曲（2026-11-24 作者「家の中も同じ曲で」）
   assert.deepEqual(Object.keys(audio.bgmByMap).sort(), [...town, 'test-dungeon', 'test-forest', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-witch-house', 'erde-a3', 'erde-a4', 'erde-a5', 'erde-a1', 'erde-b1', 'erde-c1', 'erde-b3', 'erde-b5', 'erde-c5', 'erde-c4', 'erde-c3', 'erde-bn1', 'meadow-w', 'meadow-c', 'meadow-e', 'meadow-sw', 'meadow-s', 'meadow-se', 'norn-room-tower-meadow-w', 'norn-room-tower-meadow-e' /* 草原の側の塔は草原の曲のまま */].sort());
-  for (const [m, id] of Object.entries(audio.bgmByMap)) { assert.ok(world.maps.includes(m), m); assert.equal(id, /^erde-village$|^norn-room-vi-/.test(m) ? 'bgm.town.village-quiet' : m.startsWith('silver-deer-') ? 'bgm.inn.silver-deer' : town.includes(m) ? ID : m.startsWith('erde-') ? 'bgm.field.erde-forest' : 'bgm.field.hikari-no-arpeggio', m); } // 森の先の村は、家の中まで静かな村の曲（2026-12-31 サニー） // 町以外は光のアルペジオ（2026-11-22 作者）
+  for (const [m, id] of Object.entries(audio.bgmByMap)) { assert.ok(world.maps.includes(m), m); assert.equal(id, /^erde-village$|^norn-room-vi-/.test(m) ? 'bgm.town.village-quiet' : m.startsWith('silver-deer-') ? 'bgm.inn.silver-deer' : /^meadow-|^norn-room-tower-meadow-/.test(m) ? 'bgm.field.meadow' : /^norn-house-|^norn-room-(?!tower-)/.test(m) ? 'bgm.town.house' : town.includes(m) ? ID : m.startsWith('erde-') ? 'bgm.field.erde-forest' : 'bgm.field.hikari-no-arpeggio', m); } // 森の先の村は、家の中まで静かな村の曲（2026-12-31 サニー） // 町以外は光のアルペジオ（2026-11-22 作者）
 });
 
 test('曲の判断：同じ曲なら続ける、無い所では止める、演出中は流さない', () => {
@@ -70,7 +70,7 @@ test('曲のコード：速度を変えない、保存しない。くり返す�
   const text = readFileSync(join(root, 'src/audio/bgm.js'), 'utf8');
   assert.ok(text.includes('src.loop = true'));
   assert.ok(!/playbackRate|detune/.test(text), '速度を書きかえない');
-  assert.deepEqual(audio.bgm.filter((b) => b.loop.mode === 'section_loop').map((b) => b.id), ['bgm.town.village-quiet', 'bgm.inn.silver-deer', 'bgm.field.erde-forest']);
+  assert.deepEqual(audio.bgm.filter((b) => b.loop.mode === 'section_loop').map((b) => b.id), ['bgm.town.village-quiet', 'bgm.inn.silver-deer', 'bgm.field.erde-forest', 'bgm.field.meadow', 'bgm.town.house']);
   for (const b of audio.bgm) if (b.loop.mode === 'section_loop') { const L = b.loop; assert.ok(L.startSeconds >= 0 && L.startSeconds < L.endSeconds && L.endSeconds < b.seconds, b.id); }
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(text));
   // 曲は効果音の stopAll と別経路（sound.js から bgm を触らない）
@@ -193,4 +193,38 @@ test('町の曲の休み（2026-12-31 改善案A28）：3周目の終わりだ�
   const { breathNow } = await import('../src/audio/bgm.js'); const breath = { laps: 3, fade: 6, rest: 40 }, at = (elapsed, amb = true, from = 0) => breathNow({ elapsed, from, end: from + 60, breath, amb });
   assert.ok(!at(57) && !at(117) && !at(170), 'まだ休まない'); assert.equal(at(176), 4); assert.equal(at(176, false), 0); assert.equal(at(177, true, 1), 4);
   assert.equal(breathNow({ elapsed: 176, end: 60, amb: true }), 0);
+});
+
+test('曲のつながり（2026-12-31 サニー「曲の切り替えをシームレスに」）：町↔家は同じ拍の所から重ね、もどっても二重に鳴らさない。ほかの曲へは頭から', async () => {
+  const P = 68.57142857142857, sync = { group: 'norn', periodSeconds: P };
+  assert.equal(syncOffset({ from: sync, to: sync, elapsed: P + 10 }).toFixed(6), '10.000000');
+  assert.equal(syncOffset({ from: sync, elapsed: 10 }), null);
+  const L = audio.bgm, a = L.find((t) => t.id === ID), h = L.find((t) => t.id === 'bgm.town.house');
+  assert.deepEqual(a.sync, h.sync); assert.ok(Math.abs(h.loop.endSeconds - h.loop.startSeconds - P) < 1e-3, '仲間の曲は同じ長さ');
+  for (const id of ['bgm.town.house', 'bgm.field.meadow']) { const t = L.find((x) => x.id === id); assert.equal(createHash('sha256').update(readFileSync(join(root, t.path))).digest('hex'), t.sha256, id); }
+
+  const old = { AC: globalThis.AudioContext, fetch: globalThis.fetch, st: globalThis.setTimeout, ct: globalThis.clearTimeout, si: globalThis.setInterval, ci: globalThis.clearInterval };
+  /** @type {any[]} */ const srcs = []; /** @type {any} */ let ctx; const timers = new Map(); let tid = 0;
+  const param = () => ({ value: 1, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime(v) { this.value = v; }, cancelScheduledValues() {} });
+  globalThis.AudioContext = /** @type {any} */ (class { constructor() { ctx = this; this.state = 'running'; this.destination = {}; this.currentTime = 0; this.sampleRate = 44100; }
+    createGain() { return { gain: param(), connect() {}, disconnect() {} }; }
+    createBufferSource() { const s = { on: false, off: 0, connect() {}, disconnect() {}, start(_, off) { s.on = true; s.off = off; }, stop() { s.on = false; } }; srcs.push(s); return s; }
+    decodeAudioData() { return Promise.resolve({ sampleRate: 44100, length: 1, numberOfChannels: 2, duration: P }); } });
+  globalThis.fetch = /** @type {any} */ (async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
+  globalThis.setTimeout = /** @type {any} */ ((f) => { timers.set(++tid, f); return tid; }); globalThis.clearTimeout = /** @type {any} */ ((i) => timers.delete(i));
+  globalThis.setInterval = /** @type {any} */ (() => 0); globalThis.clearInterval = () => {};
+  const tick = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); }, fire = () => { for (const [i, f] of [...timers]) { timers.delete(i); f(); } }, playing = () => srcs.filter((s) => s.on).length;
+  try {
+    const bgm = createBgm({ bgm: [{ id: 't', path: 't', sync }, { id: 'h', path: 'h', sync, lazy: true, loop: { mode: 'section_loop', startSeconds: 1, endSeconds: 1 + P } }, { id: 'm', path: 'm', lazy: true }].map((t) => ({ sampleRateHz: 44100, frames: 1, channels: 2, ...t })) });
+    await bgm.ready; await tick(); bgm.want('t'); await tick();
+    assert.equal(bgm.snapshot().playing, 't'); assert.ok(bgm.snapshot().loaded.h, '町にいる間に、家の曲を読んでおく');
+    ctx.currentTime = P + 20; bgm.want('h');
+    assert.equal(bgm.snapshot().playing, 'h'); assert.ok(Math.abs(srcs.at(-1).off - 20) < 1e-6, '同じ拍の所から'); assert.deepEqual(bgm.snapshot().leaving, ['t']); assert.equal(playing(), 2);
+    ctx.currentTime += 0.4; bgm.want('t');
+    assert.equal(srcs.length, 2, '消えかけの町の曲を使い、新しく足さない'); assert.equal(bgm.snapshot().playing, 't');
+    fire(); assert.equal(playing(), 1, '前の曲は消えてから止まる');
+    bgm.want('m'); await tick(); assert.equal(bgm.snapshot().playing, 'm'); assert.equal(srcs.at(-1).off, 0, '仲間でない曲は頭から'); fire(); assert.equal(playing(), 1);
+    assert.ok(!bgm.snapshot().loaded.h, '町を離れたら、家の曲は手放す');
+    bgm.want(null); fire(); assert.equal(playing(), 0);
+  } finally { globalThis.AudioContext = old.AC; globalThis.fetch = old.fetch; globalThis.setTimeout = old.st; globalThis.clearTimeout = old.ct; globalThis.setInterval = old.si; globalThis.clearInterval = old.ci; }
 });
