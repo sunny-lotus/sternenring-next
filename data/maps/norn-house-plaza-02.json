@@ -423,7 +423,30 @@
         "y": 3.95,
         "n": 2
       }
-    ]
+    ],
+    "painted": {
+      "note": "1枚絵の部屋（2026-12-31 サニー「建物の中も影わたりと同じ方法で書いてほしい 一枚の絵に見えない床形式」）。形は tools/rooms/norn-house-plaza-02.mjs、焼き方は tools/bake-room.mjs → tools/finish-room.py。カメラを変えたら焼き直す",
+      "status": "provisional",
+      "day": "assets/rooms/norn_house_a_day.webp",
+      "night": "assets/rooms/norn_house_a_night.webp",
+      "depth": "assets/rooms/norn_house_a_depth.png",
+      "view": {
+        "eye": [
+          3.5,
+          4.35,
+          10.1
+        ],
+        "look": [
+          3.5,
+          0.88,
+          2.9
+        ],
+        "fov": 51,
+        "aspect": 1.5,
+        "top": 0.03,
+        "zoom": 0.94
+      }
+    }
   },
   "famBedEvents": [
     {
