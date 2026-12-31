@@ -130,6 +130,7 @@ export function createBgm(ledger, opts = {}) {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true; // loopStart=loopEnd=0：バッファ全体 [0, length) をくり返す
+    if (spec?.loop?.mode === 'section_loop') { src.loopStart = spec.loop.startSeconds; src.loopEnd = spec.loop.endSeconds; } /* 頭を後ろにつないである曲（静かな村の曲。2026-12-31 音楽室）：頭から流し、その後はこの間をくり返す */
     if (typeof spec?.gain === 'number' && spec.gain !== 1) { const g = ctx.createGain(); g.gain.value = spec.gain; src.connect(g); g.connect(master); } /* 曲ごとの大きさ（台帳の gain。場面の曲を町の曲の大きさにそろえる） */
     else src.connect(master);
     src.start(0, 0);
@@ -274,13 +275,14 @@ export function createBgm(ledger, opts = {}) {
     snapshot() {
       const buf = live ? buffers[live.id] : null;
       const elapsed = live && ctx ? ctx.currentTime - live.startedAt : 0;
+      const from = live?.src.loopStart || 0, span = (live?.src.loopEnd || buf?.duration || 1) - from, past = Math.max(0, elapsed - from); /* くり返す間 */
       return {
         state: ctx ? ctx.state : 'unavailable', contextRate: ctx ? ctx.sampleRate : 0, level, gain: master ? master.gain.value : 0, error, unlockedBy, hiddenPaused,
         want: current, playing: live ? live.id : null, starts,
         ambience: { wanted: ambWant, playing: ambLive ? ambLive.key : '', intro: ambIntro, level: ambLevel, loaded: Object.keys(ambBuf) },
         loop: live ? { loop: live.src.loop, loopStart: live.src.loopStart, loopEnd: live.src.loopEnd } : null,
-        position: buf ? Math.round((elapsed % buf.duration) * 1000) / 1000 : 0,
-        laps: buf ? Math.floor(elapsed / buf.duration) : 0,
+        position: buf ? Math.round((elapsed < from ? elapsed : from + past % span) * 1000) / 1000 : 0,
+        laps: buf ? Math.floor(past / span) : 0,
         loaded: Object.fromEntries(Object.entries(buffers).map(([k, b]) => [k, { sampleRate: b.sampleRate, length: b.length, channels: b.numberOfChannels, duration: b.duration, ...checks[k] }])),
       };
     },

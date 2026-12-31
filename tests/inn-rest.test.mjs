@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolveTalk } from '../src/core/talk.js';
 
 const d = JSON.parse(readFileSync(new URL('../data/dialogue.json', import.meta.url), 'utf8'));
@@ -22,13 +22,13 @@ test('「休む」を選ぶと、休んだ行で戦いの HP・MP の引きつ�
   assert.ok(main.includes("SR_RECORD_STORE.removeItem('sr-battle-party-v1')"));
 });
 
-test('休んだ行で、曲と町の音を止めて休む曲（Nap Time, CC0）を流す', () => {
+test('休んだ行で、曲と町の音を止めて休む曲を流す。曲のファイルがある', () => {
   const yes = resolveTalk(d.lines['inn.rest.yes']);
   const l = yes.find((x) => x.rest);
   assert.equal(l.music, 'rest');
   assert.equal(l.se, 'jingle.rest');
   const audio = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
   const s = audio.sounds.find((x) => x.id === 'jingle.rest');
-  assert.equal(s.license, 'CC0-1.0');
+  assert.ok(existsSync(new URL('../' + s.path, import.meta.url)));
   assert.ok(main.includes("h = mu === 'hush' || mu === 'rest'"));
 });

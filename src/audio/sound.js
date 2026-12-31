@@ -63,6 +63,7 @@ export function createSound(ledger, opts = {}) {
   const buffers = {};
   /** @type {Map<string, AudioBufferSourceNode>} いま鳴っている音（id ごとに1つ。重ねない） */
   const playing = new Map();
+  /** @type {WeakMap<AudioBufferSourceNode, GainNode>} 音ごとの大きさのつまみ（小さくしながら止めるため） */ const gains = new WeakMap();
   /** @type {{ id:string, at:number, offset:number }[]} 鳴らした記録（確認口用。直近10件） */
   const log = [];
   let loaded = false, unlockedBy = '';
@@ -134,7 +135,7 @@ export function createSound(ledger, opts = {}) {
       const g = Math.min(1, (gainById[id] ?? 1) * (vary.vol ?? 1)); // 音ごとの大きさ（台帳の gain。足音は小さく。増幅しない）
       if (vary.rate) src.playbackRate.value = vary.rate;
       if (vary.loop) src.loop = true;
-      if (g < 1) { const n = ctx.createGain(); n.gain.value = g; src.connect(n); n.connect(master); } else src.connect(master);
+      const n = ctx.createGain(); n.gain.value = g; src.connect(n); n.connect(master); gains.set(src, n);
       src.onended = () => { if (playing.get(id) === src) playing.delete(id); };
       src.start(0, offset);
       playing.set(id, src);
@@ -142,12 +143,14 @@ export function createSound(ledger, opts = {}) {
       if (log.length > 10) log.shift();
       return true;
     },
-    /** @param {string} id */
-    stop(id) {
+    /** @param {string} id @param {number} [fade] この秒数で小さくしながら止める（休む曲など。0 ならすぐ） */
+    stop(id, fade = 0) {
       const src = playing.get(id);
       if (!src) return;
       playing.delete(id);
-      try { src.stop(); } catch { /* もう止まっている */ }
+      const n = gains.get(src), now = ctx ? ctx.currentTime : 0;
+      if (fade && n) { n.gain.setValueAtTime(n.gain.value, now); n.gain.linearRampToValueAtTime(0, now + fade); }
+      try { src.stop(fade ? now + fade : 0); } catch { /* もう止まっている */ }
     },
     stopAll() { for (const id of [...playing.keys()]) this.stop(id); },
     /** 確認口用（読むだけ） */

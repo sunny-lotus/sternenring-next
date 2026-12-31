@@ -45,7 +45,7 @@ test('曲の台帳：作者指定の v30、ファイルのハッシュ・周波�
 test('曲の割当：今の仮の広場・銀鹿亭一階・客室A〜Dは同じ曲（屋内外・客室の出入りで頭に戻さない。2026-11-22 作者「客室も曲変わらないように」）', () => {
   const town = ['norn-inn-street', 'norn-plaza', 'silver-deer-1f', 'silver-deer-kitchen', 'silver-deer-room-a', 'silver-deer-room-b', 'silver-deer-room-c', 'silver-deer-room-d', ...world.maps.filter((/** @type {string} */ m) => m.startsWith('norn-house-') || (m.startsWith('norn-room-') && !m.startsWith('norn-room-tower-meadow-'))), 'norn-square', 'norn-east-street', 'norn-kingsroad', 'norn-north-gate', 'norn-west-street', 'norn-south-street', 'erde-village', 'norn-ne', 'norn-nw', 'norn-se', 'norn-kingsroad-wall-b', 'norn-kingsroad-wall-c', 'norn-kingsroad-wall-d', ...['a1', 'b1', 'b2', 'a3', 'b3', 'a4', 'b4', 'a5', 'b5'].map((k) => 'norn-kingsroad-' + k)]; /* 王道 2列×5段も、今の王道と同じ町の曲（2026-12-06 キュー775-5） */ // 2026-11-25 STORY-NORN-MAP の町・村・四地区も町の曲（森は光のアルペジオ） // 町の家の中も同じ曲（2026-11-24 作者「家の中も同じ曲で」）
   assert.deepEqual(Object.keys(audio.bgmByMap).sort(), [...town, 'test-dungeon', 'test-forest', 'erde-forest-east', 'erde-forest-fork', 'erde-deep', 'erde-witch-house', 'erde-a3', 'erde-a4', 'erde-a5', 'erde-a1', 'erde-b1', 'erde-c1', 'erde-b3', 'erde-b5', 'erde-c5', 'erde-c4', 'erde-c3', 'erde-bn1', 'meadow-w', 'meadow-c', 'meadow-e', 'meadow-sw', 'meadow-s', 'meadow-se', 'norn-room-tower-meadow-w', 'norn-room-tower-meadow-e' /* 草原の側の塔は草原の曲のまま */].sort());
-  for (const [m, id] of Object.entries(audio.bgmByMap)) { assert.ok(world.maps.includes(m), m); assert.equal(id, town.includes(m) ? ID : 'bgm.field.hikari-no-arpeggio', m); } // 町以外は光のアルペジオ（2026-11-22 作者）
+  for (const [m, id] of Object.entries(audio.bgmByMap)) { assert.ok(world.maps.includes(m), m); assert.equal(id, /^erde-village$|^norn-room-vi-/.test(m) ? 'bgm.town.village-quiet' : town.includes(m) ? ID : 'bgm.field.hikari-no-arpeggio', m); } // 森の先の村は、家の中まで静かな村の曲（2026-12-31 サニー） // 町以外は光のアルペジオ（2026-11-22 作者）
 });
 
 test('曲の判断：同じ曲なら続ける、無い所では止める、演出中は流さない', () => {
@@ -66,10 +66,12 @@ test('曲の照合：周波数が変わった（再標本化）・フレーム�
   assert.equal(DEFAULT_BGM_LEVEL, 'mid');
 });
 
-test('曲のコード：全体ループ（loopStart/loopEnd を動かさない・速度を変えない・重ねない）、保存しない', () => {
+test('曲のコード：速度を変えない、保存しない。くり返す間を決めるのは、台帳が section_loop の曲だけ', () => {
   const text = readFileSync(join(root, 'src/audio/bgm.js'), 'utf8');
   assert.ok(text.includes('src.loop = true'));
-  assert.ok(!/\.loopStart\s*=[^=]|\.loopEnd\s*=[^=]|playbackRate|detune/.test(text), 'ループ範囲・速度を書きかえない');
+  assert.ok(!/playbackRate|detune/.test(text), '速度を書きかえない');
+  assert.deepEqual(audio.bgm.filter((b) => b.loop.mode === 'section_loop').map((b) => b.id), ['bgm.town.village-quiet']);
+  for (const b of audio.bgm) if (b.loop.mode === 'section_loop') { const L = b.loop; assert.ok(L.startSeconds >= 0 && L.startSeconds < L.endSeconds && L.endSeconds < b.seconds, b.id); }
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(text));
   // 曲は効果音の stopAll と別経路（sound.js から bgm を触らない）
   assert.ok(!readFileSync(join(root, 'src/audio/sound.js'), 'utf8').includes('bgm'));

@@ -880,6 +880,7 @@ async function boot() {
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     if (!field.state.message) eased = false; novel.classList.toggle('tense', (bgm.hushed || seriousOn) && !eased); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
     const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    if (bgm.hushed && !field.state.message) sound.stop('jingle.rest', 1.5); /* 休む曲（10.6秒）の途中で先へ進んだら、町の曲と重ならないように小さくして止める（2026-12-31） */
     if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
     const bgmScene = seriousOn ? 'serious' : uiScene;
     const sndMap = audioMap || field.state.mapId; const b = decideBgm({ mapId: sndMap, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
