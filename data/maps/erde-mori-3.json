@@ -131,6 +131,7 @@
           "se": [
             "sfx.mystery.solved"
           ],
+          "say": "mori-light",
           "set": {
             "flags": {
               "erde.mori.light3": true

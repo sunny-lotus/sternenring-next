@@ -5,8 +5,12 @@
   "picture": "assets/rooms/mori_m1_dark.webp",
   "lines": [
    {
-    "text": "「足跡が残ってないか、見ながら行こう」",
-    "source": "story.erde.1（ヴォルト）"
+    "text": "木々の間で、細い道が枝分かれしている。",
+    "source": "シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）"
+   },
+   {
+    "text": "通った道を確かめながら、足元にも目を配る。",
+    "source": "シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）"
    }
   ],
   "rooms": [
@@ -145,7 +149,16 @@
   "title": "洞窟（ためし）",
   "status": "provisional",
   "picture": "assets/rooms/cave_r1_wet.webp",
-  "lines": [],
+  "lines": [
+   {
+    "text": "水に隠れた足場が、どこかにあるかもしれない。",
+    "source": "シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）"
+   },
+   {
+    "text": "見える道だけで、行き止まりと決めないこと。",
+    "source": "シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）"
+   }
+  ],
   "rooms": [
    {
     "id": "test-cave-1",

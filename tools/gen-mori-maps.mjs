@@ -18,7 +18,7 @@ for (const [key, r] of Object.entries(ROOMS)) {
   const exits = Object.entries(r.doors).map(([c, d]) => { const o = { id: d.id, x: doorAt[c][0], y: doorAt[c][1], dir: d.dir, effect: 'room' }; if (!d.to) return { ...o, to: { map: 'erde-c3', exit: 'bn-gate', arrive: { x: 30, y: 4, dir: 'down' } } }; const [k, id] = d.to, [x, y, dir] = Object.values(ROOMS[k].doors).find((q) => q.id === id).at; return { ...o, to: { map: ROOMS[k].id, exit: id, arrive: { x, y, dir } } }; });
   const events = [...(STORY[key] || [])], q = DROP[key], L = r.fly, f = FOE[key], p = r.foe || r.pack;
   if (q) events.push({ id: 'drop-' + key, x: r.drop.x, y: r.drop.y, trigger: 'examine', status: 'provisional', sparkle: { flag: q.flag }, pages: [{ when: F({ [q.flag]: true }), dialogue: 'sparkle.empty' }, { dialogue: q.line, set: F({ [q.flag]: true }), give: q.give }] });
-  if (L) events.push({ id: 'fly-' + key, x: L.x, y: L.y, also: [[L.x, L.y + 1]] /* 横から向いても届く */, trigger: 'examine', status: 'provisional', sparkle: { flag: L.flag }, note: 'ホタルの切り株：ふれると明るくなり、足あとが見える', pages: [{ when: F({ [L.flag]: true }) }, { quiet: true, se: ['sfx.mystery.solved'], set: F({ [L.flag]: true }) }] });
+  if (L) events.push({ id: 'fly-' + key, x: L.x, y: L.y, also: [[L.x, L.y + 1]] /* 横から向いても届く */, trigger: 'examine', status: 'provisional', sparkle: { flag: L.flag }, note: 'ホタルの切り株：ふれると明るくなり、足あとが見える', pages: [{ when: F({ [L.flag]: true }) }, { quiet: true, se: ['sfx.mystery.solved'], say: 'mori-light', set: F({ [L.flag]: true }) }] });
   const hs = r.rows.map((s, y) => [...s].map((c, x) => hAt(r, x, y) ?? Math.max(0, ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => hAt(r, x + i, y + j) ?? 0))).join('')), a = L ? '_dark' : '';
   save(`data/maps/${r.id}.json`, { format: 'sternenring-next-map', version: 1, id: r.id, title: r.title, kind: 'interior', footsteps: 'soft', battlePlace: 'forest', status: 'provisional',
     provenance: '2026-12-31 サニー「森の１章のダンジョンでできますか？」。1枚絵の部屋。tools/gen-mori-maps.mjs が作る。部屋の形と謎は仮。',
@@ -30,10 +30,10 @@ for (const [key, r] of Object.entries(ROOMS)) {
 }
 const ids = Object.values(ROOMS).map((r) => r.id), world = read('data/world.json'); world.maps = world.maps.filter((m) => m !== 'erde-bn1'); /* 前の迷路は、この6部屋に入れかえた */ for (const id of ids) if (!world.maps.includes(id)) world.maps.splice(world.maps.indexOf('erde-c3') + 1, 0, id); save('data/world.json', world);
 const audio = read('data/audio.json'); delete audio.bgmByMap['erde-bn1']; for (const id of ids) audio.bgmByMap[id] = 'bgm.field.erde-forest'; audio.ambienceByMap[ROOMS.m3.id] = 'stream'; save('data/audio.json', audio);
-saveBook('mori', { title: '1章ブックヌック', picture: 'assets/rooms/mori_m1_dark.webp', lines: [{ text: '「足跡が残ってないか、見ながら行こう」', source: 'story.erde.1（ヴォルト）' }], at: { m1: [45, 150], m2: [125, 150], m3: [205, 150], s: [85, 60], k: [287, 158], m4: [215, 55] } }, ROOMS);
+saveBook('mori', { title: '1章ブックヌック', picture: 'assets/rooms/mori_m1_dark.webp', lines: [{ text: '木々の間で、細い道が枝分かれしている。', source: 'シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）' }, { text: '通った道を確かめながら、足元にも目を配る。', source: 'シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）' }], at: { m1: [45, 150], m2: [125, 150], m3: [205, 150], s: [85, 60], k: [287, 158], m4: [215, 55] } }, ROOMS);
 // 入口：頁の上の本。前の門の立て板を、本の置物に入れかえる
 const c3 = read('data/maps/erde-c3.json'), g = c3.exits.find((e) => e.id === 'bn-gate'), [x, y, dir] = ROOMS.m1.doors.A.at;
 Object.assign(g, { effect: 'room', to: { map: ROOMS.m1.id, exit: 'front-gate', arrive: { x, y, dir } }, confirm: [{ book: 'mori' }] });
 delete c3.stage.townArt.boards['book-nook']; c3.stage.townArt.boards['dungeon-book'] = 'book_mori.webp';
-for (const l of c3.stage.layers) l.items = l.items.map((i) => /book-nook|dungeon-book/.test(i.asset) ? { asset: 'placeholder:dungeon-book', x: 28.5, y: 2, w: 4, h: 2, standH: 3.6, showH: 3.6, zOffset: 0.1, note: '1章ブックヌックの本（つなぎの絵 assets/forest/book_mori.webp。美術室の絵が来たら入れかえる）' } : i);
+for (const l of c3.stage.layers) l.items = l.items.map((i) => /book-nook|dungeon-book/.test(i.asset) ? { asset: 'placeholder:dungeon-book', x: 28.5, y: 2, w: 4, h: 2, standH: 3.6, showH: 3.6, zOffset: 0.1, note: '1章ブックヌックの本（美術室の絵 assets/forest/book_mori.webp、2026-12-31）' } : i);
 save('data/maps/erde-c3.json', c3); console.log('森の地図', ids.length, '枚');

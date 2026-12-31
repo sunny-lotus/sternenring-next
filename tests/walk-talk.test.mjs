@@ -15,7 +15,7 @@ test('男に追いつく前の話は、道をふさぐ魔獣を退けてから�
   assert.equal(at('erde-mori-3', f), 'before-man'); assert.notEqual(at('erde-mori-3', { ...f, 'story.erde.caught': true }), 'before-man');
 });
 test('ヒントは目当ての段がある所だけ。3回目より先は3つ目のまま、いる所で言い方が変わる', () => {
-  for (const h of D.hints) { assert.ok(Q.main.steps.some((s) => s.flag === h.step), h.step); assert.equal(h.lines.length, 3); }
+  for (const h of D.hints) { assert.ok(Q.main.steps.some((s) => s.flag === h.step), h.step); assert.ok(h.lines.length >= 1 && h.lines.length <= 3); assert.ok(hintLine(D, h.step, 9, 'x', {})); } // 道があわなくなった言葉は外してよい（森が6部屋になり、「迷路を北へ」を外した）
   assert.equal(hintLine(D, 'story.norn.meal', 0, 'x', {}), null); assert.equal(hintLine(D, null, 0, 'x', {}), null);
   assert.equal(hintLine(D, 'story.erde.caught', 9, 'x', {}), hintLine(D, 'story.erde.caught', 2, 'x', {}));
   assert.notEqual(hintLine(D, 'story.erde.road', 1, 'norn-west-street', {}), hintLine(D, 'story.erde.road', 1, 'norn-inn-street', {}));

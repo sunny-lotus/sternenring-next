@@ -43,5 +43,5 @@ for (const [key, r] of Object.entries(ROOMS)) {
 }
 const ids = Object.values(ROOMS).map((r) => r.id), world = read('data/world.json'); for (const id of ids) if (!world.maps.includes(id)) world.maps.splice(world.maps.indexOf('test-mystery') + 1, 0, id); save('data/world.json', world);
 const audio = read('data/audio.json'); for (const id of ids) { audio.bgmByMap[id] = audio.bgmByMap['test-dungeon']; if (id !== ROOMS.front.id) audio.ambienceByMap[id] = 'stream'; } save('data/audio.json', audio);
-saveBook('cave', { title: '洞窟（ためし）', picture: 'assets/rooms/cave_r1_wet.webp', at: { r1: [60, 40], r2: [165, 40], r3: [110, 110], r4: [225, 110], r5: [150, 178] } }, ROOMS);
+saveBook('cave', { title: '洞窟（ためし）', picture: 'assets/rooms/cave_r1_wet.webp', lines: [{ text: '水に隠れた足場が、どこかにあるかもしれない。', source: 'シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）' }, { text: '見える道だけで、行き止まりと決めないこと。', source: 'シナリオ室 本の手記と森の言葉_v01（だれの手記かは未決）' }], at: { r1: [60, 40], r2: [165, 40], r3: [110, 110], r4: [225, 110], r5: [150, 178] } }, ROOMS);
 console.log('洞窟の地図', ids.length, '枚');
