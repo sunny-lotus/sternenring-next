@@ -1091,7 +1091,8 @@ const canvasMemo = new Map();
 const memo = (/** @type {string} */ k, /** @type {() => HTMLCanvasElement} */ f) => { let c = canvasMemo.get(k); if (!c) { c = f(); canvasMemo.set(k, c); } return c; };
 const leatherCanvas = () => memo('leather', () => canvas(512, 512, (g, w, h) => leatherGrain(g, w, h, rnd(9))));
 /** 表紙（表紙の大きさの絵）：革に、型押しの二重の枠と四隅の飾り、ふちのすれ（明るい）と、うすれた金の線 */
-const coverCanvas = (aspect) => memo('cover:' + aspect.toFixed(2), () => canvas(768, Math.round(768 * aspect), (g, w, h) => {
+/** 旅がどこまで進んだか（手記の、済んだ段の数）。表紙の輪の下の星がふえる（2026-12-31 改善案A26） */ const journey = () => /** @type {any} */ (window).SR_JOURNEY?.() || 0;
+const coverCanvas = (aspect) => memo('cover:' + aspect.toFixed(2) + ':' + journey(), () => canvas(768, Math.round(768 * aspect), (g, w, h) => {
   const R = rnd(19); leatherGrain(g, w, h, R);
   const tool = (x, y, ww, hh, lw) => { g.lineWidth = lw; g.strokeStyle = 'rgba(12,6,3,.75)'; g.strokeRect(x, y, ww, hh); g.strokeStyle = 'rgba(140,96,60,.35)'; g.strokeRect(x + lw * 0.8, y + lw * 0.8, ww, hh); }; // 押し込んだ溝（影と、ふちの明るさ）
   const m = w * 0.07; tool(m, m, w - 2 * m, h - 2 * m, 5); tool(m + 16, m + 16, w - 2 * m - 32, h - 2 * m - 32, 2.5);
@@ -1152,6 +1153,7 @@ function coverTitle(g, w, h) {
     for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + i * Math.PI / 6; star(w / 2 + Math.cos(a) * R * 0.93, cy + Math.sin(a) * R * 0.93, i % 3 ? 7 : 12); }
     star(w / 2, cy, R * 0.38, 4); star(w / 2, cy, R * 0.2, 4);
   }, cy - R, cy + R);
+  const done = Math.min(15, journey()); if (done) foil(() => { for (let i = 0; i < done; i++) { const a = Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.17; star(w / 2 + Math.cos(a) * R * 1.3, cy + Math.sin(a) * R * 1.3, i ? 10 : 14); } }, cy, cy + R * 1.4); /* 下のまん中から、左右へ一つずつ */
 }
 /** 書斎の奥の本棚（v02 book_spines の背表紙を3段に並べ、段の間に棚板） @param {HTMLImageElement} img */
 const spineShelfCanvas = (img) => memo('spines', () => canvas(1024, 512, (g, w, h) => {

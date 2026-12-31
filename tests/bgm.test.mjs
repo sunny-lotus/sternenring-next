@@ -188,3 +188,9 @@ test('依頼の残り（音楽室 2026-12-05）：爪・割れる・逃げる足
   const y = readFileSync(new URL('../src/ui/yatai.js', import.meta.url), 'utf8');
   assert.ok(y.includes('play(grillPut())') && y.includes("play('sfx.mini.charcoal-pop')"), '屋台：置く音は3種から、炭はときどき');
 });
+
+test('町の曲の休み（2026-12-31 改善案A28）：3周目の終わりだけ小さくなる。環境音が鳴っていない時・休みの決まりが無い曲では休まない', async () => {
+  const { breathNow } = await import('../src/audio/bgm.js'); const breath = { laps: 3, fade: 6, rest: 40 }, at = (elapsed, amb = true, from = 0) => breathNow({ elapsed, from, end: from + 60, breath, amb });
+  assert.ok(!at(57) && !at(117) && !at(170), 'まだ休まない'); assert.equal(at(176), 4); assert.equal(at(176, false), 0); assert.equal(at(177, true, 1), 4);
+  assert.equal(breathNow({ elapsed: 176, end: 60, amb: true }), 0);
+});

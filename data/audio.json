@@ -1129,6 +1129,7 @@
   "bgm": [
     {
       "id": "bgm.town.celtic.v30",
+      "breath": { "laps": 3, "fade": 6, "rest": 40 },
       "path": "assets/audio/bgm/town_celtic_v30.mp3",
       "sourcePath": "assets/audio/bgm/town_celtic_v30.wav",
       "encoded": {
@@ -1247,6 +1248,7 @@
     },
     {
       "id": "bgm.town.village-quiet",
+      "breath": { "laps": 3, "fade": 6, "rest": 40 },
       "path": "assets/audio/bgm/village_quiet_v01.mp3",
       "title": "静かな村の曲",
       "status": "adopted",
