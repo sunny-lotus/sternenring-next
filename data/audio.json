@@ -1273,7 +1273,7 @@
     {
       "id": "bgm.inn.silver-deer",
       "breath": { "laps": 3, "fade": 6, "rest": 40 },
-      "path": "assets/audio/bgm/silver_deer_v03.mp3",
+      "path": "assets/audio/bgm/silver_deer_v07.mp3",
       "title": "銀鹿亭の曲",
       "status": "trial",
       "lazy": true,
@@ -1289,9 +1289,9 @@
         "endSeconds": 72.1111,
         "note": "頭から流し、1〜72.1111秒をくり返す"
       },
-      "sha256": "8e517451425866fa5b466a2ef8340ef0301dddc461453fb5179204665bea2f6d",
-      "source": "音楽室（クロード作）ginshikatei-v03。録音は CC0",
-      "note": "2026-12-31 サニー「もう少し賑やかな曲」「手のひらいらないかな」で3版。3版はサニーがまだ聴いていない。gain は村の曲と同じ大きさにそろえる値"
+      "sha256": "eb8c4e65df156cc16b949bd469855d57caa2615d59744dc22b81521f2ceed930",
+      "source": "音楽室（クロード作）ginshikatei-v07。録音は CC0",
+      "note": "2026-12-31 7版をサニーが聴いて「これでいい」（音楽室より）。gain は村の曲と同じ大きさにそろえる値"
     }
   ],
   "bgmByMap": {
