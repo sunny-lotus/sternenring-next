@@ -18,6 +18,7 @@ import { createNotebook } from './ui/notebook.js';
 import { activeCases, migrateNornElze } from './core/mystery.js';
 import { createBookPuzzle } from './ui/book-puzzle.js';
 import { createDungeonBook } from './ui/dungeon-book.js';
+import { createSekai } from './ui/sekai.js';
 import { bookState } from './core/book-puzzle.js';
 import { questList, stepDone, stepGoal } from './core/quests.js';
 import { townLayout, markVisited, hasVisited, outsideOf, spotIn } from './core/town-map.js';
@@ -53,7 +54,7 @@ const params = new URLSearchParams(location.search);
 async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
-  const booksP = getJson('data/books.json').catch(() => ({ books: [] })), dungeonBooksP = getJson('data/dungeon-books.json').catch(() => ({}));
+  const booksP = getJson('data/books.json').catch(() => ({ books: [] })), dungeonBooksP = getJson('data/dungeon-books.json').catch(() => ({})), sekaiP = getJson('data/sekai.json').catch(() => ({ sections: [], cells: {}, walls: [] }));
   const questsP = getJson('data/quests.json').catch(() => ({})), walkTalkP = getJson('data/walk-talk.json').catch(() => ({})), notebookP = getJson('data/notebook.json').catch(() => ({}));
   const townTilesP = getJson('data/town-tiles.json').catch(() => ({ tiles: {} })); // 町の地図の絵（たたんで真上から撮ったもの。2026-11-30） // クエストの手記（2026-11-30） // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
   const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
@@ -815,6 +816,20 @@ async function boot() {
   /* ダンジョンの本（2026-12-31 サニー「本を開いてみると左側が手記、右側入る画面」）：頁の上の本にふれると開く。「入る」で右の絵へよっていき、そのまま部屋になる */
   const dungeonBook = createDungeonBook({ books: await dungeonBooksP, flags: () => record.flags, calm: () => reducedMotion || document.body.classList.contains('calm'), cue: (k) => sound.play(k),
     onEnter: (id) => { const from = field.state.mapId; field.closeMessage(); input.takeAction(); field.enter(id); return () => { const v = field.view(); return shown === v.mapId && v.mapId !== from && !loadingMap && (!v.effect || v.effect.p > 0.2); }; }, onClose: () => { field.closeMessage(); input.takeAction(); } });
+  /* 世界の地図（2026-12-31 サニー「ワールドマップを採用していきたい」）：節をまたぐ出口では、板が倒れきった所で止めて地図をひらく。えらんだ行き先に出口をつけかえて、つづきはいつもの頁の移り方で着く */
+  const sekai = createSekai({ data: await sekaiP, maps: d.maps, flags: () => record.flags, calm: () => reducedMotion || document.body.classList.contains('calm'), turn: () => { sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); } });
+  setInterval(() => { if (!intro.blocking && !field.state.battle && !statusUi && window.parent === window) sekai.near(field.state.mapId); }, 500);
+  /** 地図のあいだ、本編の時間を止めておくか @param {number} dt */
+  const sekaiHold = (dt) => {
+    const lv = /** @type {any} */ (field.state.leaving); if (sekai.busy() && !lv) { input.clearQueue(); return false; }
+    if (!lv || lv.gone || window.parent !== window || !sekai.crossing(field.state.mapId, lv.exit)) return false;
+    if (lv.kind !== 'page') { lv.kind = 'page'; lv.left = lv.total = d.world.effects.page.leaveMs; } input.clearQueue();
+    if (lv.left - dt > lv.total * 0.02) return false; lv.left = lv.total * 0.02; if (sekai.busy()) return true;
+    if (!(lv.held = (lv.held || 0) + 1) || lv.held < 6) return true; /* 倒れきった頁が描かれて、写しがとれるまで */
+    const from = field.state.mapId; sekai.open({ mapId: from, exit: lv.exit, photo: () => /** @type {any} */ (renderers[mode]).pagePhoto?.() ?? null,
+      onGo: (exit) => { const n = field.state.transfers; lv.exit = exit; lv.gone = true; return () => { const v = field.view(); return field.state.transfers > n && shown === v.mapId && !loadingMap && (!v.effect || v.effect.p > 0.5); }; } });
+    return true;
+  };
   const syncMsg = () => {
     const m = field.state.message; if (/** @type {any} */ (m)?.book) { if (!dungeonBook.isOpen()) dungeonBook.open(/** @type {any} */ (m).book, /** @type {any} */ (m).ways || [{ id: /** @type {any} */ (m).enter, label: '入る' }]); return; }
     if (m && msgBox.hidden) {
@@ -947,14 +962,14 @@ async function boot() {
     }
     if (intro.phase !== uiPhase) { uiPhase = intro.phase; syncIntroUi(); } // 最後まで再生して終わったときなど
     if (!field.state.message) eased = false; novel.classList.toggle('tense', (bgm.hushed || seriousOn) && !eased); /* 緊迫の間は、ノベルの背景を暗く・色を落とす（おだやかな屋台のままに見えないように。2026-12-05） */
-    const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : '';
+    const uiScene = document.querySelector('#bookpz:not([hidden])') ? 'mystery' : document.querySelector('#yatai:not([hidden]), #niwake:not([hidden])') ? 'mini' : sekai.singing() ? 'sekai' : '';
     if (bgm.hushed && !field.state.message) sound.stop('jingle.rest', 1.5); /* 休む曲（10.6秒）の途中で先へ進んだら、町の曲と重ならないように小さくして止める（2026-12-31） */
     if ((bgm.hushed || seriousOn) && ((!field.state.message && !sceneOn) || uiScene)) { bgm.hush(false); seriousOn = false; } /* シリアスな場面が終わったら、曲と町の音を戻す。推理の本・ミニゲームを開いたら、そちらの曲へ（会話の最後の行が出たまま本が開くので、会話の終わりを待たない。2026-12-05） */
     const bgmScene = seriousOn ? 'serious' : uiScene;
     const sndMap = audioMap || field.state.mapId; const b = decideBgm({ mapId: sndMap, byMap: bgmByMap, current: bgm.wanted, introBlocking: intro.blocking, scene: bgmScene, byScene: bgmByScene });
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
-    { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
-    const covered = !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
+    { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : sekai.singing() ? '' : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
+    const covered = sekai.covers() || !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
     const fv = field.view(); { const out = mode === 'paper' && !covered && !intro.blocking && d.maps[field.state.mapId]?.kind === 'exterior' && !fv.effect?.kind; if (out !== document.body.classList.contains('outdoor')) document.body.classList.toggle('outdoor', out); } fv.curios = fv.curios.filter((/** @type {any} */ c) => !lookedAt.has(fv.mapId + ':' + c.x + ',' + c.y)); /* もう調べた物は、仲間も見ない */ if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing || (walkBub?.canAsk ? 'ask' : null); /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : actFacing === 'ask' ? '聞く' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
@@ -1206,7 +1221,7 @@ async function boot() {
     const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done', 'gone'); // 結果の画面の中にも同じボタンがあるので、左上のは隠す（2つ並んでいた。2026-12-04 自動改善）
   });
   // 演出中は歩かない。方向の入力が来たら演出を終える（その入力では歩かない）。ステータスを開いているあいだも歩かない
-  startLoop((dt) => { openingTick(); syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; const lv = pageOut && field.state.leaving; if (lv && lv.left - dt <= lv.total * 0.02) { lv.left = lv.total * 0.02; return; } if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
+  startLoop((dt) => { openingTick(); syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap || sekaiHold(dt)) return; const lv = pageOut && field.state.leaving; if (lv && lv.left - dt <= lv.total * 0.02) { lv.left = lv.total * 0.02; return; } if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
   $('status').hidden = true;
   // 確認用の読み取り口（状態を書きかえない）。検証役・自動確認がマップと位置を読むために使う。
   window.STERNENRING_NEXT = Object.freeze({
@@ -1218,7 +1233,7 @@ async function boot() {
     intro: () => ({ ...intro.snapshot(), blocking: intro.blocking, reducedMotion }),
     sound: () => ({ ...sound.snapshot(), openCue }),
     record: () => ({ gold: goldOf(record), flags: { ...record.flags }, intimacy: intimacyOf(record), linkOpen: linkOpenOf(record), skills: fieldSkills(record), formation: formationOf(record), keys: Object.keys(record.store), save: saver.info }),
-    bgm: () => bgm.snapshot(), walk: () => walkBub?.debug(), walkHurry: () => walkBub?.hurry(),
+    bgm: () => bgm.snapshot(), sekai: () => sekai.debug(), walk: () => walkBub?.debug(), walkHurry: () => walkBub?.hurry(),
   });
 }
 

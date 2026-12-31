@@ -70,7 +70,7 @@ test('曲のコード：速度を変えない、保存しない。くり返す�
   const text = readFileSync(join(root, 'src/audio/bgm.js'), 'utf8');
   assert.ok(text.includes('src.loop = true'));
   assert.ok(!/playbackRate|detune/.test(text), '速度を書きかえない');
-  assert.deepEqual(audio.bgm.filter((b) => b.loop.mode === 'section_loop').map((b) => b.id), ['bgm.town.village-quiet', 'bgm.inn.silver-deer', 'bgm.field.erde-forest', 'bgm.field.meadow', 'bgm.town.house']);
+  assert.deepEqual(audio.bgm.filter((b) => b.loop.mode === 'section_loop').map((b) => b.id), ['bgm.town.village-quiet', 'bgm.inn.silver-deer', 'bgm.field.erde-forest', 'bgm.field.meadow', 'bgm.town.house', 'bgm.world.map']);
   for (const b of audio.bgm) if (b.loop.mode === 'section_loop') { const L = b.loop; assert.ok(L.startSeconds >= 0 && L.startSeconds < L.endSeconds && L.endSeconds < b.seconds, b.id); }
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(text));
   // 曲は効果音の stopAll と別経路（sound.js から bgm を触らない）
@@ -134,7 +134,7 @@ test('場面の曲（2026-12-05 サニー）：推理・緊迫・ミニゲーム
   assert.deepEqual(decideBgm({ mapId: 'norn-plaza', byMap, current: 'town', introBlocking: false, scene: 'mystery', byScene: { mystery: 'nazo' } }), { want: 'nazo', action: 'switch' });
   assert.equal(decideBgm({ mapId: 'norn-plaza', byMap, current: 'nazo', introBlocking: false, scene: '', byScene: { mystery: 'nazo' } }).want, 'town', '閉じたら町の曲へ');
   const L = JSON.parse(readFileSync(new URL('../data/audio.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(L.bgmByScene).sort(), ['mini', 'mystery', 'serious']);
+  assert.deepEqual(Object.keys(L.bgmByScene).sort(), ['mini', 'mystery', 'sekai', 'serious']);
   for (const v of Object.values(L.bgmByScene)) if (v) assert.ok(L.bgm.some((b) => b.id === v), v);
   const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(m.includes("scene: bgmScene, byScene: bgmByScene"));

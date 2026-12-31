@@ -1392,6 +1392,29 @@
       "sha256": "444b046a1ef161cf722b0f38115253fab07b375a15fdc21b3b86ae2ac3a5f2a5",
       "source": "音楽室（クロード作）ie-v02。録音は CC0",
       "note": "2026-12-31 サニー「ノルンの家はこれにしてみようか」（音楽室より）。町の曲と速さ・調・長さが同じなので、sync で同じ拍のまま重ねて替わる"
+    },
+    {
+      "id": "bgm.world.map",
+      "path": "assets/audio/bgm/sekaichizu_v01.mp3",
+      "title": "世界の地図の曲",
+      "status": "adopted",
+      "lazy": true,
+      "gain": 0.38,
+      "use": "世界の地図（src/ui/sekai.js）を開いているあいだ",
+      "sampleRateHz": 44100,
+      "channels": 2,
+      "sampleWidthBytes": 2,
+      "frames": 4033152,
+      "seconds": 91.455,
+      "loop": {
+        "mode": "section_loop",
+        "startSeconds": 1,
+        "endSeconds": 89.421,
+        "note": "頭から流し、1〜89.421秒をくり返す"
+      },
+      "sha256": "733d417ba3d236c485d68417e4cfc9eaf96aa648ec4f8f7387a032c7ca3e54bf",
+      "source": "音楽室（クロード作）sekaichizu-v01",
+      "note": "2026-12-31 サニー「入れて」（世界の地図の見本で）。同日「ワールドマップを採用していきたい」で本編へ"
     }
   ],
   "bgmByMap": {
@@ -1690,7 +1713,8 @@
   "bgmByScene": {
     "mystery": "bgm.scene.mystery",
     "serious": "bgm.scene.serious",
-    "mini": "bgm.scene.mini"
+    "mini": "bgm.scene.mini",
+    "sekai": "bgm.world.map"
   },
   "bgmBySceneNote": "場面の曲（2026-12-05 サニー「推理の時には推理の音楽・緊迫感のある時にはシリアスな音楽・ミニゲームの時はミニゲームの音楽を」）。mystery＝ミステリーページを開いている間、serious＝会話の music: hush の行から会話の終わりまで（曲があれば消す代わりにこれ）、mini＝屋台・串焼き屋・荷分け。曲は音楽室に依頼中（依頼_場面の曲_推理・緊迫・ミニゲーム_音楽室.md）。届いたら bgm に足して、ここに id を書く。null の間はマップの曲のまま"
 }
