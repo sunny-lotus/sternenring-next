@@ -1092,6 +1092,7 @@ const memo = (/** @type {string} */ k, /** @type {() => HTMLCanvasElement} */ f)
 const leatherCanvas = () => memo('leather', () => canvas(512, 512, (g, w, h) => leatherGrain(g, w, h, rnd(9))));
 /** 表紙（表紙の大きさの絵）：革に、型押しの二重の枠と四隅の飾り、ふちのすれ（明るい）と、うすれた金の線 */
 /** 旅がどこまで進んだか（手記の、済んだ段の数）。表紙の輪の下の星がふえる（2026-12-31 改善案A26） */ const journey = () => /** @type {any} */ (window).SR_JOURNEY?.() || 0;
+/** 本ごとの表紙の名前（?book=NORN。大きな地図のゲーム盤から、町の本を開くとき。2026-12-31 サニー「ノルンの街の本が開く演出は入れたい」）。無ければ、いつもの題名 */ const BOOK_NAME = (() => { const b = new URLSearchParams(globalThis.location?.search || '').get('book') || ''; return /^[A-Z]{1,10}$/.test(b) ? b : ''; })();
 const coverCanvas = (aspect) => memo('cover:' + aspect.toFixed(2) + ':' + journey(), () => canvas(768, Math.round(768 * aspect), (g, w, h) => {
   const R = rnd(19); leatherGrain(g, w, h, R);
   const tool = (x, y, ww, hh, lw) => { g.lineWidth = lw; g.strokeStyle = 'rgba(12,6,3,.75)'; g.strokeRect(x, y, ww, hh); g.strokeStyle = 'rgba(140,96,60,.35)'; g.strokeRect(x + lw * 0.8, y + lw * 0.8, ww, hh); }; // 押し込んだ溝（影と、ふちの明るさ）
@@ -1142,8 +1143,11 @@ function coverTitle(g, w, h) {
   const rule = (y) => { const L = w * 0.26; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 - L, y); g.lineTo(w / 2 - 18, y); g.moveTo(w / 2 + 18, y); g.lineTo(w / 2 + L, y); g.stroke(); star(w / 2, y, 10); for (const sx of [-1, 1]) { g.beginPath(); g.arc(w / 2 + sx * (L + 6), y, 3, 0, Math.PI * 2); g.fill(); } };
   const top = h * 0.2, big = Math.round(w * 0.118), small = Math.round(w * 0.118);
   foil(() => rule(top), top - 12, top + 12);
-  foil(() => spaced('STERNEN', top + big * 1.35, big, big * 0.22), top + 20, top + big * 1.4);
-  foil(() => spaced('RING', top + big * 1.35 + small * 1.25, small, small * 0.42), top + big * 1.4, top + big * 1.4 + small * 1.3);
+  if (BOOK_NAME) { const s = Math.round(w * 0.17); foil(() => spaced(BOOK_NAME, top + big * 2.05, s, s * 0.24), top + 20, top + big * 2.2); }
+  else {
+    foil(() => spaced('STERNEN', top + big * 1.35, big, big * 0.22), top + 20, top + big * 1.4);
+    foil(() => spaced('RING', top + big * 1.35 + small * 1.25, small, small * 0.42), top + big * 1.4, top + big * 1.4 + small * 1.3);
+  }
   const ry = top + big * 1.35 + small * 1.25 + 34; foil(() => rule(ry), ry - 12, ry + 12);
   // 星の輪：細い二重の輪に、小さな星を12（題名にちなむ）
   const cy = h * 0.62, R = w * 0.17;

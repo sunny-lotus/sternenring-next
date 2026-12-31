@@ -436,6 +436,11 @@ async function boot() {
     startWhenReady(ready, INTRO_TIMING.startWaitMs, (w) => { intro.begin(performance.now(), w); syncIntroUi(); });
   };
   coverBtn.addEventListener('click', () => startFromCover('cover-click'));
+  /* ゲーム盤（大きな地図）の中で動くとき：表紙の案内は出さず、盤から「開いて」と来たら、本がひらく（同じ場所のページからだけ受けとる） */
+  if (params.get('book') && window.parent !== window) {
+    $('cover-label').style.visibility = 'hidden';
+    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.source === window.parent && e.data === 'sr-open-book') startFromCover('board'); });
+  }
   skipBtn.addEventListener('click', () => skipIntro('skip-button'));
   paperCanvas.addEventListener('pointerdown', () => skipIntro('skip-tap'));
   window.addEventListener('keydown', (e) => {
