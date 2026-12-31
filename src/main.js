@@ -36,7 +36,7 @@ import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } f
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX, bubbleY } from './core/bubble-place.js';
-import { falters, nodDelay, nodder, autoWait, autoOk } from './core/talk-gesture.js';
+import { falters, gasps, nodDelay, nodder, autoWait, autoOk } from './core/talk-gesture.js';
 import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText, loadTips, saveTips } from './save.js';
 /* いまコントローラーで遊んでいるか（body.pad-ui）：画面の札を Tab・Enter から Start・A に変える（779-804）。メニューの中のパッドは、メニューの側（battle/js/ui.js）が同じ印を付け外しする。本棚や推理の本がキーを止める前に見るよう、いちばん先に置く */
@@ -709,7 +709,24 @@ async function boot() {
   const msgKeys = () => activeCases(mysteryCases, record.flags).filter((/** @type {any} */ c) => c.map === field.state.mapId).flatMap((/** @type {any} */ c) => c.keywords || []); // 謎を追っている間だけ、手掛かりの言葉を朱書きに（2026-11-30 サニー。2026-12-09：始まる前の「包み紙」まで赤かった）
   const CHOOSE_WAIT = 600; /* 選択肢が出てから、選べるまで（779-765）。会話を決定の連打で送ると、読まないうちに1番目が選ばれ、宿では 0.14 秒で泊まっていた。index.html の chooseIn と同じ長さ */
   const chooseReady = () => performance.now() - msgShownAt >= CHOOSE_WAIT;
+  /* 大事な一言（行の slow）は、一字ずつゆっくり出す。はじめの一押しで全部出る。会話の記録には、いつもの文で残る（2026-12-31 改善案A3） */
+  const SLOW_MS = 95; let slowUntil = 0, slowKey = '';
+  const said = (/** @type {any} */ l) => { const h = markKeys(esc(l?.text || ''), msgKeys()); if (!l?.slow || performance.now() > slowUntil) return h; let i = 0; return h.replace(/(<[^>]*>|&[a-z]+;)|([^<&])/g, (/** @type {string} */ m, /** @type {string} */ tag) => tag?.startsWith('<') ? tag : `<span class="sl" style="animation-delay:${(i++ * SLOW_MS)}ms">${m}</span>`); };
+  const slowDone = () => { slowUntil = 0; for (const e of document.querySelectorAll('.sl')) e.classList.remove('sl'); };
+  /* 前に読んだ長い会話は、右上の「とばす」で先へ（2026-12-31 改善案A4）。人が動く行・遊び・えらぶ行・最後の行では止まる。緊迫の場面（曲を消す行のある会話）には出さない */
+  const SEEN = 'sr-seen-talk-v1', SKIP_LEN = 8; let msgKey = '', skipping = false;
+  const seenTalks = () => { try { return /** @type {string[]} */ (JSON.parse(record.store[SEEN] || '[]')); } catch { return []; } };
+  const isStop = (/** @type {any} */ l) => !!(l?.act || l?.mini || l?.choose || l?.fight || l?.then || l?.music || l?.rest);
+  const syncSkip = () => {
+    const n = msgLines.length; if (msgKey && n >= SKIP_LEN && msgAt >= n - 1) { const s = seenTalks(); if (!s.includes(msgKey)) { record.store[SEEN] = JSON.stringify([...s, msgKey].slice(-200)); saver.schedule(); } }
+    $('skip-talk').hidden = !(field.state.message && n >= SKIP_LEN && msgAt < n - 1 && !isStop(msgLines[msgAt + 1]) && !msgLines.some((l) => /** @type {any} */ (l).music === 'hush') && seenTalks().includes(msgKey));
+  };
+  $('skip-talk').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation(); if (field.state.autoWalk?.length || yatai.isOpen() || chapEnd.isOpen()) return;
+    skipping = true; while (msgAt < msgLines.length - 1 && !isStop(msgLines[msgAt + 1])) { msgAt++; drawMsg(); } skipping = false; lineHoldUntil = 0; slowDone(); sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]); input.takeAction();
+  });
   const drawMsg = () => {
+    { const k = msgSerial + ':' + msgAt, l0 = /** @type {any} */ (msgLines[msgAt]); if (slowKey !== k) { slowKey = k; slowUntil = l0?.slow && !skipping && !reducedMotion && !document.body.classList.contains('calm') ? performance.now() + [...String(l0.text)].length * SLOW_MS + 250 : 0; } }
     const l = msgLines[msgAt], last = msgAt >= msgLines.length - 1 && !(/** @type {any} */ (l)?.go); /* go のある最後の行は、まだ会話が続く。お知らせは続きの終わりで出す（2026-12-02 シナリオ室「自動で進む区間では、次の目当ての通知を本文の途中に挟まない」） */
     if (l?.act && !msgActed.has(msgAt)) { msgActed.add(msgAt); field.sceneAct(l.act); }
     if (/** @type {any} */ (l)?.ease) eased = true; else if (/** @type {any} */ (l)?.music === 'hush') eased = false;
@@ -717,7 +734,7 @@ async function boot() {
     if (/** @type {any} */ (l)?.rest && !msgActed.has('rest' + msgAt)) { msgActed.add('rest' + msgAt); /** @type {any} */ (window).SR_RECORD_STORE.removeItem('sr-battle-party-v1'); saver.schedule(); } /* 宿で休む：戦いの HP・MP の引きつぎを消す（消すと次の戦いは全回復。戦いの「休む」と同じ。2026-12-05 サニー） */
     /* その行のごほうび（give）。once の旗があれば一度だけ（第1章 v07 CH1-06A 救出の礼。読み直しても二重にもらわない。2026-12-06） */
     if (/** @type {any} */ (l)?.give && !msgActed.has('give' + msgAt)) { msgActed.add('give' + msgAt); const g = /** @type {any} */ (l), once = g.once || ''; lineNotes[msgAt] = once && record.flags[once] ? [] : applyEffects(record, { ...g.give, flags: once ? { [once]: true } : {} }); saver.schedule(); }
-    if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); for (const k of [/** @type {any} */ (l).se].flat()) sound.play(k); } /* その行の効果音（2026-12-05 サニー） */
+    if (/** @type {any} */ (l)?.se && !msgActed.has('se' + msgAt)) { msgActed.add('se' + msgAt); if (!skipping) for (const k of [/** @type {any} */ (l).se].flat()) sound.play(k); } /* その行の効果音（2026-12-05 サニー） */
     if (/** @type {any} */ (l)?.fx && !msgActed.has('fx' + msgAt)) { msgActed.add('fx' + msgAt); const c = 'fx-' + /** @type {any} */ (l).fx; document.body.classList.remove('fx-quake', 'fx-dread'); void document.body.offsetWidth; document.body.classList.add(c); setTimeout(() => document.body.classList.remove(c), 1600); } /* 一大事の揺れ・暗い赤（2026-12-05 サニー「もっと怖さや一大事な感じを」） */
     if (/** @type {any} */ (l)?.hold && !msgActed.has('hold' + msgAt)) { msgActed.add('hold' + msgAt); lineHoldUntil = performance.now() + /** @type {any} */ (l).hold; } /* さらっと流せないよう、少しだけ止める */
     if (l?.mini === 'chapter-end' && !msgActed.has('mini' + msgAt)) { msgActed.add('mini' + msgAt); const c = /** @type {any} */ (l); setTimeout(() => chapEnd.open({ chapter: c.chapter, title: c.title }), 400); } /* 章の終わりの札（2026-12-01） */
@@ -727,11 +744,12 @@ async function boot() {
       // 何人もいる会話（家族の会話）：ほかの町の人も、いま話している人のほうを向く（2026-11-29）
       if (l?.npc) { const v = field.view(), sp = v.npcs.find((/** @type {any} */ n) => n.id === l.npc), who = new Set(msgLines.map((x) => x.npc).filter(Boolean)); if (sp) for (const n of v.npcs) if (n.id !== sp.id && who.has(n.id)) { const dx = sp.x - n.x, dy = sp.y - n.y; field.state.npcFace[n.id] = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } } } // 仲間が話し手のほうを向く（話しかけた町の人の言葉なら、その町の人のほうへ） // 会話の演出（人や敵を出して動かす）。同じ行では一度だけ
     if (sceneOn) drawNovel(l);
-    if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
-    else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = markKeys(esc(l?.text || ''), msgKeys()); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
-    { const sk = msgSerial + ':' + msgAt, t = chatOn ? chatSpk : null; if (t && spokeKey !== sk && !reducedMotion && !document.body.classList.contains('calm')) { const id = t.actor || t.npc || '', wait = nodDelay(l?.text || ''), v = field.view(), sp = [...v.actors, ...v.npcs].find((/** @type {any} */ x) => x.id === id), near = sp ? [...v.actors, ...v.npcs.filter((/** @type {any} */ n) => chatTarget({}).npc === n.id || msgLines.some((x) => x.npc === n.id))].filter((/** @type {any} */ x) => Math.hypot(x.x - sp.x, x.y - sp.y) < 4).map((/** @type {any} */ x) => x.id) : []; renderers.paper?.speak?.(id, { droop: falters(l?.text || ''), nod: wait < 0 ? '' : nodder(near, id, msgAt), wait }); } spokeKey = sk; } /* 話す人が、言葉の始めに小さく背のびする（2026-12-09 自動改善） */
-    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${markKeys(esc(l.text), msgKeys())}</p>` : '') + (lineNotes[msgAt] || []).filter(notQuest).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.filter(notQuest).map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
+    if (chatOn && storyBub) { const t = storySpk(l); msgBox.classList.toggle('chat', !!t); if (!t) { bubbleEl.hidden = true; chatSpk = null; } else { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who || ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = said(l); chatSpk = t; bubbleEl.hidden = false; placeBubble(); } }
+    else if (chatOn) { /** @type {HTMLElement} */ (bubbleEl.querySelector('.who')).textContent = l?.who && !l?.member ? l.who : ''; /** @type {HTMLElement} */ (bubbleEl.querySelector('.tx')).innerHTML = said(l); chatSpk = chatTarget(l); bubbleEl.hidden = false; placeBubble(); }
+    { const sk = msgSerial + ':' + msgAt, t = chatOn ? chatSpk : null; if (t && spokeKey !== sk && !reducedMotion && !document.body.classList.contains('calm')) { const id = t.actor || t.npc || '', wait = nodDelay(l?.text || ''), v = field.view(), sp = [...v.actors, ...v.npcs].find((/** @type {any} */ x) => x.id === id), near = sp ? [...v.actors, ...v.npcs.filter((/** @type {any} */ n) => chatTarget({}).npc === n.id || msgLines.some((x) => x.npc === n.id))].filter((/** @type {any} */ x) => Math.hypot(x.x - sp.x, x.y - sp.y) < 4).map((/** @type {any} */ x) => x.id) : []; renderers.paper?.speak?.(id, { droop: falters(l?.text || ''), gasp: gasps(l?.text || '', l?.face), nod: wait < 0 ? '' : nodder(near, id, msgAt), wait }); } spokeKey = sk; } /* 話す人が、言葉の始めに小さく背のびする（2026-12-09 自動改善） */
+    msgBox.innerHTML = (l?.who ? `<p class="who${l.member ? ' party' : ''}">${esc(l.who)}</p>` : '') + (l?.text ? `<p>${said(l)}</p>` : '') + (lineNotes[msgAt] || []).filter(notQuest).map((n) => `<p class="note">${n}</p>`).join('') + (last ? msgNotes.filter(notQuest).map((n) => /^手記：/.test(String(n)) && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || n : n).map((n) => /^手記：/.test(String(n)) ? `<p class="note quest"><img src="assets/ui/menu/quest_quill_main.webp" alt="">${n}</p>` : ITEM_ICON[String(n).split('を')[0]] ? `<p class="note quest item"><img src="${ITEM_ICON[String(n).split('を')[0]]}" alt="">${n}</p>` : `<p class="note">${n}</p>`).join('') : '') /* 手記の知らせには金の羽根ペン（メインクエストのしるしと同じ。2026-11-30） */;
     { const q = [...(lineNotes[msgAt] || []), ...(last ? msgNotes : [])].find((n) => !notQuest(n)); if (q && questLogKey !== msgSerial + ':' + msgAt) { questLogKey = msgSerial + ':' + msgAt; const t = last && /** @type {any} */ (l)?.set ? questNow(/** @type {any} */ (l).set) || String(q) : String(q); if (l?.mini === 'chapter-end') logAfterEnd = t; else if (last && /** @type {any} */ (l)?.fight) questHeld = true; else questLog(t); } } /* 手記の目当ては会話の箱に入れず、画面の左上に小さく（2026-12-06 サニー「手記の表記はいらない入れるなら小さく別のログ的にみせるくらい」）。会話の記録（L）にも残る */
+    bubbleEl.classList.toggle('gasp', gasps(l?.text || '', l?.face)); syncSkip();
     msgBox.classList.toggle('choosing', !!l?.choose && chooseOf(l).length > 0);
     if (l?.choose) { const cs = chooseOf(l); msgBox.innerHTML += `<div class="choose">${cs.map((c, i) => `<button type="button" data-go="${esc(c.go)}"><span class="n">${i + 1}</span>${esc(c.label)}</button>`).join('')}</div>`; }
     msgShownAt = performance.now();
@@ -745,7 +763,7 @@ async function boot() {
   const flagsOk = (/** @type {Record<string, boolean>|undefined} */ need) => !need || Object.entries(need).every(([k, v]) => !!record.flags[k] === !!v);
   const chooseOf = (/** @type {any} */ l) => (l.choose || []).filter((/** @type {any} */ c) => flagsOk(c.need));
   const goTalk = (/** @type {string} */ key) => {
-    msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
+    msgKey = key; msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(dialogue.lines?.[key] ?? key, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key, last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
     const hadQuest = msgNotes.some((n) => /^手記：/.test(String(n))); msgNotes = msgNotes.filter((n) => !/^手記：/.test(String(n))); if (hadQuest) { const q = questNow(); if (q) msgNotes.push(q); } /* お知らせは続きの終わりへ持ちこす。手記の案内は、いまの段で作り直す */
     msgAt = 0; msgSerial++; storyBub = storyBubble(key); const sc = isScene(msgLines) && !storyBub; if (sc) openNovel(); else if (sceneOn) closeNovel(); sceneOn = sc; if (storyBub) chatOn = true; else if (chatOn) { chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); } drawMsg();
   };
@@ -755,12 +773,12 @@ async function boot() {
     if (m && msgBox.hidden) {
       const raw = m.dialogue ? (dialogue.lines?.[m.dialogue] ?? m.dialogue) : '';
       // 話しかけるたびに会話が変わる（pick）・仲間の合いの手は隊列にいる仲間だけ（2026-11-24 作者「会話をもっと弾ませてほしい」）
-      msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
+      msgKey = m.dialogue || ''; msgActed.clear(); lineNotes = {}; msgLines = resolveTalk(raw, { party: field.state.actors.map((/** @type {any} */ a) => a.id), key: m.dialogue || '', last: talkLast }); if (!msgLines.length) msgLines = [{ text: '' }];
       msgAt = 0; msgSerial++; msgNotes = m.notes; if (questHeld) { questHeld = false; const q = m.event === 'story-after' && questNow(); if (q) msgNotes = [...m.notes, q]; } storyBub = storyBubble(m.dialogue || ''); sceneOn = isScene(msgLines) && !storyBub; if (sceneOn) openNovel(); else closeNovel();
       chatOn = storyBub || (!sceneOn && !m.notes.length && isChat(m, m.dialogue || '')); msgBox.classList.toggle('chat', chatOn); if (!chatOn) bubbleEl.hidden = true;
       drawMsg(); msgBox.hidden = false;
       if (m.notes.length) sound.play(PAGE_TURNS[pageCueN++ % PAGE_TURNS.length]);
-    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; closeNovel(); sceneOn = false; /* 場面が終わった（前は true のまま残り、緊迫の曲・消した曲が推理の本や町でも続いていた。2026-12-05） */ chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
+    } else if (!m && !msgBox.hidden) { msgBox.hidden = true; $('skip-talk').hidden = true; closeNovel(); sceneOn = false; /* 場面が終わった（前は true のまま残り、緊迫の曲・消した曲が推理の本や町でも続いていた。2026-12-05） */ chatOn = false; bubbleEl.hidden = true; msgBox.classList.remove('chat'); }
   };
   /** 会話の終わりに本や手帳を開く時、開くまでのあいだ（約0.35秒）は「話す」を受けない時刻（2026-12-02：早く何度も押すと、本が開く前にオットーへもう一度話しかけ、同じ会話がくり返された） */ let thenHold = 0;
   let lineHoldUntil = 0;
@@ -768,6 +786,7 @@ async function boot() {
   const closeMsg = () => {
     if (performance.now() < thenHold || performance.now() < lineHoldUntil) { input.takeAction(); return true; }
     if (!field.state.message || performance.now() - msgShownAt < 200) return false;
+    if (performance.now() < slowUntil) { slowDone(); input.takeAction(); return true; } /* ゆっくり出している言葉は、まず全部出す */
     if (yatai.isOpen() || niwake.isOpen() || chapEnd.isOpen() || (msgLines[msgAt]?.mini && !msgActed.has('minidone' + msgAt))) { input.takeAction(); return true; } /* ミニゲームの行では、ミニゲームが終わるまで会話を進めない */
     if (field.state.autoWalk?.length || (field.state.actors[0].from && !vnOn)) { input.takeAction(); return true; } /* 勝手に歩いているあいだは、会話を先へ進めない（歩き終えてから次の行） */
     if (!vnOn && Object.values(field.state.cast).some((c) => c.t < 1)) { input.takeAction(); return true; } // 演出の人や敵が動いているあいだは、会話を先へ進めない（2026-11-25 サニー「動いてる時も会話を進められると動きが見えないかも」）。ノベルの形では動きは見えないので待たない（2026-12-01：客が並ぶ行で、絵のまま数秒進めなかった）
@@ -780,7 +799,7 @@ async function boot() {
       if (e?.then === 'notebook') setTimeout(() => notebook.open(), 350);
       if (String(e?.then || '').startsWith('book:')) { const id = String(e?.then).slice(5); setTimeout(() => bookPuzzle.open(id), 350); } } /* 物語の本（第1章の推理）を開く */
     const closedEv = field.state.message?.event || '', closedShop = /** @type {any} */ (field.state.message)?.shop || null;
-    field.closeMessage(); input.takeAction(); msgBox.hidden = true;
+    field.closeMessage(); input.takeAction(); msgBox.hidden = true; $('skip-talk').hidden = true;
     if (field.state.battle && vnOn) { const ser = msgSerial; setTimeout(() => { if (msgSerial === ser && msgBox.hidden) closeNovel(); }, 1400); } else closeNovel(); /* 会話から物語の戦いへ：ノベルの絵は、エンカウントの演出が画面をおおうまで残す（前は一瞬町の画面がのぞいた。2026-12-06 サニー「星獣が登場する辺りから一瞬ビジュアルノベルの画面が消える」） */
     if (closedShop) { thenHold = performance.now() + 700; setTimeout(() => openShop(closedShop), 120); } /* 店が開くまでは決定を受けない（すばやく2回押すと、店の裏でまた話しかけていて、店を出ると同じ言葉が出た。2026-12-09） */ /* 店の人と話し終えたら、店（持ち物のページで買う・作る）を開く */
     if (closedEv === 'mys-exit') { let r = null; try { r = JSON.parse(record.store['sr-story-return'] || 'null'); } catch { r = null; } delete record.store['sr-story-return']; saver.schedule(); if (!(r && field.dev.warpTo(r.map, r.x, r.y, r.dir))) field.dev.warp(d.world.start.map); } /* 短編の店の出口：入る前の場所へもどる（覚えていなければ始まりの通り） */
@@ -887,7 +906,7 @@ async function boot() {
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const covered = !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
-    const fv = field.view(); if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
+    const fv = field.view(); fv.curios = fv.curios.filter((/** @type {any} */ c) => !lookedAt.has(fv.mapId + ':' + c.x + ',' + c.y)); /* もう調べた物は、仲間も見ない */ if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく

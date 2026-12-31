@@ -522,6 +522,7 @@ export function createField(data) {
         return at && e.t >= 0 ? { id: who, type: e.type, p: e.t / e.dur, ...at } : null; // t がマイナス＝まだ出さない（少し待ってから出す吹き出し）
       }).filter(Boolean),
       facing: facing(), talkAt: talkAt(), lookAt: facing() === 'look' ? (() => { const p = player(), [dx, dy] = DIR_VEC[p.dir] || [0, 0]; return { x: p.x + dx, y: p.y + dy }; })() : null, // 調べる物の所（「？」の吹き出し。2026-12-10） // 話せる相手のいる所（「！」の吹き出し） // 向いている先に話せる人・調べる物があるか（talk・look・null）
+      curios: state.message ? [] : (data.maps[state.mapId].events || []).filter((/** @type {any} */ e) => (e.trigger || 'examine') === 'examine' && e.pages && (!storyLockNow() || isStory(storyLockNow()?.L, e.id, null))).map((/** @type {any} */ e) => ({ x: e.x, y: e.y })), // 調べられる物のある所。仲間がそちらを見る（2026-12-31 改善案A5）
       marks: eventMarks(), // イベントが始まる所のしるし（2026-11-25 サニー「イベントが始まるところにはしるしを」）
       npcs: [...(data.maps[state.mapId].npcs || []).filter(npcShown).map((/** @type {any} */ n) => ({ id: n.id, sprite: n.sprite, tone: n.tone, x: n.x, y: n.y, dir: state.npcFace[n.id] || n.dir || 'down', glance: glancing(n.glance, data.record?.flags, state.message) })),
         ...walkersNow(),

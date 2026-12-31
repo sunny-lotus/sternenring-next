@@ -57,6 +57,7 @@ export function resolveTalk(raw, o = {}) {
     if (typeof x.fig === 'string') line.fig = x.fig;
     if (typeof x.figFx === 'string') /** @type {any} */ (line).figFx = x.figFx;
     if (x.fx === 'quake' || x.fx === 'dread') /** @type {any} */ (line).fx = x.fx; // 画面の演出：quake＝揺れ、dread＝揺れて縁が暗い赤に（星獣などの一大事。2026-12-05 サニー「もっと怖さや一大事な感じを…さらっと流せるのでちゃんと見せたい」）
+    if (x.slow) /** @type {any} */ (line).slow = true; // 大事な一言：一字ずつゆっくり出す（2026-12-31 改善案A3）
     if (typeof x.hold === 'number' && x.hold > 0) /** @type {any} */ (line).hold = Math.min(3000, x.hold); // この行を、少しのあいだ先へ送れない（ミリ秒。最大3秒）
     if (x.faces && typeof x.faces === 'object') /** @type {any} */ (line).faces = x.faces; // 話していない人の顔（{ otto: 'serious', nacht: 'serious' }。地の文で、場の空気が変わった時。2026-12-05 星獣の場面でオットーが笑顔のままだった）
     if (x.seatFx && typeof x.seatFx === 'object') /** @type {any} */ (line).seatFx = x.seatFx; // 立ち絵の動き（{ nacht: 'parry' }。2026-12-02） // まん中の絵の動き（still・lunge・leave。2026-12-02）

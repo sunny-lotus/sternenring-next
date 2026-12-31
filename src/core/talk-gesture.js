@@ -5,6 +5,12 @@
 /** 言いよどみ：「……」で始まる言葉か（かぎかっこの中でも） @param {string} text */
 export const falters = (text) => /^[「『（\s]*(…|‥|・・・)/.test(text || '');
 
+/** おどろきの言葉か（「えっ」「なっ」や「！？」）。話す人が小さくとびあがる（2026-12-31 改善案A1） @param {string} text @param {string} [face] */
+export const gasps = (text, face) => face === 'surprise' || /^[「『（\s]*(えっ|えええ|わっ|うわ|なっ|なに[っ！]|きゃ|ひゃ|あっ|おおっ)/.test(text || '') || /[！!][？?]|[？?][！!]/.test(text || '');
+
+/** とびあがりの高さ（0〜1） @param {number} u 話し始めからの秒 */
+export const gaspAt = (u) => u > 0 && u < 0.32 ? Math.sin(Math.PI * u / 0.32) : u >= 0.32 && u < 0.5 ? 0.25 * Math.sin(Math.PI * (u - 0.32) / 0.18) : 0;
+
 /** 聞き手がうなずくまで（話し始めからの秒）。短い言葉・問いかけ・言いよどみ・言いかけには、うなずかない（-1）
  * @param {string} text */
 export function nodDelay(text) {

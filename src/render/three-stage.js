@@ -47,7 +47,8 @@ const RS = INTRO_TIMING.riseStart; // 板が起き上がりはじめる時刻（
 import { sheetFrame } from './sprites.js';
 import { mapQuery } from '../core/map.js';
 import { talkAside } from '../core/talk-aside.js';
-import { nodAt, droopAt } from '../core/talk-gesture.js';
+import { nodAt, droopAt, gaspAt } from '../core/talk-gesture.js';
+import { CURIO_AFTER, nearestSpot, pointsGoal, fidget, LOOK_AHEAD, glide, openness } from '../core/idle-life.js';
 
 /** キャラの見た目（仮）：戦闘試作のドット絵（服がなびく8コマ、横一列）。デフォルメの歩きのドット絵が届くまで */
 const FLUTTER = { nacht: 'assets/characters/nacht/flutter.png', volt: 'assets/characters/volt/flutter.png' };
@@ -2175,7 +2176,7 @@ export function createThreeStage(canvasEl, assets) {
     }
     sh.pos.needsUpdate = true; sh.gA.computeVertexNormals(); sh.gB.computeVertexNormals(); sh.gA.computeBoundingSphere(); sh.gB.computeBoundingSphere();
   }
-  const cam = { x: 0, z: 0, init: false };
+  const cam = { x: 0, z: 0, init: false, ax: 0, az: 0, back: 0, open: 0, ox: -1, oy: -1 };
   /** 地図の演出の光の点（先頭）と足あと */
   const trailDots = Array.from({ length: 7 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.visible = false; scene.add(s); return s; });
 
@@ -4042,6 +4043,7 @@ export function createThreeStage(canvasEl, assets) {
       o.dim += ((talk ? 0 : over ? .08 : 1) - o.dim) * (talk ? .25 : .12); /* talk：会話のあいだは、しるしと店の看板を消す（ふきだしに重なり、息をひそめる場面でも大きく浮いていた。2026-12-09 自動改善） */ o.sp.visible = show; o.sp.material.opacity = o.fade * o.dim;
     }
   }
+  const FAR_GLOW = 0.4; /* 遠いきらめきはひかえめに、2〜6マスで明るくなる（2026-12-31 改善案A11） */
   function updateSparkles(/** @type {{id:string,x:number,y:number}[]} */ list, /** @type {number} */ now, show = true) {
     if (sparkleRoot !== root) { sparkleObjs = new Map(); sparkleRoot = root; } // マップが変わると root ごと片づく
     if (!root || !map) return;
@@ -4052,21 +4054,22 @@ export function createThreeStage(canvasEl, assets) {
       for (let i = 0; i < 5; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sp.scale.setScalar(0.22); g.add(sp); parts.push(sp); }
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe0a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); glow.scale.set(1.1, 0.55, 1); g.add(glow);
       g.position.set(s.x + 0.5, heightOf(map, s.x, s.y) * HU, s.y + 0.55); root.add(g); // キャラの組（layer 1）には入れない（2026-11-25 サニー：タイトルの机の上や、家に入るときのぼかしの上に、きらきらだけがくっきり出ていた）
-      sparkleObjs.set(s.id, { g, parts, glow, fade: 0, seed });
+      sparkleObjs.set(s.id, { g, parts, glow, fade: 0, seed, near: FAR_GLOW });
     }
     for (const [id, o] of sparkleObjs) {
       o.g.visible = show; const on = want.has(id); o.fade = Math.max(0, Math.min(1, o.fade + (on ? 0.03 : -0.06)));
       if (!on && o.fade <= 0) { root.remove(o.g); o.g.traverse((/** @type {any} */ c) => c.material?.dispose?.()); sparkleObjs.delete(id); continue; }
+      { const d = Math.hypot(leadAt.x - o.g.position.x, leadAt.z - o.g.position.z), to = Math.max(FAR_GLOW, Math.min(1, 1 - (d - 2) / 4 * (1 - FAR_GLOW))); o.near += (to - o.near) * 0.06; } const lit = o.fade * o.near;
       // 星はひとつずつ、ちがう時に「きらっ」と光って消える（光るたびに少し場所が変わる）
       o.parts.forEach((sp, i) => {
         // 2026-11-25 サニー「きらきらの点滅早すぎるもう少しゆっくりぽわぽわ」：1回 1.1秒→2.8秒。急に光らず、ふわっと明るくなって、ふわっと消える
         const T = 2.8, ph = (now / T + o.seed * 0.37 + i * 0.21) % 1, cyc = Math.floor(now / T + o.seed * 0.37 + i * 0.21), r = Math.sin(cyc * 12.9898 + i * 78.233 + o.seed) * 43758.5453, rr = r - Math.floor(r);
         const flash = ph < 0.8 ? Math.pow(Math.sin(ph / 0.8 * Math.PI), 2) : 0;
         sp.position.set((rr - 0.5) * 0.8, 0.15 + ((rr * 7.3) % 1) * 0.8, ((rr * 3.1) % 1 - 0.5) * 0.3 + 0.2);
-        sp.material.opacity = o.fade * Math.min(1, flash * 1.1); sp.scale.setScalar(0.35 + 0.5 * flash * (0.65 + 0.35 * ((rr * 5.7) % 1)));
+        sp.material.opacity = lit * Math.min(1, flash * 1.1); sp.scale.setScalar(0.35 + 0.5 * flash * (0.65 + 0.35 * ((rr * 5.7) % 1)));
         sp.material.rotation = ph * 0.25;
       });
-      o.glow.position.set(0, 0.12, 0); o.glow.material.opacity = o.fade * (0.45 + 0.12 * Math.sin(now * 0.9 + o.seed));
+      o.glow.position.set(0, 0.12, 0); o.glow.material.opacity = lit * (0.45 + 0.12 * Math.sin(now * 0.9 + o.seed));
     }
   }
 
@@ -4126,7 +4129,7 @@ export function createThreeStage(canvasEl, assets) {
   }));
   // 立っている人の息（2026-12-07 自動改善）：止まっている仲間・町の人の絵が、2.8 秒ほどの間で、ドット1つぶんだけ縦にのび、もどる（ドット絵の待機中によくある、息をしている動き）。
   // 足もと（板の根もと）は動かさない。のびる量はドット1つ（絵の高さ分の1）なので、ドットがにじまない。人ごとに息の時刻をずらす。歩いている間・演出の間はしない
-  const BREATH_SEC = 2.8, SPEAK_SEC = 0.42, SPEAK_UP = 0.05, spoke = { id: '', t: 0, droop: false, nod: '', wait: 0 };
+  const BREATH_SEC = 2.8, SPEAK_SEC = 0.42, SPEAK_UP = 0.05, spoke = { id: '', t: 0, droop: false, nod: '', wait: 0, gasp: false };
   const breathe = (/** @type {any} */ am, /** @type {boolean} */ still, /** @type {number} */ now, /** @type {string} */ id) => {
     if (!still) return 1;
     const fh = am.sheet?.idle?.e?.frame?.[1] || 64, ph = am.breathPh ?? (am.breathPh = ([...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000);
@@ -4142,6 +4145,10 @@ export function createThreeStage(canvasEl, assets) {
   const bow = (am, dir, k) => { if (dir === 'left' || dir === 'right') am.hinge.rotation.z = (dir === 'left' ? 1 : -1) * NOD_SIDE * k; else am.hinge.rotation.x += (dir === 'up' ? -1 : 1) * NOD_FRONT * k; };
   /** 会話のしぐさ（2026-12-31、学びノート 224）：聞き手の1人が小さくうなずき、「……」で始まる言葉では話す人がうつむく。町の人にも仲間にも @param {any} am @param {string} id @param {string} dir @param {number} now */
   const gesture = (am, id, dir, now) => { if (spoke.t < 0 || (spoke.id !== id && spoke.nod !== id)) return; const u = now - spoke.t, k = spoke.nod === id ? 0.62 * nodAt(u - spoke.wait) : spoke.droop ? 0.32 * droopAt(u) : 0; if (k && !quietMotion()) bow(am, dir, k); };
+  /** おどろいた人が小さくとびあがる高さ（2026-12-31） @param {string} id @param {number} now */
+  const gaspUp = (id, now) => spoke.gasp && spoke.id === id && spoke.t >= 0 && !quietMotion() ? 0.26 * gaspAt(now - spoke.t) : 0;
+  /** 長く止まっている時の、人ごとの小さなしぐさ（2026-12-31 改善案A7） @param {any} am @param {string} id @param {string} dir @param {number} idle */
+  const fidgetNow = (am, id, dir, idle) => { const f = fidget(id, idle); if (!f || quietMotion()) return; if (f.kind === 'stretch') am.hinge.scale.y *= 1 + 0.05 * f.k; else if (f.kind === 'hop') am.hinge.position.y += 0.1 * f.k; else if (f.kind === 'tilt') am.hinge.rotation.z += 0.06 * f.k; else bow(am, dir, (f.kind === 'nod' ? 0.45 : 0.3) * f.k); };
   const bowed = { t: -99, x: 0, y: 0 }; // さいごにおじぎをした町の人（仲間が、少しおくれて会釈を返す。2026-12-11 779-545）
   /** 仲間の返事の会釈が、いまどこか（始まってからの秒。マイナス＝その人のほうを向いて待つ。undefined＝しない） @param {number} i 隊列の番号（1〜） @param {{x:number,y:number,walk?:boolean}} pl @param {number} now */
   const replyAt = (i, pl, now) => { const u = now - bowed.t - 0.55 - 0.22 * (i - 1); return i > 0 && !pl.walk && u > -0.25 && u < NOD_SEC + 0.3 && Math.hypot(bowed.x - pl.x, bowed.y - pl.y) < 4 ? u : undefined; };
@@ -7386,23 +7393,25 @@ export function createThreeStage(canvasEl, assets) {
       const x = q.x0 + q.dx * u, z = q.z0 + q.dz * u, gy = heightLerp(map, x - 0.5, z - 0.75) * HU;
       m.position.set(x, gy + 0.13 + 0.42 * Math.sin(Math.PI * u), z); m.visible = true; m.material.opacity = t < JUMP + REST - 0.3 ? 1 : (JUMP + REST - t) / 0.3; });
   }
-  function updateDust(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {number} */ now, show = true) {
-    if (dustRoot !== root) { dustRoot = root; dust = null; if (root && map && !interior && /^meadow-|^erde-|forest/.test(map.id || '')) { const g = new THREE.Group(); root.add(g); dust = { g, puffs: /** @type {any[]} */ ([]), last: /** @type {Record<string,number>} */ ({}) }; } }
+  function updateDust(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {string|undefined} */ leadId, /** @type {number} */ now, show = true) {
+    if (dustRoot !== root) { dustRoot = root; dust = null; if (root && map && !interior) { const g = new THREE.Group(); root.add(g); dust = { g, dry: /^meadow-|^erde-|forest/.test(map.id || '') /* 土の道。石だたみの町では、止まった時だけ小さく */, moved: 0, puffs: /** @type {any[]} */ ([]), last: /** @type {Record<string,number>} */ ({}) }; } }
     if (!dust) return;
     dust.g.visible = show;
-    for (const [id, p] of Object.entries(place)) {
-      if (!p.walk || !show) continue;
-      if (now - (dust.last[id] ?? -1) < 0.26) continue; dust.last[id] = now;
+    /* 主人公がしばらく歩いて止まると、足の左右に小さく一つずつ（2026-12-31 改善案A10） */
+    const L = leadId ? place[leadId] : null, stop = !!L && !L.walk && dust.moved > 3 && show && !quietMotion(); if (L?.walk) dust.moved++; else dust.moved = 0;
+    for (const [id, p, side] of /** @type {[string, any, number][]} */ ([...Object.entries(place).map(([k, v]) => [k, v, 0]), ...(stop ? [['stop', L, -1], ['stop', L, 1]] : [])])) {
+      if (!side) { if (!dust.dry || !p.walk || !show) continue;
+        if (now - (dust.last[id] ?? -1) < 0.26) continue; dust.last[id] = now; }
       let pf = dust.puffs.find((q) => q.t0 < 0);
       if (!pf) { if (dust.puffs.length >= 36) continue; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xd9c8a4, depthWrite: false, transparent: true, opacity: 0 })); dust.g.add(sp); pf = { sp, t0: -1 }; dust.puffs.push(pf); }
-      const j = Math.sin(now * 91.7 + p.x * 13.1) * 0.12;
-      pf.t0 = now; pf.sp.visible = true; pf.sp.position.set(p.x + 0.5 + j, 0.06 + heightLerp(map, p.x, p.y) * HU, p.y + 0.7); pf.y0 = pf.sp.position.y;
+      const j = side ? side * 0.24 : Math.sin(now * 91.7 + p.x * 13.1) * 0.12; pf.k = side ? (dust.dry ? 0.8 : 0.5) : 1; pf.dx = side * 0.22;
+      pf.t0 = now; pf.sp.visible = true; pf.sp.position.set(p.x + 0.5 + j, 0.06 + heightLerp(map, p.x, p.y) * HU, p.y + 0.7); pf.y0 = pf.sp.position.y; pf.x0 = pf.sp.position.x;
     }
     const peak = DAY ? 0.7 : 0.5, life = 0.7;
     for (const pf of dust.puffs) {
       if (pf.t0 < 0) continue;
       const k = (now - pf.t0) / life; if (k >= 1 || k < 0) { pf.t0 = -1; pf.sp.material.opacity = 0; pf.sp.visible = false; /* 消えた土ぼこりは描かない（779-630：止まっていても、足もとで見えないまま描いていた） */ continue; }
-      pf.sp.scale.set(0.5 + 0.5 * k, 0.32 + 0.3 * k, 1); pf.sp.position.y = pf.y0 + 0.1 + 0.12 * k; pf.sp.material.opacity = peak * (1 - k) * Math.min(1, k * 6);
+      pf.sp.scale.set(0.5 + 0.5 * k, 0.32 + 0.3 * k, 1); pf.sp.position.y = pf.y0 + 0.1 + 0.12 * k; pf.sp.position.x = pf.x0 + pf.dx * (1 - (1 - k) ** 2); pf.sp.material.opacity = peak * pf.k * (1 - k) * Math.min(1, k * 6);
     }
   }
 
@@ -7752,7 +7761,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
-      fxGuard.run('Dust', () => updateDust(place, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sheep', () => updateSheep(place, now, !intro)); fxGuard.run('Hay', () => updateHay(place, now, gdt, !intro)); fxGuard.run('Swings', () => updateSwings(place, now, gdt)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
+      fxGuard.run('Dust', () => updateDust(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sheep', () => updateSheep(place, now, !intro)); fxGuard.run('Hay', () => updateHay(place, now, gdt, !intro)); fxGuard.run('Swings', () => updateSwings(place, now, gdt)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
       SWAY_T.value = now;
@@ -7767,6 +7776,10 @@ export function createThreeStage(canvasEl, assets) {
       // 絵の向きだけ。話の文が出ている間・戦い・演出の人がいる間はしない
       const glanceOk = grp.idleT > PARTY_GLANCE && !efk && !view.message && !view.battle && !(view.npcs || []).some((/** @type {any} */ n) => String(n.id).startsWith('cast:'));
       const dirTo = (/** @type {number} */ dx, /** @type {number} */ dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      // 仲間が、そばの調べられる物を見る。長く止まっていると、すぐ後ろの仲間が行き先のほうを向く（2026-12-31 改善案A5・A6）
+      const lead0 = view.actors[0], curio = grp.idleT > CURIO_AFTER && !efk && !view.message && !view.battle && lead0 ? nearestSpot(view.curios || [], lead0) : null, goal = pointsGoal(grp.idleT) ? (view.marks || []).find((/** @type {any} */ m) => m.main) : null;
+      let curioBy = -1; if (curio) { let bd = 9; view.actors.forEach((/** @type {any} */ a, /** @type {number} */ i) => { const p = place[a.id]; if (i && p) { const d = Math.hypot(p.x - curio.x, p.y - curio.y); if (d < bd) { bd = d; curioBy = i; } } }); }
+      const noticed = (/** @type {number} */ i, /** @type {any} */ pl) => { const t = i === curioBy ? curio : i === 1 && glanceOk ? goal : null; return t && !pl.walk && Math.hypot(t.x - pl.x, t.y - pl.y) > 0.5 ? dirTo(t.x - pl.x, t.y - pl.y) : ''; };
       const glance = (/** @type {number} */ i, /** @type {{x:number,y:number,dir:string}} */ pl) => {
         const L = place[view.actors[0].id], slot = Math.floor((grp.idleT - PARTY_GLANCE) / 3.2 + i * 0.45), h = Math.abs(Math.sin(slot * 12.9898 + i * 7.233) * 43758.5453) % 1;
         if (/** @type {any} */ (critters)?.sk > 0.98 && L && Math.hypot(L.x - pl.x, L.y - pl.y) > 0.5) return Math.abs(L.x - pl.x) > 0.3 ? (L.x > pl.x ? 'right' : 'left') : dirTo(L.x - pl.x, L.y - pl.y); /* 横にずれていれば横を向く（ななめうしろで「上」を向いても、見ているとわからない）。ちょうちょ・ほたるが主人公の頭にとまっているあいだは、仲間はそれを見ている（2026-12-11 自動改善） */
@@ -7777,7 +7790,7 @@ export function createThreeStage(canvasEl, assets) {
         return pl.dir;
       };
       for (const [ai, a0] of view.actors.entries()) {
-        const pl0 = place[a0.id], ru = pl0 && !efk && !view.message && !view.battle ? replyAt(ai, pl0, now) : undefined, pl = ru !== undefined ? { ...pl0, dir: dirTo(bowed.x - pl0.x, bowed.y - pl0.y) } : pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
+        const pl0 = place[a0.id], ru = pl0 && !efk && !view.message && !view.battle ? replyAt(ai, pl0, now) : undefined, pl = ru !== undefined ? { ...pl0, dir: dirTo(bowed.x - pl0.x, bowed.y - pl0.y) } : pl0 && ai > 0 && noticed(ai, pl0) ? { ...pl0, dir: noticed(ai, pl0) } : pl0 && ai > 0 && glanceOk && !pl0.walk ? { ...pl0, dir: glance(ai, pl0) } : pl0, a = pl ? { ...a0, x: pl.x, y: pl.y, dir: pl.dir, motion: pl.walk ? 'walk' : 'idle', animMs: pl.walk && a0.motion !== 'walk' ? now * 1000 : a0.animMs } : a0;
         seen.add(a.id);
         if (!actors[a.id]) { const am = actorMesh(a.id); if (!am) continue; am.hinge.traverse((/** @type {any} */ o) => o.layers.set(1)); actors[a.id] = am; }
         const am = actors[a.id], k = efk.startsWith('nook') ? 1 : kOf(a.y + 0.5, true);
@@ -7805,7 +7818,7 @@ export function createThreeStage(canvasEl, assets) {
         if (emerge < 0 && outDoor && !interior && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((outDoor.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口の中（敷居の高さ）から通りへ下りる
         flatLay(am.hinge, k, a.y + 0.5, CHIBI_H, true, a.x);
         am.hinge.scale.y = breathe(am, a.motion !== 'walk' && !efk, now, a.id);
-        am.hinge.rotation.z = 0; if (ru !== undefined && ru > 0 && ru < NOD_SEC) bow(am, a.dir, 0.75 * Math.sin(Math.PI * ru / NOD_SEC) ** 1.5); /* 町の人のおじぎに、小さく返す */ if (a.motion !== 'walk' && !efk) gesture(am, a.id, a.dir, now);
+        am.hinge.rotation.z = 0; if (ru !== undefined && ru > 0 && ru < NOD_SEC) bow(am, a.dir, 0.75 * Math.sin(Math.PI * ru / NOD_SEC) ** 1.5); /* 町の人のおじぎに、小さく返す */ if (a.motion !== 'walk' && !efk) { gesture(am, a.id, a.dir, now); am.hinge.position.y += gaspUp(a.id, now); if (glanceOk) fidgetNow(am, a.id, a.dir, grp.idleT); }
         if (inward > 0 && NOOKIN === 'blur' && ef?.at && holeRecess?.sill) am.hinge.position.y += holeRecess.sill * cl((ef.at.y + 0.3 - am.hinge.position.z) / 0.5); // 戸口をくぐったら敷居の高さへ // ドット1つ分の刻みにそろえる。高さのあるマス（階段・2階の通路）では持ち上げる
         if (am.sheet) { // 4方向のシート：向きの行・歩きのコマを選ぶ（左右は別の行。反転しない）
           const walkIn = (inward > 0 && inward < WALK_IN && NOOKIN === 'blur') || (outward > 0 && outward < WALK_OUT) || emerge < 0, fdir = inward > 0 ? (sideDoor ? 'left' : 'up') : outward > 0 ? 'down' : emerge < 0 ? (emDir.x > 0 ? 'right' : emDir.x < 0 ? 'left' : emDir.z < 0 ? 'up' : 'down') : a.dir /* 出入りで歩くあいだは、みんな歩く向きを向く */, s = a.motion === 'walk' || walkIn ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, fdir, walkIn ? now * 1000 : a.animMs), img = s.t.image;
@@ -7850,7 +7863,11 @@ export function createThreeStage(canvasEl, assets) {
           if (ld < NPC_LOOK) { if (am.lookAt === undefined) am.lookAt = now + NPC_LOOK_IN; am.lookEnd = now + NPC_LOOK_OUT; } else if (am.lookAt !== undefined && now > (am.lookEnd ?? 0)) am.lookAt = undefined;
           const dir = n.glance && !n.moving ? glanceDir(now) : am.lookAt !== undefined && now >= am.lookAt && leadP ? (Math.abs(leadP.x - n.x) > Math.abs(leadP.y - n.y) ? (leadP.x > n.x ? 'right' : 'left') : (leadP.y > n.y ? 'down' : 'up')) : n.dir;
           if (n.carry === 'bucket') carryBucket(am, n, dir, now);
-          greet(am, n, dir, now, k >= 1 && !efk && !view.message && !view.battle && (fx.festive ?? true) && !quietMotion()); if (view.message && !n.moving) gesture(am, n.id, dir, now);
+          greet(am, n, dir, now, k >= 1 && !efk && !view.message && !view.battle && (fx.festive ?? true) && !quietMotion()); if (view.message && !n.moving) { gesture(am, n.id, dir, now); am.hinge.position.y += gaspUp(n.id, now); }
+          { // 話しはじめに、相手へ半歩近づく（絵だけ。2026-12-31 改善案A2）。すぐ前で話す人だけ。カウンターごし・歩いている人・演出の人は動かない
+            const ev = String(view.message?.event || ''), on = !n.moving && !n.img && leadP && (ev === n.id || ev === 'npc:' + n.id) && Math.hypot(leadP.x - n.x, leadP.y - n.y) < 1.3 && !quietMotion();
+            am.step = glide(am.step ?? 0, on ? 0.17 : 0, gdt, 6); if (am.step && leadP) { const L = Math.hypot(leadP.x - n.x, leadP.y - n.y) || 1; am.hinge.position.x += (leadP.x - n.x) / L * am.step; am.hinge.position.z += (leadP.y - n.y) / L * am.step; }
+          }
           const s = n.moving && am.sheet.walk ? am.sheet.walk : am.sheet.idle, f = sheetFrame(s.e, dir, now * 1000), img = s.t.image, m = am.mesh.material; // 演出で歩いている人は歩く絵
           if (m.map !== s.t) { m.map = s.t; m.emissiveMap = s.t; am.mesh.customDepthMaterial.map = s.t; m.needsUpdate = true; }
           if (am.npcMap !== s.t || am.npcDir !== dir || am.npcCol !== f.sx) { am.npcMap = s.t; /* 立つ絵と歩く絵が替わった時も切り分ける（2026-12-11：向きと列が同じだと、動きの一覧が丸ごと一瞬映った） */ am.npcDir = dir; am.npcCol = f.sx; s.t.repeat.set(f.sw / img.width, f.sh / img.height); s.t.offset.set(f.sx / img.width, 1 - (f.sy + f.sh) / img.height); }
@@ -7937,10 +7954,16 @@ export function createThreeStage(canvasEl, assets) {
       const tx = Math.max(Math.min(W / 2, 4), Math.min(W - Math.min(W / 2, 4), lead.x + 0.5)), tz = lead.y + 0.5;
       // カメラは主人公にぴったりついていく（遅れて追うと、歩くあいだキャラが画面の上で少しずつずれ、ドットがにじんで見えた。2026-11-22 作者「横に動くときブラーがかかるみたい」）
       // 位置はドット1つ分の刻みにそろえる（キャラとカメラのずれが、いつもドットのちょうど何個分かになる）
-      cam.x = snapDot(tx); cam.z = snapDot(tz); cam.init = true;
+      // 歩く向きの少し先を見せる・ひらけた所では少し引く（2026-12-31 改善案A8・A9）。ゆっくり動かし、ずらす量もドットの刻みにそろえる（ドットをにじませない）。建物の中・出入り・話の間はもとの位置へ
+      { const free = !interior && !efk && !view.message && !view.battle && !intro && !quietMotion() && !ov.distance, ah = free && lead.motion === 'walk' ? LOOK_AHEAD[lead.dir] : free ? [cam.ax ?? 0, cam.az ?? 0] : [0, 0], half = Math.min(W / 2, 4);
+        cam.ax = snapAll ? 0 : glide(cam.ax ?? 0, ah[0], gdt, 0.9); cam.az = snapAll ? 0 : glide(cam.az ?? 0, ah[1], gdt, 0.9);
+        cam.x = snapDot(Math.max(half, Math.min(W - half, tx + cam.ax))); cam.z = snapDot(tz) + snapDot(cam.az);
+        if (free && (cam.ox !== Math.round(lead.x) || cam.oy !== Math.round(lead.y))) { cam.ox = Math.round(lead.x); cam.oy = Math.round(lead.y); cam.open = openness((x, y) => map.legend?.[map.collision?.[y]?.[x]] === 'floor', cam.ox, cam.oy); }
+        cam.back = snapAll ? 0 : glide(cam.back ?? 0, free ? 0.12 * (cam.open ?? 0) : 0, gdt, 0.7); }
+      cam.init = true;
       const elev = heightLerp(map, lead.x, lead.y) * HU; // 階段・2階の通路では、カメラも上がる
       const look = new THREE.Vector3(cam.x, 1.3 + elev, cam.z); critLook.x = cam.x; critLook.z = cam.z;
-      let eye = new THREE.Vector3(cam.x, 1.3 + elev + Math.sin(pitch) * dist, cam.z + Math.cos(pitch) * dist);
+      let eye = new THREE.Vector3(cam.x, 1.3 + elev + Math.sin(pitch) * dist * (1 + cam.back), cam.z + Math.cos(pitch) * dist * (1 + cam.back));
       // ブックヌック（中）も、外と同じく「地面からの見下ろす角度・画角・距離」で主人公を追う（2026-11-22 作者「地面からまた画角と見下ろしを調整できるように」）。
       // 角度を上げてカメラが天井より上に出ると、天井は裏側になって見えない（上から見下ろす断面の見え方になる）。?cam=1 のパネルで試せる
       camera.fov = fov;
@@ -8203,7 +8226,7 @@ export function createThreeStage(canvasEl, assets) {
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
     setCapturePose(pose, bare = false) { capturePose = pose || null; peopleOff = bare; },
     /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
-    speak(id, o = {}) { Object.assign(spoke, { id, t: -1, droop: !!o.droop, nod: o.nod || '', wait: o.wait || 0 }); },
+    speak(id, o = {}) { Object.assign(spoke, { id, t: -1, droop: !!o.droop, gasp: !!o.gasp, nod: o.nod || '', wait: o.wait || 0 }); },
     /** 仲間（主人公も）を、いま画面のどのマスに描いているか。計算の上の一列の位置とはちがう（左右に並ぶ・よける）ので、吹き出しはこちらに合わせる（2026-12-09：ヴォルトの言葉の吹き出しが、ナハトを指していた） @param {string} id */
     seenAt: (id) => { const v = grp.vis[id]; return v && v.px !== undefined ? { x: v.px, y: v.py } : null; },
     /** マス (x,y) の上 up の高さが、画面（ページ）のどこに見えるか（吹き出し用。2026-11-26 夜 サニー「イベント以外は吹き出しでしゃべるように」） */
