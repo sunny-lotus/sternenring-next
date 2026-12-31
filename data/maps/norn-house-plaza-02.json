@@ -470,6 +470,27 @@
         }
       ],
       "note": "ハルトムート（HH-F06「違う仕事、同じ食卓」のあいだだけ、この家に来ている。元の立ち位置は 9,5 の地図のまま）"
+    },
+    {
+      "id": "life-st-woman",
+      "sprite": "mob02",
+      "tone": "#6a5a7a",
+      "x": 3,
+      "y": 1,
+      "dir": "down",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-woman.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
     }
   ],
   "homeScenes": [

@@ -453,6 +453,27 @@
         }
       ],
       "note": "エッダ（HH-F01「小石は食卓の外へ」のあいだだけ、この家に来ている。元の立ち位置は 11,1 の地図のまま）"
+    },
+    {
+      "id": "life-st-child",
+      "sprite": "mob03",
+      "tone": "#5a7a4a",
+      "x": 5,
+      "y": 3,
+      "dir": "down",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-child.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
     }
   ],
   "famBedEvents": [

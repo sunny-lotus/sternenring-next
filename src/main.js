@@ -24,6 +24,8 @@ import { createMinimap } from './ui/minimap.js';
 import { createBacklog, faceCrop } from './ui/backlog.js';
 import { townOf, shownTitle } from './ui/place-card.js';
 import { markKeys } from './ui/keywords.js';
+import { addRuby } from './ui/ruby.js';
+import { REST_FLAGS, restDue } from './core/rest-mark.js';
 import { createShelf } from './ui/shelf.js';
 import { createYatai, YATAI_BEST } from './ui/yatai.js';
 import { stallRank, stallTier } from './core/stall-serve.js';
@@ -78,7 +80,7 @@ async function boot() {
   if (later.length) party.splice(0, party.length, ...party.filter((/** @type {any} */ p) => !later.includes(p.id))); /* 絵をまだ読んでいない人は、はじめの並びに入れない */
   // 冒険の記録（2026-11-22）：起動したときに読み、戦闘・メニュー（battle/）にはブラウザの保存の代わりにこれを渡す（window.SR_RECORD_STORE）。書きかえたら少しあとに保存
   const BATTLE_BACK = 'sr-battle-return';
-  const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('冒険の記録を保存できませんでした（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
+  const record = loadRecord(), saver = createSaver(record, { onFail: () => padToast('しおりをはさめませんでした。記録が残っていません（ブラウザの保存がいっぱいか、プライベートモードかもしれません）', 6000) }); // 黙って失わないよう、一度だけ知らせる（2026-11-30）
   if (migrateNornElze(record.flags)) saver.schedule(); /* 第1章の推理：前の版の途中の記録を今の版へ（聞き直し・確かめ直し。解けた記録はそのまま。一度だけ。2026-12-01 シナリオ室 revision7） */
   /** @type {any} */ (window).SR_RECORD_STORE = storeFor(record, () => saver.schedule());
   if (params.get('mute') === '1') { /* ?mute=1 のときは、フィールドから開く戦い・メニュー（battle/）も鳴らさない（2026-12-01 サニー「夜は音消してくれ」：戦いの画面は ?mute=1 を読まず、フィールドと共通の設定 sr-settings-v1 の大きさで鳴る）。読むときだけ「なし」に見せる（記録の設定は書きかえない） */
@@ -106,7 +108,7 @@ async function boot() {
   /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }, steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); return next ? '手記：' + stepGoal(next, flags) : null; };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '前提を手帳に書きこんだ'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, time: () => ((params.get('time') || readSettings().time) === 'day' ? 'day' : 'night'), onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const allBooks = (await booksP).books || [], bookList = allBooks.filter((b) => !b.story); /* 物語の本（第1章の推理）は本棚・手記の本の一覧に出さない */
@@ -304,7 +306,7 @@ async function boot() {
   setInterval(() => { try {
     if (markVisited(record.flags, d.maps, field.state.mapId)) saver.schedule();
   } catch { /* まだ用意の途中 */ } }, 500);
-  let autoTalk = false;
+  let rubyOn = false, autoTalk = false;
   const applySettings = () => {
     const s = readSettings(), lv = (/** @type {string} */ v) => (SOUND_LEVELS.some((l) => l.id === v) ? v : 'mid');
     if (params.get('mute') !== '1') { sound.setLevel(lv(s.se)); bgm.setLevel(lv(s.bgm)); bgm.setAmbLevel(lv(s.amb)); syncSoundUi(); syncBgmUi(); syncPhoneAudio(); } /* 環境音は曲と別の大きさ（2026-12-04 サニー） */
@@ -314,6 +316,7 @@ async function boot() {
     if (r?.setNookStyle) r.setNookStyle(s.nookin); // 建物に入るときの演出（開発者の窓で見くらべる。2026-11-23 作者「全部試したい」）
     field.setStepScale(Number(s.walk) || 1); // 歩く速さ（開発者の窓だけ。2026-11-23 作者「移動速度の調整も開発のみできるように」） // 奥へ・手前へ移る演出（開発者の窓で見くらべる。2026-11-23）
     document.body.classList.toggle('text-large', s.text === 'large'); // 会話の文字を大きく（設定「会話の文字」。2026-11-29）
+    rubyOn = s.ruby === 'on'; // ふりがな（2026-12-31 改善案C2）
     autoTalk = s.advance === 'auto'; // 会話の送り（自分で／自動。2026-12-31）
     document.body.classList.toggle('calm', s.motion === 'calm'); // 設定「メニューの動き：少なく」を本の謎の判子などにも（2026-11-30）
     const tm = (params.get('time') || s.time) === 'day' ? 'day' : 'night'; /* ?time=day｜night：確認用。設定は書きかえない（2026-12-07） */ if (r?.setTime && r.time() !== tm) { r.setTime(tm); shown = ''; } // 時間（昼・夜）。変えたらマップを読み直す
@@ -322,6 +325,10 @@ async function boot() {
     if (!params.get('chara') && (s.chara !== 'pixel') !== charaArt) { saver.now(); const v = field.view(), a = v.actors[0], q = new URLSearchParams(location.search); q.set('warp', `${v.mapId}:${a.tileX},${a.tileY},${a.dir}`); location.search = q.toString(); return; }
     if (partyMode !== s.party) { partyMode = s.party; onPartyMode?.(); } // 仲間（物語どおり・5人）を変えたとき（onPartyMode は隊列の仕組みができてから入る）
   };
+  /* ひと休みのしるし（2026-12-31 改善案C7）：段が済んで、会話も戦いも終わった時に一度だけ */
+  const restSeen = new Set(REST_FLAGS.filter((k) => record.flags[k])); /** @type {string|null} */ let restWait = null; let restAt = 0;
+  const restCard = () => { const el = document.createElement('div'); el.id = 'rest-card'; el.setAttribute('role', 'status'); el.innerHTML = '<b>ここでひと休み</b><span>しおりをはさみました</span><small>ここで閉じても、つづきから遊べます</small>'; document.body.append(el); requestAnimationFrame(() => el.classList.add('on')); setTimeout(() => el.classList.remove('on'), 6500); setTimeout(() => el.remove(), 7300); };
+  const restTick = (/** @type {boolean} */ busy) => { restWait = restDue(restSeen, record.flags) || restWait; if (!restWait || busy) { restAt = 0; return; } const t = performance.now(); if (!restAt) { restAt = t + 5000; return; } if (t < restAt) return; restWait = null; restAt = 0; if (saver.now()) restCard(); }; /* 左上の新しい目当てが消えてから。残せなかった時は出さない */
   let partyMode = readSettings().party, /** @type {null|(() => void)} */ onPartyMode = null;
   applySettings();
   document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stopAll(); bgm.setHidden(document.hidden); });
@@ -712,7 +719,7 @@ async function boot() {
   const chooseReady = () => performance.now() - msgShownAt >= CHOOSE_WAIT;
   /* 大事な一言（行の slow）は、一字ずつゆっくり出す。はじめの一押しで全部出る。会話の記録には、いつもの文で残る（2026-12-31 改善案A3） */
   const SLOW_MS = 95; let slowUntil = 0, slowKey = '';
-  const said = (/** @type {any} */ l) => { const h = markKeys(esc(l?.text || ''), msgKeys()); if (!l?.slow || performance.now() > slowUntil) return h; let i = 0; return h.replace(/(<[^>]*>|&[a-z]+;)|([^<&])/g, (/** @type {string} */ m, /** @type {string} */ tag) => tag?.startsWith('<') ? tag : `<span class="sl" style="animation-delay:${(i++ * SLOW_MS)}ms">${m}</span>`); };
+  const said = (/** @type {any} */ l) => { const h0 = markKeys(esc(l?.text || ''), msgKeys()), h = rubyOn ? addRuby(h0) : h0; if (!l?.slow || performance.now() > slowUntil) return h; let i = 0; return h.replace(/(<[^>]*>|&[a-z]+;)|([^<&])/g, (/** @type {string} */ m, /** @type {string} */ tag) => tag?.startsWith('<') ? tag : `<span class="sl" style="animation-delay:${(i++ * SLOW_MS)}ms">${m}</span>`); };
   const slowDone = () => { slowUntil = 0; for (const e of document.querySelectorAll('.sl')) e.classList.remove('sl'); };
   /* 前に読んだ長い会話は、右上の「とばす」で先へ（2026-12-31 改善案A4）。人が動く行・遊び・えらぶ行・最後の行では止まる。緊迫の場面（曲を消す行のある会話）には出さない */
   const SEEN = 'sr-seen-talk-v1', SKIP_LEN = 8; let msgKey = '', skipping = false;
@@ -889,6 +896,7 @@ async function boot() {
         if (ev.phase === 'leave' && d.maps[shown]?.exits?.find((/** @type {any} */ e) => e.id === ev.exit)?.bell) setTimeout(() => sound.play('sfx.door.bell'), 250);
       }
     }
+    restTick(!!ev || !!field.state.battle || !!field.state.message || !!document.getElementById('battle-overlay') && !(/** @type {HTMLElement} */ (document.getElementById('battle-overlay')).hidden) || intro.blocking);
     // 足音：2マスに1回（2026-11-23 作者「足音間隔が狭すぎる」：前は1マスごと）。木の床のマップ（footsteps: wood）は木の足音4つ、ほかは布の足音2つを順に
     if (field.state.steps !== stepCueAt) {
       const n = field.state.steps - stepCueAt; stepCueAt = field.state.steps;

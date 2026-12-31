@@ -820,5 +820,71 @@
     "00000000000000000000000000",
     "00000000000000000000000000"
   ],
-  "heightsNote": "2026-11-26 夜 tools/gen-silver-deer-1f.cjs：5＝吹き抜けの2階の回廊（奥の列と左の列）、右はしの階段（4〜1）。客室A〜Dは回廊から"
+  "heightsNote": "2026-11-26 夜 tools/gen-silver-deer-1f.cjs：5＝吹き抜けの2階の回廊（奥の列と左の列）、右はしの階段（4〜1）。客室A〜Dは回廊から",
+  "npcs": [
+    {
+      "id": "life-st-waiter",
+      "sprite": "mob04",
+      "tone": "#8a7a5a",
+      "x": 13,
+      "y": 8,
+      "dir": "down",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-waiter.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
+    },
+    {
+      "id": "life-st-merchant",
+      "sprite": "mob01",
+      "tone": "#7a5a3a",
+      "x": 3,
+      "y": 11,
+      "dir": "right",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-merchant.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
+    },
+    {
+      "id": "life-st-traveler",
+      "sprite": "mob01",
+      "tone": "#4a5a5a",
+      "wantSprite": "mob07",
+      "x": 21,
+      "y": 11,
+      "dir": "left",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-traveler.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
+    }
+  ]
 }

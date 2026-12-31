@@ -602,6 +602,28 @@
         }
       ],
       "note": "オスカー（HH-F05「話の続きは座ってから」のあいだだけ、この家に来ている。元の立ち位置は 30,14 の地図のまま）"
+    },
+    {
+      "id": "life-st-elder",
+      "sprite": "mob01",
+      "tone": "#5a5a5a",
+      "wantSprite": "mob05",
+      "x": 5,
+      "y": 5,
+      "dir": "up",
+      "night": true,
+      "showWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      },
+      "pages": [
+        {
+          "dialogue": "life.st-elder.home"
+        }
+      ],
+      "note": "第1章の後の夜だけ、ここにいる（2026-12-31 改善案C1）"
     }
   ],
   "homeScenes": [

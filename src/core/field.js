@@ -59,8 +59,10 @@ export function createField(data) {
   /** @param {number} x @param {number} y */
   // hideWhen：その旗がそろうと、その町の人はいなくなる（2026-11-25 ノルン導入の試作：事件のあと店の手伝いがいない）
   // showWhen：その旗がそろっているあいだだけ、その人がいる（2026-12-06 第1章 v07 CH1-04E：奥の空き地の男とエルゼは、見つける前だけ立つ）
-  const flagsShow = (/** @type {any} */ n, /** @type {any} */ f) => (!n.hideWhen || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!f?.[k] === v)) && (!n.showWhen || Object.entries(n.showWhen.flags || {}).every(([k, v]) => !!f?.[k] === v));
-  const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && flagsShow(n, data.record?.flags);
+  // time：昼（day）・夜（night）も条件にできる（2026-12-31 改善案C1）
+  const timeOk = (/** @type {any} */ c) => !c.time || c.time === (data.time?.() || 'night');
+  const flagsShow = (/** @type {any} */ n, /** @type {any} */ f) => (!n.hideWhen || !timeOk(n.hideWhen) || !Object.entries(n.hideWhen.flags || {}).every(([k, v]) => !!f?.[k] === v)) && (!n.showWhen || timeOk(n.showWhen) && Object.entries(n.showWhen.flags || {}).every(([k, v]) => !!f?.[k] === v));
+  const npcShown = (/** @type {any} */ n) => (!n.scene || n.scene === state.homeScene) && !(n.night && state.homeScene) && flagsShow(n, data.record?.flags);
   // 歩いている人・座っている人（2026-11-26 サニー「あるいている、座っている人にもぶつかり判定、話もできるように」）：
   // 話せる（pages のある）歩く人（walkers）はいまの位置のマス、部屋の客（stage.npcs。座る・立つ）はいるマス（guestTiles）を通れない。向かいあって調べると話す（話すあいだ歩く人は立ち止まり、こちらを向く）
   const walkerNear = (/** @type {number} */ x, /** @type {number} */ y) => walkersNow().find((w) => w.pages && Math.abs(w.x - x) < 0.75 && Math.abs(w.y - y) < 0.75) || null;

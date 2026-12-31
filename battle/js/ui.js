@@ -2701,7 +2701,7 @@
     // 値は冒険の記録の sr-settings-v1 に書き、親（フィールド）へ知らせる（sr-settings）。カメラは親が開く（sr-open-camera）
     (function () {
       var SKEY = 'sr-settings-v1';
-      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', amb: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', shake: 'strong', buzz: 'on', press: 'off', text: 'normal', advance: 'self', minimap: 'off' }, s || {}); }
+      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', amb: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', shake: 'strong', buzz: 'on', press: 'off', text: 'normal', advance: 'self', ruby: 'off', minimap: 'off' }, s || {}); }
       function put(s) { try { SRS.setItem(SKEY, JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       var LV = [['off', 'なし'], ['low', '小'], ['mid', '中'], ['high', '大']];
       var sec = document.querySelector('#pg-settings [data-snd="bgm"]'); sec = sec && sec.closest('.row');
@@ -2721,6 +2721,7 @@
           (navigator.vibrate && window.matchMedia && matchMedia('(pointer: coarse)').matches ? '<span>ふるえ</span>' + seg('buzz', [['on', 'あり'], ['off', 'なし']]) : '') +   /* ふるえる端末にだけ出す（iPhone のブラウザはふるえない） */
           '<span>会話の文字</span>' + seg('text', [['normal', 'ふつう'], ['large', '大きく']]) +   /* 2026-11-29 自動改善：スマホで読みやすく（フィールドの吹き出し・会話の箱） */
           '<span>会話の送り</span>' + seg('advance', [['self', '自分で'], ['auto', '自動']]) +   /* 2026-12-31 自動は、読む時間だけ待って次の言葉へ（src/main.js autoStep） */
+          '<span>ふりがな</span>' + seg('ruby', [['off', 'なし'], ['on', 'あり']]) +   /* 2026-12-31 むずかしい漢字にだけ（src/ui/ruby.js） */
           '<span>ミニマップ</span>' + seg('minimap', [['off', 'なし'], ['on', 'あり']]) +   /* 2026-11-30 サニー「ミニマップは欲しい人だけみれる設定に」：はじめは なし */
           '<span>画面</span><div class="seg"><button class="btn mini" data-nav data-ffs>全画面</button></div></div>';
         if (nav && nav.refresh) nav.refresh();

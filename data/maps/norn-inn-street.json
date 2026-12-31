@@ -1680,7 +1680,13 @@
             }
           }
         }
-      ]
+      ],
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "life-st-woman",
@@ -1726,7 +1732,13 @@
             }
           }
         }
-      ]
+      ],
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "life-st-child",
@@ -1752,7 +1764,13 @@
             }
           }
         }
-      ]
+      ],
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "life-st-waiter",
@@ -1778,7 +1796,13 @@
             }
           }
         }
-      ]
+      ],
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "life-st-elder",
@@ -1805,7 +1829,13 @@
           }
         }
       ],
-      "wantSprite": "mob05"
+      "wantSprite": "mob05",
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "life-st-traveler",
@@ -1832,7 +1862,13 @@
           }
         }
       ],
-      "wantSprite": "mob07"
+      "wantSprite": "mob07",
+      "hideWhen": {
+        "flags": {
+          "scene.day01": true
+        },
+        "time": "night"
+      }
     },
     {
       "id": "story-otto",

@@ -14,7 +14,7 @@ test('家族の会話の家：そろう人は同じ家に重ならず、そろ�
   for (const m of Object.values(d.maps)) {
     for (const h of m.homeScenes || []) {
       n++;
-      const people = (m.npcs || []).filter((p) => !p.scene || p.scene === h.id);
+      const people = (m.npcs || []).filter((p) => (!p.scene || p.scene === h.id) && !p.night);
       const ids = people.map((p) => p.id); assert.equal(new Set(ids).size, ids.length, `${m.id} ${h.id}：同じ人が二人いる`);
       assert.ok(dialogue.lines['household.' + h.id], `${h.id} の言葉が無い`);
       const block = new Set([...people, ...(m.events || [])].map((p) => p.x + ',' + p.y)), seen = new Set(), sp = m.spawns.default, q = [[sp.x, sp.y]];
@@ -73,7 +73,7 @@ test('家族の会話20話：話す人はみなその家にそろう（仲間の
   const all = Object.values(d.maps).flatMap((m) => (m.homeScenes || []).map((h) => ({ m, h })));
   assert.equal(all.length, 20);
   for (const { m, h } of all) {
-    const here = new Set((m.npcs || []).filter((p) => !p.scene || p.scene === h.id).map((p) => p.id));
+    const here = new Set((m.npcs || []).filter((p) => (!p.scene || p.scene === h.id) && !p.night).map((p) => p.id));
     for (const l of dialogue.lines['household.' + h.id].lines) if (!l.member) assert.ok(here.has(l.npc), `${h.id}：${l.who} がいない`);
     for (const l of dialogue.lines['household.' + h.id].lines) if (l.member) assert.ok((h.party || []).includes(l.member), `${h.id}：${l.member} が話すのに隊列の条件が無い`);
   }
