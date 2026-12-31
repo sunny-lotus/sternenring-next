@@ -1667,6 +1667,29 @@
         {
           "when": {
             "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-merchant"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-merchant.ended": false
+            }
+          },
+          "dialogue": "life.st-merchant.ended",
+          "set": {
+            "flags": {
+              "life.st-merchant.ended": true
+            }
+          }
+        },
+        {
+          "when": {
+            "flags": {
               "life.st-merchant": true
             }
           },
@@ -1719,6 +1742,29 @@
         {
           "when": {
             "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-woman"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-woman.ended": false
+            }
+          },
+          "dialogue": "life.st-woman.ended",
+          "set": {
+            "flags": {
+              "life.st-woman.ended": true
+            }
+          }
+        },
+        {
+          "when": {
+            "flags": {
               "life.st-woman": true
             }
           },
@@ -1748,6 +1794,29 @@
       "y": 13,
       "dir": "up",
       "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-child"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-child.ended": false
+            }
+          },
+          "dialogue": "life.st-child.ended",
+          "set": {
+            "flags": {
+              "life.st-child.ended": true
+            }
+          }
+        },
         {
           "when": {
             "flags": {
@@ -1783,6 +1852,29 @@
         {
           "when": {
             "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-waiter"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-waiter.ended": false
+            }
+          },
+          "dialogue": "life.st-waiter.ended",
+          "set": {
+            "flags": {
+              "life.st-waiter.ended": true
+            }
+          }
+        },
+        {
+          "when": {
+            "flags": {
               "life.st-waiter": true
             }
           },
@@ -1812,6 +1904,29 @@
       "y": 14,
       "dir": "down",
       "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-elder"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-elder.ended": false
+            }
+          },
+          "dialogue": "life.st-elder.ended",
+          "set": {
+            "flags": {
+              "life.st-elder.ended": true
+            }
+          }
+        },
         {
           "when": {
             "flags": {
@@ -1845,6 +1960,29 @@
       "y": 7,
       "dir": "left",
       "pages": [
+        {
+          "when": {
+            "flags": {
+              "story.norn.asked": true,
+              "story.norn.ended": false
+            }
+          },
+          "dialogue": "story.norn.mob.asked-0.life-st-traveler"
+        },
+        {
+          "when": {
+            "flags": {
+              "story.norn.ended": true,
+              "life.st-traveler.ended": false
+            }
+          },
+          "dialogue": "life.st-traveler.ended",
+          "set": {
+            "flags": {
+              "life.st-traveler.ended": true
+            }
+          }
+        },
         {
           "when": {
             "flags": {
@@ -2159,6 +2297,21 @@
       {
         "when": {
           "flags": {
+            "story.norn.asked": true
+          }
+        },
+        "talk": [
+          "story.norn.mob.asked-0",
+          "story.norn.mob.saved-2",
+          "story.norn.mob.saved-3"
+        ],
+        "examine": "story.norn.busy-saved",
+        "exit": "story.norn.stay-saved",
+        "walkers": false
+      },
+      {
+        "when": {
+          "flags": {
             "story.norn.saved": true
           }
         },
@@ -2178,6 +2331,7 @@
           }
         },
         "talk": [
+          "story.norn.mob.alarm-0",
           "story.norn.mob.alarm-1",
           "story.norn.mob.alarm-2",
           "story.norn.mob.alarm-3"
@@ -2206,7 +2360,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-merchant",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-merchant",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-merchant",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-merchant"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-merchant",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-merchant",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-merchant"
       },
       "life-st-woman": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-woman",
@@ -2217,7 +2373,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-woman",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-woman",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-woman",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-woman"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-woman",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-woman",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-woman"
       },
       "life-st-child": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-child",
@@ -2228,7 +2386,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-child",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-child",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-child",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-child"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-child",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-child",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-child"
       },
       "life-st-waiter": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-waiter",
@@ -2239,7 +2399,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-waiter",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-waiter",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-waiter",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-waiter"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-waiter",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-waiter",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-waiter"
       },
       "life-st-elder": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-elder",
@@ -2250,7 +2412,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-elder",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-elder",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-elder",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-elder"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-elder",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-elder",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-elder"
       },
       "life-st-traveler": {
         "story.norn.mob.calm-1": "story.norn.mob.calm-1.life-st-traveler",
@@ -2261,7 +2425,9 @@
         "story.norn.mob.alarm-3": "story.norn.mob.alarm-3.life-st-traveler",
         "story.norn.mob.saved-1": "story.norn.mob.saved-1.life-st-traveler",
         "story.norn.mob.saved-2": "story.norn.mob.saved-2.life-st-traveler",
-        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-traveler"
+        "story.norn.mob.saved-3": "story.norn.mob.saved-3.life-st-traveler",
+        "story.norn.mob.alarm-0": "story.norn.mob.alarm-0.life-st-traveler",
+        "story.norn.mob.asked-0": "story.norn.mob.asked-0.life-st-traveler"
       }
     }
   }

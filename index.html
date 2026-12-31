@@ -76,11 +76,17 @@
   em.kw { font-style: normal; font-weight: 700; color: #b8322a; } #msg em.kw { color: #ff9a78; } /* 朱書き：推理の手掛かりの言葉（2026-11-30 サニー）。暗い文の箱では明るい朱 */
   #quest-log { position: fixed; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 34px); z-index: 95; display: flex; align-items: center; gap: 5px; max-width: min(46vw, 420px); padding: 3px 10px 3px 6px; border-radius: 4px; background: rgba(20,14,8,.62); color: #ead9b0; font-size: 12px; line-height: 1.4; pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity .4s ease, transform .4s ease; } /* 手記の目当ては小さな記録の一行（2026-12-06 サニー） */
   #quest-log.on { opacity: .92; transform: none; }
+  /* 歩きながらの掛け合い（2026-12-31）：会話の吹き出しより小さく、少しうすい。押さなくても進む */
+  #walk-bubble { position: fixed; z-index: 57; left: 0; top: 0; transform: translate(-50%, calc(-100% - 18px)); width: max-content; max-width: min(290px, 74vw); padding: 7px 14px 8px; box-sizing: border-box; background: rgba(249,245,236,.95); color: #3a3340; border-radius: 16px; font: 14.5px/1.55 "Shippori Mincho B1", serif; letter-spacing: .03em; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(40,30,50,.28)); transition: opacity .2s; }
+  #walk-bubble[hidden] { display: none; }
+  #walk-bubble::after { content: ""; position: absolute; left: calc(50% + var(--tail-dx, 0px)); top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: rgba(249,245,236,.95); border-bottom: 0; }
+  #walk-bubble p { margin: 0; text-wrap: balance; } #walk-bubble .who { font-size: 11.5px; color: #7a6a80; letter-spacing: .08em; }
+  body.text-large #walk-bubble { font-size: 17px; max-width: min(350px, 84vw); }
   #rest-card { position: fixed; left: 50%; top: 18%; z-index: 58; transform: translate(-50%, -10px); display: grid; justify-items: center; gap: 3px; padding: 14px 38px 16px; color: #fff3dc; text-align: center; pointer-events: none; opacity: 0; transition: opacity .7s ease, transform .7s ease; background: linear-gradient(90deg, transparent, rgba(122,31,50,.94) 14%, rgba(122,31,50,.94) 86%, transparent); text-shadow: 0 1px 3px #0009; } /* ひと休みのしるし：表紙の「つぎにすること」と同じ、しおりの赤（2026-12-31） */
   #rest-card.on { opacity: 1; transform: translate(-50%, 0); }
   #rest-card b { font-size: 20px; letter-spacing: .18em; font-weight: 700; } #rest-card span { font-size: 15px; } #rest-card small { font-size: 12.5px; opacity: .9; }
   body.calm #rest-card { transition: none; }
-  #bubble rt, #msg rt { font-size: max(.5em, 8.5px); letter-spacing: 0; line-height: 1.1; user-select: none; }
+  #bubble rt, #msg rt, #walk-bubble rt { font-size: max(.5em, 8.5px); letter-spacing: 0; line-height: 1.1; user-select: none; }
   #quest-log img { width: 14px; height: 14px; flex: none; }
   #pad-toast { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translate(-50%, -140%); z-index: 90; background: rgba(28,20,12,.88); color: #f3e6c8; border: 1px solid #c9a34a; border-radius: 6px; padding: 6px 14px; font-size: 14px; pointer-events: none; transition: transform .25s ease; width: max-content; max-width: calc(100vw - 24px); text-align: center; box-sizing: border-box; } #pad-toast.on { transform: translate(-50%, 0); } /* コントローラーをつないだ知らせ（2026-11-30） */
   #dev-story-note { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 120; padding: 6px 16px; border-radius: 999px; background: rgba(28,20,12,.88); color: #f3e6c8; border: 1px solid rgba(201,163,74,.75); font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.45); pointer-events: none; transition: opacity .7s; } #dev-story-note.out { opacity: 0; } /* 開発者メニュー：物語の時を変えた後の知らせ（2026-12-02） */

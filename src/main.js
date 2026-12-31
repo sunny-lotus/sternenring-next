@@ -38,6 +38,7 @@ import { createSound, decideOpenCue, nextLevel, SOUND_LEVELS, OPEN_CUE_DELAY } f
 import { createBgm, decideBgm, ambienceOf } from './audio/bgm.js';
 import { storeFor, formationOf, goldOf, fieldSkills, intimacyOf, linkOpenOf, applyEffects } from './core/record.js';
 import { bubbleX, bubbleY } from './core/bubble-place.js';
+import { createWalkBubble } from './ui/walk-bubble.js';
 import { falters, gasps, nodDelay, nodder, autoWait, autoOk } from './core/talk-gesture.js';
 import { battleTut } from './core/battle-tut.js';
 import { loadRecord, createSaver, askPersist, checkImport, exportName, exportText, loadTips, saveTips } from './save.js';
@@ -51,7 +52,7 @@ async function boot() {
   // 音の台帳は、ゲームのデータと並べて読む。読めなくても無音で進む（音はゲームの進行に要らない）
   const audioLedger = getJson('data/audio.json').catch(() => ({ sounds: [] }));
   const booksP = getJson('data/books.json').catch(() => ({ books: [] }));
-  const questsP = getJson('data/quests.json').catch(() => ({}));
+  const questsP = getJson('data/quests.json').catch(() => ({})), walkTalkP = getJson('data/walk-talk.json').catch(() => ({}));
   const townTilesP = getJson('data/town-tiles.json').catch(() => ({ tiles: {} })); // 町の地図の絵（たたんで真上から撮ったもの。2026-11-30） // クエストの手記（2026-11-30） // 本の謎（2026-11-30 BOOK-PUZZLE-PRODUCTION）
   const mysteriesP = getJson('data/mysteries.json').catch(() => ({ cases: [] })); // 推理短編の事件（2026-11-29 POLICY-MYSTERY-SAME-SCREEN）
   const dialogueP = getJson('data/dialogue.json').catch(() => ({ lines: {} })); // 調べたときの言葉も、はじめに並べて読む
@@ -108,7 +109,7 @@ async function boot() {
   /** いまの手記の目当て（会話の続きの終わりで出す） */ const questNow = (/** @type {Record<string, boolean>} */ more = {}) => { const flags = { ...record.flags, ...more }, steps = (typeof questData !== 'undefined' && questData?.main?.steps) || [], next = steps.find((/** @type {any} */ x) => !stepDone(x, flags)); return next ? '手記：' + stepGoal(next, flags) : null; };
   const flagNote = (/** @type {string} */ k, /** @type {any} */ v) => { const q = questNote(k, v); if (q) return q; const m = v && /^mys\.([^.]+)\.(open|clue\.(.+))$/.exec(k); const c = m && mysteryCases.find((x) => x.id === m[1]); if (!c) return null; if (m[2] === 'open') return '前提を手帳に書きこんだ'; const cl = c.clues.find((/** @type {any} */ x) => x.id === m[3]); return cl && cl.kind !== 'premise' ? '手帳に書きこんだ：' + cl.name : null; }; // 前提は「手帳がひらいた」にまとめる
   /** @type {() => void} 仲間が増えたか確かめる（隊列の仕組みができてから入る） */ let onJoinCheck = () => {};
-  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, time: () => ((params.get('time') || readSettings().time) === 'day' ? 'day' : 'night'), onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote });
+  const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party, record, time: () => ((params.get('time') || readSettings().time) === 'day' ? 'day' : 'night'), onRecordChange: () => { saver.schedule(); onJoinCheck(); }, flagNote, onNothing: () => walkBub?.ask() });
   mysteryCases = (await mysteriesP).cases || [];
   const notebook = createNotebook({ cases: mysteryCases, record, field, onChange: () => saver.schedule() }); // 推理の手帳（同じ画面に重ねて開く）
   const allBooks = (await booksP).books || [], bookList = allBooks.filter((b) => !b.story); /* 物語の本（第1章の推理）は本棚・手記の本の一覧に出さない */
@@ -117,7 +118,7 @@ async function boot() {
   const elzeBook = allBooks.find((b) => b.id === 'norn-elze'), AGAIN_ID = 'norn-elze-again';
   const againBook = elzeBook ? { ...elzeBook, id: AGAIN_ID, after: undefined, alsoSet: undefined, needAny: ['mys.norn-elze.solved', 'story.norn.chase'] } : null;
   const puzzleBooks = againBook ? [...allBooks, againBook] : allBooks, shelfBooks = againBook ? [againBook, ...bookList] : bookList;
-  const questData = await questsP;
+  const questData = await questsP, walkTalk = await walkTalkP; /** @type {ReturnType<typeof createWalkBubble>|null} */ let walkBub = null;
   const townTiles = (await townTilesP).tiles || {};
   /* 町の地図（メニューの「地図」のページが読む。2026-11-30 サニー「地図を作成したい」）：区画の並び・いまいる区画・区画ごとのしるしの数（金＝メイン、白＝サブ） */
   /* 地方ごとの地図（2026-11-30 サニー「地図いい感じ他の場所もお願い」）：地方＝まん中の区画と、区画の id の頭。並びは出入口のつながりから作る（town-map.js）。
@@ -328,7 +329,7 @@ async function boot() {
   /* ひと休みのしるし（2026-12-31 改善案C7）：段が済んで、会話も戦いも終わった時に一度だけ */
   const restSeen = new Set(REST_FLAGS.filter((k) => record.flags[k])); /** @type {string|null} */ let restWait = null; let restAt = 0;
   const restCard = () => { const el = document.createElement('div'); el.id = 'rest-card'; el.setAttribute('role', 'status'); el.innerHTML = '<b>ここでひと休み</b><span>しおりをはさみました</span><small>ここで閉じても、つづきから遊べます</small>'; document.body.append(el); requestAnimationFrame(() => el.classList.add('on')); setTimeout(() => el.classList.remove('on'), 6500); setTimeout(() => el.remove(), 7300); };
-  const restTick = (/** @type {boolean} */ busy) => { restWait = restDue(restSeen, record.flags) || restWait; if (!restWait || busy) { restAt = 0; return; } const t = performance.now(); if (!restAt) { restAt = t + 5000; return; } if (t < restAt) return; restWait = null; restAt = 0; if (saver.now()) restCard(); }; /* 左上の新しい目当てが消えてから。残せなかった時は出さない */
+  const restTick = (/** @type {boolean} */ busy) => { restWait = restDue(restSeen, record.flags) || restWait; if (!restWait || busy) { restAt = 0; return; } const t = performance.now(); if (!restAt) { restAt = t + 5000; return; } if (t < restAt) return; const key = restWait; restWait = null; restAt = 0; if (saver.now()) { restCard(); walkBub?.rest(key); } }; /* 左上の新しい目当てが消えてから。残せなかった時は出さない */
   let partyMode = readSettings().party, /** @type {null|(() => void)} */ onPartyMode = null;
   applySettings();
   document.addEventListener('visibilitychange', () => { if (document.hidden) sound.stopAll(); bgm.setHidden(document.hidden); });
@@ -590,6 +591,10 @@ async function boot() {
     bubbleEl.style.opacity = '1'; { const bx = bubbleX(window.innerWidth, bubbleEl.offsetWidth, s.x); bubbleEl.style.left = bx.cx + 'px'; bubbleEl.style.setProperty('--tail-dx', bx.dx + 'px'); } /* 吹き出しは幅ぶん画面の中に収め、しっぽだけ話す人の方へずらす（2026-12-03：はしの人では半分が画面の外に出た） */ bubbleEl.style.top = bubbleY(bubbleEl.offsetHeight, s.y, $('hud').offsetHeight > 0) + 'px'; /* 奥の人の2行の吹き出しが、画面の上からはみ出して名前が切れていた（2026-11-29） */
   };
   bubbleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); closeMsg(); });
+  walkBub = createWalkBubble({ data: walkTalk, field, record, names: (id) => people.find((/** @type {any} */ p) => p.id === id)?.name || '', html: (t) => said({ text: t }), changed: () => saver.schedule(),
+    step: () => ((questData?.main?.steps || []).find((/** @type {any} */ x) => !stepDone(x, record.flags))?.flag ?? null),
+    place: (el, who) => { const a = field.view().actors.find((/** @type {any} */ x) => x.id === who), q = renderers.paper?.seenAt?.(who) || a, s = mode === 'paper' && a && renderers.paper?.screenAt?.(q.x, q.y, 2.9); if (!s) return false;
+      const bx = bubbleX(window.innerWidth, el.offsetWidth, s.x); el.style.left = bx.cx + 'px'; el.style.setProperty('--tail-dx', bx.dx + 'px'); el.style.top = bubbleY(el.offsetHeight, s.y, $('hud').offsetHeight > 0) + 'px'; return true; } });
   /* 目当て（金の羽根ペン）が画面の外にある時、画面の縁に金の矢印（2026-12-05 自動改善）。西の通りの西門のように、印が画面の端や外だと見落とす。
      会話・本・ミニゲームなど「調べる」ボタンが隠れている間と、表紙・ブックヌックの出入りの間は出さない。0.15秒に1回だけ測る */
   const routeEl = $('route-edge'), actEl = $('act-btn'); let routeAt = 0;
@@ -917,7 +922,8 @@ async function boot() {
     const covered = !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
     const fv = field.view(); { const out = mode === 'paper' && !covered && !intro.blocking && d.maps[field.state.mapId]?.kind === 'exterior' && !fv.effect?.kind; if (out !== document.body.classList.contains('outdoor')) document.body.classList.toggle('outdoor', out); } fv.curios = fv.curios.filter((/** @type {any} */ c) => !lookedAt.has(fv.mapId + ':' + c.x + ',' + c.y)); /* もう調べた物は、仲間も見ない */ if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
     notebook.sync();
-    { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
+    { const want = field.state.message ? 'next' : fv.facing || (walkBub?.canAsk ? 'ask' : null); /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : actFacing === 'ask' ? '聞く' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
+    walkBub?.tick(!!ev || !!field.state.battle || !!field.state.message || intro.blocking || !!document.getElementById('battle-overlay') || getComputedStyle(actEl).visibility === 'hidden');
     placeBubble(); // 吹き出しは話す人の頭の上についていく
     autoStep();
     placeRouteEdge(fv);
@@ -1176,7 +1182,7 @@ async function boot() {
     intro: () => ({ ...intro.snapshot(), blocking: intro.blocking, reducedMotion }),
     sound: () => ({ ...sound.snapshot(), openCue }),
     record: () => ({ gold: goldOf(record), flags: { ...record.flags }, intimacy: intimacyOf(record), linkOpen: linkOpenOf(record), skills: fieldSkills(record), formation: formationOf(record), keys: Object.keys(record.store), save: saver.info }),
-    bgm: () => bgm.snapshot(),
+    bgm: () => bgm.snapshot(), walk: () => walkBub?.debug(), walkHurry: () => walkBub?.hurry(),
   });
 }
 

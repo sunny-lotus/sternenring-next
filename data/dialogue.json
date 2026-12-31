@@ -11040,6 +11040,206 @@
           }
         ]
       ]
+    },
+    "story.norn.mob.alarm-0": {
+      "lines": [
+        {
+          "who": "町の人",
+          "text": "星獣だ……！　こっちまで来るのか？"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
+    },
+    "story.norn.mob.asked-0": {
+      "lines": [
+        {
+          "who": "町の人",
+          "text": "さっきまで、あんなににぎやかだったのに。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/scenario/ノルン導入_町の人の言葉_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-merchant": {
+      "lines": [
+        {
+          "who": "ルッツ",
+          "text": "荷車のそばを空けてくれ。人が通れない。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-merchant": {
+      "lines": [
+        {
+          "who": "ルッツ",
+          "text": "荷も気になるが、エルゼも戻ってないのか。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-merchant.ended": {
+      "lines": [
+        {
+          "who": "ルッツ",
+          "text": "荷もエルゼも戻ってきた。ありがたいよ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-woman": {
+      "lines": [
+        {
+          "who": "ヘルガ",
+          "text": "こっちへおいで。通りの真ん中は危ないわ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-woman": {
+      "lines": [
+        {
+          "who": "ヘルガ",
+          "text": "オットーさん、ずっと通りを見てるの。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-woman.ended": {
+      "lines": [
+        {
+          "who": "ヘルガ",
+          "text": "エルゼの顔を見て、やっとほっとしたわ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-child": {
+      "lines": [
+        {
+          "who": "ティム",
+          "text": "ぼく、ここで待つ。道に出ないよ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-child": {
+      "lines": [
+        {
+          "who": "ティム",
+          "text": "エルゼお姉ちゃん、まだ帰ってないの？"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-child.ended": {
+      "lines": [
+        {
+          "who": "ティム",
+          "text": "エルゼお姉ちゃん、帰ってきたんだね！"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-elder": {
+      "lines": [
+        {
+          "who": "オスカー",
+          "text": "慌てて走るでないぞ。転んだら大変じゃ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-elder": {
+      "lines": [
+        {
+          "who": "オスカー",
+          "text": "待っておる間は、足音まで気になるのう。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-elder.ended": {
+      "lines": [
+        {
+          "who": "オスカー",
+          "text": "顔が見えると安心する。声だけより、ずっとな。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-traveler": {
+      "lines": [
+        {
+          "who": "ヴィクトル",
+          "text": "腹の音も引っこんだよ。何が起きたんだ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-traveler": {
+      "lines": [
+        {
+          "who": "ヴィクトル",
+          "text": "俺はここにいるよ。通りは空けておく。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-traveler.ended": {
+      "lines": [
+        {
+          "who": "ヴィクトル",
+          "text": "ようやく、飯の匂いが分かるようになったよ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.alarm-0.life-st-waiter": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "落ち着いて。割れた物には触らないでね。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "story.norn.mob.asked-0.life-st-waiter": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "店の前は空けておくよ。戻って来やすいように。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.st-waiter.ended": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "おかえり。席も空いてるよ。少し座る？"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

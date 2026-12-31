@@ -1,0 +1,367 @@
+{
+ "format": "sternenring-next-walk-talk",
+ "version": 1,
+ "status": "provisional",
+ "source": "production/claude/学びからの言葉/シナリオ室から/03・04・05・11（2026-12-31 サニー「入れて」）",
+ "note": "歩いているあいだの短い掛け合い・ひと休みの一言・ヴォルトに聞くヒント。文はシナリオ室のまま。選び方は src/core/walk-talk.js",
+ "groups": [
+  {
+   "id": "before-man",
+   "maps": "^erde-bn1$",
+   "when": {
+    "story.erde.fought": true,
+    "story.erde.caught": false
+   },
+   "steps": 8,
+   "once": true,
+   "gap": 0,
+   "talks": [
+    {
+     "id": "before-man",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "エルゼ、歩けてるといいんだけどな。"
+      },
+      {
+       "who": "nacht",
+       "text": "追いついて、顔を見よう。"
+      },
+      {
+       "who": "volt",
+       "text": "ああ。オットーさんにも、見せてやらないとな。"
+      },
+      {
+       "who": "nacht",
+       "text": "無事に帰ったら、あの人、何て言うかな。"
+      },
+      {
+       "who": "volt",
+       "text": "まず、名前を呼ぶんじゃないか。"
+      },
+      {
+       "who": "nacht",
+       "text": "そうだな。行こう。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "festival",
+   "maps": "^norn-(inn-street|plaza|square|west-street|east-street|south-street)$",
+   "not": [
+    {
+     "flags": {
+      "story.norn.alarm": true,
+      "story.norn.ended": false
+     }
+    }
+   ],
+   "steps": 26,
+   "talks": [
+    {
+     "id": "fes-1",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "どこを向いても、いい匂いがするな。"
+      },
+      {
+       "who": "volt",
+       "text": "全部で足を止めるなよ。"
+      },
+      {
+       "who": "nacht",
+       "text": "鼻には言っておく。"
+      }
+     ]
+    },
+    {
+     "id": "fes-2",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "あの飾り、向こうの通りまで続いてるな。"
+      },
+      {
+       "who": "nacht",
+       "text": "上ばかり見てると、客にぶつかるぞ。"
+      },
+      {
+       "who": "volt",
+       "text": "今、屋台に寄りかけたのは誰だよ。"
+      }
+     ]
+    },
+    {
+     "id": "fes-3",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "今日は財布にも、頑張ってもらわないとな。"
+      },
+      {
+       "who": "volt",
+       "text": "持ち主もな。"
+      },
+      {
+       "who": "nacht",
+       "text": "そっちは相談してから。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "road",
+   "maps": "^norn-kingsroad",
+   "not": [
+    {
+     "flags": {
+      "story.norn.alarm": true,
+      "story.norn.ended": false
+     }
+    }
+   ],
+   "steps": 26,
+   "talks": [
+    {
+     "id": "road-1",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "荷車が来る。端へ寄ろう。"
+      },
+      {
+       "who": "nacht",
+       "text": "よく積んでるな。"
+      },
+      {
+       "who": "volt",
+       "text": "見上げる前に、こっち。"
+      }
+     ]
+    },
+    {
+     "id": "road-2",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "あの荷車、乗せてくれないかな。"
+      },
+      {
+       "who": "volt",
+       "text": "荷物の間に入るつもりか？"
+      },
+      {
+       "who": "nacht",
+       "text": "静かにしてれば、分からないかも。"
+      }
+     ]
+    },
+    {
+     "id": "road-3",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "ひも、緩んでないか？"
+      },
+      {
+       "who": "nacht",
+       "text": "俺の荷物？"
+      },
+      {
+       "who": "volt",
+       "text": "ああ。落としたら、拾うのは自分だぞ。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forest",
+   "maps": "^erde-(?!village|witch)",
+   "steps": 22,
+   "talks": [
+    {
+     "id": "for-1",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "根っこ、出てるぞ。"
+      },
+      {
+       "who": "nacht",
+       "text": "見えてるよ。"
+      },
+      {
+       "who": "volt",
+       "text": "なら、よし。"
+      }
+     ]
+    },
+    {
+     "id": "for-2",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "枝、気をつけて。"
+      },
+      {
+       "who": "volt",
+       "text": "ああ。そっちもな。"
+      },
+      {
+       "who": "nacht",
+       "text": "まだ余裕はあるよ。"
+      }
+     ]
+    },
+    {
+     "id": "for-3",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "ナハト、少し間を空けて歩こう。"
+      },
+      {
+       "who": "nacht",
+       "text": "足元を見たいんだな。"
+      },
+      {
+       "who": "volt",
+       "text": "ああ。見落とさないように。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meadow",
+   "maps": "^meadow-",
+   "not": [
+    {
+     "flags": {
+      "story.norn.alarm": true,
+      "story.norn.ended": false
+     }
+    }
+   ],
+   "steps": 26,
+   "talks": [
+    {
+     "id": "mea-1",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "こう開けてると、どこまでも歩けそうだ。"
+      },
+      {
+       "who": "volt",
+       "text": "帰りの分も残しておけよ。"
+      },
+      {
+       "who": "nacht",
+       "text": "そこは考えてなかった。"
+      }
+     ]
+    },
+    {
+     "id": "mea-2",
+     "lines": [
+      {
+       "who": "volt",
+       "text": "風が出てきたな。"
+      },
+      {
+       "who": "nacht",
+       "text": "背中を押してくれれば助かるんだけど。"
+      },
+      {
+       "who": "volt",
+       "text": "都合のいい方からは吹かないな。"
+      }
+     ]
+    },
+    {
+     "id": "mea-3",
+     "lines": [
+      {
+       "who": "nacht",
+       "text": "少し、景色でも見ていかない？"
+      },
+      {
+       "who": "volt",
+       "text": "歩きながらでいいだろ。"
+      },
+      {
+       "who": "nacht",
+       "text": "忙しい観光だな。"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rest": {
+  "story.norn.chase": {
+   "who": "volt",
+   "text": "支度を確かめてから、森へ行こう。"
+  },
+  "story.erde.fought": {
+   "who": "nacht",
+   "text": "少し息を整えよう。すぐ行くぞ。"
+  }
+ },
+ "hints": [
+  {
+   "step": "mys.norn-elze.clue.tray",
+   "lines": [
+    "まずは近くの人に聞こう。見た物もあるかもな。",
+    "店の周りを確かめよう。本の中でも話を聞ける。",
+    "ルッツとヘルガに聞いて、包みはオットーさんへ。"
+   ]
+  },
+  {
+   "step": "story.erde.road",
+   "lines": [
+    "人の多い通りより、近い道がありそうだ。",
+    {
+     "text": "店の横丁を北へ抜ければ、西の通りに出る。",
+     "alt": [
+      {
+       "map": "^norn-west-street$",
+       "text": "この通りを西へ。門が見えるはずだ。"
+      }
+     ]
+    },
+    {
+     "text": "横丁を抜けて西門へ。門番の話を聞いて森へ行こう。",
+     "alt": [
+      {
+       "flag": "story.norn.gate",
+       "text": "西門の外へ出よう。森の道が続いてる。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "step": "story.erde.trace",
+   "lines": [
+    "通り過ぎた物も、足元を見れば分かるかもな。",
+    "森の道の南側も見よう。小道がある。",
+    "南へ外れる小道を確かめよう。足跡がないか見て。"
+   ]
+  },
+  {
+   "step": "story.erde.caught",
+   "lines": [
+    "道はまだ先へ続いてる。引き返すのは早いな。",
+    "入口から見て、森の北側を確かめよう。",
+    "迷路を北へ抜けよう。奥の空き地まで続いてる。"
+   ]
+  }
+ ]
+}

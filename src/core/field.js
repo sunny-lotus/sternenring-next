@@ -425,7 +425,7 @@ export function createField(data) {
       if (stepEvent()) { for (const a of state.actors) a.animMs = 0; input.clearQueue(); return; }
       if (randomEncounter()) { for (const a of state.actors) a.animMs = 0; input.clearQueue(); return; }
     }
-    if (input.takeAction?.() && examine()) { input.clearQueue(); return; }
+    if (input.takeAction?.()) { if (examine()) { input.clearQueue(); return; } data.onNothing?.(); } /* onNothing：前に何も無い所で決定（ヴォルトに聞く。2026-12-31） */
     const dir = input.next();
     if (!dir) { for (const a of state.actors) a.animMs = 0; return; }
     if (!tryStep(dir, carry)) { for (const a of state.actors) a.animMs = 0; if (!state.battle && !state.message && !state.leaving && (!state.bump || state.bump.ms >= BUMP_MS + BUMP_GAP)) state.bump = { dir, ms: 0 }; } // 通れない所へ歩こうとすると、こつんと押しかえされる（2026-12-07 自動改善）
