@@ -127,6 +127,17 @@
           "dialogue": "life.house10-table"
         }
       ]
+    },
+    {
+      "id": "keep-shoes",
+      "x": 4,
+      "y": 1,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.keep-shoes"
+        }
+      ]
     }
   ],
   "stage": {
@@ -248,11 +259,22 @@
           ],
           665,
           295
+        ],
+        "keep_shoes": [
+          [
+            0,
+            0,
+            419,
+            360
+          ],
+          420,
+          361
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "keep_shoes": "district/keep_shoes.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -326,6 +348,17 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-keep_shoes",
+            "x": 4,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "standH": 0.36,
+            "nudgeX": -0.85,
+            "nudgeZ": 0.1,
+            "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
       },

@@ -105,5 +105,27 @@
     ],
     "end": "第1章は、ここまで"
   },
-  "source": "production/claude/scenario/クエストの手記_文_v01.json"
+  "source": "production/claude/scenario/クエストの手記_文_v01.json",
+  "subs": [
+    {
+      "id": "errand-ate",
+      "title": "先に食べてて",
+      "show": "errand.ate.taken",
+      "steps": [
+        {
+          "flag": "errand.ate.told",
+          "goal": "ヘルガに伝言を届け、カスパーに報告する",
+          "done": ""
+        },
+        {
+          "flag": "errand.ate.done",
+          "goal": "カスパーに伝えたことを報告する",
+          "done": ""
+        }
+      ],
+      "end": "ヘルガに伝言を届け、カスパーから礼を受け取った。",
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    }
+  ]
 }

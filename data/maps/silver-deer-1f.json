@@ -838,6 +838,43 @@
       },
       "pages": [
         {
+          "when": {
+            "flags": {
+              "scene.day01": true,
+              "errand.ate.told": true,
+              "errand.ate.done": false
+            }
+          },
+          "dialogue": "life.errand-ate.thanks",
+          "set": {
+            "flags": {
+              "errand.ate.done": true
+            }
+          },
+          "give": {
+            "gold": 20
+          },
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
+              "scene.day01": true,
+              "errand.ate.taken": false
+            }
+          },
+          "dialogue": "life.errand-ate.ask",
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
+        },
+        {
           "dialogue": "life.st-waiter.home"
         }
       ],

@@ -1,0 +1,267 @@
+{
+  "format": "sternenring-next-notebook",
+  "version": 1,
+  "status": "provisional",
+  "note": "手記の「人物帳」「図鑑」「本のきれはし」（2026-12-31 改善案B7・B9）。文はシナリオ室（08・07）、絵は美術室。when がそろうと出る。after は、その出来事を見たあとに足す一行。魔獣A・B・Cは、サニーが名前を決めるまで載せない",
+  "people": [
+    {
+      "id": "nacht",
+      "name": "ナハト",
+      "portrait": "portrait.nacht",
+      "when": {},
+      "lines": [
+        "刀を携えた青年。軽口を交わし、よく笑う。",
+        "ヴォルトとともにノルンを訪れた。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.asked": true
+        },
+        "text": "星獣を引き受け、通りの救助を支えた。"
+      }
+    },
+    {
+      "id": "volt",
+      "name": "ヴォルト",
+      "portrait": "portrait.volt",
+      "when": {},
+      "lines": [
+        "人当たりがよく、道具の具合にも目が届く青年。",
+        "ナハトとは、遠慮なく冗談を言い合う。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.ended": true
+        },
+        "text": "取り残された人を助け、エルゼの救出にも向かった。"
+      }
+    },
+    {
+      "id": "story-otto",
+      "name": "オットー",
+      "portrait": "portrait.otto",
+      "when": {
+        "story.norn.meal": true
+      },
+      "lines": [
+        "祭りの通りで串焼きを焼いている店主。",
+        "値段には強気だが、働いた礼は惜しまない。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.ended": true
+        },
+        "text": "エルゼを待ち続け、帰った姿を見て迎えた。"
+      }
+    },
+    {
+      "id": "story-helper",
+      "name": "エルゼ",
+      "portrait": "portrait.elze",
+      "when": {
+        "story.norn.meal": true
+      },
+      "lines": [
+        "オットーの店を手伝う、手際のよい娘。",
+        "客を待たせず、冗談にも落ち着いて返す。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.ended": true
+        },
+        "text": "二人に助けられ、オットーの待つ店へ帰った。"
+      }
+    },
+    {
+      "id": "life-st-merchant",
+      "name": "ルッツ",
+      "portrait": "portrait.lutz",
+      "any": [
+        "met.life-st-merchant",
+        "story.norn.asked"
+      ],
+      "lines": [
+        "気さくに品を勧める、商売上手な男。",
+        "オットーとも親しく話す。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.ended": true
+        },
+        "text": "盗まれた荷が戻り、二人に礼を言った。"
+      }
+    },
+    {
+      "id": "life-st-woman",
+      "name": "ヘルガ",
+      "portrait": "portrait.helga",
+      "any": [
+        "met.life-st-woman",
+        "story.norn.witness"
+      ],
+      "lines": [
+        "買い物が好きで、周りにも気が回る女性。",
+        "見つけたことを、気さくに話してくれる。"
+      ]
+    },
+    {
+      "id": "life-st-child",
+      "name": "ティム",
+      "chibi": "assets/characters/life-st-child/art-idle.webp",
+      "any": [
+        "met.life-st-child"
+      ],
+      "lines": [
+        "数えるのが好きな男の子。",
+        "覚えたことを、すぐに試してみたくなる。"
+      ],
+      "after": {
+        "flags": {
+          "life.st-child.ended": true
+        },
+        "text": "エルゼが戻ってきたと聞き、顔をほころばせた。"
+      }
+    },
+    {
+      "id": "life-st-elder",
+      "name": "オスカー",
+      "chibi": "assets/characters/life-st-elder/art-idle.webp",
+      "any": [
+        "met.life-st-elder"
+      ],
+      "lines": [
+        "町の変化を面白がる、話し好きな老人。",
+        "杖を手に、短い言葉で話しかけてくる。"
+      ],
+      "after": {
+        "flags": {
+          "life.st-elder.ended": true
+        },
+        "text": "エルゼの帰還を喜び、顔が見える安心を口にした。"
+      }
+    },
+    {
+      "id": "life-st-traveler",
+      "name": "ヴィクトル",
+      "chibi": "assets/characters/life-st-traveler/art-idle.webp",
+      "any": [
+        "met.life-st-traveler"
+      ],
+      "lines": [
+        "到着すると、食事が楽しみになる旅人。",
+        "食べ物の話になると、少し声が弾む。"
+      ],
+      "after": {
+        "flags": {
+          "life.st-traveler.ended": true
+        },
+        "text": "騒ぎが収まり、ようやく食事へ気持ちが戻った。"
+      }
+    },
+    {
+      "id": "life-st-waiter",
+      "name": "カスパー",
+      "chibi": "assets/characters/life-st-waiter/art-idle.webp",
+      "any": [
+        "met.life-st-waiter"
+      ],
+      "lines": [
+        "愛想がよく、料理を勧める若者。",
+        "客には親しみのある、軽く丁寧な言葉を使う。"
+      ],
+      "after": {
+        "flags": {
+          "life.st-waiter.ended": true
+        },
+        "text": "帰ってきたエルゼたちに、座るよう声をかけた。"
+      }
+    },
+    {
+      "id": "story-gatekeeper",
+      "name": "門番",
+      "chibi": "assets/characters/story-gatekeeper/art-idle.webp",
+      "any": [
+        "met.story-gatekeeper",
+        "story.norn.gate"
+      ],
+      "lines": [
+        "西門で通行を見ている門番。",
+        "町の外の様子を、知っている範囲で教える。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.gate": true
+        },
+        "text": "男を追った騎士二人が、森へ向かったと教えた。"
+      }
+    },
+    {
+      "id": "story-man",
+      "name": "男",
+      "portrait": "portrait.thief",
+      "any": [
+        "story.erde.won"
+      ],
+      "lines": [
+        "荷袋を抱え、エルゼを連れて逃げていた男。",
+        "空き地で追いつかれ、二人に武器を向けた。"
+      ],
+      "after": {
+        "flags": {
+          "story.norn.ended": true
+        },
+        "text": "エルゼと荷を取り戻され、騎士二人に引き渡された。"
+      }
+    }
+  ],
+  "beasts": [
+    {
+      "id": "beast",
+      "name": "星獣",
+      "image": "assets/ui/book/sr-beast.webp",
+      "any": [
+        "story.norn.saved",
+        "story.norn.asked"
+      ],
+      "lines": [
+        "淡い光をまとい、牙と長い尾を持つ獣。",
+        "ふだん町では見かけない。祭りの通りに現れた。"
+      ]
+    },
+    {
+      "id": "pup",
+      "name": "子獣",
+      "image": "battle/img/enemies/sr-pup.png",
+      "any": [
+        "fought.ch1swarm"
+      ],
+      "lines": [
+        "尖った耳と、ふさふさした尾を持つ小さな獣。",
+        "群れで姿を現し、道を進む者を取り囲む。"
+      ]
+    }
+  ],
+  "scraps": [
+    {
+      "id": "shopping",
+      "title": "買い物の覚え書き",
+      "paper": "assets/ui/paper/stained.webp",
+      "text": "パンを買ったら、寄り道せずに帰ること。そう書いたのは自分なのに、いい匂いにつられてまた足が止まった。冷めたパンを抱えて帰ったら、家でも同じ匂いがしていた。",
+      "flag": "scrap.shopping"
+    },
+    {
+      "id": "road",
+      "title": "道の途中の一枚",
+      "paper": "assets/ui/paper/torn.webp",
+      "text": "急いで歩いていた時には、森はどこも同じ色に見えた。今日は少し待つことになり、道の端に座った。木の陰の濃さも、葉の裏の色も違う。遅れた分だけ、覚えて帰ることが増えた。",
+      "flag": "scrap.road"
+    },
+    {
+      "id": "letter",
+      "title": "折り目のついた手紙",
+      "paper": "assets/ui/paper/folded.webp",
+      "text": "帰る日が決まったら、知らせてください。大げさな支度はしません。いつもの鍋に、少し多く入れるだけです。返事に迷うなら、好きなおかずを一つ書いて送ってくれれば、それで十分です。",
+      "flag": "scrap.letter"
+    }
+  ]
+}

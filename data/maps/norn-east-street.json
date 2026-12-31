@@ -193,7 +193,36 @@
       "dir": "right"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "id": "scrap-shopping",
+      "x": 39,
+      "y": 3,
+      "trigger": "examine",
+      "sparkle": {
+        "flag": "scrap.shopping"
+      },
+      "status": "provisional",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "scrap.shopping": true
+            }
+          },
+          "dialogue": "sparkle.empty"
+        },
+        {
+          "dialogue": "scrap.shopping",
+          "set": {
+            "flags": {
+              "scrap.shopping": true
+            }
+          }
+        }
+      ]
+    }
+  ],
   "collision": [
     "####################DDD#########################",
     "###################....############......#######",

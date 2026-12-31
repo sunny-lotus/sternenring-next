@@ -138,6 +138,17 @@
           "dialogue": "life.house13-barrel"
         }
       ]
+    },
+    {
+      "id": "keep-flower",
+      "x": 4,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.keep-flower"
+        }
+      ]
     }
   ],
   "stage": {
@@ -289,6 +300,16 @@
           ],
           392,
           476
+        ],
+        "keep_flower": [
+          [
+            0,
+            0,
+            419,
+            396
+          ],
+          420,
+          397
         ]
       },
       "winDay": "district/window_town_day.webp",
@@ -296,7 +317,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_barrels": "district/shared_barrels.webp",
       "rocking_chair": "district/rocking_chair.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "keep_flower": "district/keep_flower.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -387,6 +409,18 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-keep_flower",
+            "x": 4,
+            "y": 3,
+            "w": 2,
+            "h": 2,
+            "standH": 0.24,
+            "liftY": 1.06,
+            "nudgeX": -0.5,
+            "nudgeZ": 0.1,
+            "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
       },

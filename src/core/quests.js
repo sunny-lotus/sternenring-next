@@ -20,7 +20,7 @@ export const stepGoal = (s, flags) => (s.after && flags[s.after.flag] ? s.after.
 
 /**
  * @param {Record<string, any>} flags
- * @param {{ main?: { id: string, title: string, end?: string, steps: { flag: string, goal: string, done: string, all?: string[], after?: { flag: string, goal: string } }[] } }} data data/quests.json
+ * @param {{ main?: { id: string, title: string, end?: string, steps: { flag: string, goal: string, done: string, all?: string[], after?: { flag: string, goal: string } }[] }, subs?: { id: string, title: string, show: string, end: string, steps: { flag: string, goal: string }[] }[] }} data data/quests.json
  * @param {any[]} cases data/mysteries.json の cases
  * @param {any[]} books data/books.json の books
  * @returns {QuestEntry[]}
@@ -34,6 +34,11 @@ export function questList(flags, data, cases = [], books = []) {
     const k = steps.findIndex((s, i) => !stepDone(s, flags) && !steps.slice(i + 1).some((t) => stepDone(t, flags) || !!(t.after && flags[t.after.flag]))); /* 次の段の after（謎が解けた）が立っても、その前は済み */
     const doneSteps = (k < 0 ? steps : steps.slice(0, k)).map((s) => s.done);
     out.push({ kind: 'main', id: m.id, title: m.title, state: k < 0 ? 'done' : k === 0 ? 'todo' : 'doing', goal: k < 0 ? (m.end || 'この章は、ここまで') : stepGoal(steps[k], flags), done: doneSteps });
+  }
+  for (const s of data.subs || []) { /* 町の頼みごと（2026-12-31 C9）：引き受けてから出す */
+    if (!flags[s.show]) continue;
+    const next = s.steps.find((t) => !flags[t.flag]);
+    out.push({ kind: 'sub', id: s.id, title: s.title, state: next ? 'doing' : 'done', goal: next ? next.goal : s.end, done: [] });
   }
   for (const c of cases.filter((x) => !x.story && x.shelf !== false)) { /* shelf: false（本棚から外した短編）は手記にも出さない（2026-12-05） */ /* 物語の中の推理（story: true）は短編のサブクエストにしない（2026-12-01） */
     const s = caseState(c, flags);

@@ -95,6 +95,34 @@
           }
         }
       ]
+    },
+    {
+      "id": "scrap-road",
+      "x": 34,
+      "y": 18,
+      "trigger": "examine",
+      "sparkle": {
+        "flag": "scrap.road"
+      },
+      "status": "provisional",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "scrap.road": true
+            }
+          },
+          "dialogue": "sparkle.empty"
+        },
+        {
+          "dialogue": "scrap.road",
+          "set": {
+            "flags": {
+              "scrap.road": true
+            }
+          }
+        }
+      ]
     }
   ],
   "roads": [

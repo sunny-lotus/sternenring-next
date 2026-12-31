@@ -127,6 +127,17 @@
           "dialogue": "life.house04-table"
         }
       ]
+    },
+    {
+      "id": "keep-tally",
+      "x": 3,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.keep-tally"
+        }
+      ]
     }
   ],
   "stage": {
@@ -248,11 +259,22 @@
           ],
           665,
           295
+        ],
+        "keep_tally": [
+          [
+            0,
+            0,
+            419,
+            343
+          ],
+          420,
+          344
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
-      "winWood": "district/mat_wood_window_frame.webp"
+      "winWood": "district/mat_wood_window_frame.webp",
+      "keep_tally": "district/keep_tally.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -326,6 +348,18 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-keep_tally",
+            "x": 3,
+            "y": 3,
+            "w": 2,
+            "h": 2,
+            "standH": 0.2,
+            "liftY": 1.06,
+            "nudgeX": -0.5,
+            "nudgeZ": 0.1,
+            "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
       },

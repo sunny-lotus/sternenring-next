@@ -55,6 +55,7 @@ export function resolveTalk(raw, o = {}) {
     if (x.face) line.face = x.face;
     if (typeof x.bg === 'string') line.bg = x.bg;
     if (typeof x.fig === 'string') line.fig = x.fig;
+    for (const k of ['cg', 'thing', 'paper']) if (typeof x[k] === 'string') /** @type {any} */ (line)[k] = x[k]; if (x.log) /** @type {any} */ (line).log = x.log; // 一枚絵・手に取る物・紙・頼みごとの知らせ（2026-12-31）
     if (typeof x.figFx === 'string') /** @type {any} */ (line).figFx = x.figFx;
     if (x.fx === 'quake' || x.fx === 'dread') /** @type {any} */ (line).fx = x.fx; // 画面の演出：quake＝揺れ、dread＝揺れて縁が暗い赤に（星獣などの一大事。2026-12-05 サニー「もっと怖さや一大事な感じを…さらっと流せるのでちゃんと見せたい」）
     if (x.slow) /** @type {any} */ (line).slow = true; // 大事な一言：一字ずつゆっくり出す（2026-12-31 改善案A3）

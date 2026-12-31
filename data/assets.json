@@ -7124,6 +7124,28 @@
           ],
           "sha256": "995cfb33d7c28f80a9cbb6d48ba1ddbd45b740035ab139a406c24fd99dc3ba3b",
           "from": "helga_poseA_worried.png"
+        },
+        "smile": {
+          "file": "assets/portraits/helga/face_smile.webp",
+          "rect": [
+            333,
+            197,
+            86,
+            79
+          ],
+          "sha256": "feae12a4c6998b17224ccc280bbf51823ebd529d425d60f1d231de97a4b8ede7",
+          "from": "学びからの絵/美術室から/B12_表情候補/helga_smile.png"
+        },
+        "surprise": {
+          "file": "assets/portraits/helga/face_surprise.webp",
+          "rect": [
+            333,
+            197,
+            86,
+            79
+          ],
+          "sha256": "4624d1f69f1a329d0cd2d2e4ec6d4056491fa1e2b160d9f513c6d7c5c4f5edce",
+          "from": "学びからの絵/美術室から/B12_表情候補/helga_surprise.png"
         }
       },
       "noFlip": true,
@@ -7177,6 +7199,28 @@
           ],
           "sha256": "cdfc0926bf66d842f173d410ebf79df0bb5367cf591968f6cc9c6399916b79c9",
           "from": "otto_poseA_serious.png"
+        },
+        "sad": {
+          "file": "assets/portraits/otto/face_sad.webp",
+          "rect": [
+            331,
+            92,
+            107,
+            91
+          ],
+          "sha256": "eb59d8f2017b139062dc3f009baaf8e6fbff87a56163771b505aeabee95b0b02",
+          "from": "学びからの絵/美術室から/B12_表情候補/otto_sad.png"
+        },
+        "surprise": {
+          "file": "assets/portraits/otto/face_surprise.webp",
+          "rect": [
+            331,
+            92,
+            107,
+            91
+          ],
+          "sha256": "e5be7feb82bbf8e9e76be38879052a344e42878bf501d1b2ab8b0ea159cd49ae",
+          "from": "学びからの絵/美術室から/B12_表情候補/otto_surprise.png"
         }
       },
       "noFlip": true,
@@ -7208,6 +7252,28 @@
           ],
           "sha256": "2aaf27f963633c0211613e9e3e53623b6b6cc1d5952eb887b4e62a8df2116050",
           "from": "lutz_poseA_troubled.png"
+        },
+        "smile": {
+          "file": "assets/portraits/lutz/face_smile.webp",
+          "rect": [
+            326,
+            110,
+            118,
+            98
+          ],
+          "sha256": "3d7d0524b7bbada396318d3cb9e05b374dfbc70361ddef2f634d8f6fe52deb3c",
+          "from": "学びからの絵/美術室から/B12_表情候補/lutz_smile.png"
+        },
+        "surprise": {
+          "file": "assets/portraits/lutz/face_surprise.webp",
+          "rect": [
+            326,
+            110,
+            118,
+            98
+          ],
+          "sha256": "3c50f505d3c9d2ca6c88059702ab67909ed87ef09ea6e8851f0066c8e3fee10a",
+          "from": "学びからの絵/美術室から/B12_表情候補/lutz_surprise.png"
         }
       },
       "noFlip": true,
@@ -7382,6 +7448,160 @@
       "source": "Claude のドット化（2026-12-06 自動改善。walk12.ps1 -H 90 -Colors 48 -Line 60 -Chroma 1.2 -Gamma 1.1 -AlphaMin 190）。元絵 美術室 第1章_門番_ちび_v01（gatekeeper_down・up・left・right）。歩きのコマは無いので立ち姿のくり返し",
       "sourceArt": "pixel/元絵/第1章_門番_ちび_v01（gatekeeper_down・up・left・right）",
       "art": "assets/characters/story-gatekeeper/art-idle.webp"
+    },
+    {
+      "id": "cg.festival",
+      "kind": "backdrop",
+      "path": "assets/backdrops/cg/festival.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B10_一枚絵/b10_01_festival.png",
+      "note": "第1章の一枚絵。会話の行の cg で出す（改善案B10）",
+      "sha256": "db5cfe72fa004987279be216228859d34c0f8fda0013f1319776b317331300f6"
+    },
+    {
+      "id": "cg.clearing",
+      "kind": "backdrop",
+      "path": "assets/backdrops/cg/clearing.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B10_一枚絵/b10_02_clearing_v02.png",
+      "note": "第1章の一枚絵。会話の行の cg で出す（改善案B10）",
+      "sha256": "e64eb4e86d4c97d55252b78b0d02a30810adc9ae1ecf8724e6069d1e941eaf61"
+    },
+    {
+      "id": "cg.return",
+      "kind": "backdrop",
+      "path": "assets/backdrops/cg/return.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B10_一枚絵/b10_03_return.png",
+      "note": "第1章の一枚絵。会話の行の cg で出す（改善案B10）",
+      "sha256": "1bfa297905a4c1dc709dcb0551572abafb93b7bf7dd4de292eeb4fa4ad71de55"
+    },
+    {
+      "id": "ui.paper.folded",
+      "kind": "ui",
+      "path": "assets/ui/paper/folded.webp",
+      "size": [
+        982,
+        716
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B7_紙/paper_folded.png",
+      "note": "本のきれはしの紙。会話の行の paper で出す（改善案B7）",
+      "sha256": "43c65a59f2eefb698ce72dfd2f329c291d7eacb3344e7ae2bfbc8dfe980e19c2"
+    },
+    {
+      "id": "ui.paper.stained",
+      "kind": "ui",
+      "path": "assets/ui/paper/stained.webp",
+      "size": [
+        982,
+        719
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B7_紙/paper_stained.png",
+      "note": "本のきれはしの紙。会話の行の paper で出す（改善案B7）",
+      "sha256": "97ce1968301b0804645405e384f77f3668dd03b2d41ecf878b10c304b1151309"
+    },
+    {
+      "id": "ui.paper.torn",
+      "kind": "ui",
+      "path": "assets/ui/paper/torn.webp",
+      "size": [
+        982,
+        721
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B7_紙/paper_torn.png",
+      "note": "本のきれはしの紙。会話の行の paper で出す（改善案B7）",
+      "sha256": "db740bee98c50bc730dce93e18c53432d82ee34d18c31fd03570e82999a2087d"
+    },
+    {
+      "id": "ui.book.sr-beast",
+      "kind": "ui",
+      "path": "assets/ui/book/sr-beast.webp",
+      "size": [
+        640,
+        579
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B9_図鑑/sr-beast.png",
+      "note": "図鑑の星獣（改善案B9）",
+      "sha256": "3a9291a2adac93cc9d9860df15f6052fb25ae91ed3d15b9c09248f5069919ebe"
+    },
+    {
+      "id": "interior.keep_tally",
+      "kind": "prop",
+      "path": "assets/interiors/district/keep_tally.webp",
+      "size": [
+        420,
+        344
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F01_tally_stick.png",
+      "note": "家の思い出の物（改善案B6）",
+      "sha256": "e1689a69d799a8071ae527d357e2830ea38eac883745bbd1eb96111e3038d97b"
+    },
+    {
+      "id": "interior.keep_basket",
+      "kind": "prop",
+      "path": "assets/interiors/district/keep_basket.webp",
+      "size": [
+        387,
+        420
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F06_mended_basket.png",
+      "note": "家の思い出の物（改善案B6）",
+      "sha256": "f630196ecbd79332ede09fc461ae7712dbe13bfa909dc4e76ba80d28d425c8f9"
+    },
+    {
+      "id": "interior.keep_shoes",
+      "kind": "prop",
+      "path": "assets/interiors/district/keep_shoes.webp",
+      "size": [
+        420,
+        361
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F08_small_shoes.png",
+      "note": "家の思い出の物（改善案B6）",
+      "sha256": "805b911e54d99a62d33bea92329917fc4cc4d9e5d5dc54c1c90716e5d03cea91"
+    },
+    {
+      "id": "interior.keep_flower",
+      "kind": "prop",
+      "path": "assets/interiors/district/keep_flower.webp",
+      "size": [
+        420,
+        397
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F10_pressed_flower.png",
+      "note": "家の思い出の物（改善案B6）",
+      "sha256": "206186822aa9a12914f5698f976bab5e382f4210da7c1b39e8fecf6b3d8c7a41"
     }
   ],
   "party": [

@@ -874,14 +874,15 @@
     if (!H.length) return '';
     return '<section class="jhow"><h3><img src="../assets/ui/guide/lion_full.webp?v=3" alt="">戦いのおさらい<small>ライオンに教わったこと</small></h3>' + H.map(function (x) { return '<div class="jh"><b class="jht">' + x.h + '</b>' + x.l.map(function (l) { return '<p>' + tutFmt(l) + '</p>'; }).join('') + '</div>'; }).join('') + '</section>';
   }
-  var JCH = [['trip', '旅の手記'], ['mini', 'ミニゲームの手記（仮）'], ['nazo', '謎解きの手記'], ['fight', '戦いの手記']];
+  var JCH = [['trip', '旅の手記'], ['mini', 'ミニゲームの手記（仮）'], ['nazo', '謎解きの手記'], ['fight', '戦いの手記'], ['who', '人物帳'], ['beast', '図鑑'], ['scrap', '本のきれはし']];
   function drawQuests(keep) {
     var box = document.getElementById('questBox'); if (!box) return;
     var J = null; try { J = parent && parent.SR_JOURNAL ? parent.SR_JOURNAL() : null; } catch (e) { J = null; }
     if (J && J.at) { jAt = J.at; jPick = J.pick || ''; } else if (!keep) jAt = 'toc';
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var h2 = document.querySelector('#pg-quest .mhead h2'); if (h2) h2.textContent = jAt === 'toc' ? '手記' : (JCH.filter(function (c) { return c[0] === jAt; })[0] || ['', '手記'])[1].replace('（仮）', ''); /* 題は短く。長いと「閉じる」の下にかくれた（779-790） */
-    var minis = (J && J.minis) || [], books = (J && J.books) || [], fights = (J && J.fights) || [];
+    var minis = (J && J.minis) || [], books = (J && J.books) || [], fights = (J && J.fights) || [], who = (J && J.people) || [], beasts = (J && J.beasts) || [], scraps = (J && J.scraps) || [];
+    var has = { who: who.length, beast: beasts.length, scrap: scraps.length }, chs = JCH.filter(function (c) { return has[c[0]] !== 0; });   /* 人物帳・図鑑・きれはしは、1つでも載ってから目次に出す（2026-12-31 改善案B7・B9） */
     var trip = []; try { trip = (parent && parent.SR_QUESTS) ? parent.SR_QUESTS() : []; } catch (e) { trip = []; }
     var mainQ = trip.filter(function (q) { return q.kind === 'main'; })[0];
     var mb = document.querySelector('#pg-quest .mback'); if (mb) mb.textContent = jAt === 'toc' ? '戻る' : '目次へ';
@@ -889,14 +890,22 @@
       var sub = { trip: mainQ ? '目当て：' + mainQ.goal : 'まだ何も書かれていない',
         mini: minis.length ? minis.length + 'つ' : 'まだない',
         nazo: books.length ? books.filter(function (b) { return b.state === 'done' && !b.again; }).length + '／' + books.filter(function (b) { return !b.again; }).length + ' 冊 解けた' : 'まだない',
-        fight: fights.length ? fights.length + '種の戦い・再戦できる' : 'まだない' };
+        fight: fights.length ? fights.length + '種の戦い・再戦できる' : 'まだない', who: who.length + '人', beast: beasts.length + '種', scrap: scraps.length + '枚' };
       /* 章ごとの絵（2026-12-05 サニー「ぱっと見、どれが何の手記かわからないから見た目でわかるように」）：美術室の章の扉絵（pixel/元絵/手記_章の扉絵_v01。旅＝羽根ペンと地図、ミニゲーム＝屋台、謎解き＝本と虫めがね、戦い＝刀と杖） */
-      var JIC = { trip: '../assets/ui/journal/journey.webp', mini: '../assets/ui/journal/minigames.webp', nazo: '../assets/ui/journal/mystery.webp', fight: '../assets/ui/journal/battle.webp' };
-      box.innerHTML = '<ol class="jtoc">' + JCH.map(function (c, i) { return '<li class="j-' + c[0] + '"><button type="button" data-nav data-jt="' + c[0] + '"><span class="jic" aria-hidden="true"><img src="' + JIC[c[0]] + '" alt=""></span><i class="jno">' + '一二三四'.charAt(i) + '</i><b>' + esc(c[1]) + '</b><span class="jdots" aria-hidden="true"></span><small>' + esc(sub[c[0]]) + '</small></button></li>'; }).join('') + '</ol>';
+      var JIC = { trip: '../assets/ui/journal/journey.webp', mini: '../assets/ui/journal/minigames.webp', nazo: '../assets/ui/journal/mystery.webp', fight: '../assets/ui/journal/battle.webp', who: 'img/nacht_face.jpg', beast: '../assets/ui/book/sr-beast.webp', scrap: '../assets/ui/paper/folded.webp' };
+      box.innerHTML = '<ol class="jtoc">' + chs.map(function (c, i) { return '<li class="j-' + c[0] + '"><button type="button" data-nav data-jt="' + c[0] + '"><span class="jic" aria-hidden="true"><img src="' + JIC[c[0]] + '" alt=""></span><i class="jno">' + '一二三四五六七'.charAt(i) + '</i><b>' + esc(c[1]) + '</b><span class="jdots" aria-hidden="true"></span><small>' + esc(sub[c[0]]) + '</small></button></li>'; }).join('') + '</ol>';
       return;
     }
     if (jAt === 'trip') { var inner = document.createElement('div'); drawTrip(inner); box.innerHTML = inner.innerHTML; return; }
     var card = function (o) { return '<li><button type="button" class="jcard" data-nav data-jk="' + o.kind + '" data-jid="' + esc(o.id) + '">' + (o.thumb ? '<img class="jth' + (o.pix ? ' pix' : '') + '" src="' + esc(o.thumb) + '" alt="">' : '') + '<span><b>' + esc(o.title) + '</b><small>' + o.sub + '</small></span>' + (o.act ? '<em>' + esc(o.act) + '</em>' : '') + '</button></li>'; };
+    if (jAt === 'who' || jAt === 'beast' || jAt === 'scrap') {
+      var bgOf = function (f) { return 'background-image:url(&quot;../' + esc(f.src) + '&quot;);background-size:' + f.size[0] + 'px ' + f.size[1] + 'px;background-position:' + f.pos[0] + 'px ' + f.pos[1] + 'px'; };
+      var ps = function (a) { return a.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join(''); };
+      if (jAt === 'who') box.innerHTML = '<ul class="jbook">' + who.map(function (p) { return '<li tabindex="0" data-nav><i class="jface" style="' + (p.face ? bgOf(p.face) : 'background-image:url(&quot;../' + esc(p.chibi) + '&quot;);background-size:150% auto;background-position:50% 0') + '"></i><div><b>' + esc(p.name) + '</b>' + ps(p.lines) + '</div></li>'; }).join('') + '</ul>';
+      if (jAt === 'beast') box.innerHTML = '<ul class="jbook beasts">' + beasts.map(function (b) { return '<li tabindex="0" data-nav><img src="../' + esc(b.image) + '" alt=""><div><b>' + esc(b.name) + '</b>' + ps(b.lines) + '</div></li>'; }).join('') + '</ul>';
+      if (jAt === 'scrap') box.innerHTML = '<ul class="jscraps">' + scraps.map(function (s) { return '<li tabindex="0" data-nav style="background-image:url(&quot;../' + esc(s.paper) + '&quot;)"><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p></li>'; }).join('') + '</ul>';
+      return;
+    }
     var tag = { todo: 'まだ', doing: '途中', done: '解けた' };
     var list = '';
     if (jAt === 'mini') list = minis.map(function (m) { return card({ kind: 'mini', id: m.id, title: m.title, thumb: m.thumb ? '../' + m.thumb : '', sub: esc(m.best ? 'いちばんの記録 ' + m.best + ' 点' + (m.rank ? '・' + m.rank : '') : (m.note || 'まだ記録なし')), act: '遊ぶ' }); }).join('');

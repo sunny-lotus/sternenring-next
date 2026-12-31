@@ -300,6 +300,34 @@
     512
    ]
   },
+  "keep_tally": {
+   "kind": "ground",
+   "size": [
+    420,
+    344
+   ]
+  },
+  "keep_basket": {
+   "kind": "ground",
+   "size": [
+    387,
+    420
+   ]
+  },
+  "keep_shoes": {
+   "kind": "ground",
+   "size": [
+    420,
+    361
+   ]
+  },
+  "keep_flower": {
+   "kind": "ground",
+   "size": [
+    420,
+    397
+   ]
+  },
   "stool": {
    "kind": "ground",
    "size": [

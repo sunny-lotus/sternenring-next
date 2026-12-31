@@ -127,6 +127,17 @@
           "dialogue": "life.house05-table"
         }
       ]
+    },
+    {
+      "id": "keep-basket",
+      "x": 5,
+      "y": 3,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.keep-basket"
+        }
+      ]
     }
   ],
   "stage": {
@@ -258,12 +269,23 @@
           ],
           324,
           512
+        ],
+        "keep_basket": [
+          [
+            0,
+            0,
+            386,
+            419
+          ],
+          387,
+          420
         ]
       },
       "winDay": "district/window_town_day.webp",
       "winNight": "district/window_town_night.webp",
       "winWood": "district/mat_wood_window_frame.webp",
-      "rocking_chair": "district/rocking_chair.webp"
+      "rocking_chair": "district/rocking_chair.webp",
+      "keep_basket": "district/keep_basket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -337,6 +359,17 @@
             "w": 1,
             "h": 1,
             "standH": 1.44
+          },
+          {
+            "asset": "placeholder:furn-keep_basket",
+            "x": 5,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "standH": 0.7,
+            "nudgeX": 0.25,
+            "nudgeZ": -0.3,
+            "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
       },
@@ -486,6 +519,26 @@
         "time": "night"
       },
       "pages": [
+        {
+          "when": {
+            "flags": {
+              "scene.day01": true,
+              "errand.ate.taken": true,
+              "errand.ate.told": false
+            }
+          },
+          "dialogue": "life.errand-ate.tell",
+          "set": {
+            "flags": {
+              "errand.ate.told": true
+            }
+          },
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
+        },
         {
           "dialogue": "life.st-woman.home"
         }

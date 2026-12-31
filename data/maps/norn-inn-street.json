@@ -1765,6 +1765,26 @@
         {
           "when": {
             "flags": {
+              "scene.day01": true,
+              "errand.ate.taken": true,
+              "errand.ate.told": false
+            }
+          },
+          "dialogue": "life.errand-ate.tell",
+          "set": {
+            "flags": {
+              "errand.ate.told": true
+            }
+          },
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
               "life.st-woman": true
             }
           },
@@ -1871,6 +1891,43 @@
               "life.st-waiter.ended": true
             }
           }
+        },
+        {
+          "when": {
+            "flags": {
+              "scene.day01": true,
+              "errand.ate.told": true,
+              "errand.ate.done": false
+            }
+          },
+          "dialogue": "life.errand-ate.thanks",
+          "set": {
+            "flags": {
+              "errand.ate.done": true
+            }
+          },
+          "give": {
+            "gold": 20
+          },
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
+        },
+        {
+          "when": {
+            "flags": {
+              "scene.day01": true,
+              "errand.ate.taken": false
+            }
+          },
+          "dialogue": "life.errand-ate.ask",
+          "party": [
+            "nacht",
+            "volt"
+          ],
+          "mark": true
         },
         {
           "when": {

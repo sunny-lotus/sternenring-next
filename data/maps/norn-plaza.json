@@ -727,6 +727,34 @@
           "dialogue": "life.pl-planter5"
         }
       ]
+    },
+    {
+      "id": "scrap-letter",
+      "x": 53,
+      "y": 28,
+      "trigger": "examine",
+      "sparkle": {
+        "flag": "scrap.letter"
+      },
+      "status": "provisional",
+      "pages": [
+        {
+          "when": {
+            "flags": {
+              "scrap.letter": true
+            }
+          },
+          "dialogue": "sparkle.empty"
+        },
+        {
+          "dialogue": "scrap.letter",
+          "set": {
+            "flags": {
+              "scrap.letter": true
+            }
+          }
+        }
+      ]
     }
   ],
   "stage": {

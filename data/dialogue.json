@@ -323,6 +323,81 @@
           "actor": "nacht",
           "face": "smile",
           "text": "はいはい。交渉の席はあっちね。"
+        },
+        {
+          "text": "注文した煮込みとパンが運ばれてきた。"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "smile",
+          "text": "やっと、座って食べられるな。"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "串焼きの時も座っただろ。"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "今度は、立たずに食べ終わりたいね。"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "それには賛成だ。"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "パン、そっちまで届く？"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "ああ。少し寄せてくれ。"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "smile",
+          "text": "はい。今日はよく働いてくれました。"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "パンに言ってるのか？"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "ヴォルトに。"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "smile",
+          "text": "だったら、そっちもな。"
+        },
+        {
+          "who": "ナハト",
+          "actor": "nacht",
+          "face": "normal",
+          "text": "エルゼも、ちゃんと飯が食えてるといいな。"
+        },
+        {
+          "who": "ヴォルト",
+          "actor": "volt",
+          "face": "normal",
+          "text": "ああ。今日は、ゆっくり食べてほしいよ。"
         }
       ],
       "status": "provisional",
@@ -6861,7 +6936,7 @@
         {
           "who": "オットー",
           "actor": "otto",
-          "face": "serious",
+          "face": "surprise",
           "text": "門の内側まで来たってのか……？"
         },
         {
@@ -7029,7 +7104,7 @@
         {
           "who": "オットー",
           "actor": "otto",
-          "face": "serious",
+          "face": "sad",
           "text": "エルゼが戻らねえんだ。来る途中で見なかったか？"
         },
         {
@@ -9978,14 +10053,22 @@
         {
           "text": "男は木の幹の前で、エルゼの腕をつかんでいた。",
           "bg": "assets/backdrops/novel/bg_erde_clearing.webp",
-          "music": "hush"
+          "music": "hush",
+          "cg": "assets/backdrops/cg/clearing.webp"
         },
-        "もう片方の手には縄がある。",
-        "奪った荷袋は、足元に置いてある。",
+        {
+          "text": "もう片方の手には縄がある。",
+          "cg": "assets/backdrops/cg/clearing.webp"
+        },
+        {
+          "text": "奪った荷袋は、足元に置いてある。",
+          "cg": "assets/backdrops/cg/clearing.webp"
+        },
         {
           "who": "男",
           "text": "じっとしてろ。追っ手が来たら、ほどいてもらえ",
-          "actor": "thief"
+          "actor": "thief",
+          "cg": "assets/backdrops/cg/clearing.webp"
         },
         "ナハトが木々の陰から、空き地へ踏み出す。",
         {
@@ -10164,7 +10247,7 @@
         {
           "who": "オットー",
           "actor": "otto",
-          "face": "troubled",
+          "face": "surprise",
           "text": "エルゼ！"
         },
         {
@@ -10211,7 +10294,7 @@
         {
           "who": "ルッツ",
           "actor": "lutz",
-          "face": "troubled",
+          "face": "surprise",
           "text": "俺の荷が……！　取り返してくれたのか？"
         },
         {
@@ -10224,7 +10307,7 @@
         {
           "who": "ルッツ",
           "actor": "lutz",
-          "face": "troubled",
+          "face": "smile",
           "text": "ああ、全部ある……。助かった。これを失くしたままじゃ、商売どころじゃなかったよ"
         },
         "ルッツは袋の口を閉じ、二人へ頭を下げた。",
@@ -10238,7 +10321,7 @@
         {
           "who": "ルッツ",
           "actor": "lutz",
-          "face": "troubled",
+          "face": "smile",
           "text": "エルゼも、無事でよかった"
         },
         {
@@ -10307,8 +10390,14 @@
           "face": "smile",
           "text": "二人とも、また来てね"
         },
-        "二人は手を振り、店を後にした。",
-        "オットーたちは、その背中を店先から見送った。",
+        {
+          "text": "二人は手を振り、店を後にした。",
+          "cg": "assets/backdrops/cg/return.webp"
+        },
+        {
+          "text": "オットーたちは、その背中を店先から見送った。",
+          "cg": "assets/backdrops/cg/return.webp"
+        },
         {
           "text": "――第1章・終――",
           "mini": "chapter-end",
@@ -10596,7 +10685,8 @@
           "text": "……どうした？",
           "figFx": "still",
           "bg": "assets/backdrops/novel/bg_beast_street.webp",
-          "fig": "battle/img/enemies/sr-beast.png"
+          "fig": "battle/img/enemies/sr-beast.png",
+          "cg": "assets/backdrops/cg/festival.webp"
         },
         {
           "text": "星獣は牙を収めると、身をひるがえして走り去った。",
@@ -11240,6 +11330,181 @@
       ],
       "status": "provisional",
       "source": "production/claude/学びからの言葉/シナリオ室から/01_町の人の前後の一言_v01.md"
+    },
+    "life.errand-ate.ask": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "悪いけど、母さんに伝言を頼める？"
+        },
+        {
+          "member": "volt",
+          "text": "ヘルガさんに？"
+        },
+        {
+          "who": "カスパー",
+          "text": "うん。今日は店で食べて帰るって。"
+        },
+        {
+          "who": "カスパー",
+          "text": "まだ片付けが残っててね。手間賃は出すよ。",
+          "choose": [
+            {
+              "label": "伝えてくる",
+              "go": "life.errand-ate.yes"
+            },
+            {
+              "label": "今はやめておく",
+              "go": "life.errand-ate.no",
+              "back": true
+            }
+          ]
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    },
+    "life.errand-ate.yes": {
+      "lines": [
+        {
+          "member": "nacht",
+          "text": "伝えるだけなら、いいよ。"
+        },
+        {
+          "who": "カスパー",
+          "text": "ありがとう。伝わったら、ぼくにも教えてね。",
+          "log": "ヘルガに伝言を届け、カスパーに報告する",
+          "set": {
+            "errand.ate.taken": true
+          }
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    },
+    "life.errand-ate.no": {
+      "lines": [
+        {
+          "who": "カスパー",
+          "text": "分かった。気にしないで。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    },
+    "life.errand-ate.tell": {
+      "lines": [
+        {
+          "member": "volt",
+          "text": "カスパーさん、今日は店で食べて帰るそうです。"
+        },
+        {
+          "who": "ヘルガ",
+          "text": "分かったわ。温かいうちに食べるよう、伝えてね。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    },
+    "life.errand-ate.thanks": {
+      "lines": [
+        {
+          "member": "volt",
+          "text": "伝えたよ。温かいうちに食べるように、だって。"
+        },
+        {
+          "who": "カスパー",
+          "text": "ああ、母さんらしいな。ありがとう。"
+        },
+        {
+          "who": "カスパー",
+          "text": "これ、手間賃。少ないけど受け取って。"
+        },
+        {
+          "member": "nacht",
+          "text": "どうも。飯が冷める前に、食べなよ。"
+        },
+        {
+          "who": "カスパー",
+          "text": "分かった。片付けはいったん終わりにするよ。"
+        },
+        {
+          "member": "volt",
+          "text": "それじゃ、また。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/10_小さな頼みごと一件_v01.md"
+    },
+    "scrap.shopping": {
+      "lines": [
+        {
+          "paper": "assets/ui/paper/stained.webp",
+          "text": "パンを買ったら、寄り道せずに帰ること。そう書いたのは自分なのに、いい匂いにつられてまた足が止まった。冷めたパンを抱えて帰ったら、家でも同じ匂いがしていた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/07_本のきれはし_v01.md"
+    },
+    "scrap.road": {
+      "lines": [
+        {
+          "paper": "assets/ui/paper/torn.webp",
+          "text": "急いで歩いていた時には、森はどこも同じ色に見えた。今日は少し待つことになり、道の端に座った。木の陰の濃さも、葉の裏の色も違う。遅れた分だけ、覚えて帰ることが増えた。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/07_本のきれはし_v01.md"
+    },
+    "scrap.letter": {
+      "lines": [
+        {
+          "paper": "assets/ui/paper/folded.webp",
+          "text": "帰る日が決まったら、知らせてください。大げさな支度はしません。いつもの鍋に、少し多く入れるだけです。返事に迷うなら、好きなおかずを一つ書いて送ってくれれば、それで十分です。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/07_本のきれはし_v01.md"
+    },
+    "life.keep-tally": {
+      "lines": [
+        {
+          "thing": "assets/interiors/district/keep_tally.webp",
+          "text": "木の棒に、小さな刻みが並ぶ。五つごとに、線が少し深い。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
+    },
+    "life.keep-basket": {
+      "lines": [
+        {
+          "thing": "assets/interiors/district/keep_basket.webp",
+          "text": "持ち手だけ、違う色のひもで巻き直されている。まだ丈夫そうだ。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
+    },
+    "life.keep-shoes": {
+      "lines": [
+        {
+          "thing": "assets/interiors/district/keep_shoes.webp",
+          "text": "小さな靴が一足。底はすり減っているが、泥はきれいに落としてある。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
+    },
+    "life.keep-flower": {
+      "lines": [
+        {
+          "thing": "assets/interiors/district/keep_flower.webp",
+          "text": "紙の間に、平たくなった花が一輪。色が薄れても、形は残っている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",

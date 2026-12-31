@@ -446,6 +446,13 @@
   #novel.tense .vnbg { filter: brightness(.55) saturate(.45) contrast(1.1); } /* 緊迫の間（星獣など）は、背景を暗く・色を落とす。立ち絵はそのまま（2026-12-05 サニー「さらっと流せるので、ちゃんと見せたい」） */
   #novel .vnbg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,2,0) 45%, rgba(10,6,2,.5)); }
   #novel.vn .vnbg { opacity: 1; }
+  #novel .vncg { position: absolute; inset: 0; z-index: 6; background: #120c06 center 60% / cover no-repeat; opacity: 0; transition: opacity .6s; } #novel .vncg.on { opacity: 1; } /* 一枚絵（2026-12-31 改善案B10） */
+  #msg.chat.choosing { visibility: visible !important; } #msg.chat.choosing > p { display: none; } /* 吹き出しの会話でえらぶ時は、えらぶ札だけを下に出す（2026-12-31 C9） */
+  #look-at { position: fixed; inset: 0; z-index: 58; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(20,12,4,.5), rgba(20,12,4,0) 92%); animation: look-in .3s ease-out; } #look-at[hidden] { display: none; }
+  #look-at.thing { inset: 0 0 24%; } #look-at.thing img { max-height: min(52vh, 380px); max-width: 60vw; filter: drop-shadow(0 8px 14px rgba(20,10,0,.55)); }
+  #look-at.paper > div { width: min(94vw, 128vh, 760px); aspect-ratio: 4 / 2.9; background: center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+  #look-at.paper p { margin: 0; width: 72%; color: #3d2a18; font: 500 clamp(14px, min(2.5vw, 3.4vh), 21px)/2 "Shippori Mincho B1", serif; text-align: justify; } #msg.on-paper { opacity: 0; }
+  @keyframes look-in { from { opacity: 0; transform: translateY(10px); } }
   /* ノベルの形：キャラをアップに・動きを（2026-12-01 サニー「あともう少しキャラをアップにするのと、動きをつけて欲しい」）。
      胸から上が画面に入る大きさ（足もとは画面の下へ）。出てくる時は左右から入り、話しはじめに小さくはずむ（驚いた顔は大きく）。立っているあいだは、ゆっくり息をする。
      動きは translate・scale の別の決まりで付ける（暗くする transform とぶつからない）。動き：少なく（body.calm）と OS の設定では止める */
@@ -742,7 +749,7 @@ window.SR_PRE = (() => {
 <div id="topright"><button type="button" id="sound-toggle">音：中</button><button type="button" id="bgm-toggle">曲：中</button><button type="button" id="room-toggle" hidden>内装：絵</button><button type="button" id="fs-toggle" hidden>全画面</button><button type="button" id="dev-toggle" aria-keyshortcuts="F2" title="開発者メニュー（F2）">開発</button><button type="button" id="status-toggle" aria-keyshortcuts="Tab M" title="メニュー（Tab・M）">メニュー</button><button type="button" id="cam-toggle">カメラ</button><button type="button" id="render-toggle">表示：紙の舞台</button></div>
 <div id="perf" hidden></div>
 <div id="dev-pos" hidden></div>
-<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
+<div id="novel" hidden aria-hidden="true"><div class="vnbg"></div><div class="vncg"></div><img class="vnfig" alt="" hidden><div class="seat empty" data-side="left"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat empty" data-side="right"><img class="body" alt=""><img class="face" alt="" hidden></div><div class="seat npc empty" data-side="center"><img class="body" alt=""><img class="face" alt="" hidden></div></div>
 <div id="msg" hidden role="status" aria-live="polite"></div>
 <div id="route-edge" aria-hidden="true"><i></i><b></b></div>
 <button type="button" id="talk-mark" hidden aria-label="話す"><img src="assets/ui/balloon_surprise.webp" alt="" draggable="false"></button>
