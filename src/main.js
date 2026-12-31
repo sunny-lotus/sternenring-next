@@ -929,7 +929,9 @@ async function boot() {
     // 戦闘はすぐ終わらせる（前は戻る演出の0.7秒のあとに終えていたので、そのあいだに「まだ戦闘中」と見て、同じ戦闘をもう一度開いていた。
     // 2026-11-22 作者「シンボルエンカウントした後に、またバトルになるのはどうして？」）。演出のあいだは歩かない（battleClosing）
     const lost = outcome === 'lose' && field.state.battle ? { ...field.state.battle } : null; /* 負けた戦い（もう一度、のため。2026-12-01） */
-    const box = battleUi.box; battleUi = null; box.classList.add('closing'); field.endBattle(outcome); battleClosing = true; delete record.store[BATTLE_BACK]; saver.schedule();
+    const box = battleUi.box; battleUi = null;
+    try { /** @type {any} */ (box.querySelector('iframe'))?.contentWindow?.SR?.sound?.fadeJingle?.(600); } catch { /* 読みこみ中に閉じた時は、鳴っていない */ } /* 勝ち負けの曲を小さくして消してから、フィールドの曲へ（2026-12-31） */
+    box.classList.add('closing'); field.endBattle(outcome); battleClosing = true; delete record.store[BATTLE_BACK]; saver.schedule();
     setTimeout(() => { box.remove(); battleClosing = false; input.releaseAll?.(); input.clearQueue(); bgm.setHidden(false); window.focus(); setTimeout(makeSpare, 1200); if (lost) { lastLost = lost; defeatUi.open(); } }, 700);
   };
   // エンカウントの演出（2026-11-22 作者「エンカウントの演出もっとかっこよく」）：白い光と画面のゆれ → フィールドがぐっと寄って色があせる

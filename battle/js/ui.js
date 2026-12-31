@@ -1780,7 +1780,7 @@
     else if (act === 'swapPick') onUnitClick(id);
     else if (act === 'go') run();
     else if (act === 'fast') speed = 0.25;
-    else if (act === 'again') start();
+    else if (act === 'again') { SR.sound.fadeJingle(500); start(); }
     else if (act === 'field') { try { parent.postMessage({ type: 'sr-battle-close' }, location.origin); } catch (e) {} }   // フィールドへ戻る（親が戻る演出をして閉じる）
     else if (act === 'coloNext') start();   // コロシアム：次の戦い
     else if (act === 'title') location.reload();

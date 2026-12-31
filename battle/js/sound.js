@@ -208,7 +208,7 @@ SR.sound = (function () {
     tick: ['tick.mp3', 0.45, 0], ok: ['ok.ogg', 0.45, 0], back: ['back.ogg', 0.4, 0.04], swap: ['swap.ogg', 0.5, 0],
     hit: ['hit.ogg', 0.6, 0.05], hit2: ['hit2.ogg', 0.55, 0.04], hurt: ['hurt.ogg', 2.8, 0],
     brk: ['brk.mp3', 2.4, 0], stop: ['stop.ogg', 0.5, 0.03], big: ['big.mp3', 4, 0], charge: ['charge.mp3', 0.9, 0],
-    down: ['down.ogg', 0.8, 0.08], win: ['win.mp3', 0.6, 0], lose: ['lose.mp3', 0.6, 0],
+    down: ['down.ogg', 0.8, 0.08], win: ['win_v02.mp3', 0.6, 0], lose: ['lose_v02.mp3', 0.6, 0],   // 勝ち負けの曲は音楽室の曲（2026-12-31 サニー）。前の win.mp3・lose.mp3 も残してある
     heal: ['heal.mp3', 0.9, 0.05], support: ['support.ogg', 0.55, 0], boost: ['boost.ogg', 0.55, 0.02]
   };
   // ogg を読めない端末（古い iPhone）は、同じ音の wav を使う（2026-12-08）
@@ -230,6 +230,14 @@ SR.sound = (function () {
         .then(function (b) { bufs[k] = b; }).catch(function () {});
     });
   }
+  // 勝ち負けの曲は8〜10秒ある。結果の画面を先に閉じたら、小さくして止める（フィールドの曲と重ねない。2026-12-31）
+  var jingle = null;
+  function fadeJingle(ms) {
+    var j = jingle; jingle = null; if (!j) return;
+    if (j.el) { var v0 = j.el.volume, t0 = performance.now(); (function step() { var r = Math.min(1, (performance.now() - t0) / ms); j.el.volume = v0 * (1 - r); if (r < 1) setTimeout(step, 30); else j.el.pause(); })(); return; }
+    var t = ctx.currentTime; j.g.gain.setValueAtTime(j.g.gain.value, t); j.g.gain.linearRampToValueAtTime(0.0001, t + ms / 1000);
+    try { j.src.stop(t + ms / 1000 + 0.05); } catch (e) {}
+  }
   function playFile(name) {
     var f = FILES[name]; if (!f) return false;
     var c = ac(); loadBufs();
@@ -237,12 +245,14 @@ SR.sound = (function () {
       if (!fileGain) { fileGain = c.createGain(); fileGain.gain.value = 0.8 * volSe; fileGain.connect(c.destination); }
       var src = c.createBufferSource(), g = c.createGain();
       src.buffer = bufs[name]; g.gain.value = f[1]; src.connect(g); g.connect(fileGain); src.start(0, f[2] || 0);
+      if (name === 'win' || name === 'lose') jingle = { src: src, g: g };
       return true;
     }
     var base = pool[name]; if (!base || broken[name]) return false;
     var a = base.cloneNode(); a.volume = Math.min(1, f[1] * volSe);
     try { if (f[2]) a.currentTime = f[2]; } catch (e) {}
     var p = a.play(); if (p && p.catch) p.catch(function () {});
+    if (name === 'win' || name === 'lose') jingle = { el: a };
     return true;
   }
   function se(name) {
@@ -260,5 +270,5 @@ SR.sound = (function () {
     if (which === 'bgm') { if (on.bgm && bgmKind) playBgm(bgmKind); else stopBgm(true); }
     return on[which];
   }
-  return { playBgm: playBgm, stopBgm: stopBgm, fadeBgm: fadeBgm, se: se, toggle: toggle, state: function () { return on; } };
+  return { playBgm: playBgm, stopBgm: stopBgm, fadeBgm: fadeBgm, fadeJingle: fadeJingle, se: se, toggle: toggle, state: function () { return on; } };
 })();

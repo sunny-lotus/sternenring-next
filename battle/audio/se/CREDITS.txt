@@ -4,6 +4,7 @@
   ライセンス：CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
   https://opengameart.org/content/fantasy-sound-effects-library
   tick.mp3（Menu_Select_00） heal.mp3（Spell_01） win.mp3（Jingle_Win_00） lose.mp3（Jingle_Lose_00）
+  ※ win.mp3 と lose.mp3 は、いまは使っていない（下の win_v02・lose_v02 に入れかえ。2026-12-31）
 
 ■ 8 Magic Attacks ／ leohpaz
   ライセンス：CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
@@ -26,4 +27,8 @@
   ok.ogg（item_gem_01） back.ogg（lock_02） swap.ogg（blade_03） down.ogg（creature_die_01）
   support.ogg（spell_02） boost.ogg（spell_01）
 
-音そのものは加工していない。同じ名前の .wav は、ogg を読めない古い iPhone のために形式だけ変えた写し（2026-12-08）（ファイル名だけ変更。再生時に音量と頭出し位置を調整）。
+■ 勝ち負けの曲 ／ 音楽室（クロード作、2026-12-31）
+  win_v02.mp3 lose_v02.mp3
+  録音の素材：VSCO 2 CE と VCSL（どちらも CC0）
+
+よその素材の音は加工していない。同じ名前の .wav は、ogg を読めない古い iPhone のために形式だけ変えた写し（2026-12-08）（ファイル名だけ変更。再生時に音量と頭出し位置を調整）。
