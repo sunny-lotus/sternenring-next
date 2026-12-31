@@ -1842,6 +1842,7 @@
       if (f.charge) F.charge(ael);
       else if (f.big) { F.big(B.unit(f.actor).name); hold = 1100; }
       else if (f.skill && SIGNATURE[f.skill]) { F.skill(f.skill, B.unit(f.actor).name, $('enemyArea')); hold = 1150; }
+      if (f.big || (f.skill && SIGNATURE[f.skill])) SR.sound.duck(900);   // 大技の前は曲を少し引く（2026-12-31 改善案A20）
       if (f.boost) F.boost(ael, Math.min(2, f.boost));
       if (f.swap || (ev.text.indexOf('飛び出した') >= 0)) F.rush(ael);
     }
@@ -1877,11 +1878,14 @@
     if (f.maxCut) popup(el, '最大HP-' + f.maxCut, 'kd');
     if (f.seizu === 'heat' && F.seizuOpen) { F.seizuOpen(el); hold = Math.max(hold, 900); }
     if (f.revive) { F.revive(el); hold = Math.max(hold, 1000); }
-    if (f.broke) { F.breakHit(el, hero); hold = Math.max(hold, hero ? 800 : 1150); }
-    if (f.down) {
-      F.down(el, hero);
-      if (!hero && allDown) { F.finale(el); hold = 1800; } else hold = Math.max(hold, 800);
-    }
+    var fin = f.down && !hero && allDown, hit = !hero && (f.broke || fin);   // 敵のブレイクととどめは、一瞬止めてから見せる（2026-12-31）
+    var show = function () {
+      if (f.broke) F.breakHit(el, hero);
+      if (f.down) { F.down(el, hero); if (fin) F.finale(el); }
+    };
+    if (f.broke) hold = Math.max(hold, hero ? 800 : 1150);
+    if (f.down) hold = fin ? 1800 : Math.max(hold, 800);
+    if (hit) hold += F.impact(show); else show();
     if (f.status) { var sp = document.createElement('div'); sp.className = 'pop stpop'; sp.innerHTML = SR.statusIcon(f.status) + SR.statuses[f.status].name; el.appendChild(sp); }
     if (f.miss) popup(el, 'ミス', 'kd');
     return hold;
@@ -2692,7 +2696,7 @@
     // 値は冒険の記録の sr-settings-v1 に書き、親（フィールド）へ知らせる（sr-settings）。カメラは親が開く（sr-open-camera）
     (function () {
       var SKEY = 'sr-settings-v1';
-      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', amb: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', press: 'off', text: 'normal', advance: 'self', minimap: 'off' }, s || {}); }
+      function get() { var s = null; try { s = JSON.parse(SRS.getItem(SKEY)); } catch (e) {} return Object.assign({ se: 'mid', bgm: 'mid', amb: 'mid', render: 'paper', pixelRoom: false, time: 'night', motion: 'normal', shake: 'strong', buzz: 'on', press: 'off', text: 'normal', advance: 'self', minimap: 'off' }, s || {}); }
       function put(s) { try { SRS.setItem(SKEY, JSON.stringify(s)); } catch (e) {} try { parent.postMessage({ type: 'sr-settings' }, location.origin); } catch (e) {} }
       var LV = [['off', 'なし'], ['low', '小'], ['mid', '中'], ['high', '大']];
       var sec = document.querySelector('#pg-settings [data-snd="bgm"]'); sec = sec && sec.closest('.row');
@@ -2708,6 +2712,8 @@
         box.innerHTML = '<div class="fcol"><span>曲の大きさ</span>' + seg('bgm', LV) + '<span>環境音の大きさ</span>' + seg('amb', LV) + '<span>効果音の大きさ</span>' + seg('se', LV) +   /* 環境音（町のざわめき）は曲と別に（2026-12-04 サニー「環境音のオンオフや大きさを変えたい」） */
           '<span>押した音（試し）</span>' + seg('press', [['off', 'なし'], ['A', 'A'], ['B', 'B']]) + '</div><div class="fcol">' +
           '<span>メニューの動き</span>' + seg('motion', [['normal', 'ふつう'], ['calm', '少なく']]) +
+          '<span>画面のゆれ</span>' + seg('shake', [['strong', '強い'], ['weak', '弱い'], ['off', 'なし']]) +   /* 2026-12-31 戦いのゆれ。はじめは今までと同じ「強い」 */
+          (navigator.vibrate && window.matchMedia && matchMedia('(pointer: coarse)').matches ? '<span>ふるえ</span>' + seg('buzz', [['on', 'あり'], ['off', 'なし']]) : '') +   /* ふるえる端末にだけ出す（iPhone のブラウザはふるえない） */
           '<span>会話の文字</span>' + seg('text', [['normal', 'ふつう'], ['large', '大きく']]) +   /* 2026-11-29 自動改善：スマホで読みやすく（フィールドの吹き出し・会話の箱） */
           '<span>会話の送り</span>' + seg('advance', [['self', '自分で'], ['auto', '自動']]) +   /* 2026-12-31 自動は、読む時間だけ待って次の言葉へ（src/main.js autoStep） */
           '<span>ミニマップ</span>' + seg('minimap', [['off', 'なし'], ['on', 'あり']]) +   /* 2026-11-30 サニー「ミニマップは欲しい人だけみれる設定に」：はじめは なし */
@@ -2827,7 +2833,7 @@
     };
     window.addEventListener('resize', fitFieldMenu);
     // メニューの中のページ送り：前のページの写しを1枚かぶせ、右下の角から紙がめくれて、裏の羊皮紙と影が走る（2026-11-27 昼の案1・provisional。前は rotateY で回すだけ）。戻るときは左下から
-    document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.target.closest && e.target.closest('.rcmd, .mbody .btn, .mhead .btn') && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} } }, true);   // 札を押すと、ごく短くふるえる（Android だけ。iPhone のブラウザはふるえない。昼の案11）
+    document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.target.closest && e.target.closest('.rcmd, .mbody .btn, .mhead .btn') && navigator.vibrate && SR.fx.feel().buzz) { try { navigator.vibrate(8); } catch (er) {} } }, true);   // 札を押すと、ごく短くふるえる（Android だけ。iPhone のブラウザはふるえない。昼の案11）
     var leafPaper = new Image(); leafPaper.src = '../assets/ui/menu/paper.webp';
     var leafStop = null;
     var leafManual = false, leafCtl = null, leafQuiet = false;   // leafManual：次のめくりは指で動かす。leafQuiet：ページを黙って戻す（めくりも音も無し）

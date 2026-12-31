@@ -259,6 +259,10 @@ body.kbd.flee-sel #panel [data-nav].focus{outline:none;filter:none;opacity:.6} /
 /* 状態アイコン */
 .sti{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:middle;margin:0 1px}
 .sti svg{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 1px #000a)}
+.b-buff::before{content:"";display:inline-block;width:.62em;height:.58em;margin-right:.28em;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}   /* 良い効果は上向き、悪い状態は下向きの三角（色だけにしない。2026-12-31 改善案A22） */
+.mki.b-buff{position:relative}.mki.b-buff::before{position:absolute;left:-2px;top:-3px;width:7px;height:6px;margin:0;background:#c8f4ff;filter:drop-shadow(0 0 1px #000);z-index:1}
+.lab .sti::before{content:"";position:absolute;left:-2px;top:-3px;width:7px;height:6px;background:#ffb3ab;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 0 1px #000);z-index:1}
+.b-weak .sti::before{display:none}
 .sti b{position:absolute;right:-5px;bottom:-4px;font-size:10px;line-height:1;background:#000c;color:#fff;border-radius:6px;padding:1px 3px}
 .sts{display:flex;justify-content:center;gap:4px;margin:2px 0}
 .stl{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px}
@@ -2192,12 +2196,12 @@ body.field-page .itcard.none.insell{opacity:1;filter:none}body.field-page .itcar
 <script src="js/icons.js?v=4455121"></script>
 <script src="js/engine.js?v=e1206"></script>
 <script src="js/loadout.js?v=4455121"></script>
-<script src="js/sound.js?v=r7e"></script>
-<script src="js/fx.js?v=f1208"></script>
+<script src="js/sound.js?v=r7f"></script>
+<script src="js/fx.js?v=f1231b"></script>
 <script src="js/tree3d.js?v=z3n"></script>
 <script src="js/tex.js?v=4455121"></script>
-<script src="js/ui.js?v=20261231b"></script>
+<script src="js/ui.js?v=20261231c"></script>
 <script src="js/lion-guide.js?v=20261217r"></script>
-<script type="module" src="js/stage3d.js?v=20261208a"></script>
+<script type="module" src="js/stage3d.js?v=20261231a"></script>
 </body>
 </html>

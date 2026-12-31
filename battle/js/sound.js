@@ -132,8 +132,15 @@ SR.sound = (function () {
     if (bgmEl) { var el = bgmEl, v0 = el.volume, t0 = performance.now(); (function step(now) { var r = Math.min(1, (now - t0) / ms); el.volume = v0 * (1 - r); if (r < 1) requestAnimationFrame(step); else { el.pause(); if (bgmEl === el) bgmEl = null; } })(t0); return; }
     if (!bgmGain || !ctx) return;
     var g = bgmGain, srcs = bgmSrcs, t = ctx.currentTime; bgmToken++; bgmSrcs = []; bgmGain = null;
+    g.gain.cancelScheduledValues(t);
     g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + ms / 1000);
     setTimeout(function () { srcs.forEach(function (s) { try { s.stop(); } catch (e) {} }); try { g.disconnect(); } catch (e) {} }, ms + 50);
+  }
+  // 曲を少し引いて、もどす（大技の前。2026-12-31）
+  function duck(ms) {
+    if (!bgmGain || !ctx) return;
+    var g = bgmGain.gain, t = ctx.currentTime, v = BGM_VOL * volBgm;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v * 0.3, t + 0.15); g.setValueAtTime(v * 0.3, t + ms / 1000); g.linearRampToValueAtTime(v, t + ms / 1000 + 0.5);
   }
   // 最初にさわったとき：メニュー画面ならメニュー曲を流し、ふつうの戦いの曲も先に読み込んでおく
   document.addEventListener('pointerdown', function pre() {
@@ -270,5 +277,5 @@ SR.sound = (function () {
     if (which === 'bgm') { if (on.bgm && bgmKind) playBgm(bgmKind); else stopBgm(true); }
     return on[which];
   }
-  return { playBgm: playBgm, stopBgm: stopBgm, fadeBgm: fadeBgm, fadeJingle: fadeJingle, se: se, toggle: toggle, state: function () { return on; } };
+  return { playBgm: playBgm, stopBgm: stopBgm, fadeBgm: fadeBgm, fadeJingle: fadeJingle, duck: duck, se: se, toggle: toggle, state: function () { return on; } };
 })();

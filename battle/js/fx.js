@@ -7,9 +7,9 @@ window.SR = window.SR || {};
     '#fxLayer>*{position:absolute}',
     // ---- 画面の揺れ ----
     '.quake1{animation:quake1 .25s}.quake2{animation:quake2 .4s}.quake3{animation:quake3 .65s}',
-    '@keyframes quake1{0%,100%{translate:0 0}30%{translate:-4px 2px}70%{translate:4px -2px}}',
-    '@keyframes quake2{0%,100%{translate:0 0}15%{translate:-9px 4px}35%{translate:8px -5px}55%{translate:-6px -3px}75%{translate:5px 4px}}',
-    '@keyframes quake3{0%,100%{translate:0 0}10%{translate:-16px 7px}22%{translate:14px -9px}36%{translate:-12px -6px}50%{translate:11px 8px}64%{translate:-8px 4px}80%{translate:6px -4px}}',
+    '@keyframes quake1{0%,100%{translate:0 0}30%{translate:calc(-4px*var(--qk,1)) calc(2px*var(--qk,1))}70%{translate:calc(4px*var(--qk,1)) calc(-2px*var(--qk,1))}}',
+    '@keyframes quake2{0%,100%{translate:0 0}15%{translate:calc(-9px*var(--qk,1)) calc(4px*var(--qk,1))}35%{translate:calc(8px*var(--qk,1)) calc(-5px*var(--qk,1))}55%{translate:calc(-6px*var(--qk,1)) calc(-3px*var(--qk,1))}75%{translate:calc(5px*var(--qk,1)) calc(4px*var(--qk,1))}}',
+    '@keyframes quake3{0%,100%{translate:0 0}10%{translate:calc(-16px*var(--qk,1)) calc(7px*var(--qk,1))}22%{translate:calc(14px*var(--qk,1)) calc(-9px*var(--qk,1))}36%{translate:calc(-12px*var(--qk,1)) calc(-6px*var(--qk,1))}50%{translate:calc(11px*var(--qk,1)) calc(8px*var(--qk,1))}64%{translate:calc(-8px*var(--qk,1)) calc(4px*var(--qk,1))}80%{translate:calc(6px*var(--qk,1)) calc(-4px*var(--qk,1))}}',
     // ---- ダメージの数字 ----
     '.fxnum{font-weight:900;white-space:nowrap;transform:translate(-50%,-50%);text-shadow:0 3px 0 #000,0 0 8px #000,0 0 2px #000;animation:fxnum 1.15s cubic-bezier(.2,.9,.3,1) forwards;font-size:calc(var(--fs,1)*24px);color:#fff;letter-spacing:.5px}',
     '.fxnum.t2{font-size:calc(var(--fs,1)*31px);color:#fff3c9}.fxnum.t3{font-size:calc(var(--fs,1)*40px);color:#ffc24a;animation-duration:1.3s}',
@@ -74,6 +74,8 @@ window.SR = window.SR || {};
     '.result .maxhit b{display:inline-block;font-size:1.9em;color:#ffe066;text-shadow:0 0 14px #ffb300,0 3px 0 #5a3000;animation:fxslam .7s cubic-bezier(.2,1.4,.4,1) .15s both}',
     '.result .maxhit .newbest{display:inline-block;animation:fxslam .6s cubic-bezier(.2,1.4,.4,1) .7s both;color:#ffe08a}',
     '@keyframes fxslam{0%{opacity:0;scale:5}60%{opacity:1;scale:.9}100%{scale:1}}',
+    // ---- 一瞬止める（ブレイク・とどめ。2026-12-31） ----
+    '#battle.hitstop,#battle.hitstop *,#battle.hitstop *::before,#battle.hitstop *::after{animation-play-state:paused!important}',
     '@media (max-width:640px){.fxnum.t5{font-size:calc(var(--fs,1)*50px)}.fxnum.t4{font-size:calc(var(--fs,1)*42px)}.fxword{font-size:calc(var(--fs,1)*44px)}.fxcut b{font-size:calc(var(--fs,1)*28px)}.fxcut{height:60px}.fxtotal.big{font-size:calc(var(--fs,1)*38px)}.fxcrack{width:260px;height:260px}}',
     '@media (prefers-reduced-motion:reduce){.quake1,.quake2,.quake3{animation:none}.fxflash{display:none}}'
   ].join('\n');
@@ -118,8 +120,10 @@ window.SR = window.SR || {};
   }
   function clampX(x, w, m) { return Math.max(m, Math.min(w - m, x)); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
+  // 設定「画面のゆれ」（強い・弱い・なし）と「ふるえ」（あり・なし。スマホ）。フィールドのメニューの設定と同じ保存（2026-12-31）
+  function feel() { var s = null; try { s = JSON.parse(SRS.getItem('sr-settings-v1')); } catch (e) {} s = s || {}; return { shake: s.shake === 'off' ? 0 : s.shake === 'weak' ? .45 : 1, buzz: s.buzz !== 'off' }; }
   function quake(n) {
-    var f = field(); f.classList.remove('quake1', 'quake2', 'quake3'); void f.offsetWidth; f.classList.add('quake' + n);
+    var f = field(), k = feel().shake; if (!k) return; f.style.setProperty('--qk', k); f.classList.remove('quake1', 'quake2', 'quake3'); void f.offsetWidth; f.classList.add('quake' + n);
     setTimeout(function () { f.classList.remove('quake' + n); }, 700);
   }
   function burst(p, n, cls, dist) {
@@ -132,7 +136,15 @@ window.SR = window.SR || {};
   var slot = 0;
 
   SR.fx = {
-    quake: quake,
+    quake: quake, feel: feel,
+    // ブレイクととどめ：当たった絵が出たところで一瞬だけ止めてから、割れる演出へ（2026-12-31 改善案A19）。スマホは短くふるえる（A23）。返すのは、のびた時間
+    impact: function (then) {
+      var bt = document.getElementById('battle'), AT = 50, STOP = 120;
+      if (feel().buzz && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) { try { navigator.vibrate([45, 40, 25]); } catch (e) {} }
+      setTimeout(function () { if (bt) bt.classList.add('hitstop'); try { if (SR.stage3d && SR.stage3d.freeze) SR.stage3d.freeze(STOP); } catch (e) {} }, AT);
+      setTimeout(function () { if (bt) bt.classList.remove('hitstop'); then(); }, AT + STOP);
+      return AT + STOP;
+    },
     // ダメージの数字。大きいほど大きく、色も変わる
     num: function (el, v, o) {
       o = o || {};

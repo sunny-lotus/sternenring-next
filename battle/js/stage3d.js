@@ -471,10 +471,13 @@ function focus(id) { const u = units[id]; focusX = u ? u.base[0] * .12 : 0; }
 function shot(name, id) { if (SHOTS[name]) shotName = name; focus(id); }
 function setCamMode(m) { camMode = m; }
 
+let iceT0 = 0, iceEnd = 0;
+function freeze(ms) { iceT0 = performance.now(); iceEnd = iceT0 + ms; }   // ブレイク・とどめの一瞬の止め（2026-12-31）
 function frame() {
   if (!running) return;
   requestAnimationFrame(frame);
   if (!canvas.offsetParent) return;
+  if (iceEnd) { const now = performance.now(); if (now < iceEnd) return; clock.oldTime += now - iceT0; iceEnd = 0; }   // 止めた分だけ時計ももどす（とけた時に絵がとばない）
   const t = clock.getElapsedTime();
   const S = SHOTS[camMode === 'fixed' ? 'wide' : shotName], fx = shotName === 'wide' ? focusX : 0;
   tP.set(S.p[0] + Math.sin(t * .12) * S.sway + fx, S.p[1] + Math.sin(t * .2) * .08, S.p[2]); tL.set(S.l[0] + fx, S.l[1], S.l[2]);
@@ -511,7 +514,7 @@ function frame() {
     u.rn.rotation.z = t * (aimd ? 1.2 : s.target ? .6 : .25) * (u.hero ? -1 : 1); u.rn.scale.setScalar(u.h * ((aimd ? 1.32 : 1.15) + (s.target ? Math.sin(t * 4) * (aimd ? .07 : .05) : 0)));
   });
   ensureFx(); fxFrame(t, Math.min(.05, Math.max(0, t - (SR._fxT || t)))); SR._fxT = t;
-  if (shakeA > .002) { camera.position.x += (Math.random() - .5) * shakeA; camera.position.y += (Math.random() - .5) * shakeA; }
+  if (shakeA > .002) { const q = shakeA * (SR.fx && SR.fx.feel ? SR.fx.feel().shake : 1); camera.position.x += (Math.random() - .5) * q; camera.position.y += (Math.random() - .5) * q; }
   SR._motes.rotation.y = t * .02; SR._red.intensity = 2.5 + Math.sin(t * 3) * .6;
   composer.render();
   if (onFrame) onFrame();
@@ -528,5 +531,5 @@ function snap() {
 }
 
 let aimedId = null; function aim(id) { aimedId = id || null; }
-SR.stage3d = { setup, sync, hit, cast, intro, drag, resetView, rect, focus, shot, setCamMode, start, stop, resize, snap, aim, onFrame: (cb) => { onFrame = cb; } };
+SR.stage3d = { setup, sync, freeze, hit, cast, intro, drag, resetView, rect, focus, shot, setCamMode, start, stop, resize, snap, aim, onFrame: (cb) => { onFrame = cb; } };
 if (SR.stage3dReady) SR.stage3dReady();
