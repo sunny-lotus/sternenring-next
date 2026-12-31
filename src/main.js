@@ -443,6 +443,13 @@ async function boot() {
       if (e.origin === location.origin && e.source === window.parent && e.data === 'sr-open-page' && intro.press('board', performance.now())) { /* 盤のページがめくれて町になるとき：本はもうひらいているので、紙の板が立つ所から始める（2026-12-31 サニー「頁がめくれるタイプがいいかも 長いから」） */
         prologueDone = true; input.clearQueue(); sound.unlock('board'); bgm.unlock('board'); intro.begin(performance.now() - INTRO_TIMING.open * 1000, 'board-page'); syncIntroUi(); } });
   }
+  /* 盤へ出るとき：いつものページめくりと同じく板が倒れてカメラが引き、倒れきった所で止まって待つ。つづきのめくりは盤がする（2026-12-31 サニー「みんなたおしてカメラが引いて、パラパラ」） */
+  let pageOut = false;
+  if (window.parent !== window) window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent || e.data !== 'sr-page-out' || pageOut) return;
+    pageOut = true; const a = field.state.actors[0], ms = d.world.effects.page.leaveMs;
+    if (!field.state.leaving) field.state.leaving = { exit: { id: '', x: a.x, y: a.y }, kind: 'page', left: ms, total: ms, lane: 0, at: { x: a.x, y: a.y } };
+  });
   skipBtn.addEventListener('click', () => skipIntro('skip-button'));
   paperCanvas.addEventListener('pointerdown', () => skipIntro('skip-tap'));
   window.addEventListener('keydown', (e) => {
@@ -1191,7 +1198,7 @@ async function boot() {
     const btn = /** @type {HTMLButtonElement} */ (battleUi.box.querySelector('#battle-back')); btn.textContent = 'フィールドへ戻る'; btn.classList.add('done', 'gone'); // 結果の画面の中にも同じボタンがあるので、左上のは隠す（2つ並んでいた。2026-12-04 自動改善）
   });
   // 演出中は歩かない。方向の入力が来たら演出を終える（その入力では歩かない）。ステータスを開いているあいだも歩かない
-  startLoop((dt) => { openingTick(); syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
+  startLoop((dt) => { openingTick(); syncMsg(); if (showPos) { const a = field.state.actors[0]; posEl.textContent = `${field.state.mapId}  (${a.x}, ${a.y})  ${a.dir}`; } if (field.state.battle && !battleUi && !battleClosing) openBattle(field.state.battle); if (statusUi || battleClosing) { input.clearQueue(); return; } if (loadingMap) return; const lv = pageOut && field.state.leaving; if (lv && lv.left - dt <= lv.total * 0.02) { lv.left = lv.total * 0.02; return; } if (gateInput(intro, input, skipIntro, dt)) field.update(dt, input); }, () => { draw(); });
   $('status').hidden = true;
   // 確認用の読み取り口（状態を書きかえない）。検証役・自動確認がマップと位置を読むために使う。
   window.STERNENRING_NEXT = Object.freeze({
@@ -1199,6 +1206,7 @@ async function boot() {
     stats: () => ({ steps: field.state.steps, transfers: field.state.transfers, log: structuredClone(field.state.transferLog) }),
     renderer: () => ({ mode, paperError, fps: perf.fps, ...renderers[mode].debug() }),
     input: () => ({ held: input.held(), pending: input.pending() }),
+    pagePhoto: () => /** @type {any} */ (renderers[mode]).pagePhoto?.() ?? null, // 倒れきったページを真上から撮った絵（盤のめくりに使う）
     intro: () => ({ ...intro.snapshot(), blocking: intro.blocking, reducedMotion }),
     sound: () => ({ ...sound.snapshot(), openCue }),
     record: () => ({ gold: goldOf(record), flags: { ...record.flags }, intimacy: intimacyOf(record), linkOpen: linkOpenOf(record), skills: fieldSkills(record), formation: formationOf(record), keys: Object.keys(record.store), save: saver.info }),

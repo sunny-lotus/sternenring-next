@@ -8308,6 +8308,13 @@ export function createThreeStage(canvasEl, assets) {
     setDeepStyle(s) { DEEP = ['riffle', 'curtain', 'map', 'layers', 'light'].includes(s) ? s : 'riffle'; },
     deepStyle: () => DEEP,
     /** 建物に入るときの見せ方（読み直し不要） @param {string} s */
+    /** 倒れきったページの写し（去る最後に撮ったもの）を、絵として返す。まだ撮れていなければ null */
+    pagePhoto() {
+      if (!snapPrevOk) return null; const rt = snapRT[0], w = rt.width, h = rt.height, px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), im = g.createImageData(w, h);
+      for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+      g.putImageData(im, 0, 0); return c;
+    },
     setNookStyle(s) { NOOKIN = ['blur', 'walk', 'zoom', 'doll', 'fold', 'light', 'shelf'].includes(s) ? s : 'blur'; },
     nookStyle: () => NOOKIN,
     /** 昼・夜（変えたら、いまのマップを読み直す） @param {'day'|'night'} t */
