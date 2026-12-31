@@ -7602,6 +7602,20 @@
       "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F10_pressed_flower.png",
       "note": "家の思い出の物（改善案B6）",
       "sha256": "206186822aa9a12914f5698f976bab5e382f4210da7c1b39e8fecf6b3d8c7a41"
+    },
+    {
+      "id": "interior.keep_blanket",
+      "kind": "prop",
+      "path": "assets/interiors/district/keep_blanket.webp",
+      "size": [
+        420,
+        300
+      ],
+      "status": "provisional",
+      "source": "美術室（2026-12-31 学びからの絵）",
+      "sourceArt": "学びからの絵/美術室から/B6_家の思い出の物/B6_F11_mended_blanket.png",
+      "note": "家の思い出の物（改善案B6）",
+      "sha256": "ef2ccc8f0382ecc29a8cb2ace1faf6d859eda5c7fd1505ba6d75f67c015ebec1"
     }
   ],
   "party": [

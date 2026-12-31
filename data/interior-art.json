@@ -307,6 +307,13 @@
     344
    ]
   },
+  "keep_blanket": {
+   "kind": "ground",
+   "size": [
+    420,
+    300
+   ]
+  },
   "keep_basket": {
    "kind": "ground",
    "size": [

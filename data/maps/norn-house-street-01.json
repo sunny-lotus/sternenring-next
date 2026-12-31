@@ -137,6 +137,17 @@
           "dialogue": "life.house01-barrel"
         }
       ]
+    },
+    {
+      "id": "keep-blanket",
+      "x": 5,
+      "y": 4,
+      "trigger": "examine",
+      "pages": [
+        {
+          "dialogue": "life.keep-blanket"
+        }
+      ]
     }
   ],
   "stage": {
@@ -288,6 +299,16 @@
           ],
           392,
           476
+        ],
+        "keep_blanket": [
+          [
+            0,
+            0,
+            419,
+            299
+          ],
+          420,
+          300
         ]
       },
       "winDay": "district/window_town_day.webp",
@@ -295,7 +316,8 @@
       "winWood": "district/mat_wood_window_frame.webp",
       "shared_barrels": "district/shared_barrels.webp",
       "rocking_chair": "district/rocking_chair.webp",
-      "shared_logbasket": "district/shared_logbasket.webp"
+      "shared_logbasket": "district/shared_logbasket.webp",
+      "keep_blanket": "district/keep_blanket.webp"
     },
     "backWindows": false,
     "orbs": {
@@ -386,6 +408,17 @@
             "w": 1,
             "h": 1,
             "standH": 0.8
+          },
+          {
+            "asset": "placeholder:furn-keep_blanket",
+            "x": 5,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "standH": 0.42,
+            "liftY": 0.5,
+            "nudgeZ": 0.12,
+            "note": "家の思い出の物（2026-12-31 改善案B6）"
           }
         ]
       },

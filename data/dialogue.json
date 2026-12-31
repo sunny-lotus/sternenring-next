@@ -11505,6 +11505,16 @@
       ],
       "status": "provisional",
       "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
+    },
+    "life.keep-blanket": {
+      "lines": [
+        {
+          "thing": "assets/interiors/district/keep_blanket.webp",
+          "text": "何色もの糸で繕ったひざ掛け。膝に当たる所だけ、布が薄くなっている。"
+        }
+      ],
+      "status": "provisional",
+      "source": "production/claude/学びからの言葉/シナリオ室から/09_家の思い出の物_v01.md"
     }
   },
   "lifeNote": "2026-11-24 作者「イベントや会話、適当に沢山作っといて」：life. で始まる文と inn.hearth・inn.counter は tools/gen-town-life.cjs が入れた仮の文（status: provisional）。名前・役目・設定の無い町の人だけ。正式な台詞は世界観・シナリオ室の確定で差しかえる",
