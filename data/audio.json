@@ -1276,26 +1276,30 @@
     },
     {
       "id": "bgm.inn.silver-deer",
+      "sync": {
+        "group": "norn",
+        "periodSeconds": 68.57142857142857
+      },
       "breath": { "laps": 3, "fade": 6, "rest": 40 },
-      "path": "assets/audio/bgm/silver_deer_v07.mp3",
+      "path": "assets/audio/bgm/silver_deer_v08.mp3",
       "title": "銀鹿亭の曲",
-      "status": "trial",
+      "status": "adopted",
       "lazy": true,
       "gain": 0.34,
       "use": "銀鹿亭の中（silver-deer-*）",
       "sampleRateHz": 44100,
       "channels": 2,
-      "frames": 3270528,
-      "seconds": 74.16,
+      "frames": 3157632,
+      "seconds": 71.6,
       "loop": {
         "mode": "section_loop",
         "startSeconds": 1,
-        "endSeconds": 72.1111,
-        "note": "頭から流し、1〜72.1111秒をくり返す"
+        "endSeconds": 69.5714,
+        "note": "頭から流し、1〜69.5714秒をくり返す"
       },
-      "sha256": "eb8c4e65df156cc16b949bd469855d57caa2615d59744dc22b81521f2ceed930",
-      "source": "音楽室（クロード作）ginshikatei-v07。録音は CC0",
-      "note": "2026-12-31 7版をサニーが聴いて「これでいい」（音楽室より）。gain は村の曲と同じ大きさにそろえる値"
+      "sha256": "891a8a8453e8a0936df317ce86609a97d1e388dc8b118111977654799e60657a",
+      "source": "音楽室（クロード作）ginshikatei-v08。録音は CC0",
+      "note": "2026-12-31 サニー「8版に替える」（音楽室より）。町の曲・家の曲と速さ・調・長さが同じなので、sync で同じ拍のまま重ねて替わる。gain は村の曲と同じ大きさにそろえる値"
     },
     {
       "id": "bgm.field.erde-forest",

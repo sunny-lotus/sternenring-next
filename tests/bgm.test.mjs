@@ -195,13 +195,13 @@ test('町の曲の休み（2026-12-31 改善案A28）：3周目の終わりだ�
   assert.equal(breathNow({ elapsed: 176, end: 60, amb: true }), 0);
 });
 
-test('曲のつながり（2026-12-31 サニー「曲の切り替えをシームレスに」）：町↔家は同じ拍の所から重ね、もどっても二重に鳴らさない。ほかの曲へは頭から', async () => {
+test('曲のつながり（2026-12-31 サニー「曲の切り替えをシームレスに」）：町↔家・銀鹿亭は同じ拍の所から重ね、もどっても二重に鳴らさない。ほかの曲へは頭から', async () => {
   const P = 68.57142857142857, sync = { group: 'norn', periodSeconds: P };
   assert.equal(syncOffset({ from: sync, to: sync, elapsed: P + 10 }).toFixed(6), '10.000000');
   assert.equal(syncOffset({ from: sync, elapsed: 10 }), null);
-  const L = audio.bgm, a = L.find((t) => t.id === ID), h = L.find((t) => t.id === 'bgm.town.house');
-  assert.deepEqual(a.sync, h.sync); assert.ok(Math.abs(h.loop.endSeconds - h.loop.startSeconds - P) < 1e-3, '仲間の曲は同じ長さ');
-  for (const id of ['bgm.town.house', 'bgm.field.meadow']) { const t = L.find((x) => x.id === id); assert.equal(createHash('sha256').update(readFileSync(join(root, t.path))).digest('hex'), t.sha256, id); }
+  const L = audio.bgm, a = L.find((t) => t.id === ID), mates = ['bgm.town.house', 'bgm.inn.silver-deer'].map((id) => L.find((t) => t.id === id));
+  for (const h of mates) { assert.deepEqual(a.sync, h.sync); assert.ok(Math.abs(h.loop.endSeconds - h.loop.startSeconds - P) < 1e-3, '仲間の曲は同じ長さ'); }
+  for (const id of ['bgm.town.house', 'bgm.inn.silver-deer', 'bgm.field.meadow']) { const t = L.find((x) => x.id === id); assert.equal(createHash('sha256').update(readFileSync(join(root, t.path))).digest('hex'), t.sha256, id); }
 
   const old = { AC: globalThis.AudioContext, fetch: globalThis.fetch, st: globalThis.setTimeout, ct: globalThis.clearTimeout, si: globalThis.setInterval, ci: globalThis.clearInterval };
   /** @type {any[]} */ const srcs = []; /** @type {any} */ let ctx; const timers = new Map(); let tid = 0;
