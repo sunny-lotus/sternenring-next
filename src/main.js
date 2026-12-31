@@ -516,10 +516,10 @@ async function boot() {
   /* 話せる時だけ、相手の頭の上に「！」の吹き出し（2026-12-10 サニー「タップして話せる時だけビックリマークみたいな吹き出しがでる」「それをタップするとはなせるし、右側をタップしても話せる」） */
   const talkMark = $('talk-mark');
   /* 一度調べた物の「？」・一度聞いた話の「！」はうすく（2026-12-11 自動改善：まだ見ていない物と見分ける。人は話が進むと濃くもどる）。開いている間だけ覚える（セーブには入れない） */
-  const lookedAt = new Set(); let lookKey = '';
+  const lookedAt = new Set(); let lookKey = ''; const lookTimes = /** @type {Record<string, number>} */ ({}); /* 何度も調べた物は、動きが変わる（2026-12-31 改善案A17） */
   const placeTalkMark = (/** @type {any} */ fv) => {
     if (!talkMark) return;
-    if (field.state.message && lookKey) { lookedAt.add(lookKey); lookKey = ''; }
+    if (field.state.message && lookKey) { lookedAt.add(lookKey); const [px, py] = lookKey.split(':')[1].split(',').map(Number); if (Number.isFinite(px) && Number.isFinite(py)) renderers.paper?.touch?.(px, py, lookTimes[lookKey] = (lookTimes[lookKey] || 0) + 1); lookKey = ''; }
     const at = fv.talkAt || fv.lookAt, look = !fv.talkAt; if (!field.state.message) lookKey = !at ? '' : look ? field.state.mapId + ':' + at.x + ',' + at.y : at.key ? field.state.mapId + ':' + at.key : ''; /* 調べる物の前では「？」（2026-12-10 自動改善：美術室の balloon_question。使われていなかった） */
     const busy = !at || !!field.state.message || intro.blocking || mode !== 'paper' || !!statusUi || !!battleUi || document.body.classList.contains('cover') || /^(nook|page|dive|emerge)/.test(fv.effect?.kind || '');
     const s = busy ? null : renderers.paper?.screenAt?.(at.x, at.y, look ? 1.9 : 3.1);
@@ -906,7 +906,7 @@ async function boot() {
     if (b.action !== 'keep' && b.action !== 'none') bgm.want(b.want);
     { const m = /** @type {any} */ (d.maps[sndMap]); bgm.ambience(intro.blocking ? (prologueDone ? bgm.ambienceKind : '') : seriousOn ? '' /* 緊迫の曲の間は町の音を消す（市場のにぎわいと合わない） */ : ambienceOf(sndMap, m?.kind, /** @type {any} */ (ledger).ambienceByMap)); } /* 環境音：ノルンの外は市場、エルデは森。家の中・戦いの間は消す（2026-12-02。2026-12-05 実録にして森を足した） */
     const covered = !!battleUi && battleUi.box.classList.contains('ready') && !battleUi.box.dataset.wait; /* 戦いの画面がおおっている間は、裏のフィールドを描かない（2026-12-08 iPhone の負担を減らす。戦いを閉じ始めたらまた描く） */
-    const fv = field.view(); fv.curios = fv.curios.filter((/** @type {any} */ c) => !lookedAt.has(fv.mapId + ':' + c.x + ',' + c.y)); /* もう調べた物は、仲間も見ない */ if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
+    const fv = field.view(); { const out = mode === 'paper' && !covered && !intro.blocking && d.maps[field.state.mapId]?.kind === 'exterior' && !fv.effect?.kind; if (out !== document.body.classList.contains('outdoor')) document.body.classList.toggle('outdoor', out); } fv.curios = fv.curios.filter((/** @type {any} */ c) => !lookedAt.has(fv.mapId + ':' + c.x + ',' + c.y)); /* もう調べた物は、仲間も見ない */ if (!covered) r.draw(fv, { intro: pose, seconds: reducedMotion ? 0 : t0 / 1000, festive: !(record.flags['story.norn.alarm'] && !record.flags['story.norn.ended']) }); /* festive：祭りの花びら。星獣が出てから第1章が終わるまでは舞わない（2026-12-06 自動改善） */
     notebook.sync();
     { const want = field.state.message ? 'next' : fv.facing; /* 会話の途中は押すと次へ進むので「次へ」と濃く（薄い「調べる」のままだった。2026-12-05 自動改善） */ if (want !== actFacing) { actFacing = want; const ab = /** @type {HTMLElement} */ ($('act-btn')); ab.textContent = actFacing === 'talk' ? '話す' : actFacing === 'next' ? '次へ' : '調べる'; ab.classList.toggle('ready', !!actFacing); } } // 向いている先に人・物があるときは、ボタンを少し光らせる（人なら「話す」）。2026-11-29
     placeBubble(); // 吹き出しは話す人の頭の上についていく

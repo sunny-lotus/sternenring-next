@@ -68,7 +68,7 @@ test('歩く町の人（walkers）の道は、みな通れるマスの上（ま�
   const bad = []; let n = 0;
   for (const m of Object.values(maps)) {
     const q = mapQuery(m, collision);
-    for (const w of m.walkers || []) {
+    for (const w of (m.walkers || []).filter((x) => !x.beside)) {
       const path = w.path || []; n++;
       for (let i = 0; i + 1 < path.length; i++) {
         const [x0, y0] = path[i], [x1, y1] = path[i + 1], sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);
@@ -90,7 +90,7 @@ test('歩く町の人の道は、立っている町の人・座っている人�
     const occ = new Map();
     for (const n of m.npcs || []) if (Number.isInteger(n.x) && Number.isInteger(n.y)) occ.set(n.x + ',' + n.y, n.id);
     for (const n of m.stage?.npcs || []) for (const [x, y] of guestTiles(n)) occ.set(x + ',' + y, 'seat:' + (n.sprite || ''));
-    for (const w of m.walkers || []) {
+    for (const w of (m.walkers || []).filter((x) => !x.beside)) {
       const p = w.path || [];
       for (let i = 0; i + 1 < p.length; i++) {
         const [x0, y0] = p[i], [x1, y1] = p[i + 1], sx = Math.sign(x1 - x0), sy = Math.sign(y1 - y0);

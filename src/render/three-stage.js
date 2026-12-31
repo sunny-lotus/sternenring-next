@@ -42,6 +42,7 @@ import { riseDelayFn, riseK, orbPositions, INTRO_TIMING } from './book-intro.js'
 /** 書斎の奥の本物らしい背景の絵（assets/book/study_backdrop.webp）。美術・演出室から届いたら true にする（無いうちは読みに行かない） */
 const STUDY_BACKDROP = true;
 /** 奥の背景の絵をぼかすか（2026-11-24 作者「ぼかしなしで一回作ってみて」→ いまは false） */
+const EXPOSURE = 1.2; /* ふだんの明るさ（門の前後だけ少し変わる） */
 const STUDY_BLUR = false; // 2026-11-24 作者「ぼかさないほうがいい」でくっきりに戻した（その前：作者「空気との境界線がくっきりしすぎている」→奥がくっきりだとランプが切り抜きに見えるので、少しだけぼかす（前の1/6より弱い1/3）
 const RS = INTRO_TIMING.riseStart; // 板が起き上がりはじめる時刻（開始演出の時間割を、ページめくりなどでも借りる）
 import { sheetFrame } from './sprites.js';
@@ -1782,7 +1783,7 @@ export function createThreeStage(canvasEl, assets) {
   const style = assets.style ?? DEFAULT_STYLE;
   PIXROOM = new URLSearchParams(location.search).get('pixelroom') === '1';
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, stencil: true, powerPreference: 'low-power' }); // stencil：くりぬいた戸口の奥を、穴からだけ見せる
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = window.matchMedia?.('(pointer: coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; /* スマホは軽い影 */ renderer.autoClear = false;
   canvasEl.style.imageRendering = 'auto';
   const scene = new THREE.Scene(); const NIGHT = 0x0b0d22; scene.background = new THREE.Color(NIGHT);
@@ -4615,7 +4616,7 @@ export function createThreeStage(canvasEl, assets) {
   }
   // 街灯の下の水たまり（779-659）：夜、ノルンの通りの街灯 2 本に 1 本、足もとの石畳に小さな水たまりがあり、街灯の明かりが縦に長くうつって、
   // 水面のさざ波でゆらゆらゆれる（夜の町の、ぬれた石畳）。動きをへらす設定では、うつりこみはゆれない
-  /** @type {{root:any, refl:any[], ph:number}[]} */ let lampPuddles = [], lampPuddleRoot = null;
+  /** @type {{root:any, refl:any[], ph:number, x:number, z:number, y:number}[]} */ let lampPuddles = [], lampPuddleRoot = null;
   function updateLampPuddle(/** @type {number} */ now, show = true) {
     if (lampPuddleRoot !== root) {
       lampPuddleRoot = root; lampPuddles = [];
@@ -4626,7 +4627,7 @@ export function createThreeStage(canvasEl, assets) {
         const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.85), new THREE.MeshBasicMaterial({ map: puddleTex, color: 0x2a2c38, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
         pm.rotation.x = -Math.PI / 2; pm.position.set(x, gy + 0.025, z); pm.renderOrder = -1; root.add(pm);
         const refl = [[0xffb050, 0.85, 0.82, 1], [0xfff0c0, 0.36, 0.7, 1]] /* 0.5・0.22 のはばでは小さな点で、明かりのうつりこみに見えにくかった（779-660） */ /* 地面はななめに見えるので、たて（奥行き）は水たまりいっぱいに（はじめは小さな点に見えた） */.map(([c, w, d, o]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moteTex, color: c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: o, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(x, gy + 0.03, z - 0.05); m.scale.set(w, d, 1); m.renderOrder = 0; m.userData.base = [w, d, o]; root.add(m); return m; }); // 街灯の明かりのうつりこみ：縦に長い光（外はオレンジ、まん中は白っぽく）
-        lampPuddles.push({ root, refl, ph: n * 1.9 });
+        lampPuddles.push({ root, refl, ph: n * 1.9, x, z, y: gy });
       });
     }
     if (!lampPuddles.length || quietMotion()) return;
@@ -7393,6 +7394,57 @@ export function createThreeStage(canvasEl, assets) {
       const x = q.x0 + q.dx * u, z = q.z0 + q.dz * u, gy = heightLerp(map, x - 0.5, z - 0.75) * HU;
       m.position.set(x, gy + 0.13 + 0.42 * Math.sin(Math.PI * u), z); m.visible = true; m.material.opacity = t < JUMP + REST - 0.3 ? 1 : (JUMP + REST - t) / 0.3; });
   }
+  // 町と光（2026-12-31 改善案A12・A13・A16・A17）
+  /** 夜だけ、つぎに行く戸口・出口の足もとと戸のまわりを、ほんのり明るく（矢印を足さずに、目が向くように） */
+  /** @type {{root:any, pool:any, halo:any, k:number}|null} */ let goalLamp = null;
+  function updateGoalLamp(/** @type {any[]} */ marks, /** @type {number} */ now, show = true) {
+    if (goalLamp?.root !== root) { goalLamp = null; if (!root || !map || interior || DAY) return;
+      const o = { map: moteTex, blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }, pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.7), new THREE.MeshBasicMaterial({ ...o, color: 0xe08a3a, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); pool.rotation.x = -Math.PI / 2;
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ ...o, color: 0xc87830 })); halo.scale.set(2.2, 2.8, 1); root.add(pool); root.add(halo); goalLamp = { root, pool, halo, k: 0 }; }
+    if (!goalLamp) return;
+    const L = goalLamp, m = marks.find((q) => q.main && !q.npc); L.k += ((m && show ? 1 : 0) - L.k) * 0.05; L.pool.visible = L.halo.visible = show && L.k > 0.02; if (!L.pool.visible) return;
+    if (m) { const y = heightOf(map, m.x, m.y) * HU; L.pool.position.set(m.x + 0.5, y + 0.035, m.y + 0.6); L.halo.position.set(m.x + 0.5, y + 1.1, m.y + 0.1); }
+    const w = quietMotion() ? 1 : 1 + 0.06 * Math.sin(now * 1.7) + 0.04 * Math.sin(now * 4.1); L.pool.material.opacity = 0.62 * L.k * w; L.halo.material.opacity = 0.3 * L.k * w;
+  }
+  /** 門の手前は少し暗く、ぬけた先は明るい所から目がなれるように。gateMood.near は、カメラが少し寄るのにも使う */
+  const gateMood = { root: null, at: /** @type {{x:number,z:number}[]} */ ([]), near: 0, glare: 0 };
+  function updateGateMood(/** @type {number} */ dt) {
+    if (gateMood.root !== root) { gateMood.root = root; if (gateMood.near > 0.35 && DAY && !interior) gateMood.glare = 1; gateMood.near = 0;
+      gateMood.at = root && map && !interior ? (map.stage?.layers || []).flatMap((l) => l.items || []).filter((i) => /great-gate|dungeon-gate|gate-tower/.test(i.asset)).map((i) => ({ x: i.x + (i.w || 1) / 2, z: i.y + (i.h || 1) })) : []; }
+    const d = Math.min(99, ...gateMood.at.map((g) => Math.hypot((leadAt.x - g.x) * 0.8, leadAt.z - g.z))), to = Math.max(0, Math.min(1, (6 - d) / 4));
+    gateMood.near += (to - gateMood.near) * (1 - Math.exp(-dt * 2.5)); gateMood.glare = Math.max(0, gateMood.glare - dt / 1.6);
+    renderer.toneMappingExposure = EXPOSURE * (1 - 0.2 * gateMood.near) * (1 + 0.45 * gateMood.glare ** 2);
+  }
+  /** 水面のうすい人かげ：池や水たまりのそば（奥がわ）に立つと、足もとの水に、ゆらゆらと暗い人の形がうつる */
+  const shadeManTex = texOf(canvas(64, 112, (g) => { g.filter = 'blur(2px)'; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 84, 21, 20, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(22, 70); g.lineTo(42, 70); g.lineTo(48, 26); g.lineTo(16, 26); g.closePath(); g.fill(); g.fillRect(22, 6, 8, 24); g.fillRect(34, 6, 8, 24); })); // 上が足、下が頭（水にうつるので、さかさ）
+  /** @type {{root:any, m:any[]}|null} */ let mirrors = null;
+  function updateMirrors(/** @type {Record<string,{x:number,y:number}>} */ place, /** @type {number} */ now, show = true) {
+    if (mirrors?.root !== root) mirrors = root && !interior ? { root, m: [] } : null;
+    if (!mirrors) return; let n = 0; const M = mirrors, sway = quietMotion() ? 0 : 1;
+    const waters = [...ponds.filter((q) => q.root === root).map((q) => ({ x: q.g.x, z: q.g.z, a: q.g.w * 0.4, b: q.g.d * 0.4, s: 1, y: 0 })), ...lampPuddles.map((q) => ({ x: q.x, z: q.z, a: 0.7, b: 0.32, s: 0.55, y: q.y }))];
+    if (show) for (const w of waters) for (const p of Object.values(place)) { if (n >= 4) break;
+      const dx = (p.x + 0.5 - w.x) / (w.a + 0.35), feet = p.y + 0.7, gap = w.z - w.b - feet; if (Math.abs(dx) >= 1 || gap > 1.3 || feet > w.z + w.b * 0.3) continue;
+      let q = M.m[n]; if (!q) { q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadeManTex, color: DAY ? 0x1c2430 : 0x06080e, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); q.rotation.x = -Math.PI / 2; root.add(q); M.m.push(q); }
+      const len = Math.min(1.5 * w.s, 2 * w.b); q.visible = true; q.scale.set(0.8 * w.s * (1 + sway * 0.07 * Math.sin(now * 2.3 + p.x)), len, 1); q.position.set(Math.max(w.x - w.a * 0.8, Math.min(w.x + w.a * 0.8, p.x + 0.5)) + sway * 0.025 * Math.sin(now * 1.7), w.y + 0.034, Math.max(w.z - w.b, feet) + len / 2);
+      q.renderOrder = -1; q.material.opacity = 0.42 * (1 - Math.abs(dx) ** 3) * Math.max(0, Math.min(1, 1.3 - gap)); n++; }
+    for (; n < M.m.length; n++) M.m[n].visible = false;
+  }
+  /** 同じ物を何度も調べると、動きが変わる：1回目は小さくゆれ、2回目はぴょんとはね、3回目からはぶるっとふるえて光がこぼれる */
+  /** @type {{b:any, t0:number, n:number, root:any, sp:any[]}|null} */ let touched = null;
+  function touchProp(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ n) {
+    if (quietMotion() || !map) return; const near = boards.map((b) => { const r = b.it ? { x0: b.it.x, x1: b.it.x + (b.it.w || 1) } : { x0: b.x0, x1: b.x1 }; return { b, d: r.x0 === undefined ? 99 : Math.hypot(Math.max(r.x0 - x - 0.5, 0, x + 0.5 - r.x1), Math.max(0, Math.abs(b.z - y - 0.7) - 0.6)) }; })
+      .filter((q) => q.d < 0.9 && q.b.band !== 'backdrop' && !q.b.enc && !q.b.door && !q.b.doorExit && !q.b.side && !q.b.lamp && (q.b.artH ?? q.b.h ?? 99) < 3.4).sort((p, q) => p.d - q.d)[0];
+    if (!near) return; endTouch(); const sp = n >= 3 ? [0, 1, 2, 3, 4].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xffe2a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false })); root.add(s); return s; }) : [];
+    touched = { b: near.b, t0: -1, n: Math.min(3, n), root, sp };
+  }
+  function endTouch() { if (!touched) return; const h = touched.b.hinge; h.rotation.z = 0; if (touched.b.y0 !== undefined) h.position.y = touched.b.y0; for (const s of touched.sp) { s.parent?.remove(s); s.material.dispose(); } touched = null; }
+  function updateTouched(/** @type {number} */ now) {
+    if (!touched) return; if (touched.root !== root) { touched = null; return; } if (touched.t0 < 0) touched.t0 = now;
+    const T = touched, u = (now - T.t0) / (T.n === 2 ? 0.55 : 0.8), h = T.b.hinge; if (u >= 1.6) { endTouch(); return; }
+    const v = Math.min(1, u), y0 = T.b.y0 ?? h.position.y; T.b.y0 ??= y0;
+    h.rotation.z = T.n === 1 ? 0.05 * Math.sin(v * Math.PI * 4) * (1 - v) : T.n === 3 ? 0.035 * Math.sin(v * Math.PI * 12) * (1 - v) : 0; h.position.y = y0 + (T.n === 2 ? 0.2 * Math.sin(Math.PI * v) * (v < 1 ? 1 : 0) : 0);
+    const cx = T.b.x0 !== undefined ? (T.b.x0 + T.b.x1) / 2 : T.b.it.x + (T.b.it.w || 1) / 2, top = Math.min(1.6, T.b.artH ?? T.b.h ?? 1); T.sp.forEach((s, i) => { const k = Math.max(0, Math.min(1, u / 1.5)); s.position.set(cx + (i - 2) * 0.28 * (0.5 + k), y0 + top * 0.6 + 0.9 * k - 0.6 * k * k * (i % 2 ? 1 : 0.6), T.b.z + 0.3); s.scale.setScalar(0.42 * (1 - 0.5 * k)); s.material.opacity = Math.sin(Math.PI * k); });
+  }
   function updateDust(/** @type {Record<string,{x:number,y:number,walk:boolean}>} */ place, /** @type {string|undefined} */ leadId, /** @type {number} */ now, show = true) {
     if (dustRoot !== root) { dustRoot = root; dust = null; if (root && map && !interior) { const g = new THREE.Group(); root.add(g); dust = { g, dry: /^meadow-|^erde-|forest/.test(map.id || '') /* 土の道。石だたみの町では、止まった時だけ小さく */, moved: 0, puffs: /** @type {any[]} */ ([]), last: /** @type {Record<string,number>} */ ({}) }; } }
     if (!dust) return;
@@ -7761,6 +7813,7 @@ export function createThreeStage(canvasEl, assets) {
       critterUp = (z) => Math.max(0.001, efk.startsWith('nook') ? 1 : cl(kOf(z, true)));
       fxGuard.run('Sparkles', () => updateSparkles(view.sparkles || [], now, !intro));
       fxGuard.run('Critters', () => updateCritters(now, !intro, place, view.actors[0]?.id, view.actors[1]?.id));
+      fxGuard.run('GoalLamp', () => updateGoalLamp(view.marks || [], now, !intro && !view.effect?.kind)); fxGuard.run('GateMood', () => updateGateMood(gdt)); fxGuard.run('Mirrors', () => updateMirrors(place, now, !intro)); fxGuard.run('Touched', () => updateTouched(now));
       fxGuard.run('Dust', () => updateDust(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Hoppers', () => updateHoppers(place, view.actors[0]?.id, now, !intro)); fxGuard.run('Steps', () => updateSteps(place, now, !intro)); fxGuard.run('Motes', () => updateMotes(place, now, gdt, !intro)); fxGuard.run('Rockers', () => updateRockers(place, now)); fxGuard.run('Apples', () => updateApples(place, now)); fxGuard.run('Shed', () => updateShed(place, now, !intro)); fxGuard.run('NestBirds', () => updateNestBirds(place, now, !intro)); fxGuard.run('Kick', () => updateKick(place, now, !intro)); fxGuard.run('Shrooms', () => updateShrooms(place, now, gdt, !intro)); fxGuard.run('Deer', () => updateDeer(place, gdt, !intro)); fxGuard.run('Ponds', () => updatePonds(place, now, !intro)); fxGuard.run('Sheep', () => updateSheep(place, now, !intro)); fxGuard.run('Hay', () => updateHay(place, now, gdt, !intro)); fxGuard.run('Swings', () => updateSwings(place, now, gdt)); fxGuard.run('Sketch', () => updateSketch(now, !intro)); fxGuard.run('Hives', () => updateHives(now, !intro)); fxGuard.run('Ruins', () => updateRuins(place, now, !intro)); fxGuard.run('Flock', () => updateFlock(place, now, !intro)); fxGuard.run('Fluff', () => updateFluff(place, now, !intro)); fxGuard.run('Flames', () => updateFlames(place, now, gdt)); fxGuard.run('Hearths', () => updateHearths(place, now)); fxGuard.run('Sitters', () => updateSitters(now)); fxGuard.run('LampSwing', () => updateLampSwing(place, now, gdt)); fxGuard.run('NapCats', () => updateNapCats(place, now, gdt, !intro)); fxGuard.run('Pigeons', () => updatePigeons(place, now, !intro)); fxGuard.run('Cat', () => updateCat(place, now, !intro)); fxGuard.run('Rabbit', () => updateRabbit(place, now, !intro)); fxGuard.run('Owl', () => updateOwl(place, now, !intro)); fxGuard.run('Beasts', () => updateBeasts(place, now, gdt, !intro));
       fxGuard.run('Rays', () => updateRays(now, !intro));
       fxGuard.run('Clouds', () => updateClouds(now, !intro));
@@ -7963,7 +8016,7 @@ export function createThreeStage(canvasEl, assets) {
       cam.init = true;
       const elev = heightLerp(map, lead.x, lead.y) * HU; // 階段・2階の通路では、カメラも上がる
       const look = new THREE.Vector3(cam.x, 1.3 + elev, cam.z); critLook.x = cam.x; critLook.z = cam.z;
-      let eye = new THREE.Vector3(cam.x, 1.3 + elev + Math.sin(pitch) * dist * (1 + cam.back), cam.z + Math.cos(pitch) * dist * (1 + cam.back));
+      let eye = new THREE.Vector3(cam.x, 1.3 + elev + Math.sin(pitch) * dist * (1 + cam.back - 0.07 * gateMood.near), cam.z + Math.cos(pitch) * dist * (1 + cam.back - 0.07 * gateMood.near));
       // ブックヌック（中）も、外と同じく「地面からの見下ろす角度・画角・距離」で主人公を追う（2026-11-22 作者「地面からまた画角と見下ろしを調整できるように」）。
       // 角度を上げてカメラが天井より上に出ると、天井は裏側になって見えない（上から見下ろす断面の見え方になる）。?cam=1 のパネルで試せる
       camera.fov = fov;
@@ -8226,6 +8279,7 @@ export function createThreeStage(canvasEl, assets) {
     /** 撮影の道具だけ：カメラをこの位置・向き・画角に決める（null で戻す） @param {any} pose */
     setCapturePose(pose, bare = false) { capturePose = pose || null; peopleOff = bare; },
     /** 吹き出しで話し始めた人（仲間か町の人の id）。小さく背のびする @param {string} id */
+    /** 調べた物が動く（n＝この物を調べた回数） */ touch(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ n) { touchProp(x, y, n); },
     speak(id, o = {}) { Object.assign(spoke, { id, t: -1, droop: !!o.droop, gasp: !!o.gasp, nod: o.nod || '', wait: o.wait || 0 }); },
     /** 仲間（主人公も）を、いま画面のどのマスに描いているか。計算の上の一列の位置とはちがう（左右に並ぶ・よける）ので、吹き出しはこちらに合わせる（2026-12-09：ヴォルトの言葉の吹き出しが、ナハトを指していた） @param {string} id */
     seenAt: (id) => { const v = grp.vis[id]; return v && v.px !== undefined ? { x: v.px, y: v.py } : null; },

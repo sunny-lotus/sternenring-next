@@ -1151,6 +1151,7 @@
     ]
   },
   "walkers": [
+    {"id": "ws-a2", "sprite": "mob01", "beside": "ws-a", "gap": [0.85, 0.25]},
     {
       "id": "ws-a",
       "sprite": "mob04",

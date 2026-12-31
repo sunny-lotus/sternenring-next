@@ -449,7 +449,7 @@ export function createField(data) {
   }
   function walkersNow() {
     if (storyLockNow()?.ph.walkers === false) return []; // 騒ぎのあいだは、歩き回る町の人はいない
-    const all = (data.maps[state.mapId].walkers || []).map((/** @type {any} */ w, /** @type {number} */ i) => {
+    const list = data.maps[state.mapId].walkers || []; const all = list.filter((/** @type {any} */ w) => !w.beside).map((/** @type {any} */ w, /** @type {number} */ i) => {
       const P = w.path, seg = P.slice(1).map((q, k) => Math.hypot(q[0] - P[k][0], q[1] - P[k][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
       const sp = (w.speed || 1) / 1000, wait = w.wait ?? 1200, cyc = 2 * L / sp + 2 * wait; const id = 'walk:' + (w.id || i), off = state.walkHold[state.mapId + ':' + id]?.off || 0, t0 = (((state.clock + i * 2371 + off) % cyc) + cyc) % cyc; let t = t0;
       let back = false, still = false; if (t < wait) still = true; else { t -= wait; if (t > L / sp) { t -= L / sp; if (t < wait) { still = true; back = true; t = L / sp; } else { t -= wait; back = true; } } }
@@ -471,6 +471,10 @@ export function createField(data) {
       })) { w.meet = true; }
     });
     for (const w of all) if (w.meet) { w.ahead = true; w.moving = false; }
+    /* 二人づれ（2026-12-31 改善案A18）：beside＝いっしょに歩く人の id、gap＝[横, 奥行き] の離れ方。歩く時は同じ向き、立ち止まると向かいあう */
+    for (const w of list) { const L = w.beside && all.find((/** @type {any} */ o) => o.id === 'walk:' + w.beside); if (!L) continue;
+      const [gx, gy] = w.gap || [0.8, 0], chat = L.still && !state.message; if (chat && Math.abs(gx) >= 0.5) L.dir = gx > 0 ? 'right' : 'left';
+      all.push({ id: 'walk:' + w.id, sprite: w.sprite, tone: w.tone, x: L.x + gx, y: L.y + gy, dir: chat && Math.abs(gx) >= 0.5 ? (gx > 0 ? 'left' : 'right') : L.dir, still: L.still, moving: L.moving, going: false, ahead: false }); }
     return all;
   }
   function eventMarks() {

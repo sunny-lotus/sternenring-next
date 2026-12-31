@@ -668,7 +668,7 @@ test('歩いている人・座っている人（2026-11-26 サニー「ぶつか
   const d = loadAll({ crowd: true }), record = createRecord();
   const field = createField({ maps: d.maps, collision: d.collision, world: d.world, party: d.ledger.party, record });
   const input = new InputState({ buffer: d.world.inputBuffer });
-  assert.ok(Object.values(d.maps).some((m) => (m.walkers || []).every((w) => w.pages)));
+  assert.ok(Object.values(d.maps).some((m) => (m.walkers || []).filter((w) => !w.beside).every((w) => w.pages)));
   // 歩く人：止まっている時間（端での wait）に前へ回りこんで話す
   assert.ok(field.warp('norn-square', 20, 20, 'up'));
   const w0 = field.view().npcs.find((n) => n.id.startsWith('walk:'));
